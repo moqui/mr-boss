@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.account\.PaymentServices\.(change#PaymentState|preview#PaymentUnapply|get#PaymentUnapplyPreview|unapply#ReviewedPayment|get#PaymentOutput|approve#PaymentValidationNotice|refuse#PaymentValidationNotice)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(request#PaymentApproval|approve#Payment|deliver#RefundPayment)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|find#OpenPaymentGatewaySends|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(lookup#PaymentGatewayDetails|record#PaymentGatewayOutcome)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentRefundSummary|preview#PaymentRefund|get#PaymentRefundPreview|refund#ReviewedPayment)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
@@ -661,6 +661,8 @@ along with this software (see the LICENSE.md file). If not, see
             linkTemplate="/qapps/Accounting/Records/OrderDetail?orderId=${orderId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="RecurringInvoiceFailed"
             linkTemplate="/qapps/Accounting/Receivables/RecurringInvoices?organizationPartyId=${organizationPartyId}&amp;previewScheduleId=${invoiceScheduleId}"/>
+    <moqui.security.user.NotificationTopic topic="PaymentFoundLate" digestDefault="Y"
+            linkTemplate="/qapps/Accounting/Payments/${unsaved ? 'GatewayTransactions' : 'PaymentDetail'}?paymentId=${paymentId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="PeriodClose"
             linkTemplate="/qapps/Accounting/PeriodClose/PeriodCloseDetail?timePeriodId=${timePeriodId}&amp;organizationPartyId=${organizationPartyId}"/>
     <!-- impl-manufacturing P15 (F69): Manufacturing's cost review opens Accounting's cost close of the run -->

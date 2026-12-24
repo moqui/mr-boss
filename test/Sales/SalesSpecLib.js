@@ -43,7 +43,8 @@ const ids = {
         "Targets",
         "TypesAndReasons",
         "SalesDefaults",
-        "ApprovalPolicies"
+        "ApprovalPolicies",
+        "CustomFields"
     ],
     managerSettingsMenu: ["Teams", "Targets"],
     // P4: Pipeline's tabs, and the demo deals (data/demo/70Sales.xml): Retail East's (sales.rep's) Wingtip refit in Proposal with
@@ -169,8 +170,9 @@ function page(path, parameters = {}, mode = "qvt", root = "Sales") {
     const output = String(result.output || "")
     const failed = output.match(/(Error rendering|Exception in render)[^\n<]*/g) || []
     const errors = Array.from(result.errorMessages || []).concat(failed)
-    ec.message.clearErrors()
-    return {status: result.status, output, errors}
+    const said = Array.from(ec.message.messages)
+    ec.message.clearAll()
+    return {status: result.status, output, errors, said}
 }
 // A screen render's refusal as the user, nothing of its content: "" when it opens, else its status and errors, which for a refusal
 // name the authorization.

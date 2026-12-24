@@ -81,6 +81,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="ORDER_CHANGE_APPLY" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="ORDER_CHANGE_HOLD_RELEASE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="SALES_ORDER_EDIT" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="ORDER_CHANGE_REQUEST" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="SUPPORT_CASE_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="PRICE_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_CUSTOMER_SERVICE_RETURN_AUTHORIZER" appName="Customer Service" description="Return authorizer" scopeDependency="organization, team" sequenceNum="100"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_RETURN_AUTHORIZER" userPermissionId="RETURN_AUTHORIZE" capabilityKindEnumId="CpkEdit"/>
@@ -114,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_STORE_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_PROMOTION_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="PRICE_VIEW" capabilityKindEnumId="CpkView"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_ORDER_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_COMMERCE_MERCHANDISER" appName="Commerce" description="Merchandiser" scopeDependency="organization, store" sequenceNum="150"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE_MERCHANDISER" userPermissionId="COMMERCE_MERCHANDISE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE_MERCHANDISER" userPermissionId="PRICE_VIEW" capabilityKindEnumId="CpkView"/>

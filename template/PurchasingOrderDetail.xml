@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
             <service-call name="mantle.order.PurchaseServices.store#PurchaseOrderItem"
                     in-map="{orderId:orderId, orderItemSeqId:orderItemSeqId || null, productId:productId, quantity:quantity,
-                        unitAmount:unitAmount || null, itemDescription:itemDescription, requiredByDate:requiredByDate || null,
+                        quantityUomId:quantityUomId || null, itemTypeEnumId:itemTypeEnumId || null, unitAmount:unitAmount || null, itemDescription:itemDescription, requiredByDate:requiredByDate || null,
                         costCenterId:costCenterId || null, lastUpdatedStamp:lastUpdatedStamp || null}"/>
             <message type="success">Line saved</message>
         </actions>
@@ -256,6 +256,30 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
                 <section name="PurchasingOrderFound" condition="po">
+                    <actions>
+                        <!-- what the header offers and the boxes below show: the revisions with the supplier's acknowledgement, the bills
+                            and payments, and the records the order comes from or led to -->
+                        <service-call name="ironstone.purchasing.RevisionServices.get#OrderRevisions" out-map="revisionsOut"
+                                in-map="{appRoot:appRoot, orderId:orderId}" transaction="force-new" ignore-error="true"/>
+                        <set field="rev" from="revisionsOut?.orderRevisions || null"/>
+                        <service-call name="ironstone.purchasing.BillServices.get#OrderBills" out-map="orderBillsOut"
+                                in-map="{appRoot:appRoot, orderId:orderId}" transaction="force-new" ignore-error="true"/>
+                        <set field="ob" from="orderBillsOut?.orderBills || null"/>
+                        <service-call name="ironstone.purchasing.AgreementServices.get#OrderAgreements" out-map="agreementsOut"
+                                in-map="{appRoot:appRoot, orderId:orderId}" transaction="force-new" ignore-error="true"/>
+                        <service-call name="ironstone.purchasing.RequestServices.get#OrderSources" out-map="sourcesOut"
+                                in-map="{appRoot:appRoot, orderId:orderId}" transaction="force-new" ignore-error="true"/>
+                        <service-call name="ironstone.purchasing.ReturnServices.find#SupplierReturns" out-map="returnsOut"
+                                in-map="{appRoot:appRoot, orderId:orderId, pageSize:20}" transaction="force-new" ignore-error="true"/>
+                        <script><![CDATA[
+                            const pages = ec.resource.script('component://mr-boss/service/ironstone/purchasing/Orders.js')
+                            linkedKinds = pages.linkedKinds({agreements: agreementsOut?.releaseRows, sources: sourcesOut?.sourceRows,
+                                returns: returnsOut?.returnRows}, sharedLinks)
+                            recordFacts = po.facts
+                            orderAlerts = pages.alertsOf(po, rev)
+                            orderReturnable = purchasing.capabilities.buy && ['OrderApproved', 'OrderSent', 'OrderProcessing', 'OrderCompleted'].includes(po.statusId)
+                        ]]></script>
+                    </actions>
                     <widgets>
                         <context record-entity="mantle.order.OrderHeader" record-id="${orderId}"
                                 title="Purchase order ${orderId} · ${po.supplierName}"/>
@@ -264,181 +288,225 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container style="col-12 col-md m-record-title">
                                     <container style="row items-center q-gutter-x-sm">
                                         <label text="Purchase order ${orderId}" type="h5"/>
-                                        <label text="${po.supplierName}" type="span" style="text-subtitle1 m-muted"/>
+                                        <label text="${po.orderName}" type="span" style="text-subtitle1" condition="po.orderName"/>
                                     </container>
-                                    <label text="${[po.orderName, po.organizationName, 'Revision ' + po.orderRevision,
-                                            po.totalText ? 'total ' + po.totalText : ''].filter(Boolean).join(' · ')}"
-                                            type="div" style="text-caption m-muted"/>
+                                    <label text="${po.supplierName}" type="span"/>
+                                    <section-include name="RecordFacts" location="component://mr-boss/template/OrderPageParts.xml"/>
                                 </container>
-                                <container style="col-12 col-md-auto m-record-status">
+                                <container style="col-12 col-md-auto m-record-status m-status-with-actions">
                                     <status-bar id="PurchaseOrderStatusBar" status-id="${po.statusId}" status-flow-id="Default"
                                             stages="${po.stageStatusIds}" read-only="true" labels="${poStatusLabels}"/>
-                                </container>
-                            </container>
-                            <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
-                                <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
-                                    <link url="placeOrder" link-type="hidden-form" text="Place" icon="sym_o_send" btn-type="primary"
-                                            condition="primaryAction == 'place'" parameter-map="{orderId:orderId}"
-                                            confirmation="Place purchase order ${orderId} with ${po.supplierName}?"/>
-                                    <container-dialog id="PurchaseOrderApprove" button-text="Approve" icon="sym_o_approval"
-                                            type="primary" width="520" title="Approve purchase order ${orderId}"
-                                            condition="primaryAction == 'approve'">
-                                        <form-single name="ApprovePurchaseOrder" transition="approveOrder" map="decisionValue">
-                                            <field name="orderId"><default-field><hidden/></default-field></field>
-                                            <field name="orderRevision"><default-field><hidden/></default-field></field>
-                                            <field name="operationKey"><default-field><hidden/></default-field></field>
-                                            <field name="reason"><default-field title="Note"><text-area rows="2"/></default-field></field>
-                                            <!-- P4: a budget Stop passes only with a budget overrider's reason -->
-                                            <field name="budgetOverrideReason">
-                                                <conditional-field condition="po.approval?.budgetResult == 'STOP'"
-                                                        title="Budget override reason"><text-line/></conditional-field>
-                                                <default-field><hidden/></default-field>
-                                            </field>
-                                            <field name="submitButton">
-                                                <default-field title="Approve revision ${po.orderRevision}"><submit/></default-field>
-                                            </field>
-                                        </form-single>
-                                    </container-dialog>
-                                    <container-dialog id="PurchaseOrderSend" button-text="Send" icon="sym_o_outgoing_mail"
-                                            type="primary" width="560" title="Send purchase order ${orderId} to ${po.supplierName}"
-                                            condition="primaryAction == 'send'">
-                                        <form-single name="SendPurchaseOrder" transition="sendOrder" map="sendValue">
-                                            <field name="orderId"><default-field><hidden/></default-field></field>
-                                            <field name="orderRevision"><default-field><hidden/></default-field></field>
-                                            <field name="operationKey"><default-field><hidden/></default-field></field>
-                                            <field name="toAddresses">
-                                                <default-field title="To" tooltip="Empty sends to the supplier's order address, else its primary one">
-                                                    <text-line/>
-                                                </default-field>
-                                            </field>
-                                            <field name="note"><default-field title="Message"><text-area rows="3"/></default-field></field>
-                                            <field name="submitButton">
-                                                <default-field title="Send revision ${po.orderRevision}"><submit/></default-field>
-                                            </field>
-                                        </form-single>
-                                        <label type="p" style="text-caption m-muted"
-                                                text="The PDF of the revision is attached and kept on the order; an address it was already sent to is not sent again."/>
-                                    </container-dialog>
-                                    <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print"
-                                            link-type="anchor-button" target-window="_blank" condition="act.print"/>
-                                    <!-- View map (design-crosscut §3.32) of the order's ship-to: the app's LocalMap with Mantle's
-                                        transactionAddress adapter (the address the order was made with, read only; its location is
-                                        chosen on the party's address, which the dialog links); offered only to a reader of the document
-                                        by Mantle's rules, when it has an address (MapLinks.js placeShown) -->
-                                    <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${ec.l10n.localize('Order')} ${orderId}" width="760"
-                                            condition="ec.resource.script('component://mr-boss/service/ironstone/shared/MapLinks.js').placeShown('transactionAddress', {orderId: orderId})"
-                                            transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'transactionAddress', recordKey: JSON.stringify({orderId: orderId})}"/>
-                                    <button-menu text="More" icon="more_horiz" condition="act.hold || act.release || act.close
-                                            || act.cancel || act.clone || act.print || act.edit">
-                                        <container-dialog id="PurchaseOrderEdit" button-text="Edit order" icon="sym_o_edit"
-                                                width="560" title="Edit purchase order ${orderId}" condition="act.edit">
-                                            <form-single name="EditPurchaseOrder" transition="updateOrder" map="headerValue">
+                                    <container style="row items-center m-row-gap m-record-foot m-record-actions">
+                                        <link url="placeOrder" link-type="hidden-form" text="Place" icon="sym_o_send" btn-type="primary"
+                                                condition="primaryAction == 'place'" parameter-map="{orderId:orderId}"
+                                                confirmation="Place purchase order ${orderId} with ${po.supplierName}?"/>
+                                        <container-dialog id="PurchaseOrderApprove" button-text="Approve" icon="sym_o_approval"
+                                                type="primary" width="520" title="Approve purchase order ${orderId}"
+                                                condition="primaryAction == 'approve'">
+                                            <form-single name="ApprovePurchaseOrder" transition="approveOrder" map="decisionValue">
                                                 <field name="orderId"><default-field><hidden/></default-field></field>
-                                                <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
-                                                <field name="orderName"><default-field title="Reference"><text-line/></default-field></field>
-                                                <field name="facilityId">
-                                                    <default-field title="Receive at">
-                                                        <drop-down allow-empty="true">
-                                                            <dynamic-options transition="purchaseChoices" server-search="true"
-                                                                    min-length="0" parameter-map="{choice:'planFacilities',
-                                                                        selected:facilityId}"/>
-                                                        </drop-down>
-                                                    </default-field>
-                                                </field>
-                                                <!-- P9: the draft's delivery date and terms -->
-                                                <field name="estimatedDeliveryDate">
-                                                    <default-field title="Delivery by"><date-time type="date"/></default-field>
-                                                </field>
-                                                <field name="settlementTermId">
-                                                    <default-field title="Payment term">
-                                                        <drop-down allow-empty="true">
-                                                            <entity-options key="${settlementTermId}" text="${description}">
-                                                                <entity-find entity-name="mantle.account.invoice.SettlementTerm">
-                                                                    <order-by field-name="description"/>
-                                                                </entity-find>
-                                                            </entity-options>
-                                                        </drop-down>
-                                                    </default-field>
-                                                </field>
-                                                <field name="tradeTermEnumId">
-                                                    <default-field title="Incoterm">
-                                                        <drop-down allow-empty="true">
-                                                            <entity-options key="${enumId}" text="${description}">
-                                                                <entity-find entity-name="moqui.basic.Enumeration">
-                                                                    <econdition field-name="parentEnumId" value="TtInco"/>
-                                                                    <order-by field-name="description"/>
-                                                                </entity-find>
-                                                            </entity-options>
-                                                        </drop-down>
-                                                    </default-field>
-                                                </field>
-                                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
-                                            </form-single>
-                                        </container-dialog>
-                                        <container-dialog id="PurchaseOrderHold" button-text="Hold" icon="sym_o_pause" width="520"
-                                                title="Hold purchase order ${orderId}" condition="act.hold">
-                                            <form-single name="HoldPurchaseOrder" transition="holdOrder">
-                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
-                                                <field name="holdComment">
-                                                    <default-field title="Reason"><text-area rows="2"/></default-field>
+                                                <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                <field name="operationKey"><default-field><hidden/></default-field></field>
+                                                <field name="reason"><default-field title="Note"><text-area rows="2"/></default-field></field>
+                                                <!-- P4: a budget Stop passes only with a budget overrider's reason -->
+                                                <field name="budgetOverrideReason">
+                                                    <conditional-field condition="po.approval?.budgetResult == 'STOP'"
+                                                            title="Budget override reason"><text-line/></conditional-field>
+                                                    <default-field><hidden/></default-field>
                                                 </field>
                                                 <field name="submitButton">
-                                                    <default-field title="Hold">
-                                                        <submit confirmation="Hold purchase order ${orderId}? A purchase approver releases it."/>
+                                                    <default-field title="Approve revision ${po.orderRevision}"><submit/></default-field>
+                                                </field>
+                                            </form-single>
+                                        </container-dialog>
+                                        <container-dialog id="PurchaseOrderSend" button-text="Send" icon="sym_o_outgoing_mail"
+                                                type="primary" width="560" title="Send purchase order ${orderId} to ${po.supplierName}"
+                                                condition="primaryAction == 'send'">
+                                            <form-single name="SendPurchaseOrder" transition="sendOrder" map="sendValue">
+                                                <field name="orderId"><default-field><hidden/></default-field></field>
+                                                <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                <field name="operationKey"><default-field><hidden/></default-field></field>
+                                                <field name="toAddresses">
+                                                    <default-field title="To" tooltip="Empty sends to the supplier's order address, else its primary one">
+                                                        <text-line/>
                                                     </default-field>
                                                 </field>
-                                            </form-single>
-                                        </container-dialog>
-                                        <container-dialog id="PurchaseOrderRelease" button-text="Release hold" icon="sym_o_play_arrow"
-                                                width="520" title="Release the purchase hold of ${orderId}" condition="act.release">
-                                            <form-single name="ReleasePurchaseHold" transition="releaseHold">
-                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
-                                                <field name="orderHoldReasonId" from="po.purchaseHoldId"><default-field><hidden/></default-field></field>
-                                                <field name="releaseComment">
-                                                    <default-field title="Comment"><text-area rows="2"/></default-field>
-                                                </field>
-                                                <field name="submitButton"><default-field title="Release"><submit/></default-field></field>
-                                            </form-single>
-                                        </container-dialog>
-                                        <container-dialog id="PurchaseOrderClose" button-text="Close remainder" icon="sym_o_block"
-                                                width="520" title="Close what is left of ${orderId}" condition="act.close">
-                                            <form-single name="ClosePurchaseRemainder" transition="closeRemainder">
-                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
-                                                <field name="reason"><default-field title="Reason" required="true"><text-line/></default-field></field>
+                                                <field name="note"><default-field title="Message"><text-area rows="3"/></default-field></field>
                                                 <field name="submitButton">
-                                                    <default-field title="Close remainder">
-                                                        <submit type="danger" confirmation="Close what is left to receive on purchase order ${orderId}?"/>
-                                                    </default-field>
+                                                    <default-field title="Send revision ${po.orderRevision}"><submit/></default-field>
                                                 </field>
                                             </form-single>
+                                            <label type="p" style="text-caption m-muted"
+                                                    text="The PDF of the revision is attached and kept on the order; an address it was already sent to is not sent again."/>
                                         </container-dialog>
-                                        <link url="cloneOrder" link-type="hidden-form-link" text="Clone" icon="sym_o_content_copy"
-                                                condition="act.clone" parameter-map="{orderId:orderId}"
-                                                confirmation="A new draft with the lines of ${orderId}?"/>
-                                        <container-dialog id="PurchaseOrderPrintAsOf" button-text="Print as of" icon="sym_o_history"
-                                                width="480" title="Purchase order ${orderId} as of" condition="act.print">
-                                            <form-single name="PrintAsOf" transition="asOf">
-                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
-                                                <field name="printAsOf"><default-field title="Date and time"><date-time/></default-field></field>
-                                                <field name="submitButton"><default-field title="Show"><submit/></default-field></field>
-                                            </form-single>
-                                        </container-dialog>
-                                        <container-dialog id="PurchaseOrderCancel" button-text="Cancel order" icon="sym_o_cancel"
-                                                width="520" title="Cancel purchase order ${orderId}" condition="act.cancel">
-                                            <form-single name="CancelPurchaseOrder" transition="cancelOrder">
-                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
-                                                <field name="reason"><default-field title="Reason" required="true"><text-line/></default-field></field>
-                                                <field name="submitButton">
-                                                    <default-field title="Cancel order">
-                                                        <submit type="danger" confirmation="Cancel purchase order ${orderId}?"/>
-                                                    </default-field>
-                                                </field>
-                                            </form-single>
-                                        </container-dialog>
-                                    </button-menu>
+                                        <section-include name="PurchasingOrderChange" location="component://mr-boss/template/PurchasingOrderRevisions.xml"/>
+                                        <button-menu text="More" icon="more_horiz">
+                                            <container-dialog id="PurchaseOrderEdit" button-text="Edit order" icon="sym_o_edit"
+                                                    width="560" title="Edit purchase order ${orderId}" condition="act.edit">
+                                                <form-single name="EditPurchaseOrder" transition="updateOrder" map="headerValue">
+                                                    <field name="orderId"><default-field><hidden/></default-field></field>
+                                                    <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
+                                                    <field name="orderName"><default-field title="Reference"><text-line/></default-field></field>
+                                                    <field name="facilityId">
+                                                        <default-field title="Receive at">
+                                                            <drop-down allow-empty="true">
+                                                                <dynamic-options transition="purchaseChoices" server-search="true"
+                                                                        min-length="0" parameter-map="{choice:'planFacilities',
+                                                                            selected:facilityId}"/>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
+                                                    <!-- P9: the draft's delivery date and terms -->
+                                                    <field name="estimatedDeliveryDate">
+                                                        <default-field title="Delivery by"><date-time type="date"/></default-field>
+                                                    </field>
+                                                    <field name="settlementTermId">
+                                                        <default-field title="Payment term">
+                                                            <drop-down allow-empty="true">
+                                                                <entity-options key="${settlementTermId}" text="${description}">
+                                                                    <entity-find entity-name="mantle.account.invoice.SettlementTerm">
+                                                                        <order-by field-name="description"/>
+                                                                    </entity-find>
+                                                                </entity-options>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="tradeTermEnumId">
+                                                        <default-field title="Incoterm">
+                                                            <drop-down allow-empty="true">
+                                                                <entity-options key="${enumId}" text="${description}">
+                                                                    <entity-find entity-name="moqui.basic.Enumeration">
+                                                                        <econdition field-name="parentEnumId" value="TtInco"/>
+                                                                        <order-by field-name="description"/>
+                                                                    </entity-find>
+                                                                </entity-options>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                                </form-single>
+                                            </container-dialog>
+                                            <container-dialog id="PurchaseOrderHold" button-text="Hold" icon="sym_o_pause" width="520"
+                                                    title="Hold purchase order ${orderId}" condition="act.hold">
+                                                <form-single name="HoldPurchaseOrder" transition="holdOrder">
+                                                    <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                    <field name="holdComment">
+                                                        <default-field title="Reason"><text-area rows="2"/></default-field>
+                                                    </field>
+                                                    <field name="submitButton">
+                                                        <default-field title="Hold">
+                                                            <submit confirmation="Hold purchase order ${orderId}? A purchase approver releases it."/>
+                                                        </default-field>
+                                                    </field>
+                                                </form-single>
+                                            </container-dialog>
+                                            <container-dialog id="PurchaseOrderClose" button-text="Close remainder" icon="sym_o_block"
+                                                    width="520" title="Close what is left of ${orderId}" condition="act.close">
+                                                <form-single name="ClosePurchaseRemainder" transition="closeRemainder">
+                                                    <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                    <field name="reason"><default-field title="Reason" required="true"><text-line/></default-field></field>
+                                                    <field name="submitButton">
+                                                        <default-field title="Close remainder">
+                                                            <submit type="danger" confirmation="Close what is left to receive on purchase order ${orderId}?"/>
+                                                        </default-field>
+                                                    </field>
+                                                </form-single>
+                                            </container-dialog>
+                                            <link url="cloneOrder" link-type="hidden-form-link" text="Clone" icon="sym_o_content_copy"
+                                                    condition="act.clone" parameter-map="{orderId:orderId}"
+                                                    confirmation="A new draft with the lines of ${orderId}?"/>
+                                            <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print"
+                                                    link-type="anchor-button" target-window="_blank" condition="act.print"/>
+                                            <container-dialog id="PurchaseOrderPrintAsOf" button-text="Print as of" icon="sym_o_history"
+                                                    width="480" title="Purchase order ${orderId} as of" condition="act.print">
+                                                <form-single name="PrintAsOf" transition="asOf">
+                                                    <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                    <field name="printAsOf"><default-field title="Date and time"><date-time/></default-field></field>
+                                                    <field name="submitButton"><default-field title="Show"><submit/></default-field></field>
+                                                </form-single>
+                                            </container-dialog>
+                                            <!-- View map (design-crosscut §3.32) of the order's ship-to: the app's LocalMap with Mantle's
+                                                transactionAddress adapter (the address the order was made with, read only; its location is
+                                                chosen on the party's address, which the dialog links); offered only to a reader of the document
+                                                by Mantle's rules, when it has an address (MapLinks.js placeShown) -->
+                                            <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${ec.l10n.localize('Order')} ${orderId}" width="760"
+                                                    condition="ec.resource.script('component://mr-boss/service/ironstone/shared/MapLinks.js').placeShown('transactionAddress', {orderId: orderId})"
+                                                    transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'transactionAddress', recordKey: JSON.stringify({orderId: orderId})}"/>
+                                            <!-- who changed what and when, and the holds that were released -->
+                                            <container-dialog id="PurchaseOrderChangesLog" button-text="Changes log" icon="sym_o_history"
+                                                    width="900" title="Changes of purchase order ${orderId}"
+                                                    condition="po.historyRows.length || po.holdRows.length">
+                                                <section name="PurchaseOrderHoldListShown" condition="po.holdRows.length"><widgets>
+                                                <form-list name="PurchaseOrderHoldList" list="po.holdRows" skip-form="true" paginate="false">
+                                                    <field name="typeText"><default-field title="Hold"><display/></default-field></field>
+                                                    <field name="comment"><default-field title="Reason"><display/></default-field></field>
+                                                    <field name="placedText"><default-field title="Placed"><display/></default-field></field>
+                                                    <field name="releasedText"><default-field title="Released"><display/></default-field></field>
+                                                    <columns type="mobile">
+                                                        <column><field-ref name="typeText"/><field-ref name="comment"/></column>
+                                                        <column><field-ref name="releasedText"/></column>
+                                                    </columns>
+                                                </form-list>
+                                                </widgets></section>
+                                                <form-list name="PurchaseOrderHistory" list="po.historyRows" skip-form="true" paginate="false">
+                                                    <field name="changedText"><default-field title="When"><display/></default-field></field>
+                                                    <field name="whatText"><default-field title="Changed"><display/></default-field></field>
+                                                    <field name="fromText"><default-field title="From"><display/></default-field></field>
+                                                    <field name="toText"><default-field title="To"><display/></default-field></field>
+                                                    <field name="byText"><default-field title="By"><display/></default-field></field>
+                                                    <columns type="mobile">
+                                                        <column><field-ref name="whatText"/><field-ref name="changedText"/></column>
+                                                        <column><field-ref name="toText"/></column>
+                                                    </columns>
+                                                </form-list>
+                                            </container-dialog>
+                                            <container-dialog id="PurchaseOrderCancel" button-text="Cancel order" icon="sym_o_cancel"
+                                                    width="520" title="Cancel purchase order ${orderId}" condition="act.cancel">
+                                                <form-single name="CancelPurchaseOrder" transition="cancelOrder">
+                                                    <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                    <field name="reason"><default-field title="Reason" required="true"><text-line/></default-field></field>
+                                                    <field name="submitButton">
+                                                        <default-field title="Cancel order">
+                                                            <submit type="danger" confirmation="Cancel purchase order ${orderId}?"/>
+                                                        </default-field>
+                                                    </field>
+                                                </form-single>
+                                            </container-dialog>
+                                        </button-menu>
+                                    </container>
                                 </container>
                             </container>
                         </container>
+                        <!-- ===== what stands out, a line each with its one action ===== -->
+                        <section name="PurchaseOrderAlerts" condition="orderAlerts.length">
+                            <widgets>
+                                <container style="q-card m-container-box ${orderAlerts.some(row =&gt; row.level == 'warning') ? 'm-box-warning' : 'm-box-info'} q-px-md q-py-xs">
+                                    <section-iterate name="PurchaseOrderAlertRows" list="orderAlerts" entry="alert">
+                                        <widgets>
+                                            <container style="row items-center no-wrap q-py-xs">
+                                                <container style="col">
+                                                    <label type="div" text="${alert.text}"/>
+                                                    <label type="div" text="${alert.note}" style="text-caption m-muted" condition="alert.note"/>
+                                                </container>
+                                                <container style="col-auto q-pl-sm">
+                                                    <container-dialog id="PurchaseOrderRelease" button-text="Release hold" icon="sym_o_play_arrow"
+                                                            width="520" title="Release the purchase hold of ${orderId}" condition="alert.action == 'release'">
+                                                        <form-single name="ReleasePurchaseHold" transition="releaseHold">
+                                                            <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                            <field name="orderHoldReasonId" from="po.purchaseHoldId"><default-field><hidden/></default-field></field>
+                                                            <field name="releaseComment">
+                                                                <default-field title="Comment"><text-area rows="2"/></default-field>
+                                                            </field>
+                                                            <field name="submitButton"><default-field title="Release"><submit/></default-field></field>
+                                                        </form-single>
+                                                    </container-dialog>
+                                                </container>
+                                            </container>
+                                        </widgets>
+                                    </section-iterate>
+                                </container>
+                            </widgets>
+                        </section>
                         <section name="PurchaseOrderAsOf" condition="printAsOfUrl">
                             <widgets>
                                 <container-box>
@@ -450,281 +518,326 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-box>
                             </widgets>
                         </section>
-                        <section name="PurchaseOrderHeld" condition="po.held">
-                            <widgets>
-                                <container-box type="warning">
-                                    <box-header title="On hold"/>
-                                    <box-body>
-                                        <label type="p" text="${po.holdText}"/>
-                                    </box-body>
-                                </container-box>
-                            </widgets>
-                        </section>
-                        <container-row>
-                            <row-col md="6">
-                                <container-box>
-                                    <box-header title="Details"/>
-                                    <box-body>
-                                        <label text="Buyer: ${po.organizationName}" type="div"/>
-                                        <label text="Supplier: ${po.supplierName}" type="div"/>
-                                        <label text="Supplier reference: ${po.supplierReference}" type="div"
-                                                condition="po.supplierReference"/>
-                                        <label text="Receive at: ${po.facilityName}" type="div" condition="po.facilityName"/>
-                                        <label text="Terms: ${po.termsText}" type="div" condition="po.termsText"/>
-                                        <label text="Currency: ${po.currencyUomId}" type="div"/>
-                                        <label text="Entered ${po.entryText}" type="div" style="m-muted"/>
-                                        <label text="Placed ${po.placedText}" type="div" style="m-muted" condition="po.placedText"/>
-                                        <label text="Approved ${po.approvedText}" type="div" style="m-muted"
-                                                condition="po.approvedText"/>
-                                    </box-body>
-                                </container-box>
-                            </row-col>
-                            <row-col md="6">
-                                <!-- P4: the approval's steps, budget, decisions and Refuse -->
-                                <section-include name="PurchasingOrderApprovals"
-                                        location="component://mr-boss/template/PurchasingOrderApprovals.xml"/>
-                            </row-col>
-                        </container-row>
-                        <container-box>
-                            <box-header title="Lines · ${po.itemRows.length}"/>
-                            <box-toolbar>
-                                <container-dialog id="PurchaseOrderAddLine" button-text="Add line" icon="sym_o_add" width="640"
-                                        title="Add a line to ${orderId}" condition="act.edit">
-                                    <form-single name="AddPurchaseOrderLine" transition="storeLine" map="lineValue">
-                                        <field name="orderId"><default-field><hidden/></default-field></field>
-                                        <field name="productId">
-                                            <default-field title="Product">
-                                                <drop-down allow-empty="false">
-                                                    <dynamic-options transition="purchaseChoices" server-search="true" min-length="0"
-                                                            parameter-map="{choice:'orderProducts'}"/>
-                                                </drop-down>
-                                            </default-field>
-                                        </field>
-                                        <field name="quantity"><default-field title="Quantity"><text-line size="8"/></default-field></field>
-                                        <field name="unitAmount">
-                                            <default-field title="Unit price" tooltip="Empty takes the supplier's price">
-                                                <text-line size="10"/>
-                                            </default-field>
-                                        </field>
-                                        <field name="requiredByDate"><default-field title="Required by"><date-time type="date"/></default-field></field>
-                                        <field name="costCenterId">
-                                            <default-field title="Cost centre">
-                                                <drop-down allow-empty="true">
-                                                    <dynamic-options transition="purchaseChoices" server-search="true" min-length="0"
-                                                            parameter-map="{choice:'costCenters'}"/>
-                                                </drop-down>
-                                            </default-field>
-                                        </field>
-                                        <field name="itemDescription"><default-field title="Description"><text-line/></default-field></field>
-                                        <field name="submitButton"><default-field title="Add line"><submit/></default-field></field>
-                                        <field-layout>
-                                            <field-ref name="productId"/>
-                                            <field-row>
-                                                <field-ref name="quantity"/>
-                                                <field-ref name="unitAmount"/>
-                                            </field-row>
-                                            <field-row>
-                                                <field-ref name="requiredByDate"/>
-                                                <field-ref name="costCenterId"/>
-                                            </field-row>
-                                            <field-ref name="itemDescription"/>
-                                            <field-ref name="submitButton"/>
-                                        </field-layout>
-                                    </form-single>
-                                </container-dialog>
-                            </box-toolbar>
-                            <box-body-nopad>
-                                <form-list name="PurchaseOrderLines" list="po.itemRows" skip-form="true" paginate="false">
-                                    <field name="orderItemSeqId"><default-field title="#"><display/></default-field></field>
-                                    <field name="productText">
-                                        <default-field title="Product">
-                                            <label text="${productText || description}" type="div"/>
-                                            <label text="${description}" type="div" style="text-caption m-muted"
-                                                    condition="productText &amp;&amp; description"/>
-                                            <label text="Cost centre: ${costCenterText}" type="div" style="text-caption m-muted"
-                                                    condition="costCenterText"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="quantityText" align="right">
-                                        <default-field title="Ordered"><label text="${quantityText} ${unitText}" type="span"/></default-field>
-                                    </field>
-                                    <field name="cancelledText" align="right"><default-field title="Cancelled"><display/></default-field></field>
-                                    <field name="receivedText" align="right">
-                                        <default-field title="Received">
-                                            <label text="${isService ? acceptedText + ' accepted' : receivedText}" type="span"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="billedText" align="right"><default-field title="Billed"><display/></default-field></field>
-                                    <field name="priceText" align="right">
-                                        <default-field title="Price"><label text="${priceText}" type="span" style="text-no-wrap"/></default-field>
-                                    </field>
-                                    <field name="amountText" align="right">
-                                        <default-field title="Amount">
-                                            <label text="${amountText}" type="span" style="text-no-wrap text-weight-medium"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="requiredText"><default-field title="Required by"><display/></default-field></field>
-                                    <field name="actions">
-                                        <default-field title="">
-                                            <container-dialog id="EditLine_${orderItemSeqId}" button-text="Edit" icon="sym_o_edit"
-                                                    width="560" title="Edit line ${orderItemSeqId}" condition="act.edit">
-                                                <form-single name="EditPurchaseOrderLine" transition="storeLine">
-                                                    <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
-                                                    <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
-                                                    <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
+                        <container style="m-record-body">
+                            <container style="m-record-columns">
+                                <container style="m-record-main">
+                                    <container-box>
+                                        <box-header title="Lines · ${po.itemRows.length}"/>
+                                        <box-toolbar>
+                                            <container-dialog id="PurchaseOrderAddLine" button-text="Add line" icon="sym_o_add" width="640"
+                                                    title="Add a line to ${orderId}" condition="act.edit">
+                                                <form-single name="AddPurchaseOrderLine" transition="storeLine" map="lineValue">
+                                                    <field name="orderId"><default-field><hidden/></default-field></field>
+                                                    <field name="productId">
+                                                        <default-field title="Product">
+                                                            <drop-down allow-empty="false">
+                                                                <dynamic-options transition="purchaseChoices" server-search="true" min-length="0"
+                                                                        parameter-map="{choice:'orderProducts'}"/>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="itemTypeEnumId">
+                                                        <default-field title="Bought as">
+                                                            <drop-down allow-empty="false" no-current-selected-key="ItemProduct">
+                                                                <option key="ItemProduct" text="Goods or a service"/>
+                                                                <option key="ItemInventory" text="Inventory"/>
+                                                                <option key="ItemAsset" text="Fixed asset"/>
+                                                                <option key="ItemExpSupplies" text="Supplies"/>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
                                                     <field name="quantity"><default-field title="Quantity"><text-line size="8"/></default-field></field>
-                                                    <field name="unitAmount"><default-field title="Unit price"><text-line size="10"/></default-field></field>
+                                                    <field name="quantityUomId">
+                                                        <default-field title="Unit" tooltip="Empty takes the product's own unit">
+                                                            <drop-down allow-empty="true">
+                                                                <dynamic-options transition="purchaseChoices" parameter-map="{choice:'lineUnits'}">
+                                                                    <depends-on field="productId"/></dynamic-options>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="unitAmount">
+                                                        <default-field title="Unit price" tooltip="Empty takes the supplier's price">
+                                                            <text-line size="10"/>
+                                                        </default-field>
+                                                    </field>
                                                     <field name="requiredByDate"><default-field title="Required by"><date-time type="date"/></default-field></field>
                                                     <field name="costCenterId">
                                                         <default-field title="Cost centre">
                                                             <drop-down allow-empty="true">
-                                                                <dynamic-options transition="purchaseChoices" server-search="true"
-                                                                        min-length="0" parameter-map="{choice:'costCenters', selected:costCenterId}"/>
+                                                                <dynamic-options transition="purchaseChoices" server-search="true" min-length="0"
+                                                                        parameter-map="{choice:'costCenters'}"/>
                                                             </drop-down>
                                                         </default-field>
                                                     </field>
-                                                    <field name="itemDescription" from="description">
-                                                        <default-field title="Description"><text-line/></default-field>
-                                                    </field>
-                                                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                                    <field name="itemDescription"><default-field title="Description"><text-line/></default-field></field>
+                                                    <field name="submitButton"><default-field title="Add line"><submit/></default-field></field>
+                                                    <field-layout>
+                                                        <field-row>
+                                                            <field-ref name="productId"/>
+                                                            <field-ref name="itemTypeEnumId"/>
+                                                        </field-row>
+                                                        <field-row>
+                                                            <field-ref name="quantity"/>
+                                                            <field-ref name="quantityUomId"/>
+                                                            <field-ref name="unitAmount"/>
+                                                        </field-row>
+                                                        <field-row>
+                                                            <field-ref name="requiredByDate"/>
+                                                            <field-ref name="costCenterId"/>
+                                                        </field-row>
+                                                        <field-ref name="itemDescription"/>
+                                                        <field-ref name="submitButton"/>
+                                                    </field-layout>
                                                 </form-single>
                                             </container-dialog>
-                                            <link url="deleteLine" link-type="hidden-form" text="Remove" icon="sym_o_delete"
-                                                    btn-type="danger" condition="act.edit"
-                                                    parameter-map="{orderId:orderId, orderItemSeqId:orderItemSeqId}"
-                                                    confirmation="Remove line ${orderItemSeqId} of ${orderId}?"/>
-                                            <container-dialog id="AcceptLine_${orderItemSeqId}" button-text="Record acceptance"
-                                                    icon="sym_o_task_alt" width="520" title="Accept line ${orderItemSeqId}"
-                                                    condition="act.accept &amp;&amp; canAccept">
-                                                <form-single name="AcceptServiceLine" transition="acceptService">
-                                                    <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
-                                                    <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
-                                                    <field name="operationKey" from="acceptKey + '-' + orderItemSeqId"><default-field><hidden/></default-field></field>
-                                                    <field name="acceptedQuantity" from="openText">
-                                                        <default-field title="Accepted quantity"><text-line size="8"/></default-field>
+                                            <container-dialog id="PurchaseOrderAddCharge" button-text="Add charge" icon="sym_o_add_card" width="560"
+                                                    title="Add a charge to ${orderId}" condition="act.edit">
+                                                <form-single name="AddPurchaseOrderCharge" transition="storeLine" map="lineValue">
+                                                    <field name="orderId"><default-field><hidden/></default-field></field>
+                                                    <field name="itemTypeEnumId">
+                                                        <default-field title="Charge">
+                                                            <drop-down allow-empty="false" no-current-selected-key="ItemShipping">
+                                                                <option key="ItemShipping" text="Shipping"/>
+                                                                <option key="ItemFee" text="Fee"/>
+                                                                <option key="ItemMiscCharge" text="Other charge"/>
+                                                            </drop-down>
+                                                        </default-field>
                                                     </field>
-                                                    <field name="acceptedDate"><default-field title="Accepted on"><date-time/></default-field></field>
-                                                    <field name="comments"><default-field title="Evidence and comments"><text-area rows="2"/></default-field></field>
-                                                    <field name="submitButton"><default-field title="Record acceptance"><submit/></default-field></field>
+                                                    <field name="unitAmount"><default-field title="Amount"><text-line size="10"/></default-field></field>
+                                                    <field name="itemDescription"><default-field title="What it is for"><text-line/></default-field></field>
+                                                    <field name="costCenterId">
+                                                        <default-field title="Cost centre">
+                                                            <drop-down allow-empty="true">
+                                                                <dynamic-options transition="purchaseChoices" server-search="true" min-length="0"
+                                                                        parameter-map="{choice:'costCenters'}"/>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="submitButton"><default-field title="Add charge"><submit/></default-field></field>
+                                                    <field-layout>
+                                                        <field-row>
+                                                            <field-ref name="itemTypeEnumId"/>
+                                                            <field-ref name="unitAmount"/>
+                                                        </field-row>
+                                                        <fields-not-referenced/>
+                                                    </field-layout>
                                                 </form-single>
                                             </container-dialog>
-                                        </default-field>
-                                    </field>
-                                    <columns type="mobile">
-                                        <column><field-ref name="productText"/><field-ref name="quantityText"/></column>
-                                        <column><field-ref name="amountText"/><field-ref name="actions"/></column>
-                                    </columns>
-                                </form-list>
-                                <label type="p" style="m-muted q-pa-sm q-mb-none" condition="!po.itemRows.length"
-                                        text="${act.edit ? 'No lines yet. Add one with Add line, then place the order.' : 'This order has no lines.'}"/>
-                                <container style="row justify-end q-pa-sm">
-                                    <label text="Total ${po.totalText}" type="span" style="text-subtitle1 text-weight-medium"/>
+                                        </box-toolbar>
+                                        <box-body-nopad>
+                                            <form-list name="PurchaseOrderLines" list="po.itemRows" skip-form="true" paginate="false">
+                                                <field name="orderItemSeqId"><default-field title="#"><display/></default-field></field>
+                                                <field name="productText">
+                                                    <default-field title="Product">
+                                                        <label text="${productText || description}" type="div"/>
+                                                        <label text="${description}" type="div" style="text-caption m-muted"
+                                                                condition="productText &amp;&amp; description"/>
+                                                        <label text="${kindText}" type="div" style="text-caption m-muted" condition="kindText"/>
+                                                        <label text="Cost centre: ${costCenterText}" type="div" style="text-caption m-muted"
+                                                                condition="costCenterText"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="quantityText" align="right">
+                                                    <default-field title="Ordered"><label text="${quantityText} ${unitText}" type="span"/></default-field>
+                                                </field>
+                                                <field name="cancelledText" align="right"><default-field title="Cancelled"><display/></default-field></field>
+                                                <field name="receivedText" align="right">
+                                                    <default-field title="Received">
+                                                        <label text="${isService ? acceptedText + ' ' + ec.l10n.localize('accepted') : receivedText}" type="span"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="billedText" align="right"><default-field title="Billed"><display/></default-field></field>
+                                                <field name="priceText" align="right">
+                                                    <default-field title="Price"><label text="${priceText}" type="span" style="text-no-wrap"/></default-field>
+                                                </field>
+                                                <field name="amountText" align="right">
+                                                    <default-field title="Amount">
+                                                        <label text="${amountText}" type="span" style="text-no-wrap text-weight-medium"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="requiredText"><default-field title="Required by"><display/></default-field></field>
+                                                <field name="actions">
+                                                    <default-field title="">
+                                                        <container-dialog id="EditLine_${orderItemSeqId}" button-text="Edit" icon="sym_o_edit"
+                                                                width="560" title="Edit line ${orderItemSeqId}" condition="act.edit &amp;&amp; !isCharge">
+                                                            <form-single name="EditPurchaseOrderLine" transition="storeLine">
+                                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
+                                                                <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
+                                                                <field name="productId"><default-field><hidden/></default-field></field>
+                                                                <field name="itemTypeEnumId">
+                                                                    <default-field title="Bought as">
+                                                                        <drop-down allow-empty="false" no-current-selected-key="ItemProduct">
+                                                                            <option key="ItemProduct" text="Goods or a service"/>
+                                                                            <option key="ItemInventory" text="Inventory"/>
+                                                                            <option key="ItemAsset" text="Fixed asset"/>
+                                                                            <option key="ItemExpSupplies" text="Supplies"/>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="quantity"><default-field title="Quantity"><text-line size="8"/></default-field></field>
+                                                                <field name="quantityUomId">
+                                                                    <default-field title="Unit" tooltip="Empty takes the product's own unit">
+                                                                        <drop-down allow-empty="true">
+                                                                            <dynamic-options transition="purchaseChoices" parameter-map="{choice:'lineUnits', selected:quantityUomId}">
+                                                                                <depends-on field="productId"/></dynamic-options>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="unitAmount"><default-field title="Unit price"><text-line size="10"/></default-field></field>
+                                                                <field name="requiredByDate"><default-field title="Required by"><date-time type="date"/></default-field></field>
+                                                                <field name="costCenterId">
+                                                                    <default-field title="Cost centre">
+                                                                        <drop-down allow-empty="true">
+                                                                            <dynamic-options transition="purchaseChoices" server-search="true"
+                                                                                    min-length="0" parameter-map="{choice:'costCenters', selected:costCenterId}"/>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="itemDescription" from="description">
+                                                                    <default-field title="Description"><text-line/></default-field>
+                                                                </field>
+                                                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                        <container-dialog id="EditCharge_${orderItemSeqId}" button-text="Edit" icon="sym_o_edit"
+                                                                width="560" title="Edit charge ${orderItemSeqId}" condition="act.edit &amp;&amp; isCharge">
+                                                            <form-single name="EditPurchaseOrderCharge" transition="storeLine">
+                                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
+                                                                <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
+                                                                <field name="itemTypeEnumId">
+                                                                    <default-field title="Charge">
+                                                                        <drop-down allow-empty="false" no-current-selected-key="ItemShipping">
+                                                                            <option key="ItemShipping" text="Shipping"/>
+                                                                            <option key="ItemFee" text="Fee"/>
+                                                                            <option key="ItemMiscCharge" text="Other charge"/>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="unitAmount"><default-field title="Amount"><text-line size="10"/></default-field></field>
+                                                                <field name="itemDescription" from="description">
+                                                                    <default-field title="What it is for"><text-line/></default-field>
+                                                                </field>
+                                                                <field name="costCenterId">
+                                                                    <default-field title="Cost centre">
+                                                                        <drop-down allow-empty="true">
+                                                                            <dynamic-options transition="purchaseChoices" server-search="true" min-length="0"
+                                                                                    parameter-map="{choice:'costCenters', selected:costCenterId}"/>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                        <link url="deleteLine" link-type="hidden-form" text="Remove" icon="sym_o_delete"
+                                                                btn-type="danger" condition="act.edit"
+                                                                parameter-map="{orderId:orderId, orderItemSeqId:orderItemSeqId}"
+                                                                confirmation="Remove line ${orderItemSeqId} of ${orderId}?"/>
+                                                        <container-dialog id="AcceptLine_${orderItemSeqId}" button-text="Record acceptance"
+                                                                icon="sym_o_task_alt" width="520" title="Accept line ${orderItemSeqId}"
+                                                                condition="act.accept &amp;&amp; canAccept">
+                                                            <form-single name="AcceptServiceLine" transition="acceptService">
+                                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
+                                                                <field name="operationKey" from="acceptKey + '-' + orderItemSeqId"><default-field><hidden/></default-field></field>
+                                                                <field name="acceptedQuantity" from="openText">
+                                                                    <default-field title="Accepted quantity"><text-line size="8"/></default-field>
+                                                                </field>
+                                                                <field name="acceptedDate"><default-field title="Accepted on"><date-time/></default-field></field>
+                                                                <field name="comments"><default-field title="Evidence and comments"><text-area rows="2"/></default-field></field>
+                                                                <field name="submitButton"><default-field title="Record acceptance"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                    </default-field>
+                                                </field>
+                                                <columns type="mobile">
+                                                    <column><field-ref name="productText"/><field-ref name="quantityText"/></column>
+                                                    <column><field-ref name="amountText"/><field-ref name="actions"/></column>
+                                                </columns>
+                                            </form-list>
+                                            <label type="p" style="m-muted q-pa-sm q-mb-none" condition="!po.itemRows.length"
+                                                    text="${act.edit ? 'No lines yet. Add one with Add line, then place the order.' : 'This order has no lines.'}"/>
+                                            <container style="row justify-end q-pa-sm">
+                                                <label text="Total ${po.totalText}" type="span" style="text-subtitle1 text-weight-medium"/>
+                                            </container>
+                                        </box-body-nopad>
+                                    </container-box>
+                                    <section-include name="PurchasingOrderReceipts" location="component://mr-boss/template/PurchasingOrderReceipts.xml"/>
+                                    <section-include name="PurchasingOrderBills" location="component://mr-boss/template/PurchasingOrderBills.xml"/>
+                                    <section-include name="PurchasingOrderAcknowledgement" location="component://mr-boss/template/PurchasingOrderRevisions.xml"/>
+                                    <section-include name="PurchasingOrderDropShip" location="component://mr-boss/template/PurchasingOrderDropShip.xml"/>
+                                    <section-include name="PurchasingOrderRevisions" location="component://mr-boss/template/PurchasingOrderRevisions.xml"/>
+                                    <section name="PurchaseOrderSent" condition="po.contentRows.length || po.emailRows.length">
+                                        <widgets>
+                                            <container-box>
+                                                <box-header title="Documents and emails"/>
+                                                <box-body-nopad>
+                                                    <form-list name="PurchaseOrderDocuments" list="po.contentRows" skip-form="true" paginate="false">
+                                                        <field name="description">
+                                                            <default-field title="Document">
+                                                                <link url="${contentUrl}${orderContentId}" url-type="plain" text="${description}"
+                                                                        link-type="anchor" target-window="_blank" condition="canOpen"/>
+                                                                <label text="${description} (withheld)" condition="!canOpen"/>
+                                                            </default-field>
+                                                        </field>
+                                                        <field name="typeText"><default-field title="Kind"><display/></default-field></field>
+                                                        <field name="dateText"><default-field title="Stored"><display/></default-field></field>
+                                                        <columns type="mobile">
+                                                            <column><field-ref name="description"/></column>
+                                                            <column><field-ref name="dateText"/></column>
+                                                        </columns>
+                                                    </form-list>
+                                                    <form-list name="PurchaseOrderEmails" list="po.emailRows" skip-form="true" paginate="false">
+                                                        <field name="revisionText"><default-field title="Sent revision"><display/></default-field></field>
+                                                        <field name="toText"><default-field title="To"><display/></default-field></field>
+                                                        <field name="statusText"><default-field title="Status"><display/></default-field></field>
+                                                        <field name="sentText"><default-field title="When"><display/></default-field></field>
+                                                        <columns type="mobile">
+                                                            <column><field-ref name="revisionText"/><field-ref name="toText"/></column>
+                                                            <column><field-ref name="statusText"/></column>
+                                                        </columns>
+                                                    </form-list>
+                                                                    </box-body-nopad>
+                                            </container-box>
+                                        </widgets>
+                                    </section>
                                 </container>
-                            </box-body-nopad>
-                        </container-box>
-                        <!-- P9: Revisions and the supplier's acknowledgement (template/PurchasingOrderRevisions.xml) -->
-                        <section-include name="PurchasingOrderRevisions"
-                                location="component://mr-boss/template/PurchasingOrderRevisions.xml"/>
-                        <section-include name="PurchasingOrderAcknowledgement"
-                                location="component://mr-boss/template/PurchasingOrderRevisions.xml"/>
-                        <!-- P5: Receipts and inspection (template/PurchasingOrderReceipts.xml) -->
-                        <section-include name="PurchasingOrderReceipts"
-                                location="component://mr-boss/template/PurchasingOrderReceipts.xml"/>
-                        <section name="PurchaseOrderHolds" condition="po.holdRows.length">
-                            <widgets>
-                                <container-box>
-                                    <box-header title="Holds · ${po.holdRows.length}"/>
-                                    <box-body-nopad>
-                                        <form-list name="PurchaseOrderHoldList" list="po.holdRows" skip-form="true" paginate="false">
-                                            <field name="typeText"><default-field title="Hold"><display/></default-field></field>
-                                            <field name="comment"><default-field title="Reason"><display/></default-field></field>
-                                            <field name="placedText"><default-field title="Placed"><display/></default-field></field>
-                                            <field name="releasedText"><default-field title="Released"><display/></default-field></field>
-                                            <columns type="mobile">
-                                                <column><field-ref name="typeText"/><field-ref name="comment"/></column>
-                                                <column><field-ref name="releasedText"/></column>
-                                            </columns>
-                                        </form-list>
-                                    </box-body-nopad>
-                                </container-box>
-                            </widgets>
-                        </section>
-                        <section-include name="PurchasingOrderBills" location="component://mr-boss/template/PurchasingOrderBills.xml"/>
-                        <!-- P7: a drop-ship order's customer, parent order and delivery -->
-                        <section-include name="PurchasingOrderDropShip" location="component://mr-boss/template/PurchasingOrderDropShip.xml"/>
-                        <!-- P10: the purchase request lines the order's lines were sourced from -->
-                        <section-include name="PurchasingOrderSources" location="component://mr-boss/template/PurchasingOrderSources.xml"/>
-                        <!-- P8: the order's supplier returns -->
-                        <section-include name="PurchasingOrderReturns" location="component://mr-boss/template/PurchasingOrderReturns.xml"/>
-                        <!-- P13: the agreement releases on the order -->
-                        <section-include name="PurchasingOrderAgreements" location="component://mr-boss/template/PurchasingOrderAgreements.xml"/>
-                        <container-box>
-                            <box-header title="Documents and emails"/>
-                            <box-body-nopad>
-                                <form-list name="PurchaseOrderDocuments" list="po.contentRows" skip-form="true" paginate="false">
-                                    <field name="description">
-                                        <default-field title="Document">
-                                            <link url="${contentUrl}${orderContentId}" url-type="plain" text="${description}"
-                                                    link-type="anchor" target-window="_blank" condition="canOpen"/>
-                                            <label text="${description} (withheld)" condition="!canOpen"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="typeText"><default-field title="Kind"><display/></default-field></field>
-                                    <field name="dateText"><default-field title="Stored"><display/></default-field></field>
-                                    <columns type="mobile">
-                                        <column><field-ref name="description"/></column>
-                                        <column><field-ref name="dateText"/></column>
-                                    </columns>
-                                </form-list>
-                                <form-list name="PurchaseOrderEmails" list="po.emailRows" skip-form="true" paginate="false">
-                                    <field name="revisionText"><default-field title="Sent revision"><display/></default-field></field>
-                                    <field name="toText"><default-field title="To"><display/></default-field></field>
-                                    <field name="statusText"><default-field title="Status"><display/></default-field></field>
-                                    <field name="sentText"><default-field title="When"><display/></default-field></field>
-                                    <columns type="mobile">
-                                        <column><field-ref name="revisionText"/><field-ref name="toText"/></column>
-                                        <column><field-ref name="statusText"/></column>
-                                    </columns>
-                                </form-list>
-                                <label type="p" style="m-muted q-pa-sm q-mb-none" text="Not sent yet; its PDF is kept here once it is."
-                                        condition="!po.contentRows.length &amp;&amp; !po.emailRows.length"/>
-                            </box-body-nopad>
-                        </container-box>
-                        <container-box>
-                            <box-header title="History"/>
-                            <box-body-nopad>
-                                <form-list name="PurchaseOrderHistory" list="po.historyRows" skip-form="true" paginate="false">
-                                    <field name="changedText"><default-field title="When"><display/></default-field></field>
-                                    <field name="whatText"><default-field title="Changed"><display/></default-field></field>
-                                    <field name="fromText"><default-field title="From"><display/></default-field></field>
-                                    <field name="toText"><default-field title="To"><display/></default-field></field>
-                                    <field name="byText"><default-field title="By"><display/></default-field></field>
-                                    <columns type="mobile">
-                                        <column><field-ref name="whatText"/><field-ref name="changedText"/></column>
-                                        <column><field-ref name="toText"/></column>
-                                    </columns>
-                                </form-list>
-                                <label type="p" style="m-muted q-pa-sm q-mb-none" text="No change recorded yet."
-                                        condition="!po.historyRows.length"/>
-                            </box-body-nopad>
-                        </container-box>
-                        <!-- Big-Reviews1 6.4 (Joins A1-1): the order's conversation and files, as a sales order has them; the panels
-                            find the order under the user's filters (get#RecordLinkInfo), and an internal note on an order two of
-                            our organizations share is its writer's organization's (Big-Reviews1 2.6) -->
-                        <container-row>
-                            <row-col md="6">
-                                <container-box>
-                                    <box-header title="Conversation"/>
-                                    <box-body><chatter id="PurchaseOrderChatter" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/></box-body>
-                                </container-box>
-                            </row-col>
-                            <row-col md="6">
-                                <container-box>
-                                    <box-header title="Files"/>
-                                    <box-body><record-files id="PurchaseOrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/></box-body>
-                                </container-box>
-                            </row-col>
-                        </container-row>
+                                <container style="m-record-side">
+                                    <container-box>
+                                        <box-header title="Details"/>
+                                        <box-body>
+                                            <section-iterate name="PurchaseOrderDetailRows" list="po.details" entry="detail"><widgets>
+                                                <container style="m-field-text">
+                                                    <label type="div" text="${detail.label}" style="m-field-text-label"/>
+                                                    <label type="div" text="${detail.text}" style="m-field-text-value"/>
+                                                </container>
+                                            </widgets></section-iterate>
+                                        </box-body>
+                                    </container-box>
+                                    <section-include name="PurchasingOrderApprovals" location="component://mr-boss/template/PurchasingOrderApprovals.xml"/>
+                                    <section-include name="PurchasingOrderMoney" location="component://mr-boss/template/PurchasingOrderBills.xml"/>
+                                    <section-include name="LinkedRecords" location="component://mr-boss/template/OrderPageParts.xml"/>
+                                    <!-- the panels find the order under the user's filters (get#RecordLinkInfo), and an internal note on an
+                                        order two of our organizations share is its writer's organization's. Beside the list (peek) the files, the
+                                        conversation and what may be added are left to the order's own page -->
+                                    <section name="PurchaseOrderFilesShown" condition="peek != 'true'"><widgets>
+                                        <record-files id="PurchaseOrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
+                                    </widgets></section>
+                                </container>
+                                <section name="PurchaseOrderLast" condition="peek != 'true'"><widgets><container style="m-record-last">
+                                    <!-- what is not there yet and may be added, in place of an empty box each -->
+                                    <container style="row items-center m-row-gap q-px-sm q-mt-xs">
+                                        <section-include name="PurchasingOrderFirstReceipt" location="component://mr-boss/template/PurchasingOrderReceipts.xml"/>
+                                        <section-include name="PurchasingOrderFirstBill" location="component://mr-boss/template/PurchasingOrderBills.xml"/>
+                                        <link url="${sharedLinks['Returns/SupplierReturns']}" text="Return to supplier"
+                                                link-type="anchor-button" icon="sym_o_assignment_return" condition="orderReturnable"
+                                                parameter-map="{orderId:orderId, newOrderId:orderId}"/>
+                                    </container>
+                                    <chatter id="PurchaseOrderChatter" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
+                                </container></widgets></section>
+                            </container>
+                        </container>
                     </widgets>
                 </section>
             </widgets>

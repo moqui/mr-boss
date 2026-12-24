@@ -1791,7 +1791,7 @@ Added in the Projects build (Oct 21–22, 2026; impl-projects.md P1–P10), call
 | GitServices | link#RefByName |  |  |
 | GitServices | close#RefLinks |  |  |
 | GitServices | apply#CommitKeywords |  |  |
-| GitServices | complete#TaskFromCommit |  |  |
+| GitServices | move#TaskFromCommit |  |  |
 | GitServices | check#GitRepositoryAuthz |  |  |
 | ManufacturingServices | get#ProductionRunDisplayInfo | Manufacturing/WorkOrders/WorkOrderDetail; Shared/MaterialIssueReceipt | — not used: Manufacturing/WorkOrders/WorkOrderDetail reads mantle.work.ProductionServices.get#ProductionOrder (Manufacturing P5a) |
 | ManufacturingServices | create#ProductionRun |  | mantle.work.ProductionServices.create#ProductionOrder (without the legacy consume and produce products, P16a) |
@@ -1950,7 +1950,7 @@ Added in the Projects build (Oct 21–22, 2026; impl-projects.md P1–P10), call
 | ProjectServices | get#MilestoneApprovalAccess |  | Projects/Billing/OrderDetail; Projects/Projects/MilestoneDetail; Projects/Projects/ProjectDetail/Money |
 | ProjectServices | get#MilestoneBilling |  | Projects/Billing/OrderDetail; Projects/Projects/MilestoneDetail; Projects/Projects/NewProject/Money |
 | ProjectServices | get#PlanItemSummary |  | Projects/Projects/MilestoneDetail; Projects/Projects/ProjectDetail/Plan/Calendar; Projects/Projects/ReleaseDetail; Projects/Projects/Roadmap; Projects/WorkItems/Timeline |
-| ProjectServices | get#ProjectActivity |  | Projects/Home; Projects/Projects/ProjectDetail/Overview; Projects/Projects/StatusReport |
+| ProjectServices | get#ProjectActivity |  | Projects/Home; Projects/Projects/ProjectDetail/Activity; Projects/Projects/ProjectDetail/Overview; Projects/Projects/StatusReport |
 | ProjectServices | get#ProjectEstimate |  | Projects/Projects/EstimatePrint |
 | ProjectServices | get#ProjectHomeCounts |  | Projects/Home |
 | ProjectServices | get#ProjectMoneySummary |  | Projects/Projects/ProjectDetail/Money (P11 of impl-maintenance: its Maintenance box, the repairs charged to the project with their cost by currency, an owner contract) |

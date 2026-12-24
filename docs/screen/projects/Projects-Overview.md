@@ -46,7 +46,8 @@ A user on no project sees **Get started with Projects**, with Create a project a
 The **+** menu of the header, and the shortcuts on Home, offer:
 
 - **Work item**: project, type, title, assignee (or **Assign to me**), priority, due and, where the project uses
-  sprints, the sprint. **More options** opens the work item list.
+  sprints, the sprint. **More options** goes on in the full
+  [New work item](Work-Items.md#new-work-item) form with what you typed.
 - **Log time**: work item, day, hours, **Billable**, work type and **What was done**.
 - **Project** (managers): name, key, client and template. The maker is the project manager and the project is seen by
   everyone in the organization; both change in the project's settings. **More options** opens the full New project

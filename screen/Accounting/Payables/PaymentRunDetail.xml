@@ -56,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <!-- hemp: mr-boss:outline/PaymentRun#e5945 -->
     <transition name="approveRun" method="post">
         <actions>
@@ -158,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="RunFound" condition="runFound">
             <widgets>
+                <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
@@ -211,7 +213,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_task_alt"
                                     condition="approvePrimary"
                                     confirmation="Approve payment run ${paymentRunId} for ${run.selectedTotalText}?"
-                                    parameter-map="stampParameters"/>
+                                    parameter-map="stampParameters"
+                                    recent-auth="true"/>
                             <link url="executeRun"
                                     text="Execute run"
                                     btn-type="primary"
@@ -220,7 +223,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="runCapabilities.canExecute"
                                     confirmation="Pay ${run.selectedCount} bills for ${run.approvedTotalText} from ${
                                         run.bankText}?"
-                                    parameter-map="executeParameters"/>
+                                    parameter-map="executeParameters"
+                                    recent-auth="true"/>
                             <link url="executeRun"
                                     text="Resume execution"
                                     btn-type="primary"
@@ -228,7 +232,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_replay"
                                     condition="runCapabilities.canResume"
                                     confirmation="Finish payment run ${paymentRunId}? Suppliers already paid are not paid again."
-                                    parameter-map="resumeParameters"/>
+                                    parameter-map="resumeParameters"
+                                    recent-auth="true"/>
                             <button-menu text="More" icon="more_horiz">
                                 <link url="selectBills"
                                         text="Refresh selection"
@@ -247,6 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         link-type="hidden-form"
                                         icon="sym_o_download"
                                         condition="runCapabilities.canReadFile"
+                                        recent-auth="${!run.paymentMethodFileId}"
                                         parameter-map="runParameters"/>
                                 <container-dialog id="RunBankReturns"
                                         button-text="Import bank returns"

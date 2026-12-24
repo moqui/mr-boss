@@ -37,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="contactFavorite" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactBooks" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactLink" location="component://mr-boss/template/ContactRecord.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <transition-include name="contactDelete" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactExport" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactAvatar" location="component://mr-boss/template/ContactRecord.xml"/>
@@ -48,6 +49,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <transition-include name="addContact" location="component://mr-boss/template/SalesAccounts.xml"/>
     <transition-include name="endContact" location="component://mr-boss/template/SalesAccounts.xml"/>
+    <!-- the custom fields of the record (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <!-- P13: Invite to Sales -->
     <transition-include name="inviteSalesContact" location="component://mr-boss/template/SalesInvite.xml"/>
     <actions>
@@ -66,6 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="recordPartyId" from="partyId"/>
         <set field="inSplit" from="false"/>
         <set field="recordBase" from="sri.buildUrl('.').path"/>
+        <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                .shownAt('Sales/Accounts/ContactDetail', contactFound ? partyId : null)"/>
     </actions>
     <widgets>
         <section name="SalesContactMissing" condition="!contactFound">
@@ -166,6 +172,10 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                     </widgets>
                 </section>
+                <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+                    <custom-fields entity-name="mantle.party.Party" record="recordFields.record" screen-path="${recordFields.path}"
+                            read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+                </box-body></container-box>
                 <section-include name="ContactRecordSection" location="component://mr-boss/template/ContactRecord.xml"/>
             </widgets>
         </section>

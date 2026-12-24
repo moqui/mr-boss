@@ -26,7 +26,8 @@ also says how a document is written.
 - **Comms:** [Comms in BOSS](comms/Comms-in-BOSS.md), [consent](comms/Consent.md); the help of the Inbox, chat, calls
   and mail settings is basic-comms', in mr-moqui's `runtime/components/base/basic-comms/docs/screen/`
 - **Admin:** [overview](admin/Admin-Overview.md), [users and invitations](admin/Users-Invitations.md),
-  [offboarding](admin/Offboarding.md), [groups and access](admin/Groups-Access.md)
+  [offboarding](admin/Offboarding.md), [groups and access](admin/Groups-Access.md),
+  [custom fields](admin/Custom-Fields.md) (also on every app's Settings › Custom fields)
 - **Insights:** [overview](insights/Insights-Overview.md), [dashboards](insights/Dashboards.md),
   [report builder](insights/Report-Builder.md), [scheduled reports](insights/Scheduled-Reports.md)
 - **Projects:** [overview](projects/Projects-Overview.md), [projects](projects/Projects-Lifecycle.md),
@@ -46,6 +47,6 @@ also says how a document is written.
   [RFQs and award](purchasing/RFQs-Award.md)
 - **Customer Service:** [overview](customer-service/Customer-Service-Overview.md),
   [working a case](customer-service/Working-Cases.md), [case statuses and service clocks](customer-service/Case-Status-SLA.md),
-  [returns](customer-service/Customer-Returns.md)
+  [customers' orders](customer-service/Customer-Orders.md), [returns](customer-service/Customer-Returns.md)
 - **Maintenance:** [overview](maintenance/Maintenance-Overview.md), [work orders](maintenance/Work-Orders.md),
   [doing the work](maintenance/Doing-The-Work.md), [requests](maintenance/Maintenance-Requests.md)

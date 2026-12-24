@@ -72,13 +72,16 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- the custom fields of the records (RecordFields.js finds) -->
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <actions>
+        <set field="customFind" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').finds('mantle.request.Request', appRoot)"/>
         <service-call name="ironstone.customerservice.CaseServices.find#Cases" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, text:text, requestCategoryId:requestCategoryId,
                     statusCategoryEnumId:statusCategoryEnumId, bandEnumId:bandEnumId, customerPartyId:customerPartyId,
                     assigneePartyId:assigneePartyId, requestTypeEnumId:requestTypeEnumId, recordTagDefinitionId:recordTagDefinitionId,
-                    pageIndex:pageIndex, pageSize:pageSize}"/>
+                    pageIndex:pageIndex, pageSize:pageSize, customFind:customFind}"/>
         <script>ec.message.clearErrors()</script>
         <set field="cases" from="found?.cases || []"/>
         <set field="casesCount" from="found?.casesCount"/>
@@ -362,6 +365,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </default-field>
                     </field>
+                    <auto-fields-custom entity-name="mantle.request.Request" screen-path="${customFind.place}" options-transition="recordFieldOptions"/>
                     <columns type="mobile">
                         <column>
                             <field-ref name="requestId"/>

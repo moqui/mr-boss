@@ -781,6 +781,7 @@ const choiceSources = {
     // P3: the products a purchase order line may name, and the cost centres of a line (Orders.js)
     orderProducts: (userScope, term, selected) => orders().productChoices(userScope, term, selected),
     costCenters: (userScope, term, selected) => orders().costCenterChoices(userScope, term, selected),
+    lineUnits: (userScope, term, selected, p) => orders().lineUnitChoices(p),
     // P4: an approval policy step's approver (a user holding PURCHASE_APPROVE in the user's organizations), its approver group
     // (a group holding PURCHASE_APPROVE) and product category (Approvals.js)
     approvers: (userScope, term, selected) => approvals().approverChoices(userScope, term, selected),

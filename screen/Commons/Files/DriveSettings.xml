@@ -31,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="updateDrive" method="post">
         <service-call name="org.moqui.resource.FileServices.update#Drive" in-map="{driveId:driveId, driveName:driveName, description:(description || ''),
                 quotaBytes:(quotaMb &amp;&amp; Number(quotaMb) &gt; 0 ? Math.round(Number(quotaMb) * 1048576) : null), clearQuota:!(quotaMb &amp;&amp; Number(quotaMb) &gt; 0),
+                quotaFiles:(quotaFiles || 0),
                 remoteUrl:(remoteUrl || null), fetchIntervalMinutes:(fetchIntervalMinutes ? Number(fetchIntervalMinutes) : null)}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Saved</message></if></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
@@ -184,6 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="driveName"><default-field title="Name"><text-line size="40"/></default-field></field>
                             <field name="description"><default-field title="Description"><text-area rows="2" cols="50"/></default-field></field>
                             <field name="quotaMb" from="quotaMb"><default-field title="Quota in MB (empty for none)"><text-line size="10"/></default-field></field>
+                            <field name="quotaFiles"><default-field title="Most files (empty for no limit)"><text-line size="10" input-type="number"/></default-field></field>
                             <field name="remoteUrl"><conditional-field condition="isMirror" title="Mirror of (HTTPS URL)"><text-line size="60"/></conditional-field>
                                 <default-field><ignored/></default-field></field>
                             <field name="fetchIntervalMinutes"><conditional-field condition="isMirror" title="Fetch every (minutes)"><text-line size="6"/></conditional-field>

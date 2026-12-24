@@ -7,6 +7,7 @@ suite(
         "ProjectsDiffState",
         "ProjectsTimeAsync",
         "ProjectsResourcesAsync",
+        "ProjectsGitPush",
         "AccountingReceivablesWalk",
         "AccountingQuickClose",
         "ProgressAsync",
@@ -23,13 +24,21 @@ suite(
         "PeopleHireWalk",
         "MaintenanceWorkOrdersWalk",
         "SalesPipelineWalk",
+        "SalesNewCard",
         "MarketingBookmarks",
         "MarketingSendWalk"
     ],
     {
         server: {
             components: ["mr-boss"],
-            specs: ["AccountingClientFixtures", "InsightsClientFixtures", "AdminClientFixtures", "MarketingClientFixtures"],
+            specs: [
+                "AccountingClientFixtures",
+                "InsightsClientFixtures",
+                "AdminClientFixtures",
+                "MarketingClientFixtures",
+                "SalesClientFixtures",
+                "ProjectsClientFixtures"
+            ],
             conf: "conf/MoquiDevConf.xml",
             // the walks that send (invoices, reminders, the close) keep their mail in the capture (docs/Build-Test.md)
             properties: {moqui_conf__email_client__capture_sends: "true"}

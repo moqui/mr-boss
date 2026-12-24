@@ -59,8 +59,10 @@ along with this software (see the LICENSE.md file). If not, see
                             in-map="{appRoot:appRoot, recordType:'case', recordId:caseRequestId}"/>
                 </if>
             </else></if>
-            <!-- a line names an order line, or (impl-sales P14) a new line's product -->
-            <set field="lines" from="orderItemSeqId || (orderChangeKindEnumId == 'OckQuantity' &amp;&amp; productId) ? [{orderItemSeqId:(orderItemSeqId || null), productId:(productId || null),
+            <!-- a line names an order line, or (impl-sales P14) a new line's product; a charge its type, amount and what it is for -->
+            <set field="lines" from="orderChangeKindEnumId == 'OckCharge' ? [{itemTypeEnumId:(itemTypeEnumId || null),
+                    itemDescription:(itemDescription || null), proposedUnitAmount:(proposedUnitAmount || null)}] :
+                    orderItemSeqId || (orderChangeKindEnumId == 'OckQuantity' &amp;&amp; productId) ? [{orderItemSeqId:(orderItemSeqId || null), productId:(productId || null),
                     quantity:(quantity || null), proposedUnitAmount:(proposedUnitAmount || null),
                     requiredByDate:(requiredByDate || null), pickExceptionId:(pickExceptionId || null)}] : []"/>
             <service-call name="mantle.order.OrderChangeServices.save#OrderChange" out-map="saved"
@@ -90,7 +92,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{requestId:requestId, sourceRevision:(sourceRevision || null), decision:decision, reason:(reason || null),
                         operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">Order change ${requestId} is ${decision == 'refuse' ? 'refused' : 'approved'}</message></if>
+                <message type="success">${decision == 'refuse' ? 'Order change ' + requestId + ' is refused' : decided.complete ?
+                        'Order change ' + requestId + ' is approved' : 'Your approval of order change ' + requestId + ' is kept; another approver decides the rest'}</message></if>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
@@ -165,6 +168,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.OrderChangeServices.get#OrderChange" out-map="fileOut" in-map="{requestId:requestId}"/>
             <if condition="!fileOut?.change?.orderContentId">
                 <return error="true" message="Order change ${requestId} has no stored PDF"/></if>
+            <!-- the file of a change of prices says them -->
+            <if condition="fileOut.change.amountsWithheld &amp;&amp; !fileOut.change.appliedHere">
+                <return error="true" message="Prices are withheld: you do not read order prices"/></if>
             <entity-find-one entity-name="mantle.order.OrderContent" value-field="stored" disable-authz="true">
                 <field-map field-name="orderContentId" from="fileOut.change.orderContentId"/></entity-find-one>
             <script>ec.web.sendResourceResponse(stored.contentLocation, true)</script>
@@ -204,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
         </else-if></if>
         <script>ec.message.clearErrors()</script>
         <set field="impactLines" from="impact?.lines || change?.lines || []"/>
-        <set field="conflictList" from="impact?.conflicts || []"/>
+        <set field="conflictList" from="ec.resource.script('component://mr-boss/service/ironstone/shared/OrderPageApps.js').conflictsOf(appRoot, impact?.conflicts)"/>
         <set field="stateColors" from="{requested: 'info', needsInfo: 'warning', approved: 'positive', applied: 'positive',
                 rejected: 'negative', cancelled: 'grey-7', stale: 'warning'}"/>
         <set field="orderLink" from="sharedLinks?.['Orders/OrderDetail']"/>
@@ -213,7 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="caseLink" from="sharedLinks?.['Cases/CaseDetail']"/>
         <set field="proposeValue" from="newOrder ? {orderId:orderId, caseRequestId:caseRequestId || '', orderItemSeqId:orderItemSeqId || '',
                 pickExceptionId:pickExceptionId || '', orderChangeKindEnumId:(pickExceptionId ? 'OckSubstitute' : 'OckCancel'),
-                quantity:'', productId:'', proposedUnitAmount:'', requiredByDate:'', customerConsentRef:'', reason:'',
+                quantity:'', productId:'', proposedUnitAmount:'', requiredByDate:'', customerConsentRef:'', reason:'', itemTypeEnumId:'', itemDescription:'',
                 operationKey:'change-' + ec.user.randomString(24)} : null"/>
         <set field="firstLine" from="change?.lines?.[0] || {}"/>
         <set field="editValue" from="change ? {requestId:requestId, orderId:change.orderId, orderChangeKindEnumId:change.kindEnumId,
@@ -227,14 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                 operationKey:'apply-' + ec.user.randomString(24)} : null"/>
         <set field="withdrawValue" from="change ? {requestId:requestId, reason:''} : null"/>
         <!-- the confirmation's recipients and the mailboxes the user sends from, once the change is applied -->
-        <set field="confirmOptions" from="{recipients: [], senders: []}"/>
-        <if condition="change?.actions?.confirm?.allowed">
-            <service-call name="ironstone.customerservice.OrderServices.get#OrderDetail" out-map="orderOut" transaction="force-new"
-                    ignore-error="true" in-map="{appRoot:appRoot, orderId:change.orderId}"/>
-            <script>ec.message.clearErrors()</script>
-            <set field="confirmOptions" from="{recipients: orderOut?.detail?.recipientOptions || [],
-                    senders: orderOut?.detail?.senderOptions || []}"/>
-        </if>
+        <set field="confirmOptions" from="{recipients: change?.confirmRecipients || [], senders: change?.confirmSenders || []}"/>
         <set field="confirmValue" from="change ? {requestId:requestId, toAddress:confirmOptions.recipients[0]?.value || '',
                 emailAccountId:confirmOptions.senders[0]?.value || '', note:'', operationKey:'confirm-' + ec.user.randomString(24)} : null"/>
     </actions>
@@ -317,7 +316,24 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="proposedUnitAmount">
-                                <default-field title="New unit price"><text-line size="10"/></default-field>
+                                <default-field title="New unit price" tooltip="Of a charge, its amount"><text-line size="10"/></default-field>
+                            </field>
+                            <field name="itemTypeEnumId">
+                                <default-field title="Charge">
+                                    <drop-down allow-empty="true">
+                                        <entity-options key="${enumId}" text="${description}">
+                                            <entity-find entity-name="moqui.basic.Enumeration" cache="true">
+                                                <econdition field-name="enumId" operator="in" value="ItemShipping,ItemFee,ItemMiscCharge"/>
+                                                <order-by field-name="description"/>
+                                            </entity-find>
+                                        </entity-options>
+                                    </drop-down>
+                                    <visible-when field="orderChangeKindEnumId" value="OckCharge"/>
+                                </default-field>
+                            </field>
+                            <field name="itemDescription">
+                                <default-field title="What it is for"><text-line size="40"/>
+                                    <visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field>
                             </field>
                             <field name="requiredByDate">
                                 <default-field title="New ship date"><date-time type="date"/></default-field>
@@ -336,6 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-row><field-ref name="quantity"/><field-ref name="pickExceptionId"/></field-row>
                                 <field-row><field-ref name="productId"/><field-ref name="customerConsentRef"/></field-row>
                                 <field-row><field-ref name="proposedUnitAmount"/><field-ref name="requiredByDate"/></field-row>
+                                <field-row><field-ref name="itemTypeEnumId"/><field-ref name="itemDescription"/></field-row>
                                 <field-ref name="reason"/>
                                 <field-ref name="submitButton"/>
                             </field-layout>
@@ -476,7 +493,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                             <link url="appliedFile" text="Applied change (PDF)" target-window="_blank"
-                                    parameter-map="{requestId:requestId}" condition="change.orderContentId"/>
+                                    parameter-map="{requestId:requestId}"
+                                    condition="change.orderContentId &amp;&amp; (change.appliedHere || !change.amountsWithheld)"/>
                             <link url="${caseLink}" text="Case ${change.caseRequestId}"
                                     parameter-map="{requestId:change.caseRequestId}" condition="change.caseRequestId &amp;&amp; caseLink"/>
                             <container-dialog id="OrderChangeWithdraw" button-text="Withdraw" icon="sym_o_cancel" type="danger"
@@ -508,6 +526,23 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="text-warning" condition="!change.appliedHere &amp;&amp; !salesRoot"
                                         text="The order's owner (Sales) decides and applies this kind of change; Customer Service files it."/>
                             </box-body>
+                        </container-box>
+                        <!-- the seller's rules for sales orders that the change meets; each is decided by its approver -->
+                        <container-box condition="change.rules.length">
+                            <box-header title="Approval rules"/>
+                            <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OrderChange#ecqie -->
+                                <form-list name="ChangeRules" list="change.rules" skip-form="true" paginate="false">
+                                    <field name="ruleText"><default-field title="Rule"><display/></default-field></field>
+                                    <field name="inputsText"><default-field title="What meets it"><display/></default-field></field>
+                                    <field name="approverText"><default-field title="Approver"><display/></default-field></field>
+                                    <field name="stateText"><default-field title="State"><display/></default-field></field>
+                                    <columns>
+                                        <column><field-ref name="ruleText"/><field-ref name="inputsText"/></column>
+                                        <column><field-ref name="stateText"/><field-ref name="approverText"/></column>
+                                    </columns>
+                                </form-list>
+                            </box-body-nopad>
                         </container-box>
                         <container-box>
                             <box-header title="Decisions · ${change.decisions.length}"/>
@@ -546,13 +581,26 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="packedText" align="right"><default-field title="Packed"><display/></default-field></field>
                                     <field name="shippedText" align="right"><default-field title="Shipped"><display/></default-field></field>
                                     <field name="billedText" align="right"><default-field title="Billed"><display/></default-field></field>
-                                    <field name="substituteText">
+                                    <field name="substituteText" hide="!impactLines.some(row =&gt; row.substituteText)">
                                         <default-field title="Substitute">
                                             <display text="${substituteText ? [substituteText, substituteAssocText, substitutePriceText,
                                                     'available ' + substituteAvailableText].filter(Boolean).join(' · ') : ''}"/>
                                         </default-field>
                                     </field>
-                                    <field name="reopenText"><default-field title="Off the package"><display/></default-field></field>
+                                    <field name="reopenText" hide="!impactLines.some(row =&gt; row.reopenText)"><default-field title="Off the package"><display/></default-field></field>
+                                    <columns>
+                                        <column><field-ref name="orderItemSeqId"/></column>
+                                        <column><field-ref name="actionText"/><field-ref name="afterText"/></column>
+                                        <column><field-ref name="quantityText"/></column>
+                                        <column><field-ref name="reservedText"/></column>
+                                        <column><field-ref name="pickedText"/></column>
+                                        <column><field-ref name="packedText"/></column>
+                                        <column><field-ref name="shippedText"/></column>
+                                        <column><field-ref name="billedText"/></column>
+                                        <column><field-ref name="productText"/></column>
+                                        <column><field-ref name="substituteText"/></column>
+                                        <column><field-ref name="reopenText"/></column>
+                                    </columns>
                                     <columns type="mobile">
                                         <column><field-ref name="productText"/><field-ref name="actionText"/></column>
                                         <column><field-ref name="afterText"/><field-ref name="shippedText"/></column>
@@ -567,7 +615,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" condition="change.partAfterText"
                                         text="${change.kindText} of part ${change.orderPartSeqId}: ${change.partBeforeText} → ${change.partAfterText}"/>
                                 <label type="p" condition="impact?.effects?.afterText"
-                                        text="Order total ${impact.effects.beforeText} → about ${impact.effects.afterText} (lines ${impact.effects.deltaText})"/>
+                                        text="Order total ${impact.effects.beforeText} → about ${impact.effects.afterText} (${impact.effects.deltaLabel} ${impact.effects.deltaText})"/>
                                 <label type="p" style="text-caption m-muted" condition="impact?.effects" text="${impact.effects.taxText}."/>
                                 <label type="p" style="text-caption m-muted" condition="impact?.effects" text="${impact.effects.freightText}."/>
                                 <label type="p" style="text-caption m-muted q-mb-none" condition="impact?.effects" text="${impact.effects.creditText}."/>

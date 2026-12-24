@@ -79,7 +79,6 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_COMMERCE_ORDER_VIEW">
         <artifacts artifactName="mantle.order.StoreOperationsServices.find#StoreOrders" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle.order.StoreOperationsServices.get#StoreOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.StoreOperationsServices.reorder#StoreOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.StoreOperationsServices.find#StoreCarts" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.StoreOperationsServices.get#StoreCart" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
@@ -107,6 +106,10 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
             <filters entityFilterSetId="COMMERCE_STORE"/></authz>
         <authz artifactAuthzId="SVC_COMMERCE_ORDER_VIEW_3" userGroupId="BOSS_COMMERCE_SUBSCRIPTION_OPERATOR" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="COMMERCE_STORE"/></authz>
+        <authz artifactAuthzId="SVC_COMMERCE_ORDER_VIEW_4" userGroupId="BOSS_COMMERCE_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
             <filters entityFilterSetId="COMMERCE_STORE"/></authz>
@@ -646,6 +649,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.order.SalesOrderServices.cancel#SalesOrderRemainder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.clone#SalesOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.add#SalesOrderLines" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.SalesOrderServices.move#SalesOrderLines" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.close#SalesOrderLine" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.update#SalesOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.update#SalesOrderPart" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
@@ -656,6 +660,8 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.order.SalesOrderServices.remove#SalesOrderPromoCode" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.cancel#SalesOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.get#SalesOrderEditOptions" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.SalesOrderServices.get#SalesOrderCardOptions" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.SalesOrderServices.open#SalesOrderCardEntry" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="SVC_SALES_ORDER_EDIT_0" userGroupId="BOSS_SALES" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
                 authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>

@@ -1,6 +1,6 @@
 // Purchasing's purchase order reads (design-purchasing §6 PurchaseOrders and OrderDetail; impl-purchasing P3, §2): the
 // PurchaseOrders list with ordered, received, billed and balance kept apart, the OrderDetail of one purchase order (its
-// header, holds, lines with what was received, accepted and billed, history from the audit log, stored documents, emails,
+// facts and alerts, holds, lines with what was received, accepted and billed, history from the audit log, stored documents, emails,
 // approval decisions and the actions the user's capabilities and the order's status allow), Home's draft and unsent counts
 // and work rows, the bulk approval and close with a result per order, and the order drop-downs (products, cost centres). The
 // writes are the Mantle services (mantle.order.PurchaseServices, OrderServices), which check their permissions and the
@@ -13,6 +13,7 @@ const purchasing = ec.resource.script("component://mr-boss/service/ironstone/pur
 // (mr-mantle StatusLabels.js purchaseOrder): Draft, Awaiting approval, On hold or In revision, never "Placed by Customer"
 const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const orderLabel = (statusId, context) => statusLabels.statusLabel(statusId, "purchaseOrder", context)
+const itemKinds = ec.resource.script("component://mr-mantle/service/mantle/order/OrderItemKinds.js")
 const {find, one, rows, denied} = lib
 
 const ORDER = "mantle.order.OrderHeader",
@@ -57,6 +58,15 @@ const statusColors = {
     OrderRejected: "negative"
 }
 const {blank, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+// a supplier's charges on an order (PurchaseOrders.js)
+const chargeTypes = ["ItemShipping", "ItemFee", "ItemMiscCharge"]
+// Whether a line buys something that is received or accepted: a product, or a line of a product's type without one. Charges, tax and
+// discounts are not.
+const isGoods = item => {
+    const type = item.itemTypeEnumId || "ItemProduct"
+    if (chargeTypes.includes(type) || itemKinds.kindOf(item) !== "product") return false
+    return !!item.productId || !!one("moqui.basic.EnumGroupMember", {enumGroupEnumId: "EngItemsProduct", enumId: type})
+}
 const quantityText = value => (value == null ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
 const dec = value => toDecimal(value ?? 0)
 const sumBy = (list, key, value) => {
@@ -121,31 +131,39 @@ function findOrders(p) {
         buyers = [String(p.organizationPartyId)]
     }
     const factory = ec.entity.conditionFactory
-    const view = Object.hasOwn(views, p.view || "") ? views[p.view] : null
-    const lateIds = view?.late
-        ? ec.resource.script("component://mr-boss/service/ironstone/purchasing/Receipts.js").lateOrderIds(userScope, buyers)
-        : null
-    // P6: the orders of the buyers' accepted receipts that name no bill (the newest 500)
-    const unbilled = view?.unbilledReceipts
-        ? newestOrderIds(
-              find("mantle.product.receipt.AssetReceipt")
-                  .condition("invoiceId", "is-null", null)
-                  .condition("orderId", "is-not-null", null)
-                  .condition("quantityAccepted", "greater", 0),
-              "receivedDate"
-          )
-        : []
-    // P7: the orders with a drop-ship line (OrderItem.salesOrderId), the newest 500
-    const dropShipIds = view?.dropShip
-        ? newestOrderIds(find(ITEM).condition("salesOrderId", "is-not-null", null), "lastUpdatedStamp")
-        : null
+    const asked = Object.hasOwn(views, p.view || "") ? views[p.view] : null
+    // the orders a view names by what is about them, read once: null for a view that needs its statuses alone
+    const named = new Map()
+    const idsOf = view => {
+        if (!named.has(view)) named.set(view, readIds(view))
+        return named.get(view)
+    }
+    const readIds = view => {
+        if (view.late)
+            return ec.resource
+                .script("component://mr-boss/service/ironstone/purchasing/Receipts.js")
+                .lateOrderIds(userScope, buyers)
+        // P6: the orders of the buyers' accepted receipts that name no bill (the newest 500)
+        if (view.unbilledReceipts)
+            return newestOrderIds(
+                find("mantle.product.receipt.AssetReceipt")
+                    .condition("invoiceId", "is-null", null)
+                    .condition("orderId", "is-not-null", null)
+                    .condition("quantityAccepted", "greater", 0),
+                "receivedDate"
+            )
+        // P7: the orders with a drop-ship line (OrderItem.salesOrderId), the newest 500
+        if (view.dropShip) return newestOrderIds(find(ITEM).condition("salesOrderId", "is-not-null", null), "lastUpdatedStamp")
+        return null
+    }
     // a find for the count and another for the page (a find is used once)
-    const build = () => {
+    const build = (view = asked) => {
         let query = purchaseFind(buyers)
-        if (view) query = query.condition("statusId", "in", view.statuses)
-        if (lateIds) query = query.condition("orderId", "in", lateIds.length ? lateIds : ["_NA_"])
-        if (view?.unbilledReceipts) query = query.condition("orderId", "in", unbilled.length ? unbilled : ["_NA_"])
-        if (dropShipIds) query = query.condition("orderId", "in", dropShipIds.length ? dropShipIds : ["_NA_"])
+        if (view) {
+            query = query.condition("statusId", "in", view.statuses)
+            const ids = idsOf(view)
+            if (ids) query = query.condition("orderId", "in", ids.length ? ids : ["_NA_"])
+        }
         if (!blank(p.statusId)) query = query.condition("statusId", String(p.statusId))
         if (!blank(p.vendorPartyId)) query = query.condition("vendorPartyId", String(p.vendorPartyId))
         if (!blank(p.facilityId)) query = query.condition("facilityId", String(p.facilityId))
@@ -174,17 +192,24 @@ function findOrders(p) {
         ? Array.from(find("mantle.order.OrderItemBilling").condition("orderId", "in", orderIds).list())
         : []
     const ordered = sumBy(
-        items.filter(item => !item.parentItemSeqId),
+        items.filter(item => isGoods(item) && !item.parentItemSeqId),
         row => row.orderId,
         row => dec(row.quantity)
     )
     // receipts are in stock units, the lines each in their own
     const itemOf = new Map(items.map(item => [item.orderId + ":" + item.orderItemSeqId, item]))
-    const received = sumBy(
-        receipts,
-        row => row.orderId,
-        row => lineUnits.of(itemOf.get(row.orderId + ":" + row.orderItemSeqId))
+    const receivedOf = row =>
+        lineUnits
+            .of(itemOf.get(row.orderId + ":" + row.orderItemSeqId))
             .line(dec(row.quantityAccepted).add(dec(row.quantityRejected)))
+    // a service is accepted, not received
+    const accepted = orderIds.length
+        ? Array.from(find("mantle.order.purchase.ServiceAcceptance").condition("orderId", "in", orderIds).list())
+        : []
+    const received = sumBy(
+        [...receipts, ...accepted],
+        row => row.orderId,
+        row => (row.acceptedQuantity != null ? dec(row.acceptedQuantity) : receivedOf(row))
     )
     const billed = sumBy(
         billings,
@@ -215,7 +240,7 @@ function findOrders(p) {
             statusText: orderLabel(row.statusId, {inRevision: inRevision.has(row.orderId)}),
             statusColor: statusColors[row.statusId] || "grey-8",
             entryText: lib.dateText(row.entryDate),
-            dueText: due[row.orderId] ? lib.dateText(due[row.orderId]) : "",
+            dueText: lib.dateText(due[row.orderId] || row.estimatedDeliveryDate) || "",
             orderedText: quantityText(ordered[row.orderId] || 0),
             receivedText: quantityText(received[row.orderId] || 0),
             totalText: showAmounts ? money(row.grandTotal, currency) : ec.l10n.localize("Withheld"),
@@ -223,7 +248,14 @@ function findOrders(p) {
             balanceText: showAmounts ? money(dec(row.grandTotal).subtract(billedAmount), currency) : ec.l10n.localize("Withheld")
         }
     })
-    const result = Object.assign({}, paged, {orderRows, viewLabel: view ? view.label : "All"})
+    const result = Object.assign({}, paged, {
+        orderRows,
+        viewLabel: asked ? asked.label : "All",
+        // how many each view has within what is asked for; "" is all
+        counts: p.withCounts
+            ? Object.fromEntries([["", null], ...Object.entries(views)].map(([key, view]) => [key, build(view).count()]))
+            : null
+    })
     delete result.rows
     return result
 }
@@ -351,9 +383,17 @@ function detail(p) {
             quantityUomId: item.quantityUomId || "",
             cancelledText:
                 item.quantityCancelled && !dec(item.quantityCancelled).isZero() ? quantityText(item.quantityCancelled) : "",
-            receivedText: service ? "" : quantityText(receivedQuantity),
+            itemTypeEnumId: item.itemTypeEnumId || "ItemProduct",
+            // a charge of the supplier's (freight, a fee): nothing is received for it
+            isCharge: chargeTypes.includes(item.itemTypeEnumId),
+            kindText: ["ItemProduct", "ItemInventory", "ItemServiceProduct"].includes(item.itemTypeEnumId || "ItemProduct")
+                ? ""
+                : enumText(item.itemTypeEnumId),
+            receivedText: service || !isGoods(item) ? "" : quantityText(receivedQuantity),
             acceptedText: service ? quantityText(acceptedQuantity) : "",
             billedText: quantityText(billedQuantity),
+            billedQuantity,
+            doneQuantity: done,
             openText: quantityText(open.compare(0) > 0 ? open : 0),
             unitAmount: showAmounts ? item.unitAmount : null,
             priceText: showAmounts ? money(item.unitAmount, currency) : ec.l10n.localize("Withheld"),
@@ -448,56 +488,180 @@ function detail(p) {
         accept: (!!can.buy || !!can.receive) && working && itemRows.some(row => row.canAccept),
         print: !!(can.buy || can.approve || can.orderApprove)
     }
-    return {
-        purchaseOrder: {
-            orderId,
-            orderName: order.orderName || "",
-            statusId,
-            statusText: orderLabel(statusId, {orderId}),
-            statusColor: statusColors[statusId] || "grey-8",
-            stageStatusIds: stageStatusIds(logs, statusId),
-            orderRevision: revision,
-            organizationPartyId: part.customerPartyId,
-            organizationName: names[part.customerPartyId] || part.customerPartyId,
-            supplierPartyId: part.vendorPartyId,
-            supplierName: names[part.vendorPartyId] || part.vendorPartyId,
-            supplierReference: part.otherPartyOrderId || "",
-            facilityId: part.facilityId || "",
-            facilityName: facility ? facility.facilityName || facility.facilityId : "",
-            // P9: the delivery date and terms (a draft's Edit order; a placed order's through OrderChanges)
-            estimatedDeliveryDate: part.estimatedDeliveryDate ? lib.dateText(part.estimatedDeliveryDate) : "",
-            settlementTermId: part.settlementTermId || "",
-            tradeTermEnumId: part.tradeTermEnumId || "",
-            // the part's, which the draft's edit form sends back (update#PurchaseOrder)
-            lastUpdatedStamp: part.lastUpdatedStamp,
-            termsText: [
-                part.estimatedDeliveryDate ? "Delivery by " + lib.dateText(part.estimatedDeliveryDate) : "",
-                part.settlementTermId
-                    ? one("mantle.account.invoice.SettlementTerm", {settlementTermId: part.settlementTermId})?.description ||
-                      part.settlementTermId
-                    : "",
-                enumText(part.tradeTermEnumId)
-            ]
-                .filter(Boolean)
-                .join(" · "),
-            currencyUomId: currency,
-            entryText: lib.dateText(order.entryDate),
-            placedText: lib.dateText(order.placedDate),
-            approvedText: lib.dateText(order.approvedDate),
-            totalText: showAmounts ? money(order.grandTotal, currency) : ec.l10n.localize("Withheld"),
-            held: openHolds.length > 0,
-            holdText: openHolds.map(row => row.typeText + (row.comment ? ": " + row.comment : "")).join("; "),
-            purchaseHoldId: purchaseHold?.orderHoldReasonId || null,
-            itemRows,
-            holdRows,
-            contentRows,
-            emailRows,
-            decisionRows,
-            approval,
-            historyRows: auditRows(logs, showAmounts),
-            actions
-        }
+    const facts = {
+        estimatedDeliveryText: part.estimatedDeliveryDate ? lib.dateText(part.estimatedDeliveryDate) : "",
+        settlementTermText: part.settlementTermId
+            ? one("mantle.account.invoice.SettlementTerm", {settlementTermId: part.settlementTermId})?.description ||
+              part.settlementTermId
+            : "",
+        late: working ? lateDate(orderId, part.customerPartyId) : null
     }
+    const po = Object.assign(facts, {
+        orderId,
+        orderName: order.orderName || "",
+        statusId,
+        statusText: orderLabel(statusId, {orderId}),
+        statusColor: statusColors[statusId] || "grey-8",
+        stageStatusIds: stageStatusIds(logs, statusId),
+        orderRevision: revision,
+        organizationPartyId: part.customerPartyId,
+        organizationName: names[part.customerPartyId] || part.customerPartyId,
+        supplierPartyId: part.vendorPartyId,
+        supplierName: names[part.vendorPartyId] || part.vendorPartyId,
+        supplierReference: part.otherPartyOrderId || "",
+        facilityId: part.facilityId || "",
+        facilityName: facility ? facility.facilityName || facility.facilityId : "",
+        // P9: the delivery date and terms (a draft's Edit order; a placed order's through OrderChanges)
+        estimatedDeliveryDate: part.estimatedDeliveryDate ? lib.dateText(part.estimatedDeliveryDate) : "",
+        settlementTermId: part.settlementTermId || "",
+        tradeTermEnumId: part.tradeTermEnumId || "",
+        // the part's, which the draft's edit form sends back (update#PurchaseOrder)
+        lastUpdatedStamp: part.lastUpdatedStamp,
+        currencyUomId: currency,
+        entryText: lib.dateText(order.entryDate),
+        placedText: lib.dateText(order.placedDate),
+        approvedText: lib.dateText(order.approvedDate),
+        totalText: showAmounts ? money(order.grandTotal, currency) : ec.l10n.localize("Withheld"),
+        lateText: facts.late ? lib.dateText(facts.late) : "",
+        deciding,
+        purchaseHoldId: purchaseHold?.orderHoldReasonId || null,
+        itemRows,
+        holdRows,
+        contentRows,
+        emailRows,
+        decisionRows,
+        approval,
+        historyRows: auditRows(logs, showAmounts),
+        actions
+    })
+    const quantityOf = field => {
+        const quantities = new Map(itemRows.map(row => [row.orderItemSeqId, row[field]]))
+        return item => dec(quantities.get(item.orderItemSeqId))
+    }
+    const goods = items.filter(isGoods)
+    po.facts = factsOf(
+        po,
+        items,
+        progressText(goods, quantityOf("doneQuantity")),
+        progressText(items, quantityOf("billedQuantity"))
+    )
+    po.details = detailsOf(po)
+    return {purchaseOrder: po}
+}
+
+// ===== the page of one order =====
+const headers = () => ec.resource.script("component://mr-boss/service/ironstone/shared/OrderHeaders.js")
+const L = text => ec.l10n.localize(text)
+// How far the lines came in one number of theirs, in words: none, some or all of what is ordered.
+function progressText(items, doneOf) {
+    const counted = items.filter(item => dec(item.quantity).compare(0) > 0)
+    const done = counted.map(item => [doneOf(item), dec(item.quantity)])
+    if (!done.length || done.every(([quantity]) => quantity.compare(0) <= 0)) return L("Nothing##Quantity")
+    return done.every(([quantity, ordered]) => quantity.compare(ordered) >= 0) ? L("All") : L("In part")
+}
+// The header's facts and the Details box, each a label and a text (OrderHeaders.js factRows).
+function factsOf(po, items, received, billed) {
+    const working = po.placedText !== "" || billed !== L("Nothing##Quantity") || received !== L("Nothing##Quantity")
+    return headers().factRows([
+        {label: "Total", text: po.totalText, main: true},
+        {label: "Received", text: working ? received : "", main: true},
+        {label: "Billed", text: working ? billed : ""},
+        {label: "Deliver by", text: po.estimatedDeliveryText, main: true},
+        {label: "Placed", text: po.placedText},
+        {label: "Revision", text: String(po.orderRevision)},
+        {label: "Drop-ship", text: items.some(item => item.salesOrderId) ? L("Yes") : ""}
+    ])
+}
+const detailsOf = po =>
+    headers().factRows([
+        {label: "Buyer", text: po.organizationName},
+        {label: "Supplier reference", text: po.supplierReference},
+        {label: "Receive at", text: po.facilityName},
+        {label: "Payment term", text: po.settlementTermText},
+        {label: "Incoterm", text: enumText(po.tradeTermEnumId)},
+        {label: "Currency", text: po.currencyUomId},
+        {label: "Entered", text: po.entryText},
+        {label: "Approved", text: po.approvedText}
+    ])
+// The earliest due date of a line past it with something still to come, as the list's Late view reads it (Mantle's PurchaseReceipts.js),
+// or null.
+function lateDate(orderId, organizationPartyId) {
+    const {lines} = ec.resource
+        .script("component://mr-mantle/service/mantle/order/PurchaseReceipts.js")
+        .lines({organizationPartyIds: [organizationPartyId], orderId, withoutHeld: true})
+    const dates = lines.filter(line => line.late).map(line => line.dueDate)
+    return dates.sort((a, b) => lib.ms(a) - lib.ms(b))[0] || null
+}
+// What stands out above the boxes, each {level, text, note, action}: a hold, the approval it waits for, a line that is late, and a
+// revision the supplier has not acknowledged. rev: get#OrderRevisions' answer, or null.
+function alertsOf(po, rev) {
+    const alerts = po.holdRows
+        .filter(row => row.open)
+        .map(row => ({
+            level: "warning",
+            text: L("On hold") + " · " + [row.typeText, row.comment].filter(Boolean).join(": "),
+            note: row.placedText,
+            action: po.actions.release && row.orderHoldReasonId === po.purchaseHoldId ? "release" : ""
+        }))
+    const add = (level, text, note = "") => alerts.push({level, text, note, action: ""})
+    const {approval} = po
+    if (po.deciding && approval?.missing) add("warning", approval.missingMessage)
+    else if (po.deciding && approval && !approval.complete && !approval.refused)
+        add("info", L("Waiting for approval") + (approval.currentStepText ? ": " + approval.currentStepText : ""))
+    if (po.lateText) add("warning", L("Late") + ", " + L("due") + " " + po.lateText)
+    if (po.statusId === "OrderSent" && rev?.acknowledgement && !rev.acknowledgement.acknowledged)
+        add("info", rev.acknowledgement.stateText)
+    return alerts
+}
+// The records an order comes from or led to, by kind, as template/OrderPageParts.xml LinkedRecords draws them. links: the app's routes.
+function linkedKinds({agreements, sources, returns}, links) {
+    const firstLinks = 5
+    const to = (route, name, id) => (links?.[route] ? links[route] + "?" + name + "=" + encodeURIComponent(id) : null)
+    const joined = parts => parts.filter(Boolean).join(" · ")
+    const line = row => L("line") + " " + row.orderItemSeqId
+    const kinds = [
+        [
+            "Agreements",
+            agreements,
+            row => ({
+                text: row.agreementText,
+                note: joined([line(row), row.quantityText, row.amountText, row.revisionText]),
+                statusText: row.statusText,
+                url: to("Agreements/AgreementDetail", "agreementId", row.agreementId)
+            })
+        ],
+        [
+            "Purchase requests",
+            sources,
+            row => ({
+                text: joined([row.requestId, row.requestName]),
+                note: joined([line(row), row.quantityText, row.requirementId && L("Requirement") + " " + row.requirementId]),
+                statusText: "",
+                url: row.requestUrl
+            })
+        ],
+        [
+            "Returns",
+            returns,
+            row => ({
+                text: row.returnId,
+                note: joined([
+                    row.supplierRmaId && "RMA " + row.supplierRmaId,
+                    row.authorizedText,
+                    row.physicalText,
+                    row.settlementText
+                ]),
+                statusText: row.statusText,
+                url: to("Returns/ReturnDetail", "returnId", row.returnId)
+            })
+        ]
+    ]
+    return kinds
+        .map(([title, found, rowOf]) => {
+            const all = Array.from(found || [], rowOf)
+            return {title: L(title), total: all.length, rows: all.slice(0, firstLinks), all}
+        })
+        .filter(kind => kind.total)
 }
 
 // The order's approval preview (mantle.order.PurchaseServices.preview#PurchaseApproval) as a probe: null for a user it
@@ -665,6 +829,24 @@ function productChoices(userScope, term, selected) {
 }
 // The cost centres of the user's organizations: each organization and the internal organizations that roll up to it (as
 // Accounting's; a department or team rolling up to it is People's unit, impl-people P3, F49).
+// The units a product may be bought in: its own and those that convert to it. The ones in effect now, either way round.
+function lineUnitChoices(p) {
+    const stockUnit = p.productId ? one("mantle.product.Product", {productId: p.productId})?.amountUomId : null
+    const ids = new Set([stockUnit, p.selected].filter(Boolean))
+    if (stockUnit)
+        for (const [field, other] of [
+            ["toUomId", "uomId"],
+            ["uomId", "toUomId"]
+        ])
+            for (const row of rows("moqui.basic.UomConversion", {[field]: stockUnit})) if (lib.active(row)) ids.add(row[other])
+    if (!ids.size) return []
+    return Array.from(
+        find("moqui.basic.Uom")
+            .condition("uomId", "in", [...ids])
+            .orderBy("description")
+            .list()
+    ).map(row => ({value: row.uomId, label: row.description || row.uomId}))
+}
 function costCenterChoices(userScope, term, selected) {
     const buyers = buyerIdsOf(userScope)
     const ids = new Set(buyers)
@@ -738,9 +920,12 @@ function callContext(p) {
 const operations = {findOrders, detail, bulk, callContext}
 ;({
     contentReadable,
+    alertsOf,
+    linkedKinds,
     homeCounts,
     workRows,
     productChoices,
+    lineUnitChoices,
     costCenterChoices,
     views,
     execute: (op, parameters) => {

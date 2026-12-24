@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The order page's Add lines (style-guide §3.3; OrderDialogs.js AddLines): products with quantities, or a pasted list, added to a part as
+    one change, all or none (a refusal names the item). The seller's price for the customer applies. A shipping charge is entered
+    for an order without a store alone: a store's rules work it out. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Add lines" default-menu-include="false">
+    <parameter name="orderId"/>
+    <parameter name="orderPartSeqId"/>
+    <parameter name="lines"/>
+    <parameter name="showAll"/>
+
+    <transition name="saveLines" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('lines', context)</script></actions>
+        <default-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
+        <error-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></error-response>
+    </transition>
+    <transition name="saveCharge" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('charge', context)</script></actions>
+        <default-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
+        <error-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></error-response>
+    </transition>
+    <transition name="productChoices" method="get" read-only="true">
+        <actions>
+            <service-call name="ironstone.shared.OrderPageServices.get#ProductChoices" out-map="choicesOut"
+                    in-map="{appRoot:appRoot, organizationPartyId:(organizationPartyId || null), term:(term || null), selected:(selected || null)}"/>
+            <script>ec.web.sendJsonResponse(choicesOut.options)</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
+                in-map="{dialog:'AddLines', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null)}"/>
+        <set field="found" from="dialogOut.found || {available:false}"/>
+        <set field="refusedText" from="found.refusedText || ''"/>
+    </actions>
+
+    <widgets>
+        <section name="Unavailable" condition="!found.available"><widgets>
+            <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
+        </widgets></section>
+        <section name="Available" condition="found.available"><widgets>
+            <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
+            <section name="OrderAddLinesOpen" condition="!refusedText"><widgets>
+                <form-single name="OrderAddLinesForm" transition="saveLines" map="found.values" focus-field="productId1">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderRevision"><default-field><hidden/></default-field></field>
+                    <field name="lines" from="lines"><default-field><hidden/></default-field></field>
+                    <field name="showAll" from="showAll"><default-field><hidden/></default-field></field>
+                    <field name="orderPartSeqId">
+                        <conditional-field title="Part" condition="found.partOptions.length"><drop-down allow-empty="false"><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down></conditional-field>
+                        <default-field><hidden/></default-field>
+                    </field>
+                    <field name="productId1"><default-field title="Product"><drop-down allow-empty="true">
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
+                    <field name="quantity1"><default-field title="Quantity"><text-line size="6"/></default-field></field>
+                    <field name="productId2"><default-field title="Product"><drop-down allow-empty="true">
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
+                    <field name="quantity2"><default-field title="Quantity"><text-line size="6"/></default-field></field>
+                    <field name="productId3"><default-field title="Product"><drop-down allow-empty="true">
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
+                    <field name="quantity3"><default-field title="Quantity"><text-line size="6"/></default-field></field>
+                    <field name="productId4"><default-field title="Product"><drop-down allow-empty="true">
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
+                    <field name="quantity4"><default-field title="Quantity"><text-line size="6"/></default-field></field>
+                    <field name="productId5"><default-field title="Product"><drop-down allow-empty="true">
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
+                    <field name="quantity5"><default-field title="Quantity"><text-line size="6"/></default-field></field>
+                    <field name="pasted"><default-field title="Or paste a list">
+                        <text-area rows="4" cols="50"/></default-field></field>
+                    <field name="pastedHint"><default-field title=""><label text="A product and a quantity on each line, like WG-A, 12" type="span" style="text-caption m-muted"/></default-field></field>
+                    <field name="submitButton"><default-field title="Add lines"><submit/></default-field></field>
+                    <field-layout>
+                        <field-ref name="orderPartSeqId"/>
+                        <field-row><field-ref name="productId1"/><field-ref name="quantity1"/></field-row>
+                        <field-row><field-ref name="productId2"/><field-ref name="quantity2"/></field-row>
+                        <field-row><field-ref name="productId3"/><field-ref name="quantity3"/></field-row>
+                        <field-row><field-ref name="productId4"/><field-ref name="quantity4"/></field-row>
+                        <field-row><field-ref name="productId5"/><field-ref name="quantity5"/></field-row>
+                        <field-ref name="pasted"/>
+                        <field-ref name="pastedHint"/>
+                        <field-ref name="submitButton"/>
+                    </field-layout>
+                </form-single>
+            </widgets></section>
+            <section name="ShippingCharge" condition="!refusedText &amp;&amp; found.chargeShown"><widgets>
+                <label type="h6" text="Shipping charge" style="q-mt-md q-mb-xs"/>
+                <form-single name="OrderAddChargeForm" transition="saveCharge" map="found.values">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderRevision"><default-field><hidden/></default-field></field>
+                    <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
+                    <field name="lines" from="lines"><default-field><hidden/></default-field></field>
+                    <field name="showAll" from="showAll"><default-field><hidden/></default-field></field>
+                    <field name="unitAmount"><default-field title="Amount"><text-line size="10"/></default-field></field>
+                    <field name="itemDescription"><default-field title="Description"><text-line size="40"/></default-field></field>
+                    <field name="submitButton"><default-field title="Add charge"><submit type="default"/></default-field></field>
+                    <field-layout><field-row><field-ref name="unitAmount"/><field-ref name="itemDescription"/></field-row><field-ref name="submitButton"/></field-layout>
+                </form-single>
+            </widgets></section>
+        </widgets></section>
+    </widgets>
+</screen>

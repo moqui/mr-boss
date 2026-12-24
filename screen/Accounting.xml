@@ -47,6 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="LocalMap" location="component://mr-boss/screen/Shared/LocalMap.xml" menu-include="false"/>
     </subscreens>
     <shell-providers>
+        <!-- whose custom fields the user defines, in Settings › Custom fields -->
+        <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <quick-create kind="accountingNewInvoice"
                 label="Invoice"
                 screen="Accounting/QuickCreate/NewInvoice"
@@ -78,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <palette-type doc-type="MantleAcctgTrans"/>
         <notification-topic topic="CreditHoldRelease"/>
         <notification-topic topic="RecurringInvoiceFailed"/>
+        <notification-topic topic="PaymentFoundLate"/>
         <notification-topic topic="ProductionCostReview"/>
         <notification-topic topic="PeriodClose"/>
         <!-- Big-Reviews1 6.2 (Joins D-9): the approvals Mantle sends Accounting's people, declared so that an approver can

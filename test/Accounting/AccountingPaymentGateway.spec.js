@@ -217,20 +217,43 @@ feature("the outcome of an authorization that was not answered is recorded on th
                 paymentId: id
             }).financePayment
         const reader = app.asUser("finance.ar", () => read(paymentId))
-        return app.asUser("finance.treasury", () => {
+        const story = app.asUser("finance.treasury", () => {
             const before = read(paymentId)
             const other = read(asked)
             const tab = app.page("Payments/PaymentDetail/Gateway", {paymentId})
-            const recorded = app.page("Payments/PaymentDetail/Gateway/recordGatewayOutcome", {
-                ...before.outcomeValue,
-                outcome: "done",
-                referenceNum: "BOSS-REF",
-                reason: "Seen in the gateway's portal"
-            })
-            return {reader, before, other, tab, recorded, after: read(paymentId)}
+            const record = value =>
+                app.page("Payments/PaymentDetail/Gateway/recordGatewayOutcome", {
+                    ...value,
+                    outcome: "done",
+                    reason: "Seen in the gateway's portal"
+                })
+            const recorded = record({...before.outcomeValue, referenceNum: "BOSS-REF"})
+            const after = read(paymentId)
+            // this gateway captures nothing either: the capture is recorded too
+            const captured = record(after.outcomeValue)
+            return {reader, before, other, tab, recorded, after, captured, delivered: read(paymentId)}
         })
+        // what a person says of a release or a refund is its own
+        const texts = ["PgoRelease", "PgoRefund"].map(paymentOperationEnumId => {
+            const send = app.call("create#mantle.account.method.PaymentGatewaySend", {
+                paymentGatewayConfigId,
+                paymentOperationEnumId,
+                paymentId,
+                amount: 40,
+                amountUomId: "USD",
+                idempotencyKey: "boss-spec-" + paymentOperationEnumId,
+                sentDate
+            })
+            const {done, notDone} = app.asUser("finance.treasury", () => read(paymentId)).outcomeTexts
+            app.call("delete#mantle.account.method.PaymentGatewaySend", {paymentGatewaySendId: send.paymentGatewaySendId})
+            return [done, notDone]
+        })
+        return {...story, texts}
     },
-    then({reader, before, other, tab, recorded, after}) {
+    then({reader, before, other, tab, recorded, after, captured, delivered, texts}) {
+        [before, after].map(row => row.outcomeTexts.done) == ["Approved it", "Captured it"]
+        tab.output.includes("Did not approve it")
+        texts == [["Released it", "Did not release it"], ["Refunded it", "Did not refund it"]]
         reader.canRecordGatewayOutcome == false
         before.canRecordGatewayOutcome == true
         before.canGatewayLookup == false
@@ -245,8 +268,13 @@ feature("the outcome of an authorization that was not answered is recorded on th
         tab.output.includes("answer to the last operation is not known")
         recorded.errors == []
         after.statusId == "PmntAuthorized"
-        after.canRecordGatewayOutcome == false
-        after.openOperation == null
+        after.canRecordGatewayOutcome == true
+        after.openOperation.authorized == true
+        after.gatewayRows.some(row => String(row.reasonCode).endsWith(": Seen in the gateway's portal"))
+        captured.errors == []
+        delivered.statusId == "PmntDelivered"
+        delivered.canRecordGatewayOutcome == false
+        delivered.openOperation == null
     }
 })
 
@@ -274,9 +302,20 @@ feature("a payment held for review is asked of its gateway, and recorded by hand
             paymentGatewayResponseId,
             lookupDate: ec.user.nowTimestamp
         })
-        return {held, asked: read()}
+        const asked = read()
+        // recorded as not done, and approved by the gateway since
+        app.call("update#mantle.account.method.PaymentGatewayResponse", {
+            paymentGatewayResponseId,
+            amount: 40,
+            amountUomId: "USD",
+            outcomeResolvedDate: ec.user.nowTimestamp,
+            outcomeFound: "N",
+            outcomeByHand: "Y",
+            approvedLaterDate: ec.user.nowTimestamp
+        })
+        return {held, asked, late: read()}
     },
-    then({held, asked}) {
+    then({held, asked, late}) {
         held.gatewayReasonRows[0].message.includes("has not decided the last operation yet")
         held.gatewayActionRows.length == 0
         held.canGatewayLookup == true
@@ -284,21 +323,57 @@ feature("a payment held for review is asked of its gateway, and recorded by hand
         asked.canGatewayLookup == true
         asked.canRecordGatewayOutcome == true
         asked.outcomeValue.referenceNum == "BOSS-HELD"
+        late.gatewayReasonRows.some(row => row.message.includes("release it at the gateway") && row.message.includes("BOSS-HELD"))
+        late.canGatewayLookup == true
     }
 })
 
 feature("gateway transactions list a payment's answers with their outcome and refund payment", {
     when() {
         const paymentId = promised("30")
+        // sent for a payment that was never saved
+        const send = {paymentGatewayConfigId: gatewayId, paymentOperationEnumId: "PgoAuthorize", amount: 35, amountUomId: "USD"}
+        call("create#mantle.account.method.PaymentGatewaySend", {
+            ...send,
+            paymentId: "BOSS-UNSAVED",
+            toPartyId: org,
+            referenceNum: "BOSS-UNSAVED-REF",
+            sentDate: new Date(Date.now() - 600000)
+        })
         return app.asUser("finance.treasury", () => {
             act(paymentId, "authorize")
             act(paymentId, "capture")
-            const refund = act(paymentId, "refund", {amount: "10"}),
-                listed = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId}),
+            const refund = act(paymentId, "refund", {amount: "10"})
+            // one more was sent, and the change that sent it did not finish
+            const asSystem = work => {
+                ec.artifactExecution.disableAuthz()
+                try {
+                    return work()
+                } finally {
+                    ec.artifactExecution.enableAuthz()
+                }
+            }
+            const open = {
+                paymentGatewaySendId: "BOSS_SPEC_OPEN_SEND",
+                paymentId,
+                paymentGatewayConfigId: gatewayId,
+                paymentOperationEnumId: "PgoRefund",
+                fromPartyId: app.ids.paymentPartyId,
+                toPartyId: org,
+                amount: 7,
+                amountUomId: "USD",
+                idempotencyKey: "spec-open-send",
+                sentDate: new Date(Date.now() - 600000)
+            }
+            asSystem(() => app.call("create#mantle.account.method.PaymentGatewaySend", open))
+            const listed = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId}),
                 accepted = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId, outcome: "accepted"}),
-                pages = ["qvt", "tui", "html"].map(mode => app.page("Payments/GatewayTransactions", {paymentId}, mode)),
-                // the review of a gateway refund: its refund amounts and its answer's refund payment
-                refundReview = app.page("Payments/PaymentDetail/Review", {
+                pages = ["qvt", "tui", "html"].map((mode, i) =>
+                    app.page("Payments/GatewayTransactions", i ? {paymentId} : {}, mode)
+                )
+            asSystem(() => ec.entity.find("mantle.account.method.PaymentGatewaySend").condition({paymentId}).deleteAll())
+            // the review of a gateway refund: its refund amounts and its answer's refund payment
+            const refundReview = app.page("Payments/PaymentDetail/Review", {
                     paymentId,
                     previewId: refund.previewId,
                     previewKind: "gateway"
@@ -317,7 +392,12 @@ feature("gateway transactions list a payment's answers with their outcome and re
         listed.records.some(row => row.refundPaymentId == refund.refundPaymentId && row.refundParameters != null)
         listed.records.every(row => row.providerName == "Demonstration test gateway")
         accepted.records.every(row => row.outcomeText == "Accepted")
+        listed.openSends.length == 1 &&
+            listed.openSends[0].amountText == "$7.00" &&
+            listed.openSends[0].outcomeText == "No answer yet"
         pages.every(page => page.status === 200 && !page.errors.length && page.output.includes(refund.refundPaymentId))
+        pages.every(page => page.output.includes("spec-open-send") && page.output.includes("Sent, with no answer recorded"))
+        pages[0].output.includes("BOSS-UNSAVED-REF") && pages[0].output.includes("Not saved here")
         refundReview.status == 200
         refundReview.errors == []
         refundReview.output.includes("Refund through the gateway")

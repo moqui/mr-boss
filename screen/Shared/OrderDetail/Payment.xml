@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The order page's Payment (style-guide §3.3; OrderDialogs.js Payment, savePayment): a new payment of an order, filled with what it still
+    needs, or the method and amount of one not authorized yet. Save changes the order alone; Save and authorize also sends the payment
+    to its gateway, after it is saved. Capture, void and refund are Accounting's. New card, below the form, is NewCard.xml, which loads
+    this dialog again with the card's paymentMethodId. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Payment" default-menu-include="false">
+    <parameter name="orderId"/>
+    <parameter name="orderPartSeqId"/>
+    <parameter name="paymentId"/>
+    <parameter name="paymentMethodId"/>
+
+    <transition name="savePayment" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('payment', context)</script></actions>
+        <default-response url=".."><parameter name="orderId"/></default-response>
+        <error-response url=".."><parameter name="orderId"/></error-response>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
+                in-map="{dialog:'Payment', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null), paymentId:(paymentId || null),
+                    paymentMethodId:(paymentMethodId || null)}"/>
+        <set field="found" from="dialogOut.found || {available:false}"/>
+        <set field="refusedText" from="found.refusedText || ''"/>
+    </actions>
+
+    <widgets>
+        <section name="Unavailable" condition="!found.available"><widgets>
+            <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
+        </widgets></section>
+        <section name="Available" condition="found.available"><widgets>
+            <label type="p" text="Still open: ${found.unpaidText}" style="text-body2" condition="found.unpaidText"/>
+            <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
+            <section name="OrderPaymentOpen" condition="!refusedText"><widgets>
+                <label type="p" text="${found.addedText}" style="text-positive" condition="found.addedText"/>
+                <label type="p" text="The card was added, but it cannot pay for this part of the order now." style="text-warning" condition="found.addedGone"/>
+                <form-single name="OrderPaymentForm" transition="savePayment" map="found.values">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderRevision"><default-field><hidden/></default-field></field>
+                    <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
+                    <field name="paymentId"><default-field><hidden/></default-field></field>
+                    <field name="lastUpdated"><default-field><hidden/></default-field></field>
+                    <field name="asRead"><default-field><hidden/></default-field></field>
+                    <field name="operationKey"><default-field><hidden/></default-field></field>
+                    <field name="unpaidAmount"><default-field><hidden/></default-field></field>
+                    <field name="paymentsRead"><default-field><hidden/></default-field></field>
+                    <field name="payBy">
+                        <conditional-field title="How it is paid" condition="found.payByListed"><radio><list-options list="found.payByOptions" key="${value}" text="${label}"/></radio></conditional-field>
+                        <default-field title="How it is paid"><drop-down allow-empty="true"><list-options list="found.payByOptions" key="${value}" text="${label}"/></drop-down></default-field>
+                    </field>
+                    <field name="payInstrument">
+                        <conditional-field title="Other way" condition="found.payByListed"><drop-down allow-empty="true"><list-options list="found.instrumentOptions" key="${value}" text="${label}"/></drop-down>
+                            <visible-when field="payBy" from="found.otherWay"/></conditional-field>
+                        <default-field><ignored/></default-field>
+                    </field>
+                    <field name="amount"><default-field title="Amount"><text-line size="10"/></default-field></field>
+                    <field name="comments">
+                        <conditional-field title="Comment" condition="!found.payment"><text-line size="50"/></conditional-field>
+                        <default-field><hidden/></default-field>
+                    </field>
+                    <field name="submitButton"><default-field title=""><submit text="Save"/></default-field></field>
+                    <field name="authorize">
+                        <conditional-field title="" condition="found.mayAuthorize"><submit text="Save and authorize" type="primary"/>
+                            <visible-when field="payBy" from="found.methodValues"/></conditional-field>
+                        <default-field><ignored/></default-field>
+                    </field>
+                    <field-layout>
+                        <field-ref name="payBy"/>
+                        <field-row><field-ref name="amount"/><field-ref name="payInstrument"/></field-row>
+                        <field-ref name="comments"/>
+                        <field-row><field-ref name="submitButton"/><field-ref name="authorize"/></field-row>
+                    </field-layout>
+                </form-single>
+                <dynamic-container id="OrderNewCard" transition="../NewCard"
+                        parameter-map="{orderId:orderId, orderPartSeqId:found.values.orderPartSeqId, paymentId:(paymentId || '')}"/>
+            </widgets></section>
+        </widgets></section>
+    </widgets>
+</screen>

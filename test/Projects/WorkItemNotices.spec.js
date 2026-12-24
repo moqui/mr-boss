@@ -2,7 +2,7 @@
 // Mantle's WorkNotices.js and WorkClosing.js together; design-projects.md §5 Notices of changes): items put into a release and
 // taken out of it, and items completed with their duplicates; and of one save with its note. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemNotices
-const { projectsRoot, post, sys, asNobody, one, all, keep, itemOfNobody } = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const { projectsRoot, post, sys, ask, as, asNobody, one, all, keep, itemOfNobody } = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 
 spec({
     setupSpec() { login("john.doe") },
@@ -85,7 +85,7 @@ feature("a bulk completion of items that duplicate each other completes the dupl
         // one with an open sub-item among them is refused
         const held = itemOfNobody("BOSS_TEST Held", { statusFlowId: "Default" })
         itemOfNobody("BOSS_TEST Part", { parentWorkEffortId: held })
-        const completed = post("WorkItems/List/bulkAction", { bulk: "status", selectedIds: [twins[0], held, twins[1]].join(), value: "WeComplete", keep: keep() })
+        const completed = post("WorkItems/List/bulkAction", { bulk: "edit", selectedIds: [twins[0], held, twins[1]].join(), status: "WeComplete", keep: keep() })
         // a change committed on its own, then one in place that is rolled back
         const [kept, lost] = ["kept", "lost"].map((name) => itemOfNobody("BOSS_TEST Half " + name))
         const change = (workEffortId) => ec.service.sync().name("update#mantle.work.effort.WorkEffort").parameters({ workEffortId, priority: 1 })
@@ -116,5 +116,37 @@ feature("a bulk completion of items that duplicate each other completes the dupl
         notices == [3]
         half == ""
         halves == ["BOSS_TEST Half kept"]
+    },
+})
+
+// Bob is on all three; Joe copies them, the sub-item chosen too, and one he may not see
+feature("items copied with their people tell each once of all that is assigned to them, and those on the originals of nothing; a second press copies nothing", {
+    allowMessageErrors: true,
+    when() {
+        const [top, other, hidden] = ["top", "other", "hidden"].map((name) => itemOfNobody("BOSS_TEST Bulk copy " + name, { visibilityEnumId: name === "hidden" ? "WevRestricted" : "WevWorkGroup" }))
+        const part = itemOfNobody("BOSS_TEST Bulk copy part", { parentWorkEffortId: top })
+        const [ids, copyParts, operationKey] = [[part, other, top, hidden], ["subItems", "people", "link"], "BOSSTESTCOPY"]
+        const answers = as("joe.developer", () => [post("WorkItems/List/bulkAction", { bulk: "copy", selectedIds: ids.join(), copyParts, operationKey, keep: keep() }).errors,
+            ask("projects.WorkItemServices.bulk#WorkItems", { action: "copy", workEffortIds: ids, parts: copyParts, operationKey }).message])
+        assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
+        const about = (topic, words) => all("moqui.security.user.NotificationMessageByUser", { topic, userId: "ORG_ZIZI_BD" }).filter((row) => row.messageJson.includes(words))
+        const told = about("WorkItemAssigned", "BOSS_TEST Bulk copy").filter((row) => JSON.parse(row.messageJson).assignedByName === "Joe Developer")
+        const copies = all("mantle.work.effort.WorkEffort", { ownerPartyId: "ORG_ZIZI_JD" }).filter((row) => row.workEffortName.startsWith("BOSS_TEST Bulk copy"))
+        // two of one name and a sub-item with its parent, with none of their sub-items and a key as long as another client's
+        const [same, twin] = [1, 2].map(() => itemOfNobody("BOSS_TEST Bulk twin", {}))
+        const under = itemOfNobody("BOSS_TEST Bulk twin part", { parentWorkEffortId: twin })
+        const twins = [1, 2].map(() => ask("projects.WorkItemServices.bulk#WorkItems", { action: "copy", workEffortIds: [under, same, twin], parts: [], operationKey: "0f8fad5b-d9cb-469f-a165-70867728950e" }).message)
+        const twinCopies = all("mantle.work.effort.WorkEffort", { ownerPartyId: "EX_JOHN_DOE" }).filter((row) => row.workEffortName.startsWith("BOSS_TEST Bulk twin") && ![same, twin, under].includes(row.workEffortId))
+        const twinTree = twinCopies.map((row) => [row.workEffortName, twinCopies.find((copy) => copy.workEffortId === row.parentWorkEffortId)?.workEffortName]).sort()
+        return { twins, twinTree, answers, told: told.map((row) => one("moqui.security.user.NotificationMessage", { notificationMessageId: row.notificationMessageId }).titleText.replace(/IRON-\d+ BOSS_TEST Bulk copy /g, "")), changed: about("WorkItemChanged", "BOSS_TEST Bulk copy").length,
+            copies: copies.map((row) => [row.workEffortName.slice(20), copies.find((copy) => copy.workEffortId === row.parentWorkEffortId)?.workEffortName.slice(20)]).sort(), hidden }
+    },
+    then({ twins, twinTree, answers, told, changed, copies, hidden }) {
+        twins == ["3 work items copied", "3 were copied already"]
+        twinTree == [["BOSS_TEST Bulk twin (copy)", undefined], ["BOSS_TEST Bulk twin (copy)", undefined], ["BOSS_TEST Bulk twin part", "BOSS_TEST Bulk twin (copy)"]]
+        answers == ["", `3 were copied already; 1 not: ${hidden}: not available`]
+        copies == [["other (copy)", null], ["part", "top (copy)"], ["top (copy)", null]]
+        told == ["Joe Developer assigned you 3 work items: other (copy), top (copy), part"]
+        changed == 0
     },
 })

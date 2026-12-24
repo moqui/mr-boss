@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- ProjectActivity (design-projects.md §4 ProjectActivity): what moved in the project, by day, newest first: the changes of its items
+    (one save of one item is one entry), comments, status updates, commits and time, filtered by kind, person and until a day, fifty
+    at a time (service/ironstone/projects/ProjectActivity.js over Mantle's get#ProjectActivity). A client contact has the status
+    changes of what is shared with it and the updates posted for it. -->
+<!-- hemp: mr-boss:outline/ProjectRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Activity" default-menu-index="2" menu-image="sym_o_history" menu-image-type="icon">
+
+    <actions>
+        <script>
+            if (!recordFound) return
+            activity = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectActivity.js').page({projectId: workEffortId, kinds, partyId, until, before})
+            find = activity.find
+            kindList = find.kinds ? find.kinds.split(',') : null
+        </script>
+    </actions>
+    <widgets>
+        <section name="Activity" condition="recordFound"><widgets>
+            <!-- hemp: mr-boss:outline/ProjectRecord#eact7 -->
+            <form-single name="ActivityFilter" transition=".">
+                <field name="workEffortId"><default-field><hidden/></default-field></field>
+                <field name="kinds" from="kindList"><default-field title="Kind"><drop-down allow-empty="true" allow-multiple="true">
+                    <list-options list="activity.kindOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                <field name="partyId" from="find.partyId">
+                    <conditional-field condition="activity.peopleOptions.length" title="Person"><drop-down allow-empty="true">
+                        <list-options list="activity.peopleOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                    <default-field><ignored/></default-field></field>
+                <field name="until" from="find.until"><default-field title="Until"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+                <field name="submitButton"><default-field title="Show"><submit/></default-field></field>
+                <field-layout><field-row><field-ref name="kinds"/><field-ref name="partyId"/><field-ref name="until"/><field-ref name="submitButton"/></field-row></field-layout>
+            </form-single>
+            <label type="p" text="Not read: ${activity.failedText}. The rest is shown." style="text-warning" condition="activity.failedText"/>
+            <!-- hemp: mr-boss:outline/ProjectRecord#eact7 -->
+            <form-list name="ActivityList" list="activity.entryList" skip-form="true" skip-header="true" paginate="false">
+                <field name="title"><default-field>
+                    <label text="${dayText}" type="h6" condition="dayText"/>
+                    <render-mode><text type="qvt"><![CDATA[<div class="row no-wrap items-start"><q-icon name="${icon}" size="xs" class="q-mr-sm q-mt-xs m-muted"></q-icon><div>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <section name="EntryItem" condition="itemUrl"><widgets>
+                        <link url="${itemUrl}" url-type="plain" text="${itemText}" link-type="anchor" style="q-mr-xs"/>
+                    </widgets><fail-widgets>
+                        <label text="${itemText || 'Project'}" type="span" style="m-muted q-mr-xs"/>
+                    </fail-widgets></section>
+                    <label text="${title}" type="span"/>
+                    <label text="${text}" type="div" style="text-caption m-muted" condition="text"/>
+                    <label text="${[authorName, whenText].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
+                    <render-mode><text type="qvt"><![CDATA[</div></div>]]></text><text type="tui" template="false">[]</text></render-mode>
+                </default-field></field>
+            </form-list>
+            <label type="p" text="${activity.filtered || activity.isOlder ? 'Nothing matches' : 'Nothing has changed yet'}" style="m-muted q-pa-sm q-mb-none" condition="!activity.entryList.length"/>
+            <container style="q-gutter-sm">
+                <link url="." text="Newest" icon="sym_o_first_page" condition="activity.isOlder" parameter-map="{workEffortId, ...find}"/>
+                <link url="." text="Load older" icon="sym_o_history" condition="activity.olderBefore" parameter-map="{workEffortId, ...find, before:activity.olderBefore}"/>
+            </container>
+        </widgets></section>
+    </widgets>
+</screen>

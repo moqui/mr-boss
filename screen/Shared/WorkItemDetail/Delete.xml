@@ -30,8 +30,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.TaskServices.delete#OwnTask" out-map="answer" in-map="{workEffortId, moveTimeTo:(moveTimeTo || null), app:itemContext.app}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
         </actions>
-        <!-- to the list the page is under, or in an app with none to the record the item was work of -->
-        <conditional-response url="${itemContext.back.url}" url-type="plain" condition="itemContext.back?.url"/>
+        <!-- to the list the page is under, or in an app with none to the record the item was work of, as a screen, so that the page
+            changes in place and shows the message -->
+        <conditional-response url="${itemContext.back.url.replace('/qapps/', '//')}" condition="itemContext.back?.url"/>
         <default-response url="../../List" parameter-map="taskListReturn.findMap"/>
         <error-response url=".."><parameter name="workEffortId"/></error-response>
     </transition>

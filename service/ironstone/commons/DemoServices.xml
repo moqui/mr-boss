@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             // john.doe's time zone for every time of day here, whatever the server's is (a data load has no user), as the calendar
             // demo has it; the user's own when a user runs it
             const account = ec.entity.find('moqui.security.UserAccount').condition('userId', userId).disableAuthz().one()
-            const zone = account?.timeZone || 'US/Central'
+            const zone = ec.resource.script('component://framework/service/org/moqui/impl/AccountFields.js').zoneOf(account) || 'US/Central'
             const signedIn = !!ec.user.userId
             const previousZone = ec.user.timeZone
             if (!signedIn && zone !== previousZone) ec.user.setTimeZone(zone)
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const value = ec.entity.makeValue('mantle.work.effort.WorkEffort')
                     for (const [field, fieldValue] of Object.entries(Object.assign({workEffortId: id, statusId: fields.workEffortTypeEnumId === 'WetEvent' ? 'WeInPlanning' : 'WeApproved',
                             resolutionEnumId: 'WerUnresolved', ownerPartyId: partyId, timeUomId: 'TF_hr'}, fields))) value.set(field, fieldValue)
-                    value.createOrUpdate()
+                    ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').asked(id, value.statusId, () => value.createOrUpdate())
                     for (const assignee of assignees) {
                         const rows = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', id).condition('partyId', assignee)
                                 .condition('roleTypeId', 'Assignee').orderBy('fromDate').list())
@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // john.doe's time zone for the times of day, whatever the server's is (a data load has no user), as the calendar demo
             const account = ec.entity.find('moqui.security.UserAccount').condition('userId', 'EX_JOHN_DOE').disableAuthz().one()
-            const zone = account?.timeZone || 'US/Central'
+            const zone = ec.resource.script('component://framework/service/org/moqui/impl/AccountFields.js').zoneOf(account) || 'US/Central'
             const signedIn = !!ec.user.userId
             const previousZone = ec.user.timeZone
             if (!signedIn && zone !== previousZone) ec.user.setTimeZone(zone)
@@ -343,7 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
             requestIdList = []
             // john.doe's time zone for the times of day, whatever the server's is (a data load has no user), as the calendar demo
             const account = ec.entity.find('moqui.security.UserAccount').condition('userId', 'EX_JOHN_DOE').disableAuthz().one()
-            const zone = account?.timeZone || 'US/Central'
+            const zone = ec.resource.script('component://framework/service/org/moqui/impl/AccountFields.js').zoneOf(account) || 'US/Central'
             const signedIn = !!ec.user.userId
             const previousZone = ec.user.timeZone
             if (!signedIn && zone !== previousZone) ec.user.setTimeZone(zone)

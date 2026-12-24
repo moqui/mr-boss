@@ -67,7 +67,7 @@ feature("TaskDetail renders the task with its stage chips, the next status as th
         shown.output.includes("Start timer") && shown.output.includes("WorkItemLogTimeDialog") && shown.output.includes("WorkItemAllTimeDialog")
         // Joe's task John watches: shown, without the changes of its people
         watched.available && watched.item.name == "Renew the domain name"
-        Object.keys(watched.may).filter((key) => watched.may[key]).sort().join() == "clone,request,watch"
+        Object.keys(watched.may).filter((key) => watched.may[key]).sort().join() == "copy,request,watch"
         watched.statusBar.allowed.length == 0
     },
 })
@@ -179,7 +179,7 @@ feature("People of a task John only watches: he adds a follower but no assignee,
     then({ added, refused, watched, nothing, page }) {
         added == ""
         refused[0].includes("may not") || refused[0].includes("not available")
-        refused[1].includes("Choose who to add")
+        refused[1].includes("has no user account")
         // Bob is none of the task's people
         refused[2].includes("may not open this record: Bob Developer")
         watched == ["", ""]
@@ -189,9 +189,9 @@ feature("People of a task John only watches: he adds a follower but no assignee,
     },
 })
 
-feature("TaskDetail: clone copies the task for john.doe; convert to request drafts a request linked to the task", {
+feature("TaskDetail: Copy copies the task for john.doe; convert to request drafts a request linked to the task", {
     when() {
-        const cloned = post("Tasks/TaskDetail/cloneTask", { workEffortId: "BOSS_DEMO_TASK_WATCH" })
+        const cloned = post("Tasks/TaskDetail/Copy/copyItem", { workEffortId: "BOSS_DEMO_TASK_WATCH" })
         const copy = all("mantle.work.effort.WorkEffort", { workEffortName: "Renew the domain name (copy)" })[0]
         const converted = post("Tasks/TaskDetail/convertToRequest", { workEffortId: "BOSS_DEMO_TASK_FROMJOE" })
         const link = all("mantle.request.RequestWorkEffort", { workEffortId: "BOSS_DEMO_TASK_FROMJOE" })[0]

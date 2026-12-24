@@ -43,6 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="thruDate" type="Timestamp"/>
             <parameter name="recentFor"/>
             <parameter name="excludeRequestId"/>
+            <parameter name="customFind" type="Map"><description>{place, values}: the custom fields the user finds and orders by
+                (mantle/record/CustomFieldFind.js). Each row has the values of those they see there.</description></parameter>
             <parameter name="orderByField"/>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
@@ -251,15 +253,19 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The sales orders the user may work with (design Orders): an exact order id, external id, customer
             reference or shipment tracking code first (exact true); else by the order name and the customers the user serves
             by name, id, email or phone (find#ServiceCustomers), narrowed by customer, product, store, sales channel, status
-            and entry date; in the order asked (newest first by default), at most 200 read (truncated), so the order is the
-            query's, before the paging. Each row is checked again (recordOf); a missing id and another organization's find
-            nothing alike ("No order matches"). Each row has its customer, dates, total (withheld, as its value, from a user
-            who does not read order amounts), the order's state, fulfillment (not shipped, preparing, packed, shipped,
-            delivered), payment (not invoiced, not paid, paid: never an amount) and next delivery with its tracking
-            link.</description>
+            and entry date; of a saved list (mr-mantle OrderFinds.js), in the order asked (newest first by default). Rows and
+            counts are of the orders the user may open: each row is checked again (recordOf); a missing id and another
+            organization's find nothing alike ("No order matches"). Each row has its customer, dates, total (withheld, as its
+            value, from a user who does not read order amounts), the order's state with its holds and the day it was due when it
+            is late, fulfillment (not shipped, preparing, packed, partly shipped, shipped, delivered), payment (not invoiced, not
+            paid, paid: never an amount) and next delivery with its tracking link.</description>
         <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="term"/>
+            <parameter name="list"><description>open, held, awaiting, toShip, late or all. Without one: open, or all when
+                anything else is given; an exact match is found in any</description></parameter>
+            <parameter name="withCounts" type="Boolean" default="false"><description>Whether to count each list within the
+                find</description></parameter>
             <parameter name="customerPartyId"/>
             <parameter name="productId"/>
             <parameter name="productStoreId"/>
@@ -283,7 +289,13 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="ordersPageRangeLow" type="Integer"/>
             <parameter name="ordersPageRangeHigh" type="Integer"/>
             <parameter name="exact" type="Boolean"/>
-            <parameter name="truncated" type="Boolean"/>
+            <parameter name="list"><description>The list the rows are of</description></parameter>
+            <parameter name="counts" type="Map"><description>With withCounts, how many orders each list has within the find</description></parameter>
+            <parameter name="more" type="Boolean"><description>More orders match than were looked at: more customers have the text
+                than the find takes, or more lines are in another unit than their product's than it compares</description></parameter>
+            <parameter name="canCreate" type="Boolean"><description>Whether the user may take a new order or copy one</description></parameter>
+            <parameter name="defaultOrganizationPartyId"><description>The seller a new order starts with</description></parameter>
+            <parameter name="canHold" type="Boolean"><description>Whether the user may hold and release orders</description></parameter>
             <parameter name="message"/>
         </out-parameters>
         <actions>
@@ -296,7 +308,12 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="ordersPageRangeLow" from="found.ordersPageRangeLow"/>
             <set field="ordersPageRangeHigh" from="found.ordersPageRangeHigh"/>
             <set field="exact" from="found.exact"/>
-            <set field="truncated" from="found.truncated"/>
+            <set field="list" from="found.list"/>
+            <set field="counts" from="found.counts"/>
+            <set field="more" from="found.more"/>
+            <set field="canHold" from="found.canHold"/>
+            <set field="canCreate" from="found.canCreate"/>
+            <set field="defaultOrganizationPartyId" from="found.defaultOrganizationPartyId"/>
             <set field="message" from="found.message"/>
         </actions>
     </service>

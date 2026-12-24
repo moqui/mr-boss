@@ -126,6 +126,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P1: the sales keymap (design §1.2). The palette source (P3, P4), quick create (P6), Today (P6), the Comms providers (P5),
         Assist's chips and answer actions (P6) and the notification topics (P9, P14) arrive with their records. -->
     <shell-providers>
+        <!-- whose custom fields the user defines, in Settings › Custom fields -->
+        <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <!-- P3: the palette's Sales records, accounts first, P4 the open leads and opportunities (ironstone.sales.ContextServices.search#Records,
             Mantle's scoped finds) -->
         <palette-source group="Sales" label="Sales records" icon="sym_o_handshake"

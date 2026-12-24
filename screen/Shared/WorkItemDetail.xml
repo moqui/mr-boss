@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Work item" default-menu-include="false">
 
     <parameter name="workEffortId" required="true"/>
-    <parameter name="allSubItems"/>
+    <parameter name="shownSubItems"/>
     <parameter name="requirements"/>
     <parameter name="peek"/>
     <parameter name="taskListFind"/>
@@ -52,14 +52,29 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="tasks" method="get"><default-response url="../List" parameter-map="taskListReturn.findMap"/></transition>
 
     <!-- ========== the status and the fields ========== -->
+    <!-- an item that lacks only fields its flow requires in the new status opens in Edit at that status, with them marked -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewexs -->
     <transition name="changeStatus" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
+            <script><![CDATA[
+                const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
+                const needed = stopRepeating === 'Y' ? [] : edit.neededFor(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one(),
+                    toStatusId, itemContext.app, resolutionEnumId)
+                fill = needed.length > 0
+                if (fill) {
+                    const neededText = ec.resource.expand('For status ${status} it needs: ${fields}', '', {status: edit.textOf('status', toStatusId), fields: needed.map((entry) => entry.label).join(', ')})
+                    ec.message.addMessage(neededText, 'warning')
+                    ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed: {status: toStatusId, ...(resolutionEnumId ? {resolution: resolutionEnumId} : {})}, neededText,
+                        needed: needed.map((entry) => entry.field)})
+                }
+            ]]></script>
+            <if condition="fill"><return/></if>
             <service-call name="ironstone.commons.TaskServices.set#TaskStatus" out-map="answer" in-map="{workEffortId, toStatusId,
                     resolutionEnumId:(resolutionEnumId || null), stopRepeating:(stopRepeating || null), app:itemContext.app}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
         </actions>
+        <conditional-response url="." condition="fill"><parameter name="workEffortId"/><parameter name="_openDialog" value="WorkItemEditDialog"/></conditional-response>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
@@ -78,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const again = itemId ? field === 'status' : ['assignees', 'status'].includes(field)
                 ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: saveOut.valueTexts?.[field] || '–',
                     messageInfos: [{type: 'success', message: saveOut.message}],
-                    screenUrl: again ? sri.buildUrl('.').addParameters({workEffortId, allSubItems, taskListFind}).getUrlWithParams() : null})
+                    screenUrl: again ? sri.buildUrl('.').addParameters({workEffortId, shownSubItems, taskListFind}).getUrlWithParams() : null})
             ]]></script>
         </actions>
         <default-response type="none"/>
@@ -203,9 +218,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'addSubItem'}"/>
             <if condition="itemContext.app == 'projects'"><then>
-                <service-call name="ironstone.projects.WorkItemServices.quickAdd#WorkItem" out-map="answer" in-map="{parentWorkEffortId:workEffortId,
-                        workEffortName:(workEffortName || ''), purposeEnumId:(purposeEnumId || null), assignToPartyId:(assignToPartyId || null),
-                        estimatedWorkTime:(estimatedWorkTime || null)}"/>
+                <service-call name="ironstone.projects.WorkItemServices.create#WorkItem" out-map="answer" in-map="{values:{parent:workEffortId,
+                        title:workEffortName, type:purposeEnumId, assignees:assignToPartyId, estimate:estimatedWorkTime}}"/>
             </then><else>
                 <service-call name="ironstone.commons.TaskServices.add#SubTask" out-map="answer" in-map="{workEffortId, workEffortName:(workEffortName || ''),
                         dueDate:(dueDate || null), app:itemContext.app}"/>
@@ -352,7 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="moveToProject" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'move'}"/>
-            <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="moveOut" in-map="{action:'moveToProject', workEffortIds:[workEffortId], value:rootWorkEffortId}"/>
+            <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="moveOut" in-map="{action:'move', workEffortIds:[workEffortId], rootWorkEffortId}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
                     if (moveOut.failedCount) ec.message.addError(moveOut.failures[0].reason)
@@ -365,21 +379,10 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="projectOptions" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.WorkItemServices.get#ProjectOptions" in-map="{memberOnly:true}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.get#ProjectOptions" in-map="{memberOnly:true, forWorkEffortId:workEffortId}" out-map="found"/>
             <script>ec.web.sendJsonResponse((found.projectList || []).map(({key, text}) => ({value:key, label:text})))</script>
         </actions>
         <default-response type="none"/>
-    </transition>
-    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
-    <transition name="cloneTask" method="post">
-        <actions>
-            <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'clone'}"/>
-            <service-call name="ironstone.commons.TaskServices.clone#Task" out-map="cloneOut" in-map="{workEffortId, app:itemContext.app}"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(cloneOut.message, 'success')</script></if>
-        </actions>
-        <conditional-response url="." condition="cloneOut?.newWorkEffortId"><parameter name="workEffortId" from="cloneOut.newWorkEffortId"/></conditional-response>
-        <default-response url="."/>
-        <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
     <transition name="convertToRequest" method="post">
@@ -405,7 +408,7 @@ along with this software (see the LICENSE.md file). If not, see
     <condition><expression>appRoot != 'Insights'</expression></condition>
     <actions>
         <service-call name="ironstone.projects.WorkItemServices.get#WorkItemPage" out-map="workItem" in-map="{workEffortId, appRoot,
-                peek:(peek == 'true'), allSubItems:(allSubItems == 'true')}"/>
+                peek:(peek == 'true'), shownSubItems}"/>
         <script><![CDATA[
             ;({item, shows, may, subItems, rules} = workItem)
             compact = peek === 'true'
@@ -443,7 +446,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             roleOptions = [...(may.edit ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').roles(workItem.app) : []),
                 ...(may.watch ? [{key: 'Follower', text: ec.l10n.localize('Follower')}] : [])]
-            moreShown = ['repeat', 'branch', 'move', 'clone', 'request', 'delete'].some((name) => may[name])
+            moreShown = ['repeat', 'branch', 'move', 'copy', 'request', 'delete'].some((name) => may[name])
             typeOptions = may.addSubItem ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').types() : []
             relatedShown = workItem.requests.length > 0 || workItem.records.length > 0
             timeShown = shows.time && !!workItem.time && !!(workItem.time.running || workItem.time.count)
@@ -524,7 +527,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="${compact ? 'col-12' : 'col-12 col-md-auto m-record-status m-status-with-actions'}">
                         <status-bar id="WorkItemStatusBar" status-id="${item.statusId}" status-flow-id="${workItem.statusBar.statusFlowId}" stages="${workItem.statusBar.stages}"
                                 allowed-status-ids="${workItem.statusBar.allowed}" transition="changeStatus" parameter-name="toStatusId"
-                                parameter-map="{workEffortId, allSubItems, taskListFind}" title="${item.name}"/>
+                                parameter-map="{workEffortId, shownSubItems, taskListFind}" title="${item.name}"/>
                         <section name="WorkItemActions" condition="may.edit || may.today || moreShown"><widgets>
                         <container style="row items-center m-row-gap m-record-foot m-record-actions">
                             <section name="WorkItemTimer" condition="may.timer"><widgets>
@@ -572,11 +575,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="WorkItemMove" transition="moveToProject">
                                         <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
                                         <field name="rootWorkEffortId" from="''"><default-field title="Project">
-                                            <drop-down><dynamic-options transition="projectOptions"/></drop-down></default-field></field>
+                                            <drop-down><dynamic-options transition="projectOptions" parameter-map="{workEffortId}"/></drop-down></default-field></field>
                                         <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <link url="cloneTask" link-type="hidden-form-link" text="Clone" icon="sym_o_content_copy" condition="may.clone" parameter-map="{workEffortId}"/>
+                                <dynamic-dialog id="WorkItemCopyDialog" button-text="Copy" icon="sym_o_content_copy" title="Copy ${workEffortId}" transition="Copy" width="560" condition="may.copy"
+                                        parameter-map="{workEffortId}"/>
                                 <link url="convertToRequest" link-type="hidden-form-link" text="Convert to request" icon="sym_o_support" condition="may.request"
                                         confirmation="Draft a request from ${item.name}?" parameter-map="{workEffortId}"/>
                                 <dynamic-dialog id="WorkItemDeleteDialog" button-text="Delete" icon="sym_o_delete" transition="Delete" width="520" condition="may.delete"
@@ -602,7 +606,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label type="span" text="${fact.label}" style="m-field-text-label"/>
                                         <container style="m-field-text-value ${fact.warn ? 'text-warning text-weight-medium' : ''}">
                                             <section name="FactSelect" condition="fact.widget == 'select'"><widgets>
-                                                <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="select" parameter-map="{workEffortId, field:fact.field, allSubItems, taskListFind}">
+                                                <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="select" parameter-map="{workEffortId, field:fact.field, shownSubItems, taskListFind}">
                                                     <editable-load transition="fieldValue" parameter-map="{workEffortId, field:fact.field}"/></editable>
                                             </widgets></section>
                                             <section name="FactDate" condition="fact.widget == 'date'"><widgets>
@@ -621,6 +625,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <section name="FactRead" condition="!fact.widget"><widgets>
                                                 <link url="${fact.url}" url-type="plain" link-type="anchor" text="${fact.text}" condition="fact.url"/>
                                                 <label text="${fact.text}" type="span" condition="!fact.url"/>
+                                                <label text="${fact.readOnly}" type="span" style="q-ml-sm text-caption m-muted" condition="fact.readOnly"/>
                                             </widgets></section>
                                             <link url="${fact.url}" url-type="plain" link-type="anchor" text="" icon="sym_o_open_in_new" tooltip="Open ${fact.text}" style="q-ml-xs"
                                                     condition="fact.widget &amp;&amp; fact.url"/>
@@ -638,10 +643,11 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container style="row inline items-center no-wrap">
                                             <status-chip text="${labelEntry.label}" color="${labelEntry.colorName}"/>
                                             <link url="removeLabel" link-type="hidden-form-link" icon="sym_o_close" text="" tooltip="Take ${labelEntry.label} off" style="m-btn-flat"
-                                                    condition="may.edit" parameter-map="{workEffortId, labelId:labelEntry.labelId}"/>
+                                                    condition="may.edit &amp;&amp; !rules.labels.readOnly" parameter-map="{workEffortId, labelId:labelEntry.labelId}"/>
                                         </container>
                                     </widgets></section-iterate>
                                     <section-include name="WorkItemAddLabel" location="component://mr-boss/template/WorkItemParts.xml"/>
+                                    <label text="${rules.labels.readOnly}" type="span" style="q-ml-sm text-caption m-muted" condition="may.edit &amp;&amp; rules.labels.readOnly"/>
                                 </container>
                             </container>
                         </widgets></section>
@@ -659,7 +665,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body></container-box>
                 </widgets></section>
 
-                <!-- ===== the sub-items: ten, the open ones first, or all of them; in Projects a tree with roll-ups, to be moved by drag ===== -->
+                <!-- ===== the sub-items: ten, the open ones first, then a hundred more at a time; in Projects a tree with roll-ups, to be moved by drag ===== -->
                 <section name="WorkItemSubItems" condition="shows.subItems &amp;&amp; subItems.total"><widgets>
                     <container-box id="WorkItemSubItemsBox"><box-header title="Sub-items · ${subItems.doneCount} of ${subItems.itemCount} done${subItems.hoursText ? ' · ' + subItems.hoursText : ''}"/>
                         <box-toolbar>
@@ -674,7 +680,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="workEffortName"><default-field title="Item">
                                     <link url="${url}" url-type="plain" text="${subItemId} ${workEffortName}" style="${isDone ? 'm-muted' : ''}"/></default-field></field>
                                 <field name="statusLabel"><conditional-field condition="canUpdate" title="Status">
-                                        <editable id="SubItemStatus_${subItemId}" text="${statusLabel}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'status', allSubItems, taskListFind}">
+                                        <editable id="SubItemStatus_${subItemId}" text="${statusLabel}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'status', shownSubItems, taskListFind}">
                                             <editable-load transition="fieldValue" parameter-map="{workEffortId, itemId:subItemId, field:'status'}"/></editable></conditional-field>
                                     <default-field title="Status"><status-chip text="${statusLabel ?? ''}" color="${statusColor}"/></default-field></field>
                                 <field name="priorityText"><conditional-field condition="canUpdate" title="Priority">
@@ -710,7 +716,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets></section>
                             </container>
                             <container style="q-pa-sm">
-                                <link url="." text="Show all ${subItems.total}" link-type="anchor" condition="!subItems.all" parameter-map="{workEffortId, allSubItems:'true', taskListFind}"/>
+                                <link url="." text="${subItems.moreText}" link-type="anchor" condition="subItems.next" parameter-map="{workEffortId, shownSubItems:subItems.next, taskListFind}"/>
                             </container>
                         </box-body-nopad></container-box>
                 </widgets></section>

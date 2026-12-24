@@ -15,12 +15,15 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProductList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="New product" default-menu-include="false">
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <!-- hemp: mr-boss:outline/ProductList#ed7e0 -->
     <transition name="create" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#Product" in-map="Object.assign({},context,{createOnly:true})" out-map="created"/>
             <if condition="!ec.message.hasError()">
                 <set field="productId" from="created.productId"/>
+                <service-call name="ironstone.shared.RecordFieldServices.store#NewRecordFields"
+                        in-map="{appRoot, entityName:'mantle.product.Product', recordId:productId, values:ec.web.requestParameters}"/>
             </if>
         </actions>
         <default-response url="../Product360">
@@ -80,6 +83,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </default-field>
                             </field>
+                            <auto-fields-custom entity-name="mantle.product.Product" options-transition="recordFieldOptions"
+                                    screen-path="${ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').placeOf('mantle.product.Product', appRoot)}"/>
                             <field name="submitButton">
                                 <default-field title="Create draft">
                                     <submit/>

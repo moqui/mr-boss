@@ -44,7 +44,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-row><field-ref name="purposeEnumId"/><field-ref name="assignToPartyId"/><field-ref name="estimatedWorkTime"/><field-ref name="dueDate"/></field-row>
                         <field-ref name="submitButton"/></field-layout>
                 </form-single>
+                <link url="." text="All fields" link-type="anchor" condition="workItem.app == 'projects'" parameter-map="{workEffortId, _openDialog:'NewWorkItemDialog'}"/>
             </container-dialog>
+            <dynamic-dialog id="NewWorkItemDialog" button-text="Sub-item, all fields" icon="sym_o_add_task" button-style="m-btn-flat" title="New item under ${workEffortId}" width="900"
+                    condition="workItem.app == 'projects' &amp;&amp; ec.web.parameters._openDialog == 'NewWorkItemDialog'" transition="//Projects/WorkItems/NewItem"
+                    parameter-map="{rootWorkEffortId:item.rootWorkEffortId, parent:workEffortId, from:'item', fromId:workEffortId}"/>
         </widgets></section>
         <!-- an item of the project that is there already becomes a sub-item -->
         <section name="WorkItemFindSubItem" condition="may.addSubItem &amp;&amp; workItem.app == 'projects'"><widgets>
@@ -76,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
             </container-dialog>
         </widgets></section>
-        <section name="WorkItemAddLabel" condition="may.edit"><widgets>
+        <section name="WorkItemAddLabel" condition="may.edit &amp;&amp; !rules.labels.readOnly"><widgets>
             <container-dialog id="WorkItemLabelDialog" button-text="Label" icon="sym_o_new_label" button-style="m-btn-flat" width="420" title="Label ${workEffortId}">
                 <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
                 <form-single name="WorkItemNewLabel" transition="addLabel">

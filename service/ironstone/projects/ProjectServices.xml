@@ -443,7 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="overview" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             overview = {updateList: [], milestoneList: [], statusCountList: [], topItemList: [], timeBudget: null, memberList: [], repositoryList: [],
-                activityList: [], activityMore: false, failedBoxes: []}
+                activityList: [], failedBoxes: []}
             const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
             if (ec.message.hasError()) return
             const project = access.project
@@ -589,11 +589,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             })
             box('activity', () => {
-                const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectActivity').parameters({workEffortId: workEffortId, pageSize: 10}).call() || {}
-                overview.activityList = Array.from(out.activityList || []).map((entry) => Object.assign({}, entry, {whenText: entry.date ? ec.l10n.format(new Date(entry.date), 'MMM d, h:mm a') : '',
-                    itemUrl: entry.workEffortId === workEffortId ? '' : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId),
-                    icon: {status: 'sym_o_flag', comment: 'sym_o_chat_bubble', update: 'sym_o_campaign', commit: 'sym_o_commit'}[entry.kind] || 'sym_o_history'}))
-                overview.activityMore = !!out.hasMore
+                overview.activityList = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectActivity.js').latest(workEffortId, 10)
             })
         ]]></script></actions>
     </service>
@@ -715,7 +711,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="ProjectSettingsInfo">
         <description>The values of ProjectSettings' boxes (design-projects.md §4 ProjectSettings): the project's fields
             (General), its modules (backlog, requests, code, docs, time, money, client), its work item settings (the
-            types offered, the work item flow on the project's statusFlowId, the estimate unit, several sprints, new items
+            types offered, the work item flow on the project's statusFlowId and that of each type offered (typeFlows, WorkTypeFlow),
+            the flows it may take (flowOptions), the estimate unit, several sprints, new items
             shared with the client, Fixes keywords, a request completing with its work), its client access settings, whether
             it is a template, and whether it may be deleted (no work items, time, invoices or commits). The settings come from
             get#ProjectSettings, so an organization default shows until the project sets its own.</description>
@@ -735,6 +732,9 @@ along with this software (see the LICENSE.md file). If not, see
             const clientParty = client ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', client.partyId).one() : null
             const program = project.parentWorkEffortId ? ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', project.parentWorkEffortId).one() : null
             const types = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: workEffortId}).call() || {}
+            const typeFlows = new Map(Array.from(ec.entity.find('mantle.work.effort.WorkTypeFlow').condition('workEffortId', workEffortId).disableAuthz().list())
+                    .map((row) => [row.purposeEnumId, row.statusFlowId]))
+            const flows = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').flowOptions(project.statusFlowId, ...typeFlows.values())
             // what keeps the project, past the user's filters: whether or not they find it
             const itemIds = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').limit(5000)
                     .disableAuthz().list())
@@ -757,6 +757,10 @@ along with this software (see the LICENSE.md file). If not, see
                 clientAccess: {clientSignIn: yn('WstClientSignIn'), shareRepositories: yn('WstShareRepositories')},
                 code: {branchPattern: settings.WstBranchPattern || '', mergeRequestMoves: yn('WstMergeRequestMoves')},
                 typeOptions: Array.from(types.typeList || []).map((row) => ({key: row.enumId, text: row.label})),
+                flowOptions: flows, typeFlows: Array.from(types.offeredList || []).map((row) => {
+                    const statusFlowId = typeFlows.get(row.enumId) || ''
+                    return {purposeEnumId: row.enumId, typeText: row.label, statusFlowId, flowText: flows.find((flow) => flow.key === statusFlowId)?.text || ec.l10n.localize("The project's")}
+                }),
                 isTemplate: project.isTemplate === 'Y', settingSources: out.settingSources || {},
                 canDelete: project.statusId !== 'WeClosed' && !hasItems && !linked('mantle.work.time.TimeEntry') && !linked('mantle.work.effort.WorkEffortInvoice') && !linked('mantle.work.effort.WorkEffortGitCommit')}
         ]]></script></actions>
@@ -812,8 +816,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="save" noun="ProjectSettingValues">
         <description>ProjectSettings' Modules, Work items and Client access boxes, by one who manages the project: modules (a
             list or comma text of backlog, requests, code, docs, time, money, client) and workItemTypes, in their order, in its
-            ProjectProfile; the work item flow (Default or WorkEffortDevelopment) on the project's
-            statusFlowId; estimateUnit (hours or points), severalSprints, shareNewItems, keywordComplete, requestFromWork,
+            ProjectProfile; the work item flow, one that projects take (WorkFlows.js flowOptions), on the project's
+            statusFlowId, and typeFlows, the flow of each type given (empty: the project's), by store#ProjectTypeFlows; estimateUnit (hours or points), severalSprints, shareNewItems, keywordComplete, requestFromWork,
             clientSignIn, shareRepositories and mergeRequestMoves (Y or N) as their WorkEffortSettings; branchPattern as
             WstBranchPattern (empty: the organization's). Only the values given change.</description>
         <in-parameters>
@@ -822,6 +826,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="modules" type="Object"/>
             <parameter name="workItemTypes" type="Object"/>
             <parameter name="statusFlowId"/>
+            <parameter name="typeFlows" type="Map"><description>WorkEffortPurpose id to status flow, of the types given alone</description></parameter>
             <parameter name="estimateUnit"/>
             <parameter name="severalSprints"/>
             <parameter name="shareNewItems"/>
@@ -855,8 +860,15 @@ along with this software (see the LICENSE.md file). If not, see
                 if (types.length) storeProfile({workItemTypesOffered: types})
             }
             if (statusFlowId) {
-                if (!['Default', 'WorkEffortDevelopment'].includes(statusFlowId)) { ec.message.addError(ec.resource.expand('${statusFlowId} is not a work item flow', '', {statusFlowId})); return }
+                const stored = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()
+                if (!ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').flowOptions(stored.statusFlowId).some((flow) => flow.key === statusFlowId)) { ec.message.addError(ec.resource.expand('${statusFlowId} is not a work item flow', '', {statusFlowId})); return }
                 ec.service.sync().name('update#mantle.work.effort.WorkEffort').parameters({workEffortId: workEffortId, statusFlowId: statusFlowId}).call()
+            }
+            let stranded = ''
+            if (statusFlowId || typeFlows) {
+                const {strandedCount} = ec.service.sync().name('mantle.work.ProjectServices.store#ProjectTypeFlows').parameters({workEffortId, typeFlows: typeFlows || {}}).call() || {}
+                if (ec.message.hasError()) return
+                if (strandedCount) stranded = '. ' + ec.resource.expand('Open items in a status that their flow does not have: ${count}. Each can be moved to any open status of the flow', '', {count: strandedCount})
             }
             if (estimateUnit) {
                 if (!['hours', 'points'].includes(estimateUnit)) { ec.message.addError(ec.l10n.localize('The estimate unit is hours or points')); return }
@@ -876,7 +888,24 @@ along with this software (see the LICENSE.md file). If not, see
                 if (value == null || value === '') continue
                 store(type, value === 'Y' || value === 'true' || value === true ? 'Y' : 'N')
             }
-            if (!ec.message.hasError()) message = ec.l10n.localize('Settings saved')
+            if (!ec.message.hasError()) message = ec.l10n.localize('Settings saved') + stranded
+        ]]></script></actions>
+    </service>
+    <service verb="get" noun="ProjectTypeFlow" allow-remote="false" read-only="true">
+        <description>What the editor of the flow of a type starts from, by one who may change the project's settings: the flow it has
+            (empty: the project's), in words, and the flows it may have ({value, label}).</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="purposeEnumId" required="true"/>
+        </in-parameters>
+        <out-parameters><parameter name="value"/><parameter name="text"/><parameter name="options" type="List"/></out-parameters>
+        <actions><script><![CDATA[
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'change'}).call()
+            if (ec.message.hasError()) return
+            value = ec.entity.find('mantle.work.effort.WorkTypeFlow').condition({workEffortId, purposeEnumId}).disableAuthz().one()?.statusFlowId || ''
+            options = [{value: '', label: ec.l10n.localize("The project's")}].concat(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                    .flowOptions(value).map(({key, text}) => ({value: key, label: text})))
+            text = options.find((option) => option.value === value).label
         ]]></script></actions>
     </service>
     <service verb="set" noun="ProjectTemplateFlag">
@@ -935,7 +964,7 @@ along with this software (see the LICENSE.md file). If not, see
             // all of the project, past the user's filters: they may delete it, checked above
             const ids = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').disableAuthz().list())
                     .map((row) => row.workEffortId).concat([workEffortId])
-            for (const entityName of ['mantle.work.effort.ProjectProfile', 'mantle.work.effort.WorkEffortSetting', 'mantle.work.effort.WorkEffortUpdate', 'mantle.work.effort.WorkEffortCommEvent',
+            for (const entityName of ['mantle.work.effort.ProjectProfile', 'mantle.work.effort.WorkTypeFlow', 'mantle.work.effort.WorkEffortSetting', 'mantle.work.effort.WorkEffortUpdate', 'mantle.work.effort.WorkEffortCommEvent',
                     'mantle.work.effort.WorkEffortGitRepository', 'mantle.work.effort.WorkEffortCategoryAppl'])
                 ec.entity.find(entityName).condition('workEffortId', 'in', ids).disableAuthz().deleteAll()
             ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', 'in', ids).disableAuthz().deleteAll()
@@ -1297,16 +1326,12 @@ along with this software (see the LICENSE.md file). If not, see
                     .map((row) => row.getMap()) : []
             part('activity', () => {
                 const entries = []
-                for (const project of open.slice(0, 6)) {
-                    const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectActivity').parameters({workEffortId: project.workEffortId, pageSize: 10}).call() || {}
-                    for (const entry of Array.from(out.activityList || [])) entries.push(Object.assign({}, entry, {projectId: project.workEffortId,
-                        projectName: project.workEffortName || project.workEffortId}))
-                }
+                const {latest} = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectActivity.js')
+                for (const project of open.slice(0, 6)) for (const entry of latest(project.workEffortId, 10))
+                    entries.push({...entry, projectId: project.workEffortId, projectName: project.workEffortName || project.workEffortId,
+                        url: entry.itemUrl || '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(project.workEffortId)})
                 entries.sort((a, b) => b.date - a.date)
-                home.activityList = entries.slice(0, 10).map((entry) => Object.assign(entry, {whenText: entry.date ? ec.l10n.format(new Date(entry.date), 'MMM d, h:mm a') : '',
-                    url: entry.workEffortId === entry.projectId ? '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(entry.projectId)
-                        : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId),
-                    icon: {status: 'sym_o_flag', comment: 'sym_o_chat_bubble', update: 'sym_o_campaign', commit: 'sym_o_commit'}[entry.kind] || 'sym_o_history'}))
+                home.activityList = entries.slice(0, 10)
             })
             part('projects', () => {
                 home.projectList = ec.service.sync().name('ironstone.projects.ProjectServices.decorate#ProjectRows').parameters({projectList: open, withMoney: managers}).call()?.rowList || []
@@ -1340,8 +1365,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>
             The work item types (design-projects.md §12 WorkItemTypes): the purposes a work item may take (WorkEffortPurpose
             under WetTask, not To Do, Communication or Placeholder, and Support, Research, Development and Deployment), each
-            with its label, its icon (the organization's choice, else the standard one) and whether it is offered, with its
-            place. The offered types are the project's when rootWorkEffortId is given (its own, else the
+            with its label, its icon (the organization's choice, else the standard one), the organization's template of its
+            description and whether it is offered, with its place. The offered types are the project's when rootWorkEffortId is given (its own, else the
             organization's), else the organization's ProjWorkItemTypes offered; with no setting Task, Bug Fix, New Feature,
             Feature Enhancement, Document and Support. offeredList is the offered types in order.
         </description>
@@ -1362,6 +1387,7 @@ along with this software (see the LICENSE.md file). If not, see
             let appSetting = {}
             if (organizationPartyId)
                 appSetting = ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('setting', {organizationPartyId, settingTypeId: 'ProjWorkItemTypes'}).setting || {}
+            const templates = appSetting.templates || {}
             const chosenIcons = appSetting.icons && typeof appSetting.icons === 'object' ? appSetting.icons : {}
             let offered = null
             if (rootWorkEffortId) {
@@ -1376,7 +1402,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (const row of candidates) {
                 const at = offered.indexOf(row.enumId)
                 typeList.push({enumId: row.enumId, label: row.description || row.enumId, icon: chosenIcons[row.enumId] || icons[row.enumId] || 'sym_o_task_alt',
-                    offered: at >= 0, sequence: at >= 0 ? at + 1 : null, isOwn: !icons[row.enumId] && row.enumId.startsWith('WepOrg')})
+                    template: templates[row.enumId] || '', offered: at >= 0, sequence: at >= 0 ? at + 1 : null, isOwn: !icons[row.enumId] && row.enumId.startsWith('WepOrg')})
             }
             typeList.sort((a, b) => (a.offered === b.offered ? 0 : a.offered ? -1 : 1) || (a.sequence ?? 0) - (b.sequence ?? 0) || a.label.localeCompare(b.label))
             offeredList = offered.map((id) => typeList.find((row) => row.enumId === id)).filter((row) => row)
@@ -1384,19 +1410,24 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="store" noun="WorkItemTypes">
         <description>The organization's work item types (the setting ProjWorkItemTypes, ProjectPolicy.js: offered, the types in
-            order as a comma list; icons, the icon chosen for a type when it is not the standard one). offered a list or
-            comma text; icons a map of enumId to a Material Symbols name. For the Projects managers.</description>
+            order as a comma list; icons, the icon chosen for a type when it is not the standard one; templates, the text a new
+            item's description starts with, by type). offered a list or comma text; icons a map of enumId to a Material Symbols
+            name, templates one of enumId to Markdown (empty takes it out); what is left out stays. For the Projects
+            managers.</description>
         <in-parameters>
             <parameter name="offered" type="Object"/>
             <parameter name="icons" type="Map"/>
+            <parameter name="templates" type="Map" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
             if (ec.message.hasError()) return
-            const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').call() || {}
-            const orgId = info.organizationPartyId
+            const orgId = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call()?.organizationPartyId
             if (!orgId) { ec.message.addError(ec.l10n.localize('You belong to no organization, so there is nowhere to keep the setting')); return }
+            // two who save at once: the second waits here, then adds to what the first saved
+            ec.entity.find('mantle.party.Party').condition('partyId', orgId).forUpdate(true).disableAuthz().one()
+            const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').call() || {}
             const known = Array.from(info.typeList || []).map((row) => row.enumId)
             const list = (offered == null ? Array.from(info.offeredList || []).map((row) => row.enumId) : (Array.isArray(offered) ? offered : (typeof offered === 'object' && offered.length != null
                     ? Array.from(offered) : String(offered).split(',')))).map((id) => String(id).trim()).filter((id) => id)
@@ -1413,6 +1444,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (icon) iconMap[id] = String(icon); else delete iconMap[id]
             }
             if (Object.keys(iconMap).length) value.icons = iconMap
+            value.templates = Object.assign({}, current.templates || {})
+            for (const [id, template] of Object.entries(templates || {})) if (known.includes(id)) value.templates[id] = String(template ?? '').replace(/\r\n?/g, '\n').trim()
             policy.execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjWorkItemTypes', setting: value, changeReason: 'Work item types'})
             if (!ec.message.hasError()) message = ec.l10n.localize('Work item types saved')
         ]]></script></actions>
@@ -1444,112 +1477,156 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="get" noun="Workflows">
-        <description>Workflows (design-projects.md §12): the flows of projects and work items (Default and
-            WorkEffortDevelopment, and any other flow of WorkEffort statuses) with the projects using each as their work
-            item flow; the transitions of one flow between WorkEffort statuses (from, to, name); and the WorkEffort statuses
-            with their sequence and color (StatusItem statusColor, else the guessed one). lockedText says why the flow's moves
-            are not changed here (WorkFlows.js flowRefusal), empty when they are; canChangeStatuses whether the user changes the
-            statuses (sharedRefusal).</description>
-        <in-parameters><parameter name="statusFlowId" default-value="WorkEffortDevelopment"/></in-parameters>
+        <description>Workflows (design-projects.md §12): the status flows that projects take (Default, those made for projects, and
+            the ones that ended), with how many projects that the user sees have each for their items or a type of them, and whether
+            others do; of one flow, the first of
+            the projects' own when none is given, its moves between WorkEffort statuses (from, to, name, who makes it, and how many items the last move out of a status would leave: leftText) and what is
+            amiss with it (stopText); and the WorkEffort statuses with their sequence and color, whether the flow has each and new
+            items start in it, and whether a flow or work uses it. lockedText says why the user does not change the flow, empty when
+            they do; canChangeStatuses whether they change the statuses and make flows (WorkFlows.js).</description>
+        <in-parameters><parameter name="statusFlowId"/></in-parameters>
         <out-parameters>
+            <parameter name="statusFlowId"/>
+            <parameter name="flowName"/>
+            <parameter name="flowIsOwn" type="Boolean"/>
+            <parameter name="flowEnded" type="Boolean"/>
             <parameter name="lockedText"/>
+            <parameter name="stopText"/>
             <parameter name="canChangeStatuses" type="Boolean"/>
             <parameter name="flowList" type="List"/>
             <parameter name="transitionList" type="List"/>
+            <parameter name="fieldRuleList" type="List"><description>The rules of fields of a flow of the projects' own, workFieldRuleId, text (a
+                sentence) and note (what keeps it from holding)</description></parameter>
             <parameter name="statusList" type="List"/>
         </out-parameters>
-        <actions><script><![CDATA[
-            const statuses = Array.from(ec.entity.find('moqui.basic.StatusItem').condition('statusTypeId', 'WorkEffort').orderBy('sequenceNum').list())
-            const ids = statuses.map((row) => row.statusId)
-            const colors = ec.service.sync().name('org.moqui.ui.StatusServices.get#StatusColors').parameters({statusIdList: ids}).call()?.colors || {}
-            const text = (id) => statuses.find((row) => row.statusId === id)?.description || id
-            statusList = statuses.map((row) => ({statusId: row.statusId, description: row.description || row.statusId, sequenceNum: row.sequenceNum,
-                statusColor: row.statusColor || '', colorShown: colors[row.statusId] || 'grey-7'}))
-            const flowIds = new Set(['Default', 'WorkEffortDevelopment'])
-            for (const row of ec.entity.find('moqui.basic.StatusFlowTransition').condition('statusId', 'in', ids).selectField('statusFlowId').distinct(true).list()) flowIds.add(row.statusFlowId)
-            flowList = []
-            for (const id of flowIds) {
-                const flow = ec.entity.find('moqui.basic.StatusFlow').condition('statusFlowId', id).one()
-                if (flow == null) continue
-                flowList.push({statusFlowId: id, description: flow.description || id, projectCount: ec.entity.find('mantle.work.effort.WorkEffort')
-                    .condition('workEffortTypeEnumId', 'WetProject').condition('statusFlowId', id).count(),
-                    transitionCount: ec.entity.find('moqui.basic.StatusFlowTransition').condition('statusFlowId', id).condition('statusId', 'in', ids).count()})
-            }
-            flowList.sort((a, b) => (a.statusFlowId === 'Default' ? -1 : b.statusFlowId === 'Default' ? 1 : a.statusFlowId.localeCompare(b.statusFlowId)))
-            transitionList = Array.from(ec.entity.find('moqui.basic.StatusFlowTransition').condition('statusFlowId', statusFlowId).condition('statusId', 'in', ids)
-                    .condition('toStatusId', 'in', ids).list()).map((row) => ({statusFlowId: row.statusFlowId, statusId: row.statusId, toStatusId: row.toStatusId,
-                        fromText: text(row.statusId), toText: text(row.toStatusId), transitionName: row.transitionName || '', fromSeq: Number(String(statuses.find((s) => s.statusId === row.statusId)?.sequenceNum ?? 0))}))
-                    .sort((a, b) => a.fromSeq - b.fromSeq || a.toText.localeCompare(b.toText))
-            const flows = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
-            canChangeStatuses = !flows.sharedRefusal()
-            lockedText = flows.flowRefusal(statusFlowId)
-        ]]></script></actions>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .page(statusFlowId))</script></actions>
+    </service>
+    <service verb="get" noun="FlowMove">
+        <description>A move of a flow for its form: its name, the roles it is kept for (roles) and those it may be (roleOptions, key and
+            text), and the work statuses ({key, text}). With no statuses given, for a new move.</description>
+        <in-parameters>
+            <parameter name="statusFlowId" required="true"/>
+            <parameter name="statusId"/>
+            <parameter name="toStatusId"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="lockedText"/>
+            <parameter name="flowIsOwn" type="Boolean"/>
+            <parameter name="transitionName"/>
+            <parameter name="roles" type="List"/>
+            <parameter name="openText"><description>The flow's other moves to the same status that anyone may make, in words</description></parameter>
+            <parameter name="roleOptions" type="List"/>
+            <parameter name="statusOptions" type="List"/>
+        </out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .move({statusFlowId, statusId, toStatusId}))</script></actions>
+    </service>
+    <service verb="create" noun="WorkFlow">
+        <description>Makes a status flow for projects with the moves, the roles, the rules of fields and the first statuses of another that projects take
+            (fromFlowId, Default when none is given), for the Projects managers who change what all organizations share. A
+            project then chooses it in its settings.</description>
+        <in-parameters><parameter name="description" required="true"/><parameter name="fromFlowId"/></in-parameters>
+        <out-parameters><parameter name="statusFlowId"/><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .createFlow({description, fromFlowId}))</script></actions>
+    </service>
+    <service verb="update" noun="WorkFlow">
+        <description>Renames a flow of the projects' own (description), or ends it (ended Y: projects that have it keep it, no other takes
+            it) or offers it again (N). By whom create#WorkFlow says.</description>
+        <in-parameters><parameter name="statusFlowId" required="true"/><parameter name="description"/><parameter name="ended"/></in-parameters>
+        <out-parameters><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .updateFlow({statusFlowId, description, ended}))</script></actions>
     </service>
     <service verb="store" noun="FlowTransition">
-        <description>Adds or renames a move of a flow between WorkEffort statuses (StatusFlowTransition), or with remove (Y or true)
-            takes it out. For the Projects managers who change what all organizations share, in a flow of the projects' own work
-            (the Default flow for an administrator of Projects), and never a new move that another flow keeps for a permission
-            (WorkFlows.js).</description>
+        <description>Adds or changes a move of a flow between WorkEffort statuses (StatusFlowTransition): its name and who makes it (roles:
+            WrrProject or WrrItem, a bar and a role type, a list or comma text; empty: whoever may change the item; not given: as
+            it is); or with remove (Y or true) takes it out. For the Projects managers who change what all organizations share, in a
+            flow of the projects' own, and by an administrator of Projects in Default, whose moves are kept for no role and which
+            gains none that other work keeps for a permission (WorkFlows.js).</description>
         <in-parameters>
             <parameter name="statusFlowId" required="true"/>
             <parameter name="statusId" required="true"/>
             <parameter name="toStatusId" required="true"/>
             <parameter name="transitionName"/>
+            <parameter name="roles" type="Object"/>
             <parameter name="remove" type="Boolean"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
-        <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
-            if (ec.message.hasError()) return
-            const status = (id) => ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).one()
-            const from = status(statusId), to = status(toStatusId)
-            if (from?.statusTypeId !== 'WorkEffort' || to?.statusTypeId !== 'WorkEffort') { ec.message.addError(ec.l10n.localize('A work flow moves between work statuses')); return }
-            if (statusId === toStatusId) { ec.message.addError(ec.l10n.localize('A move goes to another status')); return }
-            if (ec.entity.find('moqui.basic.StatusFlow').condition('statusFlowId', statusFlowId).one() == null) { ec.message.addError(ec.resource.expand('No flow ${statusFlowId}', '', {statusFlowId})); return }
-            const pk = {statusFlowId: statusFlowId, statusId: statusId, toStatusId: toStatusId}
-            const existing = ec.entity.find('moqui.basic.StatusFlowTransition').condition(pk).one()
-            const flows = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
-            const refusal = flows.flowRefusal(statusFlowId) || (existing == null && !remove ? flows.moveRefusal(statusId, toStatusId) : null)
-            if (refusal) { ec.message.addError(refusal); return }
-            if (remove) {
-                if (existing != null) existing.delete()
-                message = ec.resource.expand('${from} to ${to} taken out', '', {from: from.description, to: to.description})
-                return
-            }
-            const name = String(transitionName || '').trim() || to.description
-            ec.service.sync().name('store#moqui.basic.StatusFlowTransition').parameters(Object.assign({transitionName: name}, pk)).call()
-            if (!ec.message.hasError()) message = ec.resource.expand('${from} to ${to}: ${name}', '', {from: from.description, to: to.description, name})
-        ]]></script></actions>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .storeMove({statusFlowId, statusId, toStatusId, transitionName, roles, remove}))</script></actions>
     </service>
-    <service verb="update" noun="WorkStatus">
-        <description>A WorkEffort status's description, sequence or color (statusColor: grey-7, primary, warning, positive,
-            negative or info; empty for the guessed one). For the Projects managers who change what all organizations share
-            (WorkFlows.js sharedRefusal).</description>
+    <service verb="get" noun="FieldRuleOptions">
+        <description>What a new rule of a field of a flow is made of, lists of {key, text}: the fields that a project's forms show, the
+            flow's statuses, the types of work item and the roles a rule may leave out; or lockedText, why the user adds none.</description>
+        <in-parameters><parameter name="statusFlowId" required="true"/></in-parameters>
+        <out-parameters>
+            <parameter name="lockedText"/>
+            <parameter name="fieldOptions" type="List"/>
+            <parameter name="statusOptions" type="List"/>
+            <parameter name="typeOptions" type="List"/>
+            <parameter name="roleOptions" type="List"/>
+        </out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .ruleOptions(statusFlowId))</script></actions>
+    </service>
+    <service verb="create" noun="WorkFieldRule">
+        <description>Adds a rule of a field to a flow of the projects' own (WorkFieldRule; mr-mantle's WorkFieldRules.js holds the items to
+            it): fieldName (a name of update#WorkItem, or custom: and the key of a custom field) is required (WfrRequired) or read
+            only (WfrReadOnly) in a status of the flow and for a type of work item, for all when none is given, but not for the
+            holders of roles (as store#FlowTransition takes them). By whom create#WorkFlow says; Default has no rules.</description>
         <in-parameters>
+            <parameter name="statusFlowId" required="true"/>
+            <parameter name="fieldName" required="true"/>
+            <parameter name="ruleEnumId" required="true"/>
+            <parameter name="statusId"/>
+            <parameter name="purposeEnumId"/>
+            <parameter name="roles" type="Object"/>
+        </in-parameters>
+        <out-parameters><parameter name="workFieldRuleId"/><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .createRule({statusFlowId, statusId, purposeEnumId, fieldName, ruleEnumId, roles}))</script></actions>
+    </service>
+    <service verb="delete" noun="WorkFieldRule">
+        <description>Takes a rule of a field out of its flow, by whom create#WorkFlow says.</description>
+        <in-parameters><parameter name="workFieldRuleId" required="true"/></in-parameters>
+        <out-parameters><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .deleteRule({workFieldRuleId}))</script></actions>
+    </service>
+    <service verb="set" noun="FlowFirstStatus">
+        <description>Whether new items start in a status of a flow of the projects' own (StatusFlowItem.isInitial; isFirst Y or N). A person
+            makes an item in one of them; an import brings one in with any status.</description>
+        <in-parameters>
+            <parameter name="statusFlowId" required="true"/>
             <parameter name="statusId" required="true"/>
+            <parameter name="isFirst" required="true"/>
+        </in-parameters>
+        <out-parameters><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .setFirst({statusFlowId, statusId, isFirst}))</script></actions>
+    </service>
+    <service verb="store" noun="WorkStatus">
+        <description>Makes a WorkEffort status, an open one, or changes one (statusId): its name, sequence and color (statusColor: grey-7,
+            primary, warning, positive, negative or info; empty for the guessed one). For the Projects managers who change what
+            all organizations share (WorkFlows.js sharedRefusal).</description>
+        <in-parameters>
+            <parameter name="statusId"/>
             <parameter name="description"/>
             <parameter name="sequenceNum"/>
             <parameter name="statusColor"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
-        <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
-            if (ec.message.hasError()) return
-            const refusal = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').sharedRefusal()
-            if (refusal) { ec.message.addError(refusal); return }
-            const status = ec.entity.find('moqui.basic.StatusItem').condition('statusId', statusId).one()
-            if (status?.statusTypeId !== 'WorkEffort') { ec.message.addError(ec.resource.expand('${statusId} is not a work status', '', {statusId})); return }
-            if (statusColor && !['grey-7', 'primary', 'warning', 'positive', 'negative', 'info'].includes(statusColor)) {
-                ec.message.addError(ec.resource.expand('${statusColor} is not a status color', '', {statusColor})); return }
-            const fields = {statusId: statusId, statusColor: statusColor || null}
-            if (description != null && String(description).trim()) fields.description = String(description).trim()
-            if (sequenceNum != null && String(sequenceNum).trim() !== '') {
-                if (!/^\d{1,4}$/.test(String(sequenceNum).trim())) { ec.message.addError(ec.l10n.localize('The sequence is a whole number')); return }
-                fields.sequenceNum = Number(String(sequenceNum).trim())
-            }
-            ec.service.sync().name('update#moqui.basic.StatusItem').parameters(fields).call()
-            if (!ec.message.hasError()) message = ec.resource.expand('${name} saved', '', {name: fields.description || status.description})
-        ]]></script></actions>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .storeStatus({statusId, description, sequenceNum, statusColor}))</script></actions>
+    </service>
+    <service verb="delete" noun="WorkStatus">
+        <description>Deletes a WorkEffort status that no flow, no work and no history of work has, by whom store#WorkStatus says.</description>
+        <in-parameters><parameter name="statusId" required="true"/></in-parameters>
+        <out-parameters><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .deleteStatus({statusId}))</script></actions>
     </service>
 
     <service verb="get" noun="Labels">

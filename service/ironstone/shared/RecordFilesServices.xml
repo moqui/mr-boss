@@ -201,7 +201,15 @@ along with this software (see the LICENSE.md file). If not, see
                     readable = !!ec.resource.script('component://mr-boss/service/ironstone/purchasing/Orders.js')
                         .contentReadable({orderContentTypeEnumId: 'OctPurchaseOrderIssued'})
                 } catch (error) { readable = false }
-                if (!readable) contentType.withheldTypeIds = ['OctPurchaseOrderIssued']
+                // and an applied change's PDF, the order's confirmation and an issued quote, which say its prices, for who sees the order's
+                // amounts (OrderChanges.js)
+                let changesReadable = false
+                try {
+                    changesReadable = !!info.recordId && !!ec.resource.script('component://mr-mantle/service/mantle/order/OrderChanges.js')
+                        .readsAmounts(info.recordId)
+                } catch (error) { changesReadable = false }
+                contentType.withheldTypeIds = (readable ? [] : ['OctPurchaseOrderIssued']).concat(changesReadable ? []
+                        : ['OctOrderChangeApplied', 'OctOrderConfirmation', 'OctSalesQuoteIssued'])
             }
             // a payment method's signatures: for who prints checks or keeps them (Mantle's rule, as for a party's)
             if (info.recordEntityName === 'mantle.account.method.PaymentMethod' && !ec.resource

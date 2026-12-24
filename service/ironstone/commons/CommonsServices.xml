@@ -197,14 +197,13 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="complete" noun="TodayItem">
-        <description>Mark done: a task or activity of the user to WeComplete (mantle.work.TaskServices.update#Task).</description>
+        <description>Mark done: a task or activity of the user to Complete, along its status flow (mantle.work.TaskServices.set#TaskStatus).</description>
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="workEffortName"/></out-parameters>
         <actions>
             <service-call name="ironstone.commons.CommonsServices.check#TaskUpdate" in-map="{workEffortId:workEffortId}" out-map="checked"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <service-call name="mantle.work.TaskServices.update#Task"
-                    in-map="{workEffortId:workEffortId, statusId:'WeComplete', resolutionEnumId:'WerCompleted', actualCompletionDate:ec.user.nowTimestamp}"/>
+            <service-call name="mantle.work.TaskServices.set#TaskStatus" in-map="{workEffortId:workEffortId, statusId:'WeComplete'}"/>
             <set field="workEffortName" from="checked.workEffort.workEffortName || workEffortId"/>
         </actions>
     </service>
@@ -452,14 +451,24 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="approve" noun="Notifications">
         <description>Bulk approve: org.moqui.ui.NotificationServices.approve#NotificationMessage for each notification given
-            (a list, or comma separated), each on its own: one that fails is logged and named, the others are approved.</description>
+            (a list, or comma separated), each on its own: one that fails is logged and named with its reason, the others are
+            approved. When one of them is of a topic whose approval asks for a recent sign-in (NotificationTopic.approveRecentAuth: a
+            pay run, a pay adjustment) it is asked for once, before any is approved.</description>
         <in-parameters><parameter name="notificationMessageId" required="true"/></in-parameters>
         <out-parameters><parameter name="approvedCount" type="Integer"/><parameter name="failedIds" type="List"/></out-parameters>
         <actions><script><![CDATA[
             approvedCount = 0
             failedIds = []
+            const refusals = []
             const ids = (Array.isArray(notificationMessageId) ? notificationMessageId : String(notificationMessageId).split(','))
                     .map((id) => String(id).trim()).filter((id) => id)
+            if (!ids.length) return
+            const mine = new Map(Array.from(ec.entity.find('moqui.security.user.NotificationMessageByUser').condition('userId', ec.user.userId)
+                    .condition('notificationMessageId', 'in', ids).selectField('notificationMessageId,topic,titleText').disableAuthz().list())
+                    .map((row) => [row.notificationMessageId, row]))
+            const asks = (topic) => ec.entity.find('moqui.security.user.NotificationTopic').condition('topic', topic).useCache(true)
+                    .disableAuthz().one()?.approveRecentAuth === 'Y'
+            if (Array.from(new Set(Array.from(mine.values()).map((row) => row.topic))).some(asks)) UserSecurityChecks.assertRecentAuth()
             for (const id of ids) {
                 ec.message.pushErrors()
                 try {
@@ -469,13 +478,17 @@ along with this software (see the LICENSE.md file). If not, see
                     approvedCount++
                 } catch (err) {
                     failedIds.push(id)
-                    ec.logger.warn(`Approve of notification ${id} by ${ec.user.username} failed: ${err && err.message ? err.message : err}`)
+                    const reason = String(err && err.message ? err.message : err)
+                    ec.logger.warn(`Approve of notification ${id} by ${ec.user.username} failed: ${reason}`)
+                    // its title and the reason's words, without the stack and the code a service puts before them
+                    refusals.push(ec.resource.expand('Not approved: ${title}. ${reason}', '', {title: mine.get(id)?.titleText || id,
+                        reason: reason.split('\n')[0].replace(/^(Error: )*([A-Z0-9_]+: )?/, '')}))
                 } finally {
                     ec.message.clearErrors()
                     ec.message.popErrors()
                 }
             }
-            if (failedIds.length) ec.message.addMessage(ec.resource.expand('Not approved: ${ids}', '', {ids: failedIds.join(', ')}), 'warning')
+            for (const refusal of refusals) ec.message.addMessage(refusal, 'warning')
         ]]></script></actions>
     </service>
 

@@ -46,6 +46,14 @@ The menu shows only the areas you may open.
 - **Settings**: setup, preferences, posting defaults, payment terms, currencies, payment methods, document settings,
   match policies, collection policies and costing policies.
 
+### How an open credit counts
+
+A credit a customer has not used yet, from a credit memo or a return, takes from what the customer owes: it is a minus in
+the aging, on the statement and in the receivables totals, under the customer. It is not overdue itself, and no reminder is
+sent for it. When a customer's open credits and unapplied payments cover all that is overdue, no reminder is sent either.
+Collections shows the overdue invoices in full, until the credit is applied to them. A supplier's credit takes from what we
+owe in the same way.
+
 Orders, shipments, returns, products, customers and suppliers open from the invoice, bill, payment or report that names
 them, with their accounting information.
 

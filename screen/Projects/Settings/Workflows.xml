@@ -12,47 +12,95 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- Workflows (design-projects.md §12 Workflows; style-guide §3.9 Settings): the flows of projects and work items (Default and
-    Development, and any other flow between work statuses) with the projects that use each as their work item flow; the chosen
-    flow's moves (from, to, name; Add or rename a move, Remove one); the work statuses with their sequence and color (Edit). The
-    Default flow is the system's and the projects' own; its work moves are shown with the others it holds left out, and an
-    administrator changes them. A flow of another app's work is shown and changed in Tools (WorkFlows.js). Statuses and flows are
-    shared by all organizations: Edit, Add and Remove are there for a user who changes what all share. Other status
-    types are edited in the Tools app's Status Flows. Service: ironstone.projects.ProjectServices get#Workflows, store#FlowTransition,
-    update#WorkStatus. -->
+<!-- Workflows (design-projects.md §12 Workflows; style-guide §3.9 Settings): the status flows that projects take, Default and those made
+    for projects, with how many projects have each; New flow, from one that is there. The chosen flow's moves: from, to, name and
+    who makes it, each changed in a dialog (Workflows/Move.xml); its rules of fields, each a sentence, added in a dialog
+    (Workflows/FieldRule.xml) and deleted; its name, and whether it is still offered. The work statuses with
+    their sequence and color, whether the flow has each, and in which new items start; New status, Edit, Delete of one that nothing
+    uses (Workflows/Status.xml). All organizations share these, so where there are several a Projects administrator limited to none changes them; others
+    read them, and choose among the flows in a project's Settings. The flows of other work and other status types are changed in
+    the Tools app's Status Flows. Services: ironstone.projects.ProjectServices get#Workflows, create#WorkFlow, update#WorkFlow,
+    store#FlowTransition, create#WorkFieldRule, delete#WorkFieldRule, set#FlowFirstStatus, store#WorkStatus, delete#WorkStatus (WorkFlows.js). -->
 <!-- hemp: mr-boss:outline/WorkItemSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Workflows" default-menu-index="2" menu-image="sym_o_account_tree" menu-image-type="icon">
 
     <parameter name="statusFlowId"/>
 
+    <subscreens>
+        <subscreens-item name="Move" location="component://mr-boss/screen/Projects/Settings/Workflows/Move.xml" menu-include="false"/>
+        <subscreens-item name="FieldRule" location="component://mr-boss/screen/Projects/Settings/Workflows/FieldRule.xml" menu-include="false"/>
+        <subscreens-item name="Status" location="component://mr-boss/screen/Projects/Settings/Workflows/Status.xml" menu-include="false"/>
+    </subscreens>
+
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+    <transition name="createFlow" method="post">
+        <service-call name="ironstone.projects.ProjectServices.create#WorkFlow" in-map="{description:description, fromFlowId:fromFlowId}" out-map="flowOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(flowOut.message, 'success')</script></if></actions>
+        <default-response url="."><parameter name="statusFlowId" from="flowOut.statusFlowId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+    <transition name="updateFlow" method="post">
+        <service-call name="ironstone.projects.ProjectServices.update#WorkFlow" in-map="{statusFlowId:statusFlowId, description:description, ended:ended}" out-map="flowOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(flowOut.message, 'success')</script></if></actions>
+        <default-response url="."><parameter name="statusFlowId"/></default-response>
+        <error-response url="."/>
+    </transition>
     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
     <transition name="storeTransition" method="post">
         <service-call name="ironstone.projects.ProjectServices.store#FlowTransition" in-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId,
-                transitionName:transitionName, remove:remove}" out-map="moveOut"/>
+                transitionName:transitionName, roles:(withRoles == 'Y' ? (roles || []) : null), remove:remove}" out-map="moveOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(moveOut.message, 'success')</script></if></actions>
         <default-response url="."><parameter name="statusFlowId"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+    <transition name="createFieldRule" method="post">
+        <service-call name="ironstone.projects.ProjectServices.create#WorkFieldRule" in-map="{statusFlowId:statusFlowId, statusId:statusId, purposeEnumId:purposeEnumId,
+                fieldName:fieldName, ruleEnumId:ruleEnumId, roles:roles}" out-map="ruleOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(ruleOut.message, 'success')</script></if></actions>
+        <default-response url="."><parameter name="statusFlowId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+    <transition name="deleteFieldRule" method="post">
+        <service-call name="ironstone.projects.ProjectServices.delete#WorkFieldRule" in-map="{workFieldRuleId:workFieldRuleId}" out-map="ruleOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(ruleOut.message, 'success')</script></if></actions>
+        <default-response url="."><parameter name="statusFlowId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+    <transition name="setFirst" method="post">
+        <service-call name="ironstone.projects.ProjectServices.set#FlowFirstStatus" in-map="{statusFlowId:statusFlowId, statusId:statusId, isFirst:isFirst}" out-map="firstOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(firstOut.message, 'success')</script></if></actions>
+        <default-response url="."><parameter name="statusFlowId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
     <transition name="updateStatus" method="post">
-        <service-call name="ironstone.projects.ProjectServices.update#WorkStatus" in-map="{statusId:statusId, description:description, sequenceNum:sequenceNum,
+        <service-call name="ironstone.projects.ProjectServices.store#WorkStatus" in-map="{statusId:statusId, description:description, sequenceNum:sequenceNum,
                 statusColor:statusColor}" out-map="statusOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if></actions>
+        <default-response url="."><parameter name="statusFlowId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+    <transition name="deleteStatus" method="post">
+        <service-call name="ironstone.projects.ProjectServices.delete#WorkStatus" in-map="{statusId:statusId}" out-map="statusOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if></actions>
         <default-response url="."><parameter name="statusFlowId"/></default-response>
         <error-response url="."/>
     </transition>
 
     <actions>
+        <service-call name="ironstone.projects.ProjectServices.get#Workflows" in-map="{statusFlowId:statusFlowId}" out-map="info"/>
         <script><![CDATA[
-            const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#Workflows').parameters({statusFlowId: statusFlowId || 'WorkEffortDevelopment'}).call() || {}
-            flowList = Array.from(info.flowList || [])
-            if (!statusFlowId || !flowList.some((flow) => flow.statusFlowId === statusFlowId)) statusFlowId = flowList.some((flow) => flow.statusFlowId === 'WorkEffortDevelopment') ? 'WorkEffortDevelopment' : (flowList[0]?.statusFlowId || 'Default')
-            transitionList = Array.from(info.transitionList || [])
-            statusList = Array.from(info.statusList || [])
-            lockedText = info.lockedText || null
-            canChangeStatuses = !!info.canChangeStatuses
-            flowName = flowList.find((flow) => flow.statusFlowId === statusFlowId)?.description || statusFlowId
+            for (const key of ['statusFlowId', 'flowName', 'flowIsOwn', 'flowEnded', 'lockedText', 'stopText', 'canChangeStatuses']) context[key] = info[key] ?? null
+            for (const key of ['flowList', 'transitionList', 'fieldRuleList', 'statusList']) context[key] = Array.from(info[key] || [])
+            canChangeFlow = flowIsOwn && !lockedText
+            offeredFlows = flowList.filter((flow) => !flow.ended)
+            offeredText = offeredFlows.map((flow) => flow.description).join(' · ')
         ]]></script>
     </actions>
 
@@ -62,13 +110,27 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col"/>
             <link url="//tools/StatusFlows" text="Other status flows (Tools)" link-type="anchor"/>
         </container>
-        <container-box><box-header title="Flows"/><box-body-nopad>
+        <container-box><box-header title="Flows"/>
+            <box-toolbar><section name="NewFlowSection" condition="canChangeStatuses"><widgets>
+                <container-dialog id="NewFlowDialog" button-text="New flow" icon="sym_o_add" width="520" title="A flow for projects">
+                    <label type="p" text="It starts with the moves of another flow. A project then chooses it in its Settings, for all of its items or for a type." style="m-muted"/>
+                    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+                    <form-single name="NewFlow" transition="createFlow" focus-field="description">
+                        <field name="description" from="''"><default-field title="Name"><text-line size="40" maxlength="60"/></default-field></field>
+                        <field name="fromFlowId" from="flowEnded ? 'Default' : statusFlowId"><default-field title="With the moves of">
+                            <drop-down><list-options list="offeredFlows" key="${statusFlowId}" text="${description}"/></drop-down></default-field></field>
+                        <field name="submitButton"><default-field title="Make the flow"><submit/></default-field></field>
+                    </form-single>
+                </container-dialog>
+            </widgets></section></box-toolbar>
+            <box-body-nopad>
+            <label type="p" text="Your projects may take: ${offeredText}. A project's manager chooses in the project's Settings, for its items or for each type." style="m-muted q-pa-sm q-mb-none"/>
             <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
             <form-list name="FlowList" list="flowList" skip-form="true" paginate="false">
-                <field name="statusFlowId"><default-field title="Flow"><label text="${statusFlowId}" type="span" style="text-mono"/></default-field></field>
-                <field name="description"><default-field title="Description">
-                    <link url="." text="${description}" parameter-map="{statusFlowId:statusFlowId}" link-type="anchor"/></default-field></field>
-                <field name="transitionCount" align="right"><default-field title="Work moves"><display/></default-field></field>
+                <field name="statusFlowId"><default-field><ignored/></default-field></field>
+                <field name="description"><default-field title="Flow">
+                    <link url="." text="${description}" parameter-map="{statusFlowId:statusFlowId}" link-type="anchor"/>
+                    <label text="offered no more" type="span" style="text-caption m-muted q-ml-sm" condition="ended"/></default-field></field>
                 <field name="projectCount" align="right"><default-field title="Projects using it"><display/></default-field></field>
             </form-list>
         </box-body-nopad></container-box>
@@ -77,60 +139,86 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col md="7">
                 <container-box><box-header title="Moves of ${flowName}"/>
                     <box-toolbar>
+                        <section name="FlowActions" condition="canChangeFlow"><widgets>
+                            <container-dialog id="RenameFlowDialog" button-text="Rename" icon="sym_o_edit" width="480" title="Rename ${flowName}">
+                                <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+                                <form-single name="RenameFlow" transition="updateFlow">
+                                    <field name="statusFlowId"><default-field><hidden/></default-field></field>
+                                    <field name="description" from="flowName"><default-field title="Name"><text-line size="40" maxlength="60"/></default-field></field>
+                                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                </form-single>
+                            </container-dialog>
+                            <link url="updateFlow" link-type="hidden-form" text="Offer no more" condition="!flowEnded" confirmation="Offer ${flowName} no more? Projects that have it keep it."
+                                    parameter-map="{statusFlowId:statusFlowId, ended:'Y'}"/>
+                            <link url="updateFlow" link-type="hidden-form" text="Offer again" condition="flowEnded" parameter-map="{statusFlowId:statusFlowId, ended:'N'}"/>
+                        </widgets></section>
                         <section name="AddMoveSection" condition="!lockedText"><widgets>
-                        <container-dialog id="AddMoveDialog" button-text="Add or rename a move" icon="sym_o_add" width="520" title="A move of ${flowName}">
-                            <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
-                            <form-single name="AddMove" transition="storeTransition">
-                                <field name="statusFlowId"><default-field><hidden/></default-field></field>
-                                <field name="statusId"><default-field title="From">
-                                    <drop-down><list-options list="statusList" key="${statusId}" text="${description}"/></drop-down></default-field></field>
-                                <field name="toStatusId"><default-field title="To">
-                                    <drop-down><list-options list="statusList" key="${statusId}" text="${description}"/></drop-down></default-field></field>
-                                <field name="transitionName"><default-field title="Name (the button: Approve, Begin, Hold)"><text-line size="24"/></default-field></field>
-                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
-                            </form-single>
-                        </container-dialog>
+                            <dynamic-dialog id="AddMoveDialog" button-text="Add a move" icon="sym_o_add" transition="Move" width="520" title="A move of ${flowName}"
+                                    parameter-map="{statusFlowId:statusFlowId}"/>
                         </widgets></section>
                     </box-toolbar>
                     <box-body-nopad>
                     <label text="${lockedText}" type="p" style="m-muted q-pa-sm q-mb-none" condition="lockedText"/>
+                    <label text="${stopText}" type="p" style="text-warning q-pa-sm q-mb-none" condition="stopText"/>
                     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                     <form-list name="FlowMatrix" list="transitionList" skip-form="true" paginate="false">
                         <field name="fromText"><default-field title="From"><display/></default-field></field>
                         <field name="toText"><default-field title="To"><display/></default-field></field>
                         <field name="transitionName"><default-field title="Name"><display/></default-field></field>
-                        <field name="removeLink"><default-field title="">
-                            <link url="storeTransition" link-type="hidden-form-link" text="Remove" condition="!lockedText" confirmation="Remove the move ${fromText} to ${toText}?"
+                        <field name="whoText" hide="!flowIsOwn"><default-field title="Who may"><display/></default-field></field>
+                        <field name="editLink" hide="!!lockedText"><default-field title="">
+                            <dynamic-dialog id="EditMoveDialog" button-text="Edit" icon="sym_o_edit" transition="Move" width="520" title="${fromText} to ${toText}"
+                                    parameter-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId}"/>
+                            <link url="storeTransition" link-type="hidden-form-link" text="Remove" confirmation="Remove the move ${fromText} to ${toText}? ${leftText}"
                                     parameter-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId, remove:'Y'}"/></default-field></field>
                     </form-list>
                     <section name="NoMoves" condition="!transitionList.length"><widgets>
                         <label type="p" text="No moves between work statuses" style="m-muted q-pa-sm q-mb-none"/>
                     </widgets></section>
                 </box-body-nopad></container-box>
+                <section name="FieldRules" condition="flowIsOwn"><widgets>
+                    <container-box><box-header title="Rules of fields"/>
+                        <box-toolbar><section name="AddRuleSection" condition="!lockedText"><widgets>
+                            <dynamic-dialog id="AddFieldRuleDialog" button-text="Add a rule" icon="sym_o_add" transition="FieldRule" width="520" title="A rule of a field in ${flowName}"
+                                    parameter-map="{statusFlowId:statusFlowId}"/>
+                        </widgets></section></box-toolbar>
+                        <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+                        <form-list name="FieldRuleList" list="fieldRuleList" skip-form="true" paginate="false">
+                            <field name="text"><default-field title="Rule"><display/><label text="${note}" type="div" style="text-caption text-warning" condition="note"/></default-field></field>
+                            <field name="deleteLink" hide="!!lockedText"><default-field title="">
+                                <link url="deleteFieldRule" link-type="hidden-form-link" text="Delete" confirmation="Delete the rule: ${text}?"
+                                        parameter-map="{statusFlowId:context.get('statusFlowId'), workFieldRuleId:workFieldRuleId}"/></default-field></field>
+                        </form-list>
+                        <section name="NoFieldRules" condition="!fieldRuleList.length"><widgets>
+                            <label type="p" text="None: an item moves with any of its fields empty, and each is changed in every status." style="m-muted q-pa-sm q-mb-none"/>
+                        </widgets></section>
+                    </box-body-nopad></container-box>
+                </widgets></section>
             </row-col>
             <row-col md="5">
-                <container-box><box-header title="Work statuses"/><box-body-nopad>
+                <container-box><box-header title="Work statuses"/>
+                    <box-toolbar><section name="NewStatusSection" condition="canChangeStatuses"><widgets>
+                        <dynamic-dialog id="NewStatusDialog" button-text="New status" icon="sym_o_add" transition="Status" width="440" title="A status of open work"
+                                parameter-map="{statusFlowId:statusFlowId}"/>
+                    </widgets></section></box-toolbar>
+                    <box-body-nopad>
                     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                     <form-list name="StatusList" list="statusList" skip-form="true" paginate="false">
                         <field name="description"><default-field title="Status">
                             <status-chip text="${description ?? ''}" color="${colorShown}"/></default-field></field>
                         <field name="sequenceNum" align="right"><default-field title="Sequence"><display/></default-field></field>
-                        <field name="statusColor"><default-field title="Color"><display text="${statusColor || ec.l10n.localize('(by its name)')}"/></default-field></field>
-                        <field name="editStatus"><default-field title="">
-                            <container-dialog id="EditStatusDialog" button-text="Edit" icon="sym_o_edit" width="440" title="Status ${description}" condition="canChangeStatuses">
-                                <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
-                                <form-single name="EditStatus" transition="updateStatus">
-                                    <field name="statusId"><default-field><hidden/></default-field></field>
-                                    <field name="statusFlowId" from="context.get('statusFlowId')"><default-field><hidden/></default-field></field>
-                                    <field name="description"><default-field title="Name"><text-line size="24"/></default-field></field>
-                                    <field name="sequenceNum"><default-field title="Sequence"><text-line size="5" input-type="number"/></default-field></field>
-                                    <field name="statusColor"><default-field title="Color">
-                                        <drop-down allow-empty="true"><option key="grey-7" text="Grey: draft, proposed"/><option key="primary" text="Blue: in progress"/>
-                                            <option key="warning" text="Amber: waiting"/><option key="positive" text="Green: done well"/>
-                                            <option key="negative" text="Red: ended badly"/><option key="info" text="Teal: informational"/></drop-down></default-field></field>
-                                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
-                                </form-single>
-                            </container-dialog></default-field></field>
+                        <field name="colorText"><default-field title="Color"><display/></default-field></field>
+                        <field name="start"><default-field title="New items start here">
+                            <label text="${ec.l10n.localize(isFirst ? 'Yes' : inFlow ? 'No' : '')}" type="span" condition="!canChangeFlow || !inFlow || !isOpen"/>
+                            <link url="setFirst" link-type="hidden-form-link" text="${ec.l10n.localize(isFirst ? 'Yes' : 'No')}" condition="canChangeFlow &amp;&amp; inFlow &amp;&amp; isOpen"
+                                    tooltip="${ec.l10n.localize(isFirst ? 'Start no new items in it' : 'Let new items start in it')}"
+                                    parameter-map="{statusFlowId:context.get('statusFlowId'), statusId:statusId, isFirst:(isFirst ? 'N' : 'Y')}"/></default-field></field>
+                        <field name="editStatus" hide="!canChangeStatuses"><default-field title="">
+                            <dynamic-dialog id="EditStatusDialog" button-text="Edit" icon="sym_o_edit" transition="Status" width="440" title="Status ${description}"
+                                    parameter-map="{statusFlowId:context.get('statusFlowId'), statusId:statusId}"/>
+                            <link url="deleteStatus" link-type="hidden-form-link" text="Delete" condition="!isUsed" confirmation="Delete the status ${description}?"
+                                    parameter-map="{statusFlowId:context.get('statusFlowId'), statusId:statusId}"/></default-field></field>
                     </form-list>
                 </box-body-nopad></container-box>
             </row-col>

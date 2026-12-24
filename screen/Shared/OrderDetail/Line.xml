@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The order page's Line (style-guide §3.3; OrderDialogs.js Line): the quantity, price, text and required date of one line, and below
+    them all that became of it, for reading: its list price and where the price is from, stock, shipments, billing and the history of
+    its price and quantity. On a shipment only the text and the date are open; the product never is. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Order line" default-menu-include="false">
+    <parameter name="orderId"/>
+    <parameter name="orderItemSeqId"/>
+    <parameter name="lines"/>
+    <parameter name="showAll"/>
+
+    <transition name="saveLine" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('line', context)</script></actions>
+        <default-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
+        <error-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></error-response>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
+                in-map="{dialog:'Line', appRoot:appRoot, orderId:(orderId || null), orderItemSeqId:(orderItemSeqId || null)}"/>
+        <set field="found" from="dialogOut.found || {available:false}"/>
+        <set field="refusedText" from="found.refusedText || ''"/>
+    </actions>
+
+    <widgets>
+        <section name="Unavailable" condition="!found.available"><widgets>
+            <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
+        </widgets></section>
+        <section name="Available" condition="found.available"><widgets>
+            <label type="p" text="${[found.line.productName, found.line.productId].filter(Boolean).join(' · ') || found.line.description}" style="text-body1"/>
+            <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
+            <label type="p" text="${found.quantityRefused}" style="text-warning" condition="!refusedText &amp;&amp; found.quantityRefused"/>
+            <section name="OrderLineOpen" condition="!refusedText"><widgets>
+                <form-single name="OrderLineForm" transition="saveLine" map="found.values">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderRevision"><default-field><hidden/></default-field></field>
+                    <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
+                    <field name="asRead"><default-field><hidden/></default-field></field>
+                    <field name="lines" from="lines"><default-field><hidden/></default-field></field>
+                    <field name="showAll" from="showAll"><default-field><hidden/></default-field></field>
+                    <field name="quantity">
+                        <conditional-field title="Quantity" condition="found.quantityRefused"><display text="${found.line.quantityText} ${found.line.uomText}" also-hidden="false"/></conditional-field>
+                        <default-field title="Quantity${found.line.uomText ? ' (' + found.line.uomText + ')' : ''}"><text-line size="8"/></default-field>
+                    </field>
+                    <field name="unitAmount">
+                        <conditional-field title="Price" condition="found.quantityRefused"><display text="${found.line.unitText}" also-hidden="false"/></conditional-field>
+                        <default-field title="Price"><text-line size="10"/><visible-when field="useCalculatedPrice" operator="empty"/></default-field>
+                    </field>
+                    <field name="overrideReason">
+                        <conditional-field condition="found.quantityRefused"><hidden/></conditional-field>
+                        <default-field title="Reason for a new price"><text-line size="40"/><visible-when field="useCalculatedPrice" operator="empty"/></default-field>
+                    </field>
+                    <field name="useCalculatedPrice">
+                        <conditional-field condition="found.quantityRefused"><hidden/></conditional-field>
+                        <default-field title="Which price"><drop-down allow-empty="false">
+                            <option key="" text="The price entered here"/><option key="Y" text="The customer's price"/></drop-down></default-field>
+                    </field>
+                    <field name="itemDescription"><default-field title="Description"><text-line size="60"/></default-field></field>
+                    <field name="requiredByDate"><default-field title="Required by"><date-time type="date"/></default-field></field>
+                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                    <field-layout>
+                        <field-row><field-ref name="quantity"/><field-ref name="requiredByDate"/></field-row>
+                        <field-row><field-ref name="useCalculatedPrice"/><field-ref name="unitAmount"/></field-row>
+                        <field-ref name="overrideReason"/>
+                        <field-ref name="itemDescription"/>
+                        <field-ref name="submitButton"/>
+                    </field-layout>
+                </form-single>
+            </widgets></section>
+            <section-include name="OrderLineFacts" location="component://mr-boss/template/OrderPageParts.xml"/>
+        </widgets></section>
+    </widgets>
+</screen>

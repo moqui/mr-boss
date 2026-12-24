@@ -257,12 +257,17 @@ A find and list screen over one record type; the entry to every detail.
 ```
 
 - Skeleton: `form-list` with its `header-field`s in Find Options (`header-dialog="true"` moves
-  every header field there; a list cannot mix inline and dialog finds) and, when two or three
-  filters are used constantly, a small find `form-single` with `field-row-big` above the list
-  posting to `.`; `saved-finds="true"`, `select-columns="true"`, `paginate`, `show-page-size`, the
+  every header field there; a list cannot mix inline and dialog finds) and, when a few filters are
+  used constantly, a find bar: a small `form-single` with `field-row-big` above the list, whose
+  drop-downs have `submit-on-select` and write the same parameters as the dialog. The bar shows a
+  filter of several values as one ("2 types") and an inverted one by its title ("Type is not");
+  on a phone it is the text field and Find. A list with **Group by** has a strip of groups above its
+  rows, each a button with its count and sum that narrows the find to it, twelve and then All groups;
+  `saved-finds="true"`, `select-columns="true"`, `paginate`, `show-page-size`, the
   export buttons (one dropdown); per-row actions as text links in a field, two at most; bulk
   actions as `multi="true"` with `row-selection` and its `action` children, which appear in the
-  header's Row Actions menu; a `container-dialog` for New when creation is a short form, a link
+  header's Row Actions menu, one Edit dialog for the fields that several records can share rather than an
+  action for each (an empty field stays as it is); a `container-dialog` for New when creation is a short form, a link
   to a wizard or detail otherwise. The link in the first column is a text link to the detail.
 - Rules: the identifier column first, status as a colored chip, amounts right-aligned, dates in
   the user's format; at most two inline row actions; bulk actions appear in the nav row only when
@@ -292,6 +297,17 @@ One record with its parts and actions. Most screens of most apps.
 │ └─────────────────────────────────────────────────────────────────────────────────┘│            │
 └────────────────────────────────────────────────────────────────────────────────────┴────────────┘
 ```
+
+The sales order page (`template/SalesOrderRecord.xml`, in Customer Service, Sales and Commerce) is read whole, so it has no
+tabs. In its order: the header card in one row (identifier, customer and the facts; stages with the actions beside the
+status moves); one box of what needs attention, each line with its button or with who can act; the items and shipments,
+with the delivery, payments and linked records at their right; Chatter and Files last. What is read less often is one
+click away in a dialog: the facts on a phone, a line, a payment's gateway history, all linked records of a kind, the
+changes log. An empty box is not drawn; a row of flat buttons above the conversation starts one. A long order shows
+the first lines of each part and Show all. Every button comes from the record service's answer of what this user may do:
+one the user has no right to is not drawn, one that is refused now is disabled and says why. A fact and an action are
+shown once: an alert that offers the payment takes the button from the payments' box. The order pages of the other apps have
+the same header, with their own facts, and only what the app is about below it.
 
 - Skeleton: the way back (a back link, or the path) above a header card, `container style="m-record-header"`,
   of two rows. The top row (`row items-start q-col-gutter-x-md q-col-gutter-y-sm`): the identity in
@@ -323,6 +339,8 @@ One record with its parts and actions. Most screens of most apps.
   when, total); an `include-screen` or `section-include` for parts shared with other details
   (addresses, payments); read-only roles see the same layout with the actions and the inline
   edits gone, never a different screen.
+- **Custom fields** of a record are in one box, **Other details**, with an Edit button of its own (`template/RecordFields.xml`),
+  below the record's own facts. A page with no field to show has no box.
 - Phone: tabs scroll; boxes stack; Chatter is a tab, or last on a page without tabs.
 
 ### 3.4 360
@@ -428,6 +446,8 @@ An app's settings index and its pages.
   description and the links into its pages; Admin's settings index links to every app's index.
 - Page: `form-single` forms in `container-box`es and small `form-list`s for enumerations and
   types, with `auto-fields-entity` allowed for plain configuration records.
+- **Custom fields** is one shared tab (`Shared/CustomFields`), in the Settings of each app that has a place for one
+  (`service/ironstone/shared/RecordFields.js`).
 - Rules: a setting that several apps share (payment gateways, carriers, mail domains) is edited
   on one page and read-only elsewhere with a link to it; a dangerous setting confirms.
 

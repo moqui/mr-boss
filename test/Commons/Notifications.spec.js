@@ -320,6 +320,61 @@ feature("Approve in the tab calls the demo topic's approve service, which notes 
     },
 })
 
+feature("a topic whose approval asks for a recent sign-in: Approve selected asks once before it approves any, then names each one refused with why; the pages ask in a browser and in the terminal", {
+    when() {
+        const ids = ["BOSS_TEST_NM_ASK_A", "BOSS_TEST_NM_ASK_B"], topic = "BossDemoApproval", gone = "BOSS_TEST_NM_ASK_GONE"
+        const asks = (value) => sys(() => call("update#moqui.security.user.NotificationTopic", { topic, approveRecentAuth: value }))
+        const page = (mode) => {
+            const out = ec.screen.makeTest().rootScreen(commons).renderMode(mode).render("Notifications", { appName: "Commons", lastStandalone: "-2" }, null)
+            ec.message.clearErrors()
+            return String(out.output || "")
+        }
+        const panel = () => {
+            const out = ec.screen.makeTest().rootScreen(commons).renderMode("tui").render("Panel/Notifications", {}, null)
+            ec.message.clearErrors()
+            return String(out.output || "")
+        }
+        sys(() => {
+            for (const notificationMessageId of ids) {
+                call("store#moqui.security.user.NotificationMessage", { notificationMessageId, topic, reasonEnumId: "NrApproval", appName: "Commons",
+                    titleText: "Asked " + notificationMessageId.slice(-1), sentDate: ec.user.nowTimestamp, recordEntityName: "mantle.request.Request",
+                    recordId: "BOSS_DEMO_REQUEST", messageJson: JSON.stringify({ summary: "Asked", amount: 1 }) })
+                call("store#moqui.security.user.NotificationMessageUser", { notificationMessageId, userId: "EX_JOHN_DOE", sentDate: ec.user.nowTimestamp,
+                    viewedDate: null })
+            }
+        })
+        const waiting = () => ids.filter((id) => viewedOf(id) == null).length
+        const approve = () => {
+            const out = ec.screen.makeTest().rootScreen(commons).render("Notifications/approveSelected", { notificationMessageId: ids.concat(gone).join(",") }, "post")
+            const told = Array.from(ec.message.messageInfos || []).map((info) => String(info.message))
+            const errors = out.errorMessages.join(" | ")
+            ec.message.clearAll()
+            return { errors, told, header: out.header("X-Moqui-Reauth"), waiting: waiting() }
+        }
+        try {
+            asks("Y")
+            signedInAgo(6)
+            const refused = approve(), browser = page("qvt"), standard = page("html"), terminal = page("tui"), tray = panel()
+            login("john.doe")
+            const taken = approve()
+            return { refused, browser, standard, terminal, tray, taken }
+        } finally {
+            login("john.doe")
+            asks(null)
+        }
+    },
+    then({ refused, browser, standard, terminal, tray, taken }) {
+        refused.errors.includes("Confirm it is you") && refused.waiting == 2 && refused.header == "required"
+        // Standard has no selection; there and in the browser each row's Approve asks too
+        /<m-form name="ApproveSelectedForm"[^>]* recent-auth/.test(browser) && /<m-form action="\/Notifications\/approve"[^>]* recent-auth/.test(browser)
+        /<form[^>]*Notifications\/approve"[^>]* data-recent-auth/.test(standard)
+        terminal.includes("needs a sign-in of the last five minutes") && tray.includes("needs a sign-in of the last five minutes")
+        taken.errors == "" && taken.waiting == 0
+        taken.told.includes("2 approved")
+        taken.told.some((text) => text.startsWith("Not approved: BOSS_TEST_NM_ASK_GONE. ") && text.includes("not addressed to you"))
+    },
+})
+
 feature("Refuse with a reason in the center notes the decision and its reason", {
     when() {
         // a second approval, from the demo again
@@ -403,6 +458,7 @@ const emailTopics = [
     "DuplicateScan",
     "IdentityOperatorRequest",
     "PaymentApproval",
+    "PaymentFoundLate",
     "PaymentRunApproval",
     "PaymentValidation",
     "PeriodClose",

@@ -138,6 +138,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
             <parameter name="pageNoLimit" type="Boolean"/>
+            <parameter name="customFind" type="Map"><description>{place, values}: the custom fields the user finds and orders by
+                (mantle/record/CustomFieldFind.js). Each row has the values of those they see there.</description></parameter>
             <parameter name="orderByField"/>
         </in-parameters>
         <out-parameters>

@@ -604,6 +604,7 @@ const servingFacilities = userScope =>
 // case, limited in the query to the user's organizations or customer scope, and each row checked again by recordOf. P2 adds
 // cases, P9 returns.
 // a contact an employee keeps private finds them only for themselves and HR: matching adds the find's criteria to searchLimits'
+const orderChanges = () => ec.resource.script("component://mr-mantle/service/mantle/order/OrderChanges.js")
 const {searchLimits} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 const shownOnly = (query, matching) =>
     searchLimits(matching, "contactMechPurposeId").reduce((limited, limit) => limited.condition(limit), query)
@@ -975,12 +976,13 @@ choiceSources.customerOrders = (userScope, term, selected, p) => {
         options.push({value: row.orderId, label: row.orderId + (row.orderName ? " · " + row.orderName : "")})
     return options
 }
-// P10: an order's lines for a proposed change, after the order's check: each with its product and quantities in words
+// P10: an order's lines for a proposed change, after the order's check: each with its product and quantities in words. The lines the
+// order works out itself (a promotion's, a store's shipping, tax) take none.
 choiceSources.orderLines = (userScope, term, selected, p) => {
     if (!p.orderId) return []
     recordOf(userScope, "order", p.orderId)
     return rows("mantle.order.OrderItem", {orderId: p.orderId})
-        .filter(row => row.productId && Number(String(row.quantity ?? 0)) > 0)
+        .filter(row => row.productId && Number(String(row.quantity ?? 0)) > 0 && !orderChanges().workedOut(row))
         .sort((a, b) => String(a.orderItemSeqId).localeCompare(String(b.orderItemSeqId)))
         .map(row => {
             const product = one("mantle.product.Product", {productId: row.productId})
@@ -1110,9 +1112,9 @@ choiceSources.returnStores = (userScope, term, selected, p) =>
         .filter(row => vendorIds(userScope).includes(row.organizationPartyId))
         .map(row => ({value: row.productStoreId, label: row.storeName || row.productStoreId}))
 // the stores of the user's organizations (the order lookup's store), by name
-choiceSources.orderStores = (userScope, term, selected) => {
+choiceSources.orderStores = (userScope, term, selected, p = {}) => {
     const factory = ec.entity.conditionFactory
-    const vendors = vendorIds(userScope)
+    const vendors = vendorIds(userScope).filter(id => !p.organizationPartyId || id === p.organizationPartyId)
     let query = find("mantle.product.store.ProductStore")
         .condition("organizationPartyId", "in", vendors)
         .selectField("productStoreId,storeName")
@@ -1131,6 +1133,34 @@ choiceSources.orderStores = (userScope, term, selected) => {
     if (selected && !options.some(option => option.value === selected)) {
         const store = one("mantle.product.store.ProductStore", {productStoreId: selected})
         if (store && vendors.includes(store.organizationPartyId)) options.push({value: selected, label: label(store)})
+    }
+    return options
+}
+// What a new order asks for, under the names Sales' form (template/SalesOrders.xml NewSalesOrderForm) has: the customer, by email or
+// phone too, one of their contacts, the seller's stores and the currency.
+choiceSources.accounts = (userScope, term, selected) => {
+    if (!term) return choiceSources.customers(userScope, term, selected)
+    const {customers} = call("ironstone.customerservice.CaseServices.find#ServiceCustomers", {term})
+    return Array.from(customers || []).map(row => ({
+        value: row.partyId,
+        label: [row.name, row.email, row.phone].filter(Boolean).join(" · ")
+    }))
+}
+choiceSources.dealContacts = (userScope, term, selected, p) =>
+    choiceSources.contacts(userScope, term, selected, {customerPartyId: p.accountPartyId || p.customerPartyId})
+choiceSources.stores = choiceSources.orderStores
+choiceSources.currencies = (userScope, term, selected) => {
+    const label = row => row.uomId + " · " + (row.description || "")
+    const query = find("moqui.basic.Uom", {uomTypeEnumId: "UT_CURRENCY_MEASURE"}).condition(
+        termCondition(term, ["uomId", "description"])
+    )
+    const options = Array.from(query.orderBy("uomId").limit(choiceLimit).list()).map(row => ({
+        value: row.uomId,
+        label: label(row)
+    }))
+    if (selected && !options.some(option => option.value === selected)) {
+        const uom = one("moqui.basic.Uom", {uomId: selected})
+        if (uom?.uomTypeEnumId === "UT_CURRENCY_MEASURE") options.push({value: selected, label: label(uom)})
     }
     return options
 }
@@ -1284,6 +1314,7 @@ const operations = {sharedContext, checkRecord, search, choices, caseAccess}
     queueOwner,
     vendorIds,
     ofOrganizations,
+    templatePurposes,
     // whether a kind has its Customer Service screen yet (get#RecordLink leaves a customer to Commons until it has)
     hasScreen: kind => !!recordKinds[kind]?.destination,
     // P3: the kind of a linked record's entity, and the shared reads of the customer and order modules

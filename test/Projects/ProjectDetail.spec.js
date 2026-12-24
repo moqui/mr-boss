@@ -158,7 +158,9 @@ feature("ProjectDetail renders in qvt with its title row, numbers, tabs and the 
         !joe.broken
         !joe.output.includes("Post update")
         !joe.output.includes("Budget used")
-        !joeOverview.broken
+        // a member who does not manage it has the boxes too
+        joeOverview.errors == ""
+        joeOverview.output.includes("Next milestones and releases") && joeOverview.output.includes("Recent activity")
         !joeOverview.output.includes("Time and budget")
         hidden.output.includes("is not available")
         joeSettings.status != 200 || joeSettings.output.includes("not authorized") || joeSettings.errors != ""
@@ -260,9 +262,97 @@ feature("the Team tab: the members with their roles, the client contacts and the
     },
 })
 
+feature("the Activity tab has what moved in the project by day, filtered by kind, person and day, a page after the other", {
+    when() {
+        const tab = render("apps/Projects/Projects/ProjectDetail/Activity", { workEffortId: "IRON" })
+        const { page, latest } = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectActivity.js")
+        const of = (parameters) => sys(() => page({ projectId: "IRON", ...parameters }))
+        const whole = of({ pageSize: 200 }).entryList.map((entry) => entry.key)
+        const pages = [of({ pageSize: 5 })]
+        while (pages[pages.length - 1].olderBefore && pages.length < 60) pages.push(of({ pageSize: 5, before: pages[pages.length - 1].olderBefore }))
+        const all = pages.flatMap((found) => found.entryList)
+        const some = all.find((entry) => entry.kind === "commit") || all[0]
+        const day = ec.l10n.format(new Date(some.date), "yyyy-MM-dd")
+        const until = of({ until: day }).entryList[0]
+        const kinds = (found) => Array.from(new Set(found.entryList.map((entry) => entry.kind)))
+        const joe = as("joe.developer", () => [render("apps/Projects/Projects/ProjectDetail/Activity", { workEffortId: "HIRE", lastStandalone: "true" }, "html").output])
+        // what an entry is on opens where its reader may go: a component's page is the Settings, which only managers have
+        const plans = sys(() => ["Milestone", "Component", "Sprint", "Release"].map((kind) => call("mantle.work.ProjectServices.create#" + kind, { rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST moved " + kind,
+            ...(kind === "Sprint" ? { estimatedStartDate: "2027-05-03 00:00:00", estimatedCompletionDate: "2027-05-14 00:00:00" } : {}) }).workEffortId))
+        const links = () => plans.map((id) => (of({ kinds: "change", pageSize: 40 }).entryList.find((entry) => entry.workEffortId === id) || {}).itemUrl).map((url) => url && url.replace(/^.*\//, "").replace(/=.*/, ""))
+        const [managerLinks, memberLinks] = [links(), as("joe.developer", links)]
+        plans.forEach((workEffortId) => sys(() => call("update#mantle.work.effort.WorkEffort", { workEffortId, statusId: "WeCancelled" })))
+        return { managerLinks, memberLinks, tab, all, whole, pageCount: pages.length, day, until: ec.l10n.format(new Date(until.date), "yyyy-MM-dd"), oneKind: kinds(of({ projectId: "ACME", kinds: "comment,nothing" })), twoKinds: of({ kinds: ["comment", "time"] }).find.kinds, joe,
+            byJoe: Array.from(new Set(of({ partyId: "ORG_ZIZI_JD" }).entryList.map((entry) => entry.authorName))), box: sys(() => latest("IRON", 10)).length }
+    },
+    then({ managerLinks, memberLinks, tab, all, whole, pageCount, day, until, oneKind, twoKinds, byJoe, box, joe }) {
+        [tab.status, tab.errors, tab.broken] == [200, "", false]
+        ["ActivityFilter", "ActivityList"].filter((name) => !tab.output.includes(name)) == []
+        pageCount > 1
+        all.map((entry) => entry.key) == whole
+        until == day
+        oneKind == ["comment"]
+        byJoe == ["Joe Developer"]
+        box == 10
+        joe[0].includes("ActivityList") == false
+        managerLinks == ["MilestoneDetail?workEffortId", "Settings?workEffortId", "SprintDetail?workEffortId", "ReleaseDetail?workEffortId"]
+        memberLinks == ["MilestoneDetail?workEffortId", "", "SprintDetail?workEffortId", "ReleaseDetail?workEffortId"]
+        twoKinds == "comment,time"
+    },
+})
+
+feature("a component of a project: added, changed in its place and closed by who manages it, and its lead gets a new item with no assignee", {
+    when() {
+        const at = "Projects/ProjectDetail/Settings/"
+        const add = (more) => post(at + "addComponent", { workEffortId: "IRON", componentName: "BOSS_TEST Api", ...more })
+        const byJoe = as("joe.developer", () => add({}).errors)
+        const added = [add({ leadPartyId: "ORG_ZIZI_JD" }).errors, add({ componentName: "boss_test api" }).errors]
+        const { workEffortId: componentId } = one("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Api" })
+        const make = (title, more) => sys(() => call("ironstone.projects.WorkItemServices.create#WorkItem",
+            { rootWorkEffortId: "IRON", values: { title: "BOSS_TEST From the project tab " + title, component: componentId, ...more } }))
+        const assignees = ({ workEffortId }) => current("mantle.work.effort.WorkEffortParty", { workEffortId, roleTypeId: "Assignee" }).map((row) => row.partyId)
+        const items = [make("1"), make("2", { assignees: "EX_JOHN_DOE" })]
+        // a copy without the people is a new item as well
+        items.push(sys(() => call("ironstone.projects.WorkItemServices.copy#WorkItem", { workEffortId: items[1].workEffortId, parts: [] })))
+        const to = items.map(assignees)
+        const tab = render("apps/Projects/Projects/ProjectDetail/Settings", { workEffortId: "IRON" })
+        const shown = () => sys(() => Array.from(call("ironstone.projects.PlanningServices.get#ProjectComponents", { workEffortId: "IRON" }).componentList)
+            .filter((row) => row.componentId === componentId).map(({ name, description, leadText, openCount, closed }) => [name, description, leadText, openCount, closed])[0])
+        const save = (field, value, currentValue) => { const { output, errors } = post(at + "saveComponent", { workEffortId: "IRON", componentId, field, value, currentValue }); return errors || JSON.parse(output).valueText }
+        const lead = JSON.parse(post(at + "componentValue", { workEffortId: "IRON", componentId, field: "lead" }).output)
+        const first = shown()
+        const saves = [save("description", "What others call", ""), save("name", "BOSS_TEST Server", "BOSS_TEST Api"), save("lead", "", "ORG_ZIZI_JD"),
+            save("description", "Late", "")]
+        const second = shown()
+        const offered = () => sys(() => Array.from(call("ironstone.projects.WorkItemServices.get#PlanItemOptions",
+            { rootWorkEffortId: "IRON", workEffortTypeEnumId: "WetComponent" }).optionList).some((option) => Object.values(option).includes(componentId)))
+        const toggled = ["Y", "N"].map((closed) => [post(at + "closeComponent", { workEffortId: "IRON", componentId, closed }).errors, offered(), shown()[4]])
+        const joeSaves = as("joe.developer", () => save("name", "Mine", "BOSS_TEST Server"))
+        removeWorkEfforts([], ec.entity.conditionFactory.makeCondition("workEffortId", "in", [componentId, ...items.map((item) => item.workEffortId)]))
+        return { byJoe, added, messages: items.map((item) => item.message), to, tab, lead, first, second, saves, toggled, joeSaves }
+    },
+    then({ byJoe, added, messages, to, tab, lead, first, second, saves, toggled, joeSaves }) {
+        byJoe != ""
+        added[0] == ""
+        added[1].includes("has a component boss_test api already")
+        to == [["ORG_ZIZI_JD"], ["EX_JOHN_DOE"], ["ORG_ZIZI_JD"]]
+        messages[0].includes("assigned to Joe Developer, who leads BOSS_TEST Api")
+        [1, 2].map((index) => messages[index].includes("who leads")) == [false, true]
+        [tab.status, tab.errors, tab.broken] == [200, "", false]
+        ["Modules", "Client access", "Close or delete", "BOSS_TEST Api", "ComponentLead_"].filter((text) => !tab.output.includes(text)) == []
+        lead.selected == "ORG_ZIZI_JD"
+        lead.options.length > 1
+        first == ["BOSS_TEST Api", "", "Joe Developer", 3, false]
+        saves.slice(0, 3) == ["What others call", "BOSS_TEST Server", "–"]
+        saves[3].includes("changed meanwhile")
+        second == ["BOSS_TEST Server", "What others call", "", 3, false]
+        toggled == [["", false, true], ["", true, false]]
+        joeSaves != "Mine" && joeSaves != ""
+    },
+})
+
 feature("the Settings tab saves the general fields, the modules, the work item settings and the client access; Files and the status report render", {
     when() {
-        const tab = render("apps/Projects/Projects/ProjectDetail/Settings", { workEffortId: "HIRE" })
         const general = post("Projects/ProjectDetail/Settings/saveGeneral", { workEffortId: "HIRE", workEffortName: "Hiring plan 2027", purposeEnumId: "WepPrOrgMgmt",
             priority: "4", visibilityEnumId: "WevWorkGroup", estimatedStartDate: "2026-11-02", estimatedCompletionDate: "2027-01-29", description: "The roles to hire next year and when." })
         const circular = post("Projects/ProjectDetail/Settings/saveGeneral", { workEffortId: "ACME", workEffortName: "Acme customer portal", visibilityEnumId: "WevGeneral",
@@ -271,6 +361,14 @@ feature("the Settings tab saves the general fields, the modules, the work item s
         const items = post("Projects/ProjectDetail/Settings/saveValues", { workEffortId: "HIRE", box: "workItems", workItemTypes: ["WepTask", "WepDocument"],
             statusFlowId: "WorkEffortDevelopment", estimateUnit: "points", shareNewItems: "Y" })
         const client = post("Projects/ProjectDetail/Settings/saveValues", { workEffortId: "HIRE", box: "clientAccess", clientSignIn: "Y" })
+        // a flow of a type, with an item left where its flow does not go; a flow of other work is no choice
+        const tested = sys(() => call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "HIRE", workEffortName: "BOSS_TEST Tested", statusId: "WeInTesting" })).workEffortId
+        const typeFlow = (purposeEnumId, value) => post("Projects/ProjectDetail/Settings/saveTypeFlow", { workEffortId: "HIRE", purposeEnumId, value })
+        const flows = { stranded: JSON.parse(typeFlow("WepTask", "Default").output), editor: JSON.parse(post("Projects/ProjectDetail/Settings/typeFlowValue", { workEffortId: "HIRE", purposeEnumId: "WepTask" }).output),
+            back: JSON.parse(typeFlow("WepTask", "").output), other: typeFlow("WepTask", "WorkEffortOther").errors, none: typeFlow("WepNone", "Default").errors,
+            project: post("Projects/ProjectDetail/Settings/saveValues", { workEffortId: "HIRE", box: "workItems", workItemTypes: ["WepTask", "WepDocument"], statusFlowId: "WorkEffortProduction" }).errors,
+            member: as("joe.developer", () => typeFlow("WepTask", "Default")).errors }
+        sys(() => call("mantle.work.WorkEffortServices.delete#WorkEffort", { workEffortId: tested, deleteWorkEffortParties: true }))
         const types = sys(() => call("ironstone.projects.ProjectServices.get#WorkItemTypes", { rootWorkEffortId: "HIRE" })).offeredList.map((row) => row.enumId)
         const hire = one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE" })
         const saved = { modules: profileOf("HIRE").modules, types: profileOf("HIRE").workItemTypesOffered, unit: settingOf("HIRE", "WstEstimateUnit"),
@@ -285,15 +383,18 @@ feature("the Settings tab saves the general fields, the modules, the work item s
         const files = render("apps/Projects/Projects/ProjectDetail/Files", { workEffortId: "IRON" })
         const report = render("apps/Projects/Projects/StatusReport", { workEffortId: "ACME" }, "html-print")
         const teamReport = as("joe.developer", () => render("apps/Projects/Projects/StatusReport", { workEffortId: "ACME" }, "html-print"))
-        return { tab, general, circular, modules, items, client, types, hire, saved, files, report, teamReport }
+        return { flows, general, circular, modules, items, client, types, hire, saved, files, report, teamReport }
     },
-    then({ tab, general, circular, modules, items, client, types, hire, saved, files, report, teamReport }) {
-        tab.status == 200
-        tab.errors == ""
-        !tab.broken
-        tab.output.includes("Modules")
-        tab.output.includes("Client access")
-        tab.output.includes("Close or delete")
+    then({ flows, general, circular, modules, items, client, types, hire, saved, files, report, teamReport }) {
+        flows.stranded.valueText == "Default"
+        flows.stranded.messageInfos[0].message.includes("Open items in a status that their flow does not have: 1.")
+        flows.editor.selected == "Default"
+        flows.editor.options.map(({ value }) => value) == ["", "Default", "WorkEffortDevelopment"]
+        flows.back.valueText == "The project's"
+        flows.other.includes("WorkEffortOther is not a status flow that projects take")
+        flows.none.includes("WepNone is not a type of work item")
+        flows.project.includes("WorkEffortProduction is not a work item flow")
+        flows.member != ""
         general.errors == ""
         hire.priority == 4
         hire.statusFlowId == "WorkEffortDevelopment"

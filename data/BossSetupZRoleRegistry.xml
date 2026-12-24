@@ -586,6 +586,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_DESIGNER" artifactGroupId="BOSS_SVC_COMMERCE_THEME_EDIT" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_DESIGNER" artifactGroupId="BOSS_SVC_COMMERCE_THEME_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_DESIGNER" artifactGroupId="BOSS_SVC_COMMERCE_THEME_EDIT" entityFilterSetId="COMMERCE_STORE"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_ORDERS" description="Com orders" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_ORDERS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_ORDERS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_ORDERS" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_REPORTS" description="Com reports" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_REPORTS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_REPORTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -594,6 +598,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_SETTINGS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_SETTINGS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_COM_SETTINGS" entityFilterSetId="COMMERCE_STORE"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_SVC_COMMERCE_ORDER_VIEW" description="Commerce order view" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_SVC_COMMERCE_ORDER_VIEW" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_SVC_COMMERCE_ORDER_VIEW" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_SVC_COMMERCE_ORDER_VIEW" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_SVC_COMMERCE_PROMOTION_EDIT" description="Commerce promotion edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_SVC_COMMERCE_PROMOTION_EDIT" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE_MANAGER" artifactGroupId="BOSS_SVC_COMMERCE_PROMOTION_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -754,6 +762,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" description="Support contact invite" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_CS_NEW_CASE" description="Cs new case" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_CS_NEW_CASE" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_CS_NEW_CASE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" description="Sales order edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>

@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.order.PurchaseServices.create#PurchaseOrder" out-map="created"
                     in-map="{organizationPartyId:organizationPartyId, vendorPartyId:vendorPartyId, orderName:orderName,
-                        facilityId:facilityId, currencyUomId:currencyUomId}"/>
+                        facilityId:facilityId, currencyUomId:currencyUomId, estimatedDeliveryDate:estimatedDeliveryDate || null}"/>
             <set field="orderId" from="created.orderId"/>
         </actions>
         <default-response url="../OrderDetail">
@@ -63,7 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.purchasing.OrderServices.find#PurchaseOrders" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, statusId:statusId, vendorPartyId:vendorPartyId, facilityId:facilityId,
-                    organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
+                    organizationPartyId:organizationPartyId, text:text, withCounts:!ec.context.pageNoLimit, pageIndex:pageIndex, pageSize:pageSize,
+                    pageNoLimit:ec.context.pageNoLimit}"/>
         <set field="orderRows" from="found?.orderRows || []"/>
         <set field="orderRowsCount" from="found?.orderRowsCount"/>
         <set field="orderRowsPageIndex" from="found?.orderRowsPageIndex"/>
@@ -71,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="orderRowsPageMaxIndex" from="found?.orderRowsPageMaxIndex"/>
         <set field="orderRowsPageRangeLow" from="found?.orderRowsPageRangeLow"/>
         <set field="orderRowsPageRangeHigh" from="found?.orderRowsPageRangeHigh"/>
-        <set field="viewLabel" from="found?.viewLabel || 'All'"/>
+        <set field="viewLabel" from="ec.l10n.localize(found?.viewLabel || 'All')"/>
         <!-- the status filter in the words of the list's chips (mr-mantle StatusLabels.js purchaseOrder), without a quote's -->
         <set field="statusOptions" from="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').statusOptions('purchaseOrder')
                 .filter((option) =&gt; !['OrderRequested', 'OrderProposed', 'OrderBeingChanged'].includes(option.value))"/>
@@ -81,10 +82,19 @@ along with this software (see the LICENSE.md file). If not, see
                 || ''}"/>
         <set field="releaseShown" from="!!can.buy"/>
         <set field="releaseValue" from="{operationKey:'agr-release-' + ec.user.randomString(24), quantity:'1'}"/>
-        <set field="viewLinks" from="[['', 'All'], ['draft', 'Draft'], ['approval', 'Awaiting approval'],
-                ['unsent', 'Approved, not sent'], ['open', 'Open'], ['late', 'Late'], ['held', 'On hold'], ['unbilled', 'Received, not billed'],
-                ['dropship', 'Drop-ship'], ['closed', 'Closed']]
-                .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
+        <!-- the views, each a link to the find that is shown; a phone has those most used and the one shown -->
+        <script><![CDATA[
+            const find = Object.fromEntries(Object.entries({statusId, vendorPartyId, facilityId, organizationPartyId, text})
+                    .filter(([, value]) => value != null && value !== '').map(([key, value]) => [key, String(value)]))
+            listChips = [['', 'All', 'sym_o_select_all'], ['draft', 'Draft', 'sym_o_edit_note'], ['approval', 'Awaiting approval', 'sym_o_approval'],
+                ['unsent', 'Approved, not sent', 'sym_o_outgoing_mail'], ['open', 'Open', 'sym_o_receipt_long'], ['late', 'Late', 'sym_o_schedule'],
+                ['held', 'On hold', 'sym_o_pause_circle'], ['unbilled', 'Received, not billed', 'sym_o_request_quote'],
+                ['dropship', 'Drop-ship', 'sym_o_local_shipping'], ['closed', 'Closed', 'sym_o_inventory']]
+                .map(([key, label, icon]) => ({icon, on: (view || '') === key, onPhone: ['', 'open', 'late'].includes(key),
+                    label: ec.l10n.localize(label) + ' · ' + ec.l10n.format(found?.counts?.[key] || 0, '#,##0'), params: {...find, view: key, pageIndex: ''}}))
+            // who buys tells nothing to a user of one organization
+            buyerShown = purchasing.organizationPartyIds.length !== 1
+        ]]></script>
         <set field="filtered" from="!!(view || statusId || vendorPartyId || facilityId || text)"/>
         <set field="emptyText" from="filtered ? 'No purchase order matches these filters.' : (can.buy
                 ? 'No purchase order yet. Start one with New purchase order.' : 'Your organizations have no purchase order yet.')"/>
@@ -130,6 +140,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 </drop-down>
                             </default-field>
                         </field>
+                        <field name="estimatedDeliveryDate">
+                            <default-field title="Delivery by"><date-time type="date"/></default-field>
+                        </field>
                         <field name="submitButton">
                             <default-field title="Create draft">
                                 <submit/>
@@ -143,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-row>
                                 <field-ref name="orderName"/>
                                 <field-ref name="facilityId"/>
+                                <field-ref name="estimatedDeliveryDate"/>
                             </field-row>
                             <field-ref name="submitButton"/>
                         </field-layout>
@@ -152,21 +166,15 @@ along with this software (see the LICENSE.md file). If not, see
                         location="component://mr-boss/template/PurchasingAgreementRelease.xml"/>
             </container>
         </container>
-        <container style="row q-gutter-xs q-mb-sm">
-            <section-iterate name="OrderViews" list="viewLinks" entry="viewLink">
-                <widgets>
-                    <link url="." text="${viewLink.label}" link-type="anchor-button" icon="sym_o_check"
-                            parameter-map="{view:viewLink.key}" condition="viewLink.current"/>
-                    <link url="." text="${viewLink.label}" link-type="anchor-button" parameter-map="{view:viewLink.key}"
-                            condition="!viewLink.current"/>
-                </widgets>
-            </section-iterate>
-        </container>
+        <section-include name="OrderListChips" location="component://mr-boss/template/OrderPageParts.xml"/>
+        <link url="." link-type="anchor" text="Clear filters" condition="statusId || vendorPartyId || facilityId || organizationPartyId || text"
+                parameter-map="{view:view || '', statusId:'', vendorPartyId:'', facilityId:'', organizationPartyId:'', text:'', pageIndex:''}"/>
         <container-box>
+            <box-header title="${viewLabel} · ${ec.l10n.format(orderRowsCount || 0, '#,##0')}"/>
             <box-body-nopad>
                 <!-- hemp: mr-boss:outline/PurchaseOrders#e9eiz -->
                 <form-list name="PurchaseOrderList" list="orderRows" skip-form="true" paginate="true" header-dialog="true"
-                        saved-finds="true" select-columns="true" show-csv-button="true">
+                        saved-finds="true" select-columns="true" show-csv-button="true" peek-url="${sharedLinks['Orders/OrderDetail']}">
                     <row-selection id-field="orderId" parameter="selectedIds" list-mode="true" condition="canBulkApprove || can.buy">
                         <action>
                             <dialog button-text="Approve" button-icon="sym_o_approval"
@@ -233,7 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <display text="${supplierName}"/>
                         </default-field>
                     </field>
-                    <field name="organizationPartyId">
+                    <field name="organizationPartyId" hide="!buyerShown">
                         <header-field title="Buying organization">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
@@ -302,14 +310,25 @@ along with this software (see the LICENSE.md file). If not, see
                             <submit/>
                         </header-field>
                     </field>
+                    <columns>
+                        <column><field-ref name="orderId"/></column>
+                        <column><field-ref name="vendorPartyId"/></column>
+                        <column><field-ref name="organizationPartyId"/></column>
+                        <column><field-ref name="statusId"/></column>
+                        <column><field-ref name="entryText"/></column>
+                        <column><field-ref name="dueText"/></column>
+                        <column><field-ref name="orderedText"/><field-ref name="receivedText"/></column>
+                        <column><field-ref name="totalText"/></column>
+                        <column><field-ref name="billedText"/><field-ref name="balanceText"/></column>
+                    </columns>
                     <columns type="mobile">
                         <column>
                             <field-ref name="orderId"/>
                             <field-ref name="vendorPartyId"/>
+                            <field-ref name="statusId"/>
                         </column>
                         <column>
                             <field-ref name="totalText"/>
-                            <field-ref name="statusId"/>
                         </column>
                     </columns>
                 </form-list>

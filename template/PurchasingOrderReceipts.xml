@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
                             .disableAuthz().list()[0]?.orderPartSeqId || '01') : null"/>
             </actions>
             <widgets>
-                <section name="PurchasingOrderReceiptsBox" condition="orderReceiptRows.length || prepareOrderPart">
+                <section name="PurchasingOrderReceiptsBox" condition="orderReceiptRows.length">
                     <widgets>
                         <container-box>
                             <box-header title="Receipts and inspection"/>
@@ -84,8 +84,6 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="stateText"/><field-ref name="remainingQuantity"/></column>
                                     </columns>
                                 </form-list>
-                                <label type="p" style="m-muted q-pa-sm q-mb-none" condition="!orderReceiptRows.length"
-                                        text="Nothing is received yet; an expected receipt (ASN) records what the supplier is sending."/>
                                 <section name="PurchaseOrderInspections" condition="orderInspectionRows.length">
                                     <widgets>
                                         <form-list name="PurchaseOrderInspectionList" list="orderInspectionRows" skip-form="true"
@@ -113,6 +111,12 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
+            </widgets>
+        </section>
+        <!-- the first expected receipt, of an order that has none -->
+        <section name="PurchasingOrderFirstReceipt" condition="prepareOrderPart &amp;&amp; !orderReceiptRows.length">
+            <widgets>
+                <section-include name="PrepareReceiptDialog" location="component://mr-boss/template/PurchasingReceiptDetail.xml"/>
             </widgets>
         </section>
     </widgets>

@@ -5,8 +5,8 @@
 // withheld without price read, invoice amounts without receivables read, the credit status only for a credit reader, no payment details); a case's linked
 // records opening Customer Service; Products' Customer Service context (no cost or supplier price, price read by permission,
 // the customer-serving facilities, F52); the order lookup's filters (the Ordered period's boundary, a tracking code, store and
-// sales channel), its order in the query before the paging (Total only for a price reader) and the truncated flag; and the one
-// render of Orders (html), and of OrderDetail's and Customer360's Customer Service branches (qvt).
+// sales channel), its order in the query before the paging (Total only for a price reader), its lists and counts of only what the user
+// may open, and the batch hold and release; and the one render of Orders (html), and of OrderDetail's and Customer360's Customer Service branches (qvt).
 // Run: ./moq test mr-boss --spec CustomerServiceOrders
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib
@@ -252,7 +252,9 @@ feature(
             orderIds(missing) == []
             other.message == missing.message
             other.message == "No order matches"
-            orderIds(empty) == []
+            // without a search: the open orders
+            empty.list == "open" && empty.ordersCount > 0
+            Array.from(empty.orders).every(row => !["OrderCompleted", "OrderCancelled", "OrderOpen"].includes(row.statusId))
         }
     }
 )
@@ -292,7 +294,7 @@ feature(
         then({period, tracked, store, channel, storeOnly, agentStores, servicesStores, searchedStores}) {
             // A on the last day is in, B at the thru instant and C before the from are not
             lookupIds(period) == ["BOSS_CS_SPEC_LOOKUP_A"]
-            period.truncated == false
+            period.more == false && period.list == "all"
             tracked.exact == true
             orderIds(tracked) == ["BOSS_CS_SPEC_LOOKUP_A"]
             tracked.orders[0].nextDeliveryUrl == "https://carrier.example/track/" + trackingCode
@@ -331,28 +333,212 @@ feature("the order lookup orders in its query before the paging, and by Total on
     }
 })
 
-feature("the order lookup reads at most 200 orders and says when more match", {
-    when() {
-        const capIds = Array.from({length: 201}, (unused, index) => "BOSS_CS_SPEC_CAP_" + String(index).padStart(3, "0"))
-        state.capIds = capIds
-        const entryDate = agentTime("2000-06-01 00:00")
-        // in one transaction each way, not one for each row
-        system(() =>
-            ec.transaction.runRequireNew(60, "Error making the spec orders", () =>
-                ec.entity.createBulk(capIds.flatMap(orderId => orderValues(orderId, {orderName: "BOSS CS spec cap", entryDate})))
+// Orders like the one the agent may open, each different in one thing, and what is done with several of them at once.
+feature(
+    "the list's rows and counts are of the orders the user may open; the order desk holds and releases several, each by its own right",
+    {
+        when() {
+            const {organizationId, otherOrganizationId, sharedCustomerId} = ids
+            const name = "BOSS CS spec scope"
+            const parties = {
+                HIDDEN: {ownerPartyId: otherOrganizationId},
+                PRIVATE: {privateOwnerUserId: "EX_JOHN_DOE"},
+                DISABLED: {disabled: "Y"},
+                NOROLE: {},
+                MINE: {ownerPartyId: organizationId}
+            }
+            const partyId = key => "BOSS_CS_SPEC_SCOPE_" + key
+            const variants = {
+                OWN: {},
+                // a fee reserves no stock when its hold is released
+                FEE: {itemTypeEnumId: "ItemFee", productId: null},
+                MINE: {buyers: [partyId("MINE")]},
+                NOBODY: {buyers: [null]},
+                TWO: {buyers: [sharedCustomerId, partyId("MINE")]},
+                APPROVED: {statusId: "OrderApproved"},
+                // its external id is what the finds below ask for: an order the user may not open is no exact match
+                HIDDEN: {buyers: [partyId("HIDDEN")], externalId: name},
+                PRIVATE: {buyers: [partyId("PRIVATE")]},
+                DISABLED: {buyers: [partyId("DISABLED")]},
+                NOROLE: {buyers: [partyId("NOROLE")]},
+                INTERNAL: {buyers: [otherOrganizationId]},
+                PARTLY: {buyers: [sharedCustomerId, partyId("HIDDEN")]},
+                SELLER: {sellers: [organizationId, otherOrganizationId], buyers: [sharedCustomerId, sharedCustomerId]},
+                TEMPLATE: {orderPurposeEnumId: "OrpRecurringTemplate"}
+            }
+            const orderId = key => "BOSS_CS_SPEC_SCOPE_" + key
+            state.scopeOrders = Object.keys(variants).map(orderId)
+            state.scopeParties = Object.keys(parties).map(partyId)
+            const entryDate = agentTime("2001-05-01 09:00")
+            const past = agentTime("2001-05-02 09:00")
+            system(() =>
+                ec.transaction.runRequireNew(60, "Error making the spec orders", () => {
+                    const row = (entity, values) => ec.entity.makeValue(entity).setAll(values)
+                    const values = []
+                    for (const [key, fields] of Object.entries(parties)) {
+                        values.push(
+                            row("mantle.party.Party", {
+                                partyId: partyId(key),
+                                partyTypeEnumId: "PtyOrganization",
+                                ownerPartyId: "_NA_",
+                                ...fields
+                            })
+                        )
+                        values.push(row("mantle.party.Organization", {partyId: partyId(key), organizationName: name + " " + key}))
+                        if (key !== "NOROLE")
+                            values.push(row("mantle.party.PartyRole", {partyId: partyId(key), roleTypeId: "Customer"}))
+                    }
+                    for (const [
+                        key,
+                        {
+                            buyers = [sharedCustomerId],
+                            sellers = [],
+                            itemTypeEnumId = "ItemProduct",
+                            productId = ids.filterProductId,
+                            ...fields
+                        }
+                    ] of Object.entries(variants)) {
+                        const [header, part] = orderValues(orderId(key), {
+                            orderName: name,
+                            entryDate,
+                            placedDate: entryDate,
+                            ...fields
+                        })
+                        values.push(header)
+                        buyers.forEach((customerPartyId, index) =>
+                            values.push(
+                                row("mantle.order.OrderPart", {
+                                    ...part.getMap(),
+                                    orderPartSeqId: "0" + (index + 1),
+                                    customerPartyId,
+                                    vendorPartyId: sellers[index] || organizationId,
+                                    shipBeforeDate: past
+                                })
+                            )
+                        )
+                        values.push(
+                            row("mantle.order.OrderItem", {
+                                orderId: orderId(key),
+                                orderItemSeqId: "01",
+                                orderPartSeqId: "01",
+                                organizationPartyId: organizationId,
+                                itemTypeEnumId,
+                                productId,
+                                quantity: 1,
+                                unitAmount: 5
+                            })
+                        )
+                    }
+                    // as they stand: no rule of a new order refuses one
+                    const wasDisabled = ec.artifactExecution.disableEntityEca()
+                    try {
+                        ec.entity.createBulk(values)
+                    } finally {
+                        if (!wasDisabled) ec.artifactExecution.enableEntityEca()
+                    }
+                })
             )
-        )
-        return asUser(users.agent, () => invoke(cases + "find#ServiceOrders", {term: "BOSS CS spec cap"}))
-    },
-    then(found) {
-        found.truncated == true
-        found.ordersCount == 200
-        found.orders.length == 20
-    },
-    cleanup() {
-        system(() => ec.transaction.runRequireNew(60, "Error removing the spec orders", () => removeOrders(state.capIds)))
+            const find = (user, list, parameters) =>
+                asUser(user, () => invoke(cases + "find#ServiceOrders", {term: name, list, withCounts: true, ...parameters}))
+            const sorted = found => orderIds(found).sort()
+            const batch = (user, operation, keys, reason = "Call the customer first") =>
+                asUser(
+                    user,
+                    () => {
+                        const parameters = {
+                            operation,
+                            orderKeys: keys.map(key => (key === "OTHER" ? ids.otherOrderId : orderId(key))),
+                            reason,
+                            operationKey: "spec-" + ec.user.randomString(20)
+                        }
+                        try {
+                            const {results} = invoke("mantle.order.SalesOrderServices.apply#SalesOrderBatch", parameters)
+                            return Array.from(results || [{orderId: "", ok: false, message: ec.message.getErrorsString()}])
+                                .map(row => row.orderId.split("_").at(-1) + ":" + (row.ok ? "ok" : row.reasonCode || row.message))
+                                .join(" ")
+                        } catch (error) {
+                            return String(error.message)
+                        } finally {
+                            ec.message.clearErrors()
+                        }
+                    },
+                    false
+                )
+            const mayOpen = asUser(users.agent, () =>
+                state.scopeOrders
+                    .filter(
+                        recordId =>
+                            !lib.refusal("ironstone.customerservice.AccessServices.check#Record", {recordType: "order", recordId})
+                    )
+                    .sort()
+            )
+            const all = find(users.agent, "all")
+            const late = find(users.agent, "late")
+            const firstTwo = find(users.agent, "all", {pageSize: 2})
+            const bySecond = find(users.agent, "all", {customerPartyId: partyId("HIDDEN")})
+            const answers = {
+                mayOpen,
+                all: sorted(all),
+                count: all.ordersCount,
+                counts: all.counts,
+                late: sorted(late),
+                lateText: late.orders[0].dueText,
+                firstTwo: [orderIds(firstTwo).length, firstTwo.ordersCount],
+                bySecond: [sorted(bySecond), bySecond.counts.all],
+                canHold: [users.agent, users.orderDesk, users.read].map(user => find(user, "all").canHold)
+            }
+            answers.held = batch(users.orderDesk, "hold", ["FEE", "OTHER", "TWO"])
+            answers.heldList = sorted(find(users.agent, "held"))
+            answers.heldText = find(users.agent, "held").orders[0].holdsText
+            answers.byAgent = batch(users.agent, "hold", ["MINE"])
+            answers.noReason = batch(users.orderDesk, "hold", ["MINE"], "")
+            answers.approveByDesk = batch(users.orderDesk, "approve", ["MINE"])
+            answers.released = batch(users.orderDesk, "release", ["FEE", "MINE"])
+            // the find to go back to is read before anything is done: one that is no map fails nothing after it
+            answers.badKeep = asUser(users.orderDesk, () =>
+                lib.page("Orders/Orders/applyOrderBatch", {
+                    batch: "hold",
+                    selectedKeys: orderId("MINE"),
+                    reason: "Spec",
+                    keep: "{list"
+                })
+            ).errors
+            answers.heldAfter = sorted(find(users.agent, "held"))
+            return answers
+        },
+        then(r) {
+            r.mayOpen.map(id => id.split("_").at(-1)).join() == "APPROVED,FEE,MINE,NOBODY,OWN,TWO"
+            r.all.join() == r.mayOpen.join()
+            r.count == 6
+            r.counts.open == 6 && r.counts.awaiting == 5 && r.counts.toShip == 1 && r.counts.late == 5 && r.counts.held == 0
+            r.late.length == 5 && r.late.every(id => r.mayOpen.includes(id) && !id.endsWith("FEE"))
+            r.lateText == "Late, due 2 May 2001"
+            r.firstTwo == [2, 6]
+            r.bySecond == [[], 0]
+            r.canHold == [false, true, false]
+            r.held == "FEE:ok OTHER:RECORD_UNAVAILABLE TWO:ok"
+            r.heldList.map(id => id.split("_").at(-1)).join() == "FEE,TWO"
+            r.heldText != ""
+            String(r.byAgent).includes("PERMISSION_DENIED")
+            String(r.noReason).includes("COMMENT_REQUIRED")
+            String(r.approveByDesk).includes("PERMISSION_DENIED")
+            r.released == "FEE:ok MINE:NO_HOLD"
+            r.badKeep == []
+            r.heldAfter.map(id => id.split("_").at(-1)).join() == "MINE,TWO"
+        },
+        cleanup() {
+            system(() =>
+                ec.transaction.runRequireNew(60, "Error removing the spec orders", () => {
+                    for (const entity of ["mantle.order.OrderHoldReason", "mantle.order.OrderItem"])
+                        ec.entity.find(entity).condition("orderId", "in", state.scopeOrders).deleteAll()
+                    removeOrders(state.scopeOrders)
+                    for (const entity of ["mantle.party.PartyRole", "mantle.party.Organization", "mantle.party.Party"])
+                        ec.entity.find(entity).condition("partyId", "in", state.scopeParties).deleteAll()
+                })
+            )
+        }
     }
-})
+)
 
 feature(
     "Customer360 of a shared customer lists only the user's organizations' orders and communications; another organization's customer is not found",
@@ -433,7 +619,7 @@ feature(
                 ackedInvoice: asUser(users.returnsReceivables, () => invoke(orders + "get#InvoiceDetail", {invoiceId: acked}).detail),
                 agentCustomer: customer(users.agent),
                 readerCustomer: customer(users.read),
-                readerOrder: asUser(users.read, () => invoke(orders + "get#OrderDetail", {orderId: ids.deliveredOrderId}).detail)
+                readerOrder: asUser(users.read, () => invoke(orders + "get#OrderRecord", {orderId: ids.deliveredOrderId}))
             }
         },
         then({agentInvoice, arInvoice, ackedInvoice, agentCustomer, readerCustomer, readerOrder}) {
@@ -452,9 +638,9 @@ feature(
             agentCustomer.invoiceRows.every(row => row.totalText == "Withheld")
             agentCustomer.orderRows.every(row => row.totalText != "Withheld")
             readerCustomer.orderRows.every(row => row.totalText == "Withheld")
-            readerOrder.amountRead == false
+            readerOrder.orderFound == true && readerOrder.amountsShown == false
             readerOrder.order.totalText == "Withheld"
-            readerOrder.itemRows.every(row => row.priceText == "Withheld" && row.amountText == "Withheld")
+            readerOrder.parts[0].lines.every(row => row.unitText == "Withheld" && row.totalText == "Withheld")
             !JSON.stringify(agentCustomer).includes("4111111111111111")
             !JSON.stringify(agentCustomer).includes("CustJqpCc")
         }
@@ -494,7 +680,91 @@ feature("Customer360 shows a customer's identifications, masked, only to a recei
     }
 })
 
+// The order page's read (get#OrderPage, OrderPages.js): one first action, its links and what More offers, from what each user
+// may do; and the one answer to a missing order, another organization's and an app or a user the order is closed to.
+feature("the order page's first action, links and More are what the user may do; a hidden and a missing order answer alike", {
+    when() {
+        const orderId = "BOSS_CS_SO_HELD"
+        const read = (user, parameters = {}) =>
+            asUser(
+                user,
+                () =>
+                    invoke(
+                        "ironstone.shared.OrderPageServices.get#OrderPage",
+                        Object.assign({orderId, appRoot: "CustomerService"}, parameters)
+                    ),
+                false
+            )
+        const print = user =>
+            asUser(
+                user,
+                () => lib.refusal("ironstone.shared.OrderPageServices.get#OrderPrint", {orderId, appRoot: "CustomerService"}),
+                false
+            )
+        // a part of 25 lines, the last one short, and one of 10
+        const lines = (count, last = {}) => Array.from({length: count}, (row, i) => Object.assign({openText: "1"}, i === count - 1 ? last : {}))
+        const {partsOf} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderPages.js")
+        const long = (filter, showAll) => {
+            const found = partsOf({parts: [{lines: lines(25, {openText: "", shortText: "2"})}, {lines: lines(10)}]}, filter, showAll)
+            return found.parts.map(part => part.lines.length + "+" + part.hiddenCount).join(" ") + (found.lineView.cut ? " cut" : "")
+        }
+        return {
+            long: [long("all", false), long("all", true), long("open", false), long("short", false)].join(", "),
+            agent: read(users.agent),
+            delivered: read(users.agent, {orderId: ids.deliveredOrderId}),
+            desk: read(users.orderDesk),
+            reader: read(users.read),
+            missing: read(users.agent, {orderId: "BOSS_CS_SPEC_NONE"}),
+            hidden: read(users.agent, {orderId: ids.otherOrderId}),
+            outsider: read("sales.rep"),
+            otherApps: ["Purchasing", "Insights", "", null, "constructor"].map(appRoot => read(users.agent, {appRoot})),
+            readerPrint: print(users.read)
+        }
+    },
+    then(r) {
+        r.agent.orderFound == true
+        r.agent.primary == "newCase"
+        r.agent.links.newCase.startsWith("/qapps/CustomerService/Cases/NewCase?orderId=BOSS_CS_SO_HELD&customerPartyId=")
+        r.agent.can.linkCase.allowed == true
+        r.agent.can.edit.allowed == false
+        r.agent.can.reorder.shown == false
+        r.agent.facts.find(row => row.key == "total").text == r.agent.order.totalText
+        r.agent.facts.filter(row => row.main).length <= 4
+        // held before its approval: the hold stands after the last stage the order reached, and the alert says who releases it
+        r.agent.stages.statusIds.join() == "OrderOpen,OrderPlaced,OrderHold,OrderApproved,OrderCompleted"
+        r.agent.stages.labels.OrderHold == r.agent.order.statusText
+        const holdAlert = r.agent.alerts.find(row => row.key == "hold")
+        holdAlert.action == null && holdAlert.note != "" && holdAlert.note == r.agent.holds[0].releaserText
+        r.agent.totalRows.at(-1).text == r.agent.order.totalText
+        // what the header says is not said again beside the items, and what its alert says is not said in the header
+        !r.agent.parts[0].facts.some(row => ["customer", "shipBy", "reference"].includes(row.key)) && r.agent.parts[0].facts.some(row => row.key == "email")
+        // of what has shipped: a return, and the shipment's tracking from the header
+        r.delivered.can.return.allowed == true
+        r.delivered.links.newReturn.startsWith("/qapps/CustomerService/Returns/NewReturn?orderId=")
+        r.delivered.facts.find(row => row.key == "shipped").url != null
+        r.delivered.linked.some(row => row.key == "invoices" && row.rows[0].url.includes("InvoiceDetail"))
+        r.delivered.parts[0].lines[0].stateText.includes("Shipped")
+        // the order desk takes a case first, and edits beside it
+        r.desk.primary == "newCase" && r.desk.second == "edit"
+        r.agent.second == "proposeChange"
+        // a hold placed by hand on an order that is not approved is the desk's to release, from its alert
+        r.desk.alerts.find(row => row.key == "hold").action == "release" && r.desk.holds[0].releaserText == ""
+        r.desk.can.linkCase.allowed == true
+        r.reader.primary == "" && r.reader.second == ""
+        r.reader.order.totalText == "Withheld"
+        Object.values(r.reader.can).every(row => !row.allowed || row === r.reader.can.changesLog)
+        r.missing.orderFound == false
+        r.missing.order == null
+        r.missing.unavailableText != ""
+        JSON.stringify(r.hidden) == JSON.stringify(r.missing)
+        JSON.stringify(r.outsider) == JSON.stringify(r.missing)
+        r.otherApps.every(row => row.orderFound == false && row.order == null && row.parts == null && row.unavailableText != "")
+        r.readerPrint.includes("PERMISSION_DENIED")
+        r.long == "20+5 10+0 cut, 25+0 10+0, 20+4 10+0 cut, 1+0 0+0"
+    }
+})
 feature("a case's linked order opens OrderDetail here, named by its kind", {
+
     when() {
         const detail = asUser(users.agent, () => invoke(cases + "get#CaseDetail", {requestId: ids.thermostatCaseId}).detail)
         return {orderLink: Array.from(detail.links || []).find(row => row.recordId === ids.deliveredOrderId)}
@@ -551,7 +821,17 @@ feature("Customers' search opens a customer's Customer360 on its ServiceOverview
 
 feature("OrderDetail's and Customer360's Customer Service branches render for the agent (qvt)", {
     when() {
+        // without a mail account of theirs, so the resend has none to send from
+        const account = active =>
+            system(() =>
+                invoke("update#moqui.basic.email.EmailAccountUser", {
+                    emailAccountUserId: "DEMO_CS_BOSS_CS_AGENT",
+                    thruDate: active ? null : ec.user.nowTimestamp
+                })
+            )
+        account(false)
         const held = asUser(users.agent, () => lib.page("Orders/OrderDetail", {orderId: "BOSS_CS_SO_HELD"}))
+        account(true)
         const customer = asUser(users.agent, () => lib.page("Customers/Customer360", {customerPartyId: ids.customerId}))
         const other = asUser(users.agent, () => lib.page("Orders/OrderDetail", {orderId: ids.otherOrderId}))
         const conversation = asUser(users.agent, () =>
@@ -560,12 +840,19 @@ feature("OrderDetail's and Customer360's Customer Service branches render for th
         return {held, customer, other, conversation}
     },
     then({held, customer, other, conversation}) {
+        const resend = held.output.split('id="ServiceResendConfirmation"')[1].split("</m-container-dialog>")[0]
         held.status == 200
         held.errors == []
         held.output.includes("Order BOSS_CS_SO_HELD")
         held.output.includes("Waiting for the customer to confirm the delivery address")
         held.output.includes("Resend confirmation")
         held.output.includes("Link to case")
+        // who releases the hold in place of a button, no empty box, and nothing the agent has no right to
+        held.output.includes("releases it")
+        resend.includes("Send: You have no mail account to send from") && !resend.includes('type="submit"')
+        held.output.includes('id="ServiceResendConfirmation"') && held.output.includes('id="SalesOrderProposeChange"')
+        !["SalesOrderRelease", "SalesOrderEdit", "SalesOrderHold", "SalesOrderCancel", "SalesOrderAddLines"].some(id => held.output.includes('id="' + id))
+        !held.output.includes("Shipments · ") && !held.output.includes("Payments · ")
         // neither the order nor the customer (a person) has an address the agent reads: no View map (design-crosscut §3.32;
         // MapLinks.js placeShown)
         !held.output.includes("View map")
@@ -604,10 +891,12 @@ feature("Orders renders the lookup's rows for the agent with their links and act
         page.output.includes("BOSS_CS_SPEC_LOOKUP_A")
         !page.output.includes("BOSS_CS_SPEC_LOOKUP_B")
         !page.output.includes("BOSS_CS_SPEC_LOOKUP_C")
-        page.output.includes("https://carrier.example/track/" + trackingCode)
+        // a search is of every list, each with its count, and the agent, who may hold none, has nothing to select them for
+        page.output.includes("All · 1") && page.output.includes("Held · 0")
+        !page.output.includes("OrderBatchHold")
         linkTo(page.output, "Customers/Customer360", {subscreens: true}).includes("customerPartyId=" + ids.sharedCustomerId)
         linkTo(page.output, "Cases/NewCase").includes("orderId=BOSS_CS_SPEC_LOOKUP_A")
         linkTo(page.output, "Returns/NewReturn").includes("orderId=BOSS_CS_SPEC_LOOKUP_A")
-        !page.output.includes("More than 200 orders match")
+        !page.output.includes("More orders may match")
     }
 })

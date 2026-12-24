@@ -101,11 +101,11 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="Choices" allow-remote="false">
         <description>The options of a Customer Service drop-down the user may choose, searched by term in the query, with
             the selected value's label: customers (the user's organizations' and the shared ones), organizations (the
-            user's service organizations), and from P2 queues (the user's), handoverQueues (every queue of an
-            organization of the user's, for a part of a case), teams, agents (of a queue's team, else of the
-            user's teams), caseTypes (the organization's service-enabled types, by customer label, of a queue those it
-            takes), tags and contacts (of a
-            customer). Refuses an unknown choice.</description>
+             user's service organizations), and from P2 queues (the user's), handoverQueues (every queue of an
+             organization of the user's, for a part of a case), teams, agents (of a queue's team, else of the
+             user's teams), caseTypes (the organization's service-enabled types, by customer label, of a queue those it
+             takes), tags and contacts (of a customer), and what a new order asks for: accounts, dealContacts, stores
+             and currencies. Refuses an unknown choice.</description>
         <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="choice" required="true"/>
@@ -115,6 +115,8 @@ along with this software (see the LICENSE.md file). If not, see
                 types -->
             <parameter name="queueId"/>
             <parameter name="customerPartyId"/>
+            <parameter name="accountPartyId"><description>The customer of dealContacts, as Sales' form of a new order names
+                it</description></parameter>
             <parameter name="organizationPartyId"/>
             <!-- P10: an order's lines, short picks and a line's substitutes (customerOrders, orderLines, shortPicks,
                 substitutes) -->

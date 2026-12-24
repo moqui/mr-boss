@@ -17,10 +17,10 @@ along with this software (see the LICENSE.md file). If not, see
     first part sells, theirs and their teams' or, for SALES_TEAM_VIEW, the organization's, and for an order approver those awaiting
     approval or held; never a quote not yet placed, a quote template, a recurring base or an open cart), paged in the query, with the
     saved lists Recent, Awaiting approval (the approver's queue, each row with its pre-approval warnings, which tell and do not
-    refuse), On hold, To fulfill, Part fulfilled, To invoice, Drafts and Cancelled, found by text, organization, customer, opportunity and
+    refuse), On hold, To ship, Part fulfilled, To invoice, Drafts and Cancelled, each with its count within the find, found by text, organization, customer, opportunity and
     mine; each row opens the one OrderDetail route with its customer, kind, state, total, holds and progress (shipped by line unit,
     billed by currency). New order for a holder of SALES_ORDER_EDIT (create#SalesOrder checks the organization, customer, opportunity
-    and store); OrderBatch on the rows' selection approves or closes remainders, each order on its own through Mantle's guarded verbs
+    and store); a row opens beside the list on a wide screen (peek). OrderBatch on the rows' selection approves, holds, releases or closes remainders, each order on its own through Mantle's guarded verbs
     (apply#SalesOrderBatch: approve#Order's credit check runs for each). -->
 <!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -38,24 +38,35 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="can" from="sales.capabilities"/>
         <set field="approver" from="!!(can.orderApprove || ec.user.hasPermission('ORDER_APPROVE'))"/>
-        <set field="list" from="list || (approver &amp;&amp; !can.orderEdit ? 'awaiting' : 'recent')"/>
+        <!-- the saved lists (design §6), each a link to the find that is shown; a phone has those most used and the one shown. An unknown one
+            is the first -->
+        <script><![CDATA[
+            orderLists = [['recent', 'Recent', 'sym_o_receipt_long'], ['awaiting', 'Awaiting approval', 'sym_o_approval'], ['held', 'On hold', 'sym_o_pause_circle'],
+                ['toFulfill', 'To ship', 'sym_o_local_shipping'], ['partFulfilled', 'Part fulfilled', 'sym_o_deployed_code_history'],
+                ['toInvoice', 'To invoice', 'sym_o_request_quote'], ['draft', 'Drafts', 'sym_o_edit_note'], ['cancelled', 'Cancelled', 'sym_o_cancel']]
+            listOptions = orderLists.concat([['blocked', 'Awaiting approval or on hold']]).map(([key, label]) => ({key, text: ec.l10n.localize(label)}))
+            const first = approver && !can.orderEdit ? 'awaiting' : 'recent'
+            list = listOptions.some(({key}) => key === list) ? list : first
+            keptFind = Object.fromEntries(Object.entries({text, organizationPartyId, customerPartyId, salesOpportunityId, mine})
+                    .filter(([, value]) => value != null && value !== '').map(([key, value]) => [key, String(value)]))
+            keepJson = JSON.stringify({...keptFind, list, ...(Number(pageIndex) ? {pageIndex: String(pageIndex)} : {})})
+        ]]></script>
         <if condition="can.anyRead">
             <service-call name="mantle.sales.SalesWorkspaceServices.find#SalesOrders" out-map="context"
                     in-map="{text:text, organizationPartyId:organizationPartyId, customerPartyId:customerPartyId,
-                        salesOpportunityId:salesOpportunityId, mine:mine, list:list, pageIndex:pageIndex,
+                        salesOpportunityId:salesOpportunityId, mine:mine, list:list, withCounts:true, pageIndex:pageIndex,
                         pageNoLimit:ec.context.pageNoLimit}"/>
         </if>
         <set field="orderList" from="orderList || []"/>
-        <!-- each row's batch key names the revision listed, so an order changed since is refused, not approved -->
-        <set field="orderList" from="orderList.map(row =&gt; Object.assign({}, row, {selectionKey: row.orderId + '@' + row.orderRevision}))"/>
+        <set field="listChips" from="orderLists.map(([key, label, icon]) =&gt; ({icon, on: key == list, onPhone: ['recent', 'awaiting', 'held'].includes(key),
+                label: ec.l10n.localize(label) + ' · ' + ec.l10n.format(counts?.[key] || 0, '#,##0'),
+                params: Object.assign({}, keptFind, {list: key, pageIndex: ''})}))"/>
+        <!-- the batch names the revision listed of each order, so one changed since is refused, not approved -->
+        <set field="revisionsText" from="JSON.stringify(Object.fromEntries(orderList.map(row =&gt; [row.orderId, row.orderRevision])))"/>
         <set field="detailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
         <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || salesOpportunityId || mine)"/>
         <set field="newOrderDefaults" from="{organizationPartyId: sales.defaultOrganizationPartyId, customerPartyId: customerPartyId || null,
-                salesOpportunityId: salesOpportunityId || null}"/>
-        <!-- the saved lists (design §6): each a link to this list with its filter -->
-        <set field="savedLists" from="[{label: 'Recent', list: 'recent'}, {label: 'Awaiting approval', list: 'awaiting'},
-                {label: 'On hold', list: 'held'}, {label: 'To fulfill', list: 'toFulfill'}, {label: 'Part fulfilled', list: 'partFulfilled'},
-                {label: 'To invoice', list: 'toInvoice'}, {label: 'Drafts', list: 'draft'}, {label: 'Cancelled', list: 'cancelled'}]"/>
+                salesOpportunityId: salesOpportunityId || null, operationKey: 'order-' + ec.user.randomString(20)}"/>
         <set field="showAwaitingNote" from="list == 'awaiting'"/>
     </actions>
     <widgets>
@@ -73,25 +84,23 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </container>
                 </container>
-                <container style="row q-gutter-xs q-mb-sm">
-                    <section-iterate name="OrderSavedLists" list="savedLists" entry="saved">
-                        <widgets>
-                            <link url="." text="${saved.label}" link-type="anchor-button"
-                                    style="${list == saved.list ? 'text-primary text-weight-bold' : ''}"
-                                    parameter-map="{list:saved.list, text:'', customerPartyId:'', salesOpportunityId:'', mine:'', pageIndex:''}"/>
-                        </widgets>
-                    </section-iterate>
-                </container>
+                <section-include name="OrderListChips" location="component://mr-boss/template/OrderPageParts.xml"/>
+                <link url="." link-type="anchor" text="Clear filters" condition="filtered"
+                        parameter-map="{list:list, text:'', organizationPartyId:'', customerPartyId:'', salesOpportunityId:'', mine:'', pageIndex:''}"/>
+                <label type="p" style="text-warning" text="More orders may match than are counted here; narrow the search" condition="more"/>
                 <label text="Pre-approval warnings tell the person approving; they do not refuse the approval. Each order is approved on its own, with its credit check."
                         type="p" style="text-caption m-muted" condition="showAwaitingNote"/>
                 <!-- hemp: mr-boss:outline/SalesOrders#ej4r2 -->
-                <form-list name="OrderList" list="orderList" skip-form="true" paginate="true" header-dialog="true" saved-finds="true" select-columns="true">
+                <form-list name="OrderList" list="orderList" skip-form="true" paginate="true" header-dialog="true" saved-finds="true" select-columns="true"
+                        peek-url="${detailPath}">
                     <!-- OrderBatch (design §6): each order on its own; one refused (changed, not yours, on hold) is named -->
-                    <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true" condition="approver || can.orderEdit">
+                    <row-selection id-field="orderId" parameter="selectedKeys" list-mode="true" condition="approver || can.orderEdit || canHold || canRelease">
                         <action>
                             <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
                             <form-single name="OrderBatchApprove" transition="applyOrderBatch">
                                 <field name="batch" from="'approve'"><default-field><hidden/></default-field></field>
+                                <field name="orderRevisionsText" from="revisionsText"><default-field><hidden/></default-field></field>
+                                <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                                 <field name="submitButton">
                                     <conditional-field title="Approve" condition="approver">
                                         <submit icon="sym_o_check" confirmation="Approve the selected orders? Each is approved on its own, after its credit check."/>
@@ -100,10 +109,32 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                             </form-single>
                         </action>
+                        <action condition="canHold"><dialog button-text="Hold" button-icon="sym_o_pause_circle" title="Hold the selected orders"/>
+                            <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
+                            <form-single name="OrderBatchHold" transition="applyOrderBatch">
+                                <field name="batch" from="'hold'"><default-field><hidden/></default-field></field>
+                                <field name="orderRevisionsText" from="revisionsText"><default-field><hidden/></default-field></field>
+                                <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
+                                <field name="reason"><default-field title="Reason" required="true"><text-line size="50" maxlength="250"/></default-field></field>
+                                <field name="submitButton"><default-field title="Hold"><submit/></default-field></field>
+                            </form-single>
+                        </action>
+                        <action condition="canRelease"><dialog button-text="Release" button-icon="sym_o_play_circle" title="Release the selected orders from the holds people placed"/>
+                            <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
+                            <form-single name="OrderBatchRelease" transition="applyOrderBatch">
+                                <field name="batch" from="'release'"><default-field><hidden/></default-field></field>
+                                <field name="orderRevisionsText" from="revisionsText"><default-field><hidden/></default-field></field>
+                                <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
+                                <field name="reason"><default-field title="Reason" required="true"><text-line size="50" maxlength="250"/></default-field></field>
+                                <field name="submitButton"><default-field title="Release"><submit/></default-field></field>
+                            </form-single>
+                        </action>
                         <action>
                             <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
                             <form-single name="OrderBatchClose" transition="applyOrderBatch">
                                 <field name="batch" from="'close'"><default-field><hidden/></default-field></field>
+                                <field name="orderRevisionsText" from="revisionsText"><default-field><hidden/></default-field></field>
+                                <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                                 <field name="submitButton">
                                     <conditional-field title="Close remainders" condition="can.orderEdit">
                                         <submit type="danger" icon="sym_o_block" confirmation="Cancel what is left to ship of the selected orders? What was shipped and billed stays."/>
@@ -146,15 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="list">
                         <header-field title="List">
                             <drop-down allow-empty="false">
-                                <option key="recent" text="Recent"/>
-                                <option key="awaiting" text="Awaiting approval"/>
-                                <option key="held" text="On hold"/>
-                                <option key="blocked" text="Awaiting approval or on hold"/>
-                                <option key="toFulfill" text="To fulfill"/>
-                                <option key="partFulfilled" text="Part fulfilled"/>
-                                <option key="toInvoice" text="To invoice"/>
-                                <option key="draft" text="Drafts"/>
-                                <option key="cancelled" text="Cancelled"/>
+                                <list-options list="listOptions" key="${key}" text="${text}"/>
                             </drop-down>
                         </header-field>
                     </field>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The order page's Propose change (style-guide §3.3, §3.7; OrderDialogs.js ProposeChange): a change of an order that is no longer edited
+    directly, opened from the order, a part or a line with their present values. It says before it is saved whether it is applied at
+    once (the seller's policy and the user's permissions allow it) or waits for an approver, and of a price, quantity or charge the seller's
+    approval rules that it may meet with who decides each. A substitute for a short line is
+    proposed on Order changes. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Propose a change" default-menu-include="false">
+    <parameter name="orderId"/>
+    <parameter name="orderPartSeqId"/>
+    <parameter name="orderItemSeqId"/>
+    <parameter name="orderChangeKindEnumId"/>
+
+    <transition name="proposeChange" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('proposeChange', context)</script></actions>
+        <default-response url=".."><parameter name="orderId"/></default-response>
+        <error-response url=".."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="productChoices" method="get" read-only="true">
+        <actions>
+            <service-call name="ironstone.shared.OrderPageServices.get#ProductChoices" out-map="choicesOut"
+                    in-map="{appRoot:appRoot, organizationPartyId:(organizationPartyId || null), term:(term || null), selected:(selected || null)}"/>
+            <script>ec.web.sendJsonResponse(choicesOut.options)</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
+                in-map="{dialog:'ProposeChange', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null), orderItemSeqId:(orderItemSeqId || null), orderChangeKindEnumId:(orderChangeKindEnumId || null)}"/>
+        <set field="found" from="dialogOut.found || {available:false}"/>
+        <set field="refusedText" from="found.refusedText || ''"/>
+    </actions>
+
+    <widgets>
+        <section name="Unavailable" condition="!found.available"><widgets>
+            <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
+        </widgets></section>
+        <section name="Available" condition="found.available"><widgets>
+            <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
+            <section name="OrderProposeOpen" condition="!refusedText"><widgets>
+                <form-single name="OrderProposeForm" transition="proposeChange" map="found.values">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderRevision"><default-field><hidden/></default-field></field>
+                    <field name="operationKey"><default-field><hidden/></default-field></field>
+                    <field name="atOnceKinds"><default-field><hidden/></default-field></field>
+                    <field name="orderChangeKindEnumId"><default-field title="Change"><drop-down allow-empty="false"><list-options list="found.kindOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                    <field name="orderItemSeqId"><default-field title="Line"><drop-down allow-empty="true"><list-options list="found.lineOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCancel,OckPrice,OckQuantity,OckShipDate"/></default-field></field>
+                    <field name="productId"><default-field title="Product of a new line" tooltip="Leave the line empty to add a product"><drop-down allow-empty="true">
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckQuantity"/></default-field></field>
+                    <field name="quantity"><default-field title="Quantity" tooltip="To cancel, how many; else the line's new quantity"><text-line size="8"/><visible-when field="orderChangeKindEnumId" value="OckCancel,OckQuantity"/></default-field></field>
+                    <field name="proposedUnitAmount"><default-field title="New price"><text-line size="10"/><visible-when field="orderChangeKindEnumId" value="OckPrice"/></default-field></field>
+                    <field name="requiredByDate"><default-field title="New ship date"><date-time type="date"/><visible-when field="orderChangeKindEnumId" value="OckShipDate"/></default-field></field>
+                    <field name="orderPartSeqId">
+                        <conditional-field title="Part" condition="found.partOptions.length"><drop-down allow-empty="false"><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckAddress,OckShipMethod,OckCarrier,OckCharge"/></conditional-field>
+                        <default-field><hidden/></default-field>
+                    </field>
+                    <field name="addressContactMechId"><default-field title="New address"><drop-down allow-empty="true"><list-options list="found.addressOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckAddress"/></default-field></field>
+                    <field name="shipmentMethodEnumId"><default-field title="New method"><drop-down allow-empty="true"><list-options list="found.methodOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckShipMethod"/></default-field></field>
+                    <field name="carrierPartyId"><default-field title="New carrier"><drop-down allow-empty="true"><list-options list="found.carrierOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCarrier"/></default-field></field>
+                    <field name="itemTypeEnumId"><default-field title="Kind of charge"><drop-down allow-empty="false"><list-options list="found.chargeOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
+                    <field name="amount"><default-field title="Amount"><text-line size="10"/><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
+                    <field name="itemDescription"><default-field title="What it is for" tooltip="As the customer reads it on the order and the invoice"><text-line size="40"/><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
+                    <field name="customerConsentRef"><default-field title="Customer's agreement" tooltip="The call, message or reference where the customer agreed">
+                        <text-line size="40"/></default-field></field>
+                    <field name="reason"><default-field title="Reason"><text-area rows="2" cols="50"/></default-field></field>
+                    <field name="atOnce"><default-field title=""><label text="This is applied at once." type="span"/><visible-when field="orderChangeKindEnumId" from="found.atOnceKinds"/></default-field></field>
+                    <field name="atOnceRuled"><default-field title=""><label text="This is applied at once, unless it meets an approval rule." type="span"/><visible-when field="orderChangeKindEnumId" from="found.ruledAtOnceKinds"/></default-field></field>
+                    <field name="waits"><default-field title=""><label text="This waits for another approver." type="span"/><visible-when field="orderChangeKindEnumId" from="found.waitingKinds"/></default-field></field>
+                    <field name="rules"><default-field title=""><label text="Approval rules: ${found.rulesText}" type="span"/><visible-when field="orderChangeKindEnumId" from="found.ruledKinds"/></default-field></field>
+                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                    <field-layout>
+                        <field-row><field-ref name="orderChangeKindEnumId"/><field-ref name="orderItemSeqId"/></field-row>
+                        <field-row><field-ref name="quantity"/><field-ref name="productId"/></field-row>
+                        <field-row><field-ref name="proposedUnitAmount"/><field-ref name="requiredByDate"/></field-row>
+                        <field-ref name="orderPartSeqId"/>
+                        <field-ref name="addressContactMechId"/>
+                        <field-row><field-ref name="shipmentMethodEnumId"/><field-ref name="carrierPartyId"/></field-row>
+                        <field-row><field-ref name="itemTypeEnumId"/><field-ref name="amount"/></field-row>
+                        <field-ref name="itemDescription"/>
+                        <field-ref name="customerConsentRef"/>
+                        <field-ref name="reason"/>
+                        <field-ref name="atOnce"/><field-ref name="atOnceRuled"/><field-ref name="waits"/>
+                        <field-ref name="rules"/>
+                        <field-ref name="submitButton"/>
+                    </field-layout>
+                </form-single>
+            </widgets></section>
+        </widgets></section>
+    </widgets>
+</screen>

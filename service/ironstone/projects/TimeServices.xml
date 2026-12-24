@@ -115,58 +115,6 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <service verb="check" noun="TimeItem" allow-remote="false">
-        <description>Whether the user may log their own time on a work item: a task they may update in the app
-            (mantle.work.TaskServices.get#TaskAccess), or a project they are on (or see, with TIMESHEET_APPROVE as
-            a Projects manager or ADMIN holds it). An error otherwise, in the same words for one that is missing and one the
-            user may not see.</description>
-        <in-parameters>
-            <parameter name="workEffortId" required="true"/>
-            <parameter name="app" default-value="projects"><description>commons or projects (get#TaskAccess)</description></parameter>
-        </in-parameters>
-        <out-parameters><parameter name="workEffort" type="Map"/></out-parameters>
-        <actions><script><![CDATA[
-            const item = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()
-            const vis = item?.workEffortTypeEnumId === 'WetProject'
-                    ? ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {} : null
-            if (vis && (vis.allProjects || Array.from(vis.visibleProjectIds || []).includes(workEffortId))) {
-                if (vis.allProjects || Array.from(vis.memberProjectIds || []).includes(workEffortId) || ec.user.hasPermission('TIMESHEET_APPROVE'))
-                    workEffort = item.getMap()
-                else ec.message.addError(ec.resource.expand('You are not on project ${workEffortId}', '', {workEffortId}))
-                return
-            }
-            // a task; one that is missing or hidden, and what is no task, is refused in the same words
-            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: app}).call()
-            if (!ec.message.hasError()) workEffort = item.getMap()
-        ]]></script></actions>
-    </service>
-
-    <service verb="check" noun="WeekEdit" allow-remote="false">
-        <description>Whether the user may change a person's entries on a day (the week's timesheet access canEdit; a future day
-            only when the policy allows it). An error otherwise.</description>
-        <in-parameters>
-            <parameter name="partyId" required="true"/>
-            <parameter name="day" required="true"/>
-        </in-parameters>
-        <out-parameters><parameter name="policy" type="Map"/><parameter name="isOwner" type="Boolean"/></out-parameters>
-        <actions><script><![CDATA[
-            const L = (text) => ec.l10n.localize(text)
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) { ec.message.addError(L('A day is yyyy-MM-dd')); return }
-            const sheet = ec.service.sync().name('mantle.work.TimesheetServices.get#PartyTimesheet').parameters({partyId: partyId, date: day, make: false}).call() || {}
-            const access = ec.service.sync().name('mantle.work.TimesheetServices.get#TimesheetAccess').parameters(sheet.timesheetId
-                    ? {timesheetId: sheet.timesheetId} : {partyId: partyId, date: day}).call() || {}
-            policy = access.policy || {}
-            isOwner = !!access.isOwner
-            if (!access.canView) { ec.message.addError(L('This week is not available')); return }
-            if (!access.canEdit) {
-                ec.message.addError(access.locked ? L('This week is submitted: return or reopen it to change its time') : L('You may not change this week'))
-                return
-            }
-            const today = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
-            if (policy.future === false && String(day) > today) ec.message.addError(L('Time is not logged on future days'))
-        ]]></script></actions>
-    </service>
-
     <service verb="save" noun="WeekCell">
         <description>A grid cell: the hours of a person on a work item (or none) on a day. With no entry there one is made (from the
             end of the day's last entry, else 9:00), with one its hours change (zero or empty removes it), with several the day's
@@ -178,16 +126,16 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="hours"/>
             <parameter name="billable"><description>Y or N; with no entry yet, default Y</description></parameter>
             <parameter name="workTypeEnumId"/>
-            <parameter name="comments"/>
+            <parameter name="comments" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="timeEntryId"/><parameter name="hours" type="BigDecimal"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const me = ec.user.userAccount?.partyId || null
             const person = partyId || me
-            const check = ec.service.sync().name('ironstone.projects.TimeServices.check#WeekEdit').parameters({partyId: person, day: day}).call() || {}
+            const check = ec.service.sync().name('mantle.work.TimeServices.check#TimeDay').parameters({partyId: person, day: day}).call() || {}
             if (ec.message.hasError()) return
-            if (workEffortId && check.isOwner) { ec.service.sync().name('ironstone.projects.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId}).call(); if (ec.message.hasError()) return }
+            if (workEffortId && check.isOwner) { ec.service.sync().name('mantle.work.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId}).call(); if (ec.message.hasError()) return }
             // an approver writing another's time: only on an item the approver may see, with the answer of an item that does not exist
             else if (workEffortId && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(workEffortId)) { ec.message.addError(ec.resource.expand('Work item ${workEffortId} is not available', '', {workEffortId})); return }
             const step = Number(check.policy?.minHours || 0.25)
@@ -258,7 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="breakHours"/>
             <parameter name="billable" default-value="Y"/>
             <parameter name="workTypeEnumId"/>
-            <parameter name="comments"/>
+            <parameter name="comments" allow-html="any"/>
             <parameter name="remaining"/>
             <parameter name="app" default-value="projects"><description>commons or projects (get#TaskAccess)</description></parameter>
         </in-parameters>
@@ -280,14 +228,14 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.addError(ec.resource.expand('Not a date: ${text}; use yyyy-MM-dd', '', {text: theDay})); return }
             // the week the entry leaves and the one it goes to
             if (entry) {
-                ec.service.sync().name('ironstone.projects.TimeServices.check#WeekEdit').parameters({partyId: person, day: ec.l10n.format(String(Number(String(entry.fromDate))), 'yyyy-MM-dd')}).call()
+                ec.service.sync().name('mantle.work.TimeServices.check#TimeDay').parameters({partyId: person, day: ec.l10n.format(String(Number(String(entry.fromDate))), 'yyyy-MM-dd')}).call()
                 if (ec.message.hasError()) return
             }
-            const check = ec.service.sync().name('ironstone.projects.TimeServices.check#WeekEdit').parameters({partyId: person, day: theDay}).call() || {}
+            const check = ec.service.sync().name('mantle.work.TimeServices.check#TimeDay').parameters({partyId: person, day: theDay}).call() || {}
             if (ec.message.hasError()) return
             if (check.policy?.needItem && !workEffortId) { ec.message.addError(L('Choose the work item')); return }
             if (workEffortId && check.isOwner && workEffortId !== entry?.workEffortId) {
-                ec.service.sync().name('ironstone.projects.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId, app: app}).call()
+                ec.service.sync().name('mantle.work.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId, app: app}).call()
                 if (ec.message.hasError()) return
             } else if (workEffortId && workEffortId !== entry?.workEffortId && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(workEffortId)) {
                 // an approver writing another's time: only on an item the approver may see
@@ -340,7 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
             const entry = ec.entity.find('mantle.work.time.TimeEntry').condition('timeEntryId', timeEntryId).disableAuthz().one()
             if (!entry) { ec.message.addError(ec.resource.expand('Time entry ${timeEntryId} not found', '', {timeEntryId})); return }
             if (entry.thruDate == null && entry.fromDate != null) { ec.message.addError(L('The timer runs on this entry: stop it first')); return }
-            ec.service.sync().name('ironstone.projects.TimeServices.check#WeekEdit').parameters({partyId: entry.partyId,
+            ec.service.sync().name('mantle.work.TimeServices.check#TimeDay').parameters({partyId: entry.partyId,
                 day: ec.l10n.format(String(Number(String(entry.fromDate))), 'yyyy-MM-dd')}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.TimeServices.delete#TimeEntry').parameters({timeEntryId: timeEntryId}).call()
@@ -370,7 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
             addedCount = 0
             if (change === 'add') {
                 if (!workEffortId) { ec.message.addError(L('Choose a work item')); return }
-                ec.service.sync().name('ironstone.projects.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId}).call()
+                ec.service.sync().name('mantle.work.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId}).call()
                 if (ec.message.hasError()) return
                 if (!rows.includes(workEffortId)) { rows.push(workEffortId); addedCount = 1 }
                 message = ec.resource.expand('${workEffortId} added to the week', '', {workEffortId})
@@ -470,7 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="timeEntryId"/><parameter name="alreadyRunning" type="Boolean"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId}).call()
+            ec.service.sync().name('mantle.work.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId}).call()
             if (ec.message.hasError()) return
             const out = ec.service.sync().name('mantle.work.TimesheetServices.start#Timer').parameters({workEffortId: workEffortId, comments: comments || null}).call() || {}
             if (ec.message.hasError()) return
@@ -840,13 +788,13 @@ along with this software (see the LICENSE.md file). If not, see
                     : row.sheetStatusId === 'TmshApproved' ? [L('Approved'), 'positive'] : row.sheetStatusId === 'TmshCompleted' ? [L('Submitted'), 'info']
                     : row.returned ? [L('Returned'), 'warning'] : [L('Open'), 'grey-7']
             const recordBase = ec.service.sync().name('ironstone.projects.TimeServices.get#TimeLinks').parameters({appRoot: appRoot || null}).call()?.recordBase || null
-            const itemUrl = (row) => !row.workEffortId || !recordBase ? null : recordBase + (row.workEffortTypeEnumId === 'WetProject' ? '/Projects/ProjectDetail?workEffortId='
+            const itemUrl = (row) => !row.workEffortId || !recordBase || row.itemHidden ? null : recordBase + (row.workEffortTypeEnumId === 'WetProject' ? '/Projects/ProjectDetail?workEffortId='
                     : '/WorkItems/WorkItemDetail?workEffortId=') + encodeURIComponent(row.workEffortId)
             rowList = Array.from(out.rowList || []).map((row) => {
                 const [statusLabel, statusColor] = statusOf(row)
                 return Object.assign({}, row, {dateText: fmt(row.fromDate, 'EEE, MMM d'), dayText: fmt(row.fromDate, 'yyyy-MM-dd'),
                     spanText: row.fromDate == null ? '' : fmt(row.fromDate, 'HH:mm') + '–' + (row.running ? '' : fmt(row.thruDate, 'HH:mm')),
-                    hoursText: row.running ? L('running') : n(row.hours), breakText: row.breakHours ? n(row.breakHours) : '', itemText: row.workEffortId ? row.workEffortId + ' ' + row.workEffortName : L('No work item'),
+                    hoursText: row.running ? L('running') : n(row.hours), breakText: row.breakHours ? n(row.breakHours) : '', itemText: row.workEffortId ? [row.workEffortId, row.workEffortName].filter((part) => part).join(' ') : L('No work item'),
                     itemUrl: itemUrl(row), projectUrl: row.rootWorkEffortId && recordBase ? recordBase + '/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(row.rootWorkEffortId) : null,
                     billableText: row.billable ? L('Billable') : L('Not billable'), statusLabel: statusLabel, statusColor: statusColor,
                     clientRateText: ratesShown ? money2(row.clientHourRate) : '', clientAmountText: ratesShown ? money2(row.clientAmount) : '',
@@ -1010,7 +958,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                     }
                     if (action === 'move') {
-                        call('ironstone.projects.TimeServices.check#TimeItem', {workEffortId: value})
+                        call('mantle.work.TimeServices.check#TimeItem', {workEffortId: value})
                         call('mantle.work.TimeServices.store#TimeEntry', {timeEntryId: id, workEffortId: value, rateTypeEnumId: row.rateTypeEnumId || 'RatpStandard'})
                     } else if (action === 'workType') call('mantle.work.TimeServices.store#TimeEntry', {timeEntryId: id, workTypeEnumId: value || null,
                         rateTypeEnumId: row.rateTypeEnumId || 'RatpStandard'})
@@ -1064,9 +1012,9 @@ along with this software (see the LICENSE.md file). If not, see
                 byPerson: Array.from(totals.byPerson || []).map((row) => Object.assign({}, row, {hoursText: n(row.hours), billableText: n(row.billableHours), pct: pct(row.hours, totals.hours)})),
                 byWorkType: Array.from(totals.byWorkType || []).map((row) => Object.assign({}, row, {hoursText: n(row.hours), pct: pct(row.hours, totals.hours)})),
                 byItem: Array.from(totals.byItem || []).slice(0, 15).map((row) => Object.assign({}, row, {hoursText: n(row.hours), estimateText: row.estimate == null ? '' : n(row.estimate),
-                    over: row.estimate != null && row.hours > row.estimate, url: row.workEffortId ? (row.workEffortId === workEffortId ? null
+                    over: row.estimate != null && row.hours > row.estimate, url: row.workEffortId && !row.itemHidden ? (row.workEffortId === workEffortId ? null
                         : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(row.workEffortId)) : null,
-                    label: row.workEffortId === workEffortId ? L('The project itself') : (row.workEffortId ? row.workEffortId + ' ' + row.name : row.name)})),
+                    label: row.workEffortId === workEffortId ? L('The project itself') : [row.workEffortId, row.name].filter((part) => part).join(' ')})),
                 itemsCut: Array.from(totals.byItem || []).length > 15,
                 canUpdateRates: !!access.canManage && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()}
         ]]></script></actions>

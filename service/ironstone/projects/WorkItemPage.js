@@ -62,6 +62,7 @@ const LABELS = {
 const labelOf = field => L(LABELS[field] || edit.FIELDS[field][0])
 // The most sub-items a page opens with, and the user's own time entries.
 const SUB_ITEMS = 10
+const SUB_ITEMS_MORE = 100
 const ENTRIES = 3
 
 const hours = value => (blank(value) || Number(String(value)) === 0 ? "" : ec.l10n.format(toDecimal(value), "#,##0.##") + " h")
@@ -232,7 +233,7 @@ function peopleOf(partyIds) {
 }
 // Those on the item, a group a role: the owner, the assignees, any other role, then who follows it. Each may be taken off by one
 // who may change the item, and a follower by themselves.
-function people(item, canUpdate) {
+function people(item, canUpdate, mayAssign) {
     const me = ec.user.userAccount?.partyId
     const {workEffortId, ownerPartyId} = item
     const seen = new Set()
@@ -267,7 +268,7 @@ function people(item, canUpdate) {
                         roleTypeId,
                         away,
                         statusText: away ? statusText(statusId) : "",
-                        canRemove: canUpdate && !away
+                        canRemove: canUpdate && !away && (mayAssign || roleTypeId !== "Assignee")
                     })
                 })
         })
@@ -466,11 +467,12 @@ function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis}
                     label: labelOf(field),
                     text: text[field] || "–",
                     empty: isEmpty(field),
+                    readOnly: (may.edit && rules[field]?.readOnly) || null,
                     url: url[field] || null,
                     warn: field === "due" && !!row.overdue,
                     // one choice would take the place of several assignees: they are changed in the Edit form
                     widget: (mayEdit(field) && (field === "assignees" && row.assigneeCount > 1 ? "form" : WIDGETS[field])) || null,
-                    assignMe: field === "assignees" && !!may.edit && !isMe
+                    assignMe: field === "assignees" && mayEdit(field) && !isMe
                 }))
             return {facts, empty: facts.every(({empty}) => empty)}
         })
@@ -484,7 +486,7 @@ function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis}
 }
 
 // What get#WorkItemPage answers.
-function page({workEffortId, appRoot, peek, allSubItems}) {
+function page({workEffortId, appRoot, peek, shownSubItems}) {
     const vis = visibleProjects()
     const context = contexts.open(workEffortId, appRoot, {peek, visibleProjectInfo: vis})
     const {available, access, app, client, shows, may} = context
@@ -492,12 +494,13 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
     const item = access.workEffort
     const canUpdate = !!access.canUpdate
     const taskIssue = call("mantle.smithy.SmithyIssueServices.get#TaskIssue", {workEffortId})
-    const rules = edit.fieldRules(item, item.purposeEnumId, app, taskIssue)
+    const rules = edit.fieldRules(item, app, taskIssue)
     // the item, the sub-items shown and the linked items are decorated together
     const under = shows.subItems ? subItems(item, app, vis) : []
     const isOpen = row => !DONE.includes(row.statusId)
-    const all = allSubItems || under.length <= SUB_ITEMS
-    const shown = all ? under : [...under.filter(isOpen), ...under.filter(row => !isOpen(row))].slice(0, SUB_ITEMS)
+    const most = Math.max(SUB_ITEMS, Number(shownSubItems) || 0)
+    const shown = under.length <= most ? under : [...under.filter(isOpen), ...under.filter(row => !isOpen(row))].slice(0, most)
+    const nextSubItems = under.length > most ? Math.floor(most / SUB_ITEMS_MORE + 1) * SUB_ITEMS_MORE : null
     const {links, rows: linked} = shows.links && app === "projects" ? linksOf(workEffortId, vis) : {links: [], rows: []}
     const total = rollUp(item, under)
     const plain = linked.filter(row => row.workEffortTypeEnumId === "WetTask").map(row => ({...row, childCount: 0}))
@@ -508,7 +511,7 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
             : call("ironstone.commons.TaskServices.decorate#TaskRows", {taskList, detailPath: PATHS.commons})
     const [row, ...others] = Array.from(rowList)
     const recurrence = app === "projects" && row.isRecurring ? recurrenceOf(workEffortId) : null
-    const onIt = people(item, canUpdate && !client)
+    const onIt = people(item, canUpdate && !client, !rules.assignees.readOnly)
     const me = ec.user.userAccount?.partyId
     const isMe = !me || onIt.groups.some(({key, list}) => key === "Assignee" && list.some(({partyId, away}) => partyId === me && !away))
     const requests = shows.requests || shows.records ? requestsOf(workEffortId) : []
@@ -556,7 +559,14 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
         followKinds: onIt.followKinds,
         subItems: {
             total: under.length,
-            all,
+            // how many Show more shows, null when all of them are
+            next: nextSubItems,
+            moreText:
+                nextSubItems &&
+                ec.resource.expand(nextSubItems >= under.length ? "Show all ${total}" : "Show ${next} of ${total}", "", {
+                    total: under.length,
+                    next: nextSubItems
+                }),
             itemCount: total.itemCount,
             doneCount: total.doneCount,
             hoursText: [
@@ -605,7 +615,7 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
 // them. A status is one that it may be moved to. Several assignees are no one value, so are not edited so.
 function fieldValue(item, field, app) {
     const {workEffortId} = item
-    const rule = edit.isField(field) ? edit.fieldRules(item, item.purposeEnumId, app)[field] : null
+    const rule = edit.isField(field) ? edit.fieldRules(item, app)[field] : null
     if (!rule?.shown) {
         ec.message.addError(ec.resource.expand("${field} is not a field of a work item", "", {field}))
         return {}
@@ -623,4 +633,4 @@ function fieldValue(item, field, app) {
     }
 }
 
-;({page, fieldValue, factText: (field, value) => edit.textOf(field, value) || "–"})
+;({page, visibleOf, fieldValue, factText: (field, value) => edit.textOf(field, value) || "–"})

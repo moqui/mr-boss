@@ -32,6 +32,9 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P16: the survey builder with People's registration (design §13 Forms) -->
         <subscreens-item name="Forms" location="component://mr-boss/screen/Shared/SurveyForms.xml" menu-title="Forms" menu-index="4"/>
         <subscreens-item name="FormDetail" location="component://mr-boss/screen/Shared/SurveyFormDetail.xml" menu-include="false"/>
+        <!-- the custom fields of the app's records, for who changes its settings (RecordFields.js) -->
+        <subscreens-item name="CustomFields" location="component://mr-boss/screen/Shared/CustomFields.xml" menu-title="Custom fields" menu-index="30"
+                menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').changesSettings('People')"/>
     </subscreens>
     <widgets>
         <subscreens-menu id="PeopleSettingsTabs" type="tab"/>

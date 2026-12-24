@@ -173,6 +173,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- Big-Reviews1 6.11 (C2-11): the customer link just made, read once (removed as it is read) -->
                 <set field="csLinkShown" from="(() =&gt; { try { const kept = JSON.parse(ec.web?.sessionAttributes?.remove('caseLinkShown') || 'null');
                         return kept &amp;&amp; kept.requestId == requestId ? kept : null } catch (err) { return null } })()"/>
+                <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                        .shown('mantle.request.Request', appRoot, cd &amp;&amp; csTab == 'overview' ? requestId : null)"/>
                 <!-- P10: Request order change, for the case's linked order the user may work with -->
                 <set field="csChangeOrderId" from="(cd?.links || []).find((link) =&gt; link.recordEntityName == 'mantle.order.OrderHeader'
                         &amp;&amp; link.url)?.recordId || null"/>
@@ -523,6 +525,10 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </form-single>
                                             </box-body>
                                         </container-box>
+                                        <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+                                            <custom-fields entity-name="mantle.request.Request" record="recordFields.record" screen-path="${recordFields.path}"
+                                                    read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+                                        </box-body></container-box>
                                         <!-- P7: the case's template values as submitted (template/CustomerServiceTemplates.xml) -->
                                         <section-include name="CaseTemplateValues" location="component://mr-boss/template/CustomerServiceTemplates.xml"/>
                                         <container-box>

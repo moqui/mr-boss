@@ -24,7 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createOrder" method="post">
         <actions>
             <service-call name="mantle.order.PurchaseServices.create#PurchaseOrder" out-map="created"
-                    in-map="{organizationPartyId:organizationPartyId, vendorPartyId:vendorPartyId, orderName:orderName}"/>
+                    in-map="{organizationPartyId:organizationPartyId, vendorPartyId:vendorPartyId, orderName:orderName,
+                        estimatedDeliveryDate:estimatedDeliveryDate || null}"/>
             <set field="orderId" from="created.orderId"/>
         </actions>
         <default-response url="//Purchasing/Orders/OrderDetail">
@@ -62,6 +63,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <default-field title="Reference">
                     <text-line/>
                 </default-field>
+            </field>
+            <field name="estimatedDeliveryDate">
+                <default-field title="Delivery by"><date-time type="date"/></default-field>
             </field>
             <field name="submit">
                 <default-field title=""><submit text="Create draft" type="primary"/></default-field>

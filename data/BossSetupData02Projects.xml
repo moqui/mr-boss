@@ -274,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_SalesQuoteIssue" entityName="mantle.sales.quote.SalesQuoteIssue" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_SalesQuoteResponse" entityName="mantle.sales.quote.SalesQuoteResponse" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ProjectPolicy" entityName="mantle.work.effort.ProjectPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
-        <filters entityFilterId="BOSS_PC_ProjectWorkItemTypeIcon" entityName="mantle.work.effort.ProjectWorkItemTypeIcon" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProjectWorkItemType" entityName="mantle.work.effort.ProjectWorkItemType" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ResourceBookingPolicy" entityName="mantle.work.effort.ResourceBookingPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ResourceUnavailability" entityName="mantle.work.effort.ResourceUnavailability" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MaintenancePolicy" entityName="mantle.work.maintenance.MaintenancePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
@@ -411,7 +411,7 @@ along with this software (see the LICENSE.md file). If not, see
         sections Code, Time, Resources, Reports (P9: no reports for clients) and Settings, Billing's Unbilled, Rates and OrderDetail
         (P10b opens Billing's Invoices, InvoiceDetail and InvoicePrint read only, for the client's own invoices), quick create, the
         wizard and prints, the internal ProjectDetail tabs (Code, Docs, Requirements, Team, Time, Money, Files, Settings, Plan's Calendar), the
-        Backlog, sprints and import, and every Commons and Comms screen. What a client may open: the root, Home, Projects (List, ProjectDetail with Overview, Work items, Plan's Timeline, Roadmap and
+        Backlog, sprints and import, and every Commons and Comms screen. What a client may open: the root, Home, Projects (List, ProjectDetail with Overview, Activity, Work items, Plan's Timeline, Roadmap and
         Requests, and P10b's Hours: ProjectDetail/ClientHours), Roadmap, MilestoneDetail, ReleaseDetail, WorkItems (List,
         WorkItemDetail, Timeline), Requests (List, RequestDetail), Billing (Invoices, InvoiceDetail, InvoicePrint), Chatter and
         RecordFiles. -->
@@ -469,7 +469,7 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="ironstone\.(commons|comms|projects|products|accounting|warehouse|manufacturing|purchasing|customerservice|commerce|admin|insights|people|maintenance|sales|marketing|shared)(\.[A-Za-z]+)+\.(remove|rename|reopen|replace|reply|scan)#.*"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="ironstone\.(commons|comms|projects|products|accounting|warehouse|manufacturing|purchasing|customerservice|commerce|admin|insights|people|maintenance|sales|marketing|shared)(\.[A-Za-z]+)+\.(request|reschedule|resolve|respond|restore|retire|return|run)#.*"
+        <artifacts artifactName="ironstone\.(commons|comms|projects|products|accounting|warehouse|manufacturing|purchasing|customerservice|commerce|admin|insights|people|maintenance|sales|marketing|shared)(\.[A-Za-z]+)+\.(request|reschedule|resend|resolve|respond|restore|retire|return|run)#.*"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="ironstone\.(commons|comms|projects|products|accounting|warehouse|manufacturing|purchasing|customerservice|commerce|admin|insights|people|maintenance|sales|marketing|shared)(\.[A-Za-z]+)+\.(save|schedule|select|send|set|setup|share|snooze|staff|start)#.*"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
@@ -535,13 +535,16 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.user.NotificationTopic topic="WorkItemChanged" linkTemplate="/apps/Commons/openRecord?docType=MantleWorkEffort&amp;id=${workEffortId}"/>
     <!-- and of ProjectStatusUpdate (mantle.work.ProjectServices.post#ProjectUpdate): the project's overview -->
     <moqui.security.user.NotificationTopic topic="ProjectStatusUpdate" linkTemplate="/qapps/Projects/Projects/ProjectDetail?workEffortId=${workEffortId}"/>
-    <!-- and of the code topics (mantle.work.GitServices notify#MergeRequest, notify#CommitStatusFailed): a merge request opens its
-        detail (impl-projects.md P3b2), a failed check its commit -->
+    <!-- and of the code topics (mantle.work.GitServices notify#MergeRequest, notify#CommitStatusFailed; WorkCommits.js): a merge request opens its
+        detail (impl-projects.md P3b2), a failed check and a command not done the commit -->
     <moqui.security.user.NotificationTopic topic="MergeRequestReview" linkTemplate="/qapps/Projects/Code/MergeRequestDetail?mergeRequestId=${mergeRequestId}"/>
     <moqui.security.user.NotificationTopic topic="MergeRequestUpdate" linkTemplate="/qapps/Projects/Code/MergeRequestDetail?mergeRequestId=${mergeRequestId}"/>
     <!-- and of ReleasePublished (mantle.work.ProjectServices.publish#ReleaseNotes): the release (impl-projects.md P4b) -->
     <moqui.security.user.NotificationTopic topic="ReleasePublished" linkTemplate="/qapps/Projects/Projects/ReleaseDetail?workEffortId=${workEffortId}"/>
     <moqui.security.user.NotificationTopic topic="CommitStatusFailed" linkTemplate="/qapps/Projects/Code/CommitDetail?repositoryId=${repositoryId}&amp;commitId=${commitId}"/>
+    <moqui.security.user.NotificationTopic topic="CommitCommandRefused" linkTemplate="/qapps/Projects/Code/CommitDetail?repositoryId=${repositoryId}&amp;commitId=${commitId}"/>
+    <!-- the time a push logged: the week it went to -->
+    <moqui.security.user.NotificationTopic topic="CommitTimeLogged" linkTemplate="/qapps/Projects/Time/MyTime?weekDate=${weekDate}"/>
     <!-- and of the request topics (mantle.request.RequestServices notify#RequestTriage, complete#RequestFromWork): the request
         (impl-projects.md P5) -->
     <moqui.security.user.NotificationTopic topic="RequestTriage" linkTemplate="/qapps/${typeLabel == 'Maintenance' ? 'Maintenance' : 'Projects'}/Requests/RequestDetail?requestId=${requestId}"/>
@@ -586,6 +589,14 @@ along with this software (see the LICENSE.md file). If not, see
             formLocation="component://mr-boss/screen/Projects/WorkItems/List.xml.form_list$WorkItemList">
         <moqui.screen.form.FormListFindField fieldName="list" fieldValue="all"/>
         <moqui.screen.form.FormListFindField fieldName="sprintId" fieldValue="current"/>
+        <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_TEAM"/>
+        <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_MANAGER"/>
+    </moqui.screen.form.FormListFind>
+    <moqui.screen.form.FormListFind formListFindId="BOSS_PROJ_MY_BUGS" description="My bugs, next release"
+            formLocation="component://mr-boss/screen/Projects/WorkItems/List.xml.form_list$WorkItemList">
+        <moqui.screen.form.FormListFindField fieldName="list" fieldValue="mine"/>
+        <moqui.screen.form.FormListFindField fieldName="purposeEnumId" fieldValue="WepFix"/>
+        <moqui.screen.form.FormListFindField fieldName="releaseId" fieldValue="next"/>
         <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_TEAM"/>
         <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_MANAGER"/>
     </moqui.screen.form.FormListFind>

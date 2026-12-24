@@ -799,6 +799,58 @@ along with this software (see the LICENSE.md file). If not, see
             message = ec.resource.expand(release ? 'Release ${name} made' : 'Milestone ${name} made', '', {name: workEffortName})
         ]]></script></actions>
     </service>
+    <service verb="get" noun="ProjectComponents">
+        <description>The components of a project for its Settings, by who manages it (ProjectComponents.js).</description>
+        <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
+        <out-parameters>
+            <parameter name="componentList" type="List"><parameter name="component" type="Map">
+                <parameter name="componentId"/>
+                <parameter name="name"/>
+                <parameter name="description"/>
+                <parameter name="leadText"/>
+                <parameter name="openCount" type="Integer"><description>The open items that the user sees</description></parameter>
+                <parameter name="closed" type="Boolean"/>
+            </parameter></parameter>
+            <parameter name="leadOptions" type="List"><description>Those who work on the project, {key, text}</description></parameter>
+        </out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectComponents.js').list(workEffortId))</script></actions>
+    </service>
+    <service verb="add" noun="ProjectComponent">
+        <description>A new component of a project, by who manages it. A name the project has already is refused.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="name"/>
+            <parameter name="leadPartyId"><description>One who works on the project: a new item of the component is theirs when no one is
+                chosen</description></parameter>
+            <parameter name="description"/>
+        </in-parameters>
+        <out-parameters><parameter name="componentId"/><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectComponents.js')
+            .add({projectId: workEffortId, name, leadPartyId, description}))</script></actions>
+    </service>
+    <service verb="update" noun="ProjectComponent">
+        <description>One field of a component (name, lead or description), or with closed whether it is closed: offered no more, and
+            still on its items. By who manages the project (Mantle's update#Milestone).</description>
+        <in-parameters>
+            <parameter name="componentId" required="true"/>
+            <parameter name="field"/>
+            <parameter name="value"/>
+            <parameter name="readValue"><description>The value as it was read: one that someone changed meanwhile is not written over</description></parameter>
+            <parameter name="closed" type="Boolean"/>
+        </in-parameters>
+        <out-parameters><parameter name="valueText"/><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectComponents.js')
+            .save({componentId, field, value, readValue, closed}))</script></actions>
+    </service>
+    <service verb="get" noun="ProjectComponentField" allow-remote="false" read-only="true">
+        <description>What the editor of a component's field starts from (ProjectComponents.js fieldValue).</description>
+        <in-parameters>
+            <parameter name="componentId" required="true"/>
+            <parameter name="field" required="true"/>
+        </in-parameters>
+        <out-parameters><parameter name="answer" type="Map"/></out-parameters>
+        <actions><script>answer = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectComponents.js').fieldValue(componentId, field)</script></actions>
+    </service>
     <service verb="get" noun="PlanItemStatusOptions" allow-remote="false">
         <description>The statuses a milestone or release may move to from its own by the Default flow (the in-place edit and the
             status menu), with its own first: [{value, label}].</description>
@@ -947,7 +999,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (remove) {
                             const current = Array.from(ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', workEffortId).condition('toWorkEffortId', id)
                                     .condition('workEffortAssocTypeEnumId', assocType).conditionDate('fromDate', 'thruDate', null).list())
-                            for (const assoc of current) { assoc.set('thruDate', ec.user.nowTimestamp); assoc.update() }
+                            if (current.length) ec.service.sync().name('mantle.work.TaskServices.set#TaskPlanItem').parameters({workEffortId: id, assocTypeEnumId: assocType, planWorkEffortId: null}).call()
                         } else {
                             ec.service.sync().name('mantle.work.TaskServices.set#TaskPlanItem').parameters({workEffortId: id, assocTypeEnumId: assocType, planWorkEffortId: workEffortId}).call()
                         }

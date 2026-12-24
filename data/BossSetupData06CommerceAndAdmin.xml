@@ -80,6 +80,10 @@ along with this software (see the LICENSE.md file). If not, see
                 inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_COM_ORDERS_DENY" userGroupId="BOSS_COMMERCE"
                 authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
+        <authz artifactAuthzId="BOSS_COM_ORDERS_MANAGER" userGroupId="BOSS_COMMERCE_MANAGER"
+                authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_COM_ORDERS_OPERATOR" userGroupId="BOSS_COMMERCE_OPERATOR"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
@@ -175,6 +179,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0413" userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_PROMOTION_EDIT"
             fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0415" userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="PRICE_VIEW"
+            fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_1292" userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_ORDER_VIEW"
             fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0416" userGroupId="BOSS_COMMERCE_MERCHANDISER" userPermissionId="COMMERCE_MERCHANDISE"
             fromDate="0"/>
@@ -308,6 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COM_WEBSITE_DEVELOPER" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COM_WEBSITE_PUBLISHER" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COM_WEBSITE_ADMIN" entityFilterSetId="COMMERCE_STORE"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COM_ORDERS_MANAGER" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COM_ORDERS_OPERATOR" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COM_ORDERS_SUBSCRIPTIONS" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COM_ORDERS_ADMIN" entityFilterSetId="COMMERCE_STORE"/>

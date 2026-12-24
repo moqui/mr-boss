@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         shorter one. How a work item is broken down and coded is in an outline of its own.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail/Edit.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail/Copy.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail/Delete.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail/AllTime.xml"/>
     <link type="code" file="template/ManufacturingRequestParts.xml"/>
@@ -29,7 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="shxbr" title="Head">
         <element id="ewexs" kind="button" label="Status">
             <shows>the stages of the task, and those it may go to from here</shows>
-            <interaction>the next one chosen, or another such as On Hold or Cancelled</interaction>
+            <interaction>the next one chosen, or another such as On Hold or Cancelled; when it asks for a fact that the task lacks, the
+                edit form opens at that stage with the fact marked</interaction>
             <response>a request that waited for the work is completed with the last of it; a case is left to
                 customer service, who hear of it; with open work under it or in its way a task is not completed, and
                 that work is named to who may open it; its duplicates are completed after it, but one that repeats,
@@ -40,7 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changeStatus:post"/>
         </element>
         <element id="e5grc" kind="form" label="Edit, Add to Today, Move to project">
-            <shows>all that may be changed of it in one dialog, with a note and the time spent if one likes</shows>
+            <shows>all that may be changed of it in one dialog, with a note and the time spent if one likes; what its flow keeps as it is
+                in this stage as text with the reason, and what it asks for marked</shows>
             <interaction>several fields changed and saved together, put on today's list, or taken to another project with
                 its parts</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
@@ -59,14 +62,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setRepeat:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRepeat"/>
         </element>
-        <element id="ercco" kind="button" label="Clone, Convert to request, Delete, Watch">
-            <response>a deleted task takes its links and labels along; time logged on it goes to another item of the project;
+        <element id="ercco" kind="button" label="Copy, Convert to request, Delete, Watch">
+            <response>a copy has the sub-items, files, people on the project and link to the original that are asked for, never the notes, time or
+                history, stays internal when the original is, and no one on the original is told; a deleted task takes its links and labels along; time logged on it goes to another item of the project;
                 one with parts, requests, a branch or a timer running on it is not deleted</response>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="story/WorkOnRecord#ajskw"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addToToday:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveToProject:post"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#cloneTask:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Copy.xml#copyItem:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail/Copy.xml#WorkItemCopy"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#convertToRequest:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemMove"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Delete.xml#deleteItem:post"/>

@@ -88,7 +88,8 @@ summary has everything.
 ### Who may do what
 
 You see the cases assigned to you and those of the queues you may see: each queue is seen by the organization's service
-users, by its team and the service managers, or by its team only. Agents and managers change the cases they see from the
-Cases list; on the case page an agent works the cases assigned to them or unassigned, a manager every case they see.
-Merging and correcting a clock are a manager's. Request RMA and Warranty assessment show to agents and managers. A
-reader, the order desk, return authorizers and knowledge authors see cases without changing them.
+users, by its team and the service managers, or by its team only. Agents, the order desk and managers change the cases
+they see from the Cases list; on the case page an agent or the order desk works the cases assigned to them or
+unassigned, a manager every case they see. Merging and correcting a clock are a manager's. Request RMA and Warranty
+assessment show to agents and managers. A reader, return authorizers and knowledge authors see cases without changing
+them.

@@ -15,15 +15,16 @@ const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/ot
 const orderText = (statusId, context) => statusLabels.statusLabel(statusId, "salesOrder", context)
 // what one order's reads share in every app: its facts, and the record of its page (OrderRecords.js)
 const orderFacts = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFacts.js")
-const lineUnits = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js")
 const orderRecords = ec.resource.script("component://mr-mantle/service/mantle/order/OrderRecords.js")
+const orderFinds = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFinds.js")
 const {recipientOptions, senderOptions} = orderRecords
 const {find, one, rows, ms} = lib
 
 const ORDER_PART = "mantle.order.OrderHeaderAndPart"
 const openOrderStatuses = ["OrderPlaced", "OrderProcessing", "OrderApproved", "OrderSent", "OrderHold"]
 const caseOpenStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
-const findCap = 200
+// how many customers find#ServiceCustomers answers at most
+const customerCap = 30
 const factory = () => ec.entity.conditionFactory
 const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = text => ec.l10n.localize(text)
@@ -106,7 +107,7 @@ function customersMatching(userScope, term) {
     return Array.from(found.customers || []).map(row => row.partyId)
 }
 // The order of the list (orderByField: an OrderResults column, Ordered, Total or Status, or its entity field, with "-" for
-// descending), in the query, so before the cap and the paging; newest first by default and after the field. Total orders only
+// descending), in the query, so before the paging; newest first by default and after the field. Total orders only
 // for a reader of order amounts, since the order of a withheld value would show it.
 const orderFields = {
     entryText: "entryDate",
@@ -124,100 +125,110 @@ function orderByOf(text) {
     const sign = value.startsWith("-") ? "-" : ""
     return field === "entryDate" ? [sign + "entryDate", sign + "orderId"] : [sign + field].concat(newest)
 }
-function serviceOrders(p) {
-    const userScope = cs.required()
-    const term = String(p.term || "").trim()
-    const narrowed =
-        !blank(p.customerPartyId) ||
-        !blank(p.productId) ||
-        !blank(p.productStoreId) ||
-        !blank(p.salesChannelEnumId) ||
-        !blank(p.statusId) ||
-        p.fromDate ||
-        p.thruDate
-    if (!term && !narrowed)
-        return {orders: [], exact: false, truncated: false, message: L("Enter an order id, customer, email or phone")}
-    const orderBy = orderByOf(p.orderByField)
-    const ordered = query => {
-        for (const field of orderBy) query = query.selectField(field.replace(/^-/, "")).orderBy(field)
-        return query
-    }
-    let exact = false
-    let ids = term ? exactIds(userScope, term) : []
-    if (ids.length) {
-        exact = true
-        // the exact ones in the list's order too
-        ids = Array.from(
-            ordered(find(ORDER_PART).condition("orderId", "in", ids).selectField("orderId").distinct(true)).list()
-        ).map(row => row.orderId)
-        ids = Array.from(new Set(ids))
-    } else {
-        let query = find(ORDER_PART)
-            .condition("vendorPartyId", "in", cs.vendorIds(userScope))
-            .selectField("orderId")
-            .distinct(true)
-        if (term) {
-            const customers = customersMatching(userScope, term)
-            const byTerm = [factory().makeCondition("orderName", "contains", term).ignoreCase()]
-            if (customers.length) byTerm.push(factory().makeCondition("customerPartyId", "in", customers))
-            query = query.condition(factory().makeCondition(byTerm, "or"))
-        }
-        if (!blank(p.customerPartyId)) query = query.condition("customerPartyId", p.customerPartyId)
-        if (!blank(p.productStoreId)) query = query.condition("productStoreId", p.productStoreId)
-        if (!blank(p.salesChannelEnumId)) query = query.condition("salesChannelEnumId", p.salesChannelEnumId)
-        if (!blank(p.statusId)) query = query.condition("statusId", p.statusId)
-        if (p.fromDate) query = query.condition("entryDate", ">=", p.fromDate)
-        if (p.thruDate) query = query.condition("entryDate", "<", p.thruDate)
-        if (!blank(p.productId)) {
-            const withProduct = Array.from(
-                find("mantle.order.OrderItem", {productId: p.productId})
-                    .selectField("orderId")
-                    .distinct(true)
-                    .limit(findCap)
-                    .list()
-            ).map(row => row.orderId)
-            query = query.condition("orderId", "in", withProduct.length ? withProduct : ["_NA_"])
-        }
-        ids = Array.from(
-            new Set(
-                Array.from(
-                    ordered(query)
-                        .limit(findCap + 1)
-                        .list()
-                ).map(row => row.orderId)
+// The lists a user picks from, each with its count; without one named, the open orders, and all of them when something is asked for.
+const savedLists = ["open", "held", "awaiting", "toShip", "late", "all"]
+// What recordOf asks of an order, as conditions of the find: each part sold by one of the user's organizations to a customer the user
+// serves (customerOf), or to no one yet, and the order no template. So a count is of what the user may open.
+function scopeConditions(userScope) {
+    const cf = factory()
+    const is = (field, operator, value = null) => cf.makeCondition(field, operator, value)
+    const either = (...parts) => cf.makeCondition(parts, "or")
+    const both = (...parts) => cf.makeCondition(parts, "and")
+    const vendorIds = cs.vendorIds(userScope)
+    const vendors = vendorIds.length ? vendorIds : ["_NONE_"]
+    const notServed = [
+        is("eachCustomerRoleTypeId", "is-null"),
+        is("eachCustomerInternalRoleTypeId", "is-not-null"),
+        is("eachCustomerDisabled", "equals", "Y"),
+        is("eachCustomerPrivateOwnerUserId", "not-equals", ec.user.userId || "_NA_")
+    ].concat(
+        userScope.ownerIds
+            ? cf.makeCondition("eachCustomerOwnerPartyId", "not-in", ["_NA_"].concat(userScope.ownerIds), true)
+            : []
+    )
+    return [
+        is("vendorPartyId", "in", vendors),
+        cf.makeCondition("orderPurposeEnumId", "not-in", cs.templatePurposes, true),
+        orderFinds.noneOutside(
+            either(
+                cf.makeCondition("eachVendorPartyId", "not-in", vendors, true),
+                both(is("eachCustomerPartyId", "is-not-null"), either(...notServed))
             )
         )
-    }
-    const truncated = ids.length > findCap
-    // each order on its own: one out of scope is left out, one that fails to read is named in the log
-    const shown = ids.slice(0, findCap).filter(orderId => {
-        try {
-            cs.recordOf(userScope, "order", orderId)
-            return true
-        } catch (error) {
-            if (lib.reasonCode(error) !== "RECORD_UNAVAILABLE")
-                ec.logger.error("Customer Service order " + orderId + " was not read: " + error.message)
-            return false
+    ]
+}
+function serviceOrders(p) {
+    const userScope = cs.required()
+    const is = (field, operator, value) => factory().makeCondition(field, operator, value)
+    const term = String(p.term || "").trim()
+    const within = scopeConditions(userScope)
+    const conditions = Array.from(within)
+    // an id of an order the user may not open is no match: the find goes on by name
+    const exactly = term ? orderFinds.among(exactIds(userScope, term), within) : []
+    let more = false
+    if (exactly.length) conditions.push(is("orderId", "in", exactly))
+    else {
+        if (term) {
+            const customers = customersMatching(userScope, term)
+            more = customers.length >= customerCap
+            const byTerm = [is("orderName", "contains", term).ignoreCase()]
+            if (customers.length) byTerm.push(is("customerPartyId", "in", customers))
+            conditions.push(factory().makeCondition(byTerm, "or"))
         }
-    })
-    // the rows of the page only, in the order read; the held orders held only for a change read In revision, read once
-    const paged = lib.pageList(shown, p, "orders")
-    const pageIds = Array.from(paged.orders)
+        for (const field of ["customerPartyId", "productStoreId", "salesChannelEnumId", "statusId", "productId"])
+            if (!blank(p[field])) conditions.push(is(field, "equals", p[field]))
+        if (p.fromDate) conditions.push(is("entryDate", ">=", p.fromDate))
+        if (p.thruDate) conditions.push(is("entryDate", "<", p.thruDate))
+    }
+    // an exact match is shown whatever its status
+    const narrowed = conditions.length > within.length
+    const list = exactly.length ? "all" : savedLists.includes(p.list) ? p.list : narrowed ? "all" : "open"
+    const search = orderFinds.search(list, conditions)
+    const orderBy = orderByOf(p.orderByField)
+    const fields = ["orderId"].concat(orderBy.map(field => field.replace(/^-/, "")))
+    const paged = lib.page(search.query(Array.from(new Set(fields)).join(","), orderBy.join(",")), p, "orders", search.count())
+    const pageIds = paged.rows.map(row => row.orderId)
+    // each order of the page is checked again: one refused or not read is left out and named in the log
     const inRevision = new Set(statusLabels.revisionHolds(pageIds))
+    const due = orderFinds.dueOf(pageIds)
+    const partly = orderFinds.partShipped(pageIds)
     const orders = []
     for (const orderId of pageIds) {
         try {
-            orders.push(orderRow(orderId, inRevision.has(orderId)))
+            cs.recordOf(userScope, "order", orderId)
+            const row = orderRow(orderId, inRevision.has(orderId))
+            if (partly.has(orderId)) row.fulfillmentText = L("Partly shipped")
+            row.dueText = due[orderId] ? L("Late, due") + " " + dayText(due[orderId]) : ""
+            row.holdsText = Array.from(new Set(holdRows(userScope, orderId).map(hold => hold.typeText))).join(", ")
+            orders.push(row)
         } catch (error) {
-            ec.logger.error("Customer Service order " + orderId + " was not read: " + error.message)
+            ec.logger.error("Customer Service order " + orderId + " of the list was not shown: " + error.message)
         }
     }
-    return Object.assign(paged, {
+    const result = Object.assign(paged, offers(), {
         orders,
-        exact,
-        truncated,
-        message: shown.length ? "" : L("No order matches")
+        list,
+        counts: p.withCounts ? orderFinds.counts(savedLists, conditions) : {},
+        exact: exactly.length > 0,
+        more: more || search.more,
+        message: paged.ordersCount ? "" : L("No order matches")
     })
+    delete result.rows
+    return result
+}
+// What the list offers: Hold and Release to the order desk and to an approver of Sales orders, a new order and a copy to who takes
+// orders, at the desk or in Sales. Each order's own right is its service's to check.
+function offers() {
+    const salesAccess = ec.resource.script("component://mr-mantle/service/mantle/sales/SalesAccess.js")
+    const salesScope = salesAccess.scope()
+    const {anyRead, orderApprove, orderEdit} = salesScope.capabilities
+    const desk = salesAccess.deskScope(salesScope)
+    return {
+        canHold: !!desk || (anyRead && orderApprove),
+        canCreate: !!desk || (anyRead && orderEdit),
+        // of a new order
+        defaultOrganizationPartyId: salesAccess.defaultOrganization(anyRead ? salesScope : desk || salesScope)
+    }
 }
 // An order's row for OrderResults: customer, dates, total, the order, fulfillment and payment states and the next delivery;
 // inRevision from the list's one read of its holds (StatusLabels.js revisionHolds), else On hold.
@@ -235,6 +246,11 @@ function orderRow(orderId, inRevision = false) {
         orderName: order.orderName || "",
         customerPartyId: customerIds[0] || null,
         customerName: customerIds.map(cs.partyName).join(", "),
+        otherPartyOrderId: Array.from(new Set(parts.map(part => part.otherPartyOrderId).filter(Boolean))).join(", "),
+        storeName: order.productStoreId
+            ? one("mantle.product.store.ProductStore", {productStoreId: order.productStoreId})?.storeName
+            : "",
+        channelText: order.salesChannelEnumId ? cs.enumText(order.salesChannelEnumId) : "",
         entryText: dayText(order.entryDate),
         placedText: dayText(order.placedDate),
         // withheld from a user who does not read order amounts, as the text is
@@ -270,95 +286,6 @@ const paymentText = (orderId, parts) =>
     )
 
 // ===== OrderDetail's Customer Service branch (crosscut §3.6) =====
-function orderDetail(p) {
-    const userScope = cs.required()
-    cs.recordOf(userScope, "order", p.orderId)
-    const orderId = String(p.orderId)
-    const order = one("mantle.order.OrderHeader", {orderId})
-    const parts = rows("mantle.order.OrderPart", {orderId})
-    const customerIds = Array.from(new Set(parts.map(part => part.customerPartyId).filter(Boolean)))
-    const currencyUomId = order.currencyUomId
-    const amounts = amountRead()
-    const shipments = shipmentsOf(orderId)
-    const sources = rows("mantle.shipment.ShipmentItemSource", {orderId})
-    const issued = rows("mantle.product.issuance.AssetIssuance", {orderId})
-    const itemRows = rows("mantle.order.OrderItem", {orderId})
-        .sort((a, b) => String(a.orderItemSeqId).localeCompare(String(b.orderItemSeqId)))
-        .map(item => {
-            const shippedQuantity = issued
-                .filter(row => row.orderItemSeqId === item.orderItemSeqId)
-                .reduce((total, row) => total.add(toDecimal(row.quantity ?? 0)), toDecimal(0))
-            const cancelled = toDecimal(item.quantityCancelled ?? 0)
-            return {
-                orderItemSeqId: item.orderItemSeqId,
-                productId: item.productId,
-                description: item.productId ? productName(item.productId) : item.itemDescription || "",
-                quantityText: quantityText(item.quantity),
-                cancelledText: cancelled.isZero() ? "" : quantityText(cancelled),
-                // issued in the product's stock unit, shown in the line's
-                shippedText: item.productId ? quantityText(lineUnits.of(item).line(shippedQuantity)) : "",
-                priceText: amounts ? money(item.unitAmount ?? 0, currencyUomId) : withheld(),
-                amountText: amounts ? money(orderFacts.lineTotal(item, currencyUomId), currencyUomId) : withheld(),
-                productUrl: item.productId
-                    ? "/qapps/CustomerService/Availability/Product360?productId=" + encodeURIComponent(item.productId)
-                    : null
-            }
-        })
-    const shipmentRows = shipments.map(shipment => shipmentRow(userScope, shipment, sources))
-    const invoiceRows = invoiceIdsOf(orderId)
-        .map(invoiceId => find("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "receivable"})
-            .condition("organizationPartyId", "in", cs.vendorIds(userScope)).one())
-        .filter(Boolean)
-        .map(invoice => invoiceRow(userScope, invoice))
-    const confirmation = orderRecords.confirmationOf(orderId, textOf)
-    const holds = holdRows(userScope, orderId)
-    const recipients = recipientOptions(customerIds)
-    return {
-        order: {
-            orderId,
-            orderName: order.orderName || "",
-            customerPartyId: customerIds[0] || null,
-            customerName: customerIds.map(cs.partyName).join(", "),
-            customerUrl: customerIds[0] ? linkOf(userScope, "customer", customerIds[0]) : null,
-            organizationName: Array.from(new Set(parts.map(part => part.vendorPartyId)))
-                .map(cs.partyName)
-                .join(", "),
-            statusId: order.statusId,
-            statusText: orderText(order.statusId, {orderId: order.orderId}),
-            held: order.statusId === "OrderHold" || holds.length > 0,
-            entryText: textOf(order.entryDate),
-            placedText: textOf(order.placedDate),
-            placed: !!order.placedDate,
-            customerReference: parts
-                .map(part => part.otherPartyOrderId)
-                .filter(Boolean)
-                .join(", "),
-            totalText: amounts ? money(order.grandTotal ?? 0, currencyUomId) : withheld(),
-            currencyUomId,
-            fulfillmentText: fulfillmentText(order, shipments),
-            paymentText: paymentText(orderId, parts)
-        },
-        holds,
-        itemRows,
-        shipmentRows,
-        invoiceRows,
-        moneyRead: moneyRead(),
-        amountRead: amounts,
-        historyRows: statusHistory(orderId),
-        caseRows: casesOf(userScope, "mantle.order.OrderHeader", orderId),
-        confirmation,
-        recipientOptions: recipients,
-        senderOptions: senderOptions(),
-        canResend: !!userScope.capabilities.caseEdit && !!order.placedDate && recipients.length > 0,
-        canLinkCase: !!userScope.capabilities.caseEdit,
-        newCaseUrl: customerIds[0]
-            ? "/qapps/CustomerService/Cases/NewCase?customerPartyId=" +
-              encodeURIComponent(customerIds[0]) +
-              "&orderId=" +
-              encodeURIComponent(orderId)
-            : null
-    }
-}
 // An order's open holds; a credit hold's type and reason only for a credit reader (that it is a credit hold is a credit
 // fact), as find#Customers says "On hold".
 function holdRows(userScope, orderId) {
@@ -374,21 +301,6 @@ function holdRows(userScope, orderId) {
         })
 }
 // The order's status changes (the audit log), newest first.
-function statusHistory(orderId) {
-    return Array.from(
-        find("moqui.entity.EntityAuditLog")
-            .condition("changedEntityName", "mantle.order.OrderHeader")
-            .condition("changedFieldName", "statusId")
-            .condition("pkPrimaryValue", orderId)
-            .orderBy("-changedDate")
-            .limit(30)
-            .list()
-    ).map(row => ({
-        dateText: textOf(row.changedDate),
-        fromText: row.oldValueText ? orderText(row.oldValueText) : "",
-        toText: orderText(row.newValueText)
-    }))
-}
 // The cases the user sees that are linked to a record (RequestRecord).
 function casesOf(userScope, recordEntityName, recordId) {
     const out = []
@@ -422,6 +334,8 @@ const orderAudience = userScope => orderId => {
         invoiceAmounts: moneyRead(),
         credit: creditRead(userScope),
         customerPartyId: facts.parts.find(part => part.customerPartyId)?.customerPartyId || null,
+        // of a customer whose page, with all their contacts, the user opens
+        customerContact: facts.parts[0]?.customerPartyId ? !!url("customer", facts.parts[0].customerPartyId) : false,
         urlOf: url,
         sees: id => !!url("order", id),
         returns: list => list.filter(row => url("return", row.returnId)),
@@ -431,7 +345,9 @@ const orderAudience = userScope => orderId => {
         newCase: !!userScope.capabilities.caseEdit
     })
 }
-const orderRecord = p => ({record: orderRecords.read(p.orderId, orderAudience(cs.required()))})
+const orderRecord = p => ({record: orderRecords.read(p, orderAudience(cs.required()))})
+// get#OrderPrint: the order as it is now, for a reader of its amounts.
+const orderPrint = p => orderRecords.printOf(p.orderId, orderAudience(cs.required()))
 
 // ===== shipments =====
 const trackingOf = shipmentId =>
@@ -439,25 +355,6 @@ const trackingOf = shipmentId =>
         .trackingOf([shipmentId])
         .get(shipmentId)
         .map(({arrivalDate, ...row}) => Object.assign(row, {arrivalText: dayText(arrivalDate)}))
-function shipmentRow(userScope, shipment, sources) {
-    const tracking = trackingOf(shipment.shipmentId)
-    return {
-        shipmentId: shipment.shipmentId,
-        statusText: cs.statusText(shipment.statusId),
-        quantityText: quantityText(
-            sources
-                .filter(row => row.shipmentId === shipment.shipmentId)
-                .reduce((total, row) => total.add(toDecimal(row.quantity ?? 0)), toDecimal(0))
-        ),
-        trackingText: tracking
-            .map(row => row.trackingText)
-            .filter(Boolean)
-            .join(", "),
-        trackingUrl: tracking.find(row => row.trackingUrl)?.trackingUrl || null,
-        arrivalText: dayText(shipment.estimatedArrivalDate),
-        url: linkOf(userScope, "shipment", shipment.shipmentId)
-    }
-}
 // ShipmentDetail's Customer Service branch (crosscut §3.8): items, tracking, packages, the orders and returns it carries
 // and the cases linked; no stock action.
 function shipmentDetail(p) {
@@ -601,7 +498,7 @@ function invoiceDetail(p) {
     }
 }
 
-const operations = {serviceOrders, orderDetail, orderRecord, shipmentDetail, invoiceDetail}
+const operations = {serviceOrders, orderRecord, orderPrint, shipmentDetail, invoiceDetail}
 ;({
     orderRow,
     shipmentsOf,

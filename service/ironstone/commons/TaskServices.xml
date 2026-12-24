@@ -447,7 +447,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="check" noun="Project" allow-remote="false">
         <description>A project (WetProject) the user may put tasks in or take them out of: one the user may see
-            (get#RecordLinkInfo) and, as Projects' quickAdd#WorkItem asks, a member of (a current party), or a project of the
+            (get#RecordLinkInfo) and, as Projects' create#WorkItem asks, a member of (a current party), or a project of the
             user's that the user manages as a Projects manager, or any for ADMIN (mantle.work.ProjectServices
             get#VisibleProjectInfo). Seeing a General or All-users project is not enough (SEC-BOS-110).</description>
         <in-parameters><parameter name="rootWorkEffortId" required="true"/></in-parameters>
@@ -460,7 +460,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.addError(ec.resource.expand('Project ${rootWorkEffortId} is not available', '', {rootWorkEffortId: rootWorkEffortId}))
                 return
             }
-            // Projects' rule (WorkItemServices quickAdd#WorkItem): a member, or a Projects manager of a project the user sees
+            // Projects' rule (WorkItemServices create#WorkItem): a member, or a Projects manager of a project the user sees
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const may = !!vis.allProjects || Array.from(vis.memberProjectIds || []).includes(rootWorkEffortId)
                     || (Array.from(vis.visibleProjectIds || []).includes(rootWorkEffortId) && ec.user.hasPermission('PROJECT_MANAGE'))
@@ -513,8 +513,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="set" noun="TaskStatus">
         <description>A status change of the task by a user who may change it (get#TaskAccess), along the task's status flow (its
             own, else its project's, else Default: mantle.work.TaskServices.set#TaskStatus, which refuses a move the flow has not).
-            In Commons a task goes to In Planning, In Progress, On Hold, Complete or Cancelled and the statuses of the
-            development flow (Approved and Closed are the Projects app's); in Projects to any status of its flow. Complete sets
+            In Commons a task goes to any status of its flow but Approved and Closed, which are the Projects app's. Complete sets
             the resolution (resolutionEnumId, else Completed) and the actual completion date, Cancelled its resolution (else
             Won't Complete); going back from Complete clears them. stopRepeating Y on a recurring task ends its rule first, so
             cancelling it makes no next one (else a cancel skips it and the next is made).</description>
@@ -529,7 +528,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="app != 'projects' &amp;&amp; !['WeInPlanning', 'WeInProgress', 'WeOnHold', 'WeInReview', 'WeInTesting', 'WeComplete', 'WeCancelled'].includes(toStatusId)">
+            <if condition="app != 'projects' &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').PROJECTS_ONLY.includes(toStatusId)">
                 <!-- the status by its words (Closed, Approved), never its id -->
                 <entity-find-one entity-name="moqui.basic.StatusItem" value-field="refusedStatus" cache="true"><field-map field-name="statusId" from="toStatusId"/></entity-find-one>
                 <set field="refusedStatusLabel" from="refusedStatus?.description ? ec.l10n.localize(refusedStatus.description) : ec.l10n.localize('that status')"/>
@@ -549,8 +548,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="toggle" noun="TaskDone">
-        <description>The done checkbox: an open task to Complete, a done one back (Complete to In Progress, Closed to In
-            Planning, as the status flow has them).</description>
+        <description>The done checkbox: an open task to Complete, a done one back to the first open status that its flow goes to from
+            there, In Progress before others.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="app" default-value="commons"><description>commons or projects (get#TaskAccess)</description></parameter>
@@ -562,8 +561,12 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="fromStatusId" from="access.workEffort.statusId"/>
             <set field="isDone" from="!['WeComplete', 'WeClosed'].includes(fromStatusId)"/>
             <if condition="fromStatusId == 'WeCancelled'"><return error="true" message="A cancelled task is not done; open it again first"/></if>
+            <if condition="!isDone">
+                <service-call name="mantle.work.TaskServices.get#TaskStatusFlow" in-map="{workEffortId:workEffortId}" out-map="flow"/>
+                <set field="openIds" from="Array.from(flow.transitionList).map(move =&gt; move.toStatusId).filter(id =&gt; !['WeComplete', 'WeClosed', 'WeCancelled'].includes(id))"/>
+            </if>
             <service-call name="ironstone.commons.TaskServices.set#TaskStatus" out-map="statusOut" in-map="{workEffortId:workEffortId, app:app,
-                    toStatusId:(isDone ? 'WeComplete' : (fromStatusId == 'WeClosed' ? 'WeInPlanning' : 'WeInProgress'))}"/>
+                    toStatusId:(isDone ? 'WeComplete' : (openIds.includes('WeInProgress') ? 'WeInProgress' : openIds[0] || 'WeInProgress'))}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="message" from="ec.resource.expand(isDone ? 'Done: ${name}' : 'Open again: ${name}', '', {name:statusOut.workEffortName})"/>
         </actions>
@@ -803,52 +806,6 @@ along with this software (see the LICENSE.md file). If not, see
                     rootWorkEffortId:access.workEffort.rootWorkEffortId}"/>
             <set field="subTaskId" from="created.workEffortId"/>
             <set field="message" from="ec.resource.expand('Sub-task added: ${name}', '', {name:workEffortName.trim()})"/>
-        </actions>
-    </service>
-
-    <service verb="clone" noun="Task">
-        <description>A copy of the task for the user (mantle.work.WorkEffortServices.clone#WorkEffort): In Planning, the same name
-            with "(copy)", description, purpose, priority, due date, estimate, project and parent, with its files and notes but
-            no time, no actual dates and no parties; the user's party owns it and is its assignee; on the same records. In a
-            project it takes the project's next number (KEY-n, as mantle.work.TaskServices.create#Task), by one who may put
-            tasks in the project (check#Project).</description>
-        <in-parameters>
-            <parameter name="workEffortId" required="true"/>
-            <parameter name="app" default-value="commons"><description>commons or projects (get#TaskAccess)</description></parameter>
-        </in-parameters>
-        <out-parameters><parameter name="newWorkEffortId"/><parameter name="url"/><parameter name="message"/></out-parameters>
-        <actions>
-            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
-            <if condition="ec.message.hasError()"><return/></if>
-            <set field="base" from="access.workEffort"/>
-            <if condition="base.rootWorkEffortId">
-                <entity-find-one entity-name="mantle.work.effort.WorkEffort" value-field="baseRoot" disable-authz="true">
-                    <field-map field-name="workEffortId" from="base.rootWorkEffortId"/></entity-find-one>
-                <if condition="baseRoot?.workEffortTypeEnumId == 'WetProject'">
-                    <service-call name="ironstone.commons.TaskServices.check#Project" in-map="{rootWorkEffortId:base.rootWorkEffortId}"/>
-                    <if condition="ec.message.hasError()"><return/></if>
-                </if>
-            </if>
-            <set field="cloneName" from="ec.resource.expand('${name} (copy)', '', {name:(base.workEffortName || workEffortId)})"/>
-            <service-call name="mantle.work.WorkEffortServices.clone#WorkEffort" out-map="cloneOut" in-map="{baseWorkEffortId:workEffortId,
-                    workEffortName:cloneName, statusId:'WeInPlanning', resolutionEnumId:'WerUnresolved', clearDates:true,
-                    estimatedStartDate:base.estimatedStartDate, estimatedCompletionDate:base.estimatedCompletionDate,
-                    ownerPartyId:ec.user.userAccount?.partyId, actualWorkTime:0, remainingWorkTime:base.estimatedWorkTime,
-                    actualCost:0, actualClientCost:0, copyParty:false, copyAssetAssign:false}"/>
-            <if condition="ec.message.hasError()"><return/></if>
-            <set field="newWorkEffortId" from="cloneOut.workEffortId"/>
-            <service-call name="mantle.work.WorkEffortServices.add#WorkEffortParty" in-map="{workEffortId:newWorkEffortId,
-                    partyId:ec.user.userAccount?.partyId, roleTypeId:'Assignee', statusId:'WeptAssigned'}"/>
-            <script><![CDATA[
-                // on the same records as the original
-                for (const link of ec.entity.find('mantle.request.RequestWorkEffort').condition('workEffortId', workEffortId).list())
-                    ec.service.sync().name('create#mantle.request.RequestWorkEffort').parameters({requestId: link.requestId, workEffortId: newWorkEffortId}).call()
-                for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecord').condition('workEffortId', workEffortId).list())
-                    ec.service.sync().name('create#mantle.work.effort.WorkEffortRecord').parameters({workEffortId: newWorkEffortId,
-                        recordEntityName: link.recordEntityName, recordId: link.recordId, linkedByUserId: ec.user.userId, linkedDate: ec.user.nowTimestamp}).call()
-            ]]></script>
-            <set field="url" from="'/qapps/Commons/Tasks/TaskDetail?workEffortId=' + encodeURIComponent(newWorkEffortId)"/>
-            <set field="message" from="ec.resource.expand('Copied as ${name}', '', {name:cloneName})"/>
         </actions>
     </service>
 
