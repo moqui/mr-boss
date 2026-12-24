@@ -403,6 +403,7 @@ const mountRoutes = {
     constitution: {url: "../../System/Constitution"},
     adminUsers: {url: "../../System/Security/UserAccount"},
     adminVisits: {url: "../../System/Visit"},
+    adminKeys: {url: "../../System/Security/Keys"},
     accountingSetup: {url: "/qapps/Accounting/Settings/Setup", plain: true},
     productsCatalogChecks: {url: "/qapps/Products/CatalogChecks", plain: true},
     commerceStore: {url: "/qapps/Commerce/Stores/StoreDetail", idParameter: "productStoreId", plain: true},
