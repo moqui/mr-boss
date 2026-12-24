@@ -33,10 +33,10 @@ as you go, so **Back** loses nothing, and a hire left unfinished is resumed the 
 
 On the employee record, **Change employment** offers **Transfer** (department, position, manager, work location),
 **Manager change**, **Leave of absence** (with **Returns on** when known), **Return from leave** and **Separation** (the
-**Type**, the **Reason for leaving** and the day it **Ends on**). Each takes the date it applies from and a note; a
-transfer or a separation needs a **Why**. **Impact and confirm** shows the terms **Now** and **From the date**, **What
-else moves** (the seat left and the one taken; for a separation the reports left with no manager and the units left with
-no lead) and **Who decides**.
+**Type**, the **Reason for leaving**, the day it **Ends on** and **Close their account**, ticked at first). Each takes
+the date it applies from and a note; a transfer or a separation needs a **Why**. **Impact and confirm** shows the terms
+**Now** and **From the date**, **What else moves** (the seat left and the one taken; for a separation the reports left
+with no manager, the units left with no lead and the account) and **Who decides**.
 
 A manager change, a leave and a return are applied with **Apply**. A transfer and a separation **Ask for approval**:
 the person's manager decides unless the employer's approval rules name someone else, and the last approval applies it.
@@ -50,8 +50,24 @@ stores the change's letter, which the person then finds in their self-service.
 A separation ends the employment on its date. Each piece of equipment the person holds gets a return task, assigned to
 the HR officer who asked for the separation; ending the person's assignment on the equipment, to a custodian of the
 employer, completes it. The record's **Assigned equipment** lists what is held and the open return task. Admin is asked
-to end the person's access at the employer; a person still employed by another employer keeps that access. If an access
-request fails, **Request access again** retries it without making a second account or invitation.
+to end the person's access at the employer. If an access request fails, **Request access again** retries it without making
+a second account or invitation.
+
+With **Close their account** ticked, the person's account closes on the date too: it is disabled, and its sessions, keys,
+app passwords, SSH keys and phones end. Untick it for somebody who goes on signing in, such as a customer's contact: then
+only their access ends, and they are signed out.
+
+A person who already works for another of your organizations when the separation is recorded keeps the account and its access
+either way. One who moves, hired by another organization after the separation was recorded, keeps the account too, with the
+access the new hire asks for; other groups end on the separation's date, and the identity operators of the new organization
+are told which, to give what is still needed. When they are separated there too, the separation that takes effect last closes
+the account, whichever was entered first. When the account of a person who works on was closed for another reason, it stays
+closed, and the identity operators there are told. An employment that ends on its own date, with no separation, closes no account.
+
+When whoever records or approves the separation may not disable accounts, the request waits for an identity operator, who is
+told; so they are when the account was restored before the date, or a step fails on it. Withdrawing a separation before its
+date gives the account back, unless another separation closes it. An account that has closed is opened by an administrator
+(**Restore**), also when the person is hired again; keys and app passwords are made anew.
 
 ### Checklists
 

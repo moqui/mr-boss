@@ -28,7 +28,7 @@ spec({
 feature("TaskDetail renders the task with its stage chips, the next status as the primary action, the facts, its sections and Chatter; one John watches without its changes", {
     when() {
         return { shown: render("apps/Commons/Tasks/TaskDetail", { workEffortId: "BOSS_DEMO_TASK_PLAN",
-                taskListFind: keep({ list: "assigned", text: "office move" }) }),
+                taskListFind: keep({ list: "assigned", text: "Joe's office move" }) }),
             watched: pageOf("BOSS_DEMO_TASK_WATCH", "Commons") }
     },
     then({ shown, watched }) {
@@ -38,7 +38,7 @@ feature("TaskDetail renders the task with its stage chips, the next status as th
         shown.output.includes("Plan the office move")
         // The explicit Tasks arrow restores the find; the actions retain its context too.
         shown.output.includes("/Commons/Tasks/List?list=assigned")
-        shown.output.includes("text=office+move")
+        shown.output.includes("text=Joe%27s+office+move")
         shown.output.includes("taskListFind")
         // an assignee who is a user has an avatar with the user id (the user's photo)
         /<m-avatar name="[^"]*" user-id="EX_JOHN_DOE"/.test(shown.output)

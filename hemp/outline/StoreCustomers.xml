@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Requests.xml#RequestList"/>
         </element>
         <element id="e82jo" kind="form" label="Conversation, Add note">
-            <response>a note is internal; only Customer Service answers the customer</response>
+            <response>a note is internal and read in Customer Service, not here; only Customer Service answers the customer</response>
             <link type="designs" ref="story/TendStores#a3r38"/>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
         </element>

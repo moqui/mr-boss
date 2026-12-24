@@ -1723,17 +1723,24 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="submit" noun="Review">
         <description>The review dialog of MergeRequestDetail and MergeRequestChanges: approve, request changes or comment with a
-            summary (org.moqui.git.GitReviewServices.submit#MergeRequestReview, at the current head; the author does not
-            approve their own, and only one who may push approves); the author and reviewers are told (the Mantle rule on the reviewed event).</description>
+            summary (org.moqui.git.GitReviewServices.submit#MergeRequestReview, at the current head, an approval refused when
+            expectedHeadCommitId, the head the page showed, is no longer it; the author does not approve their own, and only
+            one who may push approves); the author and reviewers are told (the Mantle rule on the reviewed event).</description>
         <in-parameters>
             <parameter name="mergeRequestId" required="true"/>
             <parameter name="decision" required="true"/>
+            <parameter name="expectedHeadCommitId"/>
             <parameter name="note" allow-html="app"/>
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="statusId"/></out-parameters>
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('org.moqui.git.GitReviewServices.submit#MergeRequestReview').parameters({mergeRequestId, decision,
+            const out = ec.service.sync().name('org.moqui.git.GitReviewServices.submit#MergeRequestReview').parameters({mergeRequestId, decision, expectedHeadCommitId,
                 note: note && String(note).trim() ? String(note).trim() : null}).call() || {}
+            // new commits came since the page was drawn: said as Smithy says it, not by the hosting service's code
+            if (Array.from(ec.message.errors).some((error) => String(error).startsWith('GitStaleRef'))) {
+                ec.message.clearErrors()
+                ec.message.addError(ec.l10n.localize('The source has new commits since you read it; reload and look at them'))
+            }
             if (ec.message.hasError()) return
             statusId = out.statusId
             message = {GmrrApproved: ec.l10n.localize('Approved'), GmrrChangesRequested: ec.l10n.localize('Changes requested'),

@@ -1927,13 +1927,14 @@ function lookup(p) {
 // ===== the employment change wizard (P6) =====
 // The parameters of mantle.humanres.PeopleServices preview#EmploymentChange and apply#EmploymentChange for an EmploymentChange
 // draft: the employment, the kind, the date and why, and the fields of that kind only (a transfer's four terms, an empty one
-// cleared; a manager change's manager; a leave's return; a separation's type and reason), so a term of another kind is not sent.
+// cleared; a manager change's manager; a leave's return; a separation's type and reason and whether the account closes), so a term
+// of another kind is not sent.
 const changeFields = {
     transfer: ["departmentPartyId", "emplPositionId", "managerPartyId", "facilityId"],
     manager: ["managerPartyId"],
     leave: ["returnDate"],
     return: [],
-    separation: ["terminationReasonEnumId", "terminationTypeEnumId"]
+    separation: ["terminationReasonEnumId", "terminationTypeEnumId", "closeAccount"]
 }
 function changeParameters(partyRelationshipId, changeKind, draft) {
     const out = {

@@ -424,7 +424,11 @@ function run(op, parameters) {
                 if (!ec.search.isAvailable()) throw new Error(ec.l10n.localize("Search backend is unavailable"))
                 const request = {
                     documentType: ["MantleProduct"],
-                    query: ec.search.parseQuery(String(p.keyword)),
+                    // no product is found by a price the user is not shown
+                    query: ec.resource
+                        .script("component://mr-mantle/service/mantle/search/SearchScope.js")
+                        .amountScope()
+                        .withhold(ec.search.parseQuery(String(p.keyword))),
                     limit: 10000,
                     offset: 0
                 }

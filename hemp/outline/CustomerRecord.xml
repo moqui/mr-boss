@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/MarketingCustomer360.xml"/>
     <link type="code" file="template/AccountingBillingInvite.xml"/>
     <link type="code" file="template/SalesInvite.xml"/>
+    <link type="code" file="template/OutsideContacts.xml"/>
     <section id="sphw6" title="Head">
         <element id="eq7le" kind="label" label="Customer">
             <shows>name, kind, and the figures that matter to the app, such as what is overdue, open orders or open

@@ -469,6 +469,13 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="toStatusId == 'ReqCancelled'">
                 <set field="routed" from="ec.resource.script(&apos;component://mr-boss/service/ironstone/customerservice/CaseGuard.js&apos;).resolve(requestId, 'ReqCancelled', 'RrRejected', ec.l10n.localize('Cancelled by its requester'))"/>
                 <if condition="routed"><set field="message" from="routed.message || message"/><return/></if>
+                <!-- an approved purchase request's cancel releases what it holds (its demand and its budget) -->
+                <if condition="access.request.requestTypeEnumId == 'RqtPurchase' &amp;&amp; access.request.organizationPartyId &amp;&amp;
+                        fromStatusId == 'ReqInProgress'">
+                    <service-call name="mantle.request.PurchaseRequestServices.cancel#PurchaseRequest"
+                            in-map="{requestId:requestId, reason:ec.l10n.localize('Cancelled by its requester')}"/>
+                    <return/>
+                </if>
             </if>
             <service-call name="mantle.request.RequestServices.update#Request" in-map="toStatusId == 'ReqCancelled' ?
                     {requestId:requestId, statusId:toStatusId, requestResolutionEnumId:'RrRejected'} : {requestId:requestId, statusId:toStatusId}"/>

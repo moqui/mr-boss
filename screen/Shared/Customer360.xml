@@ -94,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="inviteSalesContact" location="component://mr-boss/template/SalesInvite.xml"/>
     <!-- Big-Reviews1 6.11 (Joins' Billing invitations): Invite to the Billing app in Accounting's context (template/AccountingBillingInvite.xml) -->
     <transition-include name="inviteBillingContact" location="component://mr-boss/template/AccountingBillingInvite.xml"/>
+    <transition-include name="endOutsideContact" location="component://mr-boss/template/OutsideContacts.xml"/>
     <subscreens default-item="Contact" always-use-full-path="true">
         <conditional-default condition="appRoot == 'CustomerService'" item="ServiceOverview"/>
         <conditional-default condition="appRoot == 'Sales'" item="SalesOverview"/>
@@ -167,6 +168,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${customerDetail.customerName}" width="760"
                                     condition="ec.resource.script('component://mr-boss/service/ironstone/shared/MapLinks.js').placeShown('party', {partyId: customerPartyId})"
                                     transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'party', recordKey: JSON.stringify({partyId: customerPartyId})}"/>
+                            <!-- the contacts who see the record on the public pages, and End access (template/OutsideContacts.xml) -->
+                            <section name="AccountingOutsideContacts">
+                                <actions><set field="outsideContactsFor" from="{outsidePartyId: customerPartyId}"/></actions>
+                                <widgets><section-include name="OutsideContacts" location="component://mr-boss/template/OutsideContacts.xml"/></widgets>
+                            </section>
                             <button-menu text="More" icon="more_horiz">
                                 <link url="//Commons/Contacts/ContactDetail"
                                         text="Maintain contact"

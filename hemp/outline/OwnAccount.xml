@@ -40,8 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#removePhoto:post"/>
         </element>
         <element id="ehlzy" kind="form" label="Password">
-            <interaction>the current and the new one, with a code if the account has a second factor; a choice to
-                end the account's keys, app passwords and connected AI clients too</interaction>
+            <interaction>the current and the new one, with a code if the account has a second factor; a choice,
+                ticked unless they untick it, to end the account's login keys, app passwords, connected AI clients and
+                mesh radios too; its SSH keys and desk phones stay</interaction>
             <link type="designs" ref="framework:story/SignIn#aqbd3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#ChangePassword"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#changePassword:post"/>

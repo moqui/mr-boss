@@ -258,7 +258,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <order-by field-name="^organizationName,^firstName,^lastName"/>
             </entity-find>
             <script><![CDATA[
-                ec.web.sendJsonResponse(Array.from(partyList).map((party) => ({value: party.partyId,
+                ec.web.sendJsonResponse(ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').withoutApplicants(partyList)
+                    .map((party) => ({value: party.partyId,
                     label: (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || party.partyId) +
                         ' (' + (party.pseudoId || party.partyId) + ')'})))
             ]]></script>
@@ -559,9 +560,10 @@ along with this software (see the LICENSE.md file). If not, see
             const fact = (label, value, cls) => '<div class="col-auto"><div class="text-caption m-muted">' + enc(L(label)) + '</div><div class="text-body2' + (cls ? ' ' + cls : '') + '">' + value + '</div></div>'
             const person = (name, userId) => name ? '<span class="row inline items-center no-wrap"><m-avatar name="' + enc(name) + '"'
                     + (userId ? ' user-id="' + enc(userId) + '"' : '') + ' size="22px" class="q-mr-xs"></m-avatar>' + enc(name) + '</span>' : '—'
-            const link = (text, url) => '<a href="' + enc(url) + '" @click.prevent="$root.setUrl(\'' + enc(url) + '\')">' + enc(text) + '</a>'
+            const link = (text, url) => '<a href="' + enc(url) + '" @click.prevent="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(url) + '\')">' + enc(text) + '</a>'
             if (projects) {
                 canTriage = !!pd.canTriage
+                canAssign = !!pd.canAssign
                 canConvert = !!pd.canConvert
                 isOpen = !!pd.open
                 workList = pd.workList || []
@@ -620,7 +622,7 @@ along with this software (see the LICENSE.md file). If not, see
                     + ' class="text-grey-8 m-request-tabs" model-value="' + enc(tab) + '">' + tabs.map(([key, label]) => {
                         // the conversation is beside the overview from 1440 px, a tab below
                         const cls = key === 'conversation' && tab !== 'conversation' ? ' class="lt-lg"' : ''
-                        return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + enc(base + '&tab=' + key) + '\')"></q-tab>'
+                        return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(base + '&tab=' + key) + '\')"></q-tab>'
                     }).join('') + '</q-tabs><q-separator class="q-mb-sm"></q-separator>'
             // the tabs in the terminal: links to this screen with the tab
             tabsTui = {t: 'row', id: 'RequestTabs', c: tabs.map(([key, label]) => ({t: 'link', id: 'RequestTab_' + key, text: key === tab ? '[' + L(label) + ']' : L(label),
@@ -813,8 +815,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             <dynamic-options transition="customerSearch" server-search="true" min-length="1"/></drop-down></default-field></field>
                                     <field name="rootWorkEffortId"><default-field title="Project">
                                         <drop-down allow-empty="true"><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
-                                    <field name="assigneePartyId"><default-field title="Assignee">
-                                        <drop-down allow-empty="true" current-description="${assigneeName}">
+                                    <field name="assigneePartyId">
+                                        <conditional-field condition="!canAssign" title="Assignee"><display text="${assigneeName || ec.l10n.localize('Unassigned')}" also-hidden="false"/></conditional-field>
+                                        <default-field title="Assignee"><drop-down allow-empty="true" current-description="${assigneeName}">
                                             <dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></default-field></field>
                                     <field name="responseRequiredDate"><default-field title="Due"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                                     <field name="description"><default-field title="Description"><text-area rows="6" cols="60" editor-type="md"/></default-field></field>
@@ -870,7 +873,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Link"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <container-dialog id="AssignRequestDialog" button-text="Assign" icon="sym_o_person_add" width="480" title="Assign request ${requestId} to">
+                                <container-dialog id="AssignRequestDialog" button-text="Assign" icon="sym_o_person_add" width="480" title="Assign request ${requestId} to"
+                                        condition="canAssign">
                                     <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
                                     <form-single name="AssignRequest" transition="triage">
                                         <field name="requestId"><default-field><hidden/></default-field></field>
