@@ -165,8 +165,8 @@ function withIncluded(setIds) {
 }
 
 // The records among allowed whose filter sets name MANTLE_ACTIVE_ORG (an app administrator's: with the app's every-organization
-// permission, they work in every organization, the active one when there is one); withoutFilterOn: only those whose sets also
-// filter no record of that entity (Warehouse's and Manufacturing's every facility).
+// permission, they work in every organization, the active one when there is one); withoutFilterOn: only those whose other
+// sets filter no record of that entity (Warehouse's and Manufacturing's every facility).
 function activeOrganizationRows(allowed, {withoutFilterOn = null} = {}) {
     return allowed.filter(row => {
         const setIds = rows("moqui.security.ArtifactAuthzFilter", {artifactAuthzId: row.artifactAuthzId}).map(
@@ -176,7 +176,7 @@ function activeOrganizationRows(allowed, {withoutFilterOn = null} = {}) {
         return (
             !withoutFilterOn ||
             find("moqui.security.EntityFilter")
-                .condition("entityFilterSetId", "in", withIncluded(setIds))
+                .condition("entityFilterSetId", "in", withIncluded(setIds.filter(setId => setId !== "MANTLE_ACTIVE_ORG")))
                 .condition("entityName", withoutFilterOn)
                 .count() === 0
         )
