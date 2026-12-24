@@ -109,12 +109,17 @@ when the list is of that type alone.
 
 - A save has them with the item's own fields, so one save fills a field that a status asks for and moves the item there. When someone
   else changed the same field meanwhile, nothing is saved and the message says who and to what.
-- **New work item** asks for the required ones. The add row and Quick create go on in that form when there is one. An item made without
-  a form, by an import, an email, a commit or a sub-item's row, gets the defaults and is asked for nothing.
+- **New work item** asks for the required ones. The add row and Quick create go on in that form when there is one, and when a rule of the
+  type's flow requires a field in the first status. An item made without a form, by an import, an email, a commit or a sub-item's row,
+  gets the defaults and is not asked for a field that is required by itself; an import is asked for those of the rules.
+- A copy has the values that you see and may change, and the rules of its first status are asked of them. One that you may not see stays
+  behind: the message says how many there are, not which, and the item is made though a rule requires it.
 - The history and the notices name the fields that their reader sees, and a client contact is told of none anywhere. A saved find that
   is shared shows nobody a field they do not see: it finds without it.
 - An import fills a field from a column that has its label or key as the heading, if you see and may change it; the preview says which.
-  A list takes the label or the key of an option. A value that is none of the field fails its row, with the reason.
+  A list takes the label or the key of an option, and a user or party the ID, alone or before the name as the list's export has it. A
+  value that is none of the field fails its row, with the reason. In an update, a cell with what the export shows of the item changes
+  nothing, and a file with no type leaves the type as it is.
 
 ### Finding work
 

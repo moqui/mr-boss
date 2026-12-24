@@ -40,10 +40,11 @@ function marksOf(item, place, needed = []) {
 }
 // Whether the item's Edit form at the place has the field custom:key for the user.
 const isOnForm = (ruled, item, place) => fieldsAt(place).some(field => CUSTOM + field.key === ruled && mayFill(field, item))
-// The labels of those that the New form of Projects asks for and that have no first value: for a quick way to add an item.
-const askedOfNew = purposeEnumId =>
+// The labels of those that the New form of Projects asks for, itself or by a rule (ruled, custom:key), and that have no first value: for a
+// quick way to add an item.
+const askedOfNew = (purposeEnumId, ruled = []) =>
     fieldsAt(PROJECTS)
-        .filter(field => field.required && field.defaultValue == null && mayFill(field, {purposeEnumId}))
+        .filter(field => (field.required || ruled.includes(CUSTOM + field.key)) && field.defaultValue == null && mayFill(field, {purposeEnumId}))
         .map(customs.labelOf)
 
 // ===== a save =====

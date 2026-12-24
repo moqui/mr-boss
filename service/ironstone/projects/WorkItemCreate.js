@@ -4,7 +4,12 @@ const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/
 const {leadFor} = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectComponents.js")
 const rules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js")
 const customs = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCustom.js")
-const {settled} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
+const {settled, rulesAt, labelOf, REQUIRED} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
+// the fields that the rules of a flow require of an item, custom ones as custom:key
+const requiredAt = item =>
+    Object.entries(rulesAt(item))
+        .filter(([, rule]) => rule === REQUIRED)
+        .map(([field]) => field)
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const L = (words, values) => ec.resource.expand(words, "", values || {})
@@ -63,8 +68,17 @@ function once(shared, key, read) {
  * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day. With a
  * component and no assignee it goes to the component's lead, as leadText says. Several of one project, made one after the other in
  * a transaction, are given one map as shared. custom is what a form posts of its custom fields; with none they get their defaults, but
- * for a caller that gives them itself (customDefaults false). */
-function make({project, values: given, times = {}, operationKey, shared = new Map(), custom = null, customDefaults = !custom}) {
+ * for a caller that gives them itself after it (customDefaults false): copied has those for the rules, by custom:key. */
+function make({
+    project,
+    values: given,
+    times = {},
+    operationKey,
+    shared = new Map(),
+    custom = null,
+    customDefaults = !custom,
+    copied = {}
+}) {
     const values = Object.fromEntries(Object.entries(given).filter(([, value]) => text(value)))
     const {parent} = values
     const lead =
@@ -78,7 +92,7 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
     const changes = {...first, ...values}
     const me = ec.user.userAccount?.partyId || null
     const item = {rootWorkEffortId: project || null, ownerPartyId: me}
-    const ofRules = custom || customDefaults ? customs.ofNew(custom, changes.type) : {}
+    const ofRules = custom || customDefaults ? customs.ofNew(custom, changes.type) : copied
     if (!edit.allowed(item, changes, "projects", {custom: {changes: ofRules, saved: []}}) || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
 
     // the columns are written with the item, the rest each by its own service
@@ -219,10 +233,18 @@ const keep = draft => {
     ec.web.sessionAttributes[DRAFT] = JSON.stringify(draft)
 }
 const kept = () => JSON.parse(ec.web?.sessionAttributes?.remove(DRAFT) || "null")
-/* Where a quick way to add an item goes on in the New form, as that asks for a custom field: the words for its user, the form's next opening
- * having what was asked; null when the item can be made as it is. */
+// The fields that every new item has a value of.
+const FIRST = ["title", "type", "priority", "visibility"]
+/* Where a quick way to add an item goes on in the New form, as the item needs a field that was not asked for there, by itself or by a rule
+ * of its flow: the words for its user, the form's next opening having what was asked; null when the item can be made as it is. */
 function goesOn(asked) {
-    const labels = customs.askedOfNew(text(asked.values.type) || "WepTask")
+    const {rootWorkEffortId, values} = asked
+    const item = {rootWorkEffortId, purposeEnumId: text(values.type) || "WepTask", ownerPartyId: ec.user.userAccount?.partyId}
+    const ruled = rootWorkEffortId ? requiredAt({...item, statusId: rules.firstStatus(item)}) : []
+    const labels = [
+        ...customs.askedOfNew(item.purposeEnumId, ruled),
+        ...ruled.filter(field => FORM.includes(field) && !FIRST.includes(field) && !text(joined(values[field]))).map(labelOf)
+    ]
     if (!labels.length) return null
     keep(asked)
     return L("Not added yet, as a work item needs: ${fields}", {fields: labels.join(", ")})

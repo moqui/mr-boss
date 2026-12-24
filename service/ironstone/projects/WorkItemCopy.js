@@ -6,7 +6,7 @@ const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/
 const creating = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCreate.js")
 const {visibleOf} = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemPage.js")
 const {DONE: ENDED, employed} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
-const {settled} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
+const {settled, CUSTOM} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
 const labels = ec.resource.script("component://mr-mantle/service/mantle/work/WorkLabels.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
@@ -169,29 +169,28 @@ function valuesOf(row, project, {now, people, app, shared}) {
     return values
 }
 const isOpen = workEffortId => !ENDED.includes(one(WORK, {workEffortId})?.statusId)
-/* Gives the copy of a row the custom fields that the user sees and may change on both, each as its definition has it: an option that
- * is offered no more stays behind, and another value that its field takes no more refuses the copy. left takes what stays behind of
- * the fields there are now: the labels of those the user sees, and how many values they do not. */
-function copyCustomFields(row, workEffortId, left) {
+/* The custom fields that the copy of a row, of the type given, is to have, {key: value}: those that the user sees and may change on both,
+ * each as its definition has it. An option that is offered no more stays behind, and another value that its field takes no more refuses the
+ * copy. left takes what stays behind of the fields there are now: the labels of those the user sees, and how many values they do not. */
+function customOf(row, recordType, left) {
     const had = row.customFields || {}
-    if (!Object.keys(had).length) return
-    const fieldsOf = id =>
+    if (!Object.keys(had).length) return {}
+    const fieldsOf = parameters =>
         Array.from(
-            call("org.moqui.impl.CustomFieldServices.get#CustomFieldValues", {entityName: WORK, primaryKey: {workEffortId: id}})
-                .fieldList || []
+            call("org.moqui.impl.CustomFieldServices.get#CustomFieldValues", {entityName: WORK, ...parameters}).fieldList || []
         )
     const there = new Set(
-        fieldsOf(workEffortId)
+        fieldsOf({recordType})
             .filter(field => field.mayChange)
             .map(field => field.key)
     )
     const values = {}
-    for (const {name, key, label, type, value, options, mayChange} of fieldsOf(row.workEffortId)) {
+    for (const {key, label, type, value, options, mayChange} of fieldsOf({primaryKey: {workEffortId: row.workEffortId}})) {
         if (blank(value) || value.length === 0) continue
         const offered = one => Array.from(options).some(option => option.value === one)
         const all = type === "CftChoices" ? Array.from(value) : [value]
         const kept = !mayChange || !there.has(key) ? [] : type.startsWith("CftChoice") ? all.filter(offered) : all
-        if (kept.length) values[name] = type === "CftChoices" ? kept : value
+        if (kept.length) values[key] = type === "CftChoices" ? kept : value
         if (kept.length < all.length) left.fields.add(label)
     }
     left.hidden += Array.from(ec.entity.getCustomFields(WORK, true)).filter(
@@ -201,6 +200,10 @@ function copyCustomFields(row, workEffortId, left) {
             !blank(had[key]) &&
             (!typeFieldName || !recordTypes.length || recordTypes.includes(row[typeFieldName]))
     ).length
+    return values
+}
+function storeCustom(workEffortId, custom) {
+    const values = Object.fromEntries(Object.entries(custom).map(([key, value]) => ["customFields." + key, value]))
     if (!Object.keys(values).length || ec.message.hasError()) return
     call("org.moqui.impl.CustomFieldServices.store#CustomFieldValues", {entityName: WORK, primaryKey: {workEffortId}, values})
 }
@@ -297,12 +300,22 @@ function copy(p) {
             estimatedStartDate: values.start && row.estimatedStartDate,
             estimatedCompletionDate: values.due && row.estimatedCompletionDate
         }
-        const out = creating.make({project, values, times, operationKey: isTop ? p.operationKey : null, shared, customDefaults: false})
+        const custom = customOf(row, values.type || "WepTask", left)
+        const out = creating.make({
+            project,
+            values,
+            times,
+            operationKey: isTop ? p.operationKey : null,
+            shared,
+            customDefaults: false,
+            // stored below, and there for the rules of the first status
+            copied: Object.fromEntries(Object.entries(custom).map(([key, value]) => [CUSTOM + key, value]))
+        })
         if (ec.message.hasError() || out.alreadyMade) return out
         const {workEffortId} = out
         made.set(id, workEffortId)
         if (out.leadText) leadTexts.push(out.leadText)
-        settled(workEffortId, () => copyCustomFields(row, workEffortId, left))
+        settled(workEffortId, () => storeCustom(workEffortId, custom))
         lost.push(...copyFiles(files.get(id), workEffortId))
         for (const {partyId, roleTypeId} of people.get(id))
             if (roleTypeId !== "Assignee" && !ec.message.hasError()) edit.assign(workEffortId, partyId, roleTypeId)

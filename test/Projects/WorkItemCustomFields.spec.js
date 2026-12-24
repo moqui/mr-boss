@@ -363,6 +363,126 @@ feature(
     }
 )
 
+feature(
+    "a copy has the custom field that a rule requires in the first status, and says of one its user does not see that there is one",
+    {
+        allowMessageErrors: true,
+        when() {
+            rule("custom:severity", "WfrRequired", "WeInPlanning")
+            rule("custom:hush", "WfrRequired", "WeInPlanning")
+            try {
+                const top = item("copied")
+                const below = item("copied below", {parentWorkEffortId: top})
+                for (const id of [top, below]) give(id, {severity: "high", hush: "secret"})
+                const copy = username =>
+                    as(username, () =>
+                        ask("projects.WorkItemServices.copy#WorkItem", {workEffortId: top, rootWorkEffortId: "IRON"})
+                    )
+                const [joe, john] = [copy("joe.developer"), copy("john.doe")]
+                const values = out =>
+                    [top, below].map(id => {
+                        const {severity, hush} = valuesOf(out.copies[id])
+                        return [severity, hush ?? "none"].join()
+                    })
+                const bulk = ask("projects.WorkItemServices.bulk#WorkItems", {action: "copy", workEffortIds: [top]})
+                give(below, {severity: null})
+                return {joe, john, values: [joe, john].map(values), bulk, lacks: copy("john.doe").errors}
+            } finally {
+                sys(() => ec.entity.find(RULE).condition({statusFlowId: FLOW, statusId: "WeInPlanning"}).deleteAll())
+            }
+        },
+        then({joe, john, values, bulk, lacks}) {
+            joe.errors == ""
+            john.errors == ""
+            values ==
+                [
+                    ["high,none", "high,none"],
+                    ["high,secret", "high,secret"]
+                ]
+            joe.message.includes("2 values of custom fields that you may not see were not copied") &&
+                !joe.message.includes("hush")
+            bulk.errors == "" && bulk.failures.length == 0
+            lacks.includes("Wic severity is required in status In Planning")
+        }
+    }
+)
+
+feature("an import reads back what the list exports, and a file with no Type column leaves the type", {
+    allowMessageErrors: true,
+    when() {
+        define("contact", {fieldTypeEnumId: "CftParty"})
+        define("caller", {fieldTypeEnumId: "CftUser"})
+        define("visit", {fieldTypeEnumId: "CftDateTime"})
+        define("sides", {
+            fieldTypeEnumId: "CftChoices",
+            options: [
+                {optionValue: "lf", label: "Left, front"},
+                {optionValue: "l", label: "Left"},
+                {optionValue: "b", label: "Back"}
+            ]
+        })
+        const id = item("round trip")
+        const had = {
+            contact: "ORG_ZIZI_BD",
+            caller: "ORG_ZIZI_JD",
+            visit: "2026-12-28T09:30:45Z",
+            sides: ["lf", "b"],
+            severity: "high",
+            weight: "1234.5678",
+            dock: "Gate 4, north"
+        }
+        give(id, had)
+        // the item is found by the key that the export has
+        sys(() => call("update#" + WORK, {workEffortId: id, sourceReferenceId: id}))
+        const read = workEffortId => JSON.stringify(valuesOf(workEffortId), Object.keys(had).sort())
+        const go = (fileText, existingPolicy) =>
+            asked("mantle.work.WorkItemImportServices.import#WorkItems", {
+                rootWorkEffortId: "IRON",
+                customPlace: PLACE,
+                existingPolicy,
+                fileText
+            })
+        const file = csv({text: "BOSS_TEST Custom round trip"}).replace(/^\ufeff/, "")
+        const before = read(id)
+        const back = go(file, "update")
+        const after = read(id)
+        const made = go(file.replaceAll(id, "WIC-RT"), "update")
+        const copy = made.resultList[0]?.workEffortId
+        const contact = (who, key = "WIC-U") =>
+            as("joe.developer", () =>
+                go(`Key,Title,Status,Type,Wic contact\n${key},BOSS_TEST Custom unseen,In Progress,Bug,${who}`, "update")
+            ).failureList.map(row => row.error)
+        // a party that the item has stays, though who imports does not see it
+        const theirs = item("theirs")
+        sys(() => call("update#" + WORK, {workEffortId: theirs, sourceReferenceId: theirs}))
+        give(theirs, {contact: "BOSS_SAL_ACC_FABRIKAM"})
+        const unchanged = contact("BOSS_SAL_ACC_FABRIKAM: Fabrikam", theirs)
+        const plain = go(`Key,Title,Status,Wic severity\n${id},BOSS_TEST Custom round trip,In Progress,Quite low`, "update")
+        return {
+            failed: [back, made, plain].flatMap(out => out.failureList.map(row => row.error)).concat(unchanged),
+            same: before === after,
+            copy: copy ? valuesOf(copy) : {},
+            // one that is not there and one that the user does not see are refused in the same words
+            refused: ["NO_SUCH: Somebody", "BOSS_SAL_ACC_FABRIKAM: Fabrikam"].flatMap(contact),
+            type: stored(id).purposeEnumId,
+            severity: valuesOf(id).severity,
+            warned: plain.warningList.map(row => row.warning).join()
+        }
+    },
+    then({failed, same, copy, refused, type, severity, warned}) {
+        failed == []
+        same == true
+        copy.contact == "ORG_ZIZI_BD" && copy.caller == "ORG_ZIZI_JD"
+        Array.from(copy.sides).sort().join() == "b,lf"
+        copy.severity == "high" && String(copy.weight) == "1234.5678" && copy.dock == "Gate 4, north"
+        refused ==
+            ["Wic contact: There is no party NO_SUCH: Somebody", "Wic contact: There is no party BOSS_SAL_ACC_FABRIKAM: Fabrikam"]
+        type == "WepFix"
+        severity == "low"
+        warned == ""
+    }
+})
+
 feature("New asks for a required custom field, and a quick way to add an item goes on in the New form", {
     allowMessageErrors: true,
     when() {
@@ -387,21 +507,32 @@ feature("New asks for a required custom field, and a quick way to add an item go
             projectId: "IRON",
             keep: keep()
         })
+        // and with what a rule of the type's flow requires: a custom field, and one of the item's own
+        rule("custom:severity", "WfrRequired", "WeInPlanning")
+        rule("due", "WfrRequired", "WeInPlanning")
+        const ruled = as("bob.developer", () =>
+            ec.resource
+                .script("component://mr-boss/service/ironstone/projects/WorkItemCreate.js")
+                .goesOn({rootWorkEffortId: "IRON", values: {title: "BOSS_TEST Custom quick", type: "WepFix"}})
+        )
+        sys(() => ec.entity.find(RULE).condition({statusFlowId: FLOW, statusId: "WeInPlanning"}).deleteAll())
         return {
             form,
             without,
+            ruled,
             made: made.errors,
             values: row?.customFields || {},
             quick: quick.location,
             unmade: all(WORK, {workEffortName: "BOSS_TEST Custom quick"}).length
         }
     },
-    then({form, without, made, values, quick, unmade}) {
+    then({form, without, ruled, made, values, quick, unmade}) {
         !form.broken && form.output.includes("Wic asked") && form.output.includes("Wic severity")
         without.includes("Wic asked is required")
         made == ""
         values.asked == "yes" && values.severity == "low" && values.origin == "Mail"
         quick.includes("_openDialog=NewWorkItemDialog")
         unmade == 0
+        ruled == "Not added yet, as a work item needs: Wic asked, Wic severity, Due"
     }
 })
