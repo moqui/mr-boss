@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ercig" kind="form" label="Open a follow-up case">
             <shows>on a case that is closed, or can no longer be reopened</shows>
             <response>a new case of the same customer opens, linked to the earlier one, in its queue or another of the
-                organization, another team's too</response>
+                organization, another team's too; a queue that does not take the case's type asks for one of its own</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#a6xid"/>
         </element>
         <element id="elrdb" kind="table" label="Lineage">

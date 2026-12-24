@@ -59,8 +59,8 @@ for the people who work the case. Somebody who has to read them needs Customer S
 
 Nothing to load. In Customer Service, **Split into a new case** and **Open a follow-up case** offer every queue of the case's
 organization, also one whose team the agent is not in and a restricted one. Who does not see the new case stays on the first
-one, which says to which queue the part went. Moving and assigning a whole case is as before. More in mr-mantle
-`docs/Upgrading.md`.
+one, which says to which queue the part went. Moving and assigning a whole case is as before. A follow-up asks for a type
+when the queue does not take the earlier case's. More in mr-mantle `docs/Upgrading.md`.
 
 ## A separation closes the account (December 2026)
 
