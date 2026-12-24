@@ -142,9 +142,8 @@ along with this software (see the LICENSE.md file). If not, see
             const used = parsed.valueMapsUsed || {type: {}, status: {}, priority: {}}
             const values = (kind, limit) => Array.from(parsed.distinctValues?.[kind] || []).slice(0, limit).map((value) => ({value: value, mapped: String(used[kind]?.[value] ?? '')}))
             const project = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', draft.rootWorkEffortId || '').one()
-            const devFlow = project?.statusFlowId === 'WorkEffortDevelopment'
-            const statusIds = ['WeInPlanning', 'WeApproved', 'WeInProgress'].concat(devFlow ? ['WeInReview', 'WeInTesting'] : []).concat(['WeOnHold', 'WeComplete', 'WeClosed', 'WeCancelled'])
-            const statusOptions = statusIds.map((id) => ({key: id, text: ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id}))
+            const rules = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js')
+            const statusOptions = rules.statusesOf(rules.flowOf(project || {})).map((id) => ({key: id, text: ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id}))
             let typeOptions = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: draft.rootWorkEffortId || null}).call()?.offeredList || [])
                     .map((type) => ({key: type.enumId, text: type.label}))
             ec.message.clearErrors()

@@ -98,13 +98,14 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
     })
     const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied, leadText: lead?.text || null}
     if (ec.message.hasError() || alreadyApplied || !project) return made
+    // past the check of who may change the item: one that only its people see is not the user's to change before this row
     if (me)
-        call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
-            workEffortId,
-            partyId: me,
-            roleTypeId: "Reporter",
-            statusId: "WeptAssigned"
-        })
+        ec.service
+            .sync()
+            .name("mantle.work.WorkEffortServices.add#WorkEffortParty")
+            .parameters({workEffortId, partyId: me, roleTypeId: "Reporter", statusId: "WeptAssigned"})
+            .disableAuthz()
+            .call()
     if (!ec.message.hasError()) others.every(edit.saver(workEffortId, changes, {}, "projects").save)
     return ec.message.hasError() ? {} : made
 }
