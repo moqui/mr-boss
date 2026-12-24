@@ -793,7 +793,11 @@ const invoicePart = p =>
         "mantle.account.InvoiceServices.create#InvoiceFromSource",
         partTry(p, "invoice"),
         out => [L("Invoice") + " " + out.invoiceId + " " + L("is created; Accounting finalizes it")],
-        {ORDER_UNAVAILABLE: wordsOf.PERMISSION_DENIED, ORGANIZATION_DENIED: wordsOf.PERMISSION_DENIED}
+        {
+            ORDER_UNAVAILABLE: wordsOf.PERMISSION_DENIED,
+            ORGANIZATION_DENIED: wordsOf.PERMISSION_DENIED,
+            NOTHING_TO_BILL: "Nothing is left to invoice of this part, so no invoice was created"
+        }
     )
 
 const saves = {

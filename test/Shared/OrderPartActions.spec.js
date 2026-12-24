@@ -5,6 +5,21 @@
 const {ids, users, asUser, invoke, system} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {one, rows, repOrder, post} = ec.resource.script("component://mr-boss/test/Shared/OrderDialogsSpecLib.js")
 const capture = ec.factory.getTool("MailCapture")
+// the rep's work in Warehouse and Accounting
+const members = ["BOSS_WAREHOUSE", "BOSS_WAREHOUSE_PICK_SUPERVISOR", "BOSS_ACCOUNTING", "BOSS_ACCOUNTING_AR"].map(
+    userGroupId => ({
+        userGroupId,
+        userId: "BOSS_SAL_REP",
+        fromDate: "2026-01-01 00:00:00"
+    })
+)
+const join = () => system(() => members.forEach(member => invoke("create#moqui.security.UserGroupMember", member)))
+const leave = () =>
+    system(() =>
+        members.forEach(({userGroupId, userId}) =>
+            ec.entity.find("moqui.security.UserGroupMember").condition({userGroupId, userId}).deleteAll()
+        )
+    )
 
 spec({
     setupSpec() {
@@ -21,18 +36,6 @@ feature("a part is shipped and invoiced from the order page by who may in Wareho
         const page = () =>
             asUser(users.rep, () => system(() => invoke("ironstone.shared.OrderPageServices.get#OrderPage", {orderId, appRoot: "Sales"})))
         const press = (transition, operationKey) => post(transition, {orderId, orderPartSeqId: "01", operationKey})
-        const members = ["BOSS_WAREHOUSE", "BOSS_WAREHOUSE_PICK_SUPERVISOR", "BOSS_ACCOUNTING", "BOSS_ACCOUNTING_AR"].map(userGroupId => ({
-            userGroupId,
-            userId: "BOSS_SAL_REP",
-            fromDate: "2026-01-01 00:00:00"
-        }))
-        const join = () => system(() => members.forEach(member => invoke("create#moqui.security.UserGroupMember", member)))
-        const leave = () =>
-            system(() =>
-                members.forEach(({userGroupId, userId}) =>
-                    ec.entity.find("moqui.security.UserGroupMember").condition({userGroupId, userId}).deleteAll()
-                )
-            )
         join()
         try {
             const placed = {menu: page().parts[0].menu, ship: press("salesShipPart", "odl-3"), invoice: press("salesInvoicePart", "odl-4")}
@@ -77,6 +80,64 @@ feature("a part is shipped and invoiced from the order page by who may in Wareho
         r.invoiced[2].errors.startsWith("This source is already invoiced as ")
         r.after.any == false
         r.shipments == 1 && r.invoices == 1
+    }
+})
+
+feature("Create invoice after one of three has shipped bills what is left, with its share of the discount, tax and freight", {
+    when() {
+        const SH = "mantle.shipment.ShipmentServices."
+        // an approved order of three at 10.00 with these lines too, `quantity` of the three packed and billed by their shipment
+        const packed = (orderName, quantity, extra) => {
+            const orderId = repOrder(orderName)
+            system(() => {
+                const key = {orderId, orderPartSeqId: "01"}
+                const line = one("mantle.order.OrderItem", {orderId, orderItemSeqId: "01"})
+                // the tax given below, and none the demo's rates make
+                invoke("update#mantle.order.OrderPart", {...key, disableTaxCalc: "Y"})
+                ec.entity.find("mantle.order.OrderItem").condition({orderId, parentItemSeqId: "01"}).deleteAll()
+                invoke("update#mantle.order.OrderItem", {orderId, orderItemSeqId: "01", unitAmount: 10})
+                for (const [itemTypeEnumId, unitAmount, parentItemSeqId] of extra)
+                    invoke("create#mantle.order.OrderItem", {...key, itemTypeEnumId, unitAmount, quantity: 1, parentItemSeqId})
+                invoke("mantle.order.OrderServices.approve#Order", {orderId})
+                const {shipmentId, shipmentPackageSeqId} = invoke(SH + "create#OrderPartShipment", {...key, createPackage: true})
+                invoke(SH + "pack#ShipmentProduct", {shipmentId, productId: line.productId, quantity, shipmentPackageSeqId})
+                invoke(SH + "pack#Shipment", {shipmentId})
+            })
+            return orderId
+        }
+        const totals = orderId => {
+            const invoiceIds = new Set(rows("mantle.order.OrderItemBilling", {orderId}).map(row => row.invoiceId))
+            return [...invoiceIds].map(invoiceId =>
+                toDecimal(one("mantle.account.invoice.Invoice", {invoiceId}).invoiceTotal).toNumber()
+            )
+        }
+        const press = (orderId, operationKey) => post("salesInvoicePart", {orderId, orderPartSeqId: "01", operationKey})
+        const orders = [
+            packed("Dialogs spec discounted order", 1, [["ItemDiscount", -6, "01"]]),
+            packed("Dialogs spec taxed order", 1, [
+                ["ItemSalesTax", 3, "01"],
+                ["ItemShipping", 9, null]
+            ])
+        ]
+        const whole = packed("Dialogs spec order packed whole", 3, [])
+        join()
+        try {
+            return {
+                pressed: orders.map((orderId, index) => press(orderId, "odl-rest-" + index).errors),
+                billed: orders.map(totals),
+                nothing: press(whole, "odl-rest-2"),
+                whole: totals(whole)
+            }
+        } finally {
+            leave()
+        }
+    },
+    then(r) {
+        r.pressed == ["", ""]
+        r.billed.map(list => list.length) == [2, 2]
+        r.billed.map(list => list[0] + list[1]) == [24, 42]
+        r.nothing.errors == "Nothing is left to invoice of this part, so no invoice was created" && r.nothing.said == ""
+        r.whole == [30]
     }
 })
 
