@@ -163,7 +163,8 @@ value since your list showed it, nothing is saved and the message says who.
 Selected rows take **Edit**, **Assign**, **Status**, **Move to project**, **Copy** and **Delete** (the item's owner or a manager), 200 items at once at most. **Edit** has the
 fields that several items can share: one left empty stays as it is on each item, **None** or **Clear** empties it, and a note
 goes on every item. People are set, added, taken off or all taken off; labels are added or taken off. An item that moves
-takes its sub-items along. **Copy** puts a copy of each beside it, or in the project you choose, as the item's own Copy does. Each item changes on its own: the message counts those changed and names the others with why, and a link lists
+takes its sub-items along; it goes to a project of its own organization, and stays while a sub-item's milestone, release, sprint
+or component is read only. **Copy** puts a copy of each beside it, or in the project you choose, as the item's own Copy does. Each item changes on its own: the message counts those changed and names the others with why, and a link lists
 those. A change of more than 25 items runs on by itself: the list shows how far it is, and you may leave it.
 Those who are on the items get one notice for all.
 
