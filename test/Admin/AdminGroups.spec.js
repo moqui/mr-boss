@@ -7,7 +7,8 @@
 // transition of their instance administrator's part (a group created or changed directly, a permission of any id granted) is
 // not on Admin's route, for the access administrator and for ADMIN. The framework's rules (sealed grants, privileged groups,
 // unregistered bundles, the administration path, revisions) are the framework's AdminAccessServices; the "usable when" walk is
-// the acceptance AdminGroupsWalk.
+// the acceptance AdminGroupsWalk. An administrator of all organizations changes the groups of, and signs in as, a person who works
+// for two of them; an administrator of one, their own people's.
 // Run: ./moq test mr-boss --spec Admin/AdminGroups
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
@@ -27,7 +28,8 @@ spec({
         ec.message.clearErrors()
         login("john.doe")
         system(() => {
-            find("moqui.security.UserGroupMember", {userGroupId: bundleId, userId: ids.retailUserId}).deleteAll()
+            for (const userId of [ids.retailUserId, ids.sharedUserId])
+                find("moqui.security.UserGroupMember", {userGroupId: bundleId, userId}).deleteAll()
             find("moqui.security.UserGroupPermission", {userGroupId: bundleId, userPermissionId: "SPEC_ADM_DIRECT"}).deleteAll()
             find("moqui.security.UserGroup", {userGroupId: directGroupId}).deleteAll()
         })
@@ -148,6 +150,52 @@ feature(
         }
     }
 )
+
+feature("a person of two organizations is an administrator's of both: groups given and ended, and signed in as; one of a single organization, its administrator's", {
+    when() {
+        // added on the page given (the delegated administrator has the groups', not the users'), ended on the group's
+        const change = (user, userId, addPage, addTo) =>
+            asUser(user, () => {
+                const added = page(addPage, {userGroupId: bundleId, ...addTo, reason: "Cover"}, "html").errors
+                const member = memberRows(userId).find(row => !row.thruDate)
+                const revision = invoke(access + "get#Group", {userGroupId: bundleId}).members.find(
+                    row => row.userId === userId && !row.ended
+                )?.revision
+                const ended = page(
+                    "Access/GroupDetail/endMember",
+                    {
+                        userGroupId: bundleId,
+                        memberUserId: userId,
+                        userGroupMemberId: member?.userGroupMemberId,
+                        expectedRevision: revision,
+                        reason: "Cover over"
+                    },
+                    "html"
+                ).errors
+                const row = member && memberRows(userId).find(row => row.userGroupMemberId === member.userGroupMemberId)
+                return [added.length, !!member, ended.length, row?.thruDate != null].join(",")
+            })
+        const loginAs = recordId =>
+            refusal(context + "check#Record", {recordType: "user", recordId, capability: "identityManage", loginAs: true})
+        const scope = user =>
+            asUser(user, () => invoke(context + "get#MemberScope", {userIds: [ids.retailUserId, ids.sharedUserId]}))
+        return {
+            shared: change(users.system, ids.sharedUserId, "Users/UserDetail/addMembership", {userId: ids.sharedUserId}),
+            own: change(users.delegate, ids.retailUserId, "Access/GroupDetail/addMember", {memberUserId: ids.retailUserId}),
+            loginAs: asUser(users.system, () => loginAs(ids.sharedUserId) + loginAs(ids.retailUserId)),
+            adminScope: scope(users.system),
+            delegateScope: scope(users.delegate)
+        }
+    },
+    then({shared, own, loginAs, adminScope, delegateScope}) {
+        shared == "0,true,0,true"
+        own == "0,true,0,true"
+        loginAs == ""
+        adminScope.inScopeUserIds.length == 2 && adminScope.needGlobalUserIds.length == 0
+        // the page says of whom one organization's administrator needs the permission
+        delegateScope.inScopeUserIds.length == 2 && delegateScope.needGlobalUserIds.join() == ids.sharedUserId
+    }
+})
 
 // SEC-BOS-84: an app's every-organization grant is protected, so the access administrator of one organization
 // (admin.access, Retail) gives no membership of an app administrator group that carries one, their own account's included, nor

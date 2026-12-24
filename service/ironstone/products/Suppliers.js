@@ -217,7 +217,7 @@ function run(op, parameters) {
                 partyId: party.partyId,
                 supplierName: one("mantle.party.Organization", {partyId: party.partyId})?.organizationName || party.partyId,
                 ownerPartyId: party.ownerPartyId,
-                canEditContact: !!contacts.access?.canEdit
+                canEditContact: !!contacts.access?.canEditIdentity
             },
             contactRows: contacts.contactMechList || [],
             addressRows: contacts.addressList || [],

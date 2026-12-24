@@ -83,4 +83,6 @@ you may not change is counted as not yours to end, and the others end.
 Users is for identity operators and the Admin administrator; inviting and changing accounts needs identity management
 access. Adding or ending group access needs access management. **Login as** shows only for an instance administrator
 given that right, which no Admin role includes; it needs a sign-in in the last few minutes and asks for confirmation. It
-is refused for an account in a privileged group you are not in, or holding a sealed permission you do not hold.
+is refused for an account in a privileged group you are not in, or holding a sealed permission you do not hold. For a
+person who also works for an organization you do not administer, both are for an administrator of every
+organization that person works for, one who is limited to no organization, or a holder of `ADMIN_IDENTITY_GLOBAL`.
