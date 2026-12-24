@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
     <!-- hemp: mr-boss:outline/Drives#e4cyl -->
-    <transition name="fetchMirror" method="post">
+    <transition name="fetchMirror" method="post" begin-transaction="false">
         <actions><script><![CDATA[
             if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) { ec.message.addError(ec.l10n.localize('Only an administrator fetches a mirror')); return }
             const access = ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess').parameter('driveId', driveId || '').call()

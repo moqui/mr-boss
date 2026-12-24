@@ -8,7 +8,7 @@ const kindNames = {
     deviceCredentials: ec.l10n.localize("Shared devices"), passDelegations: ec.l10n.localize("PASS sign-ins"),
     ingestKeys: ec.l10n.localize("Monitoring ingest keys"), shareLinks: ec.l10n.localize("File and invite links"),
     callLinks: ec.l10n.localize("Call links"), issuedAccess: ec.l10n.localize("Mailed passwords, codes and invitations"),
-    agents: ec.l10n.localize("Agent triggers and runs")
+    factorRecoveries: ec.l10n.localize("Second factor recoveries"), agents: ec.l10n.localize("Agent triggers and runs")
 }
 // one credential's kind goes by the name of all of its kind
 const kindName = (kind) => kindNames[kind] || kindNames[kind + "s"] ||
