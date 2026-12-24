@@ -39,11 +39,19 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
         </element>
+        <element id="ek3nw" kind="form" label="New order, Copy as a new order">
+            <interaction>the customer by name, email or phone, and what the order is for</interaction>
+            <response>a draft that opens to take its lines</response>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Orders/Orders.xml#createSalesOrder:any"/>
+        </element>
         <element id="ehr4k" kind="form" label="Hold, Release">
             <interaction>several orders at once with one reason, by who may hold each</interaction>
             <response>an order that is refused is named, and the others go on</response>
             <link type="designs" ref="mr-mantle:story/ManageOrders#a2pb2"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#acpj5"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Orders/Orders.xml#applyOrderBatch:any"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderBatchHold"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderBatchRelease"/>
         </element>

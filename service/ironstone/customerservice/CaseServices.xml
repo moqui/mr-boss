@@ -291,6 +291,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="counts" type="Map"><description>With withCounts, how many orders each list has within the find</description></parameter>
             <parameter name="more" type="Boolean"><description>More orders match than were looked at: more customers have the text
                 than the find takes, or more lines are in another unit than their product's than it compares</description></parameter>
+            <parameter name="canCreate" type="Boolean"><description>Whether the user may take a new order or copy one</description></parameter>
+            <parameter name="defaultOrganizationPartyId"><description>The seller a new order starts with</description></parameter>
             <parameter name="canHold" type="Boolean"><description>Whether the user may hold and release orders</description></parameter>
             <parameter name="message"/>
         </out-parameters>
@@ -308,6 +310,8 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="counts" from="found.counts"/>
             <set field="more" from="found.more"/>
             <set field="canHold" from="found.canHold"/>
+            <set field="canCreate" from="found.canCreate"/>
+            <set field="defaultOrganizationPartyId" from="found.defaultOrganizationPartyId"/>
             <set field="message" from="found.message"/>
         </actions>
     </service>

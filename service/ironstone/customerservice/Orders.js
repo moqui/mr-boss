@@ -205,25 +205,30 @@ function serviceOrders(p) {
             ec.logger.error("Customer Service order " + orderId + " of the list was not shown: " + error.message)
         }
     }
-    const result = Object.assign(paged, {
+    const result = Object.assign(paged, offers(), {
         orders,
         list,
         counts: p.withCounts ? orderFinds.counts(savedLists, conditions) : {},
         exact: exactly.length > 0,
         more: more || search.more,
-        canHold: mayHold(),
         message: paged.ordersCount ? "" : L("No order matches")
     })
     delete result.rows
     return result
 }
-// Whether the list offers Hold and Release: to the order desk and to an approver of Sales orders. Each order's own right is
-// apply#SalesOrderBatch's to check.
-function mayHold() {
+// What the list offers: Hold and Release to the order desk and to an approver of Sales orders, a new order and a copy to who takes
+// orders, at the desk or in Sales. Each order's own right is its service's to check.
+function offers() {
     const salesAccess = ec.resource.script("component://mr-mantle/service/mantle/sales/SalesAccess.js")
     const salesScope = salesAccess.scope()
-    const {anyRead, orderApprove} = salesScope.capabilities
-    return !!salesAccess.deskScope(salesScope) || (anyRead && orderApprove)
+    const {anyRead, orderApprove, orderEdit} = salesScope.capabilities
+    const desk = salesAccess.deskScope(salesScope)
+    return {
+        canHold: !!desk || (anyRead && orderApprove),
+        canCreate: !!desk || (anyRead && orderEdit),
+        // of a new order
+        defaultOrganizationPartyId: salesAccess.defaultOrganization(anyRead ? salesScope : desk || salesScope)
+    }
 }
 // An order's row for OrderResults: customer, dates, total, the order, fulfillment and payment states and the next delivery;
 // inRevision from the list's one read of its holds (StatusLabels.js revisionHolds), else On hold.

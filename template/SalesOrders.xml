@@ -23,7 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
     a quote draft ships from), salesCheckAddress (the ship-to checked by the order's own carrier gateway, which changes nothing of
     the order; a correction the carrier answers is an alert of the page) and salesConfirmAddress (that correction put on the order and
     its shipments not yet shipped).
-    NewSalesOrderForm is the dialog's form, reading newOrderDefaults. A screen includes each transition and section it uses by name. -->
+    NewSalesOrderForm is the dialog's form, reading newOrderDefaults (noOpportunity: for who does not read Sales' opportunities) and the
+    choices organizations, accounts, dealContacts, currencies and stores of the screen it is on. A screen includes each transition and
+    section it uses by name. -->
 <!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createSalesOrder" method="post">
@@ -33,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
                         contactPartyId:(contactPartyId || null), salesOpportunityId:(salesOpportunityId || null),
                         currencyUomId:(currencyUomId || null), productStoreId:(productStoreId || null), orderName:(orderName || null),
                         otherPartyOrderId:(otherPartyOrderId || null), shipBeforeDate:(shipBeforeDate || null)}"/>
-            <set field="detailPath" from="sales.sharedLinks['Orders/OrderDetail'] || null"/>
+            <set field="detailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
             <if condition="!ec.message.hasError()"><message type="success">Order ${created.orderId} created</message></if>
         </actions>
         <conditional-response url="${detailPath}"><condition><expression>detailPath</expression></condition>
@@ -191,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="salesOpportunityId">
+                        <conditional-field condition="newOrderDefaults.noOpportunity"><ignored/></conditional-field>
                         <default-field title="Opportunity">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"

@@ -1,5 +1,6 @@
 // The header of an order's page in any app (template/OrderPageParts.xml RecordFacts, a status-bar): its facts and its stages. An app
 // gives what its own read answers, so its page shows no more than that. CC0 plus patent grant.
+// hemp: mr-boss:outline/OrderRecord
 const words = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 
 // The facts as the header draws them: those with a text, {label, text, url, tracking, main}, the label in the user's language.

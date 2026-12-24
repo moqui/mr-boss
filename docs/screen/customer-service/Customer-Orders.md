@@ -35,6 +35,15 @@ An order is late from the day after its **Ship by** date, in your time zone.
 
 Amounts are for who may read them; to others they read "Withheld".
 
+### Taking an order
+
+The order desk has **New order** above the list. It asks for the selling organization, the customer (found by name, email or
+phone), the contact who gets the confirmation, the currency, the store if there is one, the date it is needed by and the
+customer's own number (PO), and opens the draft, where you add the lines, the address and the payment and then **Place** it.
+
+**Copy as a new order**, in a row's menu and under **More** on the order, starts a draft with the same lines, without the
+payments, files and notes. Look at its prices and dates before you place it.
+
 ### Changing an order
 
 An order that is not approved yet is edited by the order desk:

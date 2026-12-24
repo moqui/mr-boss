@@ -19,7 +19,8 @@ along with this software (see the LICENSE.md file). If not, see
     find#ServiceOrders) counts, sorts and pages in the database, and answers a missing and another organization's id alike (F30). A row
     has its order, customer, how far it is shipped and paid, its holds and the day it was due; Next delivery, Placed, Store and Channel
     are columns the user may add. A row opens the order, beside the list on a wide screen (peek), and its menu starts what is done with
-    it. The order desk and an approver hold and release the orders selected, each on its own (apply#SalesOrderBatch). -->
+    it. The order desk takes new orders (NewSalesOrder, as in Sales) and copies one; it and an approver hold
+    and release the orders selected, each on its own (apply#SalesOrderBatch). -->
 <!-- hemp: mr-boss:outline/ServiceOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Orders" default-menu-index="1">
@@ -40,6 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ServiceOrders#ek3nw -->
+    <transition-include name="createSalesOrder" location="component://mr-boss/template/SalesOrders.xml"/>
     <!-- hemp: mr-boss:outline/ServiceOrders#ehr4k -->
     <transition-include name="applyOrderBatch" location="component://mr-boss/template/SalesOrders.xml"/>
     <actions>
@@ -82,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
             listLabel = listOptions.find(({key}) => key === found?.list)?.text || ''
             keepJson = JSON.stringify({...find, list: found?.list || '', ...(found?.ordersPageIndex ? {pageIndex: String(found.ordersPageIndex)} : {})})
             noFind = Object.fromEntries(Object.keys(find).concat('list', 'pageIndex').map((key) => [key, '']))
+            newOrderDefaults = {organizationPartyId: found?.defaultOrganizationPartyId || null, customerPartyId: customerPartyId || null, noOpportunity: true}
             mayReturn = customerService.capabilities.returns && (customerService.capabilities.caseEdit || customerService.capabilities.returnAuthorize)
         ]]></script>
         <!-- last: a service is not run while the request has an error -->
@@ -89,8 +93,14 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <context title="Orders"/>
-        <label text="Orders" type="h5"/>
-        <!-- hemp: mr-boss:outline/ServiceOrders#el5tc -->
+        <container style="row items-center q-mb-sm">
+            <label text="Orders" type="h5" style="q-my-none"/>
+            <container style="col"/>
+            <container-dialog id="NewServiceOrderDialog" button-text="New order" title="New sales order" icon="sym_o_add" width="760" type="primary"
+                    condition="found?.canCreate">
+                <section-include name="NewSalesOrderForm" location="component://mr-boss/template/SalesOrders.xml"/>
+            </container-dialog>
+        </container>
         <container style="row q-gutter-xs q-mb-sm m-task-chips">
             <section-iterate name="OrderListChip" list="listChips" entry="chip"><widgets>
                 <section name="OrderListChipOn" condition="chip.on"><widgets>
@@ -117,9 +127,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- hemp: mr-boss:outline/ServiceOrders#evvzm -->
                 <form-list name="OrderResults" list="orders" skip-form="true" paginate="true" select-columns="true"
                         header-dialog="true" saved-finds="true" peek-url="${sharedLinks['Orders/OrderDetail']}">
-                    <!-- hemp: mr-boss:outline/ServiceOrders#ehr4k -->
                     <row-selection id-field="orderId" parameter="selectedKeys" list-mode="true" condition="found?.canHold">
                         <action><dialog button-text="Hold" button-icon="sym_o_pause_circle" title="Hold the selected orders"/>
+                            <!-- hemp: mr-boss:outline/ServiceOrders#ehr4k -->
                             <form-single name="OrderBatchHold" transition="applyOrderBatch">
                                 <field name="batch" from="'hold'"><default-field><hidden/></default-field></field>
                                 <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -127,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Hold"><submit/></default-field></field>
                             </form-single></action>
                         <action><dialog button-text="Release" button-icon="sym_o_play_circle" title="Release the selected orders from the holds people placed"/>
+                            <!-- hemp: mr-boss:outline/ServiceOrders#ehr4k -->
                             <form-single name="OrderBatchRelease" transition="applyOrderBatch">
                                 <field name="batch" from="'release'"><default-field><hidden/></default-field></field>
                                 <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -236,6 +247,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <button-menu text="" icon="more_vert" tooltip="Actions on order ${orderId}">
                                 <link url="${url}" url-type="plain" text="Open" icon="sym_o_open_in_new" link-type="anchor"/>
+                                <link url="${sharedLinks['Orders/OrderDetail']}/salesCloneOrder" link-type="hidden-form" text="Copy as a new order"
+                                        icon="sym_o_content_copy" parameter-map="{orderId:orderId}" condition="found?.canCreate"
+                                        confirmation="Copy order ${orderId} into a new draft?"/>
                                 <link url="${sharedLinks['Cases/NewCase']}" text="New case" icon="sym_o_add" link-type="anchor"
                                         parameter-map="{customerPartyId:customerPartyId, orderId:orderId}"
                                         condition="customerService.capabilities.caseEdit &amp;&amp; customerPartyId"/>
