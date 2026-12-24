@@ -30,8 +30,8 @@ when, for the fields its reader sees.
 - The fields of an employee belong to the employment, so each employer has its own. The employer's HR reads and changes
   them, and employees do not see them on their own page.
 - They are on no document for a customer or supplier.
-- A product's variants, the next one of a recurring task, and an agreement renewed or made from a template take the values
-  with them, those too that who makes it does not see. Who may see them stays the same.
+- A product's variants, the next one of a recurring task, a case split from another, and an agreement renewed or made from
+  a template take the values with them, those too that who makes it does not see. Who may see them stays the same.
 
 ### Ending a field
 
