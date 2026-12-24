@@ -478,7 +478,8 @@ serialize on the TimePeriod rows (post#AcctgTrans's own guard still runs).
 Order lines in another unit than the product's stock unit (F186): Mantle counts shipment sources, issuances and receipts in
 the stock unit through `mantle.order.OrderServices.get#OrderItemStockFactor` (1 with no unit, the same unit or no
 UomConversion) in `isFulfilled#OrderItem`, `cancel#OrderItem`, `create#OrderPartShipment`, `add#OrderPartToShipment` and
-`update#ShipmentItem`.
+`update#ShipmentItem`. Reservations and return items are in it too; what is billed and credited is in the line's unit, at its
+price (mr-mantle `docs/AccountingImplementation.md`, Units).
 
 | Entry point | Type, permission | What it does |
 | --- | --- | --- |

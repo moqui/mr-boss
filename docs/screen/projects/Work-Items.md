@@ -51,7 +51,7 @@ The views show the same find:
   sets that field.
 - **Calendar**, by due date; a drag moves the due date.
 - **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted. A drag, or
-  Tab and Shift+Tab, moves an item under another or back up.
+  Tab and Shift+Tab on a row you clicked or reached with the arrow keys, moves an item under another or back up.
 
 **Peek** opens a row beside the list on a wide screen, with **Open full** for the whole detail.
 
@@ -62,25 +62,38 @@ refused is named and the others go on. A project's Work items tab is this list w
 
 ### The work item
 
-Above the title is the item's path: the project and each item above it. The facts row shows assignees, due,
-priority, the estimate (and with sub-items), milestone, release, sprint, labels and the repeat rule.
+A work item is one page. Above the title is its path: the project and each item above it. The title, and each fact under
+**Details**, is changed where it stands: click it, or Enter on it. When someone changed the same field since you opened it,
+nothing is saved and the message says who and to what; what you typed stays in the editor.
 
-- **Start timer** or **Stop timer**, **Assign to me**, **Edit** (every field, the due date, the parent and plan items
-  included) and **Reassign**; under **More**, **Repeat**, **Watch**, **Move to project** (with its sub-items), Create
-  branch (when the project uses code), Clone, Convert to request and Delete. **Clone** gives the copy the project's next
-  number, and is for those who may add items to the project.
-- **Delete** is for the owner or the project's manager, and is refused for an item with time logged, sub-items,
-  comments or files: cancel it instead.
+Priority, assignees, milestone, due date and estimate always show, the other facts when they have a value. **Show all
+fields** shows the empty ones too, so that you can fill them in; the page stays that way for you until **Show fewer**.
+**Assign to me** is beside the assignee.
+
+- **Edit** has every field, the time you spent and a note in one dialog, saved together. A field someone else
+  changed meanwhile, and you did not, stays as they left it; one you both changed opens the dialog again with what you typed and
+  who changed it to what. **Log time** and **Start timer** or **Stop timer** are beside it.
+- **More** has **Repeat**, **Create branch** (when the project uses code), **Move to project** (with its sub-items),
+  **Clone**, **Convert to request** and **Delete**. **Clone** gives the copy the project's next number, and is for those who
+  may add items to the project.
+- **Delete** is for the owner or the project's manager. The item's links and labels go with it, and its logged time moves to an
+  open item of the same project that you choose. An item with sub-items, comments, files, requests, branches, commits or merge
+  requests is not deleted: cancel it instead.
 - **Repeat** makes the next item when one is completed or cancelled, counted from the due date or the day it is
   completed; **Stop repeating** keeps the items made.
 
-The tabs are **Overview** (description, details, labels, requests, requirements, linked records, people and the
-conversation),
-**Sub-items** (the subtree with its roll-ups and an add row), **Links** (blocks, is blocked by, relates to,
-duplicates and others; a dependency has a lag in working days), **Development** (branches, merge requests, commits
-and tags, when the project uses code), **Time** (your entries and everyone's on the item) and **Files**.
+Under the facts are the description and what the item has: **Sub-items** (the tree with its roll-ups, where status, priority,
+assignee and due date change in place, and a drag moves an item), **Links** (blocks, is blocked by, relates to, duplicates and
+others; a dependency has a lag in working days), **Requirements** and **Files**. What it has not yet is a row of buttons:
+**Sub-item**, **Link**, **Description**, **File**, **Branch**, **Requirement**. **Find** beside **Sub-item** puts an item that
+is there under this one. In a search you type a key or some words.
 
-On the Overview, **Requirements** lists the project's requirements the item meets and how (implements, fixes, tests,
+Beside them, or below them on a small screen, are **People** (a group for each role and one for the followers; **Add**
+puts someone on the item in a role or as a follower, and **Watch** makes you one), **Time** (your last entries and any
+timer that runs; **All time** has everyone's), **Development** (branches, merge requests, commits and tags) and
+**Related** (its requests and the other records it is on). The conversation is last.
+
+**Requirements** lists the project's requirements the item meets and how (implements, fixes, tests,
 deploys or delivers). **Link requirement** picks one of the project's, **Add requirement** records a new one and links
 the item to it, and **Unlink** removes the link, for those who may change the item.
 
@@ -89,21 +102,21 @@ the item to it, and **Unlink** removes the link, for those who may change the it
 The conversation shows each save of the item as one entry: who, when, and each thing it changed with its old
 and new value, the assignees, labels, links and plan items included; a note written in the same save is under its changes.
 Logged time, with the hours it left remaining, and, when the project uses code, the commits linked to the item are there too. The buttons above it show only
-**Comments**, **Changes**, **Time** or **Commits**; your choice stays for every item.
+**Comments**, **Changes**, **Time** or **Commits**; your choice stays for every item. **Show the changes** opens the change of
+the description line by line. A linked item, a parent or a project that you may not open is not named, and a client contact
+sees only the status changes.
 
 **Attach files** under a note sends files with it; a private note takes none. In a comment's menu, **Quote** starts a reply
 with its text and **Copy link** copies an address that opens the item at that comment. The smile under another person's note
-adds a reaction: like, thanks, insightful, agree or laugh. Nobody gets a notice of one, and a second click takes yours off. **Show the changes** opens the change of the
-description line by line. A linked item, a parent or a project that you may not open is not named, and a client contact
-sees only the status changes.
+adds a reaction: like, thanks, insightful, agree or laugh. Nobody gets a notice of one, and a second click takes yours off.
 
 Those who follow the item, its assignees and its reporter are told of a save made by someone else, in one notice that
 lists its changes. A bulk change or an import gives one notice for all its items and the duplicates it completes with
 them, with their number and the first five. A link between two items you are on gives one notice too. A note saved
-together with changes is quoted in their notice, for those who may read it.
-**Follow** in the conversation chooses what you hear of (messages, notes, activities, changes); turning **changes** off
-there stops these notices for an item you are assigned to or reported too. The topic **Work Item Changed** in
-**Notification settings** says how they reach you.
+together with changes is quoted in their notice, for those who may read it. Once you watch an item, **Notify me of**
+in **People** chooses what you hear of (messages, notes, activities, changes); turning **changes** off there stops
+these notices for an item you are assigned to or reported too. The topic **Work Item Changed** in **Notification
+settings** says how they reach you.
 
 ### Private notes
 

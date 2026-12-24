@@ -93,7 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
                 let find = ec.entity.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition(base.concat([openCond]), 'and'))
                 for (const row of find.limit(1000).list()) {
                     let risky = ['WehAtRisk', 'WehOffTrack'].includes(row.healthEnumId)
-                    if (!risky) {
+                    // not for a client contact: the numbers are of the hours worked and the costs
+                    if (!risky && !vis.isClient) {
                         const stats = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectStats').parameters({workEffort: row}).call() || {}
                         risky = !!(stats.projectWarning || stats.projectDanger)
                     }
@@ -172,7 +173,8 @@ along with this software (see the LICENSE.md file). If not, see
             first ProjectManager, else Manager), the status and the health (label and color), the work items (open, overdue,
             done of total, as a percent), the next open milestone, the hours (actual of the hours budget, else of the
             estimate), with withMoney the client budget used (get#ProjectStats), a warning when the hours pass the budget or
-            the numbers warn (hoursOver for the hours alone), the count of sub-projects, the last change. With sumSubProjects a program's items and hours sum
+            the numbers warn (hoursOver for the hours alone), the count of sub-projects, the last change. A client contact gets
+            the hours, and a warning from them, only of a project that shares its hours. With sumSubProjects a program's items and hours sum
             those of its sub-projects in the list.</description>
         <in-parameters>
             <parameter name="projectList" type="List"/>
@@ -221,10 +223,14 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 return stats
             }
+            const hoursShared = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js')
+                    .hoursShared(ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call())
+            const sharesHours = (id) => !hoursShared || hoursShared.has(id)
             const byId = new Map()
             for (const project of projects) {
                 const id = project.workEffortId
                 const stats = itemStats(id)
+                if (!sharesHours(id)) stats.actual = 0
                 byId.set(id, stats)
                 const client = parties(id, ['Customer'])[0]
                 const managers = parties(id, ['ProjectManager', 'Manager'])
@@ -274,6 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
                     hoursText: of > 0 ? hours(stats.actual) + ' ' + L('of') + ' ' + hours(of) + ' h' : (stats.actual > 0 ? hours(stats.actual) + ' h' : '—'),
                     hoursPercent: of > 0 ? Math.min(100, Math.round(stats.actual * 100 / of)) : 0,
                     itemsText: stats.open + (stats.overdue ? ' · ' + stats.overdue + ' ' + L('overdue') : '')})
+                if (!sharesHours(row.workEffortId)) Object.assign(row, {hoursActual: null, hoursText: '', hoursPercent: 0, hoursOver: false, warning: false})
             }
         ]]></script></actions>
     </service>
