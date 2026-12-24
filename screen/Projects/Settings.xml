@@ -16,7 +16,9 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProjectsSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="10" server-static="qvt" menu-image="sym_o_settings" menu-image-type="icon">
-    <subscreens default-item="Index"/>
+    <subscreens default-item="Index">
+        <subscreens-item name="CustomFields" location="component://mr-boss/screen/Shared/CustomFields.xml" menu-title="Custom fields" menu-index="30"/>
+    </subscreens>
     <widgets>
         <subscreens-active/>
     </widgets>

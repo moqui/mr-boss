@@ -1020,7 +1020,9 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="unlink" noun="ThreadRecord">
-        <description>Take a message off a record (unlink#CommunicationEventRecord), for a message the user reads.</description>
+        <description>Take a message off a record, for a message the user reads: a message of the user's own mail account
+            (unlink#CommunicationEventRecord), and any other by the rule of the record's timeline
+            (ironstone.shared.ChatterServices.unlink#Entry: its sender, or a user who may change the record).</description>
         <in-parameters>
             <parameter name="emailMessageId"/>
             <parameter name="communicationEventId"/>
@@ -1030,6 +1032,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="unlinked" type="Boolean"/></out-parameters>
         <actions><script><![CDATA[
             unlinked = false
+            let ownMail = false
             if (emailMessageId) {
                 ec.service.sync().name('org.moqui.mail.EmailClientServices.get#Thread').parameter('emailMessageId', emailMessageId).call()
                 if (ec.message.hasError()) return
@@ -1037,11 +1040,17 @@ along with this software (see the LICENSE.md file). If not, see
                         .selectField('communicationEventId').disableAuthz().list()[0]
                 if (!event) return
                 communicationEventId = event.communicationEventId
+                const mail = ec.entity.find('moqui.basic.email.EmailMessage').condition('emailMessageId', emailMessageId)
+                        .selectField('emailAccountId').disableAuthz().one()
+                const account = mail?.emailAccountId ? ec.entity.find('moqui.basic.email.EmailAccount')
+                        .condition('emailAccountId', mail.emailAccountId).disableAuthz().one() : null
+                ownMail = !!account?.ownerUserId && account.ownerUserId === ec.user.userId
             } else if (communicationEventId) {
                 ec.service.sync().name('mantle.party.CommunicationServices.get#InternalThread').parameter('communicationEventId', communicationEventId).call()
                 if (ec.message.hasError()) return
             } else { ec.message.addError('Which message?'); return }
-            const out = ec.service.sync().name('mantle.party.CommunicationServices.unlink#CommunicationEventRecord').parameters({
+            const out = ec.service.sync().name(ownMail ? 'mantle.party.CommunicationServices.unlink#CommunicationEventRecord'
+                    : 'ironstone.shared.ChatterServices.unlink#Entry').parameters({
                 communicationEventId: communicationEventId, recordEntityName: recordEntityName, recordId: recordId}).call()
             if (ec.message.hasError()) return
             unlinked = out.unlinked === true

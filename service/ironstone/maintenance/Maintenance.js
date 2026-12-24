@@ -1032,7 +1032,7 @@ const choiceSources = {
     }
 }
 // P9: the cost centres a work order may be charged to (its organization and the internal organizations rolling up to it) and
-// its organization's open projects, as Mantle's store#MaintenanceWorkOrder admits them.
+// its organization's open projects that the user sees, as Mantle's store#MaintenanceWorkOrder admits them.
 function chargeOptions(userScope, term, selected, p, kind) {
     const organizationPartyId = p?.organizationPartyId
     if (!organizationPartyId || !covers(userScope, organizationPartyId)) return []
@@ -1048,21 +1048,31 @@ function chargeOptions(userScope, term, selected, p, kind) {
         options = ids
             .map(partyId => ({value: partyId, label: partyLabel(partyId)}))
             .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
-    } else
+    } else {
+        const seen = ec.service.sync().name("mantle.work.ProjectServices.get#VisibleProjectInfo").call() || {}
+        const visible = Array.from(seen.visibleProjectIds || [])
+        const projects = find("mantle.work.effort.WorkEffort", {workEffortTypeEnumId: "WetProject", ownerPartyId: organizationPartyId})
+        if (!seen.allProjects) projects.condition("workEffortId", "in", visible.length ? visible : ["_NA_"])
         options = Array.from(
-            find("mantle.work.effort.WorkEffort", {workEffortTypeEnumId: "WetProject", ownerPartyId: organizationPartyId})
+            projects
                 .condition("statusId", "not-in", ["WeClosed", "WeCancelled", "WeComplete"])
                 .condition(termCondition(term, ["workEffortId", "workEffortName"]))
                 .orderBy("workEffortName")
                 .limit(choiceLimit)
                 .list()
         ).map(row => ({value: row.workEffortId, label: row.workEffortName || row.workEffortId}))
+    }
     options = options.slice(0, choiceLimit)
+    // the project chosen before, closed or not: one of the organization, named to who sees it, else its id
+    const ownProject = id => {
+        const project = one("mantle.work.effort.WorkEffort", {workEffortId: id})
+        return project?.workEffortTypeEnumId === "WetProject" && project.ownerPartyId === organizationPartyId
+    }
     return withSelected(
         options,
         selected,
-        id => (kind === "costCenter" ? !!one("mantle.party.PartyRole", {partyId: id, roleTypeId: "OrgInternal"}) : !!one("mantle.work.effort.WorkEffort", {workEffortId: id})),
-        id => (kind === "costCenter" ? partyLabel(id) : one("mantle.work.effort.WorkEffort", {workEffortId: id})?.workEffortName || id)
+        id => (kind === "costCenter" ? !!one("mantle.party.PartyRole", {partyId: id, roleTypeId: "OrgInternal"}) : ownProject(id)),
+        id => (kind === "costCenter" ? partyLabel(id) : maintenanceAccess.projectName(id))
     )
 }
 // Products by id or name, of an asset type (or types) when one is named (equipment models, parts), with the selected one.

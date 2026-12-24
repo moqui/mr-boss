@@ -33,6 +33,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" text="The labels work items take, their colors, and merging two." style="m-muted"/>
                 <link url="../Labels" text="Labels" icon="sym_o_label"/>
             </box-body></container-box></row-col>
+            <row-col md="4" sm="6"><container-box><box-header title="Custom fields"/><box-body>
+                <label type="p" text="Fields of your own on work items: what each holds, where it shows and who sees it." style="m-muted"/>
+                <link url="../CustomFields" text="Custom fields" icon="sym_o_playlist_add"/>
+            </box-body></container-box></row-col>
             <row-col md="4" sm="6"><container-box><box-header title="Templates"/><box-body>
                 <label type="p" text="Project templates: the work items, members and settings a new project starts from." style="m-muted"/>
                 <link url="../Templates" text="Templates" icon="sym_o_content_paste"/>

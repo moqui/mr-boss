@@ -338,7 +338,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (row != null && row.workEffortTypeEnumId === 'WetSprint' && row.rootWorkEffortId) {
                 const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: row.rootWorkEffortId, need: 'none'}).call() || {}
                 canView = !!access.canView; canUpdate = !!access.canUpdate; canManage = !!access.canManage
-                if (canView) { sprint = row.getMap(); project = access.project }
+                if (canView) { sprint = ec.resource.script('component://mr-mantle/service/mantle/Access.js').workFields(row.getMap()); project = access.project }
             }
             if (need === 'none') return
             if (!canView) { ec.message.addError(ec.resource.expand('Sprint ${workEffortId} is not available', '', {workEffortId})); return }
@@ -582,9 +582,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (row != null && types.includes(row.workEffortTypeEnumId) && row.rootWorkEffortId) {
                 const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: row.rootWorkEffortId, need: 'none'}).call() || {}
                 canView = !!access.canView; canUpdate = !!access.canUpdate; canManage = !!access.canManage
-                if (canView) { plan = row.getMap(); project = access.project }
-                // a client contact: no cost of it (design-projects.md §1.1; impl-projects.md P10)
-                if (plan && ec.user.hasPermission('PROJECT_CLIENT')) for (const field of ['actualCost', 'actualClientCost', 'totalClientCostAllowed', 'costUomId']) delete plan[field]
+                // its costs are for those who manage money, never a client contact (design-projects.md §1.1; impl-projects.md P10)
+                if (canView) { plan = ec.resource.script('component://mr-mantle/service/mantle/Access.js').workFields(row.getMap()); project = access.project }
+                if (plan && ec.user.hasPermission('PROJECT_CLIENT')) delete plan.costUomId
             }
             if (need === 'none') return
             const label = ec.l10n.localize(kind === 'release' ? 'Release' : kind === 'milestone' ? 'Milestone' : 'Plan item')

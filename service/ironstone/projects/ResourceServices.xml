@@ -193,7 +193,8 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
             if (shiftDays) { from = shift(access.allocation.fromDate, Number(shiftDays)); thru = shift(access.allocation.thruDate, Number(shiftDays)) }
             const out = ec.service.sync().name('mantle.work.ResourceServices.update#Allocation').parameters({workEffortAllocationId: workEffortAllocationId,
                 fromDate: from, thruDate: thru}).call() || {}
-            if (!ec.message.hasError()) message = ec.l10n.localize('Allocation moved')
+            // one the user asked for or wrote, moved past its days, is requested again: that message says so
+            if (!ec.message.hasError()) message = out.statusId === access.allocation.statusId ? ec.l10n.localize('Allocation moved') : out.message
         ]]></script></actions>
     </service>
 
