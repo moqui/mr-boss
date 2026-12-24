@@ -443,7 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="overview" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             overview = {updateList: [], milestoneList: [], statusCountList: [], topItemList: [], timeBudget: null, memberList: [], repositoryList: [],
-                activityList: [], activityMore: false, failedBoxes: []}
+                activityList: [], failedBoxes: []}
             const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
             if (ec.message.hasError()) return
             const project = access.project
@@ -589,11 +589,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             })
             box('activity', () => {
-                const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectActivity').parameters({workEffortId: workEffortId, pageSize: 10}).call() || {}
-                overview.activityList = Array.from(out.activityList || []).map((entry) => Object.assign({}, entry, {whenText: entry.date ? ec.l10n.format(new Date(entry.date), 'MMM d, h:mm a') : '',
-                    itemUrl: entry.workEffortId === workEffortId ? '' : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId),
-                    icon: {status: 'sym_o_flag', comment: 'sym_o_chat_bubble', update: 'sym_o_campaign', commit: 'sym_o_commit'}[entry.kind] || 'sym_o_history'}))
-                overview.activityMore = !!out.hasMore
+                overview.activityList = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectActivity.js').latest(workEffortId, 10)
             })
         ]]></script></actions>
     </service>
@@ -1294,16 +1290,12 @@ along with this software (see the LICENSE.md file). If not, see
                     .map((row) => row.getMap()) : []
             part('activity', () => {
                 const entries = []
-                for (const project of open.slice(0, 6)) {
-                    const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectActivity').parameters({workEffortId: project.workEffortId, pageSize: 10}).call() || {}
-                    for (const entry of Array.from(out.activityList || [])) entries.push(Object.assign({}, entry, {projectId: project.workEffortId,
-                        projectName: project.workEffortName || project.workEffortId}))
-                }
+                const {latest} = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectActivity.js')
+                for (const project of open.slice(0, 6)) for (const entry of latest(project.workEffortId, 10))
+                    entries.push({...entry, projectId: project.workEffortId, projectName: project.workEffortName || project.workEffortId,
+                        url: entry.itemUrl || '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(project.workEffortId)})
                 entries.sort((a, b) => b.date - a.date)
-                home.activityList = entries.slice(0, 10).map((entry) => Object.assign(entry, {whenText: entry.date ? ec.l10n.format(new Date(entry.date), 'MMM d, h:mm a') : '',
-                    url: entry.workEffortId === entry.projectId ? '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(entry.projectId)
-                        : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId),
-                    icon: {status: 'sym_o_flag', comment: 'sym_o_chat_bubble', update: 'sym_o_campaign', commit: 'sym_o_commit'}[entry.kind] || 'sym_o_history'}))
+                home.activityList = entries.slice(0, 10)
             })
             part('projects', () => {
                 home.projectList = ec.service.sync().name('ironstone.projects.ProjectServices.decorate#ProjectRows').parameters({projectList: open, withMoney: managers}).call()?.rowList || []
@@ -1337,8 +1329,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>
             The work item types (design-projects.md §12 WorkItemTypes): the purposes a work item may take (WorkEffortPurpose
             under WetTask, not To Do, Communication or Placeholder, and Support, Research, Development and Deployment), each
-            with its label, its icon (the organization's choice, else the standard one) and whether it is offered, with its
-            place. The offered types are the project's when rootWorkEffortId is given (its own, else the
+            with its label, its icon (the organization's choice, else the standard one), the organization's template of its
+            description and whether it is offered, with its place. The offered types are the project's when rootWorkEffortId is given (its own, else the
             organization's), else the organization's ProjWorkItemTypes offered; with no setting Task, Bug Fix, New Feature,
             Feature Enhancement, Document and Support. offeredList is the offered types in order.
         </description>
@@ -1359,6 +1351,7 @@ along with this software (see the LICENSE.md file). If not, see
             let appSetting = {}
             if (organizationPartyId)
                 appSetting = ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('setting', {organizationPartyId, settingTypeId: 'ProjWorkItemTypes'}).setting || {}
+            const templates = appSetting.templates || {}
             const chosenIcons = appSetting.icons && typeof appSetting.icons === 'object' ? appSetting.icons : {}
             let offered = null
             if (rootWorkEffortId) {
@@ -1373,7 +1366,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (const row of candidates) {
                 const at = offered.indexOf(row.enumId)
                 typeList.push({enumId: row.enumId, label: row.description || row.enumId, icon: chosenIcons[row.enumId] || icons[row.enumId] || 'sym_o_task_alt',
-                    offered: at >= 0, sequence: at >= 0 ? at + 1 : null, isOwn: !icons[row.enumId] && row.enumId.startsWith('WepOrg')})
+                    template: templates[row.enumId] || '', offered: at >= 0, sequence: at >= 0 ? at + 1 : null, isOwn: !icons[row.enumId] && row.enumId.startsWith('WepOrg')})
             }
             typeList.sort((a, b) => (a.offered === b.offered ? 0 : a.offered ? -1 : 1) || (a.sequence ?? 0) - (b.sequence ?? 0) || a.label.localeCompare(b.label))
             offeredList = offered.map((id) => typeList.find((row) => row.enumId === id)).filter((row) => row)
@@ -1381,19 +1374,24 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="store" noun="WorkItemTypes">
         <description>The organization's work item types (the setting ProjWorkItemTypes, ProjectPolicy.js: offered, the types in
-            order as a comma list; icons, the icon chosen for a type when it is not the standard one). offered a list or
-            comma text; icons a map of enumId to a Material Symbols name. For the Projects managers.</description>
+            order as a comma list; icons, the icon chosen for a type when it is not the standard one; templates, the text a new
+            item's description starts with, by type). offered a list or comma text; icons a map of enumId to a Material Symbols
+            name, templates one of enumId to Markdown (empty takes it out); what is left out stays. For the Projects
+            managers.</description>
         <in-parameters>
             <parameter name="offered" type="Object"/>
             <parameter name="icons" type="Map"/>
+            <parameter name="templates" type="Map" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
             if (ec.message.hasError()) return
-            const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').call() || {}
-            const orgId = info.organizationPartyId
+            const orgId = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call()?.organizationPartyId
             if (!orgId) { ec.message.addError(ec.l10n.localize('You belong to no organization, so there is nowhere to keep the setting')); return }
+            // two who save at once: the second waits here, then adds to what the first saved
+            ec.entity.find('mantle.party.Party').condition('partyId', orgId).forUpdate(true).disableAuthz().one()
+            const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').call() || {}
             const known = Array.from(info.typeList || []).map((row) => row.enumId)
             const list = (offered == null ? Array.from(info.offeredList || []).map((row) => row.enumId) : (Array.isArray(offered) ? offered : (typeof offered === 'object' && offered.length != null
                     ? Array.from(offered) : String(offered).split(',')))).map((id) => String(id).trim()).filter((id) => id)
@@ -1410,6 +1408,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (icon) iconMap[id] = String(icon); else delete iconMap[id]
             }
             if (Object.keys(iconMap).length) value.icons = iconMap
+            value.templates = Object.assign({}, current.templates || {})
+            for (const [id, template] of Object.entries(templates || {})) if (known.includes(id)) value.templates[id] = String(template ?? '').replace(/\r\n?/g, '\n').trim()
             policy.execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjWorkItemTypes', setting: value, changeReason: 'Work item types'})
             if (!ec.message.hasError()) message = ec.l10n.localize('Work item types saved')
         ]]></script></actions>

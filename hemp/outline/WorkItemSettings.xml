@@ -22,12 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Templates.xml"/>
     <section id="s0miw" title="Work item settings">
         <element id="ey4kt" kind="table" label="Work item types">
-            <interaction>which are offered and in which order, and kinds of the organization's own</interaction>
+            <interaction>which are offered and in which order, the text the description of a new one starts with, and
+                kinds of the organization's own</interaction>
             <link type="designs" ref="story/SetUpApp#ayorb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#NewType"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeIcon"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeTemplate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#changeType:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#saveTemplate:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#createType:post"/>
         </element>
         <element id="en068" kind="table" label="Workflows">

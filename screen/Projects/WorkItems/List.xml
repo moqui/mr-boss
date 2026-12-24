@@ -153,6 +153,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="moveWorkItem" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
+            // an item under one the user may not see is shown at the top level: a move there would take it out unseen
+            const under = parentWorkEffortId || ec.message.hasError() ? null
+                : ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()?.parentWorkEffortId
+            if (under && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(under))
+                ec.message.addError(ec.resource.expand('${id} is under an item you may not see: choose another parent, or edit it to take it out', '', {id: workEffortId}))
             if (!ec.message.hasError()) ec.service.sync().name('mantle.work.TaskServices.move#Task').parameters({workEffortId: workEffortId,
                 parentWorkEffortId: parentWorkEffortId || null, previousSiblingId: previousSiblingId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success',
@@ -285,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                 statusOptions = Array.from(ec.entity.find('moqui.basic.StatusItem').condition('statusTypeId', 'WorkEffort').useCache(true).orderBy('sequenceNum').list(),
                     ({statusId, description}) => ({key: statusId, text: description}))
                 doneStatusIds = edit.DONE
+                ;({partOptions: copyPartOptions, parts: copyParts} = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCopy.js').parts())
                 canNotePrivately = ec.user.hasPermission('RECORD_NOTE_PRIVATE_ADD')
                 const partyId = ec.user.userAccount?.partyId
                 timedIds = new Set(partyId ? Array.from(ec.entity.find('mantle.work.time.TimeEntry').condition('partyId', partyId).condition('thruDate', 'is-null', null)
@@ -528,6 +534,16 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="toProjectId"><default-field title="Project"><drop-down><dynamic-options transition="findOptions" parameter-map="{field:'rootWorkEffortId', use:'change'}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                         </form-single></action>
+                    <action><dialog button-text="Copy" button-icon="sym_o_content_copy" title="Copy the selected work items, each beside its original or to a project"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
+                        <form-single name="BulkCopy" transition="bulkAction">
+                            <field name="bulk" from="'copy'"><default-field><hidden/></default-field></field>
+                            <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
+                            <field name="operationKey" from="StringUtilities.getRandomString(12)"><default-field><hidden/></default-field></field>
+                            <field name="toProjectId"><default-field title="Project (empty: each one's own)"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'rootWorkEffortId', use:'change'}"/></drop-down></default-field></field>
+                            <field name="copyParts" from="copyParts"><default-field title="With"><check><list-options list="copyPartOptions" key="${key}" text="${text}"/></check></default-field></field>
+                            <field name="submitButton"><default-field title="Copy"><submit/></default-field></field>
+                        </form-single></action>
                     <action><dialog button-text="Delete" button-icon="sym_o_delete" title="Delete the selected work items (those with no time, sub-items, comments or files)"/>
                         <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkDelete" transition="bulkAction">
@@ -610,7 +626,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <render-mode><text type="qvt"><![CDATA[</span>]]></text><text type="tui" template="false">[]</text></render-mode>
                     </conditional-field>
                     <conditional-field condition="canUpdate &amp;&amp; isOpen">
-                        <dynamic-dialog id="RowPeople_${workEffortId}" button-text="${assigneeText}" title="Assignees of ${workEffortId}" button-style="m-btn-flat" width="640" transition="//Projects/WorkItems/WorkItemDetail/Edit"
+                        <dynamic-dialog id="RowPeople_${workEffortId}" button-text="${assigneeText}" title="Assignees of ${workEffortId}" tooltip="Change the assignees of ${workEffortId}" button-style="m-btn-flat" width="640" transition="//Projects/WorkItems/WorkItemDetail/Edit"
                                 parameter-map="{workEffortId:workEffortId, fields:'assignees', listFind:keepJson, listProjectId:listProjectId}"/>
                     </conditional-field>
                     <default-field title="Assignees"><display text="${assigneeText || ''}"/></default-field></field>
@@ -702,6 +718,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{rootWorkEffortId:rootWorkEffortId, parent:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
                         <link url="rowTimer" link-type="hidden-form" text="${timedIds.has(workEffortId) ? 'Stop timer' : 'Start timer'}" icon="sym_o_timer" condition="isOpen"
                                 parameter-map="{timedId:workEffortId, timer:(timedIds.has(workEffortId) ? 'stop' : 'start'), keep:keepJson}"/>
+                        <dynamic-dialog id="RowCopy_${workEffortId}" button-text="Copy" icon="sym_o_content_copy" title="Copy ${workEffortId}" width="560" transition="//Projects/WorkItems/WorkItemDetail/Copy"
+                                parameter-map="{workEffortId:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
                     </button-menu>
                 </default-field></field>
                 <!-- the branch totals, which the tree alone shows -->

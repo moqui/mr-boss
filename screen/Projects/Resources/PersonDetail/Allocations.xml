@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <status-chip text="${statusLabel ?? ''}" color="${statusColor}"/></default-field></field>
                 <field name="comments"><default-field title="Note"><display/></default-field></field>
                 <field name="edit" align="right"><default-field title="">
-                    <dynamic-dialog id="PersonEditAllocation" button-text="" icon="sym_o_edit" transition="../EditAllocation" width="600" title="Edit allocation"
+                    <dynamic-dialog id="PersonEditAllocation" button-text="" icon="sym_o_edit" tooltip="Edit the allocation on ${projectName}" transition="../EditAllocation" width="600" title="Edit allocation"
                             parameter-map="{workEffortAllocationId:workEffortAllocationId}" condition="canChange"/></default-field></field>
                 <columns type="mobile">
                     <column><field-ref name="projectName"/><field-ref name="periodText"/></column>

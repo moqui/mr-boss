@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- WorkItemTypes (design-projects.md §12 WorkItemTypes; style-guide §3.9 Settings): the organization's work item types (the setting
     ProjWorkItemTypes: the types offered in their order and the icons chosen), each type's icon, label, whether it is offered and
-    its place (Offer or Stop offering, Up and Down, Icon), and NewType: a type of the organization's own (a WorkEffortPurpose under
+    its place (Offer or Stop offering, Up and Down, Icon), the template of its description (Template), and NewType: a type of the organization's own (a WorkEffortPurpose under
     WetTask). A project offers these unless it chooses its own in its settings; QuickCreate and the WorkItems
     quick add offer them. Service: ironstone.projects.ProjectServices get#WorkItemTypes, store#WorkItemTypes, create#WorkItemType. -->
 <!-- hemp: mr-boss:outline/WorkItemSettings -->
@@ -36,6 +36,13 @@ along with this software (see the LICENSE.md file). If not, see
                 icons: change === 'icon' ? Object.fromEntries([[enumId, icon || '']]) : null}).call()
             if (!ec.message.hasError()) ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#ey4kt -->
+    <transition name="saveTemplate" method="post">
+        <service-call name="ironstone.projects.ProjectServices.store#WorkItemTypes" in-map="{templates:{[enumId]:template || ''}}" out-map="typeOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(typeOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
@@ -109,6 +116,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 <option key="sym_o_code" text="Code"/><option key="sym_o_design_services" text="Design"/><option key="sym_o_campaign" text="Campaign"/>
                                 <option key="sym_o_build" text="Build"/><option key="sym_o_security" text="Security"/><option key="sym_o_speed" text="Performance"/>
                                 <option key="sym_o_gavel" text="Legal"/><option key="sym_o_school" text="Training"/><option key="sym_o_event" text="Event"/></drop-down></default-field></field>
+                            <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                        </form-single>
+                    </container-dialog>
+                    <container-dialog id="TypeTemplateDialog" button-text="${template ? 'Template' : 'Add template'}" icon="sym_o_article" width="720" title="What the description of a new ${label} starts with">
+                        <!-- hemp: mr-boss:outline/WorkItemSettings#ey4kt -->
+                        <form-single name="TypeTemplate" transition="saveTemplate">
+                            <field name="enumId"><default-field><hidden/></default-field></field>
+                            <field name="template"><default-field title="Description (empty: none)"><text-area rows="10" cols="80" editor-type="md"/></default-field></field>
                             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                         </form-single>
                     </container-dialog></default-field></field>

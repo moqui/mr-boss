@@ -155,7 +155,7 @@ const FILTERS = [
     [{text: "counted%50"}, 0], [{text: "counted_50"}, 0], [{text: "Counted 50"}, 11],
     [{due_from: dayText(-4), due_thru: dayText(-2)}, 2], [{without: "due"}, 508], [{without: "due", without_not: "Y"}, 2], [{without: "start,estimate"}, 509],
     [{start_from: dayText(0)}, 1], [{created_period: "30d", created_poffset: "-1"}, 1], [{updated_period: "7d"}, 510], [{closed_period: "7d", closed_poffset: "-1"}, 5], [{percent_from: "100"}, 10], [{percent_from: "50", percent_thru: "70"}, 500],
-    [{estimate_from: "2"}, 0], [{estimate_from: "1", estimate_thru: "1.5"}, 510], [{topLevel: "Y"}, 400], [{underWorkEffortId: "BCNT-1"}, 110], [{recurring: "Y"}, 0],
+    [{estimate_from: "2"}, 0], [{estimate_from: "1", estimate_thru: "1.5"}, 510], [{topLevel: "Y"}, 398], [{underWorkEffortId: "BCNT-1"}, 110], [{recurring: "Y"}, 0],
     [{releaseId: "BCNT-R1", labelId: "BOSS_DEMO_LBL_UI", priorityBand: "5"}, 1],
 ]
 feature("counts, sums, filters, groups and rows are of every item of the find the user sees, an item with two assignees once; an export has them all and the board 500", {
@@ -168,7 +168,7 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
         sql(`${effort}, organization_party_id) VALUES ('${projectId}', '${projectId}', 'BOSS_TEST counts', 'WetProject', 'WeInProgress', 'WevWorkGroup', now(), 'ORG_ZIZI_SERVICES')`)
         sql(`${effort}, parent_work_effort_id, priority, estimated_work_time, remaining_work_time, actual_work_time, estimated_completion_date) SELECT '${projectId}-' || i, '${projectId}',
             'BOSS_TEST counted ' || i, 'WetTask', CASE WHEN i <= 10 THEN 'WeComplete' ELSE 'WeInProgress' END, CASE WHEN i = 20 THEN 'WevRestricted' ELSE 'WevWorkGroup' END, now(),
-            CASE WHEN i > 400 THEN '${projectId}-1' END, 5, 1.5, 0.5, 1, CASE WHEN i IN (15, 16) THEN now() - interval '3 days' END FROM generate_series(1, 510) i`)
+            CASE WHEN i > 400 THEN '${projectId}-1' WHEN i IN (28, 29) THEN '${projectId}-20' END, 5, 1.5, 0.5, 1, CASE WHEN i IN (15, 16) THEN now() - interval '3 days' END FROM generate_series(1, 510) i`)
         sql(`UPDATE work_effort SET actual_completion_date = CASE WHEN work_effort_id <= '${projectId}-5' AND length(work_effort_id) = 6 THEN now() - interval '1 day' END,
             resolution_enum_id = CASE WHEN work_effort_id IN ('${projectId}-1', '${projectId}-2', '${projectId}-3') THEN 'WerCompleted' END,
             estimated_start_date = CASE WHEN work_effort_id = '${projectId}-30' THEN now() + interval '1 day' END, created_date = CASE WHEN work_effort_id = '${projectId}-50' THEN now() - interval '10 days' END,
@@ -209,7 +209,12 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
                 parts: pageOf(projectId + "-1", "Projects", {shownSubItems: 100}).subItems,
                 board: told({list: "all", pageNoLimit: true, maxRows: 500, fields: "workEffortName"}),
                 lines: csv.split("\n").filter((line) => line.startsWith(projectId)).map((line) => line.split(",")[0]),
-                ...as("joe.developer", () => ({joe: told({}), joesOwn: told({list: "mine"}), joeAssigned: told({assigneePartyId: "ORG_ZIZI_JD,EX_JOHN_DOE"})})),
+                ...as("joe.developer", () => ({joe: told({}), joesOwn: told({list: "mine"}), joeAssigned: told({assigneePartyId: "ORG_ZIZI_JD,EX_JOHN_DOE"}),
+                    // items 28 and 29 are under the Restricted one
+                    unseen: [{topLevel: "Y"}, {underWorkEffortId: "BCNT-20"}, {underWorkEffortId: "BCNT-1"}].map((filters) => told({list: "all", withCounts: false, filters}).rows).concat(told({list: "all", parentWorkEffortId: "BCNT-20"}).rows),
+                    moved: ask(FIND, {rootWorkEffortId: projectId, list: "all", filters: {keys: "BCNT-28,BCNT-402"}, orderByField: "workEffortId"}).rowList.map((row) => [row.parentWorkEffortId, row.parentName]),
+                    kept: [post("WorkItems/List/moveWorkItem", {workEffortId: "BCNT-28", parentWorkEffortId: "", previousSiblingId: "BCNT-27"}).errors, one("mantle.work.effort.WorkEffort", {workEffortId: "BCNT-28"}).parentWorkEffortId],
+                    tops: Array.from(sys(() => call("mantle.work.ProjectServices.get#WorkItemTree", {rootWorkEffortId: projectId, topLevel: true})).workItemList).filter((row) => ["BCNT-1", "BCNT-20", "BCNT-28"].includes(row.workEffortId)).map((row) => [row.workEffortId, row.parentWorkEffortId])})),
                 stranger: as("bob.developer", () => told({list: "all"})),
             }
         } finally {
@@ -217,7 +222,7 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
             sql(`DELETE FROM work_effort WHERE root_work_effort_id = '${projectId}'`)
         }
     },
-    then({chosen, places, plans, manager, all, mine, found, byRelease, byAssignee, sorted, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
+    then({chosen, places, plans, manager, all, mine, found, byRelease, byAssignee, sorted, parts, board, lines, joe, joesOwn, joeAssigned, unseen, moved, kept, tops, stranger}) {
         [chosen.milestoneId, chosen.releaseId] == [["BCNT-20", "BCNT-21"].map((key) => ({key, text: key})), [{key: "BCNT-R1", text: "BOSS_TEST z"}]]
         chosen.assigneePartyId.map(({key, text}) => [key, text === key]) == [["CustJqp", true], ["ORG_ZIZI_BD", false]]
         places == [["BCNT", "BCNT", "BCNT", "BCNT-R1", null], ["BCNT", "BCNT", "BCNT", "BCNT-R2", null], [null, "ACME,BCNT", "BCNT", null, null], [null, "", "BCNT", null, null],
@@ -242,6 +247,10 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
         [joe.all, joe.open, joe.mine, joe.unassigned, joe.estimatedText] == [509, 499, 2, 497, "748.5"]
         joesOwn.first == ["BCNT-11", "BCNT-12"]
         [joeAssigned.rows, joeAssigned.estimatedText] == [2, "3"]
+        unseen == [399, 0, 110, 0]
+        moved == [[null, ""], ["BCNT-1", "BOSS_TEST counted 1"]]
+        [kept[0].includes("under an item you may not see"), kept[1]] == [true, "BCNT-20"]
+        tops == [["BCNT-1", null], ["BCNT-28", null]]
         [stranger.rows, stranger.all, stranger.given] == [0, 0, 0]
         [board.rows, board.given] == [510, 500]
         [parts.total, parts.list.length, parts.next, parts.moreText] == [110, 100, 200, "Show all 110"]
