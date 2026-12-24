@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (term && !(String(room.facilityName || '') + ' ' + (site || '')).toLowerCase().includes(term)) continue
                     if (minCapacity > 0 && !(room.capacity != null && toNumber(room.capacity) >= minCapacity)) continue
                     const approvers = Array.from(new Set(Array.from(ec.entity.find('mantle.facility.FacilityParty').condition('facilityId', room.facilityId)
-                            .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()).map((row) => row.partyId)))
+                            .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).disableAuthz().list()).map((row) => row.partyId)))
                     resourceList.push(Object.assign({resourceType: 'room', resourceId: room.facilityId, key: 'room|' + room.facilityId,
                         name: room.facilityName || room.facilityId, typeLabel: L('Meeting room'), icon: 'sym_o_meeting_room', site: site,
                         description: room.description || null, capacity: room.capacity != null ? toNumber(room.capacity) : null,
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const site = siteOf(asset.facilityId)
                     if (term && !(String(asset.assetName || '') + ' ' + (site || '')).toLowerCase().includes(term)) continue
                     const approvers = Array.from(new Set(Array.from(ec.entity.find('mantle.product.asset.AssetPartyAssignment').condition('assetId', asset.assetId)
-                            .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()).map((row) => row.partyId)))
+                            .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).disableAuthz().list()).map((row) => row.partyId)))
                     const classLabel = asset.classEnumId ? ec.entity.find('moqui.basic.Enumeration').condition('enumId', asset.classEnumId).useCache(true).one()?.description : null
                     resourceList.push(Object.assign({resourceType: 'equipment', resourceId: asset.assetId, key: 'equipment|' + asset.assetId,
                         name: asset.assetName || asset.assetId, typeLabel: classLabel || L('Equipment'), icon: 'sym_o_devices', site: site,
