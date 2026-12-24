@@ -20,6 +20,13 @@ function mayAdd(projectId) {
         (Array.from(seen.visibleProjectIds || []).includes(projectId) && ec.user.hasPermission("PROJECT_MANAGE"))
     )
 }
+// The task, or a refusal when its key made another one, as from a form that was changed after it was saved.
+function created(fields) {
+    const made = call("mantle.work.TaskServices.create#Task", fields)
+    if (!ec.message.getErrorsString()?.includes("OPERATION_KEY_CONFLICT")) return made
+    ec.message.clearErrors()
+    return refuse("This form already made a work item: open it again to make another")
+}
 // The rank after the last sibling; null when siblings have none, which the key then orders.
 function rankOf(rootWorkEffortId, parentWorkEffortId) {
     const siblings = () =>
@@ -79,7 +86,7 @@ function create(p) {
         // two presses at once: the second waits here, then finds the item of the first by its key
         if (p.operationKey)
             find("moqui.security.UserAccount", {userId: ec.user.userId}).selectField("userId").forUpdate(true).disableAuthz().one()
-        const made = call("mantle.work.TaskServices.create#Task", {
+        const made = created({
             ...fields,
             rootWorkEffortId: project,
             parentWorkEffortId: parent || null,

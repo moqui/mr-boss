@@ -457,10 +457,10 @@ feature("the New form makes an item with all its fields once, whatever is presse
         const joe = as("joe.developer", () => ({ made: create({ rootWorkEffortId: "HIRE", parent: "", operationKey: "BOSS_TEST_JOE" }).errors,
             options: ["type", "assignees", "sprint", "parent"].map((field) => post("WorkItems/NewItem/options", { rootWorkEffortId: "HIRE", field }, "get").json.length) }))
         const parents = post("WorkItems/NewItem/options", { rootWorkEffortId: "IRON", field: "parent", term: "IRON-2" }, "get").json
-        return { asked, refused, none, first, again, items, form, people, plan, told, joe, parents, values: sys(() => ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js").values(id)),
+        return { changed, others: madeWith("BOSS_TEST Another").length, thrice, asked, refused, none, first, again, items, form, people, plan, told, joe, parents, values: sys(() => ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js").values(id)),
             history: sys(() => Array.from(ec.resource.script("component://mr-mantle/service/mantle/work/WorkHistory.js").entries(id, null, 50))).length }
     },
-    then({ asked, refused, none, first, again, items, form, people, plan, told, joe, parents, values, history }) {
+    then({ changed, others, thrice, asked, refused, none, first, again, items, form, people, plan, told, joe, parents, values, history }) {
         refused == ["A work item needs a title", "HTML not allowed including less-than (<), greater-than (>), etc symbols", "WepProductionRun is not a work item type",
             "It would be due Nov 30, before it starts Dec 1", "IRON-2 is in another project", "Another Company Making Everything has no user account to follow it with"]
         none == 0
@@ -477,6 +477,16 @@ feature("the New form makes an item with all its fields once, whatever is presse
         ({ ...values, ...Object.fromEntries(["title", "type", "description", "priority", "start", "due", "points", "estimate", "budget", "parent", "milestone", "release", "sprint", "labels", "assignees"]
             .map((field) => [field, asked[field]])) }) == values
         [values.remaining, values.status, values.visibility] == ["8", "WeInPlanning", "WevWorkGroup"]
+        const changed = create({ title: "BOSS_TEST Another" }).errors
+        // pressed three times at once: the first makes it, the others wait for it
+        sys(() => {
+            call("create#moqui.security.UserGroup", { userGroupId: "BOSS_TEST_NEW", description: "BOSS_TEST new" })
+            call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_TEST_NEW", userId: ec.user.userId, fromDate: 0 })
+            ec.resource.script("component://mr-mantle/test/ServiceGrants.js").services("BOSS_TEST_NEW", ["ironstone.projects.WorkItemServices.create#WorkItem"])
+        })
+        login("john.doe")
+        const thrice = [1, 2, 3].map(() => ec.service.async().name("ironstone.projects.WorkItemServices.create#WorkItem")
+            .parameters({ rootWorkEffortId: "IRON", values: { title: "BOSS_TEST Thrice" }, operationKey: "BOSS_TEST_3" }).callFuture()).map((made) => made.get()?.workEffortId)
         history == 1
         form.errors == ""
         ["'title':''", "'type':'WepFix'", "'priority':'5'", "'milestone':'IRON-MS-2'", "'sprint':'IRON-SP-2'", "'parent':'IRON-2'", "'labels':['BOSS_DEMO_LBL_UI']", "'due':''", "NewItem/create"].filter((part) => !form.output.includes(part)) == []
@@ -489,6 +499,9 @@ feature("QuickCreate's work item in the project of the screen context; QuickTime
         const forms = { workItem: render("apps/Projects/QuickCreate", { kind: "workItem", recordEntity: "mantle.work.effort.WorkEffort", recordId: "ACME" }),
             time: render("apps/Projects/QuickCreate", { kind: "time" }), project: render("apps/Projects/QuickProject", {}),
             teamProject: as("joe.developer", () => render("apps/Projects/QuickProject", {})) }
+        [!!thrice[0], new Set(thrice).size] == [true, 1]
+        changed == "This form already made a work item: open it again to make another"
+        others == 0
         const created = post("QuickCreate/createWorkItem", { rootWorkEffortId: "ACME", workEffortName: "BOSS_TEST Quick create item", purposeEnumId: "WepTask",
             assignToMe: "Y", priority: "2", estimatedCompletionDate: "2026-11-30", recordEntity: "mantle.party.Party", recordId: "ORG_ACME" })
         const item = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Quick create item" })[0] || null
