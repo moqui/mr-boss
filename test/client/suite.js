@@ -7,6 +7,7 @@ suite(
         "ProjectsDiffState",
         "ProjectsTimeAsync",
         "ProjectsResourcesAsync",
+        "ProjectsGitPush",
         "AccountingReceivablesWalk",
         "AccountingQuickClose",
         "ProgressAsync",
@@ -35,7 +36,8 @@ suite(
                 "InsightsClientFixtures",
                 "AdminClientFixtures",
                 "MarketingClientFixtures",
-                "SalesClientFixtures"
+                "SalesClientFixtures",
+                "ProjectsClientFixtures"
             ],
             conf: "conf/MoquiDevConf.xml",
             // the walks that send (invoices, reminders, the close) keep their mail in the capture (docs/Build-Test.md)

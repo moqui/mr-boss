@@ -20,6 +20,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="customerPartyId"/>
     <parameter name="appRoot"/>
+    <!-- the custom fields of the record (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <!-- Accounting's tab; Customer Service shows its own (impl-customer-service P3) -->
     <condition><expression>appRoot != 'CustomerService' &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Marketing'</expression></condition>
     <actions>
@@ -31,6 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new"
                     ignore-error="true"/>
         </if>
+        <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                .shown('mantle.party.Party', appRoot, customerFound ? customerPartyId : null)"/>
     </actions>
     <widgets>
         <section name="CustomerTabContact" condition="customerFound">
@@ -70,6 +75,10 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p"
                         style="m-muted"
                         condition="!customerDetail.contacts.length"/>
+                <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+                    <custom-fields entity-name="mantle.party.Party" record="recordFields.record" screen-path="${recordFields.path}"
+                            read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+                </box-body></container-box>
             </widgets>
         </section>
     </widgets>

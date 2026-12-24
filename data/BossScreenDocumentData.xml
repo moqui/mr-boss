@@ -286,6 +286,8 @@
             docTitle="Offboarding and account lifecycle" docLocation="component://mr-boss/docs/screen/admin/Offboarding.md"/>
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Admin/Access.xml" docIndex="200"
             docTitle="Groups, capabilities and access review" docLocation="component://mr-boss/docs/screen/admin/Groups-Access.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/CustomFields.xml" docIndex="200"
+            docTitle="Custom fields" docLocation="component://mr-boss/docs/screen/admin/Custom-Fields.md"/>
 
     <!-- Insights (docs/screen/insights) -->
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/Home.xml" docIndex="200"

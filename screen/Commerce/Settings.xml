@@ -22,6 +22,9 @@ along with this software (see the LICENSE.md file). If not, see
     <subscreens default-item="CheckoutSettings" always-use-full-path="true">
         <subscreens-item name="CheckoutSettings" location="component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml"
                 menu-title="Checkout" menu-index="1"/>
+        <!-- the custom fields of the app's records, for who changes its settings (RecordFields.js) -->
+        <subscreens-item name="CustomFields" location="component://mr-boss/screen/Shared/CustomFields.xml" menu-title="Custom fields" menu-index="2"
+                menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').changesSettings('Commerce')"/>
     </subscreens>
     <widgets>
         <subscreens-panel id="CommerceSettingsPanel" type="tab"/>

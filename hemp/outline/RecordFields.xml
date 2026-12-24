@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Fields of the business's own on records" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A field is placed on a record in an app, such as customers in Sales: on its page, its form for a new one and its
+        list. Such a field is a note of the business and no agreed term.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CustomFields.xml"/>
+    <section id="srf01" title="A record's page">
+        <element id="erf01" kind="form" label="Other details">
+            <shows>the fields that are on this page and for this kind of record, of those the user may see; nothing when there are
+                none</shows>
+            <interaction>Edit, for who may change the record on this page and one of the fields</interaction>
+            <response>a field that someone else changed meanwhile is refused with who and what; an approved or issued record's
+                fields change too, and the history has it</response>
+            <link type="designs" ref="story/SetUpApp#arf03"/>
+        </element>
+    </section>
+    <section id="srf02" title="Settings, in each app">
+        <element id="erf02" kind="table" label="Custom fields">
+            <shows>the fields of the app's records, with where each shows by record and app; in Admin those of every app</shows>
+            <interaction>made, changed and ended by who changes the app's settings, for its own records alone and with a limit to
+                groups of the app</interaction>
+            <link type="designs" ref="story/SetUpApp#arf03"/>
+            <link type="target" ref="tools:outline/CustomFields"/>
+        </element>
+    </section>
+</screen-outline>

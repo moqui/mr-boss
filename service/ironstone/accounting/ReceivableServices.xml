@@ -66,6 +66,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="dueThruDate" type="Timestamp"><description>Exclusive: the invoices due before it.</description></parameter>
             <parameter name="currencyUomId" type="String"/>
             <parameter name="text" type="String"/>
+            <parameter name="customFind" type="Map"><description>{place, values}: the custom fields the user finds and orders by
+                (mantle/record/CustomFieldFind.js). Each row has the values of those they see there.</description></parameter>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
         </in-parameters>
