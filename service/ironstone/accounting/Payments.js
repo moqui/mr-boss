@@ -99,6 +99,9 @@ const stateTitles = {
     void: ec.l10n.localize("Void payment")
 }
 const endActions = ["cancel", "void"]
+const recordsTaken = ec.l10n.localize(
+    "Nothing is sent: this records the amount the gateway has taken already, and delivers and posts the payment."
+)
 // The gateway actions: what each asks of the gateway and what an accepted answer does.
 const gatewayActions = {
     authorize: {
@@ -410,7 +413,11 @@ function detailContext(parameters) {
         .map(action => stateAction(action, action === statePrimary ? "primary" : "more", sourceVersion))
     const gatewayRows = ["authorize", "capture", "release"]
         .filter(action => gatewayList.includes(action))
-        .map(action => gatewayAction(action, action === gatewayPrimary ? "primary" : "more", payment, payment.amount))
+        .map(action => {
+            const row = gatewayAction(action, action === gatewayPrimary ? "primary" : "more", payment, payment.amount)
+            // of one the gateway took another amount of, a capture records that amount
+            return action === "capture" && takenThere ? {...row, amount: takenThere.amount, effectText: recordsTaken} : row
+        })
         .concat(cap.canGatewayRefund === true ? [gatewayAction("refund", "refunds", payment, refundable ?? "")] : [])
     const methodToken = id => tokenOf(id, array(result.maskedMethodRows).find(row => row.paymentMethodId === id)?.version)
     const organizationMethodId = payment.legPaymentMethodId || payment.organizationPaymentMethodId
@@ -720,9 +727,11 @@ function reviewPresentation(retained, kind = "state", organizationPartyId = null
                     : gateway
                       ? action === "refund"
                           ? ec.l10n.localize("An accepted refund delivers and posts a refund payment applied to this payment.")
-                          : action === "capture"
-                            ? ec.l10n.localize("An accepted capture delivers and posts this payment.")
-                            : ec.l10n.localize("No posting: the payment's status changes only.")
+                          : retained.recordsTaken
+                            ? recordsTaken
+                            : action === "capture"
+                              ? ec.l10n.localize("An accepted capture delivers and posts this payment.")
+                              : ec.l10n.localize("No posting: the payment's status changes only.")
                       : retained.postingSummary?.effect
             ]
         ]),
