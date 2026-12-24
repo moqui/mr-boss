@@ -42,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <actions>
                         <set field="so" from="orderPage.order"/>
                         <set field="recordFacts" from="orderPage.facts"/>
+                        <set field="linkedKinds" from="orderPage.linked"/>
                         <set field="can" from="orderPage.can"/>
                         <!-- in the Peek pane of a list: without the files, the conversation and what may be added -->
                         <set field="compact" from="peek == 'true'"/>
@@ -559,45 +560,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-box>
                                         </widgets>
                                     </section>
-                                    <section name="OrderLinked" condition="orderPage.linked.length">
-                                        <widgets>
-                                            <container-box>
-                                                <box-header title="Linked records"/>
-                                                <box-body-nopad>
-                                                    <section-iterate name="OrderLinkedKinds" list="orderPage.linked" entry="kind">
-                                                        <widgets>
-                                                            <label type="div" text="${kind.title} · ${kind.total}" style="text-weight-medium q-px-sm q-pt-sm"/>
-                                                            <container style="m-name-wraps">
-                                                                <form-list name="OrderLinkedRows" list="kind.rows" skip-form="true" skip-header="true" paginate="false">
-                                                                    <field name="text">
-                                                                        <default-field title="Record">
-                                                                            <link url="${url}" url-type="plain" text="${text}" link-type="anchor" condition="url"/>
-                                                                            <label text="${text}" type="span" condition="!url"/>
-                                                                            <label text="${note}" type="div" style="text-caption m-muted" condition="note"/>
-                                                                        </default-field>
-                                                                    </field>
-                                                                    <field name="statusText" align="right"><default-field title="State"><display/></default-field></field>
-                                                                </form-list>
-                                                            </container>
-                                                            <container-dialog id="OrderLinkedAll" button-text="All ${kind.total}" icon="sym_o_list" button-style="m-btn-flat" width="700"
-                                                                    title="${kind.title} of order ${orderId}" condition="kind.total &gt; kind.rows.length">
-                                                                <form-list name="OrderLinkedAllRows" list="kind.all" skip-form="true" paginate="false">
-                                                                    <field name="text">
-                                                                        <default-field title="Record">
-                                                                            <link url="${url}" url-type="plain" text="${text}" link-type="anchor" condition="url"/>
-                                                                            <label text="${text}" type="span" condition="!url"/>
-                                                                        </default-field>
-                                                                    </field>
-                                                                    <field name="note"><default-field title="About"><display/></default-field></field>
-                                                                    <field name="statusText"><default-field title="State"><display/></default-field></field>
-                                                                </form-list>
-                                                            </container-dialog>
-                                                        </widgets>
-                                                    </section-iterate>
-                                                </box-body-nopad>
-                                            </container-box>
-                                        </widgets>
-                                    </section>
+                                    <section-include name="LinkedRecords" location="component://mr-boss/template/OrderPageParts.xml"/>
                                     <record-files id="OrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"
                                             condition="orderPage.files.count &amp;&amp; !compact"/>
                                 </container>

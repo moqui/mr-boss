@@ -52,8 +52,10 @@ along with this software (see the LICENSE.md file). If not, see
                         WITHHELD:'Budget withheld', NONE:''}[approval.budgetResult] || ''"/>
             </actions>
             <widgets>
+                <section name="PurchasingOrderApprovalsShown"
+                        condition="approvalStateText || budgetText || po.actions.refuse || approvalStepRows.length || po.decisionRows.length"><widgets>
                 <container-box>
-                    <box-header title="Approvals · ${po.decisionRows.length}"/>
+                    <box-header title="Approvals${po.decisionRows.length ? ' · ' + po.decisionRows.length : ''}"/>
                     <box-toolbar>
                         <container-dialog id="PurchaseOrderRefuse" button-text="Refuse" icon="sym_o_block" width="520"
                                 title="Refuse purchase order ${orderId}" condition="po.actions.refuse">
@@ -93,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <label text="${state}${approvedByText ? ': ' + approvedByText : ''}" type="span"/>
                                         </default-field>
                                     </field>
-                                    <columns type="mobile">
+                                    <columns>
                                         <column><field-ref name="stepText"/><field-ref name="approverText"/></column>
                                         <column><field-ref name="state"/></column>
                                     </columns>
@@ -112,13 +114,14 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="availableText">
                                         <default-field title="Available"><display/></default-field>
                                     </field>
-                                    <columns type="mobile">
+                                    <columns>
                                         <column><field-ref name="glAccountId"/><field-ref name="decisionText"/></column>
                                         <column><field-ref name="requestedText"/><field-ref name="availableText"/></column>
                                     </columns>
                                 </form-list>
                             </widgets>
                         </section>
+                        <section name="PurchaseOrderDecisionsShown" condition="po.decisionRows.length"><widgets>
                         <form-list name="PurchaseOrderDecisions" list="po.decisionRows" skip-form="true" paginate="false">
                             <field name="decisionText">
                                 <default-field title="Decision">
@@ -130,15 +133,15 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="revisionText"><default-field title="Revision"><display/></default-field></field>
                             <field name="byText"><default-field title="By"><display/></default-field></field>
                             <field name="dateText"><default-field title="When"><display/></default-field></field>
-                            <columns type="mobile">
+                            <columns>
                                 <column><field-ref name="decisionText"/><field-ref name="byText"/></column>
                                 <column><field-ref name="dateText"/></column>
                             </columns>
                         </form-list>
-                        <label type="p" style="m-muted q-pa-sm q-mb-none" text="No approval decision yet."
-                                condition="!po.decisionRows.length"/>
+                        </widgets></section>
                     </box-body-nopad>
                 </container-box>
+                </widgets></section>
             </widgets>
         </section>
     </widgets>

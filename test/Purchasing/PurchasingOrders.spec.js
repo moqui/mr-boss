@@ -119,8 +119,10 @@ feature(
             render.output.includes('data-stage="OrderPlaced">Awaiting approval</span>')
             // the draft has no ship-to address: no View map (design-crosscut §3.32; MapLinks.js placeShown)
             !render.output.includes("View map")
-            // P4: the approvals section (template/PurchasingOrderApprovals.xml) of a draft
-            render.output.includes("No approval decision yet.")
+            // the approvals section (template/PurchasingOrderApprovals.xml) of a draft, with no empty box and no alert
+            render.output.includes("Approvals") && !render.output.includes("Supplier acknowledgement")
+            !render.output.includes("Bills and match") && !render.output.includes("Linked records")
+            !render.output.includes("m-box-warning") && !render.output.includes("Waiting for approval")
             Object.values(reader.actions).every(allowed => !allowed)
             reader.totalText == "Withheld"
             reader.itemRows[0].priceText == "Withheld"

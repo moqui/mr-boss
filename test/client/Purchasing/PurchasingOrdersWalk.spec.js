@@ -53,7 +53,7 @@ feature("a buyer creates and places a purchase order, an approver approves it, a
         waitForText(buyer, "Lines · 1")
         buyer.getByRole("button", {name: "Place", exact: true}).first().click()
         confirmAction(buyer)
-        waitForText(buyer, "Placed 20")
+        waitForText(buyer, "Waiting for approval")
 
         const approver = pages["purchasing.approve"]
         approver.goto("/qapps/Purchasing/Orders/OrderDetail?orderId=" + orderId).status == 200

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- What may be added to a purchase order's bills and payments on its page: the supplier's bill uploaded, a draft bill made, a prepayment
+    asked for. PurchasingOrderBills.xml includes the sections, in the toolbars of its boxes or, while the order has no bill or payment, below
+    them; it has their values and their transitions. -->
+<!-- hemp: mr-boss:outline/PurchaseOrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <widgets>
+        <section name="PurchasingOrderBillButtons">
+            <widgets>
+                <container-dialog id="PurchaseOrderUploadBill" button-text="Upload supplier bill"
+                        icon="sym_o_upload_file" width="560" title="Upload the supplier's bill for order ${orderId}"
+                        condition="ob.actions.uploadBill">
+                    <form-single name="PurchaseOrderUploadBillForm" transition="orderUploadBill" map="uploadValue">
+                        <field name="orderId"><default-field><hidden/></default-field></field>
+                        <field name="organizationPartyId"><default-field><hidden/></default-field></field>
+                        <field name="supplierPartyId"><default-field><hidden/></default-field></field>
+                        <field name="operationKey"><default-field><hidden/></default-field></field>
+                        <field name="referenceNumber">
+                            <default-field title="Supplier's bill number" required="true">
+                                <text-line/>
+                            </default-field>
+                        </field>
+                        <field name="invoiceDate">
+                            <default-field title="Bill date">
+                                <date-time type="date"/>
+                            </default-field>
+                        </field>
+                        <field name="amount">
+                            <default-field title="Amount">
+                                <text-line size="12"/>
+                            </default-field>
+                        </field>
+                        <field name="contentFile">
+                            <default-field title="Bill file">
+                                <file/>
+                            </default-field>
+                        </field>
+                        <field name="readBill">
+                            <conditional-field title="Read the bill" condition="billReader?.available">
+                                <check>
+                                    <option key="true" text="Fill the empty values from the file, read by the documents model, to check before approval"/>
+                                </check>
+                            </conditional-field>
+                            <default-field title="Read the bill">
+                                <display text="${billReader?.message || ''}"/>
+                            </default-field>
+                        </field>
+                        <field name="submitButton">
+                            <default-field title="Upload bill">
+                                <submit/>
+                            </default-field>
+                        </field>
+                    </form-single>
+                </container-dialog>
+                <container-dialog id="PurchaseOrderDraftBill" button-text="Create draft bill"
+                        icon="sym_o_receipt" width="560" title="A draft bill of order ${orderId}"
+                        condition="ob.actions.draftBill">
+                    <form-single name="PurchaseOrderDraftBillForm" transition="orderDraftBill" map="draftValue">
+                        <field name="orderId"><default-field><hidden/></default-field></field>
+                        <field name="operationKey"><default-field><hidden/></default-field></field>
+                        <field name="basis">
+                            <default-field title="Bill">
+                                <radio>
+                                    <option key="received" text="Accepted receipts only"/>
+                                    <option key="ordered" text="What was ordered and is not billed"/>
+                                </radio>
+                            </default-field>
+                        </field>
+                        <field name="submitButton">
+                            <default-field title="Create draft bill">
+                                <submit confirmation="Create the draft bill of order ${orderId}?"/>
+                            </default-field>
+                        </field>
+                    </form-single>
+                    <label type="p" style="text-caption m-muted"
+                            text="The order's payments apply when the bill is approved. A bill takes the supplier's
+                                payment terms; quantity held in inspection is not billed."/>
+                </container-dialog>
+            </widgets>
+        </section>
+        <section name="PurchasingOrderPrepay">
+            <widgets>
+                <container-dialog id="PurchaseOrderPrepayment" button-text="Request supplier prepayment"
+                        icon="sym_o_payments" width="520" title="Ask to pay the supplier of order ${orderId} ahead of its bill"
+                        condition="ob.actions.prepayment">
+                    <form-single name="PurchaseOrderPrepaymentForm" transition="orderPrepayment"
+                            map="prepaymentValue">
+                        <field name="orderId"><default-field><hidden/></default-field></field>
+                        <field name="operationKey"><default-field><hidden/></default-field></field>
+                        <field name="amount">
+                            <default-field title="Amount" tooltip="Empty asks for what the order leaves after its payments">
+                                <text-line size="12"/>
+                            </default-field>
+                        </field>
+                        <field name="comments">
+                            <default-field title="Why">
+                                <text-line size="40"/>
+                            </default-field>
+                        </field>
+                        <field name="submitButton">
+                            <default-field title="Request prepayment">
+                                <submit confirmation="Ask finance to pay the supplier of order ${orderId} ahead of its bill?"/>
+                            </default-field>
+                        </field>
+                    </form-single>
+                </container-dialog>
+            </widgets>
+        </section>
+    </widgets>
+</screen>
