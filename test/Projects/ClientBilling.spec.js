@@ -790,13 +790,23 @@ feature("the hours worked on a project are in no row, total, order or list of a 
     }
 })
 
-feature("the hours logged under a list of work items are the sum of the hours its rows show", {
+feature("the hours logged under a list of work items are the sum of the hours its rows show, and its find names no item kept from the client", {
     when() {
         const listOf = (user, rootWorkEffortId) =>
             as(user, () => service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", rootWorkEffortId, pageSize: 200}))
-        return {shared: listOf(SHELDON, "ACME"), kept: listOf(GOB, "BLUTH"), team: listOf("john.doe", "BLUTH")}
+        // ids as an address could have them: an item that is not shared, and one that is
+        const {chosen} = as(SHELDON, () =>
+            service("ironstone.projects.WorkItemServices.find#WorkItems", {
+                rootWorkEffortId: "ACME",
+                releaseId: "ACME-3",
+                milestoneId: "ACME-1",
+                underWorkEffortId: "ACME-3"
+            })
+        )
+        return {chosen, shared: listOf(SHELDON, "ACME"), kept: listOf(GOB, "BLUTH"), team: listOf("john.doe", "BLUTH")}
     },
-    then({shared, kept, team}) {
+    then({chosen, shared, kept, team}) {
+        ["releaseId", "milestoneId", "underWorkEffortId"].map(field => chosen[field][0].text) == ["ACME-3", "ACME-1", "ACME-3"]
         const sumOf = list => list.rowList.reduce((sum, row) => sum + Number(String(row.actualWorkTime ?? 0)), 0)
         shared.rowList.length > 0
         sumOf(shared) > 0

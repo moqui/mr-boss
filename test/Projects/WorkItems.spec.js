@@ -186,9 +186,11 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
             return {rows: out.rowCount, given: out.rowList.length, ...out.totals, ...out.counts, first: out.rowList.map((row) => row.workEffortId)}
         }
         try {
+            // the Restricted item and one Joe may see, each given as a plan item
+            const {chosen} = as("joe.developer", () => ask(FIND, {rootWorkEffortId: projectId, milestoneId: `${projectId}-20,${projectId}-21`, releaseId: projectId + "-R1"}))
             const csv = render("apps/Projects/WorkItems", {rootWorkEffortId: projectId, list: "all", orderByField: "-workEffortName", renderMode: "csv", pageNoLimit: "true"}, "csv").output
             return {
-                manager: told({}), all: told({list: "all"}), mine: told({list: "mine"}),
+                chosen, manager: told({}), all: told({list: "all"}), mine: told({list: "mine"}),
                 found: FILTERS.map(([filters]) => told({list: "all", withCounts: false, pageSize: 1, fields: "workEffortName", ...(filters.list ? {list: filters.list} : {}), filters}).rows),
                 // a page that ends one group and begins the next, and the groups' own order
                 byRelease: ask(FIND, {rootWorkEffortId: projectId, list: "all", groupBy: "releaseId", orderByField: "-workEffortId", pageSize: 6}),
@@ -205,7 +207,8 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
             sql(`DELETE FROM work_effort WHERE root_work_effort_id = '${projectId}'`)
         }
     },
-    then({manager, all, mine, found, byRelease, byAssignee, sorted, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
+    then({chosen, manager, all, mine, found, byRelease, byAssignee, sorted, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
+        [chosen.milestoneId, chosen.releaseId] == [["BCNT-20", "BCNT-21"].map((key) => ({key, text: key})), [{key: "BCNT-R1", text: "BOSS_TEST z"}]]
         // 500 open and 10 done; Joe does not see the restricted one
         manager.rows == 500
         manager.given == 25

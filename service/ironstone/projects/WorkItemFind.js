@@ -151,7 +151,8 @@ function of(p, vis) {
     const projectIds = split(p.rootWorkEffortId)
     // the one project of the find, whose items the counts are of
     const projectId = projectIds.length === 1 && !not("rootWorkEffortId") ? projectIds[0] : null
-    const base = ec.resource.script("component://mr-boss/service/ironstone/projects/HiddenItems.js").seen(vis, projectId)
+    const hidden = ec.resource.script("component://mr-boss/service/ironstone/projects/HiddenItems.js")
+    const base = hidden.seen(vis, projectId)
     if (!base) return null
     const me = vis.userPartyId || null
     const open = cf.makeCondition("statusId", "not-in", ENDED)
@@ -341,13 +342,17 @@ function of(p, vis) {
         for (const suffix of ["", "_op", "_not", "_ic", "_period", "_poffset", "_pdate", "_from", "_thru"])
             if (isSet(p[name + suffix])) form[on + suffix] = p[name + suffix]
 
-    // what the find names, by parameter, as options with their texts: an id the user may not see is its own text
+    // What the find names, by parameter, as options with their texts. The ids are whatever the address has, so each is named only as
+    // the kind of record its filter is of and when the user may see it: another is its own text.
     const chosen = () => {
         const planned = ["rootWorkEffortId", ...Object.keys(PLANS)]
         const wanted = planned.flatMap(field => split(p[field]))
         const texts = new Map()
         if (wanted.length) {
-            const named = ec.entity.find(WORK + "WorkEffort").condition("workEffortId", "in", wanted)
+            const types = ["WetProject", ...Object.values(PLANS)]
+            const named = hidden
+                .without(ec.entity.find(WORK + "WorkEffort").condition("workEffortId", "in", wanted), vis)
+                .condition("workEffortTypeEnumId", "in", types)
             const seen = Array.from(vis.visibleProjectIds || [])
             if (!vis.allProjects) named.condition(or([within("workEffortId", seen), within("rootWorkEffortId", seen)]))
             for (const row of named.selectField("workEffortId,workEffortName").list()) texts.set(row.workEffortId, row.workEffortName)
@@ -364,7 +369,7 @@ function of(p, vis) {
             for (const row of named) texts.set(row.workEffortCategoryId, row.description)
         }
         const who = vis.isClient ? [] : [...split(p.assigneePartyId), ...split(p.reporterPartyId)].filter(id => !SPECIAL.assigneePartyId[id])
-        for (const [id, name] of names(who)) texts.set(id, name)
+        for (const [id, name] of filtered(() => names(who))) texts.set(id, name)
         const option = (field, key) => ({key, text: (SPECIAL[field]?.[key] && ec.l10n.localize(SPECIAL[field][key])) || texts.get(key) || key})
         return Object.fromEntries(
             [...planned, "labelId", "assigneePartyId", "reporterPartyId", "underWorkEffortId"]
