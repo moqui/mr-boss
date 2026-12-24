@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" text="${neededText}" style="text-weight-medium" condition="neededText"/>
         <label type="p" text="${reasons.join('. ')}" style="m-muted" condition="reasons.length"/>
         <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
-        <form-single name="WorkItemEditForm" transition="save" map="editValues" focus-field="${focusField}">
+        <form-single name="WorkItemEditForm" transition="save" map="editValues" focus-field="${focusField}" co-edit="mantle.work.effort.WorkEffort">
             <field name="workEffortId"><default-field><hidden/></default-field></field>
             <field name="readValues"><default-field><hidden/></default-field></field>
             <field name="fields"><default-field><hidden/></default-field></field>
@@ -151,16 +151,16 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="remaining" hide="!offered.remaining"><conditional-field condition="shown.remaining" title="${titles.remaining}"><text-line size="6" input-type="number"/></conditional-field><default-field title="${titles.remaining}"><display text="${readOnlyText.remaining}" also-hidden="false"/></default-field></field>
             <field name="budget" hide="!offered.budget"><conditional-field condition="shown.budget" title="${titles.budget}"><text-line size="6" input-type="number"/></conditional-field><default-field title="${titles.budget}"><display text="${readOnlyText.budget}" also-hidden="false"/></default-field></field>
             <field name="description" hide="!offered.description"><conditional-field condition="shown.description" title="${titles.description}"><text-area rows="6" cols="80" editor-type="md"/></conditional-field><default-field title="${titles.description}"><display text="${readOnlyText.description}" also-hidden="false"/></default-field></field>
-            <field name="note"><conditional-field condition="allFields" title="Note"><text-area rows="2" cols="80" editor-type="rich-light"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="notePrivate"><conditional-field condition="canNote" title=""><check><option key="true" text="Private: only you and those who may read private notes"/></check></conditional-field>
+            <field name="note" co-edit="false"><conditional-field condition="allFields" title="Note"><text-area rows="2" cols="80" editor-type="rich-light"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="notePrivate" co-edit="false"><conditional-field condition="canNote" title=""><check><option key="true" text="Private: only you and those who may read private notes"/></check></conditional-field>
                 <default-field><ignored/></default-field></field>
-            <field name="hours"><conditional-field condition="canLogTime" title="Time spent (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="timeDay"><conditional-field condition="canLogTime" title="On"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="timeWorkTypeEnumId"><conditional-field condition="canLogTime" title="Work type">
+            <field name="hours" co-edit="false"><conditional-field condition="canLogTime" title="Time spent (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="timeDay" co-edit="false"><conditional-field condition="canLogTime" title="On"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="timeWorkTypeEnumId" co-edit="false"><conditional-field condition="canLogTime" title="Work type">
                 <drop-down allow-empty="true"><list-options list="workTypes" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="timeBillable"><conditional-field condition="canLogTime" title="Billable"><radio><option key="Y" text="Billable"/><option key="N" text="Not billable"/></radio></conditional-field>
+            <field name="timeBillable" co-edit="false"><conditional-field condition="canLogTime" title="Billable"><radio><option key="Y" text="Billable"/><option key="N" text="Not billable"/></radio></conditional-field>
                 <default-field><ignored/></default-field></field>
-            <field name="timeComments"><conditional-field condition="canLogTime" title="What was done"><text-line size="60"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="timeComments" co-edit="false"><conditional-field condition="canLogTime" title="What was done"><text-line size="60"/></conditional-field><default-field><ignored/></default-field></field>
             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
             <field-layout>
                 <field-ref name="title"/>

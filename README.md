@@ -132,8 +132,8 @@ Read mr-moqui's [AGENTS.md](https://github.com/moqui/mr-moqui/blob/master/AGENTS
 - Tests are in two suites, described in [test/README.md](test/README.md):
 
 ```sh
-./moq test mr-boss --spec SalesOpportunities   # The regression specs you touched, while working
-./moq test-apps                                # Every app component's regression suite, before a commit
+./moq test mr-boss --spec SalesOpportunities   # The regression specs you touched, while working and before a commit
+./moq test-apps                                # Every app component's regression suite, once at the end of a batch or work session
 ./moq accept mr-boss                           # The acceptance suite, before a release or when asked
 ```
 
