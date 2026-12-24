@@ -257,6 +257,52 @@ const readers = {
             chargeShown: !record.order.productStoreId
         }
     },
+    // Send lines to another address, or with to=part Move lines to another part
+    MoveLines(p, record) {
+        const {order} = record
+        const part = partIn(record, p.orderPartSeqId)
+        if (!part) return {refusedText: L("Choose the part of the order"), values: baseValues(record)}
+        const toPart = text(p.to) === "part"
+        const lines = part.lines.filter(line => line.can.move.allowed)
+        const others = toPart ? record.parts.filter(row => row !== part && row.can.moveLines.allowed) : []
+        const refusedText =
+            refusedOf(part.can.moveLines) ||
+            (lines.length ? "" : L("No line of this part can move")) ||
+            (toPart && !others.length ? L("The order has no other part that takes a line now") : "")
+        const options = refusedText || toPart ? {} : editOptions(order.orderId, part.orderPartSeqId)
+        const addresses = Array.from(options.addressOptions || [])
+        const method = part.shipmentMethodEnumId ? (part.carrierPartyId || "_NA_") + ":" + part.shipmentMethodEnumId : ""
+        const values = Object.assign(baseValues(record), {
+            orderPartSeqId: part.orderPartSeqId,
+            to: toPart ? "part" : "",
+            toOrderPartSeqId: others[0]?.orderPartSeqId || "",
+            postalContactMechId: addresses.length > 1 ? "" : newAddress,
+            carrierAndShipmentMethod: method,
+            shipAfterDate: dayValue(part.shipAfterDate),
+            shipBeforeDate: dayValue(part.shipBeforeDate)
+        })
+        return {
+            refusedText,
+            toPart,
+            partLabel: record.parts.length > 1 ? partLabel(part) : "",
+            values: formOf(values),
+            lineOptions: lines.map(line =>
+                optionOf(
+                    line.orderItemSeqId,
+                    [line.description, [line.quantityText, line.uomText].filter(Boolean).join(" ")].filter(Boolean).join(" · ")
+                )
+            ),
+            partOptions: others.map(row => optionOf(row.orderPartSeqId, partLabel(row))),
+            newAddress,
+            addressOptions: addresses.concat(optionOf(newAddress, L("Another address"))),
+            addressListed: addresses.length <= listedChoices,
+            deliveryOptions: withPresent(
+                Array.from(options.deliveryOptions || []),
+                method,
+                [part.carrierName, part.methodText].filter(Boolean).join(" - ")
+            )
+        }
+    },
     Payment(p, record) {
         const {order, can} = record
         const payment = blank(p.paymentId) ? null : record.payments.find(row => row.paymentId === String(p.paymentId))
@@ -570,6 +616,11 @@ const deliveryFields = [
     "maySplit",
     "signatureRequiredEnumId"
 ]
+// the address typed for Another address, or null, refused in words
+function typedAddress(p) {
+    const address = Object.fromEntries(addressFields.filter(name => !blank(p[name])).map(name => [name, text(p[name])]))
+    return blank(address.address1) || blank(address.city) ? refuse({message: L("Give the address and city")}) : address
+}
 // "product, quantity" on each line of a pasted list, as they are written: split by a tab or a semicolon, else by the comma or the space
 // before a number at its end; a quantity left out is "".
 function pastedLines(pasted) {
@@ -830,6 +881,47 @@ const invoicePart = p =>
         }
     )
 
+// The lines chosen, one or a list, to another part or to an address, which makes a part. What the split did to the money, and what a
+// part still needs of an order that has payments, is said to who sees its amounts.
+function moveLines(p) {
+    const orderItemSeqIds = (Array.isArray(p.lineIds) ? p.lineIds : [p.lineIds]).map(text).filter(Boolean)
+    if (!orderItemSeqIds.length) return refuse({message: L("Choose the lines to move")})
+    const values = {orderItemSeqIds}
+    if (text(p.to) === "part") {
+        if (blank(p.toOrderPartSeqId)) return refuse({message: L("Choose the part they move to")})
+        values.toOrderPartSeqId = p.toOrderPartSeqId
+    } else {
+        if (blank(p.postalContactMechId)) return refuse({message: L("Choose where they ship to")})
+        const changed = changedIn(p, ["carrierAndShipmentMethod", "shipAfterDate", "shipBeforeDate"])
+        if (!changed) return null
+        Object.assign(values, changed)
+        if (text(p.postalContactMechId) === newAddress) values.address = typedAddress(p)
+        else values.postalContactMechId = p.postalContactMechId
+        if (values.address === null) return null
+    }
+    const out = run(p, S + "move#SalesOrderLines", values, "Lines moved")
+    if (!out) return null
+    if (out.cancelledPartSeqId) say(L("Part") + " " + out.cancelledPartSeqId + " " + L("has no line left and is closed"))
+    const {order, payments, amountsShown} = readRecord(p)
+    if (!amountsShown) return out
+    const money = value => ec.l10n.formatCurrency(value, order.currencyUomId)
+    if (toDecimal(out.previousTotal).compare(out.grandTotal) !== 0)
+        say(
+            ec.resource.expand("The order's total was ${before} and is ${after} now", "", {
+                before: money(out.previousTotal),
+                after: money(out.grandTotal)
+            }),
+            "warning"
+        )
+    for (const part of payments.length ? Array.from(out.parts) : [])
+        if (toDecimal(part.unpaidAmount).compare(0) > 0)
+            say(
+                L("Part") + " " + part.orderPartSeqId + " " + L("still needs a payment of") + " " + money(part.unpaidAmount),
+                "warning"
+            )
+    return out
+}
+
 const saves = {
     order(p) {
         const changed = changedIn(p, ["orderName", "otherPartyOrderId", "settlementTermId"])
@@ -842,9 +934,8 @@ const saves = {
         if (!changed) return null
         if (changed.postalContactMechId === newAddress) {
             delete changed.postalContactMechId
-            changed.address = Object.fromEntries(addressFields.filter(name => !blank(p[name])).map(name => [name, text(p[name])]))
-            if (blank(changed.address.address1) || blank(changed.address.city))
-                return refuse({message: L("Give the address and city")})
+            changed.address = typedAddress(p)
+            if (!changed.address) return null
         }
         if (!Object.keys(changed).length) return nothingChanged()
         return run(
@@ -889,6 +980,7 @@ const saves = {
             "Shipping charge added"
         )
     },
+    moveLines,
     payment: savePayment,
     proposeChange,
     shipPart,

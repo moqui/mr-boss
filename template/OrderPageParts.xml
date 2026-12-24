@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
             </widgets>
         </section>
-        <!-- a part of the page's Customer and delivery: its facts, and what may be done with it, which its menu keeps room for -->
+        <!-- a part's delivery and its customer: its facts, and what may be done with it, which its menu keeps room for -->
         <section name="OrderPartFacts">
             <widgets>
                 <section-iterate name="OrderPartFactRows" list="part.facts" entry="fact">
@@ -86,6 +86,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <button-menu text="" icon="more_vert" tooltip="Actions on this part" condition="part.menu.any">
                     <dynamic-dialog id="OrderPartTerms" button-text="Terms and reference" icon="sym_o_contract" transition="Edit" width="700"
                             title="Edit order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.terms"/>
+                    <dynamic-dialog id="OrderPartSend" button-text="Send lines to another address" icon="sym_o_alt_route" transition="MoveLines" width="900"
+                            title="Send lines of order ${orderId} to another address" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.send"/>
+                    <dynamic-dialog id="OrderPartMove" button-text="Move lines to another part" icon="sym_o_move_down" transition="MoveLines" width="700"
+                            title="Move lines of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, to:'part'}" condition="part.menu.move"/>
                     <link url="salesShipPart" link-type="hidden-form" text="Create shipment" icon="sym_o_local_shipping" condition="part.menu.ship"
                             parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'ship-' + tryKey + part.orderPartSeqId}"
                             confirmation="${part.menu.shipText}"/>

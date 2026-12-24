@@ -57,6 +57,12 @@ An order that is not approved yet is edited by the order desk:
 - **Delivery** changes the address, phone, ship method, dates, instructions, signature and gift message. The address is
   one of the customer's, or a new one, which is saved for the customer too. **Check address** asks the carrier; the
   order keeps its address until someone confirms a correction.
+- **Send lines to another address**, in the menu of the Delivery box, makes a part of the lines you choose, with its own
+  address, method and dates. In an order of several parts, **Move lines to another part** puts lines together again, and a
+  part without a line is gone. Shipping, tax and promotions are worked out again for each part, so the total may change;
+  the message says so. A payment not authorized yet is divided with the lines; one that is authorized stays as it is, and
+  the message says what a part still needs. Instructions and a gift message stay with the part they were written for. A
+  line a supplier ships, and stock reserved in another warehouse, do not move.
 - **Promo code**, on an order of a store, adds a code; **Remove** beside it takes it off.
 
 A field you empty is cleared. If someone else changed the order while your dialog was open, nothing is saved and what

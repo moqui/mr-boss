@@ -36,6 +36,12 @@ the state:
 - **Propose change** once it is approved (below), and until it is completed. Where an organization has its sales orders
   approved, an order in processing changes by a proposal too. Of an order with one part approved, that part changes by a
   proposal and the others by **Edit**: both are there.
+- **Send lines to another address**, in the menu of the delivery box while the order is not approved, makes a part of the
+  lines you choose, with its own address, method and dates. In an order of several parts, **Move lines to another part**
+  puts lines together again, and a part without a line is gone. Shipping, tax and promotions are worked out again for each
+  part, so the total may change; the message says so. A payment not authorized yet is divided with the lines; one that is
+  authorized stays as it is, and the message says what a part still needs. Instructions and a gift message stay with the
+  part they were written for.
 
 Under **More**, what you may do with this order:
 

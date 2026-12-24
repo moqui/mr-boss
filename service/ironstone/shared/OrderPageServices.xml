@@ -77,13 +77,14 @@ along with this software (see the LICENSE.md file). If not, see
             refusedText, why nothing can be saved in it now. available is false, with unavailableText, for an order, a line or a
             payment that is not there for the user and for an app without an order page, all alike.</description>
         <in-parameters>
-            <parameter name="dialog" required="true"><description>Edit, Delivery, Line, AddLines, Payment, ProposeChange or ChangesLog, the screens of Shared/OrderDetail</description></parameter>
+            <parameter name="dialog" required="true"><description>Edit, Delivery, Line, AddLines, MoveLines, Payment, ProposeChange or ChangesLog, the screens of Shared/OrderDetail</description></parameter>
             <parameter name="orderId"/>
             <parameter name="appRoot"/>
             <parameter name="orderPartSeqId"/>
             <parameter name="orderItemSeqId"/>
             <parameter name="paymentId"/>
             <parameter name="orderChangeKindEnumId"/>
+            <parameter name="to"><description>MoveLines: part for a move to another part, else to another address</description></parameter>
             <parameter name="rates" type="Boolean" default="false"><description>Delivery: ask the carriers what each method costs</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="found" type="Map"/></out-parameters>

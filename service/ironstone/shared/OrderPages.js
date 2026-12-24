@@ -289,7 +289,7 @@ function deliveryOf(record, part, index) {
 }
 const partText = (index, count) => ec.resource.expand("Part ${number} of ${count}", "", {number: index + 1, count})
 // the block of a part beside the items, where the heading of its lines says more
-const deliveryTitle = (index, count) => (count === 1 ? L("Customer and delivery") : partText(index, count))
+const deliveryTitle = (index, count) => (count === 1 ? L("Delivery") : partText(index, count))
 function partTitle(part, index, count) {
     return [
         partText(index, count),
@@ -497,12 +497,17 @@ function filesOf(orderId) {
     }
 }
 // What a part's own menu has: its terms, which the order's menu has where there is one part, and its shipment and its invoice, whose
-// confirmations name the part of several.
-function partMenu(offers, index, count) {
+// confirmations name the part of several. Lines go to another address when one stays, and to another part that takes them.
+function partMenu(offers, index, parts) {
+    const count = parts.length
     const several = count > 1
+    const {lines} = parts[index]
+    const movable = offers.moveLines === "open" && lines.some(line => line.can.move.allowed)
     const asked = (ofPart, ofOrder) => (several ? ec.resource.expand(ofPart, "", {part: partText(index, count)}) : L(ofOrder))
     const open = {
         terms: several && offers.terms === "open",
+        send: movable && lines.filter(line => line.kind === "product" && line.quantityText !== "0").length > 1,
+        move: movable && parts.some((part, at) => at !== index && part.can.moveLines.allowed),
         ship: offers.createShipment === "open",
         invoice: offers.createInvoice === "open"
     }
@@ -549,7 +554,7 @@ function pageParts(record, parts, can) {
             title: several ? partTitle(part, index, record.parts.length) : "",
             deliveryTitle: deliveryTitle(index, record.parts.length),
             headed: several,
-            menu: partMenu(offers, index, record.parts.length),
+            menu: partMenu(offers, index, record.parts),
             facts: deliveryOf(record, part, index)
         })
     })
