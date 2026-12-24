@@ -819,10 +819,13 @@ along with this software (see the LICENSE.md file). If not, see
                                     <section-include name="PurchasingOrderMoney" location="component://mr-boss/template/PurchasingOrderBills.xml"/>
                                     <section-include name="LinkedRecords" location="component://mr-boss/template/OrderPageParts.xml"/>
                                     <!-- the panels find the order under the user's filters (get#RecordLinkInfo), and an internal note on an
-                                        order two of our organizations share is its writer's organization's -->
-                                    <record-files id="PurchaseOrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
+                                        order two of our organizations share is its writer's organization's. Beside the list (peek) the files, the
+                                        conversation and what may be added are left to the order's own page -->
+                                    <section name="PurchaseOrderFilesShown" condition="peek != 'true'"><widgets>
+                                        <record-files id="PurchaseOrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
+                                    </widgets></section>
                                 </container>
-                                <container style="m-record-last">
+                                <section name="PurchaseOrderLast" condition="peek != 'true'"><widgets><container style="m-record-last">
                                     <!-- what is not there yet and may be added, in place of an empty box each -->
                                     <container style="row items-center m-row-gap q-px-sm q-mt-xs">
                                         <section-include name="PurchasingOrderFirstReceipt" location="component://mr-boss/template/PurchasingOrderReceipts.xml"/>
@@ -832,7 +835,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 parameter-map="{orderId:orderId, newOrderId:orderId}"/>
                                     </container>
                                     <chatter id="PurchaseOrderChatter" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
-                                </container>
+                                </container></widgets></section>
                             </container>
                         </container>
                     </widgets>

@@ -8,7 +8,8 @@ changes to what was ordered; an approval, a send and the supplier's acknowledgem
 ### The list
 
 The views are All, Draft, Awaiting approval, Approved, not sent, Open, Late (a line past its due date with something
-still to come), On hold, Received, not billed, Drop-ship (delivery still to confirm) and Closed. Ordered, received,
+still to come), On hold, Received, not billed, Drop-ship (delivery still to confirm) and Closed, each with how many of
+what you look for it has. On a wide screen a row opens beside the list with **Peek**. Ordered, received,
 billed and balance are kept apart. Find by order or reference, supplier, buying organization, receiving facility or
 status.
 

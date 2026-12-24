@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/SalesHandoffs.xml"/>
     <section id="snmdb" title="List">
         <element id="ej4r2" kind="table" label="Orders">
-            <shows>orders by what they wait for: approval, a hold, shipping, invoicing; each with how much is
-                shipped and billed</shows>
+            <shows>orders by what they wait for: approval, a hold, shipping, invoicing, and how many of each; each order with how
+                much is shipped and billed, and the order itself beside the list</shows>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="target" ref="outline/OrderRecord"/>
@@ -34,11 +34,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6ulj" kind="form" label="New order">
             <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1"/>
         </element>
-        <element id="e1za6" kind="form" label="Approve, Close remainders">
+        <element id="e1za6" kind="form" label="Approve, Hold, Release, Close remainders">
             <link type="designs" ref="story/FollowDeals#abb10"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#asi4k"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchApprove"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchHold"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchRelease"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchClose"/>
         </element>
     </section>

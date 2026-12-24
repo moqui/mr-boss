@@ -71,6 +71,24 @@ feature("the list shows a view's orders with ordered, received, billed and balan
     }
 })
 
+feature("each view's count is of the rows it has, within the rest of the find", {
+    when() {
+        const counted = more =>
+            asUser(users.buyer, () => {
+                const find = values => invoke(O + "find#PurchaseOrders", {appRoot: "Purchasing", ...more, ...values})
+                const {counts} = find({withCounts: true, pageSize: 1})
+                return Object.entries(counts)
+                    .map(([view, count]) => [view, count, find({view, pageSize: 1000}).orderRows.length])
+                    .filter(([, count, rows]) => count !== rows)
+                    .concat(counts[""] > 0 ? [] : ["nothing"])
+            })
+        return {wrong: JSON.stringify([...counted({}), ...counted({text: "spec"})])}
+    },
+    then({wrong}) {
+        wrong == "[]"
+    }
+})
+
 // Big-Reviews1 (Easy-Wins A1-6): the list's export (its CSV, pageNoLimit) holds every matching order, not the page, with its
 // amounts (a display, which CSV writes, where a label wrote nothing), and a reader's export withholds them as their list does
 // (the list's one csv render)

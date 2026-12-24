@@ -24,10 +24,12 @@ along with this software (see the LICENSE.md file). If not, see
             supplier or external reference, ignoring case): each with its supplier, organization, status, entry and due dates,
             ordered and received quantities, and total, billed and balance kept apart (withheld from a user who neither works
             the orders nor reads supplier prices or the books). Refuses a user without the buying lists (PERMISSION_DENIED)
-            and another organization (RECORD_UNAVAILABLE).</description>
+            and another organization (RECORD_UNAVAILABLE). With withCounts, counts is how many orders each view has within the
+            filters given, "" for all.</description>
         <implements service="ironstone.purchasing.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="view"/>
+            <parameter name="withCounts" type="Boolean"/>
             <parameter name="statusId"/>
             <parameter name="vendorPartyId"/>
             <parameter name="facilityId"/>
@@ -47,11 +49,13 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="orderRowsPageRangeLow" type="Integer"/>
             <parameter name="orderRowsPageRangeHigh" type="Integer"/>
             <parameter name="viewLabel"/>
+            <parameter name="counts" type="Map"/>
         </out-parameters>
         <actions>
             <set field="module" value="component://mr-boss/service/ironstone/purchasing/Orders.js"/>
             <set field="found" from="ec.resource.script(module).execute('findOrders', context)"/>
             <set field="orderRows" from="found.orderRows"/>
+            <set field="counts" from="found.counts"/>
             <set field="orderRowsCount" from="found.orderRowsCount"/>
             <set field="orderRowsPageIndex" from="found.orderRowsPageIndex"/>
             <set field="orderRowsPageSize" from="found.orderRowsPageSize"/>

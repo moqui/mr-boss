@@ -6,16 +6,17 @@ operator applies.
 
 ### Orders
 
-Orders lists the sales orders you may see, with the saved lists Recent, Awaiting approval, On hold, To fulfill, Part
-fulfilled, To invoice, Drafts and Cancelled. To fulfill has the orders with something left to ship, those shipped in part
-too; To invoice those of which more has shipped than is billed. Each row shows the state, open holds, the total, how much has shipped (per
+Orders lists the sales orders you may see, with the saved lists Recent, Awaiting approval, On hold, To ship, Part
+fulfilled, To invoice, Drafts and Cancelled, each with how many of what you look for it has. To ship has the orders with
+something left to ship, those shipped in part too; To invoice those of which more has shipped than is billed. Each row shows the state, open holds, the total, how much has shipped (per
 unit) and been billed (per currency), when it was placed and its owner. Quotes not yet accepted, quote templates and
 open carts are not listed. **Mine** shows only yours.
 
 **New order** takes the selling organization, the customer and contact (who gets the confirmation), an opportunity, the
 currency, a store (empty for an order with no store, taxed through the seller's tax gateway), the required date and the
-customer's reference (PO). Selecting rows offers **Approve** and **Close remainders**; each order goes on its own and
-one refused is named.
+customer's reference (PO). Selecting rows offers **Approve**, **Hold** and **Release** with a reason (of the holds people
+placed), and **Close remainders**; each order goes on its own and one refused is named. On a wide screen a row opens
+beside the list with **Peek**.
 
 ### An order
 
@@ -46,12 +47,13 @@ the state:
 
 Under **More**, what you may do with this order:
 
-- **Hold**, with a reason: a Manual hold by a sales approver, a Change hold by a change operator. **Release** beside the
+- **Hold**, with a reason, which ends with the order: a Manual hold by a sales approver, a Change hold by a change operator. **Release** beside the
   hold ends one with a comment. Sales releases Manual and Change holds only; a credit or payment
   hold is Accounting's.
 - **Cancel order** cancels all of it, with a reason; **Cancel what is left** what has not shipped, and what was shipped
   and billed stays. Nothing is charged, voided or refunded by it: Accounting does that. Money already taken that is left
-  over pays the order's unpaid invoices, and the page says what no invoice has. An approved order nothing has shipped of is cancelled by a
+  over pays the order's unpaid invoices that are not disputed, and the page says what no invoice has. A payment
+  authorized for a cancelled part is not charged; Accounting releases it. An approved order nothing has shipped of is cancelled by a
   proposed change.
 - **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is
   reserved. Afterwards Warehouse moves it.

@@ -57,6 +57,8 @@ const statusColors = {
     OrderRejected: "negative"
 }
 const {blank, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+// a supplier's charges on an order, which are not received (PurchaseOrders.js)
+const chargeTypes = ["ItemShipping", "ItemFee", "ItemMiscCharge"]
 const quantityText = value => (value == null ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
 const dec = value => toDecimal(value ?? 0)
 const sumBy = (list, key, value) => {
@@ -121,31 +123,39 @@ function findOrders(p) {
         buyers = [String(p.organizationPartyId)]
     }
     const factory = ec.entity.conditionFactory
-    const view = Object.hasOwn(views, p.view || "") ? views[p.view] : null
-    const lateIds = view?.late
-        ? ec.resource.script("component://mr-boss/service/ironstone/purchasing/Receipts.js").lateOrderIds(userScope, buyers)
-        : null
-    // P6: the orders of the buyers' accepted receipts that name no bill (the newest 500)
-    const unbilled = view?.unbilledReceipts
-        ? newestOrderIds(
-              find("mantle.product.receipt.AssetReceipt")
-                  .condition("invoiceId", "is-null", null)
-                  .condition("orderId", "is-not-null", null)
-                  .condition("quantityAccepted", "greater", 0),
-              "receivedDate"
-          )
-        : []
-    // P7: the orders with a drop-ship line (OrderItem.salesOrderId), the newest 500
-    const dropShipIds = view?.dropShip
-        ? newestOrderIds(find(ITEM).condition("salesOrderId", "is-not-null", null), "lastUpdatedStamp")
-        : null
+    const asked = Object.hasOwn(views, p.view || "") ? views[p.view] : null
+    // the orders a view names by what is about them, read once: null for a view that needs its statuses alone
+    const named = new Map()
+    const idsOf = view => {
+        if (!named.has(view)) named.set(view, readIds(view))
+        return named.get(view)
+    }
+    const readIds = view => {
+        if (view.late)
+            return ec.resource
+                .script("component://mr-boss/service/ironstone/purchasing/Receipts.js")
+                .lateOrderIds(userScope, buyers)
+        // P6: the orders of the buyers' accepted receipts that name no bill (the newest 500)
+        if (view.unbilledReceipts)
+            return newestOrderIds(
+                find("mantle.product.receipt.AssetReceipt")
+                    .condition("invoiceId", "is-null", null)
+                    .condition("orderId", "is-not-null", null)
+                    .condition("quantityAccepted", "greater", 0),
+                "receivedDate"
+            )
+        // P7: the orders with a drop-ship line (OrderItem.salesOrderId), the newest 500
+        if (view.dropShip) return newestOrderIds(find(ITEM).condition("salesOrderId", "is-not-null", null), "lastUpdatedStamp")
+        return null
+    }
     // a find for the count and another for the page (a find is used once)
-    const build = () => {
+    const build = (view = asked) => {
         let query = purchaseFind(buyers)
-        if (view) query = query.condition("statusId", "in", view.statuses)
-        if (lateIds) query = query.condition("orderId", "in", lateIds.length ? lateIds : ["_NA_"])
-        if (view?.unbilledReceipts) query = query.condition("orderId", "in", unbilled.length ? unbilled : ["_NA_"])
-        if (dropShipIds) query = query.condition("orderId", "in", dropShipIds.length ? dropShipIds : ["_NA_"])
+        if (view) {
+            query = query.condition("statusId", "in", view.statuses)
+            const ids = idsOf(view)
+            if (ids) query = query.condition("orderId", "in", ids.length ? ids : ["_NA_"])
+        }
         if (!blank(p.statusId)) query = query.condition("statusId", String(p.statusId))
         if (!blank(p.vendorPartyId)) query = query.condition("vendorPartyId", String(p.vendorPartyId))
         if (!blank(p.facilityId)) query = query.condition("facilityId", String(p.facilityId))
@@ -174,7 +184,7 @@ function findOrders(p) {
         ? Array.from(find("mantle.order.OrderItemBilling").condition("orderId", "in", orderIds).list())
         : []
     const ordered = sumBy(
-        items.filter(item => item.productId && !item.parentItemSeqId),
+        items.filter(item => !chargeTypes.includes(item.itemTypeEnumId) && !item.parentItemSeqId),
         row => row.orderId,
         row => dec(row.quantity)
     )
@@ -223,7 +233,14 @@ function findOrders(p) {
             balanceText: showAmounts ? money(dec(row.grandTotal).subtract(billedAmount), currency) : ec.l10n.localize("Withheld")
         }
     })
-    const result = Object.assign({}, paged, {orderRows, viewLabel: view ? view.label : "All"})
+    const result = Object.assign({}, paged, {
+        orderRows,
+        viewLabel: asked ? asked.label : "All",
+        // how many each view has within what is asked for; "" is all
+        counts: p.withCounts
+            ? Object.fromEntries([["", null], ...Object.entries(views)].map(([key, view]) => [key, build(view).count()]))
+            : null
+    })
     delete result.rows
     return result
 }
@@ -353,11 +370,11 @@ function detail(p) {
                 item.quantityCancelled && !dec(item.quantityCancelled).isZero() ? quantityText(item.quantityCancelled) : "",
             itemTypeEnumId: item.itemTypeEnumId || "ItemProduct",
             // a charge of the supplier's (freight, a fee): nothing is received for it
-            isCharge: !item.productId,
+            isCharge: chargeTypes.includes(item.itemTypeEnumId),
             kindText: ["ItemProduct", "ItemInventory", "ItemServiceProduct"].includes(item.itemTypeEnumId || "ItemProduct")
                 ? ""
                 : enumText(item.itemTypeEnumId),
-            receivedText: service || !item.productId ? "" : quantityText(receivedQuantity),
+            receivedText: service || chargeTypes.includes(item.itemTypeEnumId) ? "" : quantityText(receivedQuantity),
             acceptedText: service ? quantityText(acceptedQuantity) : "",
             billedText: quantityText(billedQuantity),
             billedQuantity,

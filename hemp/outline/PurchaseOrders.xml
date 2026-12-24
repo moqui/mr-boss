@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e9eiz" kind="table" label="Purchase orders">
             <shows>each order with its supplier, status and due date, and what is ordered, received and billed;
                 lists for drafts, to approve, not sent, open, late, on hold, received but not billed, drop-ship and
-                closed</shows>
+                closed, and how many of each; the order itself beside the list</shows>
             <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n"/>
             <link type="designs" ref="mr-mantle:story/BuyProducts#aldh6"/>
             <link type="target" ref="outline/PurchaseOrderRecord"/>

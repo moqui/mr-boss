@@ -54,6 +54,21 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
             </widgets>
         </section>
+        <!-- the saved lists over a list of orders, in every app: listChips [{label, icon, on, onPhone, params}], the one shown filled; a phone
+            has those it says -->
+        <section name="OrderListChips">
+            <widgets>
+                <container style="row q-gutter-xs q-mb-sm m-task-chips">
+                    <section-iterate name="OrderListChip" list="listChips" entry="chip"><widgets>
+                        <section name="OrderListChipOn" condition="chip.on"><widgets>
+                            <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label}" icon="${chip.icon}" parameter-map="chip.params"/>
+                        </widgets><fail-widgets>
+                            <link url="." link-type="anchor-button" text="${chip.label}" icon="${chip.icon}" style="${chip.onPhone ? '' : 'gt-xs'}" parameter-map="chip.params"/>
+                        </fail-widgets></section>
+                    </widgets></section-iterate>
+                </container>
+            </widgets>
+        </section>
         <!-- a part's delivery and its customer: its facts, and what may be done with it, which its menu keeps room for -->
         <section name="OrderPartFacts">
             <widgets>

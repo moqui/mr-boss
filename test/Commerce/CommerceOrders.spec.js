@@ -86,6 +86,29 @@ spec({
     }
 })
 
+feature("each attention filter's count is of the rows it has, within the rest of the find; a payment filter has none", {
+    when() {
+        const find = values => as(users.operator, "find#StoreOrders", values)
+        const counted = more => {
+            const {counts} = find({withCounts: true, ...more})
+            return Object.entries(counts)
+                .map(([name, count]) => [
+                    name,
+                    count,
+                    find({attention: name === "all" ? "" : name, pageSize: 1000, ...more}).orders.length
+                ])
+                .filter(([, count, rows]) => count !== rows)
+                .concat(counts.all > 0 ? [] : ["nothing"])
+        }
+        const none = find({withCounts: true, payment: "unpaid"}).counts
+        return {wrong: JSON.stringify([...counted({}), ...counted({statusId: "OrderHold"})]), none: none || null}
+    },
+    then({wrong, none}) {
+        wrong == "[]"
+        none == null
+    }
+})
+
 feature("the demo store's held order by store scope: the operator reads its hold and cannot release it, others are refused", {
     when() {
         const link = user =>
