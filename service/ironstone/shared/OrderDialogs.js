@@ -911,7 +911,7 @@ const saves = {
             ec.resource.expand("Cancelled what was left of ${count} line(s)", "", {count: out.cancelledCount})
         ]),
     clone: p =>
-        act(S + "clone#SalesOrder", {orderId: p.orderId}, out => [
+        act(S + "clone#SalesOrder", {orderId: p.orderId, operationKey: p.operationKey || null}, out => [
             ec.resource.expand("Order ${copy} copied from ${orderId}", "", {copy: out.orderId, orderId: p.orderId})
         ]),
     reorder: p =>

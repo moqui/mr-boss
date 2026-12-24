@@ -494,6 +494,16 @@ feature(
             answers.noReason = batch(users.orderDesk, "hold", ["MINE"], "")
             answers.approveByDesk = batch(users.orderDesk, "approve", ["MINE"])
             answers.released = batch(users.orderDesk, "release", ["FEE", "MINE"])
+            // the find to go back to is read before anything is done: one that is no map fails nothing after it
+            answers.badKeep = asUser(users.orderDesk, () =>
+                lib.page("Orders/Orders/applyOrderBatch", {
+                    batch: "hold",
+                    selectedKeys: orderId("MINE"),
+                    reason: "Spec",
+                    keep: "{list"
+                })
+            ).errors
+            answers.heldAfter = sorted(find(users.agent, "held"))
             return answers
         },
         then(r) {
@@ -513,6 +523,8 @@ feature(
             String(r.noReason).includes("COMMENT_REQUIRED")
             String(r.approveByDesk).includes("PERMISSION_DENIED")
             r.released == "FEE:ok MINE:NO_HOLD"
+            r.badKeep == []
+            r.heldAfter.map(id => id.split("_").at(-1)).join() == "MINE,TWO"
         },
         cleanup() {
             system(() =>

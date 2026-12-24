@@ -234,7 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     title="Changes of order ${orderId}" parameter-map="{orderId:orderId}" condition="can.changesLog.allowed"/>
                                                             <link url="${orderPage.links.changes}" url-type="plain" text="Proposed changes" icon="sym_o_rule" condition="can.changeList.allowed"/>
                                                             <link url="salesCloneOrder" link-type="hidden-form" text="Copy as a new order" icon="sym_o_content_copy"
-                                                                    condition="can.clone.allowed" parameter-map="{orderId:orderId}" confirmation="Copy order ${orderId} into a new draft?"/>
+                                                                    condition="can.clone.allowed" parameter-map="{orderId:orderId, operationKey:'copy-' + tryKey}" confirmation="Copy order ${orderId} into a new draft?"/>
                                                             <link url="${orderPage.links.recurring}" url-type="plain" text="Make recurring" icon="sym_o_event_repeat"
                                                                     condition="can.recurring.allowed"/>
                                                             <container-dialog id="SalesOrderCancelRemainder" button-text="Cancel what is left" icon="sym_o_block" width="600"

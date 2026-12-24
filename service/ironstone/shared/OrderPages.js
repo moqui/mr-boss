@@ -212,6 +212,7 @@ function screenOpener() {
 // ===== lines =====
 // What became of a line, in one text.
 function stateOf(line) {
+    if (line.unsoldText) return line.unsoldText
     const said = [
         ["Shipped", line.shippedText],
         ["Packed", line.packedText],

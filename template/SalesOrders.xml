@@ -23,9 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
     a quote draft ships from), salesCheckAddress (the ship-to checked by the order's own carrier gateway, which changes nothing of
     the order; a correction the carrier answers is an alert of the page) and salesConfirmAddress (that correction put on the order and
     its shipments not yet shipped).
-    NewSalesOrderForm is the dialog's form, reading newOrderDefaults (noOpportunity: for who does not read Sales' opportunities) and the
-    choices organizations, accounts, dealContacts, currencies and stores of the screen it is on. A screen includes each transition and
-    section it uses by name. -->
+    NewSalesOrderForm is the dialog's form, reading newOrderDefaults (operationKey: the same form sent twice makes one order;
+    noOpportunity: for who does not read Sales' opportunities) and the choices organizations, accounts, dealContacts, currencies and
+    stores of the screen it is on. A screen includes each transition and section it uses by name. -->
 <!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createSalesOrder" method="post">
@@ -34,7 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:(organizationPartyId || null), customerPartyId:customerPartyId,
                         contactPartyId:(contactPartyId || null), salesOpportunityId:(salesOpportunityId || null),
                         currencyUomId:(currencyUomId || null), productStoreId:(productStoreId || null), orderName:(orderName || null),
-                        otherPartyOrderId:(otherPartyOrderId || null), shipBeforeDate:(shipBeforeDate || null)}"/>
+                        otherPartyOrderId:(otherPartyOrderId || null), shipBeforeDate:(shipBeforeDate || null),
+                        operationKey:(operationKey || null)}"/>
             <set field="detailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
             <if condition="!ec.message.hasError()"><message type="success">Order ${created.orderId} created</message></if>
         </actions>
@@ -45,6 +46,14 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="applyOrderBatch" method="post">
         <actions>
+            <!-- the find the list had (keep, a JSON map), so the user is back at it; one that is not a map is none. Read before anything
+                is done, so nothing can fail after it -->
+            <script><![CDATA[
+                keptFind = {}
+                try {
+                    keptFind = Object.fromEntries(Object.entries(JSON.parse(keep || '{}') || {}).filter(([, value]) => typeof value == 'string'))
+                } catch (error) { ec.logger.info('A find to return to is not a map: ' + error.message) }
+            ]]></script>
             <set field="orderKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
             <service-call name="mantle.order.SalesOrderServices.apply#SalesOrderBatch" out-map="batchOut"
                     in-map="{operation:batch, orderKeys:orderKeys, reason:(reason || null), operationKey:('batch-' + ec.user.randomString(24))}"/>
@@ -60,8 +69,6 @@ along with this software (see the LICENSE.md file). If not, see
                         ec.message.addMessage('Not done ' + row.orderId + ': ' + String(row.message || '').replace(/^(Error: )?([A-Z_]+: )/, ''), 'warning')
                 }
             ]]></script>
-            <!-- the find the list had (keep, a JSON map), so the user is back at it -->
-            <script>keptFind = Object.fromEntries(Object.entries(JSON.parse(keep || '{}')).filter(([, value]) =&gt; typeof value == 'string'))</script>
         </actions>
         <default-response url="." parameter-map="keptFind"/>
         <error-response url="." parameter-map="keptFind"/>
@@ -167,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="NewSalesOrderForm">
             <widgets>
                 <form-single name="NewSalesOrder" transition="createSalesOrder" map="newOrderDefaults">
+                    <field name="operationKey"><default-field><hidden/></default-field></field>
                     <field name="organizationPartyId">
                         <default-field title="Selling organization">
                             <drop-down allow-empty="false">

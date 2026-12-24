@@ -85,7 +85,10 @@ along with this software (see the LICENSE.md file). If not, see
             listLabel = listOptions.find(({key}) => key === found?.list)?.text || ''
             keepJson = JSON.stringify({...find, list: found?.list || '', ...(found?.ordersPageIndex ? {pageIndex: String(found.ordersPageIndex)} : {})})
             noFind = Object.fromEntries(Object.keys(find).concat('list', 'pageIndex').map((key) => [key, '']))
-            newOrderDefaults = {organizationPartyId: found?.defaultOrganizationPartyId || null, customerPartyId: customerPartyId || null, noOpportunity: true}
+            newOrderDefaults = {organizationPartyId: found?.defaultOrganizationPartyId || null, customerPartyId: customerPartyId || null, noOpportunity: true,
+                operationKey: 'order-' + ec.user.randomString(20)}
+            // of this showing of the list: a copy sent twice from it makes one
+            tryKey = ec.user.randomString(12)
             mayReturn = customerService.capabilities.returns && (customerService.capabilities.caseEdit || customerService.capabilities.returnAuthorize)
         ]]></script>
         <!-- last: a service is not run while the request has an error -->
@@ -248,7 +251,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="" icon="more_vert" tooltip="Actions on order ${orderId}">
                                 <link url="${url}" url-type="plain" text="Open" icon="sym_o_open_in_new" link-type="anchor"/>
                                 <link url="${sharedLinks['Orders/OrderDetail']}/salesCloneOrder" link-type="hidden-form" text="Copy as a new order"
-                                        icon="sym_o_content_copy" parameter-map="{orderId:orderId}" condition="found?.canCreate"
+                                        icon="sym_o_content_copy" parameter-map="{orderId:orderId, operationKey:'copy-' + tryKey + orderId}" condition="found?.canCreate"
                                         confirmation="Copy order ${orderId} into a new draft?"/>
                                 <link url="${sharedLinks['Cases/NewCase']}" text="New case" icon="sym_o_add" link-type="anchor"
                                         parameter-map="{customerPartyId:customerPartyId, orderId:orderId}"

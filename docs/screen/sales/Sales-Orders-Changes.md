@@ -47,7 +47,8 @@ Under **More**, what you may do with this order:
   proposed change.
 - **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is
   reserved. Afterwards Warehouse moves it.
-- **Copy as a new order** starts a new draft; **Make recurring** starts a recurring order from an approved one.
+- **Copy as a new order** starts a new draft, which is placed once a line of a product not sold any more, named on the copy,
+  is removed; **Make recurring** starts a recurring order from an approved one.
 - **Print as it is now (PDF)** is neither stored nor sent. **Confirmation** says when the confirmation was sent and to
   whom; who approves orders has **Resend confirmation**. **Changes log** says who changed what, when and why.
 

@@ -42,7 +42,8 @@ phone), the contact who gets the confirmation, the currency, the store if there 
 customer's own number (PO), and opens the draft, where you add the lines, the address and the payment and then **Place** it.
 
 **Copy as a new order**, in a row's menu and under **More** on the order, starts a draft with the same lines, without the
-payments, files and notes. Look at its prices and dates before you place it.
+payments, files, notes and the customer's own number (PO). Look at its prices and dates before you place it. A line whose
+product is not sold any more is copied and says so; remove it, or the order cannot be placed.
 
 ### Changing an order
 
