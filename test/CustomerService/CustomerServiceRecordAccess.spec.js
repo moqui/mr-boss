@@ -299,10 +299,15 @@ feature("service levels: the administrator saves a policy and the manager may no
             false
         )
         if (!offered.some(row => row.value === ids.organizationId)) problems.push("the settings do not offer the organization")
-        for (const row of offered) {
-            const message = asUser(users.admin, () => refusal(sla + "find#Policies", {organizationPartyId: row.value}), false)
-            if (message) problems.push(`the settings offer ${row.value}, which Mantle refuses: ${message}`)
-        }
+        // one sign-in for them all: a run's earlier specs leave their own organizations, over a hundred
+        const messages = asUser(
+            users.admin,
+            () => offered.map(row => refusal(sla + "find#Policies", {organizationPartyId: row.value})),
+            false
+        )
+        offered.forEach((row, index) => {
+            if (messages[index]) problems.push(`the settings offer ${row.value}, which Mantle refuses: ${messages[index]}`)
+        })
         const page = asUser(users.admin, () =>
             lib.page("Settings/ServiceLevelPolicies", {organizationPartyId: ids.organizationId})
         )

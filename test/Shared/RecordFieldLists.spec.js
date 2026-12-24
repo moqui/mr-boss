@@ -130,6 +130,7 @@ feature("a list finds and orders by a custom field as its type, and by one its u
             make("FormListFindField", {fieldName: "customFields.bossLoad_from", fieldValue: "1"})
         })
         const lines = all.split("\n").filter(line => line.trim())
+        const other = show({"customFields.bossShut": "other"})
         return {
             last: lines.map(line => line.trim().split(",").pop()).join(),
             saved: show({formListFindId}) === all,
@@ -140,9 +141,7 @@ feature("a list finds and orders by a custom field as its type, and by one its u
                     .filter(line => line.trim()).length - 1,
             // a field limited to others is no column, and a find by it is a find of everything
             shut: all.includes("secret") || all.includes("bossShut"),
-            blind:
-                show({"customFields.bossShut": "secret " + low}) === show({"customFields.bossShut": "other"}) &&
-                show({"customFields.bossShut": "other"}) === show({})
+            blind: show({"customFields.bossShut": "secret " + low}) === other && other === show({})
         }
     },
     then({last, saved, spelled, nine, shut, blind}) {

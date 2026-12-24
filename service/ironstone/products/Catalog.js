@@ -729,19 +729,23 @@ function run(op, parameters) {
             // the types a generated variant may have: any but virtual
             variantTypes: () => lib.enumOptions("ProductType").filter(row => row.value !== "PtVirtual"),
             idTypes: () => lib.enumOptions("ProductIdentificationType"),
-            parties: () =>
-                (admin
-                    ? list("mantle.party.Party")
-                    : lib
-                          .rowsIn("mantle.party.Party", "ownerPartyId", a.ownerPartyIds)
-                          .concat(lib.rowsIn("mantle.party.Party", "partyId", a.organizationPartyIds))
+            parties: () => {
+                const seen = new Set()
+                return (
+                    admin
+                        ? list("mantle.party.Party")
+                        : lib
+                              .rowsIn("mantle.party.Party", "ownerPartyId", a.ownerPartyIds)
+                              .concat(lib.rowsIn("mantle.party.Party", "partyId", a.organizationPartyIds))
                 )
                     .filter(
-                        (row, index, all) =>
-                            (!row.privateOwnerUserId || row.privateOwnerUserId === ec.user.userId) &&
-                            all.findIndex(other => other.partyId === row.partyId) === index
+                        row =>
+                            !seen.has(row.partyId) &&
+                            seen.add(row.partyId) &&
+                            (!row.privateOwnerUserId || row.privateOwnerUserId === ec.user.userId)
                     )
-                    .map(option("partyId", "pseudoId")),
+                    .map(option("partyId", "pseudoId"))
+            },
             featureTypes: () => lib.enumOptions("ProductFeatureType"),
             assetTypes: () => lib.enumOptions("AssetType"),
             maintenanceTypes: () => lib.enumOptions("MaintenanceType"),
