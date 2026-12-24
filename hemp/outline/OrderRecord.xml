@@ -64,8 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="sq3ov" title="What needs attention">
         <element id="eq7al" kind="table" label="Above a sales order">
-            <shows>holds, an order that is late and why, an address that is missing or that the carrier corrects, a
-                payment declined, unanswered, or not enough for the total, a possible duplicate, a change that was asked
+            <shows>holds, an order that is late and why, an address that is missing or that the carrier corrects, once
+                with the parts that go there, a payment declined, unanswered, or not enough for the total, a possible duplicate, a change that was asked
                 for and is not decided; nothing when all is well</shows>
             <interaction>each can be dealt with there by who may, and says who can when the reader cannot</interaction>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>

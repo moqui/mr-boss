@@ -327,8 +327,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                                 <label type="p" style="m-muted"
                                                                         text="Confirming puts it on the order and on its shipments not yet shipped. A shipped shipment keeps the address it went to."/>
                                                                 <form-single name="SalesOrderAddressConfirmForm" transition="salesConfirmAddress"
-                                                                        map="{orderId:orderId, contactMechId:alert.part.shipTo?.correction?.contactMechId}">
+                                                                        map="{orderId:orderId, orderPartSeqId:alert.part.orderPartSeqId, contactMechId:alert.part.shipTo?.correction?.contactMechId}">
                                                                     <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                    <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                                                                     <field name="contactMechId"><default-field><hidden/></default-field></field>
                                                                     <field name="submitButton"><default-field title="Confirm the correction"><submit/></default-field></field>
                                                                 </form-single>

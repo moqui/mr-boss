@@ -953,10 +953,14 @@ const saves = {
             out.trustLevelEnumId === "CmtlInvalid" || out.correction ? "warning" : "success"
         ]),
     confirmAddress: p =>
-        act(S + "confirm#SalesOrderAddress", {orderId: p.orderId, contactMechId: p.contactMechId}, out => [
-            L("The order ships to the corrected address") +
-                (out.shipmentIds.length ? "; " + L("so does shipment") + " " + out.shipmentIds.join(", ") : "")
-        ]),
+        act(
+            S + "confirm#SalesOrderAddress",
+            {orderId: p.orderId, orderPartSeqId: p.orderPartSeqId, contactMechId: p.contactMechId},
+            out => [
+                L("The order ships to the corrected address") +
+                    (out.shipmentIds.length ? "; " + L("so does shipment") + " " + out.shipmentIds.join(", ") : "")
+            ]
+        ),
     deleteLine: p =>
         act(S + "delete#SalesOrderLine", Object.assign({orderItemSeqId: p.orderItemSeqId}, revised(p)), () => [L("Line removed")]),
     closeLine: p =>

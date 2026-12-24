@@ -61,10 +61,10 @@ along with this software (see the LICENSE.md file). If not, see
                             title="Edit order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.terms"/>
                     <link url="salesShipPart" link-type="hidden-form" text="Create shipment" icon="sym_o_local_shipping" condition="part.menu.ship"
                             parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'ship-' + tryKey + part.orderPartSeqId}"
-                            confirmation="Create a shipment of what is left to ship of this part? Warehouse picks and packs it."/>
+                            confirmation="${part.menu.shipText}"/>
                     <link url="salesInvoicePart" link-type="hidden-form" text="Create invoice" icon="sym_o_request_quote" condition="part.menu.invoice"
                             parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'invoice-' + tryKey + part.orderPartSeqId}"
-                            confirmation="Create an invoice of what is not invoiced yet of this part, shipped or not? It is a draft until Accounting finalizes it."/>
+                            confirmation="${part.menu.invoiceText}"/>
                 </button-menu>
             </widgets>
         </section>
