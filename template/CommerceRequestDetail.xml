@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     Shared/RequestDetail includes when appRoot is Commerce, over mantle.order.StoreOperationsServices.get#StoreRequest (a
     case of the user's stores; a missing one and another store's are "not available" alike). Read only but for an internal
     note (add#StoreRequestNote, never sent to the customer): the header (customer, store, source order, queue, assignee,
-    due, status) with Open in Customer Service for a user who works cases there; the description and the conversation.
+    due, status) with Open in Customer Service for a user who works cases there; the description and the conversation with
+    the customer, without the case's internal notes, which Customer Service shows.
     Assignment, replies and resolution stay Customer Service's (X7). -->
 <!-- hemp: mr-boss:outline/RequestRecord mr-boss:outline/StoreCustomers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
@@ -73,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Add note"><submit/></default-field></field>
                                     </form-single>
                                     <label type="p" style="text-caption m-muted" text="Internal: the customer never sees it. Replies are Customer Service's."/>
+                                    <label type="p" style="text-caption m-muted" text="Customer Service reads it on the case; Commerce shows no internal notes."/>
                                 </container-dialog>
                                 <link url="${sharedLinks['Orders/OrderDetail']}" text="${ec.l10n.localize('Order')} ${rq.orderId}" link-type="anchor-button"
                                         parameter-map="{orderId:rq.orderId}" condition="rq.orderId"/>

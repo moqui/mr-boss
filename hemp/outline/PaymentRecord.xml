@@ -38,6 +38,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/PaymentReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#previewPaymentState:post"/>
         </element>
+        <element id="ev4kt" kind="button" label="Ask for approval, Approve payment, Deliver refund">
+            <shows>that the payment is above the organization's amount and waits for another person, or who approved it</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#aq7vd"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#requestPaymentApproval:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#approvePayment:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#deliverRefund:post"/>
+        </element>
         <element id="eb7es" kind="button" label="Authorize, Capture, Release">
             <link type="designs" ref="mr-mantle:story/CollectPayments#ar93c"/>
             <link type="designs" ref="mr-mantle:story/CollectPayments#a1xas"/>
@@ -86,12 +93,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#previewGatewayAction:any"/>
         </element>
         <element id="eq0ya" kind="table" label="Gateway">
-            <interaction>Check with the gateway, if an answer is still to come</interaction>
+            <interaction>Check with the gateway, if an answer is still to come; Record the outcome, with the reason, if the gateway
+                cannot be asked or still cannot tell after a day</interaction>
             <response>what became of it is recorded</response>
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
             <link type="designs" ref="mr-mantle:story/BusinessByTheClock#anu15"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#PaymentGatewayAnswers"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#lookupGatewayDetails:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#RecordGatewayOutcome"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#recordGatewayOutcome:post"/>
         </element>
         <element id="ezl1b" kind="table" label="General ledger">
             <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>

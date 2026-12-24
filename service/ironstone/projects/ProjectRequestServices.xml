@@ -338,7 +338,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="requestName" required="true"/>
             <parameter name="requestTypeEnumId"/>
             <parameter name="customerPartyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="priority"/>
             <parameter name="responseRequiredDate"/>
             <parameter name="assigneePartyId"/>
@@ -384,7 +384,8 @@ along with this software (see the LICENSE.md file). If not, see
             else Completed, Cancelled with resolutionEnumId Rejected or Duplicate, Submitted puts an In Progress one back),
             assign (value a party; empty unassigns), project (value a project the user may work in; empty takes it off),
             priority (1 to 9), due (yyyy-MM-dd, empty for none), type (a RequestType). With comment (Complete and Cancel), the
-            text goes on the request's conversation as a note. A draft is the requester's: Submit is in Commons.</description>
+            text goes on the request's conversation as a note. A draft is the requester's: Submit is in Commons. An organization's
+            purchase request is assigned by its requester or a buyer alone (Mantle's PurchaseRequests.js requirePeople).</description>
         <in-parameters>
             <parameter name="requestId" required="true"/>
             <parameter name="action" required="true"/>
@@ -443,6 +444,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (ec.message.hasError()) return
                         message = ec.resource.expand('Assigned to ${who}', '', {who: party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || text})
                     } else {
+                        ec.resource.script('component://mr-mantle/service/mantle/request/PurchaseRequests.js').requirePeople({requestId, roleTypeId: 'Assignee'})
                         for (const rp of ec.entity.find('mantle.request.RequestParty').condition('requestId', requestId).condition('roleTypeId', 'Assignee')
                                 .conditionDate('fromDate', 'thruDate', null).list()) { rp.set('thruDate', ec.user.nowTimestamp); rp.update() }
                         message = L('Unassigned')
@@ -558,7 +560,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="rootWorkEffortId"/>
             <parameter name="assigneePartyId"/>
             <parameter name="responseRequiredDate"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -650,7 +652,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="estimatedCompletionDate"/>
             <parameter name="estimatedWorkTime"/>
             <parameter name="assignToPartyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="workEffortId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -761,7 +763,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="ProjectRequestDetail">
         <description>What RequestDetail shows in Projects (design-projects.md §6, on Commons' get#RequestDetail for the record,
-            its people and linked records): the triage the user may do (canTriage), the status-bar's moves (Accept, Start,
+            its people and linked records): the triage the user may do (canTriage; canAssign: its assignee too, a purchase request's
+            only for its requester or a buyer), the status-bar's moves (Accept, Start,
             Complete, Cancel, back to Submitted, Re-open), the facts (customer, project, priority, due, assignee, filed by,
             date, channel; a public form's requester not yet confirmed is the base request's senderUnverified), the work (its linked
             work items decorated as WorkItems shows them, with the done count), the
@@ -813,27 +816,12 @@ along with this software (see the LICENSE.md file). If not, see
                     .list('mantle.request.Request', requestId).reverse()
                     .map(note => ({noteText: note.body || '', dateText: note.entryDate ? ec.l10n.format(note.entryDate, 'MMM d, yyyy') : ''}))
             detail = {base: base, request: request, project: project, canTriage: canTriage, canManageProject: !!access.canManageProject, open: open,
+                canAssign: canTriage && ec.resource.script('component://mr-mantle/service/mantle/request/PurchaseRequests.js').mayAssign(requestId),
                 stageStatusIds: ['ReqDraft', 'ReqSubmitted', 'ReqReviewed', 'ReqInProgress', 'ReqCompleted'], allowedStatusIds: allowed,
                 workList: workList, workDoneCount: doneCount, itemList: requestItems.map((row) => row.getMap()), itemsShown: itemsShown,
                 channelLabel: channel, customerOutside: customerOutside, noteList: notes,
                 canConvert: canTriage && open && ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager(),
                 projectName: project ? (project.workEffortName || project.workEffortId) : ''}
-        ]]></script></actions>
-    </service>
-    <service verb="search" noun="WorkItemOptions">
-        <description>The work items a request may be linked to: by key or title, of the projects the user sees (of the
-            request's project first when it has one), as drop-down options.</description>
-        <in-parameters>
-            <parameter name="term"/>
-            <parameter name="rootWorkEffortId"/>
-        </in-parameters>
-        <out-parameters><parameter name="optionList" type="List"/></out-parameters>
-        <actions><script><![CDATA[
-            optionList = []
-            const text = term ? String(term).trim() : ''
-            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.find#WorkItems').parameters({list: 'all', text: text || null,
-                rootWorkEffortId: rootWorkEffortId || null, pageSize: 20, withCounts: false}).call() || {}
-            optionList = Array.from(out.rowList || []).map((row) => ({value: row.workEffortId, label: row.workEffortId + ' ' + row.workEffortName}))
         ]]></script></actions>
     </service>
 

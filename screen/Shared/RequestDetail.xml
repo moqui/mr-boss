@@ -340,7 +340,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="workItemSearch" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.ProjectRequestServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(rootWorkEffortId || null)}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(rootWorkEffortId || null)}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>
@@ -563,6 +563,7 @@ along with this software (see the LICENSE.md file). If not, see
             const link = (text, url) => '<a href="' + enc(url) + '" @click.prevent="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(url) + '\')">' + enc(text) + '</a>'
             if (projects) {
                 canTriage = !!pd.canTriage
+                canAssign = !!pd.canAssign
                 canConvert = !!pd.canConvert
                 isOpen = !!pd.open
                 workList = pd.workList || []
@@ -814,8 +815,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             <dynamic-options transition="customerSearch" server-search="true" min-length="1"/></drop-down></default-field></field>
                                     <field name="rootWorkEffortId"><default-field title="Project">
                                         <drop-down allow-empty="true"><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
-                                    <field name="assigneePartyId"><default-field title="Assignee">
-                                        <drop-down allow-empty="true" current-description="${assigneeName}">
+                                    <field name="assigneePartyId">
+                                        <conditional-field condition="!canAssign" title="Assignee"><display text="${assigneeName || ec.l10n.localize('Unassigned')}" also-hidden="false"/></conditional-field>
+                                        <default-field title="Assignee"><drop-down allow-empty="true" current-description="${assigneeName}">
                                             <dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></default-field></field>
                                     <field name="responseRequiredDate"><default-field title="Due"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                                     <field name="description"><default-field title="Description"><text-area rows="6" cols="60" editor-type="md"/></default-field></field>
@@ -871,7 +873,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Link"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <container-dialog id="AssignRequestDialog" button-text="Assign" icon="sym_o_person_add" width="480" title="Assign request ${requestId} to">
+                                <container-dialog id="AssignRequestDialog" button-text="Assign" icon="sym_o_person_add" width="480" title="Assign request ${requestId} to"
+                                        condition="canAssign">
                                     <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
                                     <form-single name="AssignRequest" transition="triage">
                                         <field name="requestId"><default-field><hidden/></default-field></field>

@@ -156,7 +156,11 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.account\.PaymentServices\.(find#OpenItems|find#SettlementAdjustmentAccounts|preview#Settlement|get#SettlementPreview|store#SettlementDraft|get#SettlementDraft|apply#Settlement|preview#PaymentAutoApplication|autoApply#Payment)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(find#Payments|get#PaymentFinanceDetail|find#PaymentMethods|create#PaymentDraft|store#PaymentDraft|preview#PaymentState|get#PaymentStatePreview)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(change#PaymentState|preview#PaymentUnapply|get#PaymentUnapplyPreview|unapply#ReviewedPayment|get#PaymentOutput|approve#PaymentValidationNotice|refuse#PaymentValidationNotice)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction|lookup#PaymentGatewayDetails)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle\.account\.PaymentServices\.(request#PaymentApproval|approve#Payment|deliver#RefundPayment)"
+                artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle\.account\.PaymentServices\.(lookup#PaymentGatewayDetails|record#PaymentGatewayOutcome)"
+                artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentRefundSummary|preview#PaymentRefund|get#PaymentRefundPreview|refund#ReviewedPayment)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(find#InternalTransferMethods|find#InternalTransferFeeAccounts|preview#InternalTransfer|get#InternalTransferPreview|create#InternalTransfer)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <!-- what two organizations owe each other, settled: each service checks payment authority in both -->
@@ -651,6 +655,8 @@ along with this software (see the LICENSE.md file). If not, see
             linkTemplate="/qapps/Accounting/Budgets/BudgetControls?budgetCommitmentId=${budgetCommitmentId}"/>
     <moqui.security.user.NotificationTopic topic="PaymentRunApproval" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Payables/PaymentRunDetail?paymentRunId=${paymentRunId}&amp;organizationPartyId=${organizationPartyId}"/>
+    <moqui.security.user.NotificationTopic topic="PaymentApproval" digestDefault="Y"
+            linkTemplate="/qapps/Accounting/Payments/PaymentDetail?paymentId=${paymentId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="CreditHoldRelease" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Records/OrderDetail?orderId=${orderId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="RecurringInvoiceFailed"

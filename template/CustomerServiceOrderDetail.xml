@@ -39,10 +39,10 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{orderId:orderId, toAddress:toAddress, emailAccountId:(emailAccountId || null), note:(note || null),
                         operationKey:operationKey}"/>
             <script><![CDATA[if (!ec.message.hasError()) ec.message.addMessage(resent.status === 'sent'
-                    ? ec.resource.expand('The confirmation of order ${orderId} as placed is sent to ${recipient}', '', {orderId: orderId, recipient: resent.recipient})
+                    ? ec.resource.expand('The confirmation of order ${orderId} is sent to ${recipient}', '', {orderId: orderId, recipient: resent.recipient})
                     : resent.status === 'failed'
-                        ? ec.resource.expand('The confirmation of order ${orderId} as placed is not sent to ${recipient}', '', {orderId: orderId, recipient: resent.recipient})
-                        : ec.resource.expand('The confirmation of order ${orderId} as placed is on its way to ${recipient}', '', {orderId: orderId, recipient: resent.recipient}),
+                        ? ec.resource.expand('The confirmation of order ${orderId} is not sent to ${recipient}', '', {orderId: orderId, recipient: resent.recipient})
+                        : ec.resource.expand('The confirmation of order ${orderId} is on its way to ${recipient}', '', {orderId: orderId, recipient: resent.recipient}),
                     resent.status === 'failed' ? 'warning' : 'success')]]></script>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
@@ -68,14 +68,11 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the stored PDF carries the order's prices and total: a price or finance reader's only (§2) -->
             <if condition="!ec.resource.script('component://mr-boss/service/ironstone/customerservice/Orders.js').amountRead()">
                 <return error="true" message="You do not read order prices, so the stored confirmation is not shown"/></if>
-            <entity-find entity-name="mantle.order.OrderContent" list="storedList" disable-authz="true" limit="1">
-                <econdition field-name="orderId"/>
-                <econdition field-name="orderContentTypeEnumId" value="OctOrderConfirmation"/>
-                <order-by field-name="contentDate"/>
-            </entity-find>
-            <if condition="!storedList">
+            <set field="storedConfirmation" from="ec.resource.script('component://mr-mantle/service/mantle/order/OrderConfirmations.js')
+                    .storedOf(orderId)"/>
+            <if condition="!storedConfirmation">
                 <return error="true" message="Order ${orderId} has no stored confirmation yet"/></if>
-            <script>ec.web.sendResourceResponse(storedList[0].contentLocation, true)</script>
+            <script>ec.web.sendResourceResponse(storedConfirmation.contentLocation, true)</script>
         </actions>
         <default-response type="none"/>
     </transition>
@@ -133,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         disable-condition="!(customerService.capabilities.caseEdit || customerService.capabilities.returnAuthorize)"
                                         disable-message="Needs case editing or return authorization access, which an administrator can grant."/>
                                 <container-dialog id="ServiceResendConfirmation" button-text="Resend confirmation" icon="sym_o_forward_to_inbox"
-                                        title="Resend the confirmation of order ${orderId} as placed" width="600"
+                                        title="Resend the confirmation of order ${orderId}" width="600"
                                         condition="serviceOrder.canResend">
                                     <form-single name="ServiceResendForm" transition="resendConfirmation" map="resendValue">
                                         <field name="orderId"><default-field><hidden/></default-field></field>

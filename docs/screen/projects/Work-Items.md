@@ -24,6 +24,13 @@ does not have is refused with the flow's message, on the board too. A done item 
 Won't Complete, Duplicate and others), set in **Edit**. In a project whose settings say so, a merge request moves its
 items to In Review when opened and to Complete when merged, and a commit with a fixes keyword completes its item.
 
+An item is not completed while a sub-item is open or an item it is blocked by is, and not cancelled while a sub-item is
+open: the message names them, and only counts those you may not see. This holds wherever the status is changed. A bulk
+change takes the selected sub-items and blockers first, so a parent and its sub-items can be completed together.
+Completing an item completes its duplicates right after it, with the same resolution; one that may not be completed, that
+repeats, or that you may not change stays open, and the message names it as a duplicate and says why. A client contact, or someone in a public issue
+tracker, is told only that other work is still open.
+
 Settings › Workflows (managers) shows each flow with the projects using it, its moves (**Add or rename a move**,
 **Remove**) and the work statuses with their sequence and color. The moves of the Default flow are an administrator's of
 Projects to change, those of another app's flow are changed in Tools, and a move that a flow keeps for a permission is not
@@ -60,7 +67,8 @@ priority, the estimate (and with sub-items), milestone, release, sprint, labels 
 
 - **Start timer** or **Stop timer**, **Assign to me**, **Edit** (every field, the due date, the parent and plan items
   included) and **Reassign**; under **More**, **Repeat**, **Watch**, **Move to project** (with its sub-items), Create
-  branch (when the project uses code), Clone, Convert to request and Delete.
+  branch (when the project uses code), Clone, Convert to request and Delete. **Clone** gives the copy the project's next
+  number, and is for those who may add items to the project.
 - **Delete** is for the owner or the project's manager, and is refused for an item with time logged, sub-items,
   comments or files: cancel it instead.
 - **Repeat** makes the next item when one is completed or cancelled, counted from the due date or the day it is
@@ -75,6 +83,40 @@ and tags, when the project uses code), **Time** (your entries and everyone's on 
 On the Overview, **Requirements** lists the project's requirements the item meets and how (implements, fixes, tests,
 deploys or delivers). **Link requirement** picks one of the project's, **Add requirement** records a new one and links
 the item to it, and **Unlink** removes the link, for those who may change the item.
+
+### History
+
+The conversation shows each save of the item as one entry: who, when, and each thing it changed with its old
+and new value, the assignees, labels, links and plan items included; a note written in the same save is under its changes.
+Logged time, with the hours it left remaining, and, when the project uses code, the commits linked to the item are there too. The buttons above it show only
+**Comments**, **Changes**, **Time** or **Commits**; your choice stays for every item.
+
+**Attach files** under a note sends files with it; a private note takes none. In a comment's menu, **Quote** starts a reply
+with its text and **Copy link** copies an address that opens the item at that comment. The smile under another person's note
+adds a reaction: like, thanks, insightful, agree or laugh. Nobody gets a notice of one, and a second click takes yours off. **Show the changes** opens the change of the
+description line by line. A linked item, a parent or a project that you may not open is not named, and a client contact
+sees only the status changes.
+
+Those who follow the item, its assignees and its reporter are told of a save made by someone else, in one notice that
+lists its changes. A bulk change or an import gives one notice for all its items and the duplicates it completes with
+them, with their number and the first five. A link between two items you are on gives one notice too. A note saved
+together with changes is quoted in their notice, for those who may read it.
+**Follow** in the conversation chooses what you hear of (messages, notes, activities, changes); turning **changes** off
+there stops these notices for an item you are assigned to or reported too. The topic **Work Item Changed** in
+**Notification settings** says how they reach you.
+
+### Private notes
+
+**Log note** has a **Private** box for those who may write private notes, by default the project managers and
+administrators. A private note is read by its author and by those who may read private notes, on the item's conversation
+alone, where it is named **Private note** with a lock. A reply to one is private too. To anyone else, a client contact
+included, it is not there: not in the conversation or its counts, in search, in the project's activity, in exports, nor
+in a notice, even if they wrote it before they became a client contact. Someone mentioned in one who may not read it is
+told nothing, and the message after **Log** says so.
+
+Its author changes it; its author, or an administrator who may read it, deletes it, and the replies stay. It holds no files,
+and it goes with the item when that is deleted. The two rights are **Record Note Private View** and **Record Note Private
+Add**, granted apart to a user group in Admin.
 
 ### Visibility and who may change it
 

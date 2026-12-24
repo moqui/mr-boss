@@ -44,7 +44,10 @@ An app you may not read for this account shows in the review with its reason, an
 
 The **Lifecycle** tab lists the operations of your organizations: account, kind, scope (the whole account, or one
 organization), when it takes effect, who asked and when, source (Admin, or People for a hire or separation), state,
-progress and what waits. A hire in People that asked for an account adds a **Provisioning** operation. Find by
+progress and what waits. A hire in People that asked for an account adds a **Provisioning** operation; if the person has an
+account that closed when they left before, **Restore** it, then **Retry** the invitation step. A separation in People adds
+an **Organization removal**, which also closes the account unless HR unticked that: for a later date the account's end date
+is set at once, and its keys and phones end on the date, by the daily job. Find by
 **Organization**, **Kind** (Disable, Organization removal, Restore or Provisioning), **State** and the requested
 dates. States:
 
@@ -57,13 +60,13 @@ dates. States:
 
 The operation shows the **Request** (account, kind, scope, takes effect, requested by, source, reason, state) and its
 **Steps**: owner app, step and resource, state (**Done**, **Waiting for a new owner**, **Waiting for an identity
-operator** on a People request, **Failed**, **Skipped**), attempts, outcome and when.
+operator** on a People request, **On the date**, **Failed**, **Skipped**), attempts, outcome and when.
 
 - After a separation recorded by an identity operator who may not act on the leaver's account, the steps that sign the
-  person out and end the memberships are **Failed**, and say so: the access stays open until someone who may runs them
-  with **Retry**. For an app's administrator that is an Admin administrator, who holds identity and access management both,
-  or a member of `ADMIN`; for an administrator of the Marble application only a member of `ADMIN` or a holder of
-  `ADMIN_IDENTITY_GLOBAL`.
+  person out, close the account and end the memberships are **Failed**, and say so: the access stays open until someone
+  who may runs them with **Retry**. For an app's administrator that is an Admin administrator, who holds identity and
+  access management both, or a member of `ADMIN`; for an administrator of the Marble application only a member of
+  `ADMIN` or a holder of `ADMIN_IDENTITY_GLOBAL`.
 - **Retry** runs a failed step again once its cause is fixed. A failed step never undoes the access already revoked.
 - **Transfer** hands a waiting resource to a **New owner**: someone of your organizations other than you who can sign
   in. The owning app checks that they may own it, and refuses with its reason otherwise. Some assignments can be moved

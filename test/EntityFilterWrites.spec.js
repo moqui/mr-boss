@@ -1,22 +1,24 @@
 // Writes held to the entity filters (write-filters="refuse" of the conf, set for this spec only): the records an application's
 // ordinary user makes with their own grant are stored, those of the filters that list the user's rows by id (a sale, a project's
-// item, a confidential case) through the filter's writeMap (mantle.AreaFilters, mantle.request.RequestScope). Each write is the
-// form a user posts, with artifact authorization on and nothing of it granted by the spec.
+// item, a confidential case) through the filter's writeMap (mantle.AreaFilters, mantle.request.RequestScope); and the file a user
+// added to a request of no organization is theirs to replace, remove and restore. Each write is the form a user posts, with
+// artifact authorization on and nothing of it granted by the spec.
 // Run: ./moq test mr-boss --spec EntityFilterWrites
 const writeFilters = "artifact-execution-facade/artifact-execution[AT_ENTITY]@write-filters"
 const marker = "BOSS_TEST filtered write"
 const {ids, users} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
-const post = (user, root, path, parameters) => {
+const send = (user, root, path, parameters, method) => {
     login(user)
     ec.artifactExecution.enableAuthz()
     try {
-        const result = ec.screen.makeTest().rootScreen("component://mr-boss/screen/" + root + ".xml").render(path, parameters, "POST")
-        return Array.from(result.errorMessages || []).join(" | ")
+        const result = ec.screen.makeTest().rootScreen("component://mr-boss/screen/" + root + ".xml").render(path, parameters, method)
+        return {errors: Array.from(result.errorMessages || []).join(" | "), output: String(result.output || "")}
     } finally {
         ec.message.clearErrors()
         login("john.doe")
     }
 }
+const post = (user, root, path, parameters) => send(user, root, path, parameters, "POST").errors
 const stored = (entityName, criteria) => Array.from(ec.entity.find(entityName).condition(criteria).disableAuthz().useCache(false).list())
 
 spec({
@@ -83,5 +85,44 @@ feature("an employee's confidential case is stored as filed by them", {
     then({errors, filedBy}) {
         errors == ""
         filedBy == ["BOSS_PPL_TOMAS"]
+    }
+})
+
+feature("a file a user added to their request of no organization is replaced, put back to its first version, removed and restored", {
+    when() {
+        const was = ec.artifactExecution.disableAuthz()
+        const {requestId} = call("mantle.request.RequestServices.create#Request", {
+            requestName: marker,
+            statusId: "ReqSubmitted",
+            filedByPartyId: stored("moqui.security.UserAccount", {username: "joe.developer"})[0].partyId
+        })
+        if (!was) ec.artifactExecution.enableAuthz()
+        const target = {recordEntity: "mantle.request.Request", recordId: requestId}
+        const asJoe = (path, parameters) => post("joe.developer", "Commons", path, parameters)
+        const read = path => JSON.parse(send("joe.developer", "Commons", "RecordFiles/" + path, {...target, drivePath}, null).output)
+        const row = () => stored("mantle.record.RecordContent", {recordId: requestId})[0]
+        let drivePath
+        const contentFile = text => uploadedFile("offer.txt", text)
+        const errors = [asJoe("RecordFiles/upload", {...target, contentTypeEnumId: "RqCntInternal", contentFile: contentFile("first")})]
+        const file = read("filesData").fileList[0]
+        drivePath = file.drivePath
+        const hashes = [row().contentHash]
+        errors.push(asJoe("RecordFiles/uploadVersion", {...target, drivePath, contentFile: contentFile("second")}))
+        hashes.push(row().contentHash)
+        const versions = read("versions").versionList
+        errors.push(asJoe("RecordFiles/restoreVersion", {...target, drivePath, versionName: versions[versions.length - 1].versionName}))
+        hashes.push(row().contentHash)
+        errors.push(asJoe("RecordFiles/remove", {...target, contentKey: file.contentKey}))
+        const removed = row()
+        const {trashId} = stored("moqui.resource.ResourceTrash", {recordEntityName: target.recordEntity, recordId: requestId})[0]
+        errors.push(asJoe("Files/restore", {trashId}))
+        return {errors, hashes, request: stored("mantle.request.Request", {requestId})[0], removed, restored: row()}
+    },
+    then({errors, hashes, request, removed, restored}) {
+        errors == ["", "", "", "", ""]
+        request.organizationPartyId == null
+        hashes[1] != hashes[0] && hashes[2] == hashes[0]
+        removed.thruDate != null
+        restored.thruDate == null && restored.contentHash == hashes[0]
     }
 })

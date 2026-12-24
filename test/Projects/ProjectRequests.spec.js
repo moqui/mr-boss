@@ -297,6 +297,31 @@ feature("who sees a project's request: the project's team triages it; one not on
     },
 })
 
+feature("a project's purchase request is assigned by its requester or a buyer; the team triages the rest of it", {
+    when() {
+        const requestId = sys(() => call("mantle.request.RequestServices.create#Request", { requestName: "BOSS_TEST Two more monitors", requestTypeEnumId: "RqtPurchase",
+            rootWorkEffortId: "IRON", statusId: "ReqSubmitted", filedByPartyId: "EX_JOHN_DOE", organizationPartyId: "ORG_ZIZI_SERVICES" })).requestId
+        const detail = () => sys(() => call("ironstone.projects.ProjectRequestServices.get#ProjectRequestDetail", { requestId }).detail)
+        const assignees = () => current("mantle.request.RequestParty", { requestId, roleTypeId: "Assignee" }).map((rp) => rp.partyId)
+        const offered = detail().canAssign
+        const assign = post("Requests/RequestDetail/triage", { requestId, triageAction: "assign", value: "EX_JOHN_DOE" })
+        // on the project's team, and none of the request's people
+        const team = as("joe.developer", () => ({ canTriage: detail().canTriage, canAssign: detail().canAssign,
+            priority: post("Requests/RequestDetail/triage", { requestId, triageAction: "priority", value: "3" }) }))
+        const assigned = assignees()
+        const unassign = post("Requests/RequestDetail/triage", { requestId, triageAction: "assign", value: "" })
+        return { offered, assign, team, assigned, unassign, left: assignees(), after: one("mantle.request.Request", { requestId }) }
+    },
+    then({ offered, assign, team, assigned, unassign, left, after }) {
+        offered == true
+        assign.errors == ""
+        assigned == ["EX_JOHN_DOE"]
+        team.canTriage == true && team.canAssign == false
+        team.priority.errors == "" && after.priority == 3
+        unassign.errors == "" && left == []
+    },
+})
+
 feature("the request follows its work: the item started puts it In Progress, completed it Completed and Fixed", {
     when() {
         const start = post("WorkItems/WorkItemDetail/changeStatus", { workEffortId: made.item, toStatusId: "WeInProgress" })
