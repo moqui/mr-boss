@@ -105,8 +105,11 @@ the database, and restore each other member from the new one (mr-moqui `docs/Run
 
 In an environment with machine access, a Docker host or image repository that changed no longer holds back the whole nightly rotation
 of managed credentials: only those of the database or search server there wait, and one approval lets them go on. The administrators
-are told once, not each night. The next start adds the column that keeps this; the notification's topic, `InstanceRotationWaiting`,
-is seed data (`moqui load types=seed`; mr-moqui `docs/Run-Deploy.md`, Rotation).
+are told, and again after `manage@rotate-retry-days` (7) while it waits; the log has a warning each night. The next start adds the
+column that keeps this. The notifications of managed instances (`InstanceRotationWaiting`, `InstanceRotationFailed`,
+`InstanceUnsealApproval`, `InstanceUnsealRefused`, `InstanceLinkAddress`) now reach everyone they are sent to who has not turned the
+topic off; before, only those who had turned it on. Their topics are seed data (`moqui load types=seed`; mr-moqui
+`docs/Run-Deploy.md`, Rotation).
 
 ## Repositories: who merges, runs made again, and pipelines of drives (December 2026)
 
