@@ -3,7 +3,7 @@
 // of one part of several. The rules, and two people at the same moment, are Mantle's SalesOrderEdits.
 // Run: ./moq test mr-boss --spec OrderPartActions
 const {ids, users, asUser, invoke, system} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
-const {one, rows, repOrder, post, product, open} = ec.resource.script("component://mr-boss/test/Shared/OrderDialogsSpecLib.js")
+const {one, rows, repOrder, post, product, open, endAddresses} = ec.resource.script("component://mr-boss/test/Shared/OrderDialogsSpecLib.js")
 const capture = ec.factory.getTool("MailCapture")
 // the rep's work in Warehouse and Accounting
 const members = ["BOSS_WAREHOUSE", "BOSS_WAREHOUSE_PICK_SUPERVISOR", "BOSS_ACCOUNTING", "BOSS_ACCOUNTING_AR"].map(
@@ -26,6 +26,7 @@ spec({
         capture.enable()
     },
     cleanupSpec() {
+        endAddresses()
         capture.reset()
     }
 })

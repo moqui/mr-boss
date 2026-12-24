@@ -2,7 +2,7 @@
 // OrderDialogs.js), in Sales by a rep and by the approver, who may not. The rules are Mantle's SalesOrderMoves.
 // Run: ./moq test mr-boss --spec OrderMoveLines
 const {users, asUser, invoke, system, page} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
-const {S, one, revisionOf, repOrder, post, product, open} = ec.resource.script(
+const {S, one, revisionOf, repOrder, post, product, open, endAddresses} = ec.resource.script(
     "component://mr-boss/test/Shared/OrderDialogsSpecLib.js"
 )
 const capture = ec.factory.getTool("MailCapture")
@@ -12,6 +12,7 @@ spec({
         capture.enable()
     },
     cleanupSpec() {
+        endAddresses()
         capture.reset()
     }
 })
