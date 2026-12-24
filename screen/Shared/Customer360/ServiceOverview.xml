@@ -20,7 +20,14 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1">
     <parameter name="customerPartyId"/>
+    <!-- the custom fields of the record (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <condition><expression>appRoot == 'CustomerService'</expression></condition>
+    <actions>
+        <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                .shown('mantle.party.Party', appRoot, customerFound ? customerPartyId : null)"/>
+    </actions>
     <widgets>
         <section name="ServiceOverviewTab" condition="customerFound">
             <widgets>
@@ -70,6 +77,10 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </row-col>
                 </container-row>
+                <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+                    <custom-fields entity-name="mantle.party.Party" record="recordFields.record" screen-path="${recordFields.path}"
+                            read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+                </box-body></container-box>
                 <section name="ServiceCustomerHeld" condition="customerDetail.heldOrders.length">
                     <widgets>
                         <container-box type="warning">

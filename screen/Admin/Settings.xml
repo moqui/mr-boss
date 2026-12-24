@@ -33,6 +33,9 @@ along with this software (see the LICENSE.md file). If not, see
                 menu-index="5"/>
         <subscreens-item name="ReferenceData" location="component://mr-boss/screen/Admin/Settings/ReferenceData.xml" menu-title="Reference data"
                 menu-index="6"/>
+        <!-- every custom field, a general administrator's; each app has its own in its Settings (RecordFields.js) -->
+        <subscreens-item name="CustomFields" location="component://mr-boss/screen/Shared/CustomFields.xml" menu-title="Custom fields"
+                menu-index="7" menu-include="ec.user.hasPermission('CUSTOM_FIELD_ADMIN')"/>
         <subscreens-item name="OrganizationDetail" location="component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml"
                 menu-include="false"/>
     </subscreens>

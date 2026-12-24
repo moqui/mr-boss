@@ -27,7 +27,24 @@ those that a kept move leads to, and Settings says how many items that is.
 The detail shows the stages with the next move as its main button, and Hold and Cancel beside it. A move the flow
 does not have is refused with the flow's message, on the board too. A done item keeps a **Resolution** (Completed,
 Won't Complete, Duplicate and others), set in **Edit**. In a project whose settings say so, a merge request moves its
-items to In Review when opened and to Complete when merged, and a commit with a fixes keyword completes its item.
+items to In Review when opened and to Complete when merged.
+
+**Words in commits** change a status too: **Fixes IRON-12, IRON-13** completes both once the commit is on the default branch. The
+words, and the status each asks for, are the organization's (**Settings › Code**); a project can turn them off in its own
+settings. A commit acts once on an item, also after a rebase, and a revert does nothing. A word that the text denies does nothing
+either: **don't fix IRON-12**, **not yet fixed**, **won't fix**. It has your rights: an item that you may
+not change, or whose flow has no such move, stays as it is, and a notice tells you, and nobody else, why. A push or a merge that
+an agent makes for you changes no item either, and tells you what it asked. The words of commits that others wrote act when you
+merge them, so a merge request's page says before the merge what it does: "Merging completes IRON-3 (from commit abc1234567)".
+If you merge it with a push instead, an item that the merge request names is completed only when whoever named it there may change
+the item too; else you are told, and complete it yourself.
+
+**Time in commits:** where the organization has it on (**Settings › Code**), **IRON-12 @2h** in a commit logs two hours on the item, on
+the day the commit was written; **@1h30**, **@90m** and **@1.5h** work too. It is your time, so it is logged when you push a
+commit that you wrote and committed, by the address of your account, and not when you push someone else's. It is logged once, when the
+commit first arrives, on any branch, and a notice tells you what a push logged, with a link to the week; changing the commit afterwards changes no time, which you correct in **My time**. A submitted week or a
+closed project takes none, and you are told. If you squash commits by hand and keep their lines in the new message, their time is
+logged again: take the **@** out.
 
 An item is not completed while a sub-item is open or an item it is blocked by is, and not cancelled while a sub-item is
 open: the message names them, and only counts those you may not see. This holds wherever the status is changed. A bulk
@@ -49,6 +66,8 @@ Settings › Workflows (managers) shows the flows that projects take, with how m
   - Where a move is kept for the reporter or the owner, a manager says who that is. Who makes an item is its reporter. Anyone who
     may change an item can make themselves its assignee.
   - Taking out the last move of a status says how many open items are in it. They go to any open status of the flow.
+- **Rules of fields** are sentences such as "In Review, Estimate is required, but not for Owner of the item": a field is required or read
+  only in a status, or in every one, and for a type, or for every one. See [Required and read-only fields](#required-and-read-only-fields).
 - **New status** adds a status of open work, such as one waiting for a supplier; done work is always Complete, Closed or
   Cancelled. A status that no flow, no work and no history of work has can be deleted.
 - **New items start here** marks the statuses that a person may make an item in, all of the open ones until one is taken off. An
@@ -56,8 +75,30 @@ Settings › Workflows (managers) shows the flows that projects take, with how m
 
 All organizations on the server share the statuses and flows, and the labels of no organization: where there are several, a
 Projects administrator who is not limited to one of them makes and changes them, and the pages leave the buttons out for
-others. The Default flow is other work's too: an administrator of Projects changes its moves, and it has no roles or first
-statuses of its own. The flows of another app are changed in Tools.
+others. The Default flow is other work's too: an administrator of Projects changes its moves, and it has no roles, rules of
+fields or first statuses of its own. The flows of another app are changed in Tools.
+
+### Required and read-only fields
+
+A flow made for projects may have rules of fields (Settings › Workflows, **Add a rule**). Each holds for everyone, the managers of the
+project too, but for the roles named on it.
+
+- **Required.** An item does not go to the status while the field is empty, and is not made in it so. From the stages of the page the
+  Edit form opens at the new status with the field marked with *, and one save fills it and moves the item. Elsewhere the message names
+  the field: the board puts the card back, a bulk change or an import names each item it left, a commit leaves its item as it is
+  with the reason in the server's log, and a phone's task list gets its change back. An item that was in the status before the rule can
+  be read, commented, moved on and changed in one field at a time; the Edit form asks for the field, and nobody empties it. Zero counts
+  as a value. An item made from an email is made without it, with a note that tells who triages.
+- **Read only.** The page and the Edit form show the value as text and say why, and a change of it is refused while the item is in
+  the status. What is worked out goes on: the hours left as time is logged, or a sprint or a release that carries its items over.
+- Where one rule requires a field and another has it read only, it is read only; Settings says so beside the rule. Where the field is
+  read only in one status and required in the next, an item without it is given it in the move, in the Edit form that opens; Settings
+  says that too. A rule of a custom
+  field that has ended does nothing, which it says too. A custom field is read only by a rule, not required, while no form of
+  a work item has it.
+- While a flow has rules, only a manager gives an item with that flow another type or project with other rules once work on it has begun, or
+  makes someone its reporter or owner where a rule leaves that role out.
+- A rule reads the status the item has before a save for what is read only, and the one it has after it for what is required.
 
 ### Finding work
 

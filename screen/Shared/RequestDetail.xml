@@ -88,6 +88,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="requests" method="get"><default-response url="../List"/></transition>
     <!-- Warehouse (impl-warehouse P15): a stock request's items, approval and allocation (WarehouseTransferParts.xml) -->
+    <!-- the custom fields of the record (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <transition-include name="transferChoices" location="component://mr-boss/template/WarehouseTransferParts.xml"/>
     <transition-include name="addStockRequestItem" location="component://mr-boss/template/WarehouseTransferParts.xml"/>
     <transition-include name="setStockRequestStatus" location="component://mr-boss/template/WarehouseTransferParts.xml"/>

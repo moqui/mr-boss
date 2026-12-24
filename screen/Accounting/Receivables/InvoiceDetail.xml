@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="receivable.isDraft &amp;&amp; receivable.approvalRequired"
                                     disable-condition="!receivable.canApprove"
                                     disable-message="${receivable.approveRefusal || ''}"
-                                    confirmation="Approve invoice ${invoiceId} for ${receivable.totalText}?"
+                                    confirmation="Approve invoice ${invoiceId} for ${receivable.totalText}? ${receivable.issueChargeText}"
                                     parameter-map="Object.assign({action:'approve'}, statusParameters)"/>
                             <link url="financeChangeStatus"
                                     text="Finalize invoice"
@@ -191,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     link-type="hidden-form"
                                     icon="sym_o_task_alt"
                                     condition="receivable.isDraft &amp;&amp; receivable.canFinalize"
-                                    confirmation="Finalize invoice ${invoiceId} for ${receivable.totalText}?"
+                                    confirmation="Finalize invoice ${invoiceId} for ${receivable.totalText}? ${receivable.issueChargeText}"
                                     parameter-map="Object.assign({action:'finalize'}, statusParameters)"/>
                             <!-- Send is the primary action of a finalized invoice; a draft's Send finalizes it first -->
                             <container-dialog id="AccountingInvoiceSend"
@@ -265,7 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="draftHelp">
                                         <default-field>
-                                            <label text="Sending this draft finalizes it first."
+                                            <label text="Sending this draft finalizes it first. ${receivable.issueChargeText}"
                                                     type="p"
                                                     condition="receivable.isDraft"/>
                                         </default-field>

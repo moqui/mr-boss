@@ -543,6 +543,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.user.NotificationTopic topic="ReleasePublished" linkTemplate="/qapps/Projects/Projects/ReleaseDetail?workEffortId=${workEffortId}"/>
     <moqui.security.user.NotificationTopic topic="CommitStatusFailed" linkTemplate="/qapps/Projects/Code/CommitDetail?repositoryId=${repositoryId}&amp;commitId=${commitId}"/>
     <moqui.security.user.NotificationTopic topic="CommitCommandRefused" linkTemplate="/qapps/Projects/Code/CommitDetail?repositoryId=${repositoryId}&amp;commitId=${commitId}"/>
+    <!-- the time a push logged: the week it went to -->
+    <moqui.security.user.NotificationTopic topic="CommitTimeLogged" linkTemplate="/qapps/Projects/Time/MyTime?weekDate=${weekDate}"/>
     <!-- and of the request topics (mantle.request.RequestServices notify#RequestTriage, complete#RequestFromWork): the request
         (impl-projects.md P5) -->
     <moqui.security.user.NotificationTopic topic="RequestTriage" linkTemplate="/qapps/${typeLabel == 'Maintenance' ? 'Maintenance' : 'Projects'}/Requests/RequestDetail?requestId=${requestId}"/>

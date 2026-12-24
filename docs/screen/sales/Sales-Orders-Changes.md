@@ -14,8 +14,8 @@ open carts are not listed. **Mine** shows only yours.
 
 **New order** takes the selling organization, the customer and contact (who gets the confirmation), an opportunity, the
 currency, a store (empty for an order with no store, taxed through the seller's tax gateway), the required date and the
-customer's reference (PO). Selecting rows offers **Approve**, **Hold** and **Release** with a reason (of the holds people
-placed), and **Close remainders**; each order goes on its own and one refused is named. On a wide screen a row opens
+customer's reference (PO). Selecting rows offers, to who may use them, **Approve**, **Hold** and **Release** with a reason (of the
+holds people placed), and **Close remainders**; each order goes on its own and one refused is named. On a wide screen a row opens
 beside the list with **Peek**.
 
 ### An order
@@ -52,7 +52,8 @@ Under **More**, what you may do with this order:
   hold is Accounting's.
 - **Cancel order** cancels all of it, with a reason; **Cancel what is left** what has not shipped, and what was shipped
   and billed stays. Nothing is charged, voided or refunded by it: Accounting does that. Money already taken that is left
-  over pays the order's unpaid invoices that are not disputed, and the page says what no invoice has. A payment
+  over pays the order's unpaid invoices that are not disputed, and the page says what no invoice has. Money that waits, as its
+  posting is in the error journal, a person took it off an invoice or it is in another currency, pays nothing yet, and no other card is charged for what it covers. A payment
   authorized for a cancelled part is not charged; Accounting releases it. An approved order nothing has shipped of is cancelled by a
   proposed change.
 - **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is

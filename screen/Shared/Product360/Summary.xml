@@ -14,9 +14,16 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- hemp: mr-boss:outline/ProductRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Summary" default-menu-index="1">
+    <!-- the custom fields of the record (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <condition>
         <expression>!Array.isArray(product360Tabs) || product360Tabs.includes('Summary')</expression>
     </condition>
+    <actions>
+        <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                .shown('mantle.product.Product', appRoot, productFound ? productId : null)"/>
+    </actions>
     <widgets>
         <section name="Master" condition="productFound">
             <widgets>
@@ -304,6 +311,10 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </widgets>
         </section>
+        <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+            <custom-fields entity-name="mantle.product.Product" record="recordFields.record" screen-path="${recordFields.path}"
+                    read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+        </box-body></container-box>
         <!-- Sales' and Maintenance's roots keep a product's notes and messages in the app that owns it, Products (their Chatter
             refuses a product as RECORD_PANEL_UNAVAILABLE), so their Product360 shows none (PRD-UI-039), as EquipmentDetail does -->
         <section name="ProductChatter" condition="productFound &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Maintenance'">

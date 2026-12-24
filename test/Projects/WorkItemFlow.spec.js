@@ -70,7 +70,7 @@ feature("a move kept for a role is offered in Projects and in Commons to who has
         }
     },
     then({ around, types, joe, john, page }) {
-        around.slice(0, 3).every((error) => error.includes("keeps a move for a role"))
+        around.slice(0, 3).every((error) => error.includes("other rules for its moves and fields"))
         around[3].includes("Status change not allowed from In Planning to Approved")
         around[4] == ""
         types == ["WepDeployment WeInProgress", "WepTask WeInPlanning"]

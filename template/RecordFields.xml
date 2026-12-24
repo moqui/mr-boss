@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The transitions of the box "Other details" of a record's page: the custom fields defined for it, with an Edit button. The page
+    has the box itself, as custom-fields names its entity:
+
+        <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').shown('<place>', id)"/>
+        <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+            <custom-fields entity-name="..." record="recordFields.record" screen-path="${recordFields.path}" read-only="${recordFields.readOnly}"
+                    transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+        </box-body></container-box>
+
+    after its own check that the user sees the record, and includes both transitions by name. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-include="false">
+    <transition name="storeRecordFields" method="post">
+        <actions>
+            <service-call name="ironstone.shared.RecordFieldServices.store#RecordFields" in-map="{appRoot, values: ec.web.requestParameters}"
+                    out-map="fieldsStored"/>
+            <if condition="!ec.message.hasError()"><message type="success">Saved</message></if>
+        </actions>
+        <default-response url="." parameter-map="fieldsStored.back"/>
+        <error-response url="."/>
+    </transition>
+    <transition name="recordFieldOptions" method="get" read-only="true">
+        <actions>
+            <service-call name="ironstone.shared.RecordFieldServices.search#RecordOptions" in-map="{type, term}" out-map="found"/>
+            <script>ec.web.sendJsonResponse(found.optionList || [])</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+</screen>

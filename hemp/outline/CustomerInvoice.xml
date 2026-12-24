@@ -27,7 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s9s2a" title="Stages">
         <element id="ehsew" kind="button" label="Finalize invoice, Approve invoice">
             <shows>Approve only where the organization wants invoices approved, or for a credit larger than may be
-                written off: for a finance approver who neither wrote nor changed it</shows>
+                written off: for a finance approver who neither wrote nor changed it. Its confirmation says what is charged and to
+                which card, when the order's authorized payments pay the invoice</shows>
             <response>once all who must approve did, it counts in the books, and its lines are not changed any
                 more</response>
             <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>

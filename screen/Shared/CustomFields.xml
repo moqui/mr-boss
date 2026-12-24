@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Custom fields in the Settings of each app that has a place for them (RecordFields.js), and of all in Admin: the framework's System ›
+    Settings screen at this location, for the app's records alone. Who may define what is
+    org.moqui.impl.CustomFieldServices', which asks ironstone.shared.RecordFieldServices.get#ManagedScreens: whoever changes the app's
+    settings, and in Admin a general administrator (CUSTOM_FIELD_ADMIN). -->
+<!-- hemp: mr-boss:outline/RecordFields -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Custom fields" menu-image="sym_o_playlist_add" menu-image-type="icon">
+    <parameter name="recordName"/>
+    <parameter name="screenPath"/>
+    <parameter name="text"/>
+    <parameter name="includeEnded"/>
+    <always-actions>
+        <!-- the app whose places are shown, the transitions' and the dialog's too; Admin shows those of all -->
+        <set field="adminMount" from="Object.assign({}, ec.context.adminMount || {}, {customFieldApp: appRoot == 'Admin' ? null : appRoot})"/>
+    </always-actions>
+    <transition-include name="endField" location="component://tools/screen/System/Settings/CustomFields.xml"/>
+    <transition-include name="restoreField" location="component://tools/screen/System/Settings/CustomFields.xml"/>
+    <subscreens><subscreens-item name="EditField" location="component://tools/screen/System/Settings/CustomFields/EditField.xml"/></subscreens>
+    <widgets>
+        <include-screen location="component://tools/screen/System/Settings/CustomFields.xml" share-scope="true"/>
+        <label type="p" style="text-caption m-muted q-mb-none" condition="['People', 'Admin'].includes(appRoot)"
+                text="A field of an employee belongs to the employment: the employer's HR reads and changes it, and employees do not see it on their own page."/>
+        <label type="p" style="text-caption m-muted q-mb-none" condition="['Accounting', 'Admin'].includes(appRoot)"
+                text="A custom field is a note of your own and no agreed term: it can be changed on an issued invoice too, with who and when in the history."/>
+    </widgets>
+</screen>

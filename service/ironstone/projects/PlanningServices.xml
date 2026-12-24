@@ -999,7 +999,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (remove) {
                             const current = Array.from(ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', workEffortId).condition('toWorkEffortId', id)
                                     .condition('workEffortAssocTypeEnumId', assocType).conditionDate('fromDate', 'thruDate', null).list())
-                            for (const assoc of current) { assoc.set('thruDate', ec.user.nowTimestamp); assoc.update() }
+                            if (current.length) ec.service.sync().name('mantle.work.TaskServices.set#TaskPlanItem').parameters({workEffortId: id, assocTypeEnumId: assocType, planWorkEffortId: null}).call()
                         } else {
                             ec.service.sync().name('mantle.work.TaskServices.set#TaskPlanItem').parameters({workEffortId: id, assocTypeEnumId: assocType, planWorkEffortId: workEffortId}).call()
                         }

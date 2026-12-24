@@ -319,7 +319,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="estimateUnit"><default-field title="Estimates in"><radio><option key="hours" text="Hours"/><option key="points" text="Points"/></radio></default-field></field>
                         <field name="severalSprints"><default-field title=" "><check><option key="Y" text="Several active sprints (teams sharing the project)"/></check></default-field></field>
                         <field name="shareNewItems"><default-field title=" "><check><option key="Y" text="New work items are shared with the client"/></check></default-field></field>
-                        <field name="keywordComplete"><default-field title=" "><check><option key="Y" text="Fixes keywords in commits complete work items"/></check></default-field></field>
+                        <field name="keywordComplete"><default-field title=" "><check><option key="Y" text="Words in commits (Fixes PROJ-12) change work items"/></check></default-field></field>
                         <field name="requestFromWork"><default-field title=" "><check><option key="Y" text="A request completes when its work does"/></check></default-field></field>
                         <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                     </form-single>

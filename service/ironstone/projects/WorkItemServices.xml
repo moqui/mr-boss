@@ -745,7 +745,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
                 values = edit.values(workEffortId)
                 options = edit.formOptions(access.workEffort, app, values)
-                fieldRules = edit.fieldRules(access.workEffort, access.workEffort.purposeEnumId, app)
+                fieldRules = edit.fieldRules(access.workEffort, app)
             </script>
         </actions>
     </service>
@@ -762,8 +762,9 @@ along with this software (see the LICENSE.md file). If not, see
             a conflict. With a conflict nothing is saved: saved is false and conflictList names each such field, its value now
             and who changed it when. The form sends the values now as readValues to save over them.
 
-            Only the fields that the app offers are changed, none that is only read there, and one that is required is not cleared
-            (WorkItemEdit.js fieldRules): an error otherwise.
+            Only the fields that the app offers are changed, none that is only read there or by a rule of the item's flow, and one
+            that is required, by the flow in the status the item has or is given, is there when it is saved (WorkItemEdit.js allowed):
+            an error otherwise. What the flow requires and values does not have is asked for only when the status or the type changes.
 
             Each part goes through the service that saves it alone: update#WorkItemField, the status along the item's flow
             (ironstone.commons.TaskServices.set#TaskStatus), the time (save#TimeEntry) and the note
@@ -821,7 +822,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if ('assignees' in posted) periods.lockParties(...edit.listOf(edit.values(workEffortId).assignees), ...edit.listOf(posted.assignees))
                 work.lockWork(workEffortId)
                 const {changes, conflicts, current: now} = edit.compare(workEffortId, posted, read)
-                if (!edit.allowed(access.workEffort, changes, app)) return
+                if (!edit.allowed(access.workEffort, changes, app, {now, saved: Object.keys(posted)})) return
                 if (conflicts.length) {
                     conflictList = conflicts
                     message = ec.resource.expand('Not saved, as this changed meanwhile: ${changes}', '',
@@ -862,8 +863,9 @@ along with this software (see the LICENSE.md file). If not, see
                     return saver.last()
                 }
                 changedFields = Object.keys(changes)
-                // one notice a user for the changes and the note
-                if (!ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(write)) return
+                // one notice a user for the changes and the note; the field rules were asked for all of them above
+                const together = () => ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(write)
+                if (!ec.resource.script('component://mr-mantle/service/mantle/work/WorkFieldRules.js').settled(workEffortId, together)) return
                 const after = changedFields.length ? edit.values(workEffortId) : {}
                 valueTexts = Object.fromEntries(changedFields.map((field) => [field, edit.textOf(field, after[field], workEffortId)]))
                 saved = true

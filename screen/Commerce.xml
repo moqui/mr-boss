@@ -63,6 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
         (design §1.2): orders and carts in the palette (P8, through search#Records); New store opens from Stores and Home's
         first-use state (P2), not quick create -->
     <shell-providers>
+        <!-- whose custom fields the user defines, in Settings › Custom fields -->
+        <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <!-- P1: the user's stores in the palette (search#Records), each opening its StoreDetail (P2); P8 adds the stores' orders
             (OrderDetail) and carts (CartDetail) -->
         <palette-source group="Commerce" label="Commerce stores" icon="sym_o_storefront"

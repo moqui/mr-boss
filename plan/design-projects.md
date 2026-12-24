@@ -945,7 +945,10 @@ leaves, goes to any open status of the flow but those that a kept move leads to.
 an administrator of Projects make every move of the flow, and nobody one that it has not. Another type, project or flow of
 its own is no way round a kept move: once work on the item has begun, a manager gives it one. Nor is a role on the item: a manager
 says who is the reporter or the owner where a move is kept for them. A person makes an item in one of
-the flow's first statuses (`StatusFlowItem`), any open one when none is marked. Complete and Cancelled ask for a resolution (`WerCompleted`,
+the flow's first statuses (`StatusFlowItem`), any open one when none is marked. A flow of the projects' own may require a
+field or have it read only, by status and type, but for the roles a rule leaves out (`WorkFieldRule`, `WorkFieldRuleRole`; `WorkFieldRules.js`
+in Mantle: the `WorkItemFieldRules` rule on WorkEffort, and the services that ask first). The page and the forms ask it through
+`WorkItemEdit.js` `fieldRules`. A flow with such rules is one that another type, project or role is no way round, as with kept moves. Complete and Cancelled ask for a resolution (`WerCompleted`,
 `WerWontComplete`, `WerDuplicate`, `WerCannotReproduce`, `WerInsufficient`, `WerIncomplete`). **Priority** is
 1–9, shown in Commons' bands (high 1–3, normal 4–6, low 7–9) with the number kept. **Estimates** are hours by
 default, or story points when the project estimates in points; remaining and actual hours come from time entries
@@ -1565,7 +1568,8 @@ imports and commits made through Moqui. This design keeps them and adds the last
 | In a repository linked to a project | Effect |
 | --- | --- |
 | A work item key as a word of a commit message (`PROJ-12`), or a `Task: PROJ-12` trailer | the commit is linked to the item (`WorkEffortGitCommit`) |
-| `Fixes PROJ-12` (also Closes, Resolves) | the item is completed and resolved when the commit reaches the default branch, once, for who pushed it when they may change the item and its flow allows; the project's setting turns it off, and who pushed is told of what was not done |
+| `PROJ-12 @2h` | where the organization's commits log time: two hours of who pushed the commit, when they wrote it, on its day, once, as it first arrives on any branch |
+| `Fixes PROJ-12, PROJ-13` (a word of the organization's; Fix, Close and Resolve at first, which complete) | the items get the word's status when the commit reaches the default branch, once, for who pushed it when they may change the item and its flow allows; the project's setting turns it off, and who pushed is told of what was not done |
 | A branch named `PROJ-12` or `PROJ-12-login-fix` | the branch is linked to the item (`WorkEffortGitRef`) |
 | A tag named `<id>` or `<id>/<anything>` (`PROJ/v1.2.0`, `PROJ-MS-3/rc1`) | the tag is linked to that project, milestone, release or item |
 | A tag named as a release's version (`1.4.0` or `v1.4.0`) (new) | the tag is linked to the release |
@@ -1768,7 +1772,8 @@ find stays in it.
   statuses by context), the approvals (given of required, each reviewer's state), mergeability (able to merge, or
   the conflicting files, or "the target moved; checking"), the merge method (the repository's default; a merge
   commit, fast-forward when possible, squash or rebase, as the branch rules allow; squash shows the commit message to
-  edit) and Delete source branch; Merge is the primary action when the branch rules are met and otherwise the
+  edit), Delete source branch, and what the merge does to work items, by the words of its commits too ("Merging completes
+  PROJ-3 (from commit abc1234567)"); Merge is the primary action when the branch rules are met and otherwise the
   box says what is missing. A draft's primary action is Mark ready; a requested reviewer's is Review, which opens
   Changes with the review dialog. Chatter is the right column of Overview from 1440 px and below the boxes narrower
   (no Chatter tab, as ProjectDetail); line comments appear in it with their file and line (their subject). Secondary
@@ -2514,12 +2519,13 @@ ProjectSettings. Global configuration defines and a project chooses among it, as
 | --- | --- | --- | --- | --- | --- | --- |
 | `FlowList` | list | The flows projects take | flow, used by n projects, offered or ended | | `get#Workflows`; `create#WorkFlow`, `update#WorkFlow` (`StatusFlow` with `WorkFlow`) | OpenProject workflows |
 | `FlowMatrix` | list, each row in a dialog | Moves | from status, to status, name, who may | the roles, on the project or the item, a multiple drop-down | `store#FlowTransition` (`StatusFlowTransition`, `WorkFlowMoveRole`) | Redmine workflow matrix |
+| `FieldRuleList` | list, a new one in a dialog | Rules of fields | the rule in a sentence, what keeps it from holding | field, required or read only, status, type, the roles left out | `create#WorkFieldRule`, `delete#WorkFieldRule` (`WorkFieldRule`, `WorkFieldRuleRole`) | Redmine field permissions, as sentences in place of its matrix |
 | `StatusList` | list, each row in a dialog | Statuses | status, sequence, color, new items start here | color from the brand set | `store#WorkStatus`, `delete#WorkStatus` (`StatusItem`), `set#FlowFirstStatus` (`StatusFlowItem`) | style-guide §5.2 color map; OpenProject statuses |
 
 - **Rules.** Statuses and flows are the server's, so a Projects administrator limited to no organization changes them; the others
   read the page, which says which flows their projects may take. A new status is an open one, since Complete, Closed and
   Cancelled tell done work in the closing rules, reports, requests and calendars. The Default flow is other work's too, so it
-  takes no roles and no first statuses.
+  takes no roles, no rules of fields and no first statuses.
 
 ### Labels
 
@@ -2575,7 +2581,8 @@ project setting type `WstTimeDetail` (its organization default `timeDetail`), as
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
 | `RepositoryDefaults` | single | New repositories | storage for project repositories, default branch name, default merge method (merge commit), branch rules (default branch protected from force pushes and deletes; merge requests required off; approvals 1; approvals kept when the source moves) | `create#ProjectRepository` applies them; no default webhook, as each needs its own secret, kept encrypted on the repository | `ironstone.projects.CodeServices.store#RepositoryDefaults` (`PartySetting` `ProjRepositoryDefaults`, short keys within its 255 characters) | Git-Hosting; GitLab defaults |
-| `Conventions` | single | Commit and branch conventions | Fixes keywords on, branch name pattern, merge request moves (opened to In Review, merged to Complete) | requiring a work item key in commits to protected branches is later (a pre-receive rule) | `store#Conventions` (`PartySetting` `ProjConventions`) | Git-Hosting "Projects and tasks" |
+| `CommitWords`, `NewCommitWord` | list; single | Words in commits | word, the status it asks for (of the flows that projects take); save (a word again gives it another status), remove | the words are the organization's own from its first change; the last one is not removed: the switch turns them off | `save#CommitWord` (mr-mantle's `CommitWords.js`, `WorkCommitWord`) | Redmine's fixing keywords |
+| `Conventions` | single | Commit and branch conventions | words in commits on, branch name pattern, merge request moves (opened to In Review, merged to Complete), commits log time (off at first) and its work type | requiring a work item key in commits to protected branches is later (a pre-receive rule) | `store#Conventions` (`PartySetting` `ProjConventions`) | Git-Hosting "Projects and tasks" |
 | `SshAccess` | list | Who may use SSH | user group, holds `SSH_GIT`; Grant, Revoke | ADMIN's grant does not change here | `set#SshAccess` (`UserGroupPermission`) | Git-Hosting "Logging in" |
 
 ### IntakeSettings

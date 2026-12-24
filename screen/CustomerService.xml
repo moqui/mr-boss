@@ -50,6 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
         own due and overdue cases (P4); the assignment, SLA warning and breach, customer reply, return decision and feedback
         topics -->
     <shell-providers>
+        <!-- whose custom fields the user defines, in Settings › Custom fields -->
+        <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <!-- P1: sales orders and customers in the palette (search#Records); P2 adds cases, P3 customers by email and phone
             (each opening Customer360) and orders opening OrderDetail, P9 RMAs -->
         <palette-source group="CustomerService" label="Customer Service records" icon="sym_o_support_agent"
