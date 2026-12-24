@@ -59,7 +59,8 @@ buying policy's reminder days since the revision was first mailed) and All sent,
 - **Cancel order** (with a reason) is for an order nothing was received or billed on.
 - **Close remainder** (with a reason) cancels what is left to receive on an approved or sent order. Receipts and bills
   stay; the order is completed when nothing is left open, and its unused budget is released.
-- **Clone** makes a new draft with the same lines.
+- **Clone** makes a new draft with the same lines, without the supplier's order number. A clone of a drop-ship order is not
+  linked to the customer's order any more, and ships to the same address until you change it.
 
 ### Lines, receipts and bills
 
