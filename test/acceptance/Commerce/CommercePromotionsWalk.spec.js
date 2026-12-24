@@ -264,7 +264,10 @@ feature("the reader reads the promotion and cannot start one; another organizati
         }
     },
     then({readerCreate, readerDetail, otherDetail, made}) {
-        readerCreate.errors.join(" ").includes("PERMISSION_DENIED")
+        // refused before the service runs: its grant is denied to who holds no COMMERCE_PROMOTION_EDIT
+        readerCreate.errors
+            .join(" ")
+            .includes("not authorized for AT_SERVICE [mantle.product.StorePromotionServices.store#Promotion]")
         made == 0
         readerDetail.output.includes("Walk ten percent")
         !readerDetail.output.includes("Reason for a change")

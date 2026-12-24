@@ -5,8 +5,9 @@
 // the employee with the new claim's form and his claim approved and with finance; Advances' one html render as the manager with his
 // advance to decide; Payroll's InvoiceDetail in People's context, its one html render as the payroll operator given
 // PEOPLE_EXPENSE_MANAGE by a spec-local group (PAYROLL_VIEW alone reads no claim); the claim's printed
-// page and its evidence bundle (a zip) for a reader of the claim; and the New claim quick create, offered from Commons to the
-// employee and not to a People user without self-service. The rules are Mantle's ExpenseClaims; access is PeopleAccessLater's.
+// page and its evidence bundle (a zip) for a reader of the claim; the New claim quick create, offered from Commons to the
+// employee and not to a People user without self-service; and an advance in the currency of an employer whose accounting settings
+// are its parent's, asked under the employee's own grant. The rules are Mantle's ExpenseClaims; access is PeopleAccessLater's.
 // Run: ./moq test mr-boss --spec PeopleExpenses
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
 const {ids, users, asUser, system, invoke, page} = lib
@@ -240,5 +241,40 @@ feature("the New claim quick create: offered to the employee from Commons, not t
     },
     then({offered, notOffered}) {
         offered && !notOffered
+    }
+})
+
+// Retail keeps its books by its parent's accounting settings, which are outside the organizations of its employees: the employer's
+// currency is found all the same, in what the form offers and where none is chosen
+feature("an employee of a company whose accounting settings are its parent's asks an advance in that company's currency", {
+    when() {
+        const errors = asUser(users.employee, () =>
+            page("Expenses/EmployeeAdvances/requestAdvance", {
+                purpose: "Currency of the employer",
+                amount: "25",
+                operationKey: "PPL_SPEC_ADVANCE_CURRENCY"
+            })
+        ).errors
+        const form = asUser(users.employee, () =>
+            ec.artifactExecution.runAsUser("component://mr-boss/screen/People/Expenses.xml", () => invoke(E + "get#ClaimOptions"))
+        )
+        const advance = system(() =>
+            ec.entity.find("mantle.humanres.expense.EmployeeAdvance").condition("purpose", "Currency of the employer").one()
+        )
+        const own = system(() =>
+            ec.entity.find("mantle.ledger.config.PartyAcctgPreference").condition("organizationPartyId", ids.organizationId).count()
+        )
+        // taken back, so it waits on no one's list
+        if (advance)
+            asUser(users.employee, () =>
+                system(() => invoke(E + "decide#Advance", {employeeAdvanceId: advance.employeeAdvanceId, decision: "withdraw"}))
+            )
+        return {errors, offered: form.employments.map(row => row.currencyUomId), currency: advance?.currencyUomId, own}
+    },
+    then({errors, offered, currency, own}) {
+        own == 0
+        errors == []
+        offered == ["USD"]
+        currency == "USD"
     }
 })

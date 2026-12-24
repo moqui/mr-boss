@@ -27,6 +27,9 @@ function request(user, path, parameters = {}, method = null) {
     })
 }
 const as = (user, service, parameters = {}) => asUser(user, () => system(() => invoke(service, parameters)))
+// the change wizard, under whose checked grant HR asks for a change, as its last step's transition does: what a change starts after
+// its commit needs the caller's own grant
+const CHANGE_SCREEN = "component://mr-boss/screen/People/Employees/EmploymentChange.xml"
 
 spec({
     setupSpec() {
@@ -106,15 +109,19 @@ feature("people.manager sees their reports and the decision waiting on them in M
             emplPositionId: "",
             reason: "Joins merchandising"
         }).revision
-        const asked = as(users.hr, P + "apply#EmploymentChange", {
-            partyRelationshipId: colleagueEmployment,
-            changeKind: "transfer",
-            effectiveDate: state.nextWeek,
-            departmentPartyId: "BOSS_PPL_D_MERCH",
-            emplPositionId: "",
-            reason: "Joins merchandising",
-            expectedRevision: revision
-        })
+        const asked = asUser(users.hr, () =>
+            ec.artifactExecution.runAsUser(CHANGE_SCREEN, () =>
+                invoke(P + "apply#EmploymentChange", {
+                    partyRelationshipId: colleagueEmployment,
+                    changeKind: "transfer",
+                    effectiveDate: state.nextWeek,
+                    departmentPartyId: "BOSS_PPL_D_MERCH",
+                    emplPositionId: "",
+                    reason: "Joins merchandising",
+                    expectedRevision: revision
+                })
+            )
+        )
         if (asked.statusId !== "EchRequested") problems.push(`the transfer was not asked: ${JSON.stringify(asked)}`)
         const team = request(users.manager, "apps/People/MyTeam")
         if (!opened(team)) problems.push(`My team: ${team.status} ${team.errors}`)

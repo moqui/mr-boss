@@ -1,8 +1,8 @@
 // Purchasing's suppliers (impl-purchasing P2; design-purchasing Suppliers and Supplier360): the supplier list's buying
 // profile columns and finds (find#Suppliers), and Supplier360's Purchasing branch in its one render (html: the supplier check
-// of a blocked supplier, the buying profile with the finance fields read only, the category and the profile's history). The
-// rules of the profile, policy, supplier check and a new supplier's duplicates are Mantle's (mr-mantle
-// test/order/PurchasePolicy); the access cases are PurchasingAccess's.
+// of a blocked supplier, the buying profile with the finance fields read only, the category and the profile's history), and the
+// supplier's Quotes tab in its one render, as a reader. The rules of the profile, policy, supplier check and a new supplier's
+// duplicates are Mantle's (mr-mantle test/order/PurchasePolicy); the access cases are PurchasingAccess's.
 // Run: ./moq test mr-boss --spec PurchasingSuppliers
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
 const {ids, users, asUser, invoke} = lib
@@ -72,6 +72,29 @@ feature(
         }
     }
 )
+
+// the contact record above every tab asks of each relationship whether the user may change it (check#StaffRelationship): a question,
+// so a grant to view the supplier answers it as it answers the record's other reads
+feature("a reader, whose grant is to view, opens a supplier that has relationships on its Quotes tab", {
+    when() {
+        const related = lib.system(() =>
+            ec.entity
+                .find("mantle.party.PartyRelationship")
+                .condition({toPartyId: ids.supplierId})
+                .conditionDate("fromDate", "thruDate", null)
+                .count()
+        )
+        const page = asUser(users.read, () =>
+            lib.page("Suppliers/Supplier360/PurchasingQuotes", {vendorPartyId: ids.supplierId}, "html")
+        )
+        return {related, page}
+    },
+    then({related, page}) {
+        related > 0
+        page.errors == []
+        page.status == 200
+    }
+})
 
 feature("the supplier offer workbook keeps unit price numeric and currency separate (PUR-UI-008)", {
     requires: ["xlsx"],

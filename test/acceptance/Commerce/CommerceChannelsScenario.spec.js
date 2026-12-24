@@ -206,12 +206,7 @@ feature("retrying the failed order once its product is sold keeps its identity a
             ec.service
                 .sync()
                 .name("update#mantle.product.store.ProductStoreProduct")
-                .parameters({
-                    productStoreId: ids.storeId,
-                    productId: itemId,
-                    fromDate: row.fromDate,
-                    thruDate: ec.user.nowTimestamp
-                })
+                .parameters({productStoreProductId: row.productStoreProductId, thruDate: ec.user.nowTimestamp})
                 .call()
             ec.service
                 .sync()

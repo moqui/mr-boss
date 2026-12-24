@@ -85,3 +85,42 @@ feature("report runs and comparisons inherit a view grant while a payment or ord
         assert.deepEqual(problems, [])
     }
 })
+
+feature("from Products a catalog reader makes labels, a price editor's selection opens its review, and a stock planner saves a policy, which a reader may not", {
+    when() {
+        const POLICY = "component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml"
+        const problems = []
+        // the action a transition asks for, as its form is offered with it
+        const actionOf = (screen, name) =>
+            MNode.parse(screen).children("transition").find(node => node.attribute("name") === name)?.attribute("authz-action")
+        for (const [screen, name] of [
+            ["component://mr-boss/screen/Shared/Labels.xml", "prepareLabels"],
+            ["component://mr-boss/screen/Shared/Labels.xml", "renderLabels"],
+            ["component://mr-boss/screen/Shared/Labels.xml", "printLabels"],
+            ["component://mr-boss/screen/Products/Products/List.xml", "bulkPrice"]
+        ])
+            if (actionOf(screen, name) !== "view") problems.push(name + " asks a reader for more than view")
+        const labels = inside("catalog.reader", "Products", () => {
+            const out = call("mantle.product.LabelServices.prepare#ProductLabels", {
+                productIds: ["BOSS_PRD_OWN"], organizationPartyId: "ORG_ZIZI_SERVICES"
+            })
+            // the PDF is a file the reader's view would not write by itself
+            const made = call("mantle.product.LabelServices.render#ProductLabels", {operationKey: out?.operationKey, inputHash: out?.inputHash})
+            const error = ec.message.getErrorsString()
+            ec.message.clearErrors()
+            return {operationKey: out?.operationKey, error, rendered: made?.rendered, lastError: made?.lastError}
+        })
+        const policy = user => inside(user, "Products", artifacts =>
+            ["stockPolicy", "trackingPolicy"].map(name => artifacts.isPermitted(POLICY + "/" + name, "AT_XML_SCREEN_TRANS", "AUTHZA_ALL")))
+        return {problems, labels, planner: policy("catalog.stock.plan"), reader: policy("catalog.reader")}
+    },
+    then({problems, labels, planner, reader}) {
+        assert.deepEqual(problems, [])
+        labels.error == ""
+        !!labels.operationKey
+        assert.equal(labels.lastError || "", "")
+        labels.rendered == true
+        planner == [true, true]
+        reader == [false, false]
+    }
+})

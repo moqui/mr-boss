@@ -26,7 +26,8 @@ feature("an editor generates one choice, retries it, resumes a durable batch and
         page.waitFor(() => document.querySelector("[role=status]")?.textContent.includes("1 existing"))
         page.getByRole("button", {name: "Select allowed on page", exact: true}).click()
         page.getByRole("button", {name: "Queue selected", exact: true}).click()
-        page.waitFor(() => document.querySelector("input[name=operationKey]")?.value.startsWith("variants-"))
+        // the page shows the batch's own handle (the receipt of the key it made), which resumes it below
+        page.waitFor(() => document.querySelector("input[name=operationKey]")?.value.startsWith("@scoped:"))
         const key = page.evaluate(() => document.querySelector("input[name=operationKey]").value)
         page.text().includes("4 pending")
         page.goto("/qapps/Products/Products/VariantBuilder?productId=BOSS_PRD_VIRT")

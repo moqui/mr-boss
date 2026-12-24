@@ -148,8 +148,8 @@ const demoRecords = {
     "Commons/Tasks": { text: "Review the open support requests" },
     "Commons/Tasks/List": { text: "Plan the office move" },
     // the shared work item detail (Commons mounts it at Tasks/TaskDetail, Projects at WorkItems/WorkItemDetail), here in the
-    // Commons context
-    "Shared/WorkItemDetail/": { parameters: { workEffortId: "BOSS_DEMO_TASK" }, text: "Review the open support requests" },
+    // Commons context, which the app root sets
+    "Shared/WorkItemDetail/": { parameters: { workEffortId: "BOSS_DEMO_TASK", appRoot: "Commons" }, text: "Review the open support requests" },
     // P5: the shared request detail, here in the Commons context (no app root)
     "Shared/RequestDetail/": { parameters: { requestId: "BOSS_DEMO_REQUEST" }, text: "Set up the shared team calendar" },
     // M9: Knowledge and Notes (.qvue screens: their components) and Knowledge's Spaces, SpaceDetail and Review on the knowledge
@@ -249,6 +249,7 @@ const demoRecords = {
     "Projects/Projects/ProjectDetail/Team": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
     "Projects/Projects/ProjectDetail/Files": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
     "Projects/Projects/ProjectDetail/Settings": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
+    "Projects/Projects/ProjectDetail/Activity": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
     // the project's work requirements and their coverage (Mantle's find#WorkRequirements)
     "Projects/Projects/ProjectDetail/Requirements": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
     "Projects/Projects/StatusReport": { parameters: { workEffortId: "IRON" }, text: "Open the printable status report" },
@@ -260,6 +261,9 @@ const demoRecords = {
     "Projects/Settings/Index": { text: "Projects settings" },
     "Projects/Settings/WorkItemTypes": { text: "Bug Fix" },
     "Projects/Settings/Workflows": { text: "In Review" },
+    // the dialogs of a flow, each a level the page loads alone: a move, and a new rule of a field
+    "Projects/Settings/Workflows/Move": { parameters: { statusFlowId: "WorkEffortDevelopment", statusId: "WeInReview", toStatusId: "WeComplete", lastStandalone: "true" }, text: "Name (the button" },
+    "Projects/Settings/Workflows/FieldRule": { parameters: { statusFlowId: "WorkEffortDevelopment", lastStandalone: "true" }, text: "Read only: it stays as it is in the status" },
     "Projects/Settings/Labels": { text: "Services" },
     "Projects/Settings/Templates": { text: "Client web site" },
     // Projects P2: the work items, their list the default of WorkItems, and the quick-create forms

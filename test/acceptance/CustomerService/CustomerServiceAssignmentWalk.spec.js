@@ -176,8 +176,12 @@ feature("round robin between two agents skips the one outside their hours; two i
 
 feature("a rule with no eligible agent leaves the case unassigned and tells the manager; a reassignment keeps the clock", {
     when() {
+        // the administrator works for every organization, so the screen names the one chosen
         const rules = asUser(users.admin, () =>
-            invoke("ironstone.customerservice.AssignmentServices.find#Rules", {appRoot: "CustomerService"})
+            invoke("ironstone.customerservice.AssignmentServices.find#Rules", {
+                appRoot: "CustomerService",
+                organizationPartyId: ids.organizationId
+            })
         )
         const rule = rules.rules.find(row => row.ruleName == "Walk round robin")
         post(users.admin, "Settings/AssignmentRules/saveRule", {

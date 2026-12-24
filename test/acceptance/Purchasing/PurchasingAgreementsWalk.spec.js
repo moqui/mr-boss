@@ -105,7 +105,9 @@ feature(
             r.created.errors == ""
             r.item.errors == ""
             r.term.errors == ""
-            r.readerSubmit.errors.includes("PERMISSION_DENIED")
+            // a reader's grant of Purchasing is to view: the transition itself is refused
+            r.readerSubmit.errors.includes("not authorized for AT_XML_SCREEN_TRANS")
+            r.readerSubmit.errors.includes("AgreementDetail.xml/submitAgreement")
             r.submitted.errors == ""
             r.waiting.length >= 1
             r.approved.errors == ""

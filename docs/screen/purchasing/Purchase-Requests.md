@@ -3,7 +3,8 @@
 A purchase request asks the buyers for something your organization needs. It goes **Draft**, **Submitted** (waiting
 for approval), **Approved** (its lines are demand to source), then **Completed**; it may be **Refused** at its
 approval, and **Cancelled**. Requesters see the requests they filed or are assigned to; the others in Purchasing see
-their organizations' requests.
+their organizations' requests. A request for a project is seen by its buyers and approvers, and by others only when they
+see the project or are on the request.
 
 ### The list
 
