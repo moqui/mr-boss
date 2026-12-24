@@ -1148,18 +1148,18 @@ along with this software (see the LICENSE.md file). If not, see
             ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             const enumText = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : ''
-            const rows = Array.from(ec.entity.find('mantle.humanres.rate.RateAmount').condition('workEffortId', workEffortId)
+            // read past the entity filters: get#ProjectAccess above has answered for the project
+            const rows = Array.from(ec.entity.find('mantle.humanres.rate.RateAmount').disableAuthz().condition('workEffortId', workEffortId)
                     .condition(ec.entity.conditionFactory.makeCondition('thruDate', 'greater-than', ec.user.nowTimestamp, true)).orderBy('ratePurposeEnumId').orderBy('fromDate').list())
-            // an employee's worker pay rate is pay: only with PAYROLL_VIEW, asked once for the people
-            const payHidden = new Set(Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess').parameters({partyIdList: Array.from(new Set(rows
-                    .filter((row) => row.ratePurposeEnumId === 'RaprVendor' && row.partyId).map((row) => row.partyId)))}).disableAuthz().call()?.hiddenPartyIds || []))
+            // an employee's worker pay rate is pay: only with PAYROLL_VIEW, asked once for the rates
+            const pay = ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates(rows)
             for (const row of rows) {
                 const party = row.partyId ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', row.partyId).one() : null
                 const position = row.emplPositionClassId ? ec.entity.find('mantle.humanres.position.EmplPositionClass').condition('emplPositionClassId', row.emplPositionClassId).one() : null
                 rateList.push({rateAmountId: row.rateAmountId, purposeText: enumText(row.ratePurposeEnumId),
                     appliesText: [party ? (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ')) : '', enumText(row.workTypeEnumId),
                         position?.title || ''].filter((part) => part).join(' · ') || ec.l10n.localize('Everyone'),
-                    amountText: row.ratePurposeEnumId === 'RaprVendor' && payHidden.has(row.partyId) ? ec.l10n.localize('Set by payroll')
+                    amountText: pay.hidden(row) ? ec.l10n.localize('Set by payroll')
                         : ec.l10n.formatCurrency(row.rateAmount, row.rateCurrencyUomId || 'USD') + ' / h',
                     fromText: row.fromDate != null ? ec.l10n.format(row.fromDate, 'MMM d, yyyy') : '', thruText: row.thruDate != null ? ec.l10n.format(row.thruDate, 'MMM d, yyyy') : ''})
             }
@@ -1184,8 +1184,8 @@ along with this software (see the LICENSE.md file). If not, see
             const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
             if (ec.message.hasError()) return
             if (!['RaprClient', 'RaprVendor'].includes(ratePurposeEnumId)) { ec.message.addError(ec.l10n.localize('A rate is for client billing or worker pay')); return }
-            if (ratePurposeEnumId === 'RaprVendor' && partyId && Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
-                    .parameters({partyIdList: [partyId]}).disableAuthz().call()?.lockedPartyIds || []).includes(partyId)) {
+            const newRate = {ratePurposeEnumId, partyId, fromDate: ec.user.nowTimestamp}
+            if (ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates([newRate]).locked(newRate)) {
                 ec.message.addError(ec.l10n.localize('The worker pay rate of an employee is their pay: only payroll sets it')); return }
             const text = String(rateAmount).trim().replace(/,/g, '')
             if (!/^\d+(\.\d+)?$/.test(text)) { ec.message.addError(ec.l10n.localize('The rate is a number')); return }
@@ -1207,12 +1207,12 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
-            const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).one()
+            // read and ended past the entity filters: get#ProjectAccess above has answered for the project
+            const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).disableAuthz().one()
             if (rate == null || rate.workEffortId !== workEffortId) { ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not one of this project', '', {rateAmountId})); return }
-            if (rate.ratePurposeEnumId === 'RaprVendor' && rate.partyId && Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
-                    .parameters({partyIdList: [rate.partyId]}).disableAuthz().call()?.lockedPartyIds || []).includes(rate.partyId)) {
+            if (ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates([rate]).locked(rate)) {
                 ec.message.addError(ec.l10n.localize('The worker pay rate of an employee is their pay: only payroll sets it')); return }
-            ec.service.sync().name('update#mantle.humanres.rate.RateAmount').parameters({rateAmountId: rateAmountId, thruDate: ec.user.nowTimestamp}).call()
+            ec.service.sync().name('update#mantle.humanres.rate.RateAmount').parameters({rateAmountId: rateAmountId, thruDate: ec.user.nowTimestamp}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Rate ended')
         ]]></script></actions>
     </service>

@@ -7,9 +7,9 @@ changed gets the change only by loading its file. A new database needs nothing. 
 
 ## A project's client and an organization's own settings (December 2026)
 
-A client's contacts in Projects find none of an organization's settings, campaigns, forms, messages and the like, which no page
-of theirs shows (`BOSS_PROJECT_CLIENT`). What a client does there still sends its notices. Load the file, and Mantle's
-organization filters with it (mr-mantle `docs/Upgrading.md`), with the server stopped:
+A client's contacts in Projects find none of an organization's settings, campaigns, forms, messages, people's records and the
+like, which no page of theirs shows (`BOSS_PROJECT_CLIENT`). What a client does there still sends its notices. Load the file,
+and Mantle's organization filters with it (mr-mantle `docs/Upgrading.md`), with the server stopped:
 
 ```
 moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml

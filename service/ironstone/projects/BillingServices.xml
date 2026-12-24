@@ -28,8 +28,9 @@ along with this software (see the LICENSE.md file). If not, see
         mantle.work.ProjectBillingServices (MR-Upgrade §6.14) -->
 
     <service verb="get" noun="PayrollEmployees" allow-remote="false">
-        <description>Of the people given, those whose pay rate a payroll user without money reads in Rates (check#RateAccess payOnly):
-            the people employed now (a current PrtEmployee relationship) by an employer of the user's People scope
+        <description>Of the people given, those whose pay rates a payroll user without money reads in Rates (check#RateAccess payOnly),
+            of the time each rate is in effect (RateAccess.js payRates): the people who are or were employed (PrtEmployee)
+            by an employer of the user's People scope
             (mantle.humanres.PeopleServices.get#Scope: a payroll reader's employers, every one with people administrator access), so
             Retail's payroll reads no pay rate of Services' employees.</description>
         <in-parameters><parameter name="partyIdList" type="List"/></in-parameters>
@@ -42,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             ec.message.clearErrors()
             if (!employers.length) return
             employeePartyIds = Array.from(new Set(Array.from(ec.entity.find('mantle.party.PartyRelationship').condition('relationshipTypeEnumId', 'PrtEmployee')
-                    .condition('fromPartyId', 'in', people).condition('toPartyId', 'in', employers).conditionDate('fromDate', 'thruDate', null)
+                    .condition('fromPartyId', 'in', people).condition('toPartyId', 'in', employers)
                     .selectField('fromPartyId').disableAuthz().list()).map((row) => row.fromPartyId))).sort()
         ]]></script></actions>
     </service>
@@ -829,7 +830,7 @@ along with this software (see the LICENSE.md file). If not, see
         <description>Rates (design-projects.md §10 Rates): the RateAmount rows of client billing (RaprClient), worker pay (RaprVendor) or
             labor costing (RaprCost, People P10: read only, Accounting's) on the projects the user sees or on none (a person's, a work
             type's or everyone's), as check#RateAccess admits: every list for one who manages money; for a holder of PAYROLL_VIEW
-            without money (People's Rates) the employees' pay rates alone (a RaprVendor rate of a person employed now by an employer
+            without money (People's Rates) the employees' pay rates alone (a RaprVendor rate of a person employed now, or in the time it is in effect, by an employer
             of their People scope, get#PayrollEmployees, on any project) and the costing rates. The find: project, person, work type, position class, rate type, and effective on a day
             (else the current and coming rates; ended ones with showEnded). Each row: the rate type, project, person, position class,
             work type, from, thru, amount and currency, whether it is current, coming or ended; a labor costing rate only of the
@@ -905,14 +906,13 @@ along with this software (see the LICENSE.md file). If not, see
             const costIds = purposes.includes('RaprCost') ? new Set(Array.from(ec.service.sync().name('mantle.humanres.RateServices.find#CostingRates')
                     .parameters({showEnded: true}).call()?.rateList || []).map((row) => row.rateAmountId)) : new Set()
             ec.message.clearErrors()
-            // an employee's worker pay rate is pay: read with PAYROLL_VIEW, changed with PAYROLL_EDIT, asked once for the people
-            const pay = ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess').parameters({partyIdList: Array.from(new Set(rows
-                    .filter((rate) => rate.ratePurposeEnumId === 'RaprVendor' && rate.partyId).map((rate) => rate.partyId)))}).disableAuthz().call() || {}
-            const payHidden = new Set(Array.from(pay.hiddenPartyIds || [])), payLocked = new Set(Array.from(pay.lockedPartyIds || []))
+            // an employee's worker pay rate is pay: read with PAYROLL_VIEW, changed with PAYROLL_EDIT, asked once for the rates
+            const pay = ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates(rows)
             // payroll without money: the employees of the user's People employers alone (get#PayrollEmployees)
-            const employees = new Set(rateAccess.payOnly ? Array.from(ec.service.sync().name('ironstone.projects.BillingServices.get#PayrollEmployees')
+            const employees = rateAccess.payOnly ? new Set(Array.from(ec.service.sync().name('ironstone.projects.BillingServices.get#PayrollEmployees')
                     .parameters({partyIdList: rows.filter((rate) => rate.ratePurposeEnumId === 'RaprVendor' && rate.partyId).map((rate) => rate.partyId)})
-                    .call()?.employeePartyIds || []) : Array.from(pay.employeePartyIds || []))
+                    .call()?.employeePartyIds || [])) : null
+            const isEmployeePay = (rate) => pay.employee(rate) && (!employees || employees.has(rate.partyId))
             const names = {}
             const nameOf = (id) => {
                 if (!id) return ''
@@ -942,17 +942,16 @@ along with this software (see the LICENSE.md file). If not, see
                 if (on != null) { if ((from != null && from > on) || (thru != null && thru <= on)) continue }
                 else if (ended && !showEnded) continue
                 // payroll without money reads the employees' pay rates, not a contractor's; a costing rate is no person's
-                if (rateAccess.payOnly && rate.ratePurposeEnumId === 'RaprVendor' && !employees.has(rate.partyId)) continue
+                if (rateAccess.payOnly && rate.ratePurposeEnumId === 'RaprVendor' && !isEmployeePay(rate)) continue
                 if (rate.ratePurposeEnumId === 'RaprCost' && (rate.partyId || rate.workEffortId || !costIds.has(rate.rateAmountId))) continue
                 counts[rate.ratePurposeEnumId] = (counts[rate.ratePurposeEnumId] || 0) + 1
                 if (rate.ratePurposeEnumId !== ratePurposeEnumId) continue
                 const uom = rate.rateCurrencyUomId || 'USD'
-                const isPay = rate.ratePurposeEnumId === 'RaprVendor' && !!rate.partyId
-                const hidden = isPay && payHidden.has(rate.partyId)
+                const hidden = pay.hidden(rate)
                 // a shared rate of no project bills and pays every organization's time: an administrator of every project's to change
                 // (SEC-BOS-101); an employee's pay rate is payroll's either way
                 const sharedLocked = !rate.workEffortId && !rate.organizationPartyId && !all && rate.ratePurposeEnumId !== 'RaprCost'
-                        && !(isPay && employees.has(rate.partyId))
+                        && !isEmployeePay(rate)
                 rowList.push({rateAmountId: rate.rateAmountId, lastUpdatedStamp: rate.lastUpdatedStamp, ratePurposeEnumId: rate.ratePurposeEnumId, rateTypeEnumId: rate.rateTypeEnumId, rateTypeText: enumText(rate.rateTypeEnumId),
                     workEffortId: rate.workEffortId || null, organizationPartyId: rate.organizationPartyId || null,
                     projectName: rate.workEffortId ? projectName(rate.workEffortId) : rate.organizationPartyId
@@ -969,7 +968,7 @@ along with this software (see the LICENSE.md file). If not, see
                     stateText: ended ? L('Ended') : coming ? L('From') + ' ' + ec.l10n.format(new Date(from), 'MMM d') : L('Current'), ended: ended, coming: coming,
                     // a no-charge rate on no project and no person is the seed that bills no-charge time at nothing: kept as it is
                     canChange: !ended && rate.ratePurposeEnumId !== 'RaprCost' && !(rate.rateTypeEnumId === 'RatpNoCharge' && !rate.workEffortId && !rate.partyId)
-                        && !(isPay && payLocked.has(rate.partyId)) && !sharedLocked})
+                        && !pay.locked(rate) && !sharedLocked})
             }
         ]]></script></actions>
     </service>
@@ -1022,18 +1021,17 @@ along with this software (see the LICENSE.md file). If not, see
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const sees = (id) => !id || vis.allProjects || Array.from(vis.visibleProjectIds || []).includes(id)
             // an employee's worker pay rate is pay: payroll's to set (PAYROLL_EDIT)
-            const payLocked = (purpose, id) => purpose === 'RaprVendor' && !!id && Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
-                    .parameters({partyIdList: [id]}).disableAuthz().call()?.lockedPartyIds || []).includes(id)
+            const payRates = ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates
+            const payLocked = (rate) => payRates([rate]).locked(rate)
             // payroll without money: the pay rate of an employee of the user's People employers only (People P10)
-            const isEmployee = (id) => !!id && Array.from(ec.service.sync().name('ironstone.projects.BillingServices.get#PayrollEmployees')
-                    .parameters({partyIdList: [id]}).call()?.employeePartyIds || []).includes(id)
-            const payOnlyRefused = (purpose, id, project) => rateAccess.payOnly && (purpose !== 'RaprVendor' || !isEmployee(id) || !!project)
+            const isEmployeePay = (rate) => payRates([rate]).employee(rate) && Array.from(ec.service.sync().name('ironstone.projects.BillingServices.get#PayrollEmployees')
+                    .parameters({partyIdList: [rate.partyId]}).call()?.employeePartyIds || []).includes(rate.partyId)
             // SEC-BOS-101: a rate of no project of an organization of the user's, or shared, an administrator of every project's alone
             const orgIds = Array.from(vis.orgIds || [])
             const orgRefusal = (rate) => {
                 if (rate.workEffortId || rateAccess.payOnly || vis.allProjects) return null
                 if (rate.organizationPartyId) return orgIds.includes(rate.organizationPartyId) ? null : 'unavailable'
-                return rate.ratePurposeEnumId === 'RaprVendor' && isEmployee(rate.partyId) ? null : 'shared'
+                return isEmployeePay(rate) ? null : 'shared'
             }
             const sharedText = L('A rate of no project shared by every organization is changed only by an administrator of every project')
             const wasDisabled = ec.artifactExecution.disableAuthz()
@@ -1041,19 +1039,20 @@ along with this software (see the LICENSE.md file). If not, see
                 if (rateAmountId) {
                     const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).one()
                     if (!rate || !['RaprClient', 'RaprVendor'].includes(rate.ratePurposeEnumId) || (!rateAccess.payOnly && !sees(rate.workEffortId))
-                            || (rateAccess.payOnly && (rate.ratePurposeEnumId !== 'RaprVendor' || !isEmployee(rate.partyId)))) {
+                            || (rateAccess.payOnly && !isEmployeePay(rate))) {
                         ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not available', '', {rateAmountId})); return }
                     const refusal = orgRefusal(rate)
                     if (refusal === 'unavailable') { ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not available', '', {rateAmountId})); return }
                     if (refusal === 'shared') { ec.message.addError(sharedText); return }
-                    if (payLocked(rate.ratePurposeEnumId, rate.partyId)) { ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
+                    if (payLocked(rate)) { ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
                     ec.service.sync().name('mantle.humanres.RateServices.update#RateAmount').parameters({rateAmountId: rateAmountId, lastUpdatedStamp: lastUpdatedStamp, rateAmount: toDecimal(text),
                         fromDate: from ?? rate.fromDate, thruDate: thru}).call()
                     if (!ec.message.hasError()) message = L('Rate saved')
                     return
                 }
                 if (!['RaprClient', 'RaprVendor'].includes(ratePurposeEnumId)) { ec.message.addError(L('A rate is for client billing or worker pay')); return }
-                if (payOnlyRefused(ratePurposeEnumId, partyId, workEffortId)) { ec.message.addError(L('Payroll sets the pay rate of an employee, on no project')); return }
+                const newRate = {ratePurposeEnumId, partyId, fromDate: from ?? ec.user.nowTimestamp, thruDate: thru}
+                if (rateAccess.payOnly && (!!workEffortId || !isEmployeePay(newRate))) { ec.message.addError(L('Payroll sets the pay rate of an employee, on no project')); return }
                 if (workEffortId) {
                     const project = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
                     if (!project || project.workEffortTypeEnumId !== 'WetProject' || !sees(workEffortId)) {
@@ -1064,9 +1063,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (workTypeEnumId && ec.entity.find('moqui.basic.Enumeration').condition('enumId', workTypeEnumId).useCache(true).one()?.enumTypeId !== 'WorkType') {
                     ec.message.addError(L('Not a work type')); return }
                 if (partyId && !ec.entity.find('mantle.party.Party').condition('partyId', partyId).one()) { ec.message.addError(ec.resource.expand('No party ${partyId}', '', {partyId})); return }
-                if (payLocked(ratePurposeEnumId, partyId)) { ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
+                if (payLocked(newRate)) { ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
                 const rateOrgId = workEffortId || rateAccess.payOnly ? null : (organizationPartyId || (orgIds.length === 1 && !vis.allProjects ? orgIds[0] : null))
-                const refusal = orgRefusal({workEffortId: workEffortId || null, organizationPartyId: rateOrgId, ratePurposeEnumId: ratePurposeEnumId, partyId: partyId || null})
+                const refusal = orgRefusal({...newRate, workEffortId: workEffortId || null, organizationPartyId: rateOrgId})
                 if (refusal === 'unavailable') { ec.message.addError(ec.resource.expand('Organization ${id} is not available', '', {id: rateOrgId})); return }
                 if (refusal === 'shared') { ec.message.addError(L('Choose the organization whose time the rate is for')); return }
                 rateAmountId = ec.service.sync().name('mantle.humanres.RateServices.create#RateAmount').parameters({organizationPartyId: rateOrgId,
@@ -1095,24 +1094,25 @@ along with this software (see the LICENSE.md file). If not, see
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
                 const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).one()
-                const employee = !!rate?.partyId && Array.from(ec.service.sync().name('ironstone.projects.BillingServices.get#PayrollEmployees')
+                const pay = ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates(rate ? [rate] : [])
+                const employee = pay.employee(rate) && Array.from(ec.service.sync().name('ironstone.projects.BillingServices.get#PayrollEmployees')
                         .parameters({partyIdList: [rate.partyId]}).call()?.employeePartyIds || []).includes(rate.partyId)
                 if (!rate || !['RaprClient', 'RaprVendor'].includes(rate.ratePurposeEnumId)
-                        || (rateAccess.payOnly && (rate.ratePurposeEnumId !== 'RaprVendor' || !employee))
+                        || (rateAccess.payOnly && !employee)
                         || (!rateAccess.payOnly && rate.workEffortId && !vis.allProjects && !Array.from(vis.visibleProjectIds || []).includes(rate.workEffortId))
                         || (!rateAccess.payOnly && !rate.workEffortId && !vis.allProjects && rate.organizationPartyId
                             && !Array.from(vis.orgIds || []).includes(rate.organizationPartyId))) {
                     ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not available', '', {rateAmountId})); return }
                 if (!rateAccess.payOnly && !rate.workEffortId && !rate.organizationPartyId && !vis.allProjects && !employee) {
                     ec.message.addError(L('A rate of no project shared by every organization is changed only by an administrator of every project')); return }
-                if (rate.ratePurposeEnumId === 'RaprVendor' && rate.partyId && Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
-                        .parameters({partyIdList: [rate.partyId]}).call()?.lockedPartyIds || []).includes(rate.partyId)) {
+                if (pay.locked(rate)) {
                     ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
                 if (rate.thruDate != null && Number(String(rate.thruDate)) <= Number(String(ec.user.nowTimestamp))) { ec.message.addError(L('The rate has ended already')); return }
                 const now = ec.user.nowTimestamp
                 const from = rate.fromDate == null ? null : Number(String(rate.fromDate))
+                // past the entity filters: the checks above say whose rates the user ends
                 ec.service.sync().name('update#mantle.humanres.rate.RateAmount').parameters({rateAmountId: rateAmountId,
-                    thruDate: from != null && from > Number(String(now)) ? rate.fromDate : now}).call()
+                    thruDate: from != null && from > Number(String(now)) ? rate.fromDate : now}).disableAuthz().call()
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             if (!ec.message.hasError()) message = L('Rate ended')
         ]]></script></actions>
@@ -1180,9 +1180,11 @@ along with this software (see the LICENSE.md file). If not, see
             }
             let on = ec.user.nowTimestamp
             if (onDate) { const parsed = ec.l10n.parseTimestamp(String(onDate).substring(0, 10) + ' 12:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'); if (parsed != null) on = parsed }
+            const payrolls = {found: false, text: L('Set by payroll'), why: ''}
             const describe = (rateAmountId, purpose) => {
                 if (!rateAmountId) return {found: false, text: L('No rate applies'), why: ''}
                 const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).disableAuthz().one()
+                if (ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates([rate]).hidden(rate)) return payrolls
                 const list = ec.service.sync().name('ironstone.projects.BillingServices.find#RateRows').parameters({ratePurposeEnumId: purpose, showEnded: true}).call()?.rowList || []
                 const row = Array.from(list).find((one) => one.rateAmountId === rateAmountId)
                 return {found: true, rateAmountId: rateAmountId, text: ec.l10n.formatCurrency(toDecimal(rate.rateAmount ?? 0), rate.rateCurrencyUomId || 'USD') + ' / h',
@@ -1196,11 +1198,11 @@ along with this software (see the LICENSE.md file). If not, see
                         workTypeEnumId: workTypeEnumId || null, fromDate: on, thruDate: on}).call() || {}
                 } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             }
-            // an employee's worker rate is pay: only with PAYROLL_VIEW
-            const payHidden = !!partyId && Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess').parameters({partyIdList: [partyId]})
-                    .disableAuthz().call()?.hiddenPartyIds || []).includes(partyId)
+            // an employee's worker rate is pay, also that of one employed on the day: only with PAYROLL_VIEW
+            const payHidden = !!partyId && Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
+                    .parameters({entryList: [{key: 'worker', partyId: partyId, date: on}]}).disableAuthz().call()?.hiddenKeys || []).length > 0
             answer = {client: describe(find('RaprClient').rateAmountId, 'RaprClient'),
-                worker: payHidden ? {found: false, text: L('Set by payroll'), why: ''} : describe(find('RaprVendor').rateAmountId, 'RaprVendor'),
+                worker: payHidden ? payrolls : describe(find('RaprVendor').rateAmountId, 'RaprVendor'),
                 note: L('A person\'s rate on the project is used when it is the greater; a work item\'s rates, else its project\'s, come before rates on no project.')}
         ]]></script></actions>
     </service>
