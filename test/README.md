@@ -6,7 +6,7 @@ a browser), with no Node. They are in two suites, described in mr-moqui's
 
 | Suite | Where | What it holds | When it runs |
 |---|---|---|---|
-| Regression | `test/`, `test/client/` | Rules and fixed bugs, and one golden-path client walk for each app, within the budget in `test/budget` | The specs you touch while working; all of it before a commit |
+| Regression | `test/`, `test/client/` | Rules and fixed bugs, and one golden-path client walk for each app, within the budget in `test/budget` | The specs you touch while working and before a commit; all of it once at the end of a batch or work session |
 | Acceptance | `test/acceptance/`, `test/acceptance/client/` | Scenario walks, access and isolation walks, phone walks, and one screen sweep for each app in each mode | On a schedule, before a release, or when asked; and a test you added or changed |
 
 The security proofs run with the regression suite: `test/proofs/` holds client specs filed by OWASP ASVS requirement, one

@@ -571,7 +571,7 @@ Tests run through Moqui's JavaScript runners; Node is not a test dependency.
 ./moq test --nobuild mr-boss --spec AccountingBudgets
 ./moq test-client --nobuild mr-boss --serve --spec AccountingReceivablesWalk
 target/release/moqui lint --screens <report-file>
-./moq test-apps          # before a commit
+./moq test-apps          # once at the end of a batch or work session
 ./moq accept mr-boss     # the acceptance suite, when asked
 ```
 
