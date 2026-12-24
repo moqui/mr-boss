@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     members. The group is checked as an Admin record first (check#Record) and read with
     org.moqui.admin.AccessServices.get#Group; GroupMembers names only the users of the organizations the user administers
     (get#MemberScope: the others are counted, never named), a member is chosen among them (get#Choices) and each is
-    checked as an Admin member record before the framework's store#Membership and end#Membership. The rest is the System
+    checked as an Admin member record before the framework's store#Membership and end#Membership (account-wide: one who also
+    works for another organization needs ADMIN_IDENTITY_GLOBAL). The rest is the System
     screen's (GroupPrepare, GroupMissing, GroupHeader, GroupProfileBox, GroupCapabilitiesBox and GroupPreferencesBox, with
     AddMember and GroupMembers extended here), and grantItems, storeGroup, applyGrants and storePreference are taken in
     from it. The System screen's part for the instance administrator (the group's records changed directly) is not here:
@@ -48,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="addMember" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
-                    in-map="{appRoot:appRoot, recordType:'member', recordId:memberUserId, capability:'accessManage'}"/>
+                    in-map="{appRoot:appRoot, recordType:'member', recordId:memberUserId, capability:'accessManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.admin.AccessServices.store#Membership" out-map="stored"
                         in-map="{userGroupId:userGroupId, userId:memberUserId, fromDate:(fromDate || null), thruDate:(thruDate || null),
@@ -65,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="endMember" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
-                    in-map="{appRoot:appRoot, recordType:'member', recordId:memberUserId, capability:'accessManage'}"/>
+                    in-map="{appRoot:appRoot, recordType:'member', recordId:memberUserId, capability:'accessManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.admin.AccessServices.end#Membership" out-map="ended"
                         in-map="{userGroupId:userGroupId, userId:memberUserId, userGroupMemberId:userGroupMemberId, expectedRevision:expectedRevision,
@@ -97,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, userIds:found.members.map(row => row.userId)}"/>
         </if>
         <set field="memberScopeIds" from="memberScope?.inScopeUserIds || []"/>
+        <set field="needGlobalIds" from="memberScope?.needGlobalUserIds || []"/>
     </actions>
     <widgets>
         <section-include name="GroupPrepare" location="component://tools/screen/System/Access/GroupDetail.xml"/>
@@ -134,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="actions">
                                 <default-field title="">
                                     <container-dialog id="EndMember_${userGroupMemberId}" button-text="End" icon="sym_o_person_remove" width="520"
-                                            title="End ${userFullName}'s membership" condition="canManage &amp;&amp; !ended">
+                                            title="End ${userFullName}'s membership" condition="canManage &amp;&amp; !ended &amp;&amp; !needGlobalIds.includes(userId)">
                                         <label type="p" text="${userFullName} loses this group's permissions and app gates from the date given; the membership stays on record."/>
                                         <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
                                         <form-single name="EndMember" transition="endMember"
@@ -153,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!members.length" text="No members in the organizations you administer."/>
                         <label type="p" style="q-px-md q-pb-md m-muted" condition="outsideCount" text="${outsideCount} more current member(s) work for organizations you do not administer."/>
+                        <label type="p" style="q-px-md q-pb-md m-muted" condition="needGlobalIds.length" text="${needGlobalIds.length} member(s) here also work for an organization you do not administer: changing their access needs ADMIN_IDENTITY_GLOBAL."/>
                     </box-body-nopad>
                 </container-box>
             </widgets>

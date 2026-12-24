@@ -250,7 +250,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a new text or markdown file, or an edit of one (replace true, path the file) -->
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
-    <transition name="saveText" method="post">
+    <!-- no transaction around the malware scan of the text (FileServices.save#Text) -->
+    <transition name="saveText" method="post" begin-transaction="false">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.create#TextFile').parameters({driveId: driveId || '', path: path || '',
                 name: name || null, text: text ?? '', versionNote: versionNote || null, replace: String(replace) === 'true'}).call()
@@ -440,8 +441,8 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- administrators: fetch a mirror now -->
-    <transition name="fetchMirror" method="post">
+    <!-- administrators: fetch a mirror now, with no transaction around the network and the malware scan -->
+    <transition name="fetchMirror" method="post" begin-transaction="false">
         <actions><script><![CDATA[
             if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only an administrator fetches a mirror'))
             const access = ec.message.hasError() ? null : ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess').parameter('driveId', driveId || '').call()

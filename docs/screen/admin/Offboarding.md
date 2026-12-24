@@ -76,6 +76,8 @@ operator** on a People request, **On the date**, **Failed**, **Skipped**), attem
 
 Lifecycle operations are for identity operators and the Admin administrator, for the staff of the organizations they
 administer. Disabling or restoring an account that also works elsewhere needs instance-wide identity authority. The
-identity operators of the organization are notified when a People hire or separation waits for them, or for one of them
-who may act on the leaver's account; no other notice is sent when an operation completes or needs attention: check the
+identity operators of the organization are notified when a People hire waits for them. A separation tells those who may act
+on the leaver's account: for an administrator's account, or an organization without an identity operator, the members of
+`ADMIN` too. The HR officer reads on the employee's page, beside the separation, that access is still open and whom it waits
+for. No other notice is sent when an operation completes or needs attention: check the
 Lifecycle tab.

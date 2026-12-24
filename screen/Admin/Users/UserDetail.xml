@@ -19,11 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     the account's revision; each account-wide, so an identity shared with an organization outside the scope needs
     ADMIN_IDENTITY_GLOBAL), Access (the organization relationships the user administers through store#OrganizationMembership,
     dated and ended, never deleted; the group memberships through the framework's AccessServices store#Membership and
-    end#Membership, ADMIN_ACCESS_MANAGE, each member checked first), Credentials (the factors and credentials, metadata only:
-    reset#Authentication sends the change-only reset password, ends a factor or releases a sign-in lock; the framework's
+    end#Membership, ADMIN_ACCESS_MANAGE, each member checked first; account-wide), Credentials (the factors and credentials, metadata only:
+    reset#Authentication sends the change-only reset password or releases a sign-in lock; a lost second factor is recovered by
+    request#FactorRecovery and the services beside it, never ended, mr-moqui docs/security/Factor-Recovery.md; the framework's
     revoke#AccountAccess ends one credential or all access, account-wide), and Sessions and history (the account's sessions,
     framework find#Sessions and revoke#Sessions, account-wide; get#AccountHistory). Login as (ADMIN_LOGIN_AS, the framework's
-    guarded sign-in as another user, impl-admin F24) asks a named confirmation and never signs in as a member of a privileged
+    guarded sign-in as another user, impl-admin F24; account-wide) asks a named confirmation and never signs in as a member of a privileged
     group the user is not in or a holder of a sealed permission the user lacks. Setting another user's password stays the sealed
     ADMIN_PASSWORD's, in Tools. Every refusal is shown as its reason. Enabling, disabling and ending an account are the
     lifecycle's (P6): the Lifecycle box's LifecycleActions (Disable, with a date or at once; Remove from organization; Restore) open a
@@ -94,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="addMembership" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
-                    in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage'}"/>
+                    in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.admin.AccessServices.store#Membership" out-map="stored"
                         in-map="{userGroupId:userGroupId, userId:userId, fromDate:(fromDate || null), thruDate:(thruDate || null),
@@ -111,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="endMembership" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
-                    in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage'}"/>
+                    in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.admin.AccessServices.end#Membership" out-map="ended"
                         in-map="{userGroupId:userGroupId, userId:userId, userGroupMemberId:userGroupMemberId, expectedRevision:expectedRevision,
@@ -128,9 +129,59 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="resetAuthentication" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.reset#Authentication" out-map="reset"
-                    in-map="{userId:userId, resetKind:resetKind, factorId:(factorId || null), reason:(reason || null)}"/>
+                    in-map="{userId:userId, resetKind:resetKind, reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()">
                 <script>ec.message.addMessage(reset.applied ? reset.message : reset.reason, reset.applied ? 'success' : 'warning')</script>
+            </if>
+        </actions>
+        <default-response url="."><parameter name="userId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- A lost second factor: the administrator says how they verified the person; the code is made at once, or once a second
+        administrator approved, and the page after the redirect shows it (ShownOnce.js) to who asked, this once. -->
+    <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
+    <transition name="recoverFactor" method="post">
+        <actions>
+            <service-call name="mantle.party.IdentityServices.request#FactorRecovery" out-map="recovery"
+                    in-map="{userId:userId, verifyMethodEnumId:(verifyMethodEnumId || null), verifyNote:(verifyNote || null)}"/>
+            <if condition="!ec.message.hasError() &amp;&amp; !recovery.applied"><script>ec.message.addMessage(recovery.reason, 'warning')</script></if>
+            <if condition="!ec.message.hasError() &amp;&amp; recovery.applied &amp;&amp; !recovery.personTold"><script>ec.message.addMessage(ec.l10n.localize('The server cannot mail the person about this. Tell them yourself that a recovery started. Readiness says what the mails lack.'), 'warning')</script></if>
+            <if condition="!ec.message.hasError() &amp;&amp; recovery.applied &amp;&amp; recovery.approvalRequired">
+                <script>ec.message.addMessage(recovery.operatorApproves
+                    ? ec.l10n.localize('No other administrator can approve this: on the server, moqui operator factor-recovery approves it. Then show the code here.')
+                    : ec.l10n.localize('A second administrator approves this first, on this page. Then show the code here.'), 'info')</script></if>
+            <if condition="!ec.message.hasError() &amp;&amp; recovery.applied &amp;&amp; !recovery.approvalRequired">
+                <set field="factorRecoveryId" from="recovery.factorRecoveryId"/>
+                <script>ec.resource.script('component://mr-boss/template/RecoveryCode.js').reveal(userId, factorRecoveryId)</script></if>
+        </actions>
+        <default-response url="."><parameter name="userId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
+    <transition name="approveRecovery" method="post">
+        <actions>
+            <service-call name="mantle.party.IdentityServices.approve#FactorRecovery" out-map="approved"
+                    in-map="{userId:userId, factorRecoveryId:factorRecoveryId}"/>
+            <if condition="!ec.message.hasError()">
+                <script>ec.message.addMessage(approved.applied ? ec.l10n.localize('Approved: who asked for it can show the code now') : approved.reason, approved.applied ? 'success' : 'warning')</script>
+            </if>
+        </actions>
+        <default-response url="."><parameter name="userId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
+    <transition name="showRecoveryCode" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/template/RecoveryCode.js').reveal(userId, factorRecoveryId)</script></actions>
+        <default-response url="."><parameter name="userId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
+    <transition name="cancelRecovery" method="post">
+        <actions>
+            <service-call name="mantle.party.IdentityServices.cancel#FactorRecovery" out-map="cancelled"
+                    in-map="{userId:userId, factorRecoveryId:factorRecoveryId}"/>
+            <if condition="!ec.message.hasError()">
+                <script>ec.message.addMessage(cancelled.applied ? ec.l10n.localize('Recovery cancelled') : cancelled.reason, cancelled.applied ? 'success' : 'warning')</script>
             </if>
         </actions>
         <default-response url="."><parameter name="userId"/></default-response>
@@ -270,8 +321,13 @@ along with this software (see the LICENSE.md file). If not, see
             const when = value => value ? ec.l10n.format(Number(value), 'yyyy-MM-dd HH:mm') : ''
             canManage = !!found?.canManage
             canChangeAccount = !!found?.canChangeAccount
-            canManageAccess = !!admin?.capabilities?.accessManage
-            canLoginAs = !!account && ec.user.hasPermission('ADMIN_LOGIN_AS') && account.userId !== ec.user.userId
+            // the code of a recovery just made, shown this once
+            recoveryCodesShown = ec.resource.script('component://mr-boss/template/ShownOnce.js').take('recoveryCodesShown')
+            // the groups are the account's in every organization, and so is what Login as opens (check#Record accountWide)
+            const needsGlobal = !!found?.sharedBeyondScope && !ec.user.hasPermission('ADMIN_IDENTITY_GLOBAL')
+            canManageAccess = !!admin?.capabilities?.accessManage && !needsGlobal
+            accessNeedsGlobal = !!admin?.capabilities?.accessManage && needsGlobal
+            canLoginAs = !!account && ec.user.hasPermission('ADMIN_LOGIN_AS') && account.userId !== ec.user.userId && !needsGlobal
             // People P2: the person's employee record, for a viewer People's scope admits
             employeeLink = {}
             if (account?.partyId) {
@@ -302,6 +358,16 @@ along with this software (see the LICENSE.md file). If not, see
             endedMembershipCount = memberRows.length - currentMemberships.length
             factors = Array.from(found?.factorList || []).map(row => Object.assign({}, row, {
                 verifiedText: row.verified ? ec.l10n.localize('Verified') : ec.l10n.localize('Not verified'), fromText: when(row.fromDate)}))
+            // a lost second factor: its recoveries, newest first, and what this administrator may do
+            canRecoverFactor = !!found?.canRecoverFactor
+            const recoveryStates = {FrecRequested: ec.l10n.localize('Requested'), FrecReady: ec.l10n.localize('Code given'), FrecUsed: ec.l10n.localize('Used'),
+                FrecCancelled: ec.l10n.localize('Cancelled'), FrecExpired: ec.l10n.localize('Expired')}
+            recoveries = Array.from(found?.recoveryList || []).map(row => Object.assign({}, row, {
+                requestedText: when(row.requestedDate),
+                recoveryStateText: row.operatorApproves ? ec.l10n.localize('Waits for moqui operator on the server') : row.waitsForApproval ? ec.l10n.localize('Waits for a second administrator')
+                    : row.usableDate && row.statusId === 'FrecRequested' ? ec.resource.expand('Code on ${when}', '', {when: when(row.usableDate)}) : recoveryStates[row.statusId] || row.statusId,
+                verifiedByText: [row.verifyMethod, row.verifyNote].filter(Boolean).join(': '),
+                byText: [row.requestedBy || ec.l10n.localize('The user'), row.approvedBy ? ec.resource.expand('approved by ${who}', '', {who: row.approvedBy}) : ''].filter(Boolean).join(', ')}))
             // the open public file links they made, which a disabled account's go on being; for whoever may change the account
             fileLinks = []; fileLinkCount = 0
             if (canChangeAccount) {
@@ -385,6 +451,18 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <label type="p" style="text-caption text-warning q-mt-sm q-mb-none" condition="found.accountChangeReason" text="${found.accountChangeReason}"/>
                 </container>
+
+                <section-iterate name="RecoveryCodesShown" list="recoveryCodesShown" entry="shownCode">
+                    <actions><set field="codeExpiresText" from="shownCode.codeExpireDate ? ec.l10n.format(Number(shownCode.codeExpireDate), 'HH:mm') : ''"/></actions>
+                    <widgets><container-box type="warning"><box-header title="Recovery code for ${shownCode.username}"/><box-body>
+                        <label type="p" text="Give it to the person now, in the conversation in which you verified them. They sign in with their password, choose that they lost their second factor, and enter it before ${codeExpiresText}. It sets up one new app and is shown only now."/>
+                        <section name="RecoveryCode" ai-opt-out="true"><widgets><render-mode>
+                            <text type="qvt"><![CDATA[<q-input class="m-recovery-code" readonly outlined dense model-value="${WebUtilities.encodeHtml(shownCode.recoveryCode)}" aria-label="Recovery code" input-class="text-h6" style="max-width: 24em"></q-input>]]></text>
+                            <text type="html"><![CDATA[<p><strong>${WebUtilities.encodeHtml(shownCode.recoveryCode)}</strong></p>]]></text>
+                            <text type="tui">${JSON.stringify({t: 'text', text: shownCode.recoveryCode})}</text>
+                        </render-mode></widgets></section>
+                    </box-body></container-box></widgets>
+                </section-iterate>
 
                 <section name="LifecycleReview" condition="previewKind">
                     <widgets>
@@ -578,6 +656,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </columns>
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!currentMemberships.length" text="No group memberships."/>
+                        <label type="p" style="q-px-md q-pb-md m-muted" condition="accessNeedsGlobal" text="${account.userFullName} also works for an organization you do not administer: changing their access needs ADMIN_IDENTITY_GLOBAL."/>
                         <label type="p" style="q-px-md q-pb-md m-muted" condition="endedMembershipCount" text="${endedMembershipCount} ended membership(s) kept on record."/>
                     </box-body-nopad>
                 </container-box>
@@ -585,13 +664,36 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Credentials"/>
                     <box-toolbar>
+                        <container-dialog id="RecoverFactorDialog" button-text="Recover second factor" icon="sym_o_phonelink_lock" width="560"
+                                title="Recover the second factor of ${account.username}" condition="canRecoverFactor">
+                            <label type="p" text="Only after you verified the person yourself. Never act on a mail or a chat message: whoever has their account can send those."/>
+                            <label type="p" text="You get a code to hand over in the same conversation. With it and their password they set up a new authenticator app. Until then their present factors work. They are told by mail and can cancel it."/>
+                            <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
+                            <form-single name="RecoverFactor" transition="recoverFactor" map="{userId:userId}">
+                                <field name="userId"><default-field><hidden/></default-field></field>
+                                <field name="verifyMethodEnumId">
+                                    <default-field title="How you verified them">
+                                        <drop-down allow-empty="true" required-manual-select="true">
+                                            <option key="FvmInPerson" text="In person"/>
+                                            <option key="FvmVideoCall" text="Video call with someone who knows them"/>
+                                            <option key="FvmPhoneCall" text="Call to the number on their employee record"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
+                                <field name="verifyNote">
+                                    <default-field title="What you did" tooltip="Who was there, which number you called, what you asked. It is kept.">
+                                        <text-line size="50" maxlength="255"/></default-field>
+                                </field>
+                                <field name="submitButton"><default-field title="Recover second factor"><submit/></default-field></field>
+                            </form-single>
+                        </container-dialog>
                         <link url="resetAuthentication" text="Send password reset" link-type="hidden-form-link" icon="sym_o_lock_reset" condition="canManage"
                                 confirmation="Mail ${account.username} a reset password? It can only be used to set a new password; the current one stays valid."
                                 parameter-map="{userId:userId, resetKind:'password'}"/>
                         <link url="resetAuthentication" text="Release sign-in lock" link-type="hidden-form-link" icon="sym_o_lock_open" condition="canChangeAccount &amp;&amp; account.locked"
                                 confirmation="Release the failed sign-in lock of ${account.username}?" parameter-map="{userId:userId, resetKind:'lock'}"/>
                         <link url="revokeAccess" text="Revoke all access" link-type="hidden-form-link" icon="sym_o_block" condition="canChangeAccount &amp;&amp; account.userId != ec.user.userId"
-                                confirmation="Sign ${account.username} out everywhere, revoke their keys, app passwords, SSH keys, phones, mesh radios and monitoring ingest keys (a server that reports with one goes silent), and end the file, invite and call links they made? The account stays enabled."
+                                confirmation="Sign ${account.username} out everywhere, revoke their keys, app passwords, SSH keys, phones, mesh radios and monitoring ingest keys (a server that reports with one goes silent), and end the file, invite and call links they made, and what was mailed to them and not used yet: a reset password, codes, open invitations? The account stays enabled."
                                 parameter-map="{userId:userId}"/>
                     </box-toolbar>
                     <box-body-nopad>
@@ -600,16 +702,31 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="kind"><default-field title="Factor"><display/></default-field></field>
                             <field name="verifiedText"><default-field title="State"><display/></default-field></field>
                             <field name="fromText"><default-field title="Since"><display/></default-field></field>
-                            <field name="actions">
-                                <default-field title="">
-                                    <link url="resetAuthentication" text="Reset" link-type="hidden-form-link" icon="sym_o_restart_alt" condition="canChangeAccount"
-                                            confirmation="End this ${kind} factor? ${account.username} enrols a new one at the next sign-in."
-                                            parameter-map="{userId:userId, resetKind:'factor', factorId:factorId}"/>
-                                </default-field>
-                            </field>
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!factors.length" text="No second factor."/>
                         <label type="p" style="q-px-md m-muted" condition="found.singleUseCodeCount" text="${found.singleUseCodeCount} unused single use code(s)."/>
+                        <section name="RecoverySection" condition="recoveries.length"><widgets>
+                        <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
+                        <form-list name="FactorRecoveries" list="recoveries" skip-form="true" paginate="false">
+                            <field name="requestedText"><default-field title="Recovery of"><display/></default-field></field>
+                            <field name="recoveryStateText"><default-field title="State"><display/></default-field></field>
+                            <field name="verifiedByText"><default-field title="Verified"><display/></default-field></field>
+                            <field name="byText"><default-field title="By"><display/></default-field></field>
+                            <field name="actions">
+                                <default-field title="">
+                                    <link url="approveRecovery" text="Approve" link-type="hidden-form-link" icon="sym_o_how_to_reg" condition="canApprove"
+                                            confirmation="Approve this? You vouch that ${account.username} was verified as described: ${verifiedByText}. Check it with ${requestedBy} and, best, with the person."
+                                            parameter-map="{userId:userId, factorRecoveryId:factorRecoveryId}"/>
+                                    <link url="showRecoveryCode" text="Show the code" link-type="hidden-form-link" icon="sym_o_key" condition="canReveal"
+                                            confirmation="Make the code now? It is shown once. Have the person in front of you or on the call."
+                                            parameter-map="{userId:userId, factorRecoveryId:factorRecoveryId}"/>
+                                    <link url="cancelRecovery" text="Cancel" link-type="hidden-form-link" icon="sym_o_cancel" condition="canCancel"
+                                            confirmation="Cancel this recovery? The second factors of ${account.username} stay as they are."
+                                            parameter-map="{userId:userId, factorRecoveryId:factorRecoveryId}"/>
+                                </default-field>
+                            </field>
+                        </form-list>
+                        </widgets></section>
                         <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
                         <form-list name="AccessCredentials" list="credentials" skip-form="true" paginate="false">
                             <field name="kindText"><default-field title="Credential"><display/></default-field></field>

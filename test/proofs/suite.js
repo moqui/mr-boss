@@ -15,6 +15,8 @@ suite(['V3WebFrontend', 'V4ApiWebService', 'V5FileHandling', 'V6Authentication',
         conf: 'conf/MoquiDevConf.xml',
         // as test/client's server: mail a proof's action sends stays in the capture (docs/Build-Test.md)
         properties: { moqui_conf__email_client__capture_sends: 'true' },
+        // a stand-in for a malware scanner, which finds the EICAR test string (V5FileHandling)
+        scanner: true,
     },
     matrix: 'docs/ASVS-Matrix.md',
 })
