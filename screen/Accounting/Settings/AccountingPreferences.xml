@@ -225,6 +225,12 @@ along with this software (see the LICENSE.md file). If not, see
                             <text-line size="12"/>
                         </default-field>
                     </field>
+                    <field name="paymentApprovalAmount">
+                        <default-field title="Payment approval above"
+                                tooltip="A single outgoing payment above this amount, in the base currency, needs another person's approval before it is delivered; empty, none does; 0, every one does">
+                            <text-line size="12"/>
+                        </default-field>
+                    </field>
                     <field name="rateProviderServiceName">
                         <default-field title="Exchange rate provider"
                                 tooltip="Fetch rates proposes the day's rates from it on Currencies; none, rates are entered or
@@ -322,8 +328,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-ref name="writeOffToleranceAmount"/>
                         </field-row>
                         <field-row>
-                            <field-ref name="rateProviderServiceName"/>
+                            <field-ref name="paymentApprovalAmount"/>
                             <field-ref name="invoiceApprovalRequired"/>
+                        </field-row>
+                        <field-row>
+                            <field-ref name="rateProviderServiceName"/>
                         </field-row>
                         <field-row>
                             <field-ref name="inventoryRevaluationEnabled"/>

@@ -111,7 +111,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A People separation's access end (employmentChangeId: an applied separation; any other change answers
             NOT_A_SEPARATION and does nothing), sent to mantle.party.IdentityServices.request#AccessEnd, keyed by the change: the
             employer's other relationships of the person end and, when they work for no internal organization then, the account's
-            memberships end at the separation's date; another employer's access stays. Its steps run now for an identity operator
+            memberships end at the separation's date and, when the separation says so (closeAccount), the account closes; another
+            employer's access stays. Its steps run now for an identity operator
             and wait for one otherwise. A person with no account answers NO_ACCOUNT. A failure is noted on the change and answered
             as a refusal; it never undoes the separation.</description>
         <in-parameters>

@@ -104,6 +104,8 @@ along with this software (see the LICENSE.md file). If not, see
             // These types are issued by their owning service only. Generic uploads and drive copies cannot claim them.
             contentType.reservedIds = ['AcntApprovedVersion', 'BctApprovedDocument', 'RtcntAuthorization', 'RtcntReturnLabel',
                 'RqCntRfqPublished', 'RqCntCaseSummary', 'PctCheckImage', 'IctInvoiceDocument', 'PcntConstitution']
+                // an order's confirmation, issued documents and suppliers' evidence (Mantle OrderFiles.js)
+                .concat(Array.from(ec.resource.script('component://mr-mantle/service/mantle/order/OrderFiles.js').issuedTypeIds))
             // recordRule: an owning app's rule decided catalogCanChange (SEC-BAP-95); with none, only a grant the user holds on the
             // record's entity themselves (mayChangeRecord) lets them change or remove another user's file
             const ruled = (allowed) => { contentType.recordRule = true; return allowed }
@@ -712,8 +714,6 @@ along with this software (see the LICENSE.md file). If not, see
                 const fileTrash = ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js')
                 if (!fileTrash.mayChange(content, row, entityName, recordId)) {
                     ec.message.addError(ec.resource.expand('You may not remove ${fileName}', '', {fileName: fileName})); return }
-                const keys = {}
-                for (const field of content.pkFields) keys[field] = row[field]
                 // Only managed content storage follows the row into the trash, never a shared component image.
                 const roots = [ec.factory.getConfValue('mantle@content-root'), ec.factory.getConfValue('mantle@content-large-root'),
                     'dbresource://mantle/content'].filter(Boolean).map(root => String(root).replace(/\/+$/, '') + '/')
@@ -739,8 +739,12 @@ along with this software (see the LICENSE.md file). If not, see
                     trash.update()
                 }
                 if (content.recordEntityName)
-                    ec.service.sync().name('update#' + content.entityName).parameters({...keys, thruDate:removedAt}).call()
-                else ec.service.sync().name('delete#' + content.entityName).parameters(keys).call()
+                    ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
+                        .end(content.recordEntityName, recordId, row.recordContentId, removedAt)
+                else {
+                    const keys = Object.fromEntries(content.pkFields.map(field => [field, row[field]]))
+                    ec.service.sync().name('delete#' + content.entityName).parameters(keys).call()
+                }
                 if (ec.message.hasError()) return
                 message = ec.resource.expand('Removed ${fileName}', '', {fileName: fileName})
             ]]></script>
@@ -762,10 +766,8 @@ along with this software (see the LICENSE.md file). If not, see
             const restored = ec.service.sync().name('org.moqui.resource.TrashServices.restore#DriveItem').parameter('trashId', trashId)
                     .disableAuthz().call()
             if (ec.message.hasError()) return
-            if (trash.recordContentId) {
-                const row = attachment.row
-                row.set('thruDate', trash.originalThruDate || null).set('contentHash', ec.resource.digest(row.contentLocation)).update()
-            }
+            if (trash.recordContentId) ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
+                    .restore(attachment.row, trash.originalThruDate || null)
             driveId = restored?.driveId ?? null
             path = restored?.path ?? null
         ]]></script></actions>

@@ -349,7 +349,10 @@ What the user sees is in [screen/accounting/Payment-Runs.md](screen/accounting/P
   Receivables/SettlementReview are the same template with direction receivable; `Settlements.js` names each side's
   documents and screens. Each route screen sets `direction` in its `always-actions`, so its transitions run on its side.
 - **PaymentTerms** saves a term's portions and discounts through `store#SettlementTerm` with `lines`.
-- **Approvals** adds the PaymentRunApproval topic; a row opens the run.
+- **Approvals** adds the PaymentRunApproval topic, whose row opens the run, and PaymentApproval, whose row opens the payment.
+- **A payment above the organization's amount** (Accounting Preferences, Payment approval above; none by default) shows in the
+  payment's head that it waits for another person, with Ask for approval, Approve payment and, for a refund, Deliver refund (Mantle's
+  `account/PaymentApprovals.js`).
 - **Access.** Treasury (`BOSS_ACCOUNTING_TREASURY`) reaches Payables and holds `PAYABLE_VIEW`: it executes runs and reads
   the bills they pay. Approvers hold `PAYMENT_RUN_APPROVE`.
 - **Demo.** BOSS_ACCT_RUN_BANK, the organization's operating account set up for NACHA files; BOSS_ACCT_SUPPLIER_BANK;
