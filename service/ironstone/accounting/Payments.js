@@ -354,6 +354,7 @@ function detailContext(parameters) {
     const sourceVersion = result.sourceVersion || null
     const gatewayList = array(result.gatewayActions?.actionList)
     const openOperation = result.gatewayActions?.openOperation || null
+    const approvedLater = result.gatewayActions?.approvedLater || null
     const gatewayPrimary = ["authorize", "capture"].find(action => gatewayList.includes(action)) || null
     const statePrimary = gatewayPrimary
         ? null
@@ -471,9 +472,18 @@ function detailContext(parameters) {
             sentDate: openOperation ? String(Number(openOperation.sentDate)) : "",
             referenceNum: openOperation?.referenceNum || ""
         },
-        gatewayReasonRows: result.gatewayActions?.reasonCode
-            ? [{message: gatewayReasonMessages[result.gatewayActions.reasonCode] || ec.l10n.localize("Gateway actions are unavailable.")}]
-            : [],
+        gatewayReasonRows: [
+            result.gatewayActions?.reasonCode &&
+                (gatewayReasonMessages[result.gatewayActions.reasonCode] || ec.l10n.localize("Gateway actions are unavailable.")),
+            approvedLater &&
+                ec.l10n.localize("The gateway approved this payment after it was recorded as not done; release it at the gateway") +
+                    ": " +
+                    [money(approvedLater.amount, approvedLater.amountUomId || currency), approvedLater.referenceNum]
+                        .filter(Boolean)
+                        .join(" · ")
+        ]
+            .filter(Boolean)
+            .map(message => ({message})),
         gatewayRows: rows(result.gatewayRows).map(row => {
             const outcome =
                 row.resultSuccess === "Y"
@@ -485,6 +495,8 @@ function detailContext(parameters) {
                         : "pending"
             return Object.assign(row, {
                 currencyUomId: row.amountUomId || currency,
+                // who recorded it, and why
+                reasonCode: row.reasonCode === "RECORDED_BY_HAND" ? row.reasonMessage : row.reasonCode,
                 outcomeText: outcome === "pending" ? row.transactionStatus || "Pending" : gatewayOutcomeText[outcome],
                 outcomeColor: gatewayOutcomeColors[outcome] || "warning"
             })

@@ -95,6 +95,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eq0ya" kind="table" label="Gateway">
             <interaction>Check with the gateway, if an answer is still to come; Record the outcome, with the reason, if the gateway
                 cannot be asked, still cannot tell after a day, or can do nothing more with an authorized payment</interaction>
+            <shows>who recorded an outcome, and why; an authorization recorded as not done that the gateway approved later, to be
+                released there</shows>
             <response>what became of it is recorded</response>
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
             <link type="designs" ref="mr-mantle:story/BusinessByTheClock#anu15"/>

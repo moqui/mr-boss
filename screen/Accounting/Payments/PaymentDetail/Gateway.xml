@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="referenceNum">
-                                    <default-field title="Gateway reference" tooltip="Needed for an authorization the gateway approved">
+                                    <default-field title="Gateway reference" tooltip="Needed for an authorization or a refund the gateway made">
                                         <text-line/>
                                     </default-field>
                                 </field>

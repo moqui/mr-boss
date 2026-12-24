@@ -251,6 +251,7 @@ feature("the outcome of an authorization that was not answered is recorded on th
         after.statusId == "PmntAuthorized"
         after.canRecordGatewayOutcome == true
         after.openOperation.authorized == true
+        after.gatewayRows.some(row => String(row.reasonCode).endsWith(": Seen in the gateway's portal"))
         captured.errors == []
         delivered.statusId == "PmntDelivered"
         delivered.canRecordGatewayOutcome == false
@@ -282,9 +283,20 @@ feature("a payment held for review is asked of its gateway, and recorded by hand
             paymentGatewayResponseId,
             lookupDate: ec.user.nowTimestamp
         })
-        return {held, asked: read()}
+        const asked = read()
+        // recorded as not done, and approved by the gateway since
+        app.call("update#mantle.account.method.PaymentGatewayResponse", {
+            paymentGatewayResponseId,
+            amount: 40,
+            amountUomId: "USD",
+            outcomeResolvedDate: ec.user.nowTimestamp,
+            outcomeFound: "N",
+            outcomeByHand: "Y",
+            approvedLaterDate: ec.user.nowTimestamp
+        })
+        return {held, asked, late: read()}
     },
-    then({held, asked}) {
+    then({held, asked, late}) {
         held.gatewayReasonRows[0].message.includes("has not decided the last operation yet")
         held.gatewayActionRows.length == 0
         held.canGatewayLookup == true
@@ -292,6 +304,8 @@ feature("a payment held for review is asked of its gateway, and recorded by hand
         asked.canGatewayLookup == true
         asked.canRecordGatewayOutcome == true
         asked.outcomeValue.referenceNum == "BOSS-HELD"
+        late.gatewayReasonRows.some(row => row.message.includes("release it at the gateway") && row.message.includes("BOSS-HELD"))
+        late.canGatewayLookup == true
     }
 })
 

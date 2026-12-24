@@ -54,7 +54,8 @@ accounts on file, or another way such as a check. **Save and authorize** also as
 - Declined: the payment stays, with the gateway's reason. Take another card, or change it.
 - No answer yet: nothing more is sent. The page says it, and someone in Accounting asks the gateway or records the
   outcome. When the gateway approved another amount than the payment has by then, the payment becomes that amount, and the
-  order says what is still to be paid.
+  order says what is still to be paid. When the gateway approves a payment that was recorded as not done and sent again
+  since, the order asks to have the first released at the gateway.
 
 The payments of an order never come to more than its total. Capturing, voiding and refunding are Accounting's.
 
