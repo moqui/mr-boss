@@ -104,6 +104,8 @@ along with this software (see the LICENSE.md file). If not, see
             // These types are issued by their owning service only. Generic uploads and drive copies cannot claim them.
             contentType.reservedIds = ['AcntApprovedVersion', 'BctApprovedDocument', 'RtcntAuthorization', 'RtcntReturnLabel',
                 'RqCntRfqPublished', 'RqCntCaseSummary', 'PctCheckImage', 'IctInvoiceDocument', 'PcntConstitution']
+                // an order's confirmation, issued documents and suppliers' evidence (Mantle OrderFiles.js)
+                .concat(Array.from(ec.resource.script('component://mr-mantle/service/mantle/order/OrderFiles.js').issuedTypeIds))
             // recordRule: an owning app's rule decided catalogCanChange (SEC-BAP-95); with none, only a grant the user holds on the
             // record's entity themselves (mayChangeRecord) lets them change or remove another user's file
             const ruled = (allowed) => { contentType.recordRule = true; return allowed }
