@@ -7,6 +7,13 @@ const access = ec.resource.script("component://mr-mantle/service/mantle/Access.j
 const moves = fields => Array.from(ec.entity.find("moqui.basic.StatusFlowTransition").condition(fields).useCache(false).disableAuthz().list())
 const refused = (text, parameters) => ec.resource.expand(text, "", parameters || {})
 
+/* the flows that a project may take, {key, text}, with those of current that it has now (mr-mantle's WorkRules.js choices) */
+const flowName = ({statusFlowId, description}) => (statusFlowId === "Default" ? ec.l10n.localize("Default") : ec.l10n.localize(description))
+const flowOptions = (...current) =>
+    ec.resource
+        .script("component://mr-mantle/service/mantle/work/WorkRules.js")
+        .choices(...current)
+        .map(flow => ({key: flow.statusFlowId, text: flowName(flow)}))
 /* why the user may not change the work statuses, and so no flow, or null: mr-mantle's ProjectScope.js changesShared */
 const sharedRefusal = () =>
     ec.resource.script("component://mr-mantle/service/mantle/work/ProjectScope.js").changesShared()
@@ -33,4 +40,4 @@ function moveRefusal(statusId, toStatusId) {
     if (!kept.length || kept.some(userPermissionId => !userPermissionId)) return null
     return refused("This move is kept for a permission in the flow of other work, so it is not added here")
 }
-;({sharedRefusal, flowRefusal, moveRefusal})
+;({flowOptions, sharedRefusal, flowRefusal, moveRefusal})

@@ -711,7 +711,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="ProjectSettingsInfo">
         <description>The values of ProjectSettings' boxes (design-projects.md §4 ProjectSettings): the project's fields
             (General), its modules (backlog, requests, code, docs, time, money, client), its work item settings (the
-            types offered, the work item flow on the project's statusFlowId, the estimate unit, several sprints, new items
+            types offered, the work item flow on the project's statusFlowId and that of each type offered (typeFlows, WorkTypeFlow),
+            the flows it may take (flowOptions), the estimate unit, several sprints, new items
             shared with the client, Fixes keywords, a request completing with its work), its client access settings, whether
             it is a template, and whether it may be deleted (no work items, time, invoices or commits). The settings come from
             get#ProjectSettings, so an organization default shows until the project sets its own.</description>
@@ -731,6 +732,9 @@ along with this software (see the LICENSE.md file). If not, see
             const clientParty = client ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', client.partyId).one() : null
             const program = project.parentWorkEffortId ? ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', project.parentWorkEffortId).one() : null
             const types = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: workEffortId}).call() || {}
+            const typeFlows = new Map(Array.from(ec.entity.find('mantle.work.effort.WorkTypeFlow').condition('workEffortId', workEffortId).disableAuthz().list())
+                    .map((row) => [row.purposeEnumId, row.statusFlowId]))
+            const flows = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').flowOptions(project.statusFlowId, ...typeFlows.values())
             // what keeps the project, past the user's filters: whether or not they find it
             const itemIds = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').limit(5000)
                     .disableAuthz().list())
@@ -753,6 +757,10 @@ along with this software (see the LICENSE.md file). If not, see
                 clientAccess: {clientSignIn: yn('WstClientSignIn'), shareRepositories: yn('WstShareRepositories')},
                 code: {branchPattern: settings.WstBranchPattern || '', mergeRequestMoves: yn('WstMergeRequestMoves')},
                 typeOptions: Array.from(types.typeList || []).map((row) => ({key: row.enumId, text: row.label})),
+                flowOptions: flows, typeFlows: Array.from(types.offeredList || []).map((row) => {
+                    const statusFlowId = typeFlows.get(row.enumId) || ''
+                    return {purposeEnumId: row.enumId, typeText: row.label, statusFlowId, flowText: flows.find((flow) => flow.key === statusFlowId)?.text || ec.l10n.localize("The project's")}
+                }),
                 isTemplate: project.isTemplate === 'Y', settingSources: out.settingSources || {},
                 canDelete: project.statusId !== 'WeClosed' && !hasItems && !linked('mantle.work.time.TimeEntry') && !linked('mantle.work.effort.WorkEffortInvoice') && !linked('mantle.work.effort.WorkEffortGitCommit')}
         ]]></script></actions>
@@ -808,8 +816,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="save" noun="ProjectSettingValues">
         <description>ProjectSettings' Modules, Work items and Client access boxes, by one who manages the project: modules (a
             list or comma text of backlog, requests, code, docs, time, money, client) and workItemTypes, in their order, in its
-            ProjectProfile; the work item flow (Default or WorkEffortDevelopment) on the project's
-            statusFlowId; estimateUnit (hours or points), severalSprints, shareNewItems, keywordComplete, requestFromWork,
+            ProjectProfile; the work item flow, one that projects take (WorkFlows.js flowOptions), on the project's
+            statusFlowId, and typeFlows, the flow of each type given (empty: the project's), by store#ProjectTypeFlows; estimateUnit (hours or points), severalSprints, shareNewItems, keywordComplete, requestFromWork,
             clientSignIn, shareRepositories and mergeRequestMoves (Y or N) as their WorkEffortSettings; branchPattern as
             WstBranchPattern (empty: the organization's). Only the values given change.</description>
         <in-parameters>
@@ -818,6 +826,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="modules" type="Object"/>
             <parameter name="workItemTypes" type="Object"/>
             <parameter name="statusFlowId"/>
+            <parameter name="typeFlows" type="Map"><description>WorkEffortPurpose id to status flow, of the types given alone</description></parameter>
             <parameter name="estimateUnit"/>
             <parameter name="severalSprints"/>
             <parameter name="shareNewItems"/>
@@ -851,8 +860,15 @@ along with this software (see the LICENSE.md file). If not, see
                 if (types.length) storeProfile({workItemTypesOffered: types})
             }
             if (statusFlowId) {
-                if (!['Default', 'WorkEffortDevelopment'].includes(statusFlowId)) { ec.message.addError(ec.resource.expand('${statusFlowId} is not a work item flow', '', {statusFlowId})); return }
+                const stored = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()
+                if (!ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').flowOptions(stored.statusFlowId).some((flow) => flow.key === statusFlowId)) { ec.message.addError(ec.resource.expand('${statusFlowId} is not a work item flow', '', {statusFlowId})); return }
                 ec.service.sync().name('update#mantle.work.effort.WorkEffort').parameters({workEffortId: workEffortId, statusFlowId: statusFlowId}).call()
+            }
+            let stranded = ''
+            if (statusFlowId || typeFlows) {
+                const {strandedCount} = ec.service.sync().name('mantle.work.ProjectServices.store#ProjectTypeFlows').parameters({workEffortId, typeFlows: typeFlows || {}}).call() || {}
+                if (ec.message.hasError()) return
+                if (strandedCount) stranded = '. ' + ec.resource.expand('Open items in a status that their flow does not have: ${count}. Each can be moved to any open status of the flow', '', {count: strandedCount})
             }
             if (estimateUnit) {
                 if (!['hours', 'points'].includes(estimateUnit)) { ec.message.addError(ec.l10n.localize('The estimate unit is hours or points')); return }
@@ -872,7 +888,24 @@ along with this software (see the LICENSE.md file). If not, see
                 if (value == null || value === '') continue
                 store(type, value === 'Y' || value === 'true' || value === true ? 'Y' : 'N')
             }
-            if (!ec.message.hasError()) message = ec.l10n.localize('Settings saved')
+            if (!ec.message.hasError()) message = ec.l10n.localize('Settings saved') + stranded
+        ]]></script></actions>
+    </service>
+    <service verb="get" noun="ProjectTypeFlow" allow-remote="false" read-only="true">
+        <description>What the editor of the flow of a type starts from, by one who may change the project's settings: the flow it has
+            (empty: the project's), in words, and the flows it may have ({value, label}).</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="purposeEnumId" required="true"/>
+        </in-parameters>
+        <out-parameters><parameter name="value"/><parameter name="text"/><parameter name="options" type="List"/></out-parameters>
+        <actions><script><![CDATA[
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'change'}).call()
+            if (ec.message.hasError()) return
+            value = ec.entity.find('mantle.work.effort.WorkTypeFlow').condition({workEffortId, purposeEnumId}).disableAuthz().one()?.statusFlowId || ''
+            options = [{value: '', label: ec.l10n.localize("The project's")}].concat(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                    .flowOptions(value).map(({key, text}) => ({value: key, label: text})))
+            text = options.find((option) => option.value === value).label
         ]]></script></actions>
     </service>
     <service verb="set" noun="ProjectTemplateFlag">
@@ -931,7 +964,7 @@ along with this software (see the LICENSE.md file). If not, see
             // all of the project, past the user's filters: they may delete it, checked above
             const ids = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').disableAuthz().list())
                     .map((row) => row.workEffortId).concat([workEffortId])
-            for (const entityName of ['mantle.work.effort.ProjectProfile', 'mantle.work.effort.WorkEffortSetting', 'mantle.work.effort.WorkEffortUpdate', 'mantle.work.effort.WorkEffortCommEvent',
+            for (const entityName of ['mantle.work.effort.ProjectProfile', 'mantle.work.effort.WorkTypeFlow', 'mantle.work.effort.WorkEffortSetting', 'mantle.work.effort.WorkEffortUpdate', 'mantle.work.effort.WorkEffortCommEvent',
                     'mantle.work.effort.WorkEffortGitRepository', 'mantle.work.effort.WorkEffortCategoryAppl'])
                 ec.entity.find(entityName).condition('workEffortId', 'in', ids).disableAuthz().deleteAll()
             ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', 'in', ids).disableAuthz().deleteAll()

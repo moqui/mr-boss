@@ -21,8 +21,8 @@ as bars with their milestones and releases. Managers may select projects to **Se
    members only), program and description. **Next** makes the project, In Planning, so leaving the steps keeps it as a
    draft. **Create now** takes the template's or the default settings for the rest.
 2. **Team**: members with their roles; hours a week allocates them.
-3. **Modules and code**: the modules, estimates in hours or story points, the work item flow (Default, or Development
-   with In Review and In Testing), a repository (none, a new one, or one linked whose settings you may change) and where
+3. **Modules and code**: the modules, estimates in hours or story points, the work item flow (Default, Development
+   with In Review and In Testing, or another made for projects), a repository (none, a new one, or one linked whose settings you may change) and where
    the documentation lives.
 4. **Money**: the billing basis (time and materials, fixed price, by milestones, not billed), the hours and client
    budgets, the client's sales order line it fulfils, and rates of its own.

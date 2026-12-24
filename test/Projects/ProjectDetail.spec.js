@@ -361,6 +361,14 @@ feature("the Settings tab saves the general fields, the modules, the work item s
         const items = post("Projects/ProjectDetail/Settings/saveValues", { workEffortId: "HIRE", box: "workItems", workItemTypes: ["WepTask", "WepDocument"],
             statusFlowId: "WorkEffortDevelopment", estimateUnit: "points", shareNewItems: "Y" })
         const client = post("Projects/ProjectDetail/Settings/saveValues", { workEffortId: "HIRE", box: "clientAccess", clientSignIn: "Y" })
+        // a flow of a type, with an item left where its flow does not go; a flow of other work is no choice
+        const tested = sys(() => call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "HIRE", workEffortName: "BOSS_TEST Tested", statusId: "WeInTesting" })).workEffortId
+        const typeFlow = (purposeEnumId, value) => post("Projects/ProjectDetail/Settings/saveTypeFlow", { workEffortId: "HIRE", purposeEnumId, value })
+        const flows = { stranded: JSON.parse(typeFlow("WepTask", "Default").output), editor: JSON.parse(post("Projects/ProjectDetail/Settings/typeFlowValue", { workEffortId: "HIRE", purposeEnumId: "WepTask" }).output),
+            back: JSON.parse(typeFlow("WepTask", "").output), other: typeFlow("WepTask", "WorkEffortOther").errors, none: typeFlow("WepNone", "Default").errors,
+            project: post("Projects/ProjectDetail/Settings/saveValues", { workEffortId: "HIRE", box: "workItems", workItemTypes: ["WepTask", "WepDocument"], statusFlowId: "WorkEffortProduction" }).errors,
+            member: as("joe.developer", () => typeFlow("WepTask", "Default")).errors }
+        sys(() => call("mantle.work.WorkEffortServices.delete#WorkEffort", { workEffortId: tested, deleteWorkEffortParties: true }))
         const types = sys(() => call("ironstone.projects.ProjectServices.get#WorkItemTypes", { rootWorkEffortId: "HIRE" })).offeredList.map((row) => row.enumId)
         const hire = one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE" })
         const saved = { modules: profileOf("HIRE").modules, types: profileOf("HIRE").workItemTypesOffered, unit: settingOf("HIRE", "WstEstimateUnit"),
@@ -375,9 +383,18 @@ feature("the Settings tab saves the general fields, the modules, the work item s
         const files = render("apps/Projects/Projects/ProjectDetail/Files", { workEffortId: "IRON" })
         const report = render("apps/Projects/Projects/StatusReport", { workEffortId: "ACME" }, "html-print")
         const teamReport = as("joe.developer", () => render("apps/Projects/Projects/StatusReport", { workEffortId: "ACME" }, "html-print"))
-        return { general, circular, modules, items, client, types, hire, saved, files, report, teamReport }
+        return { flows, general, circular, modules, items, client, types, hire, saved, files, report, teamReport }
     },
-    then({ general, circular, modules, items, client, types, hire, saved, files, report, teamReport }) {
+    then({ flows, general, circular, modules, items, client, types, hire, saved, files, report, teamReport }) {
+        flows.stranded.valueText == "Default"
+        flows.stranded.messageInfos[0].message.includes("Open items in a status that their flow does not have: 1.")
+        flows.editor.selected == "Default"
+        flows.editor.options.map(({ value }) => value) == ["", "Default", "WorkEffortDevelopment"]
+        flows.back.valueText == "The project's"
+        flows.other.includes("WorkEffortOther is not a status flow that projects take")
+        flows.none.includes("WepNone is not a type of work item")
+        flows.project.includes("WorkEffortProduction is not a work item flow")
+        flows.member != ""
         general.errors == ""
         hire.priority == 4
         hire.statusFlowId == "WorkEffortDevelopment"

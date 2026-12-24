@@ -18,6 +18,11 @@ A work item moves along its project's work item flow:
 - **Default**: In Planning, Approved, In Progress, On Hold, Complete, Closed, Cancelled.
 - **Development**: the same with **In Review** and **In Testing** between In Progress and Complete, and moves back
   (Return, Back to Review) when a review or a test sends the work back.
+- any other flow made for projects.
+
+A manager of the project chooses its flow in its Settings, and may give a type a flow of its own under **Flow of each type**.
+An item keeps its status when its flow is changed; from a status the new flow does not have it goes to any open one of it, and
+Settings says how many items that is.
 
 The detail shows the stages with the next move as its main button, and Hold and Cancel beside it. A move the flow
 does not have is refused with the flow's message, on the board too. A done item keeps a **Resolution** (Completed,

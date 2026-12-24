@@ -48,7 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Members', Array.from(team.memberList || []).map((row) => row.name + ' (' + row.roleText + ')').join(', ') || L('None yet'), '../Team'],
                 ['Modules', String(settings.modules || '').split(',').filter((key) => key).map((key) => L(moduleNames[key] || key)).join(', ') || L('None'), '../Modules'],
                 ['Estimates in', settings.WstEstimateUnit === 'points' ? L('Story points') : L('Hours'), '../Modules'],
-                ['Work item flow', draftProject.statusFlowId === 'WorkEffortDevelopment' ? L('Development') : L('Default'), '../Modules'],
+                ['Work item flow', ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                    .flowOptions(draftProject.statusFlowId).find((flow) => flow.key === (draftProject.statusFlowId || 'Default')).text, '../Modules'],
                 ['Repository', repos.join(', ') || L('None'), '../Modules'], ['Documentation', settings.docsWikiSpaceId || L('None'), '../Modules'],
                 ['Billing basis', L(bases[settings.WstBillingBasis] || 'Not set'), '../Money'],
                 ['Hours budget', draftProject.totalTimeAllowed != null ? hours(draftProject.totalTimeAllowed) + ' h' : L('None'), '../Money'],
