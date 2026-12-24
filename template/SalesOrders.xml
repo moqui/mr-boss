@@ -36,6 +36,11 @@ along with this software (see the LICENSE.md file). If not, see
                         currencyUomId:(currencyUomId || null), productStoreId:(productStoreId || null), orderName:(orderName || null),
                         otherPartyOrderId:(otherPartyOrderId || null), shipBeforeDate:(shipBeforeDate || null),
                         operationKey:(operationKey || null)}"/>
+            <!-- a repeat of the form answers the order that the first made, fields and all -->
+            <if condition="!created.alreadyApplied">
+                <service-call name="ironstone.shared.RecordFieldServices.store#NewRecordFields"
+                        in-map="{appRoot, entityName:'mantle.order.OrderHeader', recordId:created.orderId, values:ec.web.requestParameters}"/>
+            </if>
             <set field="detailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
             <if condition="!ec.message.hasError()"><message type="success">Order ${created.orderId} created</message></if>
         </actions>
@@ -234,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="shipBeforeDate"><default-field title="Required by"><date-time type="date"/></default-field></field>
                     <field name="otherPartyOrderId"><default-field title="Customer reference (PO)"><text-line/></default-field></field>
+                    <auto-fields-custom entity-name="mantle.order.OrderHeader" screen-path="${customFind.place}" options-transition="recordFieldOptions" per-row="2"/>
                     <field name="submitButton"><default-field title="Create order"><submit/></default-field></field>
                     <field-layout>
                         <field-row><field-ref name="organizationPartyId"/><field-ref name="customerPartyId"/></field-row>

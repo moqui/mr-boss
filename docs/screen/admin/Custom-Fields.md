@@ -23,10 +23,11 @@ Where a field shows keeps nothing secret: who sees the record may find the field
 
 A work item has its fields among its own facts and in its Edit form ([Work items](../projects/Work-Items.md#custom-fields)). On
 the other records **Other details** on the record's page has them. **Edit** is there for who may change the record on that page,
-and a field changes only for who may change that field. The **History** of a product or an invoice says who changed a field and when, for the fields its reader sees.
+and a field changes only for who may change that field. The **History** of a product or an invoice and the **Changes log** of an
+order say who changed a field and when, for the fields its reader sees.
 
-- A custom field is a note of your own and no agreed term. It can be changed on an issued invoice too, and asks for no
-  approval.
+- A custom field is a note of your own and no agreed term. It can be changed on an approved order or an issued invoice
+  too, asks for no approval, and leaves the order's revision and approval as they are.
 - Nobody changes the fields of their own record as a customer or contact: someone else does.
 - The fields of an employee belong to the employment, so each employer has its own. The employer's HR reads and changes
   them, and employees do not see them on their own page.

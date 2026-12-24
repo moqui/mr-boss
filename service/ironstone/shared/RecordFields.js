@@ -16,6 +16,7 @@ const INVOICE = "mantle.account.invoice.Invoice"
 const REQUEST = "mantle.request.Request"
 const EMPLOYMENT = "mantle.humanres.employment.Employment"
 const WORK = "mantle.work.effort.WorkEffort"
+const ORDER = "mantle.order.OrderHeader"
 
 // What people call a record of each
 const RECORD_LABELS = {
@@ -24,7 +25,8 @@ const RECORD_LABELS = {
     [INVOICE]: "Invoice",
     [REQUEST]: "Case",
     [EMPLOYMENT]: "Employee",
-    [WORK]: "Work item"
+    [WORK]: "Work item",
+    [ORDER]: "Order"
 }
 
 const denied = (reason, message) =>
@@ -75,6 +77,20 @@ function customerOrganization(customerPartyId, organizationPartyId) {
 // what the page's address needs, of the record and of what the form posted (its key when left out); requireChange(id, inSave, values),
 // which refuses who may not change the record there. With inSave it checks that the user sees the record in the app too, and locks it;
 // a page that asks has checked that. values are what the form posted.
+// A sales order on its page in an app: one the app's own service of the page finds for the user (OrderPageApps.js), and by the rule of
+// who edits an order of its organization. Approved, it changes too, and its revision and approval stay.
+const orderPlace = appRoot => ({
+    entityName: ORDER,
+    records: "Orders",
+    requireChange: (orderId, inSave) => {
+        if (inSave) {
+            const {record} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderPageApps.js").appOf(appRoot)
+            if (!asked(record, {appRoot, orderId, approvalWarnings: false}).orderFound)
+                denied("RECORD_UNAVAILABLE", "This order is not available")
+        }
+        ec.resource.script("component://mr-mantle/service/mantle/order/OrderNotes.js").inScope(orderId, null, true)
+    }
+})
 // The page of a work item has no box: its fields are among its facts and in its Edit form, and are saved with its own (WorkItemCustom.js).
 const workPlace = (records = "Work items") => ({
     entityName: WORK,
@@ -144,6 +160,9 @@ const PLACES = {
                 denied("PERMISSION_DENIED", "Changing an employment needs HR editing at its employer")
         }
     },
+    "Sales/Orders/OrderDetail": orderPlace("Sales"),
+    "CustomerService/Orders/OrderDetail": orderPlace("CustomerService"),
+    "Commerce/Orders/OrderDetail": orderPlace("Commerce"),
     "Projects/WorkItems/WorkItemDetail": workPlace(),
     "Commons/Tasks/TaskDetail": workPlace("Tasks"),
     "CustomerService/Cases/WorkItemDetail": workPlace(),

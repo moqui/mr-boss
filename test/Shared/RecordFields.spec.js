@@ -3,13 +3,13 @@
 // and a field names a user or party that its user sees. What a field may hold, who sees it and what a save compares are the
 // framework's (the spec CustomFields of tools). Demo data of Sales, Customer Service, Accounting, Products and People.
 // Run: ./moq test mr-boss --spec RecordFields
-const {PARTY, INVOICE, PRODUCT, REQUEST, EMPLOYMENT, FIELD, asUser, system, define, stored, post, ids, ended} =
+const {PARTY, ORDER, INVOICE, PRODUCT, REQUEST, EMPLOYMENT, FIELD, asUser, system, define, stored, post, ids, ended} =
     ec.resource.script("component://mr-boss/test/Shared/RecordFieldsSpecLib.js")
 
 spec({
     setupSpec() {
         login("john.doe")
-        ids.push(...[PARTY, INVOICE, PRODUCT, REQUEST, EMPLOYMENT].map(entityName => define(entityName, FIELD)))
+        ids.push(...[PARTY, ORDER, INVOICE, PRODUCT, REQUEST, EMPLOYMENT].map(entityName => define(entityName, FIELD)))
     },
     cleanupSpec: ended
 })
@@ -86,6 +86,27 @@ feature("the box saves for who may change the record on the page: ${tab}", {
             holder: "customerservice.agent",
             reader: "customerservice.read",
             other: "customerservice.services"
+        },
+        // approved: its fields change all the same
+        {
+            tab: "CustomerService/Orders/OrderDetail",
+            place: "CustomerService/Orders/OrderDetail",
+            entityName: ORDER,
+            key: "orderId",
+            id: "BOSS_CS_SO_PICK",
+            holder: "customerservice.orderdesk",
+            reader: "customerservice.agent",
+            other: "customerservice.services"
+        },
+        {
+            tab: "Sales/Orders/OrderDetail",
+            place: "Sales/Orders/OrderDetail",
+            entityName: ORDER,
+            key: "orderId",
+            id: "BOSS_CS_SO_DELIVERED",
+            holder: "sales.manager",
+            reader: "sales.reader",
+            other: "sales.rep3"
         },
         {
             tab: "People/Employees/Employee360",
@@ -292,6 +313,49 @@ feature("who changes an app's settings defines the fields of its records, and of
         otherGroup != ""
         rep != ""
         count == 1
+    }
+})
+
+feature("a field of an approved order changes with who and when in its Changes log, and its revision and approval stay", {
+    when() {
+        const place = "CustomerService/Orders/OrderDetail"
+        const orderId = "BOSS_CS_SO_PACKED"
+        const read = () => system(() => ec.entity.find(ORDER).condition("orderId", orderId).useCache(false).one())
+        ids.push(
+            define(ORDER, "bossGate", {
+                label: "Gate",
+                fieldTypeEnumId: "CftChoice",
+                options: [
+                    {optionValue: "n", label: "North gate"},
+                    {optionValue: "s", label: "South gate"}
+                ]
+            })
+        )
+        ids.push(define(ORDER, "bossHidden", {limitToGroups: "Y", userGroups: [{userGroupId: "ADMIN", mayChange: "Y"}]}))
+        const before = read()
+        const saved = post("customerservice.orderdesk", place, place, {orderId, "customFields.bossGate": "n"})
+        system(() => read().set("customFields", {bossHidden: "for us"}).update())
+        const history = asUser("customerservice.orderdesk", () =>
+            ec.resource
+                .script("component://mr-mantle/service/mantle/order/SalesQuotes.js")
+                .history(orderId, "salesOrder")
+                .map(({fieldText, newText, userName}) => [fieldText, newText, userName !== ""].join())
+        )
+        const after = read()
+        return {
+            saved,
+            history,
+            status: after.statusId,
+            sameRevision: String(before.orderRevision) === String(after.orderRevision),
+            was: before.statusId
+        }
+    },
+    then({saved, history, status, sameRevision, was}) {
+        saved == ""
+        history[0] == "Gate,North gate,true"
+        history.some(text => text.includes("bossHidden") || text.includes("for us")) == false
+        status == was
+        sameRevision == true
     }
 })
 
