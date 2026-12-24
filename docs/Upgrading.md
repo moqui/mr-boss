@@ -70,3 +70,31 @@ A release's draft names no Restricted item, whoever makes it (mr-mantle `docs/Up
 One who manages a project finds its owner's labels in the project's lists, dialogs and items, whichever organization owns it,
 and an import they run makes the labels it lacks for that owner (mr-mantle `docs/Upgrading.md`). Settings, Labels still lists
 those of the user's own organizations.
+
+## Repositories: who merges, runs made again, and pipelines of drives (December 2026)
+
+Rules of the framework's git server that a user of Projects, Code may notice from the day of the upgrade. No data has to change.
+
+- A branch rule with a user group that pushes directly and no required approval: only a member of the group merges into the
+  branch. To let others merge, ask for an approval in the rule, or add them to the group.
+- A pipeline run made again gets the protected secrets only when the first run was protected and its branch or tag still leads to
+  its commit. For another commit start a new run on the branch.
+- The repository of a drive or of a wiki space runs no pipelines until an operator with `GIT_CI_ADMIN` turns them on for it
+  (Tools, Git repository, or `pipelinesEnabled` of `update#GitRepository`).
+- Any import over `http` or `https` goes to public addresses only: one from an address that a user gives, one from the
+  repository's own stored address, and the update of a component from the address it came from, on a development or test server
+  too. Where the git server is in the server's own network, set `git-server@webhook-private-network` to true, which opens that
+  network to webhooks and mirrors as well (mr-moqui `docs/security/Attack-Surface-Git.md`).
+- A fetch from another server (an import, a mirror, a component) ends with an error after two hours or 8 GiB. For a larger
+  repository, whose first fetch takes it whole, raise `git-server@remote-fetch-max-seconds` and `remote-fetch-max-bytes`.
+- Each pipeline builds its caches once more after the upgrade: a trusted run that finds none stores them again. An untrusted
+  run of a merge request stores none, so it builds without them until a run on an unprotected branch, which found none to
+  restore, has stored one. In a repository with a protected `main` untrusted runs mostly build without caches.
+- A job of a protected run is run again only while the branch or tag still has the run's commit.
+
+Drives:
+
+- One copy, or move to another drive, takes at most 100,000 files and folders, 32 deep, and 4 GB. Past that nothing is copied,
+  and a message names the limit; copy a larger tree in parts.
+- The sizes in the list of drives are left empty where a tree is too large to add up in a few seconds. A drive with a quota
+  takes no new files while its size cannot be counted, as with over a million files and folders: divide it, or take off its quota.
