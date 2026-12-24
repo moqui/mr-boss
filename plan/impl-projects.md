@@ -161,7 +161,7 @@ new ExampleDetail). moqui-core 1548 passed, moqui-tui 139, node 187, `./moq test
 - Mantle usl: `clone#Project` copies the base's settings (not the intake token or docs space), links a copy of a
   template `WeatBasedOn`, and takes the copy's visibility, owner, purpose, parent and description (F19);
   `post#ProjectUpdate` (StatusUpdate on Chatter, `WorkEffortUpdate`, the health, topic `ProjectStatusUpdate` to the
-  internal members); `get#ProjectActivity` (audit-log status changes, comments and updates, commits; each source on its
+  internal members); `get#ProjectActivity` (the changes of each save, comments and updates, commits, time; each source on its
   own); `get#ProjectHomeCounts` (later phases' counters null); `get#ProjectTemplates`, `create#ProjectTemplate`;
   `TaskServices` `create#`, `update#`, `delete#Label`, `merge#Labels`; `test/work/WorkProjectHub.spec.js`.
 - BOSS: `ironstone.projects.ProjectServices` (access by `get#ProjectAccess` view, update or manage; the find with board, bulk and

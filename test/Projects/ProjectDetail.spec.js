@@ -260,6 +260,37 @@ feature("the Team tab: the members with their roles, the client contacts and the
     },
 })
 
+feature("the Activity tab has what moved in the project by day, filtered by kind, person and day, a page after the other", {
+    when() {
+        const tab = render("apps/Projects/Projects/ProjectDetail/Activity", { workEffortId: "IRON" })
+        const { page, latest } = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectActivity.js")
+        const of = (parameters) => sys(() => page({ projectId: "IRON", ...parameters }))
+        const whole = of({ pageSize: 200 }).entryList.map((entry) => entry.key)
+        const pages = [of({ pageSize: 5 })]
+        while (pages[pages.length - 1].olderBefore && pages.length < 60) pages.push(of({ pageSize: 5, before: pages[pages.length - 1].olderBefore }))
+        const all = pages.flatMap((found) => found.entryList)
+        const some = all.find((entry) => entry.kind === "commit") || all[0]
+        const day = ec.l10n.format(new Date(some.date), "yyyy-MM-dd")
+        const until = of({ until: day }).entryList[0]
+        const kinds = (found) => Array.from(new Set(found.entryList.map((entry) => entry.kind)))
+        const joe = as("joe.developer", () => [render("apps/Projects/Projects/ProjectDetail/Activity", { workEffortId: "HIRE", lastStandalone: "true" }, "html").output])
+        return { tab, all, whole, pageCount: pages.length, day, until: ec.l10n.format(new Date(until.date), "yyyy-MM-dd"), oneKind: kinds(of({ projectId: "ACME", kinds: "comment,nothing" })), twoKinds: of({ kinds: ["comment", "time"] }).find.kinds, joe,
+            byJoe: Array.from(new Set(of({ partyId: "ORG_ZIZI_JD" }).entryList.map((entry) => entry.authorName))), box: sys(() => latest("IRON", 10)).length }
+    },
+    then({ tab, all, whole, pageCount, day, until, oneKind, twoKinds, byJoe, box, joe }) {
+        [tab.status, tab.errors, tab.broken] == [200, "", false]
+        ["ActivityFilter", "ActivityList"].filter((name) => !tab.output.includes(name)) == []
+        pageCount > 1
+        all.map((entry) => entry.key) == whole
+        until == day
+        oneKind == ["comment"]
+        byJoe == ["Joe Developer"]
+        box == 10
+        joe[0].includes("ActivityList") == false
+        twoKinds == "comment,time"
+    },
+})
+
 feature("a component of a project: added, changed in its place and closed by who manages it, and its lead gets a new item with no assignee", {
     when() {
         const at = "Projects/ProjectDetail/Settings/"

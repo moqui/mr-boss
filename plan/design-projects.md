@@ -516,11 +516,11 @@ project with sub-projects (`parentWorkEffortId`); there is no separate portfolio
   report (a sibling screen `Projects/Projects/StatusReport` in `html-print`); Post update stays beside the primary
   outside In Progress; New work item is the Work items tab's and the shell's quick create, which takes the project
   from the screen context; Log time comes with Time.
-- **Sections and tabs:** `subscreens-panel type="tab"`: Overview, Work items, Backlog, Plan (Timeline and Calendar
+- **Sections and tabs:** `subscreens-panel type="tab"`: Overview, Activity, Work items, Backlog, Plan (Timeline and Calendar
   as a toggle), Roadmap, Requests, Code, Docs, Team, Time, Money, Files, Settings. A module that is off has no tab;
   a tab is left out until its phase builds it, while ProjectSettings already keeps the modules (`ProjectProfile.modules`: backlog,
   requests, code, docs, time, money, client).
-  Clients see Overview, Work items, Plan (Timeline only), Roadmap and Requests, plus Time when the project shares
+  Clients see Overview, Activity, Work items, Plan (Timeline only), Roadmap and Requests, plus Time when the project shares
   hours with the client and Code when a repository is shared with them.
 - **Navigation:** from Projects, Home, the palette, a work item's project link, a notification. Every tab is a
   screen of its own whose context is the project, so quick create, Chatter and Assist link to the project from any
@@ -550,7 +550,7 @@ project with sub-projects (`parentWorkEffortId`); there is no separate portfolio
 | `Description` | single | The project's description | description | `text-area editor-type="md"`, edited in place by managers | `update#Project` | `EditProject` `EditProject` |
 | `Members` | list | Who is on it | avatar, name, role | `m-avatar` | `WorkEffortParty` (`entity`) | `ProjectSummary` `ViewUserAssignForm` |
 | `RepositoriesBox` | list | Its repositories | repository, default branch, last push, clone | copy buttons for the clone URLs | `org.moqui.git.GitServices.get#GitCloneUrls`; `WorkEffortGitRepository` (`entity`) | `ProjectSummary` `ViewGitRepositoryList` |
-| `RecentActivity` | list | The last changes across its work items | item, what changed, by, when | load more | `get#ProjectActivity` (new) | Redmine project activity; OpenProject activity |
+| `RecentActivity` | list | The last ten entries of the Activity tab | item, what changed, by, when | All activity, a link to the tab | `get#ProjectActivity` | Redmine project activity; OpenProject activity |
 | `Chatter` | component | The project's timeline | | `chatter` | Shared/Chatter (design-drawers-commons §15) | Odoo chatter |
 
 - **States:** clients see Status (the updates posted for them), Next milestones, Work counts of the items shared
@@ -563,6 +563,24 @@ project with sub-projects (`parentWorkEffortId`); there is no separate portfolio
 - **Source:** research §3 BOSS implications (header facts, health, timeline, next milestone, budget against actual,
   overdue, activity); baseline `ProjectSummary`.
 - **Needs:** Project health; Project activity; `chatter` (exists); Chatter for client users.
+
+### ProjectActivity (Context passed)
+
+- **Layout:** the tab after Overview: a filter line and one list, newest first, with a heading for each day.
+- **Forms:**
+
+| Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ActivityFilter` | single | What to show | kind (Changes, Comments, Updates, Commits, Time; several), person (who is or was on the project), until a day | `transition="."`, so a filtered page has its own address | | Redmine project activity |
+| `ActivityList` | list | What moved in the project | item, what was done, by, when; the several changes of a save as its text | Load older, Newest | `get#ProjectActivity` | Redmine project activity; OpenProject activity |
+
+- **Rules:** one save of one item is one entry, as in the item's own Activity. A page is fifty entries, and "Load older"
+  asks for what is before the last one's time, so an old page costs what the first one costs and nothing is missed or shown
+  twice when something new happens. Sub-projects are not in it; Home has several projects. There is no count of the
+  entries, and an item, a note or time the user may not see is left out without a word. When a save only changed the hours
+  that remain because time was logged, the time is the entry.
+- **States:** a client contact has the status changes of what is shared with it and the updates posted for it, and no
+  person filter. A source that cannot be read is named above the list, and the rest is shown.
 
 ### ProjectWorkItems (Context passed)
 
@@ -2748,7 +2766,7 @@ record is read through a service that checks the repository's rights (R21).
 | Milestone approval | service type + seed data | `request#MilestoneApproval`, `approve#MilestoneApproval`, `refuse#MilestoneApproval` (the requirement and the approver in the milestone's `WorkEffortSetting`); topic `MilestoneApproval` naming the two decision services; `mantle.work.ProjectServices.send#EstimateForApproval` (the estimate's `html-print` saved as a `WorkEffortContent` file of the project's Estimate milestone, made first when missing with its gate and the client approver, then `request#MilestoneApproval`). As built (P8b): the requests are `mantle.work.effort.WorkEffortApproval` (Requested, Approved, Refused, Cancelled; `recordedFor` when a manager records the approver's decision); `get#MilestoneApprovalAccess`, `store#MilestoneGate`, `cancel#MilestoneApproval`; the approval reaches the milestone (`update#Milestone` refuses it before); permission `MILESTONE_APPROVE`; topics `MilestoneApproval` (decision services `approve#`, `refuse#MilestoneApprovalNotice`) and `MilestoneDecision`; the Estimate milestone is the project's `ProjectProfile.estimateMilestoneId`, the file content type `WectEstimate`; its approval moves the project from In Planning to Approved and its open or proposed orders to Approved | MilestoneDetail, ProjectMoney, the tray's Approvals | |
 | Recurring work items | data model + service type | `WorkEffortRecurrence` (built for Calendar) gains `recurFromCompletion` (text-indicator: count the next dates from the completion day rather than the due date); `mantle.work.TaskServices.set#TaskRecurrence(workEffortId, rrule, recurFromCompletion)` (an empty rule stops it) and `make#NextRecurringTask`, a SECA on the task's move to Complete, or to Cancelled when skipped: the copy of §5, start and due from the rule through the ICalendar tool's expansion, linked from the series by `WeatRecurrenceInstance` with its date; nothing is made past the rule's end | WorkItemDetail, WorkItems, Commons TaskDetail | Odoo recurring tasks |
 | Release notes | service type | `generate#ReleaseNotes` (markdown of the release's items by type with their keys, and its merged merge requests) and `publish#ReleaseNotes` (a page of the project's docs space, a `CHANGELOG.md` commit through `commit#GitFiles`, an email to its followers). As built (P4b): the draft has the release's description, its done items as Features, Fixes and Other, and its merged merge requests of repositories the user may view (the open items are counted, not listed); `store#` and `get#ReleaseNotes` keep them as a `WorkEffortContent` `WectReleaseNotes`; `publish#ReleaseNotes` goes each way on its own (a failure is a warning naming it): the page `Releases/<version>` (Releases made when missing), the version's section at the top of `CHANGELOG.md` (replaced when there), and the topic `ReleasePublished` to the followers of the release and the project; `release#Release` completes it (unfinished items to the next open release or none, a tag, the notes) | ReleaseDetail | |
-| Project activity | service type | `mantle.work.ProjectServices.get#ProjectActivity`: the status changes (audit log), comments, commits and merges of the project's items, newest first, paged | ProjectOverview, Home | |
+| Project activity | service type | `mantle.work.ProjectServices.get#ProjectActivity`: the changes (audit log, one entry a save), comments, updates, commits and time of the project's items, newest first, paged by time | ProjectOverview, ProjectActivity, Home | |
 | Time in Chatter | service type | `get#RecordTimeline` gains a time-entry source for a work item (who logged how long, with the comment). As built (P6b): `mantle.work.TimeServices.get#TimeEntryTimeline`, registered as a `RecordTimelineSource` `ServiceRegister` (`TimeEntryTimeline`, Mantle seed): entries of kind `time` (the hours and work type as the title, with the hours that remained when logging it changed only those, which then has no entry of its own beside it; the comment as the body, no rates, a running timer left out), shown in every list but a filtered one; Chatter labels them Time logged | WorkItemDetail | design-drawers-commons §15, Projects' row |
 | Calendar project filter | service type | `mantle.work.EventServices.get#FullCalendarData` takes `rootWorkEffortId`: the project's events (by `WorkEffortRecord`), milestones, releases and sprints. As built (P4c): only the linked events, all of them for a current party of the project (or ADMIN), else those the user owns or is on; the milestones, releases, sprints and work items are read by the caller (`ironstone.projects.PlanningServices.get#ProjectCalendarEvents`) | ProjectCalendar | |
 | Timeline data | service type | `mantle.work.ProjectServices.get#TimelineData`: the find's items with start, due, progress, plan items and dependencies, and for each parent its subtree's span and roll-up progress; business days through `get#FutureBusinessDay`. As built (P4c): `workEffortIds` with their ancestors (`get#WorkItemTree`, so only items the user sees), `spanStartDay` and `spanDueDay` (cancelled items aside), progress 100 when done, else the roll-up's estimate less remaining, else the done of the sub-items; the dependencies between them with `violated`; the projects' milestones, releases and sprints with their progress (`get#PlanItemSummary`) | Timeline | |

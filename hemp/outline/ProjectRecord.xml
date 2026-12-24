@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
         who manages it changes the project itself. A customer sees the parts shared with them.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Activity.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Files.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Requirements.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/ClientHours.xml"/>
@@ -71,6 +72,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#RepositoriesBox"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#RecentActivity"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#saveDescription:post"/>
+        </element>
+        <element id="eact7" kind="table" label="Activity">
+            <shows>what moved, by day, newest first: the changes of each save, comments, updates, commits and time; to a
+                customer the state of what is shared with it and the updates posted for it</shows>
+            <interaction>by kind, person and until a day; older entries fifty at a time</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Activity.xml#ActivityFilter"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Activity.xml#ActivityList"/>
         </element>
         <element id="elos8" kind="table" label="Requirements">
             <shows>for those who work on the project and not its customer: what it must meet, such as a standard, and the

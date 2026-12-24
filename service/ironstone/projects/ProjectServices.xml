@@ -443,7 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="overview" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             overview = {updateList: [], milestoneList: [], statusCountList: [], topItemList: [], timeBudget: null, memberList: [], repositoryList: [],
-                activityList: [], activityMore: false, failedBoxes: []}
+                activityList: [], failedBoxes: []}
             const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
             if (ec.message.hasError()) return
             const project = access.project
@@ -589,11 +589,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             })
             box('activity', () => {
-                const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectActivity').parameters({workEffortId: workEffortId, pageSize: 10}).call() || {}
-                overview.activityList = Array.from(out.activityList || []).map((entry) => Object.assign({}, entry, {whenText: entry.date ? ec.l10n.format(new Date(entry.date), 'MMM d, h:mm a') : '',
-                    itemUrl: entry.workEffortId === workEffortId ? '' : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId),
-                    icon: {status: 'sym_o_flag', comment: 'sym_o_chat_bubble', update: 'sym_o_campaign', commit: 'sym_o_commit'}[entry.kind] || 'sym_o_history'}))
-                overview.activityMore = !!out.hasMore
+                overview.activityList = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectActivity.js').latest(workEffortId, 10)
             })
         ]]></script></actions>
     </service>
@@ -1294,16 +1290,12 @@ along with this software (see the LICENSE.md file). If not, see
                     .map((row) => row.getMap()) : []
             part('activity', () => {
                 const entries = []
-                for (const project of open.slice(0, 6)) {
-                    const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectActivity').parameters({workEffortId: project.workEffortId, pageSize: 10}).call() || {}
-                    for (const entry of Array.from(out.activityList || [])) entries.push(Object.assign({}, entry, {projectId: project.workEffortId,
-                        projectName: project.workEffortName || project.workEffortId}))
-                }
+                const {latest} = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectActivity.js')
+                for (const project of open.slice(0, 6)) for (const entry of latest(project.workEffortId, 10))
+                    entries.push({...entry, projectId: project.workEffortId, projectName: project.workEffortName || project.workEffortId,
+                        url: entry.itemUrl || '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(project.workEffortId)})
                 entries.sort((a, b) => b.date - a.date)
-                home.activityList = entries.slice(0, 10).map((entry) => Object.assign(entry, {whenText: entry.date ? ec.l10n.format(new Date(entry.date), 'MMM d, h:mm a') : '',
-                    url: entry.workEffortId === entry.projectId ? '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(entry.projectId)
-                        : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId),
-                    icon: {status: 'sym_o_flag', comment: 'sym_o_chat_bubble', update: 'sym_o_campaign', commit: 'sym_o_commit'}[entry.kind] || 'sym_o_history'}))
+                home.activityList = entries.slice(0, 10)
             })
             part('projects', () => {
                 home.projectList = ec.service.sync().name('ironstone.projects.ProjectServices.decorate#ProjectRows').parameters({projectList: open, withMoney: managers}).call()?.rowList || []
