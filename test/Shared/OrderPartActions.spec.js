@@ -21,16 +21,30 @@ feature("a part is shipped and invoiced from the order page by who may in Wareho
         const page = () =>
             asUser(users.rep, () => system(() => invoke("ironstone.shared.OrderPageServices.get#OrderPage", {orderId, appRoot: "Sales"})))
         const press = (transition, operationKey) => post(transition, {orderId, orderPartSeqId: "01", operationKey})
-        const without = {menu: page().parts[0].menu, ship: press("salesShipPart", "odl-1"), invoice: press("salesInvoicePart", "odl-2")}
         const members = ["BOSS_WAREHOUSE", "BOSS_WAREHOUSE_PICK_SUPERVISOR", "BOSS_ACCOUNTING", "BOSS_ACCOUNTING_AR"].map(userGroupId => ({
             userGroupId,
             userId: "BOSS_SAL_REP",
             fromDate: "2026-01-01 00:00:00"
         }))
-        system(() => members.forEach(member => invoke("create#moqui.security.UserGroupMember", member)))
+        const join = () => system(() => members.forEach(member => invoke("create#moqui.security.UserGroupMember", member)))
+        const leave = () =>
+            system(() =>
+                members.forEach(({userGroupId, userId}) =>
+                    ec.entity.find("moqui.security.UserGroupMember").condition({userGroupId, userId}).deleteAll()
+                )
+            )
+        join()
         try {
             const placed = {menu: page().parts[0].menu, ship: press("salesShipPart", "odl-3"), invoice: press("salesInvoicePart", "odl-4")}
             system(() => invoke("mantle.order.OrderServices.approve#Order", {orderId}))
+            // the menu of the approved order without the permissions, and with them
+            leave()
+            const without = {
+                menu: page().parts[0].menu,
+                ship: press("salesShipPart", "odl-1"),
+                invoice: press("salesInvoicePart", "odl-2")
+            }
+            join()
             const offered = page().parts[0].menu
             const shipped = ["odl-5", "odl-5", "odl-6"].map(key => press("salesShipPart", key))
             const invoiced = ["odl-7", "odl-7", "odl-8"].map(key => press("salesInvoicePart", key))
@@ -45,8 +59,7 @@ feature("a part is shipped and invoiced from the order page by who may in Wareho
                 invoices: new Set(rows("mantle.order.OrderItemBilling", {orderId}).map(row => row.invoiceId)).size
             }
         } finally {
-            system(() => members.forEach(({userGroupId, userId}) =>
-                ec.entity.find("moqui.security.UserGroupMember").condition({userGroupId, userId}).deleteAll()))
+            leave()
         }
     },
     then(r) {
