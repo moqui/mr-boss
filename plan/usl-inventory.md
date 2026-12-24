@@ -1791,7 +1791,7 @@ Added in the Projects build (Oct 21–22, 2026; impl-projects.md P1–P10), call
 | GitServices | link#RefByName |  |  |
 | GitServices | close#RefLinks |  |  |
 | GitServices | apply#CommitKeywords |  |  |
-| GitServices | complete#TaskFromCommit |  |  |
+| GitServices | move#TaskFromCommit |  |  |
 | GitServices | check#GitRepositoryAuthz |  |  |
 | ManufacturingServices | get#ProductionRunDisplayInfo | Manufacturing/WorkOrders/WorkOrderDetail; Shared/MaterialIssueReceipt | — not used: Manufacturing/WorkOrders/WorkOrderDetail reads mantle.work.ProductionServices.get#ProductionOrder (Manufacturing P5a) |
 | ManufacturingServices | create#ProductionRun |  | mantle.work.ProductionServices.create#ProductionOrder (without the legacy consume and produce products, P16a) |
