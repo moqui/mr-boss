@@ -1,6 +1,7 @@
 // Record attachment trash is visible only to operators who could remove the same attachment today.
 
 const files = ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
+const orderFiles = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFiles.js")
 // A retained version is read through its own content use. Only a working file of this record may be opened by path.
 const working = row => !!row && !row.contentUseId && row.isImmutable !== "Y" && !row.importedEvidenceStatus && files.validLocation(row)
 // Only a direct, ordinary file in a request's folder can be an extra. Attachment subdirectories need a current row.
@@ -17,14 +18,10 @@ function query(content, recordId) {
 }
 function rehash(row) {
     if (!row?.recordContentId) return
-    const current = query({entityName: "mantle.record.RecordContent", keyField: "recordId",
-        recordEntityName: row.recordEntityName}, row.recordId)
-        .condition("recordContentId", row.recordContentId).forUpdate(true).list()[0]
-    if (!working(current) || current.recordEntityName !== row.recordEntityName || current.recordId !== row.recordId ||
-        current.contentLocation !== row.contentLocation || current.isImmutable === "Y" || current.contentUseId ||
-        current.importedEvidenceStatus)
+    const current = files.one(row.recordEntityName, row.recordId, row.recordContentId, true)
+    if (!working(current) || current.contentLocation !== row.contentLocation)
         throw new Error("CONTENT_UNAVAILABLE: Reload the attachment")
-    current.set("contentHash", ec.resource.digest(current.contentLocation)).update()
+    files.rehash(row.recordEntityName, row.recordId, row.recordContentId)
 }
 
 // What a list of many trash rows reads once for the call, in place of once a row: the records drive's access, for paths
@@ -57,7 +54,8 @@ function recordOf(recordEntityName, recordId, known) {
 }
 // Whether a content row's file is kept as it is, never replaced or removed by anyone: one marked immutable (an issued
 // invoice's), a posted payment's, a published production instruction (only ended, Mantle's store#OperationInstruction), an
-// agreement's PDF as approved, and the evidence a check names. content is RecordFilesServices.get#ContentType's contentType.
+// agreement's PDF as approved, an order's confirmation, issued documents and suppliers' evidence (Mantle OrderFiles.js), and the
+// evidence a check names. content is RecordFilesServices.get#ContentType's contentType.
 function kept(content, row, entityName) {
     return (
         row.isImmutable === "Y" ||
@@ -67,6 +65,7 @@ function kept(content, row, entityName) {
         !!content.paymentContentLocked ||
         (entityName === "mantle.work.effort.WorkEffort" && row.contentTypeEnumId === "WectInstruction") ||
         (entityName === "mantle.party.agreement.Agreement" && row.contentTypeEnumId === "AcntApprovedVersion") ||
+        (entityName === "mantle.order.OrderHeader" && orderFiles.issued(row)) ||
         (content.protectedContentIds || []).includes(String(row.workEffortContentId))
     )
 }
@@ -112,8 +111,8 @@ function recoverable(trash, known = null) {
     let row
     if (content.recordEntityName) {
         if (!trash.recordContentId || trash.attachmentRowJson || content.recordEntityName !== recordEntityName) return null
-        const find = ec.entity.find(content.entityName).condition("recordContentId", trash.recordContentId)
-        row = known ? find.one() : find.forUpdate(true).one()
+        const find = files.find(recordEntityName, recordId, true).condition("recordContentId", trash.recordContentId)
+        row = (known ? find : find.forUpdate(true)).one()
         const {ms} = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
         if (!working(row) || row.recordEntityName !== recordEntityName || !row.thruDate || ms(row.thruDate) !== ms(trash.trashedDate) ||
             (trash.originalThruDate && ms(trash.originalThruDate) <= ms(ec.user.nowTimestamp)) ||

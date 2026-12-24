@@ -15,8 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Employment change, step 1, Change (design-people §4 EmploymentChange): from when, and what changes for the kind chosen: a
     transfer's department, position, manager and work location (the terms now filled in; a position's department is the
     assignment's), a manager change's manager, a leave's return date, a separation's type and reason (People's lookups, ended values
-    left out); and why (required for a change that waits for approval). Next checks it (mantle.humanres.PeopleServices
-    .preview#EmploymentChange: a date outside the employment or before a change set later, a seat held then, a manager not of the
+    left out) and whether the person's account closes on the date (ticked at first); and why (required for a change that waits for
+    approval). Next checks it (mantle.humanres.PeopleServices.preview#EmploymentChange: a date outside the employment or before a change set later, a seat held then, a manager not of the
     employer or below the person, nothing changing) and keeps the draft (the user's draft record). -->
 <!-- hemp: mr-boss:outline/EmploymentChange -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -37,6 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
                     returnDate: text(returnDate) || null,
                     terminationReasonEnumId: text(terminationReasonEnumId) || null,
                     terminationTypeEnumId: text(terminationTypeEnumId) || null,
+                    // a box not ticked sends nothing
+                    closeAccount: changeKind === 'separation' ? (text(closeAccount) === 'Y' ? 'Y' : 'N') : null,
                     reason: text(reason)
                 })
                 // kept in the user's draft record of this employment and kind (Back loses nothing; its operation key, made once)
@@ -68,7 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
                 departmentPartyId: now.departmentPartyId || '',
                 emplPositionId: now.emplPositionId || '',
                 managerPartyId: now.managerPartyId || '',
-                facilityId: now.facilityId || ''
+                facilityId: now.facilityId || '',
+                closeAccount: 'Y'
             }, changeDraft)
             organizationPartyId = employment?.organizationPartyId || null
             effectiveTitle = {transfer: ec.l10n.localize('From'), manager: ec.l10n.localize('From'), leave: ec.l10n.localize('Leave starts'), return: ec.l10n.localize('Back at work on'),
@@ -154,6 +157,13 @@ along with this software (see the LICENSE.md file). If not, see
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'terminationReasons', selected:change.terminationReasonEnumId}"/>
                             </drop-down>
+                        </conditional-field>
+                        <default-field><ignored/></default-field>
+                    </field>
+                    <field name="closeAccount">
+                        <conditional-field condition="changeKind == 'separation'" title="Account"
+                                tooltip="On the date the account is disabled and its sessions, keys, app passwords, SSH keys and phones end. It stays open for a person who works for another of our organizations. Leave it off for someone who keeps signing in, such as a customer's contact">
+                            <check><option key="Y" text="Close their account"/></check>
                         </conditional-field>
                         <default-field><ignored/></default-field>
                     </field>

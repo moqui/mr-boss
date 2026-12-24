@@ -250,7 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
         mounted under another path (a ProjectDetail tab from Time, Backlog or Commons) is denied wherever it is mounted. The
         sections Code, Time, Resources, Reports (P9: no reports for clients) and Settings, Billing's Unbilled, Rates and OrderDetail
         (P10b opens Billing's Invoices, InvoiceDetail and InvoicePrint read only, for the client's own invoices), quick create, the
-        wizard and prints, the internal ProjectDetail tabs (Code, Docs, Team, Time, Money, Files, Settings, Plan's Calendar), the
+        wizard and prints, the internal ProjectDetail tabs (Code, Docs, Requirements, Team, Time, Money, Files, Settings, Plan's Calendar), the
         Backlog, sprints and import, and every Commons and Comms screen. What a client may open: the root, Home, Projects (List, ProjectDetail with Overview, Work items, Plan's Timeline, Roadmap and
         Requests, and P10b's Hours: ProjectDetail/ClientHours), Roadmap, MilestoneDetail, ReleaseDetail, WorkItems (List,
         WorkItemDetail, Timeline), Requests (List, RequestDetail), Billing (Invoices, InvoiceDetail, InvoicePrint), Chatter and
@@ -270,7 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_XML_SCREEN" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="component://mr-boss/screen/Projects/Projects/(NewProject|EstimatePrint|StatusReport)(\.xml|/.*)"
                 artifactTypeEnumId="AT_XML_SCREEN" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="component://mr-boss/screen/Projects/Projects/ProjectDetail/(Files|Money|Settings|Team|Plan/Calendar|Plan/CalendarTui)\.xml"
+        <artifacts artifactName="component://mr-boss/screen/Projects/Projects/ProjectDetail/(Files|Money|Requirements|Settings|Team|Plan/Calendar|Plan/CalendarTui)\.xml"
                 artifactTypeEnumId="AT_XML_SCREEN" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="component://mr-boss/screen/Projects/WorkItems/(Backlog|BacklogTui|Import|ImportProgress|SprintDetail|SprintReport)(\.xml|/.*)"
                 artifactTypeEnumId="AT_XML_SCREEN" nameIsPattern="Y" inheritAuthz="Y"/>

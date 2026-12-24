@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ejyoo" kind="form" label="Edit, Reassign">
             <interaction>what is asked for, its type, priority and day; for whom, in which project and who takes
-                it</interaction>
+                it (a purchase request's by its requester or a buyer)</interaction>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#RequestEdit"/>

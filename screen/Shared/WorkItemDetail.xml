@@ -127,7 +127,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="labelOptions" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.WorkItemServices.get#LabelOptions" out-map="found"/>
+            <entity-find-one entity-name="mantle.work.effort.WorkEffort" value-field="labeled"><field-map field-name="workEffortId"/></entity-find-one>
+            <service-call name="ironstone.projects.WorkItemServices.get#LabelOptions" out-map="found" in-map="{rootWorkEffortId:labeled?.rootWorkEffortId}"/>
             <script>ec.web.sendJsonResponse((found.optionList || []).map(({key, text}) => ({value:key, label:text})))</script>
         </actions>
         <default-response type="none"/>

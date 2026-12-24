@@ -268,7 +268,7 @@ function optionsOf(field, item, app, value) {
         resolution: () => enums("WorkEffortResolution"),
         visibility: () => Object.keys(VISIBILITY).map(key => ({key, text: L(VISIBILITY[key])})),
         status: () => statusBar(item, app, true).allowed.map(key => ({key, text: L(statusText(key))})),
-        labels: () => optionList("ironstone.projects.WorkItemServices.get#LabelOptions", {}),
+        labels: () => optionList("ironstone.projects.WorkItemServices.get#LabelOptions", {rootWorkEffortId}),
         sprint: () => optionList("ironstone.projects.PlanningServices.get#SprintOptions", {rootWorkEffortId}),
         assignees: () => {
             const me = ec.user.userAccount?.partyId

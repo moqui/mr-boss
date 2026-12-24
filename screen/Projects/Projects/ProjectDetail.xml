@@ -251,7 +251,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="newWorkEffortId"><default-field title="Key (1 to 8 letters or digits)"><text-line size="10"/></default-field></field>
                                     <field name="submitButton"><default-field title="Clone"><submit/></default-field></field>
                                 </form-single>
-                                <label type="p" text="The copy has the work items, members and settings, its items back in planning and without dates." style="text-caption m-muted"/>
+                                <label type="p" text="The copy has the work items you see, the members you may put on a project and the settings, its items back in planning and without dates." style="text-caption m-muted"/>
                             </container-dialog>
                             <container-dialog id="ProjectTemplateDialog" button-text="Save as template" icon="sym_o_content_paste" width="520" title="A template from ${header.workEffortName}"
                                     condition="isProjectsManager &amp;&amp; !header.isTemplate">

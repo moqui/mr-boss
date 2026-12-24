@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e3twj" kind="form" label="Submit review">
             <interaction>approved, changes asked for, or only a comment</interaction>
             <response>only who may push approves, and nobody a change of their own; anyone who sees it may comment
-                or ask for changes</response>
+                or ask for changes; an approval is of the commit shown, and refused once there are newer ones</response>
             <link type="designs" ref="framework:story/GitHosting#ai69z"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#SubmitReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#submitReview:post"/>

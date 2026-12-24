@@ -16,13 +16,13 @@ Staff sign in by the framework's ways ([Sign-In-Pathways](https://github.com/moq
 | A project client, on a project with client sign-in on | An account of the framework, with its password and second factor | As staff; it reaches its projects only | The framework's lockout |
 | An invitation | The link that was mailed, once, for 1 to 30 days (7 unless set) | Possession of the mailbox; it makes an account or adds a role, and one who is signed in has to own the address | A token of 43 characters |
 
-**Guessing at the kiosk** (`mantle/humanres/KioskIdentity.js`, constants, no setting). The fifth wrong PIN in a row
-locks the badge for 15 minutes, twice as long each time after, until a right PIN. The twentieth in a day stops the
-badge until HR resets its PIN or issues a new one. A device with many refusals waits up to 5 seconds before its next
+**Guessing at the kiosk** (`mantle/humanres/KioskIdentity.js`, constants, no setting). Wrong PINs in a row
+lock the badge for a while, longer each time after, until a right PIN. Many in a day stop the
+badge until HR resets its PIN or issues a new one. A device with many refusals waits a little before its next
 proof, and is never shut out for longer.
 
 **Locking someone out on purpose.** Whoever has or can type a worker's badge number, at a registered kiosk, can stop
-that badge with twenty wrong PINs; the number is random, so it has to be seen, not guessed. The lock holds the badge
+that badge with wrong PINs; the number is random, so it has to be seen, not guessed. The lock holds the badge
 alone: other workers clock on, the worker's account still signs in, and HR and the worker are told when it stops.
 
 ## Files
