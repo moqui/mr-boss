@@ -79,3 +79,56 @@ feature("v5.0.0-5.4.2: a record file's uploaded name cannot add a header or a pa
         for (const contentKey of contentKeys) s.post(`${FILES}/remove`, { form: Object.assign({ contentKey }, record), accept: "json" })
     },
 })
+
+// Configuration in the matrix: the framework sends each file of a request to the clamd that
+// resource-facade/malware-scan@address names, before BOSS sees it (mr-moqui docs/Run-Deploy.md, "Malware scan"); none is
+// set as shipped, and the proof fails on a deployment without one. The project's server has a stand-in (scanner in this
+// suite's server). Two ways into BOSS: a signed-in person's file on a record, and a visitor's through a shared folder's
+// link (/s/<token>), where a text in the file's place, which no scan of uploaded files sees, is taken by neither. The probe is the EICAR test file, which scanners flag by agreement, in two halves so that no scanner
+// takes the repository for infected.
+// Does not prove: that a scanner finds real malware; the other forms with files (/r requests, receipts, imports), which
+// come the same way; what is refused while the scanner is down (mr-moqui crates/moqui-host/tests/it/malware_scan.rs).
+const DROP = params.uploadToken ?? (profile == "fixtures" ? "BossDemoQuoteDrop2026" : null)
+feature("v5.0.0-5.4.3: a record's file and a visitor's upload that the malware scanner flags are refused, ordinary ones kept", {
+    when() {
+        if (!REQUEST) skip("no request to add a file to: pass --param requestId=ID, a request the account may add files to")
+        const EICAR = ["X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR", "-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"].join("")
+        const { username, password } = account()
+        const s = signIn(username, password)
+        const stamp = String(Date.now())
+        const record = { recordEntity: "mantle.request.Request", recordId: REQUEST }
+        added = { s, record, contentKeys: [] }
+        const upload = (fileName, text) => s.post(`${FILES}/upload`, {
+            multipart: Object.assign({ contentFile: { fileName, text, contentType: "text/plain" } }, record),
+            accept: "json",
+        })
+        const flagged = upload(`flagged${stamp}.txt`, EICAR)
+        const passed = upload(`passed${stamp}.txt`, "An ordinary file.")
+        const files = (s.get(`${FILES}/filesData`, { params: record, accept: "json" }).json().fileList ?? [])
+            .filter((row) => String(row.fileName).includes(stamp))
+        for (const row of files) added.contentKeys.push(row.contentKey)
+        // a visitor with no account; a deployment is asked only with a link it names, whose files stay
+        const drop = (fileName, text) => DROP == null ? null : session().post(`/s/${DROP}/upload`, {
+            multipart: { uploaderName: "Proof", contentFile: { fileName, text, contentType: "text/plain" } }, accept: "json",
+        })
+        const typed = DROP == null ? null : session().post(`/s/${DROP}/upload`, { form: { uploaderName: "Proof", contentFile: EICAR }, accept: "json" })
+        return { flagged, passed, files, typed, dropped: drop(`flagged${stamp}.txt`, EICAR), kept: drop(`passed${stamp}.txt`, "An ordinary file.") }
+    },
+    then({ flagged, passed, files, typed, dropped, kept }) {
+        flagged.status == 422
+        flagged.text.includes("the check for malware found something in it")
+        passed.status == 200
+        // only the ordinary one is among the record's files
+        files.length == 1
+        files[0].fileName.startsWith("passed")
+        dropped == null || dropped.status == 422
+        typed == null || (!/"outcome"\s*:\s*"(created|renamed)"/.test(typed.text) && typed.text.includes("Choose a file to upload"))
+        kept == null || (kept.status == 200 && kept.json().uploadedList.length == 1)
+    },
+    cleanup() {
+        if (!added) return
+        const { s, record, contentKeys } = added
+        added = null
+        for (const contentKey of contentKeys) s.post(`${FILES}/remove`, { form: Object.assign({ contentKey }, record), accept: "json" })
+    },
+})

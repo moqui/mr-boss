@@ -202,13 +202,28 @@ feature("Connect shows the provider's app-password help and the servers, and no 
 
 feature("Test fails at once on a server that is not there, with what to try; Next needs Continue anyway", {
     when() {
+        // Connect's Next tried the servers just saved; the step itself signs in to nothing, however it is opened
+        const next = render("Add/Test", { emailAccountId: personalId })
+        ec.web.sessionAttributes.remove("mailTestWizard")
+        const untested = render("Add/Test", { emailAccountId: personalId })
+        const asked = json("Add/Test/testAccount", { emailAccountId: personalId }, "get")
+        const stillUntested = render("Add/Test", { emailAccountId: personalId })
+        const pressed = post("Add/Test/testAccount", { emailAccountId: personalId })
         const shown = render("Add/Test", { emailAccountId: personalId })
         const tested = sys(() => call(`${SETTINGS}.test#MailAccount`, { emailAccountId: personalId }))
         const refused = post("Add/Test/confirmTest", { emailAccountId: personalId, testPassed: "N" })
         const anyway = post("Add/Test/confirmTest", { emailAccountId: personalId, testPassed: "N", continueAnyway: "Y" })
-        return { shown, tested, refused, anyway }
+        return { next, untested, asked, stillUntested, pressed, shown, tested, refused, anyway }
     },
-    then({ shown, tested, refused, anyway }) {
+    then({ next, untested, asked, stillUntested, pressed, shown, tested, refused, anyway }) {
+        next.output.includes("It did not work yet")
+        untested.errors == ""
+        untested.output.includes("Not tested yet")
+        untested.output.includes("Test the connection")
+        !untested.output.includes("Receiving mail: signing in")
+        asked.status == 405
+        stillUntested.output.includes("Not tested yet")
+        pressed.errors == ""
         shown.errors == ""
         !shown.broken
         shown.output.includes("It did not work yet")
@@ -326,10 +341,14 @@ feature("a sign-in that failed: the list offers Fix, the page asks for the passw
         const page = render("Account", { emailAccountId: sharedId, fix: "Y" })
         const saved = post("Account/savePassword", { emailAccountId: sharedId, emailAddress: "support@acme.example", mailPassword: "new-app-pass" })
         const server = serverOf(accountOf("support@acme.example"))
-        const tested = render("Account", { emailAccountId: sharedId, runTest: "Y" })
-        return { list, page, saved, server, tested }
+        const tested = render("Account", { emailAccountId: sharedId })
+        // shown once, and a page load runs no test, whatever its parameters
+        const later = render("Account", { emailAccountId: sharedId, runTest: "Y" })
+        const again = post("Account/testConnection", { emailAccountId: sharedId })
+        const testedAgain = render("Account", { emailAccountId: sharedId })
+        return { list, page, saved, server, tested, later, again, testedAgain }
     },
-    then({ list, page, saved, server, tested }) {
+    then({ list, page, saved, server, tested, later, again, testedAgain }) {
         list.output.includes("Sign-in failed")
         list.output.includes("Fix the sign-in")
         page.errors == ""
@@ -341,6 +360,10 @@ feature("a sign-in that failed: the list offers Fix, the page asks for the passw
         tested.errors == ""
         tested.output.includes("The connection did not work")
         !tested.output.includes("new-app-pass")
+        later.errors == ""
+        !later.output.includes("The connection did not work")
+        again.errors == ""
+        testedAgain.output.includes("The connection did not work")
     },
 })
 

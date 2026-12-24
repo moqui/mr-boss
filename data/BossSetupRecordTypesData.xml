@@ -24,6 +24,10 @@ along with this software (see the LICENSE.md file). If not, see
     organizations its apps mount, and the organizations of the stores its shop mounts), and its pages follow it. A registration with no rule is a system administrator's alone. A job offer
     (its pay) and an Insights definition are not registered: their cards show the id alone. -->
 <entity-facade-xml type="seed">
+    <!-- who may open a support case (Customer Service), for its internal notes wherever else the request shows (Mantle's CaseNotes.js) -->
+    <moqui.service.ServiceRegister serviceRegisterId="CustomerServiceCaseAccess" serviceTypeEnumId="SupportCaseAccess"
+            description="Who may open a case in IronStone Customer Service"
+            serviceName="ironstone.customerservice.AccessServices.check#CaseAccess"/>
     <!-- Commerce -->
     <mantle.record.RecordLinkType recordEntityName="mantle.product.store.ProductStore" ownerText="IronStone Commerce: a store"
             visibleService="ironstone.shared.ChatterServices.check#AppRecordVisible"/>

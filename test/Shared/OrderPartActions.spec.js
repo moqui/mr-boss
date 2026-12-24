@@ -166,6 +166,7 @@ feature("the menu of one part of several asks about that part, and its corrected
                     statusId: "OrderPlaced",
                     vendorPartyId: ids.organizationId,
                     customerPartyId: ids.accounts.wingtip,
+                    facilityId: one("mantle.order.OrderPart", {orderId, orderPartSeqId: "01"}).facilityId,
                     postalContactMechId: from
                 })
             )

@@ -225,7 +225,8 @@ feature("reviewers and the review: john asks bob, removes him; joe may not appro
         const ownApproval = as("joe.developer", () => json("Code/MergeRequestDetail/Changes/submitReview", { mergeRequestId: mrId, decision: "approve" }, "post"))
         const changes = json("Code/MergeRequestDetail/Changes/submitReview", { mergeRequestId: mrId, decision: "request_changes", note: "One question on the key" }, "post")
         const afterChanges = sys(() => call("ironstone.projects.CodeServices.find#MergeRequests", {}))
-        const approved = post("Code/MergeRequestDetail/submitReview", { mergeRequestId: mrId, decision: "approve", note: "Looks good" })
+        const headCommitId = sys(() => ec.entity.find("moqui.resource.GitMergeRequest").condition("mergeRequestId", mrId).one()).headCommitId
+        const approved = post("Code/MergeRequestDetail/submitReview", { mergeRequestId: mrId, decision: "approve", note: "Looks good", expectedHeadCommitId: headCommitId })
         const overview = render("apps/Projects/Code/MergeRequestDetail/Overview", { mergeRequestId: mrId })
         const joeHeader = as("joe.developer", () => render("apps/Projects/Code/MergeRequestDetail", { mergeRequestId: mrId }, "qvt", "2"))
         return { added, withBob, removed, withoutBob, ownApproval, changes, afterChanges, approved, overview, joeHeader }

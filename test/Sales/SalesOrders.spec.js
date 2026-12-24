@@ -47,13 +47,15 @@ feature(
     {
         when() {
             return {
-                detail: asUser(users.approver, () => page("Orders/OrderDetail", {orderId})),
+                // names the page sets itself come in the address too: they are not taken from there
+                detail: asUser(users.approver, () => page("Orders/OrderDetail", {orderId, salesQuote: "x", dropShipOut: "x"})),
                 awaiting: asUser(users.approver, () => page("Orders/Orders", {list: "awaiting"}, "html"))
             }
         },
         then({detail, awaiting}) {
             detail.errors.length == 0
             detail.output.includes("Order " + orderId)
+            !detail.output.includes("Error rendering")
             detail.output.includes("Wingtip direct shelving")
             detail.output.includes("WT-PO-2211")
             // what the approver confirms, with the rules and the warnings of the order

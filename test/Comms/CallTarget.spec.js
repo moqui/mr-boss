@@ -221,7 +221,7 @@ feature("chat reaches only the users joe.developer may see: search, a direct mes
         }
         ec.user.internalLoginUser("joe.developer")
         const found = term => {
-            const rows = chat("searchUsers", {term}).json
+            const rows = chat("searchUsers", {term}, "post").json
             return Array.isArray(rows) ? rows.map(row => row.value) : []
         }
         const searchOther = found("Otto")
