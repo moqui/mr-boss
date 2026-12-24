@@ -22,3 +22,17 @@ moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupDat
 
 Each load writes the file's groups, permissions and grants as shipped, so redo a deployment's own changes to those rows
 afterwards. The rows with the earlier names stay beside the new ones and do no harm.
+
+## Repositories: who merges, runs made again, and pipelines of drives (December 2026)
+
+Rules of the framework's git server that a user of Projects, Code may notice from the day of the upgrade. No data has to change.
+
+- A branch rule with a user group that pushes directly and no required approval: only a member of the group merges into the
+  branch. To let others merge, ask for an approval in the rule, or add them to the group.
+- A pipeline run made again gets the protected secrets only when the first run was protected and its branch or tag still leads to
+  its commit. For another commit start a new run on the branch.
+- The repository of a drive or of a wiki space runs no pipelines until an operator with `GIT_CI_ADMIN` turns them on for it
+  (Tools, Git repository, or `pipelinesEnabled` of `update#GitRepository`).
+- An import from an address that a user gives goes to public addresses only, for `http` as for `https`. For a git server in the
+  own network set `git-server@webhook-private-network` (mr-moqui `docs/security/Attack-Surface-Git.md`).
+- The sizes in the list of drives are left empty where a tree is too large to add up in a few seconds.
