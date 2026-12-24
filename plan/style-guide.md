@@ -306,7 +306,8 @@ click away in a dialog: the facts on a phone, a line, a payment's gateway histor
 changes log. An empty box is not drawn; a row of flat buttons above the conversation starts one. A long order shows
 the first lines of each part and Show all. Every button comes from the record service's answer of what this user may do:
 one the user has no right to is not drawn, one that is refused now is disabled and says why. A fact and an action are
-shown once: an alert that offers the payment takes the button from the payments' box.
+shown once: an alert that offers the payment takes the button from the payments' box. The order pages of the other apps have
+the same header, with their own facts, and only what the app is about below it.
 
 - Skeleton: the way back (a back link, or the path) above a header card, `container style="m-record-header"`,
   of two rows. The top row (`row items-start q-col-gutter-x-md q-col-gutter-y-sm`): the identity in

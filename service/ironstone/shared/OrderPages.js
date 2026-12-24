@@ -7,7 +7,7 @@
 // hemp: mr-boss:outline/OrderRecord
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const {appOf} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderPageApps.js")
-const labels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const headers = () => ec.resource.script("component://mr-boss/service/ironstone/shared/OrderHeaders.js")
 const appAccess = () => ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 const L = text => ec.l10n.localize(text)
 
@@ -212,6 +212,7 @@ function screenOpener() {
 // ===== lines =====
 // What became of a line, in one text.
 function stateOf(line) {
+    if (line.unsoldText) return line.unsoldText
     const said = [
         ["Shipped", line.shippedText],
         ["Packed", line.packedText],
@@ -317,7 +318,7 @@ function factsOf(record, urlTo) {
     const shipment = newestShipment(record, urlTo)
     const priorities = record.parts.map(part => part.priorityText).filter(Boolean)
     const short = record.alerts.find(row => row.key === "paymentDifference" && row.under)
-    return [
+    return headers().factRows([
         {key: "total", label: "Total", text: order.totalText, main: true},
         {key: "payment", label: "Payment", text: short ? "" : order.paymentText, main: true},
         {
@@ -339,9 +340,7 @@ function factsOf(record, urlTo) {
         {key: "kind", label: "Kind", text: order.fromQuote && !record.sales?.acceptedText ? order.kindText : ""},
         {key: "quote", label: "Quote", text: record.sales?.acceptedText || ""},
         {key: "external", label: "External ID", text: order.externalId}
-    ]
-        .filter(row => row.text)
-        .map(row => Object.assign({url: null, tracking: false, main: false}, row, {label: L(row.label)}))
+    ])
 }
 // Whether a part takes no edit now, as one approved before the others: it changes by a proposal
 const byProposal = part => !part.can.edit.allowed && !finished.includes(part.statusId)
@@ -388,18 +387,6 @@ function secondOf(can, primary, order) {
     if (primary === "edit") return can.proposeChange.allowed ? "proposeChange" : ""
     if (primary === "proposeChange") return ""
     return can.edit.allowed ? "edit" : can.proposeChange.allowed ? "proposeChange" : can.edit.shown && !finished.includes(order.statusId) ? "why" : ""
-}
-// The stages of the order for the status bar, with its words: one that is held or ended stands after the last one it reached.
-function stagesOf(order) {
-    const stages = ["OrderOpen", "OrderPlaced", "OrderApproved", "OrderCompleted"]
-    const {statusId} = order
-    if (!stages.includes(statusId)) {
-        const reached = order.approvedText ? 3 : order.placed ? 2 : 1
-        if (["OrderCancelled", "OrderRejected"].includes(statusId)) stages.splice(reached, stages.length, statusId)
-        else if (["OrderBeingChanged", "OrderRequested", "OrderProposed"].includes(statusId)) stages.splice(0, 1, statusId)
-        else stages.splice(statusId === "OrderSent" ? 3 : reached, 0, statusId)
-    }
-    return {statusIds: stages, labels: Object.assign(labels().statusLabels("salesOrder"), {[statusId]: order.statusText})}
 }
 // The record's alerts as the page draws them: each with the hold, payment and part it is about and the note of who can do something
 // about it when the reader cannot. An action stands once: at the alert it belongs to rather than at the one that
@@ -594,7 +581,7 @@ function page(p) {
         can,
         primary,
         second: secondOf(can, primary, order),
-        stages: stagesOf(order),
+        stages: headers().stagesOf(Object.assign({}, order, {approved: !!order.approvedText})),
         facts: factsOf(record, urlTo),
         alerts,
         parts: pageParts(record, parts, can),

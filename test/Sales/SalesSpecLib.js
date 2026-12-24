@@ -169,8 +169,9 @@ function page(path, parameters = {}, mode = "qvt", root = "Sales") {
     const output = String(result.output || "")
     const failed = output.match(/(Error rendering|Exception in render)[^\n<]*/g) || []
     const errors = Array.from(result.errorMessages || []).concat(failed)
-    ec.message.clearErrors()
-    return {status: result.status, output, errors}
+    const said = Array.from(ec.message.messages)
+    ec.message.clearAll()
+    return {status: result.status, output, errors, said}
 }
 // A screen render's refusal as the user, nothing of its content: "" when it opens, else its status and errors, which for a refusal
 // name the authorization.

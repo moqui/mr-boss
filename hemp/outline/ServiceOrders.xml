@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <screen-outline title="Orders in Customer Service" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
-    <description>An order is looked up to answer the customer. Customer Service changes nothing in it here; holds
-        are released by who looks after the order, a credit hold in Accounting. Amounts show only to who may read them.
+    <description>An order is looked up to answer the customer. Amounts show only to who may read them, and a credit hold is
+        released in Accounting.
         The common parts of the pages are in the outlines Order, Shipment and Invoice.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Orders.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Orders/Orders.xml"/>
@@ -25,13 +25,35 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/CustomerServiceInvoiceDetail.xml"/>
     <section id="sa87i" title="Find">
         <element id="evvzm" kind="table" label="Orders">
-            <shows>each order with how far it is shipped and paid, and the next delivery with the carrier's link</shows>
+            <shows>each order with what holds it, when it was due, how far it is shipped and paid, and the next
+                delivery with the carrier's link</shows>
             <interaction>an order number, the customer's own number, a tracking number, a name, an address or a
-                phone number; or product, store, status and dates</interaction>
+                phone number, among all orders; or product, store, status and dates</interaction>
             <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderLookup"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderResults"/>
+        </element>
+        <element id="el5tc" kind="link" label="Open, Held, To approve, To ship, Late, All">
+            <shows>how many orders each list has, among those that match what was asked for</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+        </element>
+        <element id="ek3nw" kind="form" label="New order, Copy as a new order">
+            <interaction>the customer by name, email or phone, and what the order is for</interaction>
+            <response>a draft that opens to take its lines</response>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Orders/Orders.xml#createSalesOrder:any"/>
+        </element>
+        <element id="ehr4k" kind="form" label="Hold, Release">
+            <interaction>several orders at once with one reason, by who may hold each</interaction>
+            <response>an order that is refused is named, and the others go on</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a2pb2"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#acpj5"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Orders/Orders.xml#applyOrderBatch:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderBatchHold"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderBatchRelease"/>
         </element>
         <element id="e2wl7" kind="link" label="New case, New return, Propose change">
             <link type="designs" ref="mr-mantle:story/HandleRequests#ail00"/>

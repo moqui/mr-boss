@@ -1156,7 +1156,8 @@ Mounted at `Sales/Orders/OrderDetail`; crosscut §3.6 rows (one record, two acti
   change cancels it), `clone#SalesOrder`, `apply#SalesOrderBatch` (approve or close, each order
   on its own), `get#SalesOrder` and `get#SalesWorkSummary` (Home's and Insights' counts). `SalesWorkspaceServices.find#SalesOrders`
   lists the scope's sales orders by saved list (recent, awaiting, held, blocked, toFulfill, partFulfilled, toInvoice, draft,
-  cancelled) with holds, shipped of ordered per line unit and billed of the total per currency. An accepted quote keeps purpose
+  cancelled; toFulfill has what is shipped in part too, and toInvoice what is billed in part: `order/OrderFinds.js`, which selects
+  and counts the lists of every app in the database) with holds, shipped of ordered per line unit and billed of the total per currency. An accepted quote keeps purpose
   `OrpSalesQuote`: once placed it is an order (find#Quotes' "all" leaves it out, P7's review), a draft or proposed one a quote.
 - **Order scope.** SalesAccess.js `orderOf`: an order whose first part sells, of a seller of the scope, assigned to the user or a
   team of theirs, the organization's for `SALES_TEAM_VIEW`, and for an order approver (`SALES_ORDER_APPROVE` or `ORDER_APPROVE`)

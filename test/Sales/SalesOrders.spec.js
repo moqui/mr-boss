@@ -84,11 +84,21 @@ feature(
 )
 
 // Copy as a new order by the rep, whose reads are limited to the orders assigned to them or their team: the copy is theirs, whole.
-feature("a rep copies an order of theirs as a new one", {
+// It and a new order sent twice, as a browser that lost the answer sends them, make one.
+feature("a rep copies an order of theirs as a new one, and it or a new order sent twice makes one", {
     when() {
-        const copied = asUser(users.rep, () => page("Orders/OrderDetail/salesCloneOrder", {orderId}))
+        const twice = (path, parameters) =>
+            [1, 2].map(() => asUser(users.rep, () => page(path, {...parameters, operationKey: "spec-" + parameters.orderName})))
+        const [copied, copiedAgain] = twice("Orders/OrderDetail/salesCloneOrder", {orderId, orderName: "copy twice"})
+        const made = twice("Orders/Orders/createSalesOrder", {
+            orderName: "made twice",
+            organizationPartyId: ids.organizationId,
+            customerPartyId: ids.accounts.wingtip
+        })
         const find = (entity, values) => Array.from(ec.entity.find(entity).condition(values).disableAuthz().list())
-        const copy = find("mantle.order.OrderHeader", {parentOrderId: orderId})[0]
+        const copies = find("mantle.order.OrderHeader", {parentOrderId: orderId})
+        const [copy] = copies
+        const madeIds = find("mantle.order.OrderHeader", {orderName: "made twice"}).map(row => row.orderId)
         const partsOf = id => find("mantle.order.OrderPart", {orderId: id})
         const linesOf = id =>
             find("mantle.order.OrderItem", {orderId: id, productId: "DEMO_1_1"}).map(
@@ -96,7 +106,11 @@ feature("a rep copies an order of theirs as a new one", {
             )
         const seen = asUser(users.rep, () => lib.system(() => invoke(O + "get#SalesOrder", {orderId: copy?.orderId || "NONE"})))
         return {
-            errors: copied.errors,
+            errors: [copied, copiedAgain, ...made].flatMap(row => row.errors),
+            copies: copies.length,
+            said: [copied, copiedAgain].map(row => row.said.join(" | ").replace(copy?.orderId, "COPY").replace(orderId, "BASE")),
+            madeIds,
+            madeSaid: made.map(row => row.said.join(" | ")),
             status: copy?.statusId,
             parts: copy ? partsOf(copy.orderId).length : 0,
             total: copy ? partsOf(copy.orderId)[0].partTotal.toNumber() : 0,
@@ -107,6 +121,10 @@ feature("a rep copies an order of theirs as a new one", {
     },
     then(r) {
         r.errors == []
+        r.copies == 1
+        r.said == Array(2).fill("Order COPY copied from BASE")
+        r.madeIds.length == 1
+        r.madeSaid == Array(2).fill("Order " + r.madeIds[0] + " created")
         r.status == "OrderOpen"
         r.parts == 1
         r.total > 0

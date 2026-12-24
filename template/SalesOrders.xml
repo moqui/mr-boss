@@ -23,7 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
     a quote draft ships from), salesCheckAddress (the ship-to checked by the order's own carrier gateway, which changes nothing of
     the order; a correction the carrier answers is an alert of the page) and salesConfirmAddress (that correction put on the order and
     its shipments not yet shipped).
-    NewSalesOrderForm is the dialog's form, reading newOrderDefaults. A screen includes each transition and section it uses by name. -->
+    NewSalesOrderForm is the dialog's form, reading newOrderDefaults (operationKey: the same form sent twice makes one order;
+    noOpportunity: for who does not read Sales' opportunities) and the choices organizations, accounts, dealContacts, currencies and
+    stores of the screen it is on. A screen includes each transition and section it uses by name. -->
 <!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createSalesOrder" method="post">
@@ -32,8 +34,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:(organizationPartyId || null), customerPartyId:customerPartyId,
                         contactPartyId:(contactPartyId || null), salesOpportunityId:(salesOpportunityId || null),
                         currencyUomId:(currencyUomId || null), productStoreId:(productStoreId || null), orderName:(orderName || null),
-                        otherPartyOrderId:(otherPartyOrderId || null), shipBeforeDate:(shipBeforeDate || null)}"/>
-            <set field="detailPath" from="sales.sharedLinks['Orders/OrderDetail'] || null"/>
+                        otherPartyOrderId:(otherPartyOrderId || null), shipBeforeDate:(shipBeforeDate || null),
+                        operationKey:(operationKey || null)}"/>
+            <set field="detailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
             <if condition="!ec.message.hasError()"><message type="success">Order ${created.orderId} created</message></if>
         </actions>
         <conditional-response url="${detailPath}"><condition><expression>detailPath</expression></condition>
@@ -43,21 +46,32 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="applyOrderBatch" method="post">
         <actions>
+            <!-- the find the list had (keep, a JSON map), so the user is back at it; one that is not a map is none. Read before anything
+                is done, so nothing can fail after it -->
+            <script><![CDATA[
+                keptFind = {}
+                try {
+                    keptFind = Object.fromEntries(Object.entries(JSON.parse(keep || '{}') || {}).filter(([, value]) => typeof value == 'string'))
+                } catch (error) { ec.logger.info('A find to return to is not a map: ' + error.message) }
+            ]]></script>
             <set field="orderKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
             <service-call name="mantle.order.SalesOrderServices.apply#SalesOrderBatch" out-map="batchOut"
-                    in-map="{operation:batch, orderKeys:orderKeys, operationKey:('batch-' + ec.user.randomString(24))}"/>
+                    in-map="{operation:batch, orderKeys:orderKeys, reason:(reason || null), operationKey:('batch-' + ec.user.randomString(24))}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
-                    const verb = {approve: 'Approved', close: 'Closed'}[batch] || 'Done'
+                    const verb = {approve: 'Approved', close: 'Closed', hold: 'Held', release: 'Released'}[batch] || 'Done'
+                    // an order that did not end as the operation leaves it, such as one held by its credit check, or by another hold still
+                    const usual = {approve: 'approved', hold: 'held', release: null}[batch]
+                    const outcomeOf = row => row.outcome && row.outcome != usual && (batch != 'release' || row.outcome == 'held') ? ' (' + row.outcome + ')' : ''
                     if (batchOut.successCount) ec.message.addMessage(verb + ' ' + batchOut.successCount + ' of ' + batchOut.results.length + ': '
-                            + batchOut.results.filter(row => row.ok).map(row => row.orderId + (row.outcome && row.outcome != 'approved' ? ' (' + row.outcome + ')' : '')).join(', '), 'success')
+                            + batchOut.results.filter(row => row.ok).map(row => row.orderId + outcomeOf(row)).join(', '), 'success')
                     for (const row of batchOut.results.filter(row => !row.ok))
                         ec.message.addMessage('Not done ' + row.orderId + ': ' + String(row.message || '').replace(/^(Error: )?([A-Z_]+: )/, ''), 'warning')
                 }
             ]]></script>
         </actions>
-        <default-response url="."/>
-        <error-response url="."/>
+        <default-response url="." parameter-map="keptFind"/>
+        <error-response url="." parameter-map="keptFind"/>
     </transition>
     <!-- the order page's own actions, each said and refused in words for its reader (OrderDialogs.js save); a promotion code is removed
         when its promoCodeId is given. salesUpdateOrderFacility is a quote draft's too -->
@@ -160,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="NewSalesOrderForm">
             <widgets>
                 <form-single name="NewSalesOrder" transition="createSalesOrder" map="newOrderDefaults">
+                    <field name="operationKey"><default-field><hidden/></default-field></field>
                     <field name="organizationPartyId">
                         <default-field title="Selling organization">
                             <drop-down allow-empty="false">
@@ -186,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="salesOpportunityId">
+                        <conditional-field condition="newOrderDefaults.noOpportunity"><ignored/></conditional-field>
                         <default-field title="Opportunity">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
