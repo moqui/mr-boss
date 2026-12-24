@@ -72,6 +72,14 @@ const gatewayReasonMessages = {
     ),
     GATEWAY_ACTION_UNAVAILABLE: ec.l10n.localize("No gateway action is available for this payment in its status.")
 }
+// What the gateway did or did not do, by the operation recorded by hand.
+const outcomeTexts = {
+    PgoAuthorize: {done: ec.l10n.localize("Approved it"), notDone: ec.l10n.localize("Did not approve it")},
+    PgoAuthAndCapture: {done: ec.l10n.localize("Captured it"), notDone: ec.l10n.localize("Did not capture it")},
+    PgoCapture: {done: ec.l10n.localize("Captured it"), notDone: ec.l10n.localize("Did not capture it")},
+    PgoRelease: {done: ec.l10n.localize("Released it"), notDone: ec.l10n.localize("Did not release it")},
+    PgoRefund: {done: ec.l10n.localize("Refunded it"), notDone: ec.l10n.localize("Did not refund it")}
+}
 // The state actions of a payment, in the order of its flow; cancel and void end it.
 const stateTitles = {
     validate: ec.l10n.localize("Validate payment"),
@@ -466,6 +474,7 @@ function detailContext(parameters) {
             : null,
         // the operation as it is recorded by hand, where asking the gateway does not tell
         canRecordGatewayOutcome: cap.canRecordGatewayOutcome === true,
+        outcomeTexts: outcomeTexts[openOperation?.paymentOperationEnumId] || outcomeTexts.PgoAuthorize,
         outcomeValue: {
             organizationPartyId,
             paymentId,

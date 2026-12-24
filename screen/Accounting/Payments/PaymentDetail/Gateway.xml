@@ -79,10 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="outcome">
                                     <default-field title="The gateway">
                                         <radio>
-                                            <option key="done"
-                                                    text="${financePayment.openOperation?.authorized ? 'Captured it' : 'Approved it'}"/>
-                                            <option key="notDone"
-                                                    text="${financePayment.openOperation?.authorized ? 'Did not capture it' : 'Did not approve it'}"/>
+                                            <option key="done" text="${financePayment.outcomeTexts.done}"/>
+                                            <option key="notDone" text="${financePayment.outcomeTexts.notDone}"/>
                                         </radio>
                                     </default-field>
                                 </field>

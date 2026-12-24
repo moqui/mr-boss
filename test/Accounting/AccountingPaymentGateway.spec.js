@@ -217,7 +217,7 @@ feature("the outcome of an authorization that was not answered is recorded on th
                 paymentId: id
             }).financePayment
         const reader = app.asUser("finance.ar", () => read(paymentId))
-        return app.asUser("finance.treasury", () => {
+        const story = app.asUser("finance.treasury", () => {
             const before = read(paymentId)
             const other = read(asked)
             const tab = app.page("Payments/PaymentDetail/Gateway", {paymentId})
@@ -233,8 +233,27 @@ feature("the outcome of an authorization that was not answered is recorded on th
             const captured = record(after.outcomeValue)
             return {reader, before, other, tab, recorded, after, captured, delivered: read(paymentId)}
         })
+        // what a person says of a release or a refund is its own
+        const texts = ["PgoRelease", "PgoRefund"].map(paymentOperationEnumId => {
+            const send = app.call("create#mantle.account.method.PaymentGatewaySend", {
+                paymentGatewayConfigId,
+                paymentOperationEnumId,
+                paymentId,
+                amount: 40,
+                amountUomId: "USD",
+                idempotencyKey: "boss-spec-" + paymentOperationEnumId,
+                sentDate
+            })
+            const {done, notDone} = app.asUser("finance.treasury", () => read(paymentId)).outcomeTexts
+            app.call("delete#mantle.account.method.PaymentGatewaySend", {paymentGatewaySendId: send.paymentGatewaySendId})
+            return [done, notDone]
+        })
+        return {...story, texts}
     },
-    then({reader, before, other, tab, recorded, after, captured, delivered}) {
+    then({reader, before, other, tab, recorded, after, captured, delivered, texts}) {
+        [before, after].map(row => row.outcomeTexts.done) == ["Approved it", "Captured it"]
+        tab.output.includes("Did not approve it")
+        texts == [["Released it", "Did not release it"], ["Refunded it", "Did not refund it"]]
         reader.canRecordGatewayOutcome == false
         before.canRecordGatewayOutcome == true
         before.canGatewayLookup == false
