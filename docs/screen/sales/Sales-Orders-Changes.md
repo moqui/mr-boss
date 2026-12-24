@@ -51,10 +51,12 @@ Under **More**, what you may do with this order:
   hold ends one with a comment. Sales releases Manual and Change holds only; a credit or payment
   hold is Accounting's.
 - **Cancel order** cancels all of it, with a reason; **Cancel what is left** what has not shipped, and what was shipped
-  and billed stays. Nothing is charged, voided or refunded by it: Accounting does that. Money already taken that is left
+  and billed stays. Nothing is charged or refunded by it. A card's
+  authorization that nothing left on the order needs is released at its gateway right after; one the gateway does not release
+  stays, with an alert, is tried again each day a few times and is then Accounting's. Money already taken that is left
   over pays the order's unpaid invoices that are not disputed, and the page says what no invoice has. Money that waits, as its
   posting is in the error journal, a person took it off an invoice or it is in another currency, pays nothing yet, and no other card is charged for what it covers. A payment
-  authorized for a cancelled part is not charged; Accounting releases it. An approved order nothing has shipped of is cancelled by a
+  authorized for a cancelled part is never charged. An approved order nothing has shipped of is cancelled by a
   proposed change.
 - **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is
   reserved. Afterwards Warehouse moves it.
