@@ -175,6 +175,21 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_ShipmentPackageRouteSeg" entityName="mantle.shipment.ShipmentPackageRouteSeg" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ShipmentPickException" entityName="mantle.shipment.ShipmentPickException" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ShippingGatewayRequest" entityName="mantle.shipment.carrier.ShippingGatewayRequest" filterMap="({organizationPartyId: '_NA_'})"/>
+        <!-- customer service: its settings, and what the staff alone have of a case -->
+        <filters entityFilterId="BOSS_PC_ArticleFeedback" entityName="mantle.request.support.ArticleFeedback" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CaseRelation" entityName="mantle.request.support.CaseRelation" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CaseSlaEpisode" entityName="mantle.request.support.CaseSlaEpisode" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CaseSlaEvent" entityName="mantle.request.support.CaseSlaEvent" filterMap="({caseSlaEventId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FeedbackDeliveryPolicy" entityName="mantle.request.support.FeedbackDeliveryPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FeedbackFollowUp" entityName="mantle.request.support.FeedbackFollowUp" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SavedReply" entityName="mantle.request.support.SavedReply" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceAssignmentRule" entityName="mantle.request.support.ServiceAssignmentRule" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceKnowledgeSource" entityName="mantle.request.support.ServiceKnowledgeSource" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServicePolicy" entityName="mantle.request.support.ServicePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceRequestType" entityName="mantle.request.support.ServiceRequestType" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceRoute" entityName="mantle.request.support.ServiceRoute" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupportAppSetting" entityName="mantle.request.support.SupportAppSetting" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_WarrantyDecision" entityName="mantle.request.support.WarrantyDecision" filterMap="({organizationPartyId: '_NA_'})"/>
         <!-- the records whose optional parts have the rules above: without a rule here a view would list the ones with no such part -->
         <filters entityFilterId="BOSS_PC_ShipmentItem" entityName="mantle.shipment.ShipmentItem" filterMap="({shipmentId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_Asset" entityName="mantle.product.asset.Asset" filterMap="({assetId: '_NA_'})"/>

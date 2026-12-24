@@ -82,3 +82,16 @@ A release's draft names no Restricted item, whoever makes it (mr-mantle `docs/Up
 One who manages a project finds its owner's labels in the project's lists, dialogs and items, whichever organization owns it,
 and an import they run makes the labels it lacks for that owner (mr-mantle `docs/Upgrading.md`). Settings, Labels still lists
 those of the user's own organizations.
+
+## A client's contacts find nothing of customer service's own records (December 2026)
+
+`BOSS_PROJECT_CLIENT` has rules for customer service's settings and for what the staff alone have of a case (its relations to other
+cases, clocks and their events, warranty decisions, the follow-up of its feedback): a client finds none. No page of a client showed
+them. With the server stopped, load the file:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml
+```
+
+It writes that set and the project groups as shipped, so redo a deployment's own changes to them afterwards. Load Mantle's organization
+filters too (mr-mantle `docs/Upgrading.md`).
