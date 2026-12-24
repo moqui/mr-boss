@@ -64,8 +64,9 @@ see it.
 - **Release sign-in lock** appears when failed sign-ins locked the account.
 - **Revoke** on a key, app password, SSH key or phone ends that one; **Revoke all access** signs the user out everywhere
   and revokes all of them, with their mesh radios, the monitoring ingest keys they made (a server that reports with one
-  goes silent) and the file, invite and call links they made. It says how many of each ended, and the account stays
-  enabled.
+  goes silent) and the file, invite and call links they made. What was mailed to them and not used yet ends too: a reset
+  password, codes, open invitations, so revoke first and mail a reset after. It says how many of each ended, and the
+  account stays enabled.
 - **Sign out** ends one session; **Sign out everywhere** ends them all. The next request goes to the sign-in page.
 
 Admin never sets or shows a password, factor secret or recovery code. Each action asks for confirmation. A disabled or

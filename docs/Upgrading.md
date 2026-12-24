@@ -69,8 +69,10 @@ Nothing to load; what staff and administrators see changes.
   mesh radios when they change their password. Whoever wants to keep them unticks it; otherwise their apps, sync clients
   and radios are signed in or linked again. SSH keys and desk phones stay either way.
 - Admin › Users, "Revoke all access" ends, with the sign-ins and keys of the account, the monitoring ingest keys it made
-  and every file link, chat invite and call link it shared. A server that reports with such a key goes silent until it
-  has a new one, and guests lose the links. The question names them before, and the answer counts them after.
+  and every file link, chat invite and call link it shared, and what was mailed to the person and not used yet: a reset
+  password, codes, open invitations. A server that reports with such a key goes silent until it has a new one, and guests
+  lose the links. The question names them before, and the answer counts them after. Mail a password reset after it, not
+  before.
 
 ## Commerce shows no internal notes of a case (December 2026)
 
