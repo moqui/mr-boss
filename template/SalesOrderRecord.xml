@@ -501,6 +501,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             </section-iterate>
                                         </widgets>
                                     </section>
+                                    <!-- the custom fields that the app shows of an order (RecordFields.js) -->
+                                    <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+                                        <custom-fields entity-name="mantle.order.OrderHeader" record="recordFields.record" screen-path="${recordFields.path}"
+                                                read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+                                    </box-body></container-box>
                                     <section name="OrderPayments" condition="orderPage.payments.length">
                                         <widgets>
                                             <container-box>

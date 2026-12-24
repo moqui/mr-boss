@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
                 const needed = stopRepeating === 'Y' ? [] : edit.neededFor(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one(),
-                    toStatusId, itemContext.app, resolutionEnumId)
+                    toStatusId, itemContext.app, resolutionEnumId, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js').placeIn(appRoot))
                 fill = needed.length > 0
                 if (fill) {
                     const neededText = ec.resource.expand('For status ${status} it needs: ${fields}', '', {status: edit.textOf('status', toStatusId), fields: needed.map((entry) => entry.label).join(', ')})
@@ -194,6 +194,8 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- the options of a user or party field in the Edit form -->
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term}" out-map="found"/>
@@ -618,7 +620,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <section name="FactForm" condition="fact.widget == 'form'"><widgets>
                                                 <label text="${fact.text}" type="span"/>
                                                 <dynamic-dialog id="Fact_${fact.field}Dialog" button-text="Change" icon="sym_o_edit" title="${fact.label}" button-style="m-btn-flat text-caption" transition="Edit" width="640"
-                                                        parameter-map="{workEffortId, fields:fact.field}"/>
+                                                        parameter-map="{workEffortId, ...(fact.focus ? {focus: fact.field} : {fields: fact.field})}"/>
                                             </widgets></section>
                                             <section name="FactRead" condition="!fact.widget"><widgets>
                                                 <link url="${fact.url}" url-type="plain" link-type="anchor" text="${fact.text}" condition="fact.url"/>

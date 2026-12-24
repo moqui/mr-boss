@@ -8,6 +8,17 @@ const VIEW = "mantle.work.effort.WorkItemFindView"
 const TOTALS = "mantle.work.effort.WorkItemTotalsView"
 const WORK = "mantle.work.effort."
 const LISTS = ["open", "mine", "reported", "watching", "unassigned", "week", "overdue", "recent", "done", "all"]
+// the custom fields are those of a work item in Projects
+const PLACE = "Projects/WorkItems/WorkItemDetail"
+const customFinds = () => ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
+// the fields that the user is told of: none for a client contact
+const told = () => ec.resource.script("component://mr-mantle/service/mantle/work/WorkCustomFields.js").told()
+// Takes what the user is not told of out of the list's parameters, which may be those of another's saved find, and a grouping that is none.
+function forget() {
+    customFinds().forgetUntold(told())
+    if (!isGroup(ec.context.get("groupBy"))) ec.context.put("groupBy", null)
+}
+const isGroup = groupBy => Object.hasOwn(GROUPS, String(groupBy))
 const DONE = ["WeComplete", "WeClosed"]
 const ENDED = [...DONE, "WeCancelled"]
 const NOT_ON_IT = ["WeptDeclined", "WeptUnassigned"]
@@ -100,8 +111,9 @@ const WITHOUT = {due: "estimatedCompletionDate", start: "estimatedStartDate", es
 const BANDS = {high: [1, 2, 3], normal: [4, 5, 6], low: [7, 8, 9]}
 const isSet = value => value != null && value !== ""
 const isYes = value => ["Y", "true"].includes(String(value))
-/* The filters that a request has, by parameter, without those that select nothing: get gives the value of a parameter. */
-function given(get) {
+/* The filters that a request has, by parameter, without those that select nothing: get gives the value of a parameter, and names are
+ * those it has, for the ones of the custom fields. */
+function given(get, names = []) {
     const out = {}
     const take = (name, ...suffixes) => {
         for (const suffix of suffixes) if (isSet(get(name + suffix))) out[name + suffix] = String(get(name + suffix)).trim()
@@ -118,6 +130,7 @@ function given(get) {
     }
     for (const name of Object.keys(PERIODS)) isSet(get(name + "_period")) ? take(name, "_period", "_poffset", "_pdate") : take(name, "_from", "_thru")
     for (const name of Object.keys(RANGES)) take(name, "_from", "_thru")
+    for (const name of customFinds().asked(names, get)) out[name] = Array.isArray(get(name)) ? get(name).join(",") : String(get(name))
     return out
 }
 /* The find that the forms of the list post back (keep, JSON), as the parameters of the list: its filters, smart list, order, groups
@@ -131,9 +144,11 @@ function kept(json) {
         find = null
     }
     if (find === null || typeof find !== "object") find = {}
+    find = {...find, ...customFinds().untold(Object.keys(find), name => find[name], told())}
+    if (!isGroup(find.groupBy)) delete find.groupBy
     const plain = ["text", "underWorkEffortId", "topLevel", "recurring", "due_period", "due_poffset", "due_pdate", "due_from", "due_thru"]
     const place = ["list", "orderByField", "groupBy", "pageIndex"]
-    const out = {...Object.fromEntries([...plain, ...VALUES, ...place].map(name => [name, ""])), ...given(name => find[name])}
+    const out = {...Object.fromEntries([...plain, ...VALUES, ...place].map(name => [name, ""])), ...given(name => find[name], Object.keys(find))}
     for (const name of place) if (isSet(find[name])) out[name] = String(find[name])
     return out
 }
@@ -354,6 +369,9 @@ function of(p, vis) {
     for (const [name, on] of [...WORDS.map(name => [name, name]), ...Object.entries({...PERIODS, ...RANGES})])
         for (const suffix of ["", "_op", "_not", "_ic", "_period", "_poffset", "_pdate", "_from", "_thru"])
             if (isSet(p[name + suffix])) form[on + suffix] = p[name + suffix]
+    // those of the custom fields that the user sees, which a client contact does not
+    const custom = vis.isClient ? null : customFinds().of(WORK + "WorkEffort", {place: PLACE, values: p})
+    Object.assign(form, custom?.given)
     // Not of a text finds the items that have none too, as Not of any other filter does
     const NOT = {equals: "not-equals", contains: "not-contains", like: "not-like", begins: "not-like"}
     for (const name of WORDS) {
@@ -404,7 +422,8 @@ function of(p, vis) {
         find: {conditions: [...base, ...find], form},
         list: name => ({conditions: [...base, ...statusOf(name), ...lists[name](false)], form: {}}),
         chosen,
-        keyMatch
+        keyMatch,
+        custom
     }
 }
 /* What a find (given) says of a new item and of the options to choose from: oneProjectId, the project it is of alone; optionProjects,
@@ -531,12 +550,16 @@ const SORTS = [
     ...["workEffortId", "workEffortName", "statusId", "priority", "rootWorkEffortId", "purposeEnumId", "sequenceNum", "estimatedPoints", "percentWorked"],
     ...["estimatedWorkTime", "remainingWorkTime", ...Object.values(PERIODS)]
 ]
-/* The order of the rows: up to three of the fields asked for (a comma list, - for descending), the order of the list with none. */
-function order(orderByField, list, isTree, mayActual) {
+/* The order of the rows: up to three of the fields asked for (a comma list, - for descending), those of the custom fields of the find
+ * (custom) among them; the order of the list with none. */
+function order(orderByField, list, isTree, mayActual, custom = null) {
     const sortable = mayActual ? [...SORTS, "actualWorkTime"] : SORTS
     const asked = []
-    for (const field of split(orderByField).map(name => name.replace(/^[+^]|(?<=^-)\^/, "")))
-        if (sortable.includes(field.replace(/^-/, "")) && !asked.some(other => other.replace(/^-/, "") === field.replace(/^-/, ""))) asked.push(field)
+    for (const name of split(orderByField)) {
+        const field = custom?.orderOf(name) || name.replace(/^[+^]|(?<=^-)\^/, "")
+        const isOrder = !!custom?.orderOf(name) || sortable.includes(field.replace(/^-/, ""))
+        if (isOrder && !asked.some(other => other.replace(/^-/, "") === field.replace(/^-/, ""))) asked.push(field)
+    }
     const own = isTree
         ? ["sequenceNum"]
         : list === "recent"
@@ -579,4 +602,4 @@ function readGroups(search, groupList, orderBy, offset, limit, each) {
     }
 }
 
-;({LISTS, CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS, PLANS, SPECIAL, GROUPS, given, kept, backTo, names, place, freely, of, counts, totals, groups, order, count, read, readGroups})
+;({PLACE, LISTS, CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS, PLANS, SPECIAL, GROUPS, forget, given, kept, backTo, names, place, freely, of, counts, totals, groups, order, count, read, readGroups})
