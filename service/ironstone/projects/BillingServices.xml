@@ -1111,8 +1111,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (rate.thruDate != null && Number(String(rate.thruDate)) <= Number(String(ec.user.nowTimestamp))) { ec.message.addError(L('The rate has ended already')); return }
                 const now = ec.user.nowTimestamp
                 const from = rate.fromDate == null ? null : Number(String(rate.fromDate))
+                // past the entity filters: the checks above say whose rates the user ends
                 ec.service.sync().name('update#mantle.humanres.rate.RateAmount').parameters({rateAmountId: rateAmountId,
-                    thruDate: from != null && from > Number(String(now)) ? rate.fromDate : now}).call()
+                    thruDate: from != null && from > Number(String(now)) ? rate.fromDate : now}).disableAuthz().call()
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             if (!ec.message.hasError()) message = L('Rate ended')
         ]]></script></actions>

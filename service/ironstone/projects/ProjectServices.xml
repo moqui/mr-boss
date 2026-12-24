@@ -1138,7 +1138,8 @@ along with this software (see the LICENSE.md file). If not, see
             ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             const enumText = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : ''
-            const rows = Array.from(ec.entity.find('mantle.humanres.rate.RateAmount').condition('workEffortId', workEffortId)
+            // read past the entity filters: get#ProjectAccess above has answered for the project
+            const rows = Array.from(ec.entity.find('mantle.humanres.rate.RateAmount').disableAuthz().condition('workEffortId', workEffortId)
                     .condition(ec.entity.conditionFactory.makeCondition('thruDate', 'greater-than', ec.user.nowTimestamp, true)).orderBy('ratePurposeEnumId').orderBy('fromDate').list())
             // an employee's worker pay rate is pay: only with PAYROLL_VIEW, asked once for the people
             const payHidden = new Set(Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess').parameters({partyIdList: Array.from(new Set(rows
@@ -1197,12 +1198,13 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
-            const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).one()
+            // read and ended past the entity filters: get#ProjectAccess above has answered for the project
+            const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).disableAuthz().one()
             if (rate == null || rate.workEffortId !== workEffortId) { ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not one of this project', '', {rateAmountId})); return }
             if (rate.ratePurposeEnumId === 'RaprVendor' && rate.partyId && Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
                     .parameters({partyIdList: [rate.partyId]}).disableAuthz().call()?.lockedPartyIds || []).includes(rate.partyId)) {
                 ec.message.addError(ec.l10n.localize('The worker pay rate of an employee is their pay: only payroll sets it')); return }
-            ec.service.sync().name('update#mantle.humanres.rate.RateAmount').parameters({rateAmountId: rateAmountId, thruDate: ec.user.nowTimestamp}).call()
+            ec.service.sync().name('update#mantle.humanres.rate.RateAmount').parameters({rateAmountId: rateAmountId, thruDate: ec.user.nowTimestamp}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Rate ended')
         ]]></script></actions>
     </service>

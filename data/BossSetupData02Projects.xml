@@ -265,6 +265,62 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_MaintenancePolicy" entityName="mantle.work.maintenance.MaintenancePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MaintenanceSchedule" entityName="mantle.work.maintenance.MaintenanceSchedule" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MaintenanceTeamDefaults" entityName="mantle.work.maintenance.MaintenanceTeamDefaults" filterMap="({organizationPartyId: '_NA_'})"/>
+        <!-- people's records: none is a client's -->
+        <filters entityFilterId="BOSS_PC_PerformanceReview" entityName="mantle.humanres.ability.PerformanceReview" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PersonGoal" entityName="mantle.humanres.ability.PersonGoal" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PersonTraining" entityName="mantle.humanres.ability.PersonTraining" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ReviewCycle" entityName="mantle.humanres.ability.ReviewCycle" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ReviewTemplate" entityName="mantle.humanres.ability.ReviewTemplate" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_TrainingClass" entityName="mantle.humanres.ability.TrainingClass" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_TrainingSession" entityName="mantle.humanres.ability.TrainingSession" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AttendanceCorrection" entityName="mantle.humanres.attendance.AttendanceCorrection" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AttendanceDay" entityName="mantle.humanres.attendance.AttendanceDay" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AttendanceImport" entityName="mantle.humanres.attendance.AttendanceImport" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AttendancePunch" entityName="mantle.humanres.attendance.AttendancePunch" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_KioskBadge" entityName="mantle.humanres.attendance.KioskBadge" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ChecklistTemplate" entityName="mantle.humanres.checklist.ChecklistTemplate" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmploymentChecklist" entityName="mantle.humanres.checklist.EmploymentChecklist" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmploymentAssignment" entityName="mantle.humanres.employment.EmploymentAssignment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmploymentChange" entityName="mantle.humanres.employment.EmploymentChange" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmploymentDraft" entityName="mantle.humanres.employment.EmploymentDraft" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmploymentLetter" entityName="mantle.humanres.employment.EmploymentLetter" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollAdjCalcService" entityName="mantle.humanres.employment.PayrollAdjCalcService" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollAdjustment" entityName="mantle.humanres.employment.PayrollAdjustment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_WorkTypeGlOverride" entityName="mantle.humanres.employment.WorkTypeGlOverride" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmployeeAdvance" entityName="mantle.humanres.expense.EmployeeAdvance" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ExpenseClaim" entityName="mantle.humanres.expense.ExpenseClaim" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_LeaveAllocation" entityName="mantle.humanres.leave.LeaveAllocation" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_LeaveBlockedInterval" entityName="mantle.humanres.leave.LeaveBlockedInterval" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_LeaveLedgerEntry" entityName="mantle.humanres.leave.LeaveLedgerEntry" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_LeavePolicy" entityName="mantle.humanres.leave.LeavePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_LeavePolicyAssignment" entityName="mantle.humanres.leave.LeavePolicyAssignment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_LeaveRequest" entityName="mantle.humanres.leave.LeaveRequest" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollAssignment" entityName="mantle.humanres.payroll.PayrollAssignment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollComponent" entityName="mantle.humanres.payroll.PayrollComponent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollExchangeBatch" entityName="mantle.humanres.payroll.PayrollExchangeBatch" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollGroup" entityName="mantle.humanres.payroll.PayrollGroup" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollInput" entityName="mantle.humanres.payroll.PayrollInput" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollObligation" entityName="mantle.humanres.payroll.PayrollObligation" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollRecovery" entityName="mantle.humanres.payroll.PayrollRecovery" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollRun" entityName="mantle.humanres.payroll.PayrollRun" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollStructure" entityName="mantle.humanres.payroll.PayrollStructure" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayrollTaxProfile" entityName="mantle.humanres.payroll.PayrollTaxProfile" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Payslip" entityName="mantle.humanres.payroll.Payslip" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmplPosition" entityName="mantle.humanres.position.EmplPosition" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PayGrade" entityName="mantle.humanres.rate.PayGrade" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ApplicationInterview" entityName="mantle.humanres.recruitment.ApplicationInterview" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmploymentOffer" entityName="mantle.humanres.recruitment.EmploymentOffer" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_JobOpening" entityName="mantle.humanres.recruitment.JobOpening" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ShiftAssignment" entityName="mantle.humanres.schedule.ShiftAssignment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_WorkingSchedule" entityName="mantle.humanres.schedule.WorkingSchedule" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PartyQualification" entityName="mantle.humanres.ability.PartyQualification" filterMap="({partyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PartyResume" entityName="mantle.humanres.ability.PartyResume" filterMap="({partyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PartySkill" entityName="mantle.humanres.ability.PartySkill" filterMap="({partyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PartySkillEvaluation" entityName="mantle.humanres.ability.PartySkillEvaluation" filterMap="({partyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Employee" entityName="mantle.humanres.employment.Employee" filterMap="({partyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmplPositionClassParty" entityName="mantle.humanres.position.EmplPositionClassParty" filterMap="({partyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Employment" entityName="mantle.humanres.employment.Employment" filterMap="({partyRelationshipId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PeopleCase" entityName="mantle.request.PeopleCase" filterMap="({organizationPartyId: '_NA_'})"/>
     </moqui.security.EntityFilterSet>
     <!-- Projects (design-projects.md §1.1): the project team, the project managers and the client contacts. Managers are
         ALWAYS, so the denies below never reach them; the team is ALLOW, and denied the managers' screens, which leaves those out of
