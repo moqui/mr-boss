@@ -21,11 +21,11 @@ feature("the projects, their repositories and the two people who push are there"
                 for (const workEffortId of of) call("create#mantle.work.effort.WorkEffortParty", { workEffortId, partyId, roleTypeId: "Programmer", fromDate: ec.user.nowTimestamp })
             }
             const task = (rootWorkEffortId, workEffortName) => call("mantle.work.TaskServices.create#Task", { rootWorkEffortId, workEffortName, statusId: "WeInProgress", estimatedWorkTime: 99 })
-            // Ann's merge requests, each for an item of the project she does not work on
+            // merge requests, each for an item of the project that Ann does not work on: hers, and Bea's own
             const items = ["raced", "absent", "own"].map((name) => [name, task("CGPB", "CGP " + name).workEffortId])
-            login("cgp.ann", password)
-            ec.artifactExecution.disableAuthz()
             for (const [name, item] of items) {
+                login(name === "own" ? "cgp.bea" : "cgp.ann", password)
+                ec.artifactExecution.disableAuthz()
                 call("org.moqui.git.GitServices.commit#GitFiles", { repositoryId: "cgpa", message: name, fileMap: { [name + ".txt"]: name + "\n" }, newBranch: name })
                 call("org.moqui.git.GitReviewServices.create#MergeRequest", { repositoryId: "cgpa", sourceRef: name, targetRef: "main", title: "Closes " + name, description: "Closes " + item })
             }

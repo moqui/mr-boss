@@ -177,7 +177,7 @@ feature("a merge is of who pushed it, whoever's push runs its events first, and 
         settled()
         account("enableUserAccount")
         const absent = [mergeRequest("Closes absent"), statusOf("absent")]
-        // and one that Bea merges, who may change the item
+        // and one that Bea wrote and merges, who may change the item
         const from = head("cgpa")
         push(BEA, "cgpa", "main", from, [commit(BEA, [from, head("cgpa", "own")], "Merge own")])
         settled()

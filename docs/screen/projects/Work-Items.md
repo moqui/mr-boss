@@ -36,6 +36,8 @@ either: **don't fix IRON-12**, **not yet fixed**, **won't fix**. It has your rig
 not change, or whose flow has no such move, stays as it is, and a notice tells you, and nobody else, why. A push or a merge that
 an agent makes for you changes no item either, and tells you what it asked. The words of commits that others wrote act when you
 merge them, so a merge request's page says before the merge what it does: "Merging completes IRON-3 (from commit abc1234567)".
+If you merge it with a push instead, an item that the merge request names is completed only when whoever named it there may change
+the item too; else you are told, and complete it yourself.
 
 **Time in commits:** where the organization has it on (**Settings › Code**), **IRON-12 @2h** in a commit logs two hours on the item, on
 the day the commit was written; **@1h30**, **@90m** and **@1.5h** work too. It is your time, so it is logged when you push a
