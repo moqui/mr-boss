@@ -1478,8 +1478,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="Workflows">
         <description>Workflows (design-projects.md §12): the status flows that projects take (Default, those made for projects, and
-            the ones that ended), with how many projects have each for their items or a type of them; of one flow, the first of
-            the projects' own when none is given, its moves between WorkEffort statuses (from, to, name, who makes it) and what is
+            the ones that ended), with how many projects that the user sees have each for their items or a type of them, and whether
+            others do; of one flow, the first of
+            the projects' own when none is given, its moves between WorkEffort statuses (from, to, name, who makes it, and how many items the last move out of a status would leave: leftText) and what is
             amiss with it (stopText); and the WorkEffort statuses with their sequence and color, whether the flow has each and new
             items start in it, and whether a flow or work uses it. lockedText says why the user does not change the flow, empty when
             they do; canChangeStatuses whether they change the statuses and make flows (WorkFlows.js).</description>
@@ -1512,6 +1513,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="flowIsOwn" type="Boolean"/>
             <parameter name="transitionName"/>
             <parameter name="roles" type="List"/>
+            <parameter name="openText"><description>The flow's other moves to the same status that anyone may make, in words</description></parameter>
             <parameter name="roleOptions" type="List"/>
             <parameter name="statusOptions" type="List"/>
         </out-parameters>
@@ -1580,7 +1582,7 @@ along with this software (see the LICENSE.md file). If not, see
                 .storeStatus({statusId, description, sequenceNum, statusColor}))</script></actions>
     </service>
     <service verb="delete" noun="WorkStatus">
-        <description>Deletes a WorkEffort status that no flow and no work has, by whom store#WorkStatus says.</description>
+        <description>Deletes a WorkEffort status that no flow, no work and no history of work has, by whom store#WorkStatus says.</description>
         <in-parameters><parameter name="statusId" required="true"/></in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')

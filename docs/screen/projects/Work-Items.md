@@ -21,8 +21,8 @@ A work item moves along its project's work item flow:
 - any other flow made for projects.
 
 A manager of the project chooses its flow in its Settings, and may give a type a flow of its own under **Flow of each type**.
-An item keeps its status when its flow is changed; from a status the new flow does not have it goes to any open one of it, and
-Settings says how many items that is.
+An item keeps its status when its flow is changed; from a status the new flow does not have it goes to any open one of it, but
+those that a kept move leads to, and Settings says how many items that is.
 
 The detail shows the stages with the next move as its main button, and Hold and Cancel beside it. A move the flow
 does not have is refused with the flow's message, on the board too. A done item keeps a **Resolution** (Completed,
@@ -42,9 +42,15 @@ Settings › Workflows (managers) shows the flows that projects take, with how m
   projects that have it keep it.
 - **Add a move**, **Edit** and **Remove** change its moves. **Who may** keeps a move for roles on the project (a quality lead) or
   on the item (its reporter, assignee or owner). The managers of the project may make every move of the flow. Others are not
-  offered the move, and a commit or merge request of theirs does not make it. The flow itself holds for everybody.
+  offered the move, and a commit or merge request of theirs does not make it. The flow itself holds for everybody. It limits the
+  one move, not the status: the dialog names the other moves to it that anyone may make.
+  - While a flow keeps a move for a role, only a manager gives an item with that flow another type or project that has a
+    different flow, unless work on it has not begun (it is in the flow's first status).
+  - Where a move is kept for the reporter or the owner, a manager says who that is. Who makes an item is its reporter. Anyone who
+    may change an item can make themselves its assignee.
+  - Taking out the last move of a status says how many open items are in it. They go to any open status of the flow.
 - **New status** adds a status of open work, such as one waiting for a supplier; done work is always Complete, Closed or
-  Cancelled. A status that no flow and no work has can be deleted.
+  Cancelled. A status that no flow, no work and no history of work has can be deleted.
 - **New items start here** marks the statuses that a person may make an item in, all of the open ones until one is taken off. An
   import brings items in with the status they have.
 

@@ -174,6 +174,19 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
         for (const id of ["WeApproved", "WeInProgress", "WeOnHold", "WeInReview", "WeInTesting", statusId]) errors.push(go("setFirst", { statusFlowId, statusId: id, isFirst: "N" }).errors)
         const shown = page(statusFlowId)
         const form = render("apps/Projects/Settings/Workflows/Move", { statusFlowId, statusId: "WeInReview", toStatusId: "WeComplete" })
+        // the last move out of a status that an item is in: told before and after it is taken out, and the item goes on
+        const waiting_ = sys(() => {
+            call("create#mantle.work.effort.WorkTypeFlow", { workEffortId: "IRON", purposeEnumId: "WepResearch", statusFlowId })
+            return call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST Waits", purposeEnumId: "WepResearch", statusId }).workEffortId
+        })
+        const leftBefore = page(statusFlowId).transitionList.filter((move) => move.leftText).map((move) => move.statusId + " " + move.leftText)
+        const last = sys(() => call("ironstone.projects.ProjectServices.store#FlowTransition", { statusFlowId, statusId, toStatusId: "WeInProgress", remove: true }).message)
+        const goesOn = sys(() => { call("mantle.work.TaskServices.set#TaskStatus", { workEffortId: waiting_, statusId: "WeInProgress" }); return one("mantle.work.effort.WorkEffort", { workEffortId: waiting_ }).statusId })
+        move(statusId, "WeInProgress", { transitionName: "Resume" })
+        sys(() => {
+            ec.entity.find("mantle.work.effort.WorkTypeFlow").condition("statusFlowId", statusFlowId).deleteAll()
+            call("mantle.work.WorkEffortServices.delete#WorkEffort", { workEffortId: waiting_, deleteWorkEffortParties: true })
+        })
         const statusForm = render("apps/Projects/Settings/Workflows/Status", { statusFlowId, statusId })
         const refused = {
             sameName: go("createFlow", { description: "boss_test checked" }).errors, markup: go("createFlow", { description: "A <b>" }).errors, from: go("createFlow", { description: "BOSS_TEST X", fromFlowId: "WorkEffortOther" }).errors,
@@ -188,27 +201,42 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
         try {
             joe = as("joe.developer", () => ({ errors: [go("createFlow", { description: "BOSS_TEST Joe" }), go("updateFlow", { statusFlowId, ended: "Y" }), go("setFirst", { statusFlowId, statusId: "WeApproved", isFirst: "Y" }),
                 go("updateStatus", { description: "BOSS_TEST Joe" }), go("deleteStatus", { statusId }), move("WeInReview", "WeComplete", { withRoles: "Y", roles: [] })].map((answer) => answer.errors),
-                page: render("apps/Projects/Settings/Workflows", { statusFlowId }) }))
+                counts: Object.fromEntries(page("Default").flowList.map((flow) => [flow.statusFlowId, flow.projectCount])), page: render("apps/Projects/Settings/Workflows", { statusFlowId }) }))
         } finally {
             sys(() => ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll())
         }
         // ended: offered no more, and there for the projects that have it
         const ended = go("updateFlow", { statusFlowId, ended: "Y" }).errors
+        refused.fromEnded = go("createFlow", { description: "BOSS_TEST X", fromFlowId: statusFlowId }).errors
         const offered = sys(() => ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js").choices().map((flow) => flow.statusFlowId))
-        const taken = [move("WeInProgress", statusId, { remove: "Y" }), move(statusId, "WeInProgress", { remove: "Y" }), go("deleteStatus", { statusId })].map((answer) => answer.errors)
+        const taken = [move("WeInProgress", statusId, { remove: "Y" }), move(statusId, "WeInProgress", { remove: "Y" })].map((answer) => answer.errors)
+        // the item's history has the status, which is then kept for its name; one that was never used goes
+        taken.push(go("deleteStatus", { statusId }).errors.includes("of its history: it stays"))
+        go("updateStatus", { description: "BOSS_TEST Unused" })
+        const unused = sys(() => ec.entity.find("moqui.basic.StatusItem").condition("description", "BOSS_TEST Unused").one()).statusId
+        taken.push(go("deleteStatus", { statusId: unused }).errors)
         const kept = sys(() => ec.entity.find("mantle.work.effort.WorkFlowMoveRole").condition("statusFlowId", statusFlowId).count())
         sys(() => {
             for (const entity of ["mantle.work.effort.WorkFlowMoveRole", "mantle.work.effort.WorkFlow", "moqui.basic.StatusFlowTransition", "moqui.basic.StatusFlowItem", "moqui.basic.StatusFlow"])
                 ec.entity.find(entity).condition("statusFlowId", statusFlowId).deleteAll()
+            ec.entity.find("moqui.basic.StatusItem").condition("statusId", statusId).deleteAll()
         })
-        return { made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone: one("moqui.basic.StatusItem", { statusId }) == null }
+        return { leftBefore, statusId, last, goesOn, made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone: one("moqui.basic.StatusItem", { statusId: unused }) == null }
     },
-    then({ made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone }) {
+    then({ leftBefore, statusId, last, goesOn, made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone }) {
         made.errors == ""
         waiting == ""
         errors.filter((error) => error) == []
         stops == "No move leads out of: BOSS_TEST Waiting"
         shown.stopText == null
+        leftBefore == [`${statusId} Open items in BOSS_TEST Waiting: 1. With no move out of it each can go to any open status of the flow`]
+        last.includes("BOSS_TEST Waiting to In Progress taken out. Open items in BOSS_TEST Waiting: 1.")
+        goesOn == "WeInProgress"
+        shown.statusList.find((status) => status.statusId == statusId).colorText == "Amber"
+        form.output.includes("Anyone who may change the item can also move it to Complete from: In Progress, In Testing")
+        refused.fromEnded.includes("not a status flow that projects take")
+        // Joe does not see every project
+        joe.counts.Default.includes(" and others")
         shown.transitionList.find((move) => move.statusId == "WeInReview" && move.toStatusId == "WeComplete").whoText == "Quality Lead on the project, Reporter of the item"
         shown.transitionList.find((move) => move.statusId == "WeInPlanning" && move.toStatusId == "WeInProgress").whoText == "Anyone who may change the item"
         shown.statusList.filter((status) => status.isFirst).map((status) => status.statusId) == ["WeInPlanning"]
@@ -230,7 +258,7 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
         !joe.page.output.includes("New flow")
         ended == ""
         !offered.includes(statusFlowId)
-        taken == ["", "", ""]
+        taken == ["", "", true, ""]
         kept == 2
         gone
     },

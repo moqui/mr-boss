@@ -940,9 +940,11 @@ around them. Ranks (`sequenceNum`) order the children of one parent, so a tree r
 Hold, Complete, Closed, Cancelled) and the new `WorkEffortDevelopment`, which adds In Review and In Testing between
 In Progress and Complete for software teams. The flow holds whatever changes the status (`WorkRules.js` in Mantle: the
 `WorkItemFlow` rule on WorkEffort, and the services that ask first); another flow's move does not open it, and other kinds of
-work keep to their own services. An item whose status its flow has not, after its project took another flow, goes to any open
-status of the flow. A move may be kept for roles on the project or on the item (`WorkFlowMoveRole`); the project's managers and
-an administrator of Projects make every move of the flow, and nobody one that it has not. A person makes an item in one of
+work keep to their own services. An item whose status its flow has not, after its project took another flow, or that no move
+leaves, goes to any open status of the flow but those that a kept move leads to. A move may be kept for roles on the project or on the item (`WorkFlowMoveRole`); the project's managers and
+an administrator of Projects make every move of the flow, and nobody one that it has not. Another type, project or flow of
+its own is no way round a kept move: once work on the item has begun, a manager gives it one. Nor is a role on the item: a manager
+says who is the reporter or the owner where a move is kept for them. A person makes an item in one of
 the flow's first statuses (`StatusFlowItem`), any open one when none is marked. Complete and Cancelled ask for a resolution (`WerCompleted`,
 `WerWontComplete`, `WerDuplicate`, `WerCannotReproduce`, `WerInsufficient`, `WerIncomplete`). **Priority** is
 1–9, shown in Commons' bands (high 1–3, normal 4–6, low 7–9) with the number kept. **Estimates** are hours by
