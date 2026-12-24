@@ -71,6 +71,10 @@ merged cases are closed, say where they went, and their customer replies go to t
 case's clock starts when the earliest chosen message came in; a manager may set another start with a reason. Nothing
 is copied, and the original case stays open.
 
+The new case's queue, and that of **Open a follow-up case**, may be any queue of the organization, also one whose team you
+are not in. You may then not see the new case: the page stays on the first one and says to which queue the part went, and
+its lineage names the new case and its queue without a link. Give the team what it needs in the description.
+
 ### Case summary
 
 **Case summary** shows the **Customer copy** or the **Internal summary** to print. The customer copy has only the

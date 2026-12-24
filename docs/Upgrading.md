@@ -55,6 +55,13 @@ A case's page in Commerce lists what was said with the customer. The case's inte
 Service only, and Commerce opens no notes and files panel of a request. Store staff can still write an internal note there,
 for the people who work the case. Somebody who has to read them needs Customer Service.
 
+## A part of a case goes to another team's queue (December 2026)
+
+Nothing to load. In Customer Service, **Split into a new case** and **Open a follow-up case** offer every queue of the case's
+organization, also one whose team the agent is not in and a restricted one. Who does not see the new case stays on the first
+one, which says to which queue the part went. Moving and assigning a whole case is as before. More in mr-mantle
+`docs/Upgrading.md`.
+
 ## A separation closes the account (December 2026)
 
 **Close their account** in People's Separation is ticked at first (mr-mantle `docs/Upgrading.md`). Untick it for somebody who

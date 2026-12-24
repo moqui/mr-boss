@@ -785,6 +785,17 @@ const choiceSources = {
             .sort((a, b) => a.label.localeCompare(b.label))
         return options.slice(0, choiceLimit)
     },
+    // the queues a part of a case goes to (SplitCase, a follow-up): every current one of the case's organization, one of the
+    // user's, also a queue whose team they are not in (Mantle's split#Case and create#FollowUpCase take it)
+    handoverQueues: (userScope, term, selected, p) => {
+        if (!p.organizationPartyId || !vendorIds(userScope).includes(p.organizationPartyId)) return []
+        return currentQueues()
+            .filter(queue => queueOwner(queue.requestCategoryId) === p.organizationPartyId)
+            .map(({requestCategoryId}) => ({value: requestCategoryId, label: queueName(requestCategoryId)}))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .sort((a, b) => a.label.localeCompare(b.label))
+            .slice(0, choiceLimit)
+    },
     teams: (userScope, term, selected) => {
         const factory = ec.entity.conditionFactory
         let query = checkedFind("mantle.party.PartyDetailAndRole", {roleTypeId: "OrgTeam"}).selectField("partyId").limit(choiceLimit)
