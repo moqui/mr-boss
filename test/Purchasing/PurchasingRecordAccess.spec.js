@@ -367,8 +367,9 @@ feature("a purchase request's detail is its requester's and organization's, and 
 })
 
 // A purchase request for a project opens for its organization's buyers and approvers who are not on the project, in the record
-// check, its detail, its record link and the palette. It stays closed to a reader and a requester who are not on the project,
-// to another organization's reader, and to the buyer when it is another organization's or in a queue kept from them.
+// check, its detail, its record link, the palette and the Purchase requests list. It stays closed to a reader and a requester
+// who are not on the project, to another organization's reader, and to the buyer when it is another organization's or in a queue
+// kept from them. Its own requester opens and lists it. An RFQ for a project stays the project's.
 feature("a purchase request for a project opens for its organization's buyers and approvers who are not on the project", {
     when() {
         const problems = []
@@ -399,7 +400,10 @@ feature("a purchase request for a project opens for its organization's buyers an
                 visibilityEnumId: "SqvRestricted",
                 fromDate: ec.user.nowTimestamp
             })
+            const requester = ec.entity.find("moqui.security.UserAccount").condition("username", users.requester).one()
             return {
+                own: file(ids.organizationId, {filedByPartyId: requester.partyId}),
+                rfq: file(ids.organizationId, {requestTypeEnumId: "RqtPurchaseRfq"}),
                 project: file(ids.organizationId),
                 other: file(ids.otherOrganizationId),
                 queued: file(ids.organizationId, {requestCategoryId: queueId})
@@ -409,24 +413,30 @@ feature("a purchase request for a project opens for its organization's buyers an
         const asked = (user, body) =>
             asUser(user, () => ec.artifactExecution.runAsUser("component://mr-boss/screen/Purchasing.xml", body))
         const purchasing = () => ec.resource.script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
+        const listed = requestId =>
+            invoke("ironstone.purchasing.RequestServices.find#PurchaseRequests", {text: name, pageSize: 100}).requestRows.some(
+                row => row.requestId === requestId
+            )
         const paths = (user, requestId) =>
             asked(user, () => ({
                 check: refusal(access + "check#Record", {recordType: "request", recordId: requestId}),
                 detail: refusal("ironstone.purchasing.RequestServices.get#RequestDetail", {appRoot: "Purchasing", requestId}),
                 kind: purchasing().requestKind(requestId),
                 link: purchasing().recordLink("request", requestId),
+                listed: listed(requestId),
                 found: invoke(access + "search#Records", {text: name, limit: 20}).rows.some(row =>
                     row.url.endsWith("=" + requestId)
                 )
             }))
         const opens = (who, user, requestId) => {
             const r = paths(user, requestId)
-            if (r.check || r.detail || r.kind !== "request" || !r.link || !r.found)
+            if (r.check || r.detail || r.kind !== "request" || !r.link || !r.found || !r.listed)
                 problems.push(`${who} is kept from it: ${JSON.stringify(r)}`)
         }
         const closed = (who, user, requestId) => {
             const r = paths(user, requestId)
-            if (!r.check.includes("RECORD_UNAVAILABLE") || !r.detail.includes("RECORD_UNAVAILABLE") || r.link || r.found)
+            const refusals = [r.check, r.detail].every(message => message.includes("RECORD_UNAVAILABLE"))
+            if (!refusals || r.link || r.found || r.listed)
                 problems.push(`${who} reaches it: ${JSON.stringify(r)}`)
         }
         opens("the buyer", users.buyer, made.project)
@@ -436,6 +446,10 @@ feature("a purchase request for a project opens for its organization's buyers an
         closed("another organization's reader", users.services, made.project)
         closed("the buyer, of another organization's request,", users.buyer, made.other)
         closed("the buyer, of a request in a restricted queue,", users.buyer, made.queued)
+        const own = paths(users.requester, made.own)
+        if (own.check || own.detail || !own.listed) problems.push(`the requester is kept from their own: ${JSON.stringify(own)}`)
+        const rfq = asked(users.buyer, () => purchasing().requestKind(made.rfq))
+        if (rfq !== null) problems.push(`the buyer not on the project is given its RFQ: ${rfq}`)
         // the same reader opens the organization's request that is for no project
         const reader = asked(users.read, () => refusal(access + "check#Record", {recordType: "request", recordId: ids.requestId}))
         if (reader !== "") problems.push(`the reader is refused a request for no project: ${reader}`)
