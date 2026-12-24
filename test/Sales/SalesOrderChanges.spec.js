@@ -178,7 +178,11 @@ feature("OrderChangeDetail shows a commercial change in Sales with Apply and its
                     }).url || ""
             )
         )
-        return {
+        const conflicts = attempt(users.approver, C + "preview#OrderChange", {requestId: change.requestId}).preview.conflicts
+        const {conflictsOf} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderPageApps.js")
+        const owners = appRoot => conflictsOf(appRoot, conflicts).filter(row => row.message.includes("owner (Sales)")).length
+        const seen = {
+            owners: [owners("Sales"), owners("CustomerService")].join(" "),
             saved: change,
             detail: asUser(users.change, () => page("Orders/OrderChangeDetail", {requestId: change.requestId})),
             operator: applyWith(users.change),
@@ -186,8 +190,30 @@ feature("OrderChangeDetail shows a commercial change in Sales with Apply and its
             rep: applyWith(users.rep),
             link
         }
+        // a promotion's line of a product, which a new change does not offer
+        const promotion = {orderId, orderItemSeqId: "90"}
+        system(() =>
+            invoke("create#mantle.order.OrderItem", {
+                ...promotion,
+                orderPartSeqId: "01",
+                itemTypeEnumId: "ItemPromoDiscount",
+                productId: "DEMO_1_1",
+                isPromo: "Y",
+                quantity: 1,
+                unitAmount: 0
+            })
+        )
+        const offered = asUser(
+            users.change,
+            () => system(() => invoke("ironstone.sales.ContextServices.get#Choices", {choice: "orderLines", orderId})).options
+        ).map(row => row.value)
+        system(() => ec.entity.find("mantle.order.OrderItem").condition(promotion).deleteAll())
+        return {...seen, offered: offered.join(" ")}
     },
-    then({saved, detail, operator, orderDesk, rep, link}) {
+    then({owners, offered, saved, detail, operator, orderDesk, rep, link}) {
+        // the approver is told whose the change is in Customer Service, not in Sales
+        owners == "0 1"
+        offered == "01"
         saved.error == ""
         detail.errors.length == 0
         !detail.output.includes("Error rendering")

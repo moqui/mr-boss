@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (term && !(String(room.facilityName || '') + ' ' + (site || '')).toLowerCase().includes(term)) continue
                     if (minCapacity > 0 && !(room.capacity != null && toNumber(room.capacity) >= minCapacity)) continue
                     const approvers = Array.from(new Set(Array.from(ec.entity.find('mantle.facility.FacilityParty').condition('facilityId', room.facilityId)
-                            .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()).map((row) => row.partyId)))
+                            .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).disableAuthz().list()).map((row) => row.partyId)))
                     resourceList.push(Object.assign({resourceType: 'room', resourceId: room.facilityId, key: 'room|' + room.facilityId,
                         name: room.facilityName || room.facilityId, typeLabel: L('Meeting room'), icon: 'sym_o_meeting_room', site: site,
                         description: room.description || null, capacity: room.capacity != null ? toNumber(room.capacity) : null,
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const site = siteOf(asset.facilityId)
                     if (term && !(String(asset.assetName || '') + ' ' + (site || '')).toLowerCase().includes(term)) continue
                     const approvers = Array.from(new Set(Array.from(ec.entity.find('mantle.product.asset.AssetPartyAssignment').condition('assetId', asset.assetId)
-                            .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()).map((row) => row.partyId)))
+                            .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).disableAuthz().list()).map((row) => row.partyId)))
                     const classLabel = asset.classEnumId ? ec.entity.find('moqui.basic.Enumeration').condition('enumId', asset.classEnumId).useCache(true).one()?.description : null
                     resourceList.push(Object.assign({resourceType: 'equipment', resourceId: asset.assetId, key: 'equipment|' + asset.assetId,
                         name: asset.assetName || asset.assetId, typeLabel: classLabel || L('Equipment'), icon: 'sym_o_devices', site: site,
@@ -126,6 +126,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="bookingList" type="List"/><parameter name="failedSources" type="List"/></out-parameters>
         <actions><script><![CDATA[
+            // the bookings get#FullCalendarData answered, past the user's filters: one they are not on is Busy (mr-mantle WorkRows.js)
+            const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             const L = (value) => ec.l10n.localize(value)
             const cf = ec.entity.conditionFactory
             bookingList = []
@@ -151,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
             // a booking's time where its resource is, when that is another zone than the user's (the room's facility, the
             // equipment's facility; TimeZones.js)
             const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')
+            const shownToAll = ec.resource.script('component://mr-mantle/service/mantle/work/WorkScope.js').allUsers()
             for (const key of keyList) {
                 const at = key.indexOf('|')
                 const type = key.substring(0, at)
@@ -172,13 +175,13 @@ along with this software (see the LICENSE.md file). If not, see
                         type === 'room' ? {facilityId: id} : {assetId: id})).call()
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                     for (const event of Array.from(out?.eventList || [])) {
-                        if (!rows.has(event.workEffortId)) rows.set(event.workEffortId, ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', event.workEffortId)
-                                .selectField('workEffortId,ownerPartyId,visibilityEnumId').one())
+                        if (!rows.has(event.workEffortId)) rows.set(event.workEffortId, eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', event.workEffortId)
+                                .selectField('workEffortId,ownerPartyId,organizationPartyId,visibilityEnumId').one())
                         const row = rows.get(event.workEffortId)
                         const mine = !!partyId && row?.ownerPartyId === partyId
-                        const onIt = mine || (!!partyId && ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', event.workEffortId)
+                        const onIt = mine || (!!partyId && eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', event.workEffortId)
                                 .condition('partyId', partyId).condition(cf.makeConditionDate('fromDate', 'thruDate', null)).count() > 0)
-                        const seen = onIt || row?.visibilityEnumId === 'WevAllUsers'
+                        const seen = onIt || shownToAll.sees(row)
                         const info = statusInfo[event.bookingStatusId] || ['Booked', 'primary']
                         if (!seen) hidden.set(event.workEffortId, event.title)
                         bookingList.push({resourceKey: key, key: key + '|' + event.workEffortId + '|' + event.startMillis, workEffortId: event.workEffortId,
@@ -209,7 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
                 try {
                     const managed = ec.service.sync().name('mantle.work.EventServices.get#ManagedEvents').parameters({workEffortIdList: others}).call()?.managedMap || {}
                     const editCalendarsOf = new Map()
-                    for (const link of ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition(cf.makeCondition('workEffortId', 'in', others.filter((id) => !managed[id])))
+                    for (const link of eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition(cf.makeCondition('workEffortId', 'in', others.filter((id) => !managed[id])))
                             .selectField('workEffortId,calendarId,viewOnly').list())
                         if (link.viewOnly !== 'Y') editCalendarsOf.set(link.workEffortId, (editCalendarsOf.get(link.workEffortId) || []).concat([link.calendarId]))
                     const calendarIds = Array.from(new Set([].concat(...Array.from(editCalendarsOf.values()))))
@@ -312,6 +315,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="eventCancelled" type="Boolean"/></out-parameters>
         <actions><script><![CDATA[
+            // the event's rows past the user's filters, once cancel#ResourceBooking below has checked it (mr-mantle WorkRows.js)
+            const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             const L = (value) => ec.l10n.localize(value)
             const cf = ec.entity.conditionFactory
             eventCancelled = false
@@ -320,16 +325,16 @@ along with this software (see the LICENSE.md file). If not, see
             ec.service.sync().name('mantle.work.EventServices.cancel#ResourceBooking').parameters({workEffortId: workEffortId,
                 facilityId: isRoom ? resourceId : null, assetId: isRoom ? null : resourceId, workEffortAssetAssignId: workEffortAssetAssignId}).call()
             if (ec.message.hasError()) return
-            const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
+            const row = eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             const partyId = ec.user.userAccount?.partyId
             if (row?.sourceReferenceId === 'BossBooking' && row.statusId !== 'WeCancelled') {
-                const others = ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId)
+                const others = eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId)
                         .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).condition(cf.makeCondition('partyId', 'not-equals', partyId)).count()
-                const rooms = ec.entity.find('mantle.work.effort.WorkEffortFacility').condition('workEffortId', workEffortId).count()
+                const rooms = eventRows.find('mantle.work.effort.WorkEffortFacility').condition('workEffortId', workEffortId).count()
                 const nowMs = Number(String(ec.user.nowTimestamp))
-                const assets = Array.from(ec.entity.find('mantle.work.effort.WorkEffortAssetAssign').condition('workEffortId', workEffortId).list())
+                const assets = Array.from(eventRows.find('mantle.work.effort.WorkEffortAssetAssign').condition('workEffortId', workEffortId).list())
                         .filter((assign) => assign.thruDate == null || Number(String(assign.thruDate)) > nowMs).length
-                if (!others && !rooms && !assets) { row.set('statusId', 'WeCancelled'); row.update(); eventCancelled = true }
+                if (!others && !rooms && !assets) { row.set('statusId', 'WeCancelled'); eventRows.save(row); eventCancelled = true }
             }
             message = L('Booking cancelled')
         ]]></script></actions>

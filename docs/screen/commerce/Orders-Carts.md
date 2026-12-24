@@ -1,8 +1,9 @@
 ## Store orders, carts and recovery
 
 A cart is an order a shopper has not submitted yet. When the shopper checks out and pays, the cart is placed as an
-order and shows under Orders; until then it shows under Carts. Orders and Carts are for store operators, subscription
-operators and the Commerce administrator.
+order and shows under Orders; until then it shows under Carts. Orders and Carts are for store managers, store operators,
+subscription operators and the Commerce administrator. No one changes an order here: **Order again** starts a new cart
+from it, for operators and the administrator. A store manager reads the orders of their stores, with the amounts.
 
 ### Orders
 
@@ -10,8 +11,19 @@ operators and the Commerce administrator.
 **Status**, **Attention** (payment hold, any hold, cancellation requested, placement waiting, notice not delivered) and
 **Payment** (unpaid, promised, authorized, paid, payment hold, no charge, not due). The payment and fulfillment columns are
 worked out from the order's payments, invoices and shipments; a cancelled or rejected order's payment is **Not due**.
-A payment hold is Accounting's to release; a cancellation request is Customer Service's. A row whose placement is waiting
+The buttons at the top show what needs attention, with how many orders of what you look for it has; on a wide screen a
+row opens beside the list with **Peek**. A payment hold is Accounting's to release; a cancellation request is Customer Service's. A row whose placement is waiting
 opens its cart, the others the order.
+
+### An order
+
+An order's page is to read: its facts and stages, what needs attention (a hold and who releases it, a change or
+cancellation the customer asked for, a late or unpaid order), the items and how far each is shipped, the delivery, the
+payments, and the linked cases, returns, invoices and notices with whether each notice was delivered. Under **More**,
+**Open in Customer Service** and **Open in Accounting** open the same order there, if you may.
+
+**Order again** makes a new open order for the customer with the items the store still sells, at today's prices. No
+payment is copied and nothing is placed or charged. A store manager does not have it.
 
 ### Checkout states
 

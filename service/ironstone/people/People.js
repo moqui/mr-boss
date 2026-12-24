@@ -1355,8 +1355,9 @@ choiceSources.benefitTypes = (userScope, term, selected) => {
     )
 }
 // P24: hours for pay's pay groups (a payroll reader's every group of the employers in scope, a manager's the groups their reports
-// are paid in now), a group's prepared periods (newest first; for a reader of the group), and an employment's employee advances
-// (a payroll reader's, by their purpose and dates; never an amount). Mantle checks each again where it is used.
+// are paid in now by the employer they manage them at), a group's prepared periods (newest first; for a reader of the group), and
+// an employment's employee advances (a payroll reader's, by their purpose and dates; never an amount). Mantle checks each again
+// where it is used. A manager's are read past the filters, which find pay records for who has a right to them alone.
 const hoursGroupIds = userScope => {
     const G = "mantle.humanres.payroll.PayrollGroup"
     if (userScope.capabilities.payrollView)
@@ -1369,16 +1370,19 @@ const hoursGroupIds = userScope => {
             : []
     const reportIds = Array.from(userScope.people.reportPartyIds || [])
     if (!userScope.capabilities.team || !reportIds.length) return []
+    const lines = userScope.people.reportLines || {}
     return Array.from(
         new Set(
             Array.from(
-                checkedFind("mantle.humanres.payroll.PayrollAssignment")
+                find("mantle.humanres.payroll.PayrollAssignment")
                     .condition("partyId", "in", reportIds)
                     .condition("isPrimary", "Y")
                     .conditionDate("fromDate", "thruDate", null)
-                    .selectField("payrollGroupId")
+                    .selectField("partyId,organizationPartyId,payrollGroupId")
                     .list()
-            ).map(row => row.payrollGroupId)
+            )
+                .filter(row => Array.from(lines[row.partyId] || []).includes(row.organizationPartyId))
+                .map(row => row.payrollGroupId)
         )
     )
 }
@@ -1388,7 +1392,7 @@ choiceSources.hoursGroups = (userScope, term, selected) => {
     const G = "mantle.humanres.payroll.PayrollGroup"
     const label = row => (row.groupName || row.payrollGroupId) + " · " + organizationName(row.organizationPartyId)
     const rows = Array.from(
-        searched(checkedFind(G).condition("payrollGroupId", "in", ids), term, ["groupName"])
+        searched(find(G).condition("payrollGroupId", "in", ids), term, ["groupName"])
             .orderBy("^groupName")
             .limit(choiceLimit)
             .list()
@@ -1397,14 +1401,14 @@ choiceSources.hoursGroups = (userScope, term, selected) => {
         rows.map(row => ({value: row.payrollGroupId, label: label(row)})),
         selected,
         id => ids.includes(id),
-        id => label(checkedOne(G, {payrollGroupId: id}) || {payrollGroupId: id})
+        id => label(one(G, {payrollGroupId: id}) || {payrollGroupId: id})
     )
 }
 choiceSources.payPeriods = (userScope, term, selected, p) => {
     const payrollGroupId = p?.payrollGroupId || null
     if (!payrollGroupId || !hoursGroupIds(userScope).includes(payrollGroupId)) return []
     const links = Array.from(
-        checkedFind("mantle.humanres.payroll.PayrollGroupPeriod").condition("payrollGroupId", payrollGroupId).list()
+        find("mantle.humanres.payroll.PayrollGroupPeriod").condition("payrollGroupId", payrollGroupId).list()
     )
     const periodIds = links.map(row => row.timePeriodId)
     if (!periodIds.length) return []

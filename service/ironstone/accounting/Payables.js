@@ -329,6 +329,7 @@ function orderContext(parameters) {
     const unbilled = lines.some(line => toDecimal(line.quantity).compare(line.billedQuantity) > 0)
     const delivered = shipments.some(row => row.statusId === "ShipDelivered")
     const approved = ["OrderApproved", "OrderSent", "OrderProcessing", "OrderCompleted"].includes(header.statusId)
+    const headers = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderHeaders.js")
     return {
         orderFound: true,
         orderId,
@@ -339,8 +340,18 @@ function orderContext(parameters) {
             kindText: payable ? "Purchase order" : "Sales order",
             counterpartyId,
             counterpartyName: names[counterpartyId] || counterpartyId,
-            statusDescription: lib.statusText(header.statusId),
-            totalText: money(header.grandTotal, header.currencyUomId),
+            facts: headers.factRows([
+                {label: "Total", text: money(header.grandTotal, header.currencyUomId), main: true},
+                {label: payable ? "Supplier reference" : "Customer reference", text: part.otherPartyOrderId},
+                {
+                    label: header.placedDate ? "Placed" : "Entered",
+                    text: policy.dateText(header.placedDate || header.entryDate)
+                }
+            ]),
+            stages: headers.stagesOf(
+                {orderId, statusId: header.statusId, placed: !!header.placedDate, approved: !!header.approvedDate},
+                payable ? "purchaseOrder" : "salesOrder"
+            ),
             lines,
             invoices: invoiceRows(invoiceIds, organizationPartyId),
             payments,

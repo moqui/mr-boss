@@ -840,13 +840,13 @@ along with this software (see the LICENSE.md file). If not, see
                     : row.sheetStatusId === 'TmshApproved' ? [L('Approved'), 'positive'] : row.sheetStatusId === 'TmshCompleted' ? [L('Submitted'), 'info']
                     : row.returned ? [L('Returned'), 'warning'] : [L('Open'), 'grey-7']
             const recordBase = ec.service.sync().name('ironstone.projects.TimeServices.get#TimeLinks').parameters({appRoot: appRoot || null}).call()?.recordBase || null
-            const itemUrl = (row) => !row.workEffortId || !recordBase ? null : recordBase + (row.workEffortTypeEnumId === 'WetProject' ? '/Projects/ProjectDetail?workEffortId='
+            const itemUrl = (row) => !row.workEffortId || !recordBase || row.itemHidden ? null : recordBase + (row.workEffortTypeEnumId === 'WetProject' ? '/Projects/ProjectDetail?workEffortId='
                     : '/WorkItems/WorkItemDetail?workEffortId=') + encodeURIComponent(row.workEffortId)
             rowList = Array.from(out.rowList || []).map((row) => {
                 const [statusLabel, statusColor] = statusOf(row)
                 return Object.assign({}, row, {dateText: fmt(row.fromDate, 'EEE, MMM d'), dayText: fmt(row.fromDate, 'yyyy-MM-dd'),
                     spanText: row.fromDate == null ? '' : fmt(row.fromDate, 'HH:mm') + '–' + (row.running ? '' : fmt(row.thruDate, 'HH:mm')),
-                    hoursText: row.running ? L('running') : n(row.hours), breakText: row.breakHours ? n(row.breakHours) : '', itemText: row.workEffortId ? row.workEffortId + ' ' + row.workEffortName : L('No work item'),
+                    hoursText: row.running ? L('running') : n(row.hours), breakText: row.breakHours ? n(row.breakHours) : '', itemText: row.workEffortId ? [row.workEffortId, row.workEffortName].filter((part) => part).join(' ') : L('No work item'),
                     itemUrl: itemUrl(row), projectUrl: row.rootWorkEffortId && recordBase ? recordBase + '/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(row.rootWorkEffortId) : null,
                     billableText: row.billable ? L('Billable') : L('Not billable'), statusLabel: statusLabel, statusColor: statusColor,
                     clientRateText: ratesShown ? money2(row.clientHourRate) : '', clientAmountText: ratesShown ? money2(row.clientAmount) : '',
@@ -958,7 +958,8 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.addError(L('The worker rate of an employee\'s time is their pay: only payroll sets it')); return }
                 delete changes.vendorHourRate
             }
-            ec.service.sync().name('update#mantle.work.time.TimeEntry').parameters(changes).call()
+            // past the user's filters: managesMoney and find#TimeEntryRows above have answered for the entry
+            ec.service.sync().name('update#mantle.work.time.TimeEntry').parameters(changes).disableAuthz().call()
             if (!ec.message.hasError()) message = L('Rates saved')
         ]]></script></actions>
     </service>
@@ -1063,9 +1064,9 @@ along with this software (see the LICENSE.md file). If not, see
                 byPerson: Array.from(totals.byPerson || []).map((row) => Object.assign({}, row, {hoursText: n(row.hours), billableText: n(row.billableHours), pct: pct(row.hours, totals.hours)})),
                 byWorkType: Array.from(totals.byWorkType || []).map((row) => Object.assign({}, row, {hoursText: n(row.hours), pct: pct(row.hours, totals.hours)})),
                 byItem: Array.from(totals.byItem || []).slice(0, 15).map((row) => Object.assign({}, row, {hoursText: n(row.hours), estimateText: row.estimate == null ? '' : n(row.estimate),
-                    over: row.estimate != null && row.hours > row.estimate, url: row.workEffortId ? (row.workEffortId === workEffortId ? null
+                    over: row.estimate != null && row.hours > row.estimate, url: row.workEffortId && !row.itemHidden ? (row.workEffortId === workEffortId ? null
                         : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(row.workEffortId)) : null,
-                    label: row.workEffortId === workEffortId ? L('The project itself') : (row.workEffortId ? row.workEffortId + ' ' + row.name : row.name)})),
+                    label: row.workEffortId === workEffortId ? L('The project itself') : [row.workEffortId, row.name].filter((part) => part).join(' ')})),
                 itemsCut: Array.from(totals.byItem || []).length > 15,
                 canUpdateRates: !!access.canManage && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()}
         ]]></script></actions>

@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- PaymentDetail's Gateway tab: the payment's gateway, each answer it gave, and Check with the gateway, which settles a
     pending answer (mantle.account.PaymentServices.lookup#PaymentGatewayDetails). Where the gateway has no lookup, or a day after the
-    send still cannot tell, Record the outcome settles the operation (record#PaymentGatewayOutcome). The gateway actions are in the
-    payment header. It reads the payment when the client loads the tab alone. -->
+    send still cannot tell, Record the outcome settles the operation (record#PaymentGatewayOutcome), as it does the capture of an
+    authorized payment that its gateway can do nothing more with. The gateway actions are in the payment header. It reads the payment when the client loads the tab alone. -->
 <!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -79,13 +79,13 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="outcome">
                                     <default-field title="The gateway">
                                         <radio>
-                                            <option key="done" text="Approved it"/>
-                                            <option key="notDone" text="Did not approve it"/>
+                                            <option key="done" text="${financePayment.outcomeTexts.done}"/>
+                                            <option key="notDone" text="${financePayment.outcomeTexts.notDone}"/>
                                         </radio>
                                     </default-field>
                                 </field>
                                 <field name="referenceNum">
-                                    <default-field title="Gateway reference" tooltip="Needed for an authorization the gateway approved">
+                                    <default-field title="Gateway reference" tooltip="Needed for an authorization or a refund the gateway made">
                                         <text-line/>
                                     </default-field>
                                 </field>
@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <form-single name="OpenGatewayOperation" map="financePayment.openOperation">
                                     <field name="paymentOperationEnumId">
-                                        <default-field title="Sent, not answered">
+                                        <default-field title="${financePayment.openOperation.authorized ? 'Not made' : 'Sent, not answered'}">
                                             <display-entity entity-name="moqui.basic.Enumeration"/>
                                         </default-field>
                                     </field>

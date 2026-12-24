@@ -41,7 +41,11 @@ feature(
             own.output.includes("SalesQuoteFiles")
             // the customer, opportunity and approval rules links are screen links, not plain //Sales URLs (PPL-UI-001 sweep)
             hostHrefs(own.output) == []
-            linkTo(own.output, "Sales/Accounts/Customer360", {subscreens: true}).includes("customerPartyId=" + ids.accounts.wingtip)
+            linkTo(own.output, "Sales/Accounts/Customer360", {subscreens: true}).includes(
+                "customerPartyId=" + ids.accounts.wingtip
+            )
+            own.output.includes("SalesQuoteStatusBar")
+            own.output.includes("Customer and terms") && own.output.includes("Changes log")
             // P9: the Approval box, Retail's discount rule met by the entered refit price
             own.output.includes("Discount at or beyond")
             // P10: a draft with lines proposes as its primary; Print and Copy in More
@@ -57,7 +61,9 @@ feature(
             // 2 × 1,200 + 450 + 80 freight, taxed 6.1 %: 178.73 tax, 3,108.73 total
             storeless.output.includes("178.73")
             storeless.output.includes("3,108.73")
-            other.output.includes("Quote or order BOSS_SAL_QTE_WINGTIP is not available")
+            other.output.includes(
+                "Order BOSS_SAL_QTE_WINGTIP is not available: it does not exist, or it is not a quote or order you see in Sales"
+            )
             !other.output.includes("Demo Product One-One")
         }
     }

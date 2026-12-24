@@ -799,13 +799,17 @@ recordKinds.orderChange = {
     read: (userScope, requestId) => {
         const request = one("mantle.order.RequestAndOrderChange", {requestId})
         if (!request || request.requestTypeEnumId !== "RqtOrderChange" || !request.orderId) return null
-        if (["OckCancel", "OckSubstitute"].includes(request.orderChangeKindEnumId)) return null
+        const decides = () =>
+            ec.resource.script("component://mr-mantle/service/mantle/order/OrderChanges.js").isApprover(request.requestId)
+        // Customer Service's own kinds open here only for who decides one by Sales' order rules
+        if (["OckCancel", "OckSubstitute"].includes(request.orderChangeKindEnumId) && !decides()) return null
         const part = Array.from(
             find("mantle.order.OrderPart").condition("orderId", request.orderId).orderBy("orderPartSeqId").list()
         )[0]
         if (!part || !covers(userScope, part.vendorPartyId)) return null
         const caps = userScope.capabilities
-        if (!caps.approve && !caps.orderChange && !salesAccess.orderOf(userScope.mantle, request.orderId)) return null
+        if (!caps.approve && !caps.orderChange && !salesAccess.orderOf(userScope.mantle, request.orderId) && !decides())
+            return null
         return {
             organizationPartyId: part.vendorPartyId,
             label: request.requestName || "Order change " + requestId,
@@ -862,13 +866,14 @@ choiceSources.changeOrders = (userScope, term, selected) => {
         orderId => one("mantle.order.OrderHeader", {orderId})?.orderName || orderId
     )
 }
-// A change's order line: the product lines of an order the user sees
+// A change's order line: the product lines of an order the user sees, without those the order works out itself (a promotion's)
 choiceSources.orderLines = (userScope, term, selected, p) => {
     const so = p.orderId ? salesAccess.orderOf(userScope.mantle, p.orderId) : null
     if (!so) return []
     const lower = String(term || "").toLowerCase()
+    const {workedOut} = ec.resource.script("component://mr-mantle/service/mantle/order/OrderChanges.js")
     return Array.from(find("mantle.order.OrderItem").condition("orderId", p.orderId).orderBy("orderItemSeqId").list())
-        .filter(row => row.productId && row.itemTypeEnumId !== "ItemSalesTax")
+        .filter(row => row.productId && !workedOut(row))
         .map(row => ({
             value: row.orderItemSeqId,
             label:

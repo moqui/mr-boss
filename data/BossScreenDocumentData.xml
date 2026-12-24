@@ -352,6 +352,8 @@
             docTitle="Case statuses and service clocks" docLocation="component://mr-boss/docs/screen/customer-service/Case-Status-SLA.md"/>
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Reports/ResponseTimes.xml" docIndex="200"
             docTitle="Case statuses and service clocks" docLocation="component://mr-boss/docs/screen/customer-service/Case-Status-SLA.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Orders.xml" docIndex="200"
+            docTitle="Customers' orders" docLocation="component://mr-boss/docs/screen/customer-service/Customer-Orders.md"/>
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Returns.xml" docIndex="200"
             docTitle="Return authorization and policy" docLocation="component://mr-boss/docs/screen/customer-service/Customer-Returns.md"/>
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml" docIndex="200"

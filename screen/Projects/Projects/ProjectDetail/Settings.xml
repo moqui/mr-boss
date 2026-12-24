@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     the organization's (get#ProjectSettings). Intake (impl-projects.md P5: the mail account and plus tag whose mail makes the
     project's requests, or work items for internal senders, through the project's email rule; the public form on or off, its link
     rotated; the triage assignee and the default request type; ironstone.projects.ProjectRequestServices get#ProjectIntake,
-    save#ProjectIntake, change#IntakeForm). The Billing box comes with P8; components with the plan items of P4. Service: ironstone.projects.ProjectServices get#ProjectSettingsInfo, save#ProjectGeneral, save#ProjectSettingValues,
+    save#ProjectIntake, change#IntakeForm). Components (get#ProjectComponents, add#ProjectComponent, update#ProjectComponent: name, lead and description in place, closed or opened again). Service: ironstone.projects.ProjectServices get#ProjectSettingsInfo, save#ProjectGeneral, save#ProjectSettingValues,
     set#ProjectTemplateFlag, set#ProjectStatus, delete#EmptyProject. -->
 <!-- hemp: mr-boss:outline/ProjectSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -52,6 +52,24 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
+    </transition>
+    <!-- the flow of a type, edited in its row -->
+    <!-- hemp: mr-boss:outline/ProjectSettings#eovph -->
+    <transition name="saveTypeFlow" method="post">
+        <actions>
+            <service-call name="ironstone.projects.ProjectServices.save#ProjectSettingValues" out-map="saveOut" in-map="{workEffortId, typeFlows:{[purposeEnumId]:(value || '')}}"/>
+            <if condition="!ec.message.hasError()"><service-call name="ironstone.projects.ProjectServices.get#ProjectTypeFlow" out-map="flowOut" in-map="{workEffortId, purposeEnumId}"/></if>
+            <script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: flowOut.text, messageInfos: [{type: 'success', message: saveOut.message}]})</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#eovph -->
+    <transition name="typeFlowValue" method="post" read-only="true">
+        <actions>
+            <service-call name="ironstone.projects.ProjectServices.get#ProjectTypeFlow" out-map="flowOut" in-map="{workEffortId, purposeEnumId}"/>
+            <script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {selected: flowOut.value, options: flowOut.options})</script>
+        </actions>
+        <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#en2gw -->
     <transition name="setTemplate" method="post">
@@ -95,6 +113,40 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
 
+    <!-- hemp: mr-boss:outline/ProjectSettings#ecmpn -->
+    <transition name="addComponent" method="post">
+        <actions>
+            <service-call name="ironstone.projects.PlanningServices.add#ProjectComponent" out-map="componentOut" in-map="{workEffortId, name:componentName, leadPartyId, description}"/>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(componentOut.message, 'success')</script></if>
+        </actions>
+        <default-response url="."><parameter name="workEffortId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#ecmpn -->
+    <transition name="closeComponent" method="post">
+        <actions>
+            <service-call name="ironstone.projects.PlanningServices.update#ProjectComponent" out-map="componentOut" in-map="{componentId, closed:closed !== 'N'}"/>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(componentOut.message, 'success')</script></if>
+        </actions>
+        <default-response url="."><parameter name="workEffortId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#ecmpn -->
+    <transition name="saveComponent" method="post">
+        <actions>
+            <service-call name="ironstone.projects.PlanningServices.update#ProjectComponent" out-map="componentOut" in-map="{componentId, field, value:value ?? '', readValue:currentValue ?? ''}"/>
+            <script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: componentOut.valueText, messageInfos: [{type: 'success', message: componentOut.message}]})</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#ecmpn -->
+    <transition name="componentValue" method="post" read-only="true">
+        <actions>
+            <service-call name="ironstone.projects.PlanningServices.get#ProjectComponentField" out-map="fieldOut" in-map="{componentId, field}"/>
+            <script>ec.web.sendJsonResponse(fieldOut.answer || {})</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->
     <transition name="saveIntake" method="post">
         <actions>
@@ -153,10 +205,15 @@ along with this software (see the LICENSE.md file). If not, see
             clientAccessValue = Object.assign({workEffortId: workEffortId, box: 'clientAccess'}, info.clientAccess || {})
             codeValue = Object.assign({workEffortId: workEffortId, box: 'code'}, info.code || {})
             typeOptions = info.typeOptions || []
+            flowOptions = info.flowOptions || []
+            typeFlows = info.typeFlows || []
             programOptions = (ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').call()?.projectList || []).filter((option) => option.key !== workEffortId)
             canManageSettings = !!info.canManage
             canChangeSettings = !!info.canChange
             canDelete = !!info.canDelete
+            const components = canChangeSettings ? ec.service.sync().name('ironstone.projects.PlanningServices.get#ProjectComponents').parameters({workEffortId: workEffortId}).call() || {} : {}
+            componentList = Array.from(components.componentList || [])
+            leadOptions = components.leadOptions || []
             statusId = project.statusId
             const sources = info.settingSources || {}
             orgDefaultsText = Object.values(sources).some((source) => source === 'organization') ? ec.l10n.localize('Values not set here come from your organization\'s Projects settings.') : ''
@@ -257,8 +314,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="box"><default-field><hidden/></default-field></field>
                         <field name="workItemTypes"><default-field title="Types offered (in this order)">
                             <drop-down allow-multiple="true"><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
-                        <field name="statusFlowId"><default-field title="Work item flow">
-                            <radio><option key="Default" text="Default"/><option key="WorkEffortDevelopment" text="Development (with In Review and In Testing)"/></radio></default-field></field>
+                        <field name="statusFlowId"><default-field title="Work item flow" tooltip="The statuses an item goes through, and from which to which">
+                            <drop-down><list-options list="flowOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                         <field name="estimateUnit"><default-field title="Estimates in"><radio><option key="hours" text="Hours"/><option key="points" text="Points"/></radio></default-field></field>
                         <field name="severalSprints"><default-field title=" "><check><option key="Y" text="Several active sprints (teams sharing the project)"/></check></default-field></field>
                         <field name="shareNewItems"><default-field title=" "><check><option key="Y" text="New work items are shared with the client"/></check></default-field></field>
@@ -268,6 +325,54 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                     <label type="p" text="${orgDefaultsText}" style="text-caption m-muted q-mb-none" condition="orgDefaultsText"/>
                 </box-body></container-box>
+
+                <container-box><box-header title="Flow of each type"/><box-body-nopad>
+                    <label type="p" text="A type may go through other statuses than the project's items do, such as a review for bug fixes alone." style="m-muted q-pa-sm q-mb-none"/>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#eovph -->
+                    <form-list name="TypeFlows" list="typeFlows" skip-form="true" paginate="false">
+                        <field name="typeText"><default-field title="Type"><display/></default-field></field>
+                        <field name="flowText"><default-field title="Flow">
+                            <editable id="TypeFlow_${purposeEnumId}" text="${flowText}" transition="saveTypeFlow" widget-type="select" parameter-map="{workEffortId, purposeEnumId}">
+                                <editable-load transition="typeFlowValue" parameter-map="{workEffortId, purposeEnumId}"/></editable></default-field></field>
+                    </form-list>
+                </box-body-nopad></container-box>
+
+                <container-box><box-header title="Components"/><box-toolbar>
+                    <container-dialog id="AddComponentDialog" button-text="Component" icon="sym_o_add" width="480" title="A component of ${project.workEffortName}">
+                        <!-- hemp: mr-boss:outline/ProjectSettings#ecmpn -->
+                        <form-single name="AddComponent" transition="addComponent" focus-field="componentName">
+                            <field name="workEffortId"><default-field><hidden/></default-field></field>
+                            <field name="componentName"><default-field title="Name"><text-line size="30"/></default-field></field>
+                            <field name="leadPartyId"><default-field title="Lead (new items are theirs when no one is chosen)"><drop-down allow-empty="true">
+                                <list-options list="leadOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                            <field name="description" from="''"><default-field title="Description"><text-area rows="3" cols="44"/></default-field></field>
+                            <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
+                        </form-single>
+                    </container-dialog>
+                </box-toolbar><box-body-nopad>
+                    <label type="p" text="The parts of what the project makes, one of which a work item may be of. A new item of a component is its lead's when no one is chosen." style="m-muted q-pa-sm q-mb-none"/>
+                    <section name="ComponentRows" condition="componentList.length"><widgets>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#ecmpn -->
+                    <form-list name="ComponentList" list="componentList" skip-form="true" paginate="false">
+                        <field name="name"><default-field title="Component">
+                            <editable id="ComponentName_${componentId}" text="${name}" transition="saveComponent" widget-type="text-line" parameter-map="{workEffortId, componentId, field:'name'}">
+                                <editable-load transition="componentValue" parameter-map="{workEffortId, componentId, field:'name'}"/></editable></default-field></field>
+                        <field name="lead"><default-field title="Lead">
+                            <editable id="ComponentLead_${componentId}" text="${leadText || '–'}" transition="saveComponent" widget-type="select" parameter-map="{workEffortId, componentId, field:'lead'}">
+                                <editable-load transition="componentValue" parameter-map="{workEffortId, componentId, field:'lead'}"/></editable></default-field></field>
+                        <field name="description"><default-field title="Description">
+                            <editable id="ComponentDescription_${componentId}" text="${description || '–'}" transition="saveComponent" widget-type="textarea" parameter-map="{workEffortId, componentId, field:'description'}">
+                                <editable-load transition="componentValue" parameter-map="{workEffortId, componentId, field:'description'}"/></editable></default-field></field>
+                        <field name="openCount" align="right"><default-field title="Open items">
+                            <link url="//Projects/WorkItems/List" text="${openCount}" link-type="anchor" parameter-map="{list:'open', rootWorkEffortId:workEffortId, componentId:componentId}" condition="openCount"/>
+                            <label text="0" type="span" style="m-muted" condition="!openCount"/></default-field></field>
+                        <field name="closed"><default-field title="">
+                            <link url="closeComponent" link-type="hidden-form-link" text="Close" condition="!closed" confirmation="Close ${name}? It is offered no more, and stays on its items."
+                                    parameter-map="{workEffortId:workEffortId, componentId:componentId, closed:'Y'}"/>
+                            <link url="closeComponent" link-type="hidden-form-link" text="Open again" condition="closed" parameter-map="{workEffortId:workEffortId, componentId:componentId, closed:'N'}"/></default-field></field>
+                    </form-list>
+                    </widgets><fail-widgets><label type="p" text="No components yet" style="m-muted q-pa-sm q-mb-none"/></fail-widgets></section>
+                </box-body-nopad></container-box>
 
                 <container-box><box-header title="Intake"/><box-body>
                     <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->

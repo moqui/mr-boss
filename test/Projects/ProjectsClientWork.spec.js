@@ -89,6 +89,7 @@ feature("the client's own project: its lists, timeline and services hold its pro
         sheldon.workItems.output.includes("Customer sign-in")
         sheldon.workItems.output.includes("Sign-in page")
         !sheldon.workItems.output.includes("ACME-3")
+        !sheldon.workItems.output.includes("NewWorkItemDialog")
         !sheldon.workItems.output.includes("ACME-6")
         sheldon.requests.output.includes("Export the portal's users to a spreadsheet")
         sheldon.requests.output.includes("The sign-in page is slow on phones")

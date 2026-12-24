@@ -18,17 +18,39 @@ along with this software (see the LICENSE.md file). If not, see
         tab.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/BulkProgress.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/NewItem.xml"/>
     <section id="shvm2" title="Work items">
         <element id="em5jf" kind="link" label="Open, Assigned to me, Unassigned, Overdue">
             <shows>ready lists, each with its count</shows>
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
         </element>
+        <element id="e3fbr" kind="form" label="Text or key, Project, Type, Assignee, Release, Group by">
+            <interaction>each choice narrows the list at once; every other filter is in the find dialog, where a filter
+                takes several values or all but them</interaction>
+            <response>with Group by, the groups with their counts and hours, each a way to its items</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#WorkItemFindBar"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#narrow:post"/>
+        </element>
         <element id="er8sa" kind="form" label="Add a work item">
             <interaction>a kind, a title and who does it, in one line</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#NewWorkItem"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#quickAdd:post"/>
+        </element>
+        <element id="enew1" kind="form" label="New work item">
+            <shows>every field an item can have, those its flow asks for marked, with the project, release or parent of the page filled in</shows>
+            <interaction>Create opens it; Create and add another keeps what the next one shares</interaction>
+            <response>one part refused refuses the whole, and what was typed stays; the description starts with the text of
+                the type; with a component and no one chosen the item is its lead's</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#NewWorkItemForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#create:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#options:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#template:post"/>
         </element>
         <element id="ebz3s" kind="table" label="Work items">
             <shows>a list, a board by state, a calendar or a tree with the hours of the parts added up</shows>
@@ -44,26 +66,20 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveDue:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveWorkItem:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#workItemDetail:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#rowTimer:post"/>
         </element>
-        <element id="ecznf" kind="form" label="Assign, Status, Due, Sprint, Move to project">
+        <element id="ecznf" kind="form" label="Edit, Assign, Status, Move to project, Copy, Delete">
             <response>each is changed on its own, and those that could not be are told with the reason; only
                 managers delete, and only items with no time, parts, comments or files</response>
             <link type="designs" ref="story/FollowProjects#aie5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkEdit"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkAssign"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkUnassign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkStatus"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkPriority"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkDue"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkMilestone"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkRelease"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkSprint"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkLabel"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkUnlabel"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkVisibility"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkMoveToProject"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkMoveUnder"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkCopy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkDelete"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#bulkAction:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BulkProgress.xml#state:get"/>
         </element>
         <element id="e7tzn" kind="link" label="Import">
             <link type="designs" ref="story/BringInRecords#abxhe"/>

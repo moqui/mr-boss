@@ -20,14 +20,23 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/PurchasingOrderApprovals.xml"/>
     <link type="code" file="template/PurchasingOrderReceipts.xml"/>
     <link type="code" file="template/PurchasingOrderBills.xml"/>
-    <link type="code" file="template/PurchasingOrderReturns.xml"/>
-    <link type="code" file="template/PurchasingOrderAgreements.xml"/>
-    <link type="code" file="template/PurchasingOrderSources.xml"/>
+    <link type="code" file="template/PurchasingOrderBillForms.xml"/>
     <link type="code" file="template/PurchasingOrderDropShip.xml"/>
     <section id="s8gry" title="Order">
+        <element id="ehd4p" kind="label" label="Head">
+            <shows>the supplier, the total, how far it is received and billed and when it is due, its stages, and below them
+                what stands out: a hold and why, the approval it waits for, a line that is late, a revision the supplier has
+                not acknowledged</shows>
+            <interaction>the one next step stands first, and a hold is released where it is said; who changed what is under
+                More</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
+            <link type="target" ref="outline/OrderRecord"/>
+        </element>
         <element id="ev0y8" kind="table" label="Lines">
             <shows>each line with what is ordered, cancelled, received and billed</shows>
-            <interaction>in a draft, lines added with the supplier's price or another; later, a service accepted as
+            <interaction>in a draft, lines added with the supplier's price or another, bought as goods, a fixed asset or
+                supplies, and the supplier's charges for shipping and fees; later, a service accepted as
                 done</interaction>
             <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
             <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs"/>
@@ -58,13 +67,14 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
     </section>
     <section id="snamq" title="What follows">
-        <element id="enek1" kind="table" label="Receipts and inspection, Returns">
-            <shows>what is expected and what came of each line, how it was inspected, and what went back</shows>
+        <element id="enek1" kind="table" label="Receipts and inspection">
+            <shows>what is expected and what came of each line and how it was inspected; a box that would be empty is not
+                shown, and what may be added to it stands below the others</shows>
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#am55b"/>
             <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
             <link type="target" ref="outline/PurchaseReceipts"/>
         </element>
-        <element id="ep0tf" kind="table" label="Bills and match, Money">
+        <element id="ep0tf" kind="table" label="Bills and match, Payments">
             <shows>its bills and whether they agree with what was ordered and received, and its payments for who may
                 see them</shows>
             <interaction>the supplier's bill uploaded; by accounts payable, a draft bill made for what was received,
@@ -74,8 +84,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BuyProducts#a7it8"/>
             <link type="target" ref="outline/SupplierBills"/>
         </element>
-        <element id="eg0dj" kind="table" label="Sources, Agreements">
-            <shows>the requests, plans and agreements each line comes from</shows>
+        <element id="eg0dj" kind="table" label="Linked records">
+            <shows>the requests, plans and agreements each line comes from, and what went back to the supplier</shows>
             <link type="designs" ref="story/SourceSupplies#aangn"/>
             <link type="designs" ref="story/WorkOnRecord#agb5p"/>
         </element>

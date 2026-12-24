@@ -90,41 +90,43 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <widgets>
         <!-- included by PurchasingOrderDetail.xml inside the found order (po and orderId set) -->
-        <section name="PurchasingOrderRevisions">
+        <!-- a change of a sent or approved order, started or gone on with, beside the header's first action -->
+        <section name="PurchasingOrderChange" condition="rev">
             <actions>
-                <service-call name="ironstone.purchasing.RevisionServices.get#OrderRevisions" out-map="revisionsOut"
-                        in-map="{appRoot:appRoot, orderId:orderId}" transaction="force-new" ignore-error="true"/>
-                <set field="rev" from="revisionsOut?.orderRevisions || null"/>
-                <set field="revisionRows" from="rev?.revisionRows || []"/>
-                <set field="revisionContentUrl" from="sri.buildUrl('orderContent').path + '?orderId=' + encodeURIComponent(orderId)
-                        + '&amp;orderContentId='"/>
                 <set field="startValue" from="{orderId:orderId, orderRevision:String(po.orderRevision)}"/>
             </actions>
             <widgets>
-                <section name="PurchasingOrderRevisionsFound" condition="rev">
+                <container-dialog id="PurchaseOrderChange" button-text="Change order" icon="sym_o_edit_note"
+                        width="520" title="Change purchase order ${orderId}" condition="rev.actions.change">
+                    <form-single name="StartPurchaseRevision" transition="startRevision" map="startValue">
+                        <field name="orderId"><default-field><hidden/></default-field></field>
+                        <field name="orderRevision"><default-field><hidden/></default-field></field>
+                        <field name="reason">
+                            <default-field title="Reason for the change" required="true"><text-area rows="2"/></default-field>
+                        </field>
+                        <field name="submitButton">
+                            <default-field title="Start the change">
+                                <submit confirmation="Hold purchase order ${orderId} while it changes? It is not sent or approved again until the new revision is approved or the change is let go."/>
+                            </default-field>
+                        </field>
+                    </form-single>
+                </container-dialog>
+                <link url="${sharedLinks['Orders/OrderChanges']}" text="Continue the change" icon="sym_o_edit_note"
+                        link-type="anchor-button" parameter-map="{orderId:orderId}"
+                        condition="rev.actions.continueChange"/>
+            </widgets>
+        </section>
+        <section name="PurchasingOrderRevisions">
+            <actions>
+                <set field="revisionRows" from="rev?.revisionRows || []"/>
+                <set field="revisionContentUrl" from="sri.buildUrl('orderContent').path + '?orderId=' + encodeURIComponent(orderId)
+                        + '&amp;orderContentId='"/>
+            </actions>
+            <widgets>
+                <section name="PurchasingOrderRevisionsFound" condition="rev &amp;&amp; (rev.revisionStateText || revisionRows.some(row =&gt; row.reason || row.sentText))">
                     <widgets>
                         <container-box>
                             <box-header title="Revisions · ${revisionRows.length}"/>
-                            <box-toolbar>
-                                <container-dialog id="PurchaseOrderChange" button-text="Change order" icon="sym_o_edit_note"
-                                        width="520" title="Change purchase order ${orderId}" condition="rev.actions.change">
-                                    <form-single name="StartPurchaseRevision" transition="startRevision" map="startValue">
-                                        <field name="orderId"><default-field><hidden/></default-field></field>
-                                        <field name="orderRevision"><default-field><hidden/></default-field></field>
-                                        <field name="reason">
-                                            <default-field title="Reason for the change" required="true"><text-area rows="2"/></default-field>
-                                        </field>
-                                        <field name="submitButton">
-                                            <default-field title="Start the change">
-                                                <submit confirmation="Hold purchase order ${orderId} while it changes? It is not sent or approved again until the new revision is approved or the change is let go."/>
-                                            </default-field>
-                                        </field>
-                                    </form-single>
-                                </container-dialog>
-                                <link url="${sharedLinks['Orders/OrderChanges']}" text="Continue the change" icon="sym_o_edit_note"
-                                        link-type="anchor-button" parameter-map="{orderId:orderId}"
-                                        condition="rev.actions.continueChange"/>
-                            </box-toolbar>
                             <box-body-nopad>
                                 <label type="p" style="text-warning q-pa-sm q-mb-none" text="${rev.revisionStateText}"
                                         condition="rev.revisionStateText"/>
@@ -165,7 +167,9 @@ along with this software (see the LICENSE.md file). If not, see
                         operationKey:'po-ack-' + ec.user.randomString(24)}"/>
             </actions>
             <widgets>
-                <section name="PurchasingOrderAcknowledgementFound" condition="ack">
+                <!-- once it may have gone to the supplier -->
+                <section name="PurchasingOrderAcknowledgementFound" condition="ack &amp;&amp; (rev.actions.acknowledge || ack.acknowledgedRevision != null
+                        || ['OrderSent', 'OrderProcessing', 'OrderCompleted'].includes(po.statusId))">
                     <widgets>
                         <container-box>
                             <box-header title="Supplier acknowledgement"/>

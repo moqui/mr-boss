@@ -137,7 +137,8 @@ has the contracts). Mantle decides every financial question; BOSS shapes its ans
 - **Settlement.** ReceivablesWorkbench keeps its selection in Mantle behind a `draftId` (`store#`/`get#SettlementDraft`)
   and confirms a review by its id, fingerprint and the operation key Mantle's preview returned.
 - **Payments.** The detail's dialogs review and confirm through Mantle's preview and confirm services: state changes,
-  unapplication, gateway actions, manual refunds and transfers. GatewayTransactions lists PaymentGatewayResponse rows.
+  unapplication, gateway actions, manual refunds and transfers. GatewayTransactions lists PaymentGatewayResponse rows and,
+  above them, what was sent and has no recorded answer.
   Payment files are read and locked through Mantle (`get#PaymentAccess`), and the shared Files screens ask
   `get#RecordContentPolicy` what a record's files allow. The transfer form names who is paid the fee.
 - **Settings and demo.** AccountingPreferences shows the posting guard (`postingGuardEnabled`), required dimensions
@@ -166,7 +167,7 @@ What the user sees is in [screen/accounting/Bill-Approval-Holds.md](screen/accou
   profile; Finance details is Customer360's template (`template/AccountingFinanceDetails.xml`) with side supplier.
 - **Orders and shipments.** `Shared/OrderDetail` has an Accounting branch (appRoot Accounting) and `Shared/ShipmentDetail`
   is new, both from `template/AccountingRecords.xml`: Invoice or Bill from order and Bill accepted receipts
-  (`create#InvoiceFromSource`), Upload supplier bill on a purchase order.
+  (`create#InvoiceFromSource`); under More, a purchase order's Upload supplier bill and Supplier bill link.
 - **Approvals** is Commons Notifications mounted with Accounting's topics (`notificationTopics`: `BillApproval`,
   `BillHoldRelease`); each row opens its bill, where the decision is made, and the decision marks it read.
 - **Demo.** BOSS_ACCT_SUPPLIER on 30-day terms (BOSS_ACCT_NET30), BOSS_ACCT_BILL_REVIEW awaiting approval,

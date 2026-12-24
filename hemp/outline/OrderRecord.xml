@@ -15,13 +15,25 @@ along with this software (see the LICENSE.md file). If not, see
 <screen-outline title="Order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>One page for sales orders, quotes and purchase orders, in the apps that have to do with them. Each
-        app shows only orders of those the user works for, in the light of its own work: Sales, Purchasing and
-        Accounting act on it, the warehouse makes shipments from it, the others read it. What only one app does with
-        quotes and orders, like Sales, Purchasing and Customer Service, is in outlines of that app.</description>
+        app shows only orders of those the user works for, in the light of its own work: Sales, Customer Service,
+        Purchasing and Accounting act on it, the warehouse makes shipments from it, the others read it. A sales order
+        looks the same in Customer Service, Sales and Commerce: all of it on one page, with what each user may do.
+        What only one app does with quotes and orders, like Sales, Purchasing and Customer Service, is in outlines of
+        that app.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Edit.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Delivery.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Line.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/AddLines.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/MoveLines.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Payment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/NewCard.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/ProposeChange.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/ChangesLog.xml"/>
     <link type="code" file="template/AccountingRecords.xml"/>
     <link type="code" file="template/AccountingCollections.xml"/>
     <link type="code" file="template/PurchasingOrderDetail.xml"/>
+    <link type="code" file="template/SalesOrderRecord.xml"/>
     <link type="code" file="template/SalesOrderDetail.xml"/>
     <link type="code" file="template/WarehouseOrderDetail.xml"/>
     <link type="code" file="template/CustomerServiceOrderDetail.xml"/>
@@ -30,17 +42,23 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/ManufacturingWorkOrderParts.xml"/>
     <link type="code" file="template/MaintenancePurchaseParts.xml"/>
     <link type="code" file="template/InsightsRecord.xml"/>
+    <link type="code" file="service/ironstone/shared/OrderPages.js"/>
+    <link type="code" file="service/ironstone/shared/OrderPageApps.js"/>
+    <link type="code" file="service/ironstone/shared/OrderDialogs.js"/>
+    <link type="code" file="service/ironstone/shared/OrderCards.js"/>
+    <link type="code" file="service/ironstone/shared/OrderCardWindow.js"/>
+    <link type="code" file="service/ironstone/shared/OrderHeaders.js"/>
+    <link type="code" file="template/OrderPageParts.xml"/>
     <section id="sygb8" title="Head">
         <element id="e0m0x" kind="label" label="Order">
-            <shows>its number, customer or supplier, status and total, and whether it is on hold and why; amounts
-                only for who may read them</shows>
+            <shows>its kind and number, customer or supplier, the facts its app needs, how far it came, and whether it is on
+                hold and why; amounts only for who may read them</shows>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderDetails"/>
         </element>
         <element id="elvfh" kind="table" label="On hold">
-            <shows>each open hold with its kind, reason and who placed it; most apps only show it and say who can
-                release it</shows>
+            <shows>each open hold with its kind and reason, and who releases it</shows>
             <interaction>in Accounting a credit hold is released by someone who may and who neither entered nor
                 placed the order, with a reason and, if wanted, a day until which the decision stands</interaction>
             <response>the order goes on once all who must approve did, unless something else holds it</response>
@@ -49,19 +67,57 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/CollectPayments#amr73"/>
         </element>
     </section>
+    <section id="sq3ov" title="What needs attention">
+        <element id="eq7al" kind="table" label="Above a sales order">
+            <shows>holds, an order that is late and why, an address that is missing or that the carrier corrects, once
+                with the parts that go there, a payment declined, unanswered, or not enough for the total, a possible duplicate, a change that was asked
+                for and is not decided; nothing when all is well</shows>
+            <interaction>each can be dealt with there by who may, and says who can when the reader cannot</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a2pb2"/>
+        </element>
+    </section>
     <section id="s9jxb" title="Lines">
         <element id="eweqs" kind="table" label="Items">
             <shows>each line with what was ordered, and what the app has to know of it: accepted and billed for
-                Accounting, reserved, picked and shipped for the warehouse, the operation or work order it is for in
+                Accounting, reserved, picked and shipped or received and rejected for the warehouse, the operation or work order it is for in
                 Manufacturing and Maintenance</shows>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
             <link type="designs" ref="mr-mantle:story/FulfillOrder#ajuc2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderLines"/>
         </element>
+        <element id="eq2di" kind="form" label="Edit, Delivery, Line, Add lines, Payment, Propose change">
+            <shows>the values as they are, and why when one cannot be changed now</shows>
+            <interaction>a sales order that is not approved is edited there; an approved one, or an approved part of one,
+                takes a proposal, which says before it is saved whether it is applied at once or waits for another
+                person</interaction>
+            <response>what was entered is saved and the page shows it; when someone else changed the order meanwhile
+                nothing is saved and what was entered stays</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+        </element>
+        <element id="e7mvl" kind="form" label="Send lines to another address, Move lines to another part">
+            <shows>the lines of a part that can move, and the customer's addresses or the order's other parts</shows>
+            <interaction>in the menu of a part of an order that is not approved: the lines chosen go to an address, which makes
+                a part with its own method and dates, or to another part</interaction>
+            <response>each part has its lines, its shipping and tax and its payment; what the order's total was and is, and what
+                a part still needs, is said; a part without a line is gone</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+        </element>
+        <element id="eq7nc" kind="form" label="New card">
+            <shows>in the payment, that the number goes to the payment gateway and is not kept here; or why no card can be
+                added now, and to an administrator what to set up</shows>
+            <interaction>whose card it is when two may pay, what the customer agreed to, to keep it or for this order only,
+                and the card typed in a window of the payment gateway</interaction>
+            <response>the card is chosen for the payment; a window that was blocked or closed, a card that was refused and
+                a gateway that has not answered are each said</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderDetail/NewCard.xml#openCard:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderDetail/NewCard.xml#cardWindow:post"/>
+        </element>
     </section>
     <section id="suktg" title="What came of it">
-        <element id="ea9n5" kind="table" label="Invoices, payments, shipments, returns, work orders">
+        <element id="ea9n5" kind="table" label="Invoices, payments, shipments, returns, cases, changes, work orders">
             <shows>the documents and cases the order led to and the production orders that make what was ordered,
                 each with its status</shows>
             <interaction>one opened, if the app shows such records</interaction>
@@ -70,8 +126,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanSupply#av3oq"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderInvoices"/>
         </element>
-        <element id="e4rcg" kind="table" label="History, Confirmation, Notices">
-            <shows>when its status changed, and what was sent to the customer about it and whether it arrived</shows>
+        <element id="e4rcg" kind="table" label="History, Changes log, Confirmation, Notices">
+            <shows>when its status changed, who changed what of a sales order and why, and what was sent to the customer
+                about it and whether it arrived</shows>
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="designs" ref="story/WorkOnRecord#akxu7"/>
             <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
@@ -87,6 +144,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#aidhj"/>
             <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
             <link type="designs" ref="mr-mantle:story/PayBills#ak4ev"/>
+        </element>
+        <element id="e6qts" kind="button" label="Create shipment, Create invoice">
+            <interaction>of an approved part of a sales order, by who makes shipments in the warehouse or invoices in
+                Accounting</interaction>
+            <response>what is left of the part is on a shipment for the warehouse, or on a draft invoice for Accounting; a
+                second try is told which there is</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ajuc2"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ajso4"/>
         </element>
         <element id="e8031" kind="link" label="In Sales">
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>

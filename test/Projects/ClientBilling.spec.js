@@ -728,6 +728,12 @@ feature("the hours worked on a project are in no row, total, order or list of a 
                 ordered: items.rowList[0].workEffortId != itemsBy("actualWorkTime").rowList[0].workEffortId,
                 item: items.rowList.find(row => row.workEffortId == "ACME-1").actualText,
                 project: projects.rowList.find(row => row.workEffortId == "ACME"),
+                // the people on the items, whom a client is not told
+                assigned: [{assigneePartyId: "ORG_ZIZI_JD"}, {assigneePartyId: "_none"}, {reporterPartyId: "ORG_ZIZI_JD"}, {reporterPartyId: "ORG_ZIZI_JD", reporterPartyId_not: "Y"}, {labelId: "BOSS_DEMO_LBL_UI"}]
+                    .map(filters => service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", filters}).rowCount),
+                grouped: service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", groupBy: "assigneePartyId"}).groupList.length,
+                people: service("ironstone.projects.WorkItemServices.search#WorkItemFindOptions", {field: "assigneePartyId"}).optionList.map(({value}) => value).filter(value => !/^(me|_none|_any)$/.test(value)),
+                unassigned: items.counts.open - items.counts.unassigned,
                 // more projects at risk than those with such a health
                 atRisk: projects.counts.atRisk > projects.rowList.filter(row => ["WehAtRisk", "WehOffTrack"].includes(row.healthEnumId)).length
             }
@@ -780,16 +786,27 @@ feature("the hours worked on a project are in no row, total, order or list of a 
         own.exports[0].includes("Sign-in page")
         own.exports[1].includes("Acme customer portal")
         own.told == []
+        [own.assigned, own.unassigned, own.grouped, own.people] == [[0, 0, 0, 0, 0], 0, 0, []]
     }
 })
 
-feature("the hours logged under a list of work items are the sum of the hours its rows show", {
+feature("the hours logged under a list of work items are the sum of the hours its rows show, and its find names no item kept from the client", {
     when() {
         const listOf = (user, rootWorkEffortId) =>
             as(user, () => service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", rootWorkEffortId, pageSize: 200}))
-        return {shared: listOf(SHELDON, "ACME"), kept: listOf(GOB, "BLUTH"), team: listOf("john.doe", "BLUTH")}
+        // ids as an address could have them: an item that is not shared, and one that is
+        const {chosen} = as(SHELDON, () =>
+            service("ironstone.projects.WorkItemServices.find#WorkItems", {
+                rootWorkEffortId: "ACME",
+                releaseId: "ACME-3",
+                milestoneId: "ACME-1",
+                underWorkEffortId: "ACME-3"
+            })
+        )
+        return {chosen, shared: listOf(SHELDON, "ACME"), kept: listOf(GOB, "BLUTH"), team: listOf("john.doe", "BLUTH")}
     },
-    then({shared, kept, team}) {
+    then({chosen, shared, kept, team}) {
+        ["releaseId", "milestoneId", "underWorkEffortId"].map(field => chosen[field][0].text) == ["ACME-3", "ACME-1", "ACME-3"]
         const sumOf = list => list.rowList.reduce((sum, row) => sum + Number(String(row.actualWorkTime ?? 0)), 0)
         shared.rowList.length > 0
         sumOf(shared) > 0

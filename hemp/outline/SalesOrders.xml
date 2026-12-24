@@ -19,13 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Orders.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Orders/Orders.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Products.xml"/>
-    <link type="code" file="template/SalesOrderDetail.xml"/>
+    <link type="code" file="template/SalesOrderRecord.xml"/>
     <link type="code" file="template/SalesOrders.xml"/>
     <link type="code" file="template/SalesHandoffs.xml"/>
     <section id="snmdb" title="List">
         <element id="ej4r2" kind="table" label="Orders">
-            <shows>orders by what they wait for: approval, a hold, shipping, invoicing; each with how much is
-                shipped and billed</shows>
+            <shows>orders by what they wait for: approval, a hold, shipping, invoicing, and how many of each; each order with how
+                much is shipped and billed, and the order itself beside the list</shows>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="target" ref="outline/OrderRecord"/>
@@ -34,17 +34,19 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6ulj" kind="form" label="New order">
             <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1"/>
         </element>
-        <element id="e1za6" kind="form" label="Approve, Close remainders">
+        <element id="e1za6" kind="form" label="Approve, Hold, Release, Close remainders">
             <link type="designs" ref="story/FollowDeals#abb10"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#asi4k"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchApprove"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchHold"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchRelease"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchClose"/>
         </element>
     </section>
     <section id="s8u2p" title="The order">
         <element id="e3odp" kind="table" label="Items">
-            <interaction>lines added or removed while it is a draft; afterwards a change is proposed</interaction>
+            <interaction>lines added, changed and removed until it is approved; afterwards a change is proposed</interaction>
             <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1"/>
             <link type="target" ref="outline/PriceExplanation"/>
         </element>
@@ -68,13 +70,13 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the address as the carrier would write it</shows>
             <interaction>the correction confirmed</interaction>
             <response>until the order is approved, it and its shipments not on their way yet go to the corrected
-                address; afterwards a change of the order is needed. Where it ships from changes only while nothing is
-                reserved</response>
+                address; afterwards a change of the order is needed. Where it ships from changes only until the order is
+                approved or its stock reserved</response>
             <link type="designs" ref="mr-mantle:story/PlaceOrder#ahnp8"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
         </element>
-        <element id="emuky" kind="button" label="Cancel remainder, New change, Copy as a new order, Make recurring">
-            <response>what was not shipped is cancelled, and what was shipped and billed stays; a copy is a new
+        <element id="emuky" kind="button" label="Cancel, Propose change, Copy as a new order, Make recurring">
+            <response>the whole order is cancelled, or what was not shipped, and what was shipped and billed stays; a copy is a new
                 draft; a recurring order is a copy, and this one stays as it is</response>
             <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
@@ -82,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlaceOrder#aqhwf"/>
             <link type="target" ref="outline/OrderChange"/>
         </element>
-        <element id="eoesg" kind="table" label="Fulfillment, Invoices and payments, History">
+        <element id="eoesg" kind="table" label="Shipments, Payments, Linked records, Changes log">
             <shows>what was shipped and where it is; for who may read finance, what was invoiced and paid</shows>
             <interaction>on the invoice's page, by who may, the invoice sent with a link to pay</interaction>
             <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>

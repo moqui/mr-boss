@@ -12,18 +12,19 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- Orders (design-customer-service §4 Orders; style-guide §3.2 List; impl-customer-service P3): OrderLookup, the quick lookup
-    by order id, external id, customer reference, shipment tracking code, customer, email or phone, with the customer,
-    product, store, sales channel, status and the Ordered period (a date-period, FindDates.js) in the advanced find, and
-    OrderResults (ironstone.customerservice.CaseServices.find#ServiceOrders): an exact id first, a missing and another
-    organization's id answered alike (F30); each row with its customer (opening Customer360), date, total, the order,
-    fulfillment and payment states and the next delivery (its carrier's tracking link), opening OrderDetail, with New case and
-    New return on the order as OrderDetail offers them; Placed is a column the user may add (select-columns). Ordered, Total
-    and Status order the list in the service's query, before its cap of 200 and the paging; more than 200 matches says so.
-    A service error shows. -->
+<!-- Orders (design-customer-service §4 Orders; style-guide §3.2 List): the orders of the customers the user serves, in saved lists with
+    their counts (Open first), found by OrderLookup: an order id, external id, customer reference or tracking code finds that order,
+    whatever its status, a name, email or phone the customer's; the customer, product, store, sales channel, status and the Ordered
+    period (a date-period, FindDates.js) are in the list's find dialog. OrderResults (ironstone.customerservice.CaseServices
+    find#ServiceOrders) counts, sorts and pages in the database, and answers a missing and another organization's id alike (F30). A row
+    has its order, customer, how far it is shipped and paid, its holds and the day it was due; Next delivery, Placed, Store and Channel
+    are columns the user may add. A row opens the order, beside the list on a wide screen (peek), and its menu starts what is done with
+    it. The order desk takes new orders (NewSalesOrder, as in Sales) and copies one; it and an approver hold
+    and release the orders selected, each on its own (apply#SalesOrderBatch). -->
 <!-- hemp: mr-boss:outline/ServiceOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Orders" default-menu-index="1">
+    <parameter name="list"/>
     <parameter name="term"/>
     <parameter name="customerPartyId"/>
     <parameter name="productId"/>
@@ -40,6 +41,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ServiceOrders#ek3nw -->
+    <transition-include name="createSalesOrder" location="component://mr-boss/template/SalesOrders.xml"/>
+    <!-- hemp: mr-boss:outline/ServiceOrders#ehr4k -->
+    <transition-include name="applyOrderBatch" location="component://mr-boss/template/SalesOrders.xml"/>
     <actions>
         <!-- the Ordered period of the find, [from, thru): a thru day takes in that day -->
         <script><![CDATA[
@@ -53,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                 || entryRange.from || entryRange.thru)
         ]]></script>
         <service-call name="ironstone.customerservice.CaseServices.find#ServiceOrders" out-map="found" transaction="force-new"
-                in-map="{appRoot:appRoot, term:term, customerPartyId:customerPartyId, productId:productId,
+                in-map="{appRoot:appRoot, list:list, withCounts:true, term:term, customerPartyId:customerPartyId, productId:productId,
                     productStoreId:productStoreId, salesChannelEnumId:salesChannelEnumId, statusId:statusId,
                     fromDate:entryRange.from, thruDate:entryRange.thru, orderByField:(orderByField || null),
                     pageIndex:pageIndex, pageSize:pageSize}"/>
@@ -64,66 +69,98 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="ordersPageMaxIndex" from="found?.ordersPageMaxIndex"/>
         <set field="ordersPageRangeLow" from="found?.ordersPageRangeLow"/>
         <set field="ordersPageRangeHigh" from="found?.ordersPageRangeHigh"/>
-        <set field="truncated" from="!!found?.truncated"/>
-        <set field="emptyText" from="!(term || filtersUsed) ? 'Enter an order id, tracking code, customer, email or phone.'
+        <set field="emptyText" from="!(term || filtersUsed) ? 'No orders in this list'
                 : filtersUsed ? 'No order matches these filters.' : (found?.message || 'No order matches')"/>
         <set field="findValues" from="Object.assign({term:term || '', customerPartyId:customerPartyId || '', productId:productId || '',
                 productStoreId:productStoreId || '', salesChannelEnumId:salesChannelEnumId || '', statusId:statusId || ''}, periodValues)"/>
+        <!-- the saved lists, each a link to the find that is shown; a phone has those most used and the one shown -->
+        <script><![CDATA[
+            const find = Object.fromEntries(Object.entries({...findValues, orderByField: orderByField || ''}).filter(([, value]) => value !== ''))
+            const lists = [['open', 'Open', 'sym_o_receipt_long'], ['held', 'Held', 'sym_o_pause_circle'], ['awaiting', 'To approve', 'sym_o_approval'],
+                ['toShip', 'To ship', 'sym_o_local_shipping'], ['late', 'Late', 'sym_o_schedule'], ['all', 'All', 'sym_o_select_all']]
+            listChips = lists.map(([key, label, icon]) => ({
+                    label: ec.l10n.localize(label) + ' · ' + ec.l10n.format(found?.counts?.[key] || 0, '#,##0'), icon, on: key === found?.list,
+                    onPhone: ['open', 'held', 'late'].includes(key), params: {...find, list: key, pageIndex: ''}}))
+            listOptions = lists.map(([key, label]) => ({key, text: ec.l10n.localize(label)}))
+            listLabel = listOptions.find(({key}) => key === found?.list)?.text || ''
+            keepJson = JSON.stringify({...find, list: found?.list || '', ...(found?.ordersPageIndex ? {pageIndex: String(found.ordersPageIndex)} : {})})
+            noFind = Object.fromEntries(Object.keys(find).concat('list', 'pageIndex').map((key) => [key, '']))
+            newOrderDefaults = {organizationPartyId: found?.defaultOrganizationPartyId || null, customerPartyId: customerPartyId || null, noOpportunity: true,
+                operationKey: 'order-' + ec.user.randomString(20)}
+            // of this showing of the list: a copy sent twice from it makes one
+            tryKey = ec.user.randomString(12)
+            mayReturn = customerService.capabilities.returns && (customerService.capabilities.caseEdit || customerService.capabilities.returnAuthorize)
+        ]]></script>
         <!-- last: a service is not run while the request has an error -->
         <script>findDates.reportInvalid(entryRange)</script>
     </actions>
     <widgets>
         <context title="Orders"/>
-        <label text="Orders" type="h5"/>
+        <container style="row items-center q-mb-sm">
+            <label text="Orders" type="h5" style="q-my-none"/>
+            <container style="col"/>
+            <container-dialog id="NewServiceOrderDialog" button-text="New order" title="New sales order" icon="sym_o_add" width="760" type="primary"
+                    condition="found?.canCreate">
+                <section-include name="NewSalesOrderForm" location="component://mr-boss/template/SalesOrders.xml"/>
+            </container-dialog>
+        </container>
+        <section-include name="OrderListChips" location="component://mr-boss/template/OrderPageParts.xml"/>
+        <!-- hemp: mr-boss:outline/ServiceOrders#evvzm -->
+        <form-single name="OrderLookup" transition="." map="findValues" focus-field="term">
+            <field name="term">
+                <default-field title="Order, PO, tracking code, name, email or phone"><text-line size="45"/></default-field>
+            </field>
+            <field name="submitButton"><default-field title="Find"><submit icon="sym_o_search"/></default-field></field>
+            <field-layout><field-row-big><field-ref name="term"/><field-ref name="submitButton"/></field-row-big></field-layout>
+        </form-single>
+        <link url="." link-type="anchor" text="Clear filters" condition="term || filtersUsed" parameter-map="noFind"/>
         <container-box>
-            <box-body>
+            <box-header title="${listLabel} · ${ec.l10n.format(ordersCount || 0, '#,##0')}"/>
+            <box-body-nopad>
+                <label type="p" style="text-warning q-pa-sm q-mb-none" text="More orders may match than are counted here; narrow the search"
+                        condition="found?.more"/>
                 <!-- hemp: mr-boss:outline/ServiceOrders#evvzm -->
-                <form-single name="OrderLookup" transition="." map="findValues" focus-field="term">
-                    <field name="term">
-                        <default-field title="Order or customer" tooltip="An order id, external id, customer reference or
-                                tracking code finds that order; a name, email or phone finds the customer's orders">
-                            <text-line size="40"/>
-                        </default-field>
-                    </field>
+                <form-list name="OrderResults" list="orders" skip-form="true" paginate="true" select-columns="true"
+                        header-dialog="true" saved-finds="true" peek-url="${sharedLinks['Orders/OrderDetail']}">
+                    <row-selection id-field="orderId" parameter="selectedKeys" list-mode="true" condition="found?.canHold">
+                        <action><dialog button-text="Hold" button-icon="sym_o_pause_circle" title="Hold the selected orders"/>
+                            <!-- hemp: mr-boss:outline/ServiceOrders#ehr4k -->
+                            <form-single name="OrderBatchHold" transition="applyOrderBatch">
+                                <field name="batch" from="'hold'"><default-field><hidden/></default-field></field>
+                                <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
+                                <field name="reason"><default-field title="Reason" required="true"><text-line size="50" maxlength="250"/></default-field></field>
+                                <field name="submitButton"><default-field title="Hold"><submit/></default-field></field>
+                            </form-single></action>
+                        <action><dialog button-text="Release" button-icon="sym_o_play_circle" title="Release the selected orders from the holds people placed"/>
+                            <!-- hemp: mr-boss:outline/ServiceOrders#ehr4k -->
+                            <form-single name="OrderBatchRelease" transition="applyOrderBatch">
+                                <field name="batch" from="'release'"><default-field><hidden/></default-field></field>
+                                <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
+                                <field name="reason"><default-field title="Reason" required="true"><text-line size="50" maxlength="250"/></default-field></field>
+                                <field name="submitButton"><default-field title="Release"><submit/></default-field></field>
+                            </form-single></action>
+                    </row-selection>
+                    <!-- the find (the list's dialog), with the lists a phone has no button for -->
+                    <field name="list"><header-field title="Show"><drop-down allow-empty="true"><list-options list="listOptions" key="${key}" text="${text}"/></drop-down></header-field></field>
+                    <field name="term"><header-field title="Order or customer"><text-line size="30"/></header-field></field>
                     <field name="customerPartyId">
-                        <default-field title="Customer">
+                        <header-field title="Customer">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="customerSearch" server-search="true" min-length="1"
-                                        parameter-map="{selected:customerPartyId}"/>
+                                        parameter-map="{selected:findValues.customerPartyId}"/>
                             </drop-down>
-                        </default-field>
+                        </header-field>
                     </field>
                     <field name="productId">
-                        <default-field title="Product">
+                        <header-field title="Product">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="1"
-                                        parameter-map="{choice:'products', selected:productId}"/>
+                                        parameter-map="{choice:'products', selected:findValues.productId}"/>
                             </drop-down>
-                        </default-field>
-                    </field>
-                    <!-- the stores of the user's organizations -->
-                    <field name="productStoreId">
-                        <default-field title="Product store">
-                            <drop-down allow-empty="true">
-                                <dynamic-options transition="choices" server-search="true" min-length="0"
-                                        parameter-map="{choice:'orderStores', selected:productStoreId}"/>
-                            </drop-down>
-                        </default-field>
-                    </field>
-                    <field name="salesChannelEnumId">
-                        <default-field title="Sales channel">
-                            <drop-down allow-empty="true">
-                                <entity-options key="${enumId}" text="${description}">
-                                    <entity-find entity-name="moqui.basic.Enumeration" cache="true">
-                                        <econdition field-name="enumTypeId" value="SalesChannel"/>
-                                        <order-by field-name="description"/>
-                                    </entity-find>
-                                </entity-options>
-                            </drop-down>
-                        </default-field>
+                        </header-field>
                     </field>
                     <field name="statusId">
-                        <default-field title="Status">
+                        <header-field title="Status">
                             <drop-down allow-empty="true">
                                 <entity-options key="${statusId}" text="${description}">
                                     <entity-find entity-name="moqui.basic.StatusItem" cache="true">
@@ -132,66 +169,63 @@ along with this software (see the LICENSE.md file). If not, see
                                     </entity-find>
                                 </entity-options>
                             </drop-down>
-                        </default-field>
+                        </header-field>
                     </field>
-                    <field name="entryDate"><default-field title="Ordered"><date-period allow-empty="true"/></default-field></field>
-                    <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
-                    <field-layout>
-                        <field-row><field-ref name="term"/><field-ref name="submitButton"/></field-row>
-                        <field-accordion>
-                            <field-group title="More filters">
-                                <field-row-big>
-                                    <field-ref name="customerPartyId"/>
-                                    <field-ref name="productId"/>
-                                    <field-ref name="statusId"/>
-                                </field-row-big>
-                                <field-row-big>
-                                    <field-ref name="productStoreId"/>
-                                    <field-ref name="salesChannelEnumId"/>
-                                    <field-ref name="entryDate"/>
-                                </field-row-big>
-                            </field-group>
-                        </field-accordion>
-                    </field-layout>
-                </form-single>
-            </box-body>
-        </container-box>
-        <container-box>
-            <box-body-nopad>
-                <label type="p" style="text-warning q-pa-sm q-mb-none" text="More than 200 orders match; narrow the search"
-                        condition="truncated"/>
-                <!-- hemp: mr-boss:outline/ServiceOrders#evvzm -->
-                <form-list name="OrderResults" list="orders" skip-form="true" paginate="true" select-columns="true">
+                    <field name="entryDate"><header-field title="Ordered"><date-period allow-empty="true"/></header-field></field>
+                    <!-- the stores of the user's organizations -->
+                    <field name="productStoreId">
+                        <header-field title="Product store">
+                            <drop-down allow-empty="true">
+                                <dynamic-options transition="choices" server-search="true" min-length="0"
+                                        parameter-map="{choice:'orderStores', selected:findValues.productStoreId}"/>
+                            </drop-down>
+                        </header-field>
+                    </field>
+                    <field name="salesChannelEnumId">
+                        <header-field title="Sales channel">
+                            <drop-down allow-empty="true">
+                                <entity-options key="${enumId}" text="${description}">
+                                    <entity-find entity-name="moqui.basic.Enumeration" cache="true">
+                                        <econdition field-name="enumTypeId" value="SalesChannel"/>
+                                        <order-by field-name="description"/>
+                                    </entity-find>
+                                </entity-options>
+                            </drop-down>
+                        </header-field>
+                    </field>
                     <field name="orderId">
                         <default-field title="Order">
-                            <link url="${url}" url-type="plain" text="${orderId}" link-type="anchor" style="text-mono"/>
+                            <link url="${url}" url-type="plain" text="${orderId}" link-type="anchor" style="text-mono text-no-wrap"/>
+                            <label text="${orderName}" type="div" style="text-caption m-muted" condition="orderName"/>
                         </default-field>
                     </field>
-                    <field name="orderName"><default-field title="Name"><display/></default-field></field>
                     <field name="customerName">
                         <default-field title="Customer">
                             <!-- a screen link, resolved with this screen's appRoot to Customer360's ServiceOverview (CS-UI-003) -->
                             <link url="${sharedLinks['Customers/Customer360']}" text="${customerName}" link-type="anchor"
                                     parameter-map="{customerPartyId:customerPartyId}" condition="customerPartyId"/>
+                            <label text="PO ${otherPartyOrderId}" type="div" style="text-caption m-muted" condition="otherPartyOrderId"/>
                         </default-field>
                     </field>
                     <field name="entryText">
                         <header-field title="Ordered" show-order-by="true"/>
-                        <default-field title="Ordered"><display/></default-field>
-                    </field>
-                    <field name="placedText"><default-field title="Placed"><display/></default-field></field>
-                    <field name="totalText" align="right">
-                        <header-field title="Total" show-order-by="true"/>
-                        <default-field title="Total"><display/></default-field>
+                        <default-field title="Ordered"><label text="${entryText}" type="span" style="text-no-wrap"/></default-field>
                     </field>
                     <field name="statusText">
                         <header-field title="Status" show-order-by="true"/>
                         <default-field title="Status">
                             <status-chip text="${statusText}" color="${statusColor}"/>
+                            <label text="${holdsText}" type="div" style="text-caption text-negative" condition="holdsText"/>
+                            <label text="${dueText}" type="div" style="text-caption text-warning" condition="dueText"/>
                         </default-field>
                     </field>
-                    <field name="fulfillmentText"><default-field title="Fulfillment"><display/></default-field></field>
+                    <field name="fulfillmentText"><default-field title="Shipped"><display/></default-field></field>
                     <field name="paymentText"><default-field title="Payment"><display/></default-field></field>
+                    <field name="totalText" align="right">
+                        <header-field title="Total" show-order-by="true"/>
+                        <default-field title="Total"><label text="${totalText}" type="span" style="text-no-wrap"/></default-field>
+                    </field>
+                    <!-- the columns a user may add -->
                     <field name="nextDeliveryText">
                         <default-field title="Next delivery">
                             <link url="${nextDeliveryUrl}" url-type="plain" text="${nextDeliveryText}" link-type="anchor"
@@ -199,39 +233,40 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${nextDeliveryText}" type="span" condition="!nextDeliveryUrl"/>
                         </default-field>
                     </field>
+                    <field name="placedText"><default-field title="Placed"><display/></default-field></field>
+                    <field name="storeName"><default-field title="Store"><display/></default-field></field>
+                    <field name="channelText"><default-field title="Channel"><display/></default-field></field>
                     <!-- the row's actions, with OrderDetail's conditions: New case for a case editor (NewCase checks the
                         customer and the order), New return of an approved, sent or completed order (NewReturn checks it) -->
-                    <field name="actions">
+                    <field name="actions" priority="1">
                         <default-field title="">
                             <button-menu text="" icon="more_vert" tooltip="Actions on order ${orderId}">
                                 <link url="${url}" url-type="plain" text="Open" icon="sym_o_open_in_new" link-type="anchor"/>
+                                <link url="${sharedLinks['Orders/OrderDetail']}/salesCloneOrder" link-type="hidden-form" text="Copy as a new order"
+                                        icon="sym_o_content_copy" parameter-map="{orderId:orderId, operationKey:'copy-' + tryKey + orderId.slice(-23)}" condition="found?.canCreate"
+                                        confirmation="Copy order ${orderId} into a new draft?"/>
                                 <link url="${sharedLinks['Cases/NewCase']}" text="New case" icon="sym_o_add" link-type="anchor"
                                         parameter-map="{customerPartyId:customerPartyId, orderId:orderId}"
                                         condition="customerService.capabilities.caseEdit &amp;&amp; customerPartyId"/>
                                 <link url="${sharedLinks['Returns/NewReturn']}" text="New return" icon="sym_o_assignment_return"
                                         link-type="anchor" parameter-map="{orderId:orderId}"
-                                        condition="customerService.capabilities.returns &amp;&amp; (customerService.capabilities.caseEdit
-                                            || customerService.capabilities.returnAuthorize) &amp;&amp; ['OrderApproved', 'OrderSent',
-                                            'OrderCompleted'].includes(statusId)"/>
+                                        condition="mayReturn &amp;&amp; ['OrderApproved', 'OrderSent', 'OrderCompleted'].includes(statusId)"/>
                             </button-menu>
                         </default-field>
                     </field>
-                    <!-- the columns shown; Placed is offered in the column choice -->
                     <columns>
                         <column><field-ref name="orderId"/></column>
-                        <column><field-ref name="orderName"/></column>
                         <column><field-ref name="customerName"/></column>
                         <column><field-ref name="entryText"/></column>
-                        <column><field-ref name="totalText"/></column>
                         <column><field-ref name="statusText"/></column>
                         <column><field-ref name="fulfillmentText"/></column>
                         <column><field-ref name="paymentText"/></column>
-                        <column><field-ref name="nextDeliveryText"/></column>
+                        <column><field-ref name="totalText"/></column>
                         <column><field-ref name="actions"/></column>
                     </columns>
                     <columns type="mobile">
-                        <column><field-ref name="orderId"/><field-ref name="customerName"/></column>
-                        <column><field-ref name="totalText"/><field-ref name="statusText"/></column>
+                        <column><field-ref name="orderId"/><field-ref name="customerName"/><field-ref name="statusText"/></column>
+                        <column><field-ref name="totalText"/><field-ref name="actions"/></column>
                     </columns>
                 </form-list>
                 <label type="p" style="m-muted q-pa-sm q-mb-none" text="${emptyText}" condition="!orders.length"/>

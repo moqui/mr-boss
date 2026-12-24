@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Parts of the sales order page and its dialogs (Shared/OrderDetail; OrderPages.js, OrderDialogs.js). RecordFacts: the facts of the
+    header, and LinkedRecords, of the order pages of the other apps too. OrderPartFacts and
+    OrderPartActions: of the page's facts and of a part of it (SalesOrderRecord.xml). OrderLineFacts: below the form of the Line dialog,
+    all that became of a line, for reading: found.line and found.part. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <widgets>
+        <!-- the facts of an order's header, in every app's page of it: recordFacts [{label, text, url, tracking, main}], a link where there
+            is a url (tracking: in a window of its own). A phone shows the main ones and opens the others in a dialog -->
+        <section name="RecordFacts">
+            <widgets>
+                <container style="row items-center q-gutter-x-md q-mt-xs">
+                    <section-iterate name="OrderFacts" list="recordFacts" entry="fact">
+                        <widgets>
+                            <container style="${fact.main ? '' : 'gt-xs'}">
+                                <label text="${fact.label}" type="span" style="text-caption m-muted q-mr-xs"/>
+                                <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor"
+                                        target-window="_blank" condition="fact.url &amp;&amp; fact.tracking"/>
+                                <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor"
+                                        condition="fact.url &amp;&amp; !fact.tracking"/>
+                                <label text="${fact.text}" type="span" condition="!fact.url"/>
+                            </container>
+                        </widgets>
+                    </section-iterate>
+                </container>
+                <container style="lt-sm">
+                    <container-dialog id="OrderMoreFacts" button-text="More about this order" icon="sym_o_info" button-style="m-btn-flat"
+                            title="Order ${orderId}" width="480" condition="recordFacts.some(row =&gt; !row.main)">
+                        <container style="m-fact-grid">
+                            <container>
+                                <section-iterate name="OrderFactRows" list="recordFacts" entry="fact"><widgets>
+                                    <container style="m-field-text">
+                                        <label type="div" text="${fact.label}" style="m-field-text-label"/>
+                                        <label type="div" text="${fact.text}" style="m-field-text-value"/>
+                                    </container>
+                                </widgets></section-iterate>
+                            </container>
+                        </container>
+                    </container-dialog>
+                </container>
+            </widgets>
+        </section>
+        <!-- the saved lists over a list of orders, in every app: listChips [{label, icon, on, onPhone, params}], the one shown filled; a phone
+            has those it says -->
+        <section name="OrderListChips">
+            <widgets>
+                <container style="row q-gutter-xs q-mb-sm m-task-chips">
+                    <section-iterate name="OrderListChip" list="listChips" entry="chip"><widgets>
+                        <section name="OrderListChipOn" condition="chip.on"><widgets>
+                            <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label}" icon="${chip.icon}" parameter-map="chip.params"/>
+                        </widgets><fail-widgets>
+                            <link url="." link-type="anchor-button" text="${chip.label}" icon="${chip.icon}" style="${chip.onPhone ? '' : 'gt-xs'}" parameter-map="chip.params"/>
+                        </fail-widgets></section>
+                    </widgets></section-iterate>
+                </container>
+            </widgets>
+        </section>
+        <!-- a part's delivery and its customer: its facts, and what may be done with it, which its menu keeps room for -->
+        <section name="OrderPartFacts">
+            <widgets>
+                <section-iterate name="OrderPartFactRows" list="part.facts" entry="fact">
+                    <widgets>
+                        <container style="m-field-text">
+                            <label type="div" text="${fact.label}" style="m-field-text-label"/>
+                            <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor" style="m-field-text-value" condition="fact.url"/>
+                            <label type="div" text="${fact.text}" style="m-field-text-value" condition="!fact.url"/>
+                        </container>
+                    </widgets>
+                </section-iterate>
+                <!-- the map of the order's ship-to (design-crosscut §3.32): the app's LocalMap with Mantle's transactionAddress adapter,
+                    for a reader of the document by Mantle's rules, when it has an address (MapLinks.js placeShown) -->
+                <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" button-style="m-btn-flat" width="760"
+                        title="${ec.l10n.localize('Order')} ${orderId}" transition="//${appRoot}/LocalMap"
+                        parameter-map="{adapterKey: 'transactionAddress', recordKey: JSON.stringify({orderId: orderId})}"
+                        condition="!part.index &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/shared/MapLinks.js').placeShown('transactionAddress', {orderId: orderId})"/>
+                <link url="salesCheckAddress" link-type="hidden-form" text="Check address" icon="sym_o_fact_check" style="m-btn-flat"
+                        condition="!part.index &amp;&amp; part.can.checkAddress.allowed" parameter-map="{orderId:orderId}"/>
+            </widgets>
+        </section>
+        <!-- the records an order comes from or led to, in the pages that list them: linkedKinds [{title, total, rows, all}], each row {text, url,
+            note, statusText} -->
+        <section name="LinkedRecords" condition="linkedKinds?.length">
+            <widgets>
+                <container-box>
+                    <box-header title="Linked records"/>
+                    <box-body-nopad>
+                        <section-iterate name="OrderLinkedKinds" list="linkedKinds" entry="kind">
+                            <widgets>
+                                <label type="div" text="${kind.title} · ${kind.total}" style="text-weight-medium q-px-sm q-pt-sm"/>
+                                <container style="m-name-wraps">
+                                    <form-list name="OrderLinkedRows" list="kind.rows" skip-form="true" skip-header="true" paginate="false">
+                                        <field name="text">
+                                            <default-field title="Record">
+                                                <link url="${url}" url-type="plain" text="${text}" link-type="anchor" condition="url"/>
+                                                <label text="${text}" type="span" condition="!url"/>
+                                                <label text="${note}" type="div" style="text-caption m-muted" condition="note"/>
+                                            </default-field>
+                                        </field>
+                                        <field name="statusText" align="right"><default-field title="State"><display/></default-field></field>
+                                    </form-list>
+                                </container>
+                                <container-dialog id="OrderLinkedAll" button-text="All ${kind.total}" icon="sym_o_list" button-style="m-btn-flat" width="700"
+                                        title="${kind.title} of order ${orderId}" condition="kind.total &gt; kind.rows.length">
+                                    <form-list name="OrderLinkedAllRows" list="kind.all" skip-form="true" paginate="false">
+                                        <field name="text">
+                                            <default-field title="Record">
+                                                <link url="${url}" url-type="plain" text="${text}" link-type="anchor" condition="url"/>
+                                                <label text="${text}" type="span" condition="!url"/>
+                                            </default-field>
+                                        </field>
+                                        <field name="note"><default-field title="About"><display/></default-field></field>
+                                        <field name="statusText"><default-field title="State"><display/></default-field></field>
+                                    </form-list>
+                                </container-dialog>
+                            </widgets>
+                        </section-iterate>
+                    </box-body-nopad>
+                </container-box>
+            </widgets>
+        </section>
+        <section name="OrderPartActions">
+            <widgets>
+                <dynamic-dialog id="OrderPartDelivery" button-text="Edit" icon="sym_o_edit" transition="Delivery" width="900"
+                        title="Delivery of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}"
+                        condition="part.offers.edit == 'open'"/>
+                <link url="." text="Edit" icon="sym_o_edit" condition="part.offers.edit == 'why'" disable-condition="true"
+                        disable-message="${part.can.edit.reason}"/>
+                <button-menu text="" icon="more_vert" tooltip="Actions on this part" condition="part.menu.any">
+                    <dynamic-dialog id="OrderPartTerms" button-text="Terms and reference" icon="sym_o_contract" transition="Edit" width="700"
+                            title="Edit order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.terms"/>
+                    <dynamic-dialog id="OrderPartSend" button-text="Send lines to another address" icon="sym_o_alt_route" transition="MoveLines" width="900"
+                            title="Send lines of order ${orderId} to another address" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.send"/>
+                    <dynamic-dialog id="OrderPartMove" button-text="Move lines to another part" icon="sym_o_move_down" transition="MoveLines" width="700"
+                            title="Move lines of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, to:'part'}" condition="part.menu.move"/>
+                    <link url="salesShipPart" link-type="hidden-form" text="Create shipment" icon="sym_o_local_shipping" condition="part.menu.ship"
+                            parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'ship-' + tryKey + part.orderPartSeqId}"
+                            confirmation="${part.menu.shipText}"/>
+                    <link url="salesInvoicePart" link-type="hidden-form" text="Create invoice" icon="sym_o_request_quote" condition="part.menu.invoice"
+                            parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'invoice-' + tryKey + part.orderPartSeqId}"
+                            confirmation="${part.menu.invoiceText}"/>
+                </button-menu>
+            </widgets>
+        </section>
+        <!-- the stored confirmation of the order and where it was sent -->
+        <section name="OrderConfirmationSends">
+            <widgets>
+                <label type="p" style="text-caption m-muted" text="${orderPage.confirmation?.stored
+                        ? ec.resource.expand('Stored $' + '{stored}. While the order is as it says, the same file is sent again.', '', {stored: orderPage.confirmation.storedText})
+                        : ec.l10n.localize('Not stored yet: the first send prints the order and keeps the file.')}"/>
+                <section name="OrderConfirmationSent" condition="orderPage.confirmation?.sends.length"><widgets>
+                    <form-list name="OrderConfirmationSendList" list="orderPage.confirmation?.sends || []" skip-form="true" paginate="false">
+                        <field name="recipient"><default-field title="To"><display/></default-field></field>
+                        <field name="sentText"><default-field title="When"><display/></default-field></field>
+                        <field name="versionText"><default-field title="Version"><display/></default-field></field>
+                        <field name="statusText"><default-field title="Result"><display/></default-field></field>
+                        <columns type="mobile">
+                            <column><field-ref name="recipient"/><field-ref name="sentText"/></column>
+                            <column><field-ref name="statusText"/></column>
+                        </columns>
+                    </form-list>
+                </widgets></section>
+            </widgets>
+        </section>
+        <section name="OrderLineFacts">
+            <widgets>
+                <container style="m-fact-grid q-mt-md">
+                    <section-iterate name="LineFact" list="found.facts" entry="fact"><widgets>
+                        <container style="m-field-text">
+                            <label type="div" text="${fact.label}" style="m-field-text-label"/>
+                            <label type="div" text="${fact.text}" style="m-field-text-value"/>
+                        </container>
+                    </widgets></section-iterate>
+                </container>
+                <section name="LineReservations" condition="found.line.reservations.length"><widgets>
+                    <label type="h6" text="Reserved stock" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineReservations" list="found.line.reservations" skip-form="true" paginate="false">
+                        <field name="quantityText"><default-field title="Quantity"><display/></default-field></field>
+                        <field name="notAvailableText"><default-field title="Not there yet"><display/></default-field></field>
+                        <field name="facilityName"><default-field title="Where"><display text="${[facilityName, locationSeqId].filter(Boolean).join(' · ')}"/></default-field></field>
+                        <field name="lotNumber"><default-field title="Lot"><display text="${[lotNumber, expirationText].filter(Boolean).join(' · ')}"/></default-field></field>
+                        <field name="promisedText"><default-field title="Promised for"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LineShipments" condition="found.line.shipments.length"><widgets>
+                    <label type="h6" text="Shipments" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineShipments" list="found.line.shipments" skip-form="true" paginate="false">
+                        <field name="shipmentId"><default-field title="Shipment"><display/></default-field></field>
+                        <field name="quantityText"><default-field title="Quantity"><display/></default-field></field>
+                        <field name="statusText"><default-field title="State"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LineAdjustments" condition="found.line.adjustments.length"><widgets>
+                    <label type="h6" text="Discounts and charges" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineAdjustments" list="found.line.adjustments" skip-form="true" paginate="false">
+                        <field name="description"><default-field title="What"><display/></default-field></field>
+                        <field name="totalText"><default-field title="Amount"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LinePrices" condition="found.line.priceHistory.length"><widgets>
+                    <label type="h6" text="Earlier prices" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLinePrices" list="found.line.priceHistory" skip-form="true" paginate="false">
+                        <field name="dateText"><default-field title="When"><display/></default-field></field>
+                        <field name="userName"><default-field title="Who"><display/></default-field></field>
+                        <field name="fromTo"><default-field title="From, to"><display text="${fromText || '-'} → ${toText || '-'}"/></default-field></field>
+                        <field name="reason"><default-field title="Reason"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

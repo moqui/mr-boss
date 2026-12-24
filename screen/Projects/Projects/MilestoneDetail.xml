@@ -365,6 +365,8 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container-box><box-header title="Work items · ${itemRowsCount}"/>
                         <box-toolbar>
+                            <dynamic-dialog id="NewWorkItemDialog" button-text="New" icon="sym_o_add_task" title="New work item in ${milestone.workEffortName}" width="900" condition="canUpdate"
+                                    transition="//Projects/WorkItems/NewItem" parameter-map="{rootWorkEffortId:milestone.rootWorkEffortId, milestone:workEffortId, from:'milestone', fromId:workEffortId}"/>
                             <container-dialog id="MilestoneAddItemsDialog" button-text="Add items" icon="sym_o_add" width="560" title="Add work items to ${milestone.workEffortName}" condition="canUpdate">
                                 <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
                                 <form-single name="AddMilestoneItems" transition="addItems">

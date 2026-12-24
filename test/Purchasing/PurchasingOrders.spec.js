@@ -71,6 +71,61 @@ feature("the list shows a view's orders with ordered, received, billed and balan
     }
 })
 
+feature("each view's count is of the rows it has, within the rest of the find", {
+    when() {
+        const counted = more =>
+            asUser(users.buyer, () => {
+                const find = values => invoke(O + "find#PurchaseOrders", {appRoot: "Purchasing", ...more, ...values})
+                const {counts} = find({withCounts: true, pageSize: 1})
+                return Object.entries(counts)
+                    .map(([view, count]) => [view, count, find({view, pageSize: 1000}).orderRows.length])
+                    .filter(([, count, rows]) => count !== rows)
+                    .concat(counts[""] > 0 ? [] : ["nothing"])
+            })
+        return {wrong: JSON.stringify([...counted({}), ...counted({text: "spec"})])}
+    },
+    then({wrong}) {
+        wrong == "[]"
+    }
+})
+
+feature("tax, discounts and charges of a purchase order are not ordered or received goods, in the list or on its page", {
+    when() {
+        const S = "mantle.order.OrderServices."
+        const orderId = system(() => {
+            const {orderId, orderPartSeqId} = invoke(S + "create#Order", {
+                customerPartyId: ids.organizationId,
+                vendorPartyId: ids.sharedSupplierId,
+                currencyUomId: "USD"
+            })
+            const line = values => invoke(S + "create#OrderItem", {orderId, orderPartSeqId, ...values})
+            const {orderItemSeqId} = line({itemTypeEnumId: "ItemInventory", productId: "DEMO_1_1", quantity: 3, unitAmount: 5})
+            const others = {ItemSalesTax: 1.2, ItemDiscount: -2, ItemShipping: 9, ItemExpHosting: 4}
+            for (const [itemTypeEnumId, unitAmount] of Object.entries(others))
+                line({itemTypeEnumId, itemDescription: itemTypeEnumId, quantity: 1, unitAmount})
+            invoke("mantle.product.AssetServices.receive#Asset", {
+                ...{orderId, orderItemSeqId, productId: "DEMO_1_1", quantity: 3, facilityId: ids.facilityId},
+                ...{ownerPartyId: ids.organizationId, acquireCost: 5, acquireCostUomId: "USD"}
+            })
+            return orderId
+        })
+        return asUser(users.buyer, () => {
+            const [row] = invoke(O + "find#PurchaseOrders", {appRoot: "Purchasing", text: orderId}).orderRows
+            const {itemRows, facts} = invoke(O + "get#OrderDetail", {appRoot: "Purchasing", orderId}).purchaseOrder
+            return {
+                listed: [row.orderedText, row.receivedText].join("/"),
+                lines: itemRows.map(item => item.receivedText || "-").join(" "),
+                received: facts.find(fact => fact.label === "Received")?.text
+            }
+        })
+    },
+    then({listed, lines, received}) {
+        listed == "3/3"
+        lines == "3 - - - -"
+        received == "All"
+    }
+})
+
 // Big-Reviews1 (Easy-Wins A1-6): the list's export (its CSV, pageNoLimit) holds every matching order, not the page, with its
 // amounts (a display, which CSV writes, where a label wrote nothing), and a reader's export withholds them as their list does
 // (the list's one csv render)
@@ -93,6 +148,48 @@ feature(
     "OrderDetail shows a buyer's draft with its lines and draft actions; a reader gets no action and amounts withheld, in the history too",
     {
         when() {
+            // the supplier's freight on the draft: the buyer's, and a reader's try is refused
+            const charge = username =>
+                asUser(username, () => {
+                    const posted = page(
+                        "Orders/OrderDetail/storeLine",
+                        {
+                            orderId: ids.orderId,
+                            itemTypeEnumId: "ItemShipping",
+                            unitAmount: "12.50",
+                            itemDescription: "Freight of the spec"
+                        },
+                        "post"
+                    )
+                    ec.message.clearErrors()
+                    return posted
+                })
+            charge(users.read)
+            charge(users.buyer)
+            // a carton of twelve converts to the unit of a product counted in each
+            const counted = system(() => {
+                call("create#moqui.basic.UomConversion", {
+                    uomId: "OTH_ct",
+                    toUomId: "OTH_ea",
+                    conversionFactor: 12,
+                    fromDate: 0
+                })
+                return call("create#mantle.product.Product", {
+                    productTypeEnumId: "PtAsset",
+                    productName: "Spec counted product",
+                    amountUomId: "OTH_ea"
+                }).productId
+            })
+            const unitOptions = asUser(users.buyer, () =>
+                invoke("ironstone.purchasing.AccessServices.get#Choices", {
+                    appRoot: "Purchasing",
+                    choice: "lineUnits",
+                    productId: counted
+                })
+            ).options.map(({value}) => value)
+            const listed = asUser(users.buyer, () =>
+                invoke(O + "find#PurchaseOrders", {appRoot: "Purchasing", view: "draft"})
+            ).orderRows.find(row => row.orderId === ids.orderId)
             const render = asUser(users.buyer, () => page("Orders/OrderDetail", {orderId: ids.orderId}, "html"))
             const reader = asUser(users.read, () =>
                 invoke(O + "get#OrderDetail", {appRoot: "Purchasing", orderId: ids.orderId})
@@ -104,23 +201,43 @@ feature(
                 invoke(O + "get#OrderDetail", {appRoot: "Purchasing", orderId: state.placedId})
             ).purchaseOrder
             const prices = order => order.historyRows.filter(row => row.whatText.endsWith("Price"))
-            return {render, reader, placed, approverPrices: prices(placed), readerPrices: prices(readerPlaced)}
+            return {
+                listed,
+                unitOptions,
+                render,
+                reader,
+                placed,
+                approverPrices: prices(placed),
+                readerPrices: prices(readerPlaced)
+            }
         },
-        then({render, reader, placed, approverPrices, readerPrices}) {
+        then({listed, unitOptions, render, reader, placed, approverPrices, readerPrices}) {
             render.status == 200
             render.errors == []
             render.output.includes("Purchase order " + ids.orderId)
             render.output.includes("Brightline")
             render.output.includes("Add line")
             render.output.includes("Place")
-            render.output.includes("Lines · 1")
+            render.output.includes("Lines · 2")
+            render.output.includes("Freight of the spec")
+            // the charge is no quantity ordered
+            listed.orderedText == reader.itemRows[0].quantityText
+            render.output.includes("EditCharge_")
+            unitOptions.includes("OTH_ea") && unitOptions.includes("OTH_ct") && !unitOptions.includes("TF_hr")
+            reader.itemRows
+                .filter(row => row.isCharge)
+                .map(row => row.kindText)
+                .join() == "Shipping and Handling"
+            reader.itemRows[1].receivedText == ""
             // the status-bar's stages in Purchasing's words (mr-mantle StatusLabels.js purchaseOrder)
             render.output.includes('data-stage="OrderOpen" aria-current="step">Draft</span>')
             render.output.includes('data-stage="OrderPlaced">Awaiting approval</span>')
             // the draft has no ship-to address: no View map (design-crosscut §3.32; MapLinks.js placeShown)
             !render.output.includes("View map")
-            // P4: the approvals section (template/PurchasingOrderApprovals.xml) of a draft
-            render.output.includes("No approval decision yet.")
+            // the approvals section (template/PurchasingOrderApprovals.xml) of a draft, with no empty box and no alert
+            render.output.includes("Approvals") && !render.output.includes("Supplier acknowledgement")
+            !render.output.includes("Bills and match") && !render.output.includes("Linked records")
+            !render.output.includes("m-box-warning") && !render.output.includes("Waiting for approval")
             Object.values(reader.actions).every(allowed => !allowed)
             reader.totalText == "Withheld"
             reader.itemRows[0].priceText == "Withheld"

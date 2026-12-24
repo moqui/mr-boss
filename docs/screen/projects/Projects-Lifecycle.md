@@ -21,8 +21,8 @@ as bars with their milestones and releases. Managers may select projects to **Se
    members only), program and description. **Next** makes the project, In Planning, so leaving the steps keeps it as a
    draft. **Create now** takes the template's or the default settings for the rest.
 2. **Team**: members with their roles; hours a week allocates them.
-3. **Modules and code**: the modules, estimates in hours or story points, the work item flow (Default, or Development
-   with In Review and In Testing), a repository (none, a new one, or one linked whose settings you may change) and where
+3. **Modules and code**: the modules, estimates in hours or story points, the work item flow (Default, Development
+   with In Review and In Testing, or another made for projects), a repository (none, a new one, or one linked whose settings you may change) and where
    the documentation lives.
 4. **Money**: the billing basis (time and materials, fixed price, by milestones, not billed), the hours and client
    budgets, the client's sales order line it fulfils, and rates of its own.
@@ -39,11 +39,16 @@ work items, members and settings, the items back in planning and without dates.
 
 The title row shows the key, the name, the stages, the health with the date of the last update, the client and the
 manager; the cards show **Open items**, **Overdue**, **Next milestone** and **Hours**, and for managers **Budget
-used** and **Unbilled**. The tabs are Overview, Work items, Backlog, Plan, Roadmap, Requests, Requirements, Code, Docs,
-Team, Time, Money, Files and Settings.
+used** and **Unbilled**. The tabs are Overview, Activity, Work items, Backlog, Plan, Roadmap, Requests, Requirements, Code,
+Docs, Team, Time, Money, Files and Settings.
 
 **Overview** has the latest status, the next milestones and releases, the work items by status, the breakdown of the
 top-level items, time and budget, the description, members, repositories, recent activity and the conversation.
+
+**Activity** has what moved in the project, day by day with the newest first: what each save changed, comments, status
+updates, commits and time. Choose a **Kind**, a **Person** or **Until** a day and click **Show**; **Load older** goes on from
+the last entry and **Newest** comes back. You see what you may see on the items themselves: a private note, a restricted item
+or someone's time is not here when it is not for you.
 
 **Requirements** lists what the project must meet, each with the work items that implement, test, fix, deploy or
 deliver it and their states. **Add requirement** (anyone on the team) records one with its standard or reason and a
@@ -56,7 +61,12 @@ installation keeps several organizations, a member is one of your own group of o
 another organization's people are put on the project by one of their own.
 
 **Settings** (managers) holds General (name, purpose, priority, who sees it, client, program, dates), the modules,
-how work items behave, intake, code, client access, the template choice, and **Close or delete**.
+how work items behave, components, intake, code, client access, the template choice, and **Close or delete**.
+
+**Components** are the parts of what the project makes: each has a name, a lead, a description and its open items, which open
+the list. Click a name, lead or description to change it. The lead is someone who works on the project; a new work item of the
+component is theirs when no one is chosen. A component you **Close** is no longer offered and stays on its items; **Open again**
+brings it back.
 
 **Modules** say which parts the project uses: Backlog and sprints, Requests, Code, Docs, Time, Money and Client
 access. Every tab stays on the page; a tab whose module is off says so or offers less.

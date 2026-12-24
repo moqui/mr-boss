@@ -939,7 +939,7 @@ function choices(parameters) {
     if (banking.choiceNames.includes(parameters.choice))
         return banking.choices(Object.assign({}, parameters, {organizationPartyId: scope.organizationPartyId}))
     if (parameters.choice === "receivableCredits") {
-        // The credits Mantle allows applying to the invoice: its linked credits, issued, with a balance.
+        // The credits Mantle allows applying to the invoice: its own, issued, with something left for it.
         const detail = policy.call("mantle.account.InvoiceServices.get#InvoiceFinanceDetail", {
             invoiceId: parameters.invoiceId,
             organizationPartyId: scope.organizationPartyId

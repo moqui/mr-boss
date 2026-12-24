@@ -76,7 +76,7 @@ feature("the Customer Service menu and providers follow each group's areas; the 
                 extra: ["Returns", "Approvals", "Reports", "Settings"],
                 quick: ["customerServiceCase", "customerServiceReturn"]
             },
-            {user: users.orderDesk, extra: [], quick: []},
+            {user: users.orderDesk, extra: [], quick: ["customerServiceCase"]},
             // P9: Request return for the Returns area's groups
             {user: users.returns, extra: ["Returns", "Approvals", "Reports"], quick: ["customerServiceReturn"]},
             {user: users.knowledge, extra: [], quick: []},
@@ -183,7 +183,7 @@ const capabilityUsers = [
             "warrantyApprove"
         ].concat(["returns", "approvals", "reports", "settings"])
     },
-    {user: users.orderDesk, granted: ["orderChangeApply", "orderHoldRelease", "orderEdit"]},
+    {user: users.orderDesk, granted: ["caseEdit", "orderChangeRequest", "orderChangeApply", "orderHoldRelease", "orderEdit"]},
     {user: users.returns, granted: authorizer},
     {user: users.knowledge, granted: ["knowledgeEdit"]},
     // the borrowed groups: Warehouse's receive and inspect (W), Accounting's receivables (F), which reads credit too

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The order page's Edit order (style-guide §3.3; OrderDialogs.js Edit): the order's name, and for one part (the order's only one, or
+    the one it was opened from) the customer's reference and the payment terms, which stay once the part is billed. The channel, the
+    dates and the external ID are the sender's and shown only. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Edit order" default-menu-include="false">
+    <parameter name="orderId"/>
+    <parameter name="orderPartSeqId"/>
+
+    <transition name="saveOrder" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('order', context)</script></actions>
+        <default-response url=".."><parameter name="orderId"/></default-response>
+        <error-response url=".."><parameter name="orderId"/></error-response>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
+                in-map="{dialog:'Edit', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null)}"/>
+        <set field="found" from="dialogOut.found || {available:false}"/>
+        <set field="refusedText" from="found.refusedText || ''"/>
+    </actions>
+
+    <widgets>
+        <section name="Unavailable" condition="!found.available"><widgets>
+            <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
+        </widgets></section>
+        <section name="Available" condition="found.available"><widgets>
+            <label type="p" text="${found.facts}" style="text-caption m-muted" condition="found.facts"/>
+            <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
+            <section name="OrderEditOpen" condition="!refusedText"><widgets>
+                <form-single name="OrderEditForm" transition="saveOrder" map="found.values">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderRevision"><default-field><hidden/></default-field></field>
+                    <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
+                    <field name="asRead"><default-field><hidden/></default-field></field>
+                    <field name="orderName"><default-field title="Name"><text-line size="50" maxlength="250"/></default-field></field>
+                    <field name="otherPartyOrderId">
+                        <conditional-field title="Customer reference (PO)" condition="found.part"><text-line size="30" maxlength="60"/></conditional-field>
+                        <default-field><hidden/></default-field>
+                    </field>
+                    <field name="settlementTermId">
+                        <conditional-field title="Payment terms" tooltip="${found.termsRefused}" condition="found.part &amp;&amp; found.termsRefused">
+                            <display text="${found.part.termText || '-'}" also-hidden="true"/></conditional-field>
+                        <conditional-field title="Payment terms" condition="found.part"><drop-down allow-empty="true"><list-options list="found.termOptions" key="${value}" text="${label}"/></drop-down></conditional-field>
+                        <default-field><hidden/></default-field>
+                    </field>
+                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                    <field-layout>
+                        <field-ref name="orderName"/>
+                        <field-row><field-ref name="otherPartyOrderId"/><field-ref name="settlementTermId"/></field-row>
+                        <field-ref name="submitButton"/>
+                    </field-layout>
+                </form-single>
+            </widgets></section>
+            <label type="p" text="${found.termsRefused}" style="text-caption m-muted" condition="!refusedText &amp;&amp; found.termsRefused"/>
+            <label type="p" text="Each part has its own customer reference and terms: edit them from the part's menu." style="text-caption m-muted"
+                    condition="!refusedText &amp;&amp; !found.part"/>
+        </widgets></section>
+    </widgets>
+</screen>

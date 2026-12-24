@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The order page's Edit delivery, of one part (style-guide §3.3; OrderDialogs.js Delivery): where it ships, how and when, its place
+    in line for short stock, and what is written on it. The address, phone and method are fixed once the part is on a shipment or an
+    invoice; the dates, instructions and gift stay open. The carriers are asked for their rates only by Show rates (a POST, as it
+    asks others), in a container of its own below the form, so what was typed stays: rates=ask draws that button, with the rates
+    just asked for above it (template/ShownOnce.js). -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Edit delivery" default-menu-include="false">
+    <parameter name="orderId"/>
+    <parameter name="orderPartSeqId"/>
+    <parameter name="rates"/>
+
+    <transition name="saveDelivery" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('delivery', context)</script></actions>
+        <default-response url=".."><parameter name="orderId"/></default-response>
+        <error-response url=".."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="showRates" method="post">
+        <actions>
+            <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="ratesOut"
+                    in-map="{dialog:'Delivery', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null), rates:true}"/>
+            <script>if (!ec.message.hasError() &amp;&amp; ratesOut?.found?.rates) ec.resource.script('component://mr-boss/template/ShownOnce.js')
+                .keep('orderRatesShown', orderId + ':' + orderPartSeqId, {orderId, orderPartSeqId, labels: Array.from(ratesOut.found.rates, rate =&gt; rate.label)})</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+    <transition-include name="contactGeoRegions" location="component://mr-boss/template/ContactRecord.xml"/>
+
+    <actions>
+        <if condition="rates != 'ask'">
+            <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
+                    in-map="{dialog:'Delivery', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null)}"/>
+        <else>
+            <set field="dialogOut" from="{found:{available:true, refusedText:' '}}"/>
+            <set field="shownRates" from="ec.resource.script('component://mr-boss/template/ShownOnce.js').take('orderRatesShown')
+                    .find(shown =&gt; shown.orderId == orderId &amp;&amp; shown.orderPartSeqId == orderPartSeqId)?.labels"/>
+        </else></if>
+        <set field="found" from="dialogOut.found || {available:false}"/>
+        <set field="refusedText" from="found.refusedText || ''"/>
+    </actions>
+
+    <widgets>
+        <section name="Unavailable" condition="!found.available"><widgets>
+            <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
+        </widgets></section>
+        <section name="Available" condition="found.available"><widgets>
+            <section name="RatesAsk" condition="rates == 'ask'"><widgets>
+                <label type="p" text="No carrier gave a rate for this address." style="m-muted" condition="shownRates &amp;&amp; !shownRates.length"/>
+                <section-iterate name="Rate" list="shownRates || []" entry="rateLabel"><widgets>
+                    <label type="div" text="${rateLabel}"/>
+                </widgets></section-iterate>
+                <form-single name="OrderDeliveryRatesForm" transition="showRates" background-reload-id="OrderDeliveryRates"
+                        background-message="The carriers were asked">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
+                    <field name="submitButton"><default-field title="Show rates"><submit icon="sym_o_payments"/></default-field></field>
+                </form-single>
+            </widgets></section>
+            <section name="DeliveryEdit" condition="!rates"><widgets>
+            <label type="p" text="${found.partLabel}" style="text-body2" condition="found.partLabel"/>
+            <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
+            <label type="p" text="${found.deliveryRefused}" style="text-warning" condition="!refusedText &amp;&amp; found.deliveryRefused"/>
+            <section name="OrderDeliveryOpen" condition="!refusedText"><widgets>
+                <form-single name="OrderDeliveryForm" transition="saveDelivery" map="found.values">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderRevision"><default-field><hidden/></default-field></field>
+                    <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
+                    <field name="asRead"><default-field><hidden/></default-field></field>
+                    <field name="postalContactMechId">
+                        <conditional-field title="Ship to" condition="found.deliveryRefused"><display text="${found.part.shipTo?.text || '-'}" also-hidden="true"/></conditional-field>
+                        <conditional-field title="Ship to" condition="found.addressListed"><radio><list-options list="found.addressOptions" key="${value}" text="${label}"/></radio></conditional-field>
+                        <default-field title="Ship to"><drop-down allow-empty="true"><list-options list="found.addressOptions" key="${value}" text="${label}"/></drop-down></default-field>
+                    </field>
+                    <field name="telecomContactMechId">
+                        <conditional-field title="Phone" condition="found.deliveryRefused"><display text="${found.part.phoneText || '-'}" also-hidden="true"/></conditional-field>
+                        <default-field title="Phone"><drop-down allow-empty="true"><list-options list="found.phoneOptions" key="${value}" text="${label}"/></drop-down><visible-when field="postalContactMechId" from="found.newAddress" operator="not-equals"/></default-field>
+                    </field>
+                    <field name="toName"><default-field title="Name"><text-line size="40"/><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="attnName"><default-field title="Attention"><text-line size="40"/><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="address1"><default-field title="Address"><text-line size="50"/><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="address2"><default-field title="Unit, floor"><text-line size="30"/><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="city"><default-field title="City"><text-line size="30"/><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="postalCode"><default-field title="Postal code"><text-line size="10"/><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="countryGeoId"><default-field title="Country"><drop-down allow-empty="true"><entity-options key="${geoId}" text="${geoName}">
+                        <entity-find entity-name="moqui.basic.Geo" cache="true"><econdition field-name="geoTypeEnumId" value="GEOT_COUNTRY"/>
+                            <order-by field-name="geoName"/></entity-find></entity-options></drop-down><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="stateProvinceGeoId"><default-field title="State or region"><drop-down allow-empty="true"><dynamic-options transition="contactGeoRegions" server-search="false" depends-optional="true">
+                        <depends-on field="countryGeoId"/></dynamic-options></drop-down><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="contactNumber"><default-field title="Phone for this address"><text-line size="20"/><visible-when field="postalContactMechId" from="found.newAddress"/></default-field></field>
+                    <field name="carrierAndShipmentMethod">
+                        <conditional-field title="Ship by method" condition="found.deliveryRefused"><display text="${[found.part.carrierName, found.part.methodText].filter(Boolean).join(' - ') || '-'}" also-hidden="true"/></conditional-field>
+                        <default-field title="Ship by method"><drop-down allow-empty="true"><list-options list="found.deliveryOptions" key="${value}" text="${label}"/></drop-down></default-field>
+                    </field>
+                    <field name="shipAfterDate"><default-field title="Ship after"><date-time type="date"/></default-field></field>
+                    <field name="shipBeforeDate"><default-field title="Ship by"><date-time type="date"/></default-field></field>
+                    <field name="estimatedShipDate"><default-field title="Expected to ship"><date-time type="date"/></default-field></field>
+                    <field name="estimatedDeliveryDate"><default-field title="Expected to arrive"><date-time type="date"/></default-field></field>
+                    <field name="priority"><default-field title="Place in line for short stock"><drop-down allow-empty="false"><list-options list="found.priorityOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                    <field name="shippingInstructions"><default-field title="Shipping instructions"><text-area rows="2" cols="50"/></default-field></field>
+                    <field name="maySplit"><default-field title="May ship in several shipments">
+                        <drop-down allow-empty="true"><option key="Y" text="Yes"/><option key="N" text="No"/></drop-down></default-field></field>
+                    <field name="signatureRequiredEnumId"><default-field title="Signature"><drop-down allow-empty="true"><list-options list="found.signatureOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                    <field name="isGift"><default-field title="Gift">
+                        <drop-down allow-empty="false"><option key="N" text="No"/><option key="Y" text="Yes"/></drop-down></default-field></field>
+                    <field name="giftMessage"><default-field title="Gift message"><text-area rows="2" cols="50"/></default-field></field>
+                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                    <field-layout>
+                        <field-ref name="postalContactMechId"/>
+                        <field-ref name="telecomContactMechId"/>
+                        <field-row><field-ref name="toName"/><field-ref name="attnName"/></field-row>
+                        <field-row><field-ref name="address1"/><field-ref name="address2"/></field-row>
+                        <field-row><field-ref name="city"/><field-ref name="postalCode"/></field-row>
+                        <field-row><field-ref name="countryGeoId"/><field-ref name="stateProvinceGeoId"/></field-row>
+                        <field-ref name="contactNumber"/>
+                        <field-row><field-ref name="carrierAndShipmentMethod"/><field-ref name="priority"/></field-row>
+                        <field-row><field-ref name="shipBeforeDate"/><field-ref name="shipAfterDate"/></field-row>
+                        <field-row><field-ref name="estimatedShipDate"/><field-ref name="estimatedDeliveryDate"/></field-row>
+                        <field-row><field-ref name="maySplit"/><field-ref name="signatureRequiredEnumId"/></field-row>
+                        <field-ref name="shippingInstructions"/>
+                        <field-row><field-ref name="isGift"/><field-ref name="giftMessage"/></field-row>
+                        <field-ref name="submitButton"/>
+                    </field-layout>
+                </form-single>
+            </widgets></section>
+            <section name="RatesBelow" condition="!refusedText &amp;&amp; !found.deliveryRefused"><widgets>
+                <dynamic-container id="OrderDeliveryRates" transition="."
+                        parameter-map="{orderId:orderId, orderPartSeqId:found.part.orderPartSeqId, rates:'ask'}"/>
+            </widgets></section>
+            </widgets></section>
+        </widgets></section>
+    </widgets>
+</screen>

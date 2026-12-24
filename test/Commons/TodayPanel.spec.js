@@ -114,7 +114,9 @@ feature("in the terminal each group of Today is a list of its items with their a
             : (node.c || []).concat(...(node.rows || []).map((row) => row.cells || []))).map(walk))
         const nodes = walk(JSON.parse(output))
         const lists = nodes.filter((node) => node.t === "formList" && node.name === "TodayItemList")
-        const overdue = (lists[0] && lists[0].rows[0] && lists[0].rows[0].cells) || []
+        // the demo's overdue task, wherever it stands: another spec's may be older
+        const rows = lists[0] ? lists[0].rows.map((row) => row.cells || []) : []
+        const overdue = rows.find((cells) => walk(cells).some((node) => node.text === "Send the signed service agreement to Bob Acme")) || []
         return { status: str.status, broken: /Error rendering|Exception in render/.test(output), lists, overdue: walk(overdue),
             texts: nodes.filter((node) => node.t === "text").map((node) => node.text), links: nodes.filter((node) => node.t === "link") }
     },

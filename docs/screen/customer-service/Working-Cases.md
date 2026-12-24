@@ -73,6 +73,12 @@ merged cases are closed, say where they went, and their customer replies go to t
 case's clock starts when the earliest chosen message came in; a manager may set another start with a reason. Nothing
 is copied, and the original case stays open.
 
+The new case's queue, and that of **Open a follow-up case**, may be any queue of the organization, also one whose team you
+are not in. You may then not see the new case: the page stays on the first one and says to which queue the part went, and
+its lineage names the new case and its queue without a link. Give the team what it needs in the description: it may see the
+names of the files you chose and not be able to open them. Such a queue assigns the case itself. A queue that does not take
+the case's type asks you for one of its own types.
+
 ### Case summary
 
 **Case summary** shows the **Customer copy** or the **Internal summary** to print. The customer copy has only the
@@ -82,7 +88,8 @@ summary has everything.
 ### Who may do what
 
 You see the cases assigned to you and those of the queues you may see: each queue is seen by the organization's service
-users, by its team and the service managers, or by its team only. Agents and managers change the cases they see from the
-Cases list; on the case page an agent works the cases assigned to them or unassigned, a manager every case they see.
-Merging and correcting a clock are a manager's. Request RMA and Warranty assessment show to agents and managers. A
-reader, the order desk, return authorizers and knowledge authors see cases without changing them.
+users, by its team and the service managers, or by its team only. Agents, the order desk and managers change the cases
+they see from the Cases list; on the case page an agent or the order desk works the cases assigned to them or
+unassigned, a manager every case they see. Merging and correcting a clock are a manager's. Request RMA and Warranty
+assessment show to agents and managers. A reader, return authorizers and knowledge authors see cases without changing
+them.

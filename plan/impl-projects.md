@@ -161,7 +161,7 @@ new ExampleDetail). moqui-core 1548 passed, moqui-tui 139, node 187, `./moq test
 - Mantle usl: `clone#Project` copies the base's settings (not the intake token or docs space), links a copy of a
   template `WeatBasedOn`, and takes the copy's visibility, owner, purpose, parent and description (F19);
   `post#ProjectUpdate` (StatusUpdate on Chatter, `WorkEffortUpdate`, the health, topic `ProjectStatusUpdate` to the
-  internal members); `get#ProjectActivity` (audit-log status changes, comments and updates, commits; each source on its
+  internal members); `get#ProjectActivity` (the changes of each save, comments and updates, commits, time; each source on its
   own); `get#ProjectHomeCounts` (later phases' counters null); `get#ProjectTemplates`, `create#ProjectTemplate`;
   `TaskServices` `create#`, `update#`, `delete#Label`, `merge#Labels`; `test/work/WorkProjectHub.spec.js`.
 - BOSS: `ironstone.projects.ProjectServices` (access by `get#ProjectAccess` view, update or manage; the find with board, bulk and
@@ -616,11 +616,10 @@ Design assumptions found wrong in the code, with the resolution (written into th
 | F10 | P1: `create#Project` sets no visibility, which reads as members only | P2: NewProject and QuickProject default to General |
 | F11 | P1: a task's flow may be on the task or its project (the demo sets both) | P2: `set#TaskStatus` reads the task's `statusFlowId`, else its project's |
 | F12 | P1: Mantle's demo joe and bob are `PrtEmployee` toward `OrgEmployer`, so `get#PartyOrganizationInfo` gives them no organization and they see General projects only where they are members | Left alone (Commons' filters depend on it); revisit if P2's lists need it |
-| F13 | P1: any request with `pageSize` saves it as the user's page size (`screen.user.page.size`) | All-rows boards and tree levels ask with `pageNoLimit` and cut in the browser (500 for a board, 200 a level with Show more); the server still answers every row, so P2's tree transitions should answer one level only |
+| F13 | P1: any request with `pageSize` saves it as the user's page size (`screen.user.page.size`) | All-rows boards and tree levels ask with `pageNoLimit` and cut in the browser (500 for a board, 200 a level with Show more); WorkItems answers a board's request with 500 rows and a tree's with one level |
 | F14 | P3a: the test factories load no gitECA rules, entity seed data or status flows, so the git tests install `Git.gitecas.xml` and seed what they need; under load the in-memory test database can fail the second write of a `GitUpdate` when a pool job overlaps it (avoided for refused changes; the push path has the same pattern) | Watch for flakes in the git tests |
 | F15 | P2: the framework checks a status change against every flow (any `StatusFlowTransition` from the old status to the new), so a task's own flow is checked only by `mantle.work.TaskServices.set#TaskStatus`; a direct `update#Task` with a status passes any flow's move | Every Projects and Commons status change goes through `set#TaskStatus` |
 | F16 | P2: a screen has no way to bind its own keys (the `keymap` element is an app root's), so WorkItemDetail's `a`, `s` and `m` (§1.4) are not bound | A framework screen-level key binding, later |
-| F17 | P2: `find#WorkItems` reads the ids of the user's roles and, for Unassigned, of every assigned open item of the visible projects, as IN lists (as F1's `get#VisibleProjectInfo`) | A subquery or view with the §7 item on `get#VisibleProjectInfo` |
 | F18 | P2: a wizard step or detail tab loaded on its own (`lastStandalone`) runs without its parent screen's `actions` | The project or draft comes from `always-actions` (a cheap `get#ProjectAccess` with need none), or each step loads it; later tabs follow the pattern |
 | F19 | P2: `clone#Project` dropped visibility, owner, purpose, parent and description, so QuickProject from a template never set General | Fixed in Mantle |
 | F20 | P2: `button-menu` takes only `link`, `label` and dialogs (no `section-iterate` or `render-mode`) | A menu of computed items is one conditional link per possible item |

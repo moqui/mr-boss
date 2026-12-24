@@ -28,12 +28,30 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#clientSearch:get"/>
         </element>
         <element id="eovph" kind="form" label="Modules, Work items">
-            <interaction>the kinds of work item and their steps, estimates in hours or points, whether several
+            <interaction>the kinds of work item, the steps of all or of one kind, estimates in hours or points, whether several
                 sprints run at once, and whether new items are shared with the customer</interaction>
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectModules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectWorkItemSettings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#TypeFlows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveTypeFlow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#typeFlowValue:post"/>
+        </element>
+        <element id="ecmpn" kind="table" label="Components">
+            <shows>each part of what the project makes, who leads it, its description and how many open items it has</shows>
+            <interaction>a component added, its name, lead and description changed in their place, closed and opened
+                again</interaction>
+            <response>a new item of a component goes to its lead when no one is chosen; a closed one is offered no more and
+                stays on its items</response>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="target" ref="outline/WorkItemList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ComponentList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#AddComponent"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#addComponent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveComponent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#componentValue:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#closeComponent:post"/>
         </element>
         <element id="ecwx9" kind="form" label="Intake">
             <interaction>a mail address and a public form through which requests reach the project, and who sorts

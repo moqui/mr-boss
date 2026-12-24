@@ -47,11 +47,13 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="etse7" kind="table" label="Gateway transactions">
             <shows>every answer of the payment processor: authorized, captured, released, refunded or checked,
-                whether it was accepted, and why not</shows>
+                whether it was accepted, and why not; above it, what was sent and has no answer recorded, also
+                for a payment that was never saved or a new card, with the reference to look for there</shows>
             <link type="designs" ref="mr-mantle:story/CollectPayments#ar93c"/>
             <link type="designs" ref="mr-mantle:story/CollectPayments#a1xas"/>
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/GatewayTransactions.xml#GatewayTransactions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/GatewayTransactions.xml#OpenGatewaySendList"/>
         </element>
     </section>
     <section id="sc4tl" title="Transfer review">

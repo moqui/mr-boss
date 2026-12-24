@@ -1121,7 +1121,8 @@ actions.
 Ships from (impl-sales follow-up 5): Overview shows the part's facility, its seller's default when it was made (§9), and More's
 Change ships from sets another warehouse, store or plant of the seller through Q.update#SalesOrderFacility, on a quote draft and on
 an order of Sales' own (direct, from a quote, a Sales recurring occurrence; a store's or another app's keeps its owner's
-facility) while nothing of it is reserved or shipped (a reservation is Warehouse's to move).
+facility) while it is not approved and nothing of it is reserved or shipped. An approved order, on hold too, keeps its facility: it
+changes only by a proposal, no proposal covers the facility, and Warehouse moves the stock.
 
 Editing a placed/approved order's commercial facts opens OrderChangeDetail. No hidden direct-edit
 route bypasses that proposal. Existing Projects estimate approvals and project billing shares
@@ -1151,10 +1152,12 @@ Mounted at `Sales/Orders/OrderDetail`; crosscut §3.6 rows (one record, two acti
   order rule decided by the approver as an OrderDecision of purpose SapOrder at the revision, its owner, enterer and placer
   refused unless the rule allows it; then `approve#Order`, whose credit check may hold it; an operation key), `hold#SalesOrder`
   and `release#SalesOrderHold` (Manual and Change only; another type HOLD_TYPE_DENIED), `cancel#SalesOrderRemainder` (each open
-  line's unissued quantity through `cancel#OrderItem`), `clone#SalesOrder`, `apply#SalesOrderBatch` (approve or close, each order
+  line's unissued quantity through `cancel#OrderItem`; of an approved order only once some of it has shipped, before that a proposed
+  change cancels it), `clone#SalesOrder`, `apply#SalesOrderBatch` (approve or close, each order
   on its own), `get#SalesOrder` and `get#SalesWorkSummary` (Home's and Insights' counts). `SalesWorkspaceServices.find#SalesOrders`
   lists the scope's sales orders by saved list (recent, awaiting, held, blocked, toFulfill, partFulfilled, toInvoice, draft,
-  cancelled) with holds, shipped of ordered per line unit and billed of the total per currency. An accepted quote keeps purpose
+  cancelled; toFulfill has what is shipped in part too, and toInvoice what is billed in part: `order/OrderFinds.js`, which selects
+  and counts the lists of every app in the database) with holds, shipped of ordered per line unit and billed of the total per currency. An accepted quote keeps purpose
   `OrpSalesQuote`: once placed it is an order (find#Quotes' "all" leaves it out, P7's review), a draft or proposed one a quote.
 - **Order scope.** SalesAccess.js `orderOf`: an order whose first part sells, of a seller of the scope, assigned to the user or a
   team of theirs, the organization's for `SALES_TEAM_VIEW`, and for an order approver (`SALES_ORDER_APPROVE` or `ORDER_APPROVE`)
@@ -1847,7 +1850,7 @@ As built (impl-sales follow-up 5, Nov 15, 2026, the user's call): SalesPolicy al
 order part that names no facility takes it when the part is made (a quote or direct order, one from an RFQ or a template, a copy, a
 recurring order) and before it is placed (an older draft, an accepted quote), so reservation and the shipment's origin have one; a
 seller with no default leaves its parts as they were. OrderDetail shows it as Ships from and changes it with
-`Q.update#SalesOrderFacility` (§6).
+`Q.update#SalesOrderFacility` until the order is approved (§6).
 
 ## 10. PASS Sales customer access
 

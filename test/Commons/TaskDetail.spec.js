@@ -67,7 +67,7 @@ feature("TaskDetail renders the task with its stage chips, the next status as th
         shown.output.includes("Start timer") && shown.output.includes("WorkItemLogTimeDialog") && shown.output.includes("WorkItemAllTimeDialog")
         // Joe's task John watches: shown, without the changes of its people
         watched.available && watched.item.name == "Renew the domain name"
-        Object.keys(watched.may).filter((key) => watched.may[key]).sort().join() == "clone,request,watch"
+        Object.keys(watched.may).filter((key) => watched.may[key]).sort().join() == "copy,request,watch"
         watched.statusBar.allowed.length == 0
     },
 })
@@ -179,7 +179,7 @@ feature("People of a task John only watches: he adds a follower but no assignee,
     then({ added, refused, watched, nothing, page }) {
         added == ""
         refused[0].includes("may not") || refused[0].includes("not available")
-        refused[1].includes("Choose who to add")
+        refused[1].includes("has no user account")
         // Bob is none of the task's people
         refused[2].includes("may not open this record: Bob Developer")
         watched == ["", ""]
@@ -189,9 +189,9 @@ feature("People of a task John only watches: he adds a follower but no assignee,
     },
 })
 
-feature("TaskDetail: clone copies the task for john.doe; convert to request drafts a request linked to the task", {
+feature("TaskDetail: Copy copies the task for john.doe; convert to request drafts a request linked to the task", {
     when() {
-        const cloned = post("Tasks/TaskDetail/cloneTask", { workEffortId: "BOSS_DEMO_TASK_WATCH" })
+        const cloned = post("Tasks/TaskDetail/Copy/copyItem", { workEffortId: "BOSS_DEMO_TASK_WATCH" })
         const copy = all("mantle.work.effort.WorkEffort", { workEffortName: "Renew the domain name (copy)" })[0]
         const converted = post("Tasks/TaskDetail/convertToRequest", { workEffortId: "BOSS_DEMO_TASK_FROMJOE" })
         const link = all("mantle.request.RequestWorkEffort", { workEffortId: "BOSS_DEMO_TASK_FROMJOE" })[0]
@@ -270,6 +270,7 @@ feature("TaskDetail: Add to Today, and Delete own only for a task john.doe made 
         const today = post("Tasks/TaskDetail/addToToday", { workEffortId: made.detail })
         const plain = quickAdd("BOSS_TEST Delete me", "", "all").id
         const shown = pageOf(plain, "Commons")
+        const plainDialog = render("apps/Commons/Tasks/TaskDetail/Delete", { workEffortId: plain })
         const remove = (workEffortId) => post("Tasks/TaskDetail/Delete/deleteItem", { workEffortId })
         const record = { recordEntityName: "mantle.work.effort.WorkEffort" }
         const make = (entityName, fields) => { const row = ec.entity.makeValue(entityName); row.setFields(fields, true, null, null); row.create() }
@@ -287,11 +288,12 @@ feature("TaskDetail: Add to Today, and Delete own only for a task john.doe made 
         })
         const commentedDialog = render("apps/Commons/Tasks/TaskDetail/Delete", { workEffortId: commented }).output
         const commentedDelete = remove(commented)
-        return { today, shown, deleted, recent: all("moqui.screen.UserRecentRecord", { ...record, recordId: plain }).length, withTime, commentedDialog, commentedDelete, gone: one("mantle.work.effort.WorkEffort", { workEffortId: plain }),
+        return { today, shown, plainDialog, deleted, recent: all("moqui.screen.UserRecentRecord", { ...record, recordId: plain }).length, withTime, commentedDialog, commentedDelete, gone: one("mantle.work.effort.WorkEffort", { workEffortId: plain }),
             kept: one("mantle.work.effort.WorkEffort", { workEffortId: made.detail }), watched: one("mantle.work.effort.WorkEffort", { workEffortId: "BOSS_DEMO_TASK_WATCH" }) }
     },
     allowMessageErrors: true,
-    then({ today, shown, deleted, recent, withTime, commentedDialog, commentedDelete, gone, kept, watched }) {
+    then({ today, shown, plainDialog, deleted, recent, withTime, commentedDialog, commentedDelete, gone, kept, watched }) {
+        !plainDialog.broken && plainDialog.output.includes("deleteItem") && !plainDialog.output.includes("so it is not deleted")
         commentedDialog.includes("has comments, requests, so it is not deleted") && !commentedDialog.includes("deleteItem")
         commentedDelete.errors.includes("has comments")
         // the detail task went to Joe: john.doe is not on it any more, so not on his Today

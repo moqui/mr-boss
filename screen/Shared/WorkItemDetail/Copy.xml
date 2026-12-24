@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Copy, the dialog that copies a work item (screen/Shared/WorkItemDetail.xml; copy#WorkItem, WorkItemCopy.js): its title and project,
+    and what goes along: sub-items, files, people and a link to the original, those there are. Then it opens the copy, or from a row of
+    Projects' list (listFind, the find it has; listProjectId in the tab of a project) goes back there, as it does with a copy so large
+    that it runs on, which the list shows. -->
+<!-- hemp: mr-boss:outline/WorkItemRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Copy" default-menu-include="false">
+    <parameter name="workEffortId" required="true"/>
+    <parameter name="listFind"/>
+    <parameter name="listProjectId"/>
+
+    <always-actions>
+        <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'copy'}"/>
+    </always-actions>
+
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
+    <transition name="copyItem" method="post">
+        <actions><script><![CDATA[
+            const listOf = () => ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').backTo(listFind || '{}', listProjectId)
+            back = listFind && itemContext.app === 'projects' ? listOf() : {url: '..', parameters: {workEffortId}}
+            const posted = ec.web.requestParameters
+            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.copy#WorkItem').parameters({workEffortId, title: posted.title, rootWorkEffortId: posted.rootWorkEffortId || null,
+                parts: ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').listOf(posted.copyParts), app: itemContext.app, background: true,
+                // of its own: this one holds its writes, which each find of so many items would go through
+                operationKey: posted.operationKey || null}).requireNewTransaction(true).call() || {}
+            if (ec.message.hasError()) return
+            if (out.running) { back = listOf(); back.parameters = {...back.parameters, bulkRun: out.runId}; return }
+            ec.message.addMessage(out.message, 'success')
+            if (back.url === '..') back.parameters = {workEffortId: out.workEffortId}
+        ]]></script></actions>
+        <default-response url="${back.url}" parameter-map="back.parameters"/>
+        <error-response url="${back.url}" parameter-map="back.parameters"/>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.projects.WorkItemServices.get#WorkItemCopyOptions" out-map="copyOut" in-map="{workEffortId, app:itemContext.app}"/>
+        <script>copyValues = {workEffortId, title: copyOut.title, rootWorkEffortId: copyOut.rootWorkEffortId, copyParts: copyOut.parts, listFind: listFind || '', listProjectId: listProjectId || '',
+            operationKey: StringUtilities.getRandomString(20)}</script>
+    </actions>
+
+    <widgets>
+        <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
+        <form-single name="WorkItemCopy" transition="copyItem" map="copyValues" focus-field="title">
+            <field name="workEffortId"><default-field><hidden/></default-field></field>
+            <field name="listFind"><default-field><hidden/></default-field></field>
+            <field name="listProjectId"><default-field><hidden/></default-field></field>
+            <field name="operationKey"><default-field><hidden/></default-field></field>
+            <field name="title"><default-field title="Title"><text-line size="60"/></default-field></field>
+            <field name="rootWorkEffortId"><conditional-field condition="copyOut.projectNeeded" title="Project"><drop-down><list-options list="copyOut.projectOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                <conditional-field condition="copyOut.projectOptions?.length" title="Project"><drop-down allow-empty="true"><list-options list="copyOut.projectOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                <default-field><ignored/></default-field></field>
+            <field name="copyParts"><conditional-field condition="copyOut.partOptions?.length" title="With"><check><list-options list="copyOut.partOptions" key="${key}" text="${text}"/></check></conditional-field>
+                <default-field><ignored/></default-field></field>
+            <field name="submitButton"><default-field title="Copy"><submit icon="sym_o_content_copy"/></default-field></field>
+        </form-single>
+    </widgets>
+</screen>

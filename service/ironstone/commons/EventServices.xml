@@ -65,6 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!visible"><return/></if>
             <service-call name="ironstone.commons.CalendarServices.get#EventFacts" in-map="{workEffortId:workEffortId, instanceStart:instanceStart}" out-map="facts"/>
             <script><![CDATA[
+                // the event's rows past the user's filters, once get#EventAccessInfo has answered (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
                 const L = (text) => ec.l10n.localize(text)
                 const cf = ec.entity.conditionFactory
                 failedSources = []
@@ -110,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                 })
                 // the user's reminders
                 reminderList = []
-                if (myPartyId) for (const reminder of ec.entity.find('mantle.work.effort.WorkEffortReminder').condition('workEffortId', event.seriesId)
+                if (myPartyId) for (const reminder of eventRows.find('mantle.work.effort.WorkEffortReminder').condition('workEffortId', event.seriesId)
                         .condition('partyId', myPartyId).orderBy('offsetMinutes').list()) {
                     const minutes = Number(String(reminder.offsetMinutes ?? 0))
                     const text = minutes === 0 ? L('At the start') : minutes % 1440 === 0 ? ec.resource.expand('${count} day(s) before', '', {count: minutes / 1440})
@@ -219,12 +221,12 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     for (const link of ec.entity.find('mantle.request.RequestWorkEffort').condition('workEffortId', workEffortId).list())
                         add('mantle.request.Request', link.requestId, 'mantle.request.RequestWorkEffort', link)
-                    for (const link of ec.entity.find('mantle.work.effort.WikiPageWorkEffort').condition('workEffortId', workEffortId).list())
+                    for (const link of eventRows.find('mantle.work.effort.WikiPageWorkEffort').condition('workEffortId', workEffortId).list())
                         add('moqui.resource.wiki.WikiPage', link.wikiPageId, 'mantle.work.effort.WikiPageWorkEffort', link)
-                    for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecord').condition('workEffortId', workEffortId).orderBy('linkedDate').list())
+                    for (const link of eventRows.find('mantle.work.effort.WorkEffortRecord').condition('workEffortId', workEffortId).orderBy('linkedDate').list())
                         add(link.recordEntityName, link.recordId, 'mantle.work.effort.WorkEffortRecord', link)
                     // the work efforts it is associated with, both ways
-                    for (const assoc of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition(cf.makeCondition([
+                    for (const assoc of eventRows.find('mantle.work.effort.WorkEffortAssoc').condition(cf.makeCondition([
                             cf.makeCondition('workEffortId', 'equals', workEffortId), cf.makeCondition('toWorkEffortId', 'equals', workEffortId)], 'or'))
                             .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate').list())
                         add('mantle.work.effort.WorkEffort', assoc.workEffortId === workEffortId ? assoc.toWorkEffortId : assoc.workEffortId,
@@ -327,6 +329,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
+                // the event's rows past the user's filters, once get#EventAccessInfo has answered (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
                 const L = (text) => ec.l10n.localize(text)
                 const selectedWorkEffortId = String(workEffortId)
                 const selectedInstanceStart = instanceStart ? String(instanceStart) : null
@@ -351,13 +355,13 @@ along with this software (see the LICENSE.md file). If not, see
                 const fields = {workEffortId: targetWorkEffortId}
                 if (infoUrl != null) fields.infoUrl = String(infoUrl).trim() || null
                 if (visibilityEnumId != null) fields.visibilityEnumId = visibilityEnumId || null
-                if (Object.keys(fields).length > 1) ec.service.sync().name('update#mantle.work.effort.WorkEffort').parameters(fields).call()
+                if (Object.keys(fields).length > 1) ec.service.sync().name('update#mantle.work.effort.WorkEffort').parameters(fields).disableAuthz().call()
                 if (ec.message.hasError()) return
                 // the calendar of the series
                 if (calendarId) {
-                    const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', targetWorkEffortId).one()
+                    const link = eventRows.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', targetWorkEffortId).one()
                     const seriesId = link ? link.seriesWorkEffortId : targetWorkEffortId
-                    const current = Array.from(ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', seriesId).list()).map((row) => row.calendarId)
+                    const current = Array.from(eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', seriesId).list()).map((row) => row.calendarId)
                     if (!current.includes(calendarId)) {
                         ec.service.sync().name('mantle.work.CalendarServices.add#CalendarEvent').parameters({calendarId: calendarId, workEffortId: seriesId}).call()
                         if (ec.message.hasError()) return
@@ -403,10 +407,12 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
+                // the event's rows past the user's filters, once get#EventAccessInfo has answered (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
                 const L = (text) => ec.l10n.localize(text)
-                const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+                const link = eventRows.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
                 const seriesId = link ? link.seriesWorkEffortId : workEffortId
-                const series = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', seriesId).one()
+                const series = eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', seriesId).one()
                 const startValue = series.actualStartDate || series.estimatedStartDate
                 const allDay = startValue == null && series.allDayStart != null
                 const startText = allDay ? String(series.allDayStart).substring(0, 10) : (startValue != null ? ec.l10n.format(startValue, 'yyyy-MM-dd HH:mm') : null)
@@ -439,6 +445,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
+                // the event's rows past the user's filters, once get#EventAccessInfo has answered (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
                 const L = (text) => ec.l10n.localize(text)
                 const cf = ec.entity.conditionFactory
                 addedPartyIds = []
@@ -469,7 +477,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (!ids.includes(found)) ids.push(found)
                 }
                 if (!ids.length) { ec.message.addError(L('Pick a person or type an email address')); return }
-                const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
+                const row = eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
                 const expectation = optional === 'Y' || optional === 'true' ? 'WepeInvRequested' : 'WepeInvRequired'
                 // every party before the event, in one order: two users inviting overlapping lists would wait on each other
                 ec.resource.script('component://mr-mantle/service/mantle/PeriodGuard.js').lockParties(...ids)
@@ -477,13 +485,13 @@ along with this software (see the LICENSE.md file). If not, see
                     const party = ec.entity.find('mantle.party.Party').condition('partyId', partyId).one()
                     if (party == null || (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId)) {
                         ec.message.addError(ec.resource.expand('Party ${partyId} not found', '', {partyId: partyId})); return }
-                    const current = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId).condition('partyId', partyId)
+                    const current = Array.from(eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId).condition('partyId', partyId)
                             .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list())
                     if (current.length) {
                         for (const wep of current) if (wep.statusId === 'WeptUnassigned' || wep.expectationEnumId !== expectation) {
                             if (wep.statusId === 'WeptUnassigned') wep.set('statusId', 'WeptOffered')
                             wep.set('expectationEnumId', expectation)
-                            wep.update()
+                            eventRows.save(wep)
                         }
                         continue
                     }
@@ -514,10 +522,12 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
+                // the event's rows past the user's filters, once get#EventAccessInfo has answered (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
                 const cf = ec.entity.conditionFactory
                 const value = optional === 'Y' || optional === 'true' ? 'WepeInvRequested' : 'WepeInvRequired'
-                for (const wep of ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId).condition('partyId', partyId)
-                        .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()) { wep.set('expectationEnumId', value); wep.update() }
+                for (const wep of eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId).condition('partyId', partyId)
+                        .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()) { wep.set('expectationEnumId', value); eventRows.save(wep) }
                 message = ec.l10n.localize(value === 'WepeInvRequested' ? 'Optional' : 'Required')
             ]]></script>
         </actions>
@@ -569,12 +579,14 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'view'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
+                // the event's rows past the user's filters, once get#EventAccessInfo has answered (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
                 const L = (text) => ec.l10n.localize(text)
                 const partyId = ec.user.userAccount?.partyId
                 if (!partyId) { ec.message.addError(L('Reminders need a user with a party')); return }
-                const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+                const link = eventRows.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
                 const seriesId = link ? link.seriesWorkEffortId : workEffortId
-                const list = Array.from(ec.entity.find('mantle.work.effort.WorkEffortReminder').condition('workEffortId', seriesId).condition('partyId', partyId).list())
+                const list = Array.from(eventRows.find('mantle.work.effort.WorkEffortReminder').condition('workEffortId', seriesId).condition('partyId', partyId).list())
                         .filter((row) => row.reminderSeqId !== removeSeqId)
                         .map((row) => ({offsetMinutes: Number(String(row.offsetMinutes ?? 0)), methodEnumId: row.methodEnumId || 'WermNotification'}))
                 if (offsetMinutes != null && String(offsetMinutes).trim() !== '') list.push({offsetMinutes: Number(offsetMinutes), methodEnumId: methodEnumId || 'WermNotification'})
@@ -637,31 +649,33 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'view'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
+                // the event's rows past the user's filters, once get#EventAccessInfo has answered (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
                 const L = (text) => ec.l10n.localize(text)
                 const cf = ec.entity.conditionFactory
                 const partyId = ec.user.userAccount?.partyId
                 if (!partyId) { ec.message.addError(L('A copy needs a user with a party')); return }
-                const source = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
+                const source = eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
                 newWorkEffortId = ec.service.sync().name('mantle.work.WorkEffortServices.clone#WorkEffort').parameters({baseWorkEffortId: workEffortId,
                     statusId: 'WeInPlanning', ownerPartyId: partyId, copyParty: false, copyNote: false, copyContent: false, copyCommEvent: false,
                     copyAssetAssign: false}).call()?.workEffortId
                 if (ec.message.hasError()) return
                 ec.service.sync().name('update#mantle.work.effort.WorkEffort').parameters({workEffortId: newWorkEffortId, universalId: null,
-                    workEffortName: source.workEffortName, ownerPartyId: partyId}).call()
-                const recurrence = ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', workEffortId).one()
+                    workEffortName: source.workEffortName, ownerPartyId: partyId}).disableAuthz().call()
+                const recurrence = eventRows.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', workEffortId).one()
                 if (recurrence?.rrule) ec.service.sync().name('create#mantle.work.effort.WorkEffortRecurrence').parameters({workEffortId: newWorkEffortId,
-                    rrule: recurrence.rrule, exdates: recurrence.exdates, rdates: recurrence.rdates, timeZone: recurrence.timeZone}).call()
+                    rrule: recurrence.rrule, exdates: recurrence.exdates, rdates: recurrence.rdates, timeZone: recurrence.timeZone}).disableAuthz().call()
                 const now = ec.user.nowTimestamp
                 ec.service.sync().name('create#mantle.work.effort.WorkEffortParty').parameters({workEffortId: newWorkEffortId, partyId: partyId,
-                    roleTypeId: 'Assignee', fromDate: now, statusId: 'WeptAssigned'}).call()
-                for (const wep of ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId)
+                    roleTypeId: 'Assignee', fromDate: now, statusId: 'WeptAssigned'}).disableAuthz().call()
+                for (const wep of eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId)
                         .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()) {
                     if (wep.partyId === partyId) continue
-                    if (ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', newWorkEffortId).condition('partyId', wep.partyId).count() > 0) continue
+                    if (eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', newWorkEffortId).condition('partyId', wep.partyId).count() > 0) continue
                     ec.service.sync().name('create#mantle.work.effort.WorkEffortParty').parameters({workEffortId: newWorkEffortId, partyId: wep.partyId,
-                        roleTypeId: wep.roleTypeId || 'Assignee', fromDate: now, statusId: 'WeptOffered', expectationEnumId: wep.expectationEnumId, mustRsvp: 'Y'}).call()
+                        roleTypeId: wep.roleTypeId || 'Assignee', fromDate: now, statusId: 'WeptOffered', expectationEnumId: wep.expectationEnumId, mustRsvp: 'Y'}).disableAuthz().call()
                 }
-                const calendarIds = Array.from(ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', workEffortId).list()).map((row) => row.calendarId)
+                const calendarIds = Array.from(eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', workEffortId).list()).map((row) => row.calendarId)
                 const calendarAccess = calendarIds.length ? ec.service.sync().name('mantle.work.CalendarServices.check#CalendarAccess').parameters({calendarIdList: calendarIds}).call() : null
                 let added = 0
                 for (const id of calendarIds) if (['CalpEdit', 'CalpManage'].includes(calendarAccess?.permissionMap?.[id])) {
@@ -689,9 +703,11 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'view'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
+                // the event's rows past the user's filters, once get#EventAccessInfo has answered (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
                 const L = (text) => ec.l10n.localize(text)
                 if (ec.factory.getToolFactory('ICalendar') == null) { ec.message.addError(L('Export is not available: the iCalendar tool is turned off')); return }
-                const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+                const link = eventRows.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
                 const seriesId = link ? link.seriesWorkEffortId : workEffortId
                 const maps = ec.service.sync().name('mantle.work.EventServices.get#EventIcsMaps').parameters({workEffortIdList: [seriesId]}).call()?.eventMapList || []
                 if (ec.message.hasError()) return

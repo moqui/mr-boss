@@ -12,19 +12,20 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- The sales order transitions of IronStone Sales (design-sales §6; impl-sales P11), each one a call of Mantle's guarded order
-    service (mantle.order.SalesOrderServices, which checks the permission, the selling organization, the assignment and the revision
-    itself, before the native primitive and its own checks): createSalesOrder (NewSalesOrder, from Orders; it opens the new order's
-    OrderDetail), applyOrderBatch (OrderBatch on Orders' selection: approve or close remainders, each order on its own), and
-    OrderDetail's sales-order context: salesStoreOrderLine and salesDeleteOrderLine (a direct draft's lines), salesPlaceOrder,
-    salesApproveOrder (with an operation key the form makes, so a double submit answers the first), salesHoldOrder and
-    salesReleaseHold (a Manual or a Change hold), salesCancelRemainder and salesCloneOrder; follow-up 5's salesUpdateOrderFacility (the
-    facility a quote draft or an order ships from, its quote context's too); salesCheckAddress (Big-Reviews1 E:C1-9: the order's
-    ship-to checked by its own carrier gateway when the order is taken, mantle.order.SalesOrderServices.check#SalesOrderAddress,
-    which changes nothing of the order: a correction the carrier answers opens salesConfirmAddress's dialog, and only the
-    confirmation, confirm#SalesOrderAddress, puts it on the order and its unshipped shipments).
-    NewSalesOrderForm is the dialog's form,
-    reading newOrderDefaults. A screen includes each transition and section it uses by name. -->
+<!-- The sales order transitions of IronStone Sales and of the order page (SalesOrderRecord.xml) in Customer Service, Sales and Commerce,
+    each one a call of Mantle's guarded order service (mantle.order.SalesOrderServices, which checks the permission, the selling
+    organization, the assignment and the revision itself): createSalesOrder (NewSalesOrder, from Orders; it opens the new order's
+    OrderDetail), applyOrderBatch (OrderBatch on Orders' selection: approve or close remainders, each order on its own), and the
+    page's own: salesPlaceOrder, salesApproveOrder (with an operation key the form makes, so a double submit answers the first),
+    salesHoldOrder, salesReleaseHold, salesCancelOrder, salesCancelRemainder, salesCloneOrder, salesDeleteOrderLine and
+    salesCloseOrderLine, salesAuthorizePayment, salesShipPart and salesInvoicePart (a shipment and an invoice of what is left of a part,
+    by the services of Warehouse and Accounting), salesPromoCode, salesPrintOrder, salesUpdateOrderFacility (the facility an order or
+    a quote draft ships from), salesCheckAddress (the ship-to checked by the order's own carrier gateway, which changes nothing of
+    the order; a correction the carrier answers is an alert of the page) and salesConfirmAddress (that correction put on the order and
+    its shipments not yet shipped).
+    NewSalesOrderForm is the dialog's form, reading newOrderDefaults (operationKey: the same form sent twice makes one order;
+    noOpportunity: for who does not read Sales' opportunities) and the choices organizations, accounts, dealContacts, currencies and
+    stores of the screen it is on. A screen includes each transition and section it uses by name. -->
 <!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createSalesOrder" method="post">
@@ -33,8 +34,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:(organizationPartyId || null), customerPartyId:customerPartyId,
                         contactPartyId:(contactPartyId || null), salesOpportunityId:(salesOpportunityId || null),
                         currencyUomId:(currencyUomId || null), productStoreId:(productStoreId || null), orderName:(orderName || null),
-                        otherPartyOrderId:(otherPartyOrderId || null), shipBeforeDate:(shipBeforeDate || null)}"/>
-            <set field="detailPath" from="sales.sharedLinks['Orders/OrderDetail'] || null"/>
+                        otherPartyOrderId:(otherPartyOrderId || null), shipBeforeDate:(shipBeforeDate || null),
+                        operationKey:(operationKey || null)}"/>
+            <set field="detailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
             <if condition="!ec.message.hasError()"><message type="success">Order ${created.orderId} created</message></if>
         </actions>
         <conditional-response url="${detailPath}"><condition><expression>detailPath</expression></condition>
@@ -44,132 +46,130 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="applyOrderBatch" method="post">
         <actions>
-            <set field="orderKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
+            <!-- the find the list had (keep, a JSON map), so the user is back at it; one that is not a map is none. Read before anything
+                is done, so nothing can fail after it -->
+            <script><![CDATA[
+                keptFind = {}
+                try {
+                    keptFind = Object.fromEntries(Object.entries(JSON.parse(keep || '{}') || {}).filter(([, value]) => typeof value == 'string'))
+                } catch (error) { ec.logger.info('A find to return to is not a map: ' + error.message) }
+            ]]></script>
+            <!-- the revision of each order the list showed (orderRevisionsText), so that one changed since is refused -->
+            <script><![CDATA[
+                const revisions = JSON.parse(orderRevisionsText || '{}')
+                orderKeys = (Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean))
+                        .map(key => revisions[key] ? key + '@' + revisions[key] : key)
+            ]]></script>
             <service-call name="mantle.order.SalesOrderServices.apply#SalesOrderBatch" out-map="batchOut"
-                    in-map="{operation:batch, orderKeys:orderKeys, operationKey:('batch-' + ec.user.randomString(24))}"/>
+                    in-map="{operation:batch, orderKeys:orderKeys, reason:(reason || null), operationKey:('batch-' + ec.user.randomString(24))}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
-                    const verb = {approve: 'Approved', close: 'Closed'}[batch] || 'Done'
+                    const verb = {approve: 'Approved', close: 'Closed', hold: 'Held', release: 'Released'}[batch] || 'Done'
+                    // an order that did not end as the operation leaves it, such as one held by its credit check, or by another hold still
+                    const usual = {approve: 'approved', hold: 'held', release: null}[batch]
+                    const outcomeOf = row => row.outcome && row.outcome != usual && (batch != 'release' || row.outcome == 'held') ? ' (' + row.outcome + ')' : ''
                     if (batchOut.successCount) ec.message.addMessage(verb + ' ' + batchOut.successCount + ' of ' + batchOut.results.length + ': '
-                            + batchOut.results.filter(row => row.ok).map(row => row.orderId + (row.outcome && row.outcome != 'approved' ? ' (' + row.outcome + ')' : '')).join(', '), 'success')
+                            + batchOut.results.filter(row => row.ok).map(row => row.orderId + outcomeOf(row)).join(', '), 'success')
                     for (const row of batchOut.results.filter(row => !row.ok))
                         ec.message.addMessage('Not done ' + row.orderId + ': ' + String(row.message || '').replace(/^(Error: )?([A-Z_]+: )/, ''), 'warning')
                 }
             ]]></script>
         </actions>
-        <default-response url="."/>
-        <error-response url="."/>
+        <default-response url="." parameter-map="keptFind"/>
+        <error-response url="." parameter-map="keptFind"/>
     </transition>
-    <transition name="salesStoreOrderLine" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.store#SalesOrderLine"
-                    in-map="{orderId:orderId, orderRevision:orderRevision, orderItemSeqId:(orderItemSeqId || null),
-                        itemTypeEnumId:(itemTypeEnumId || null), productId:(productId || null), quantity:(quantity || null),
-                        unitAmount:(unitAmount || null), freeLine:(freeLine || null), overrideReason:(overrideReason || null),
-                        itemDescription:itemDescription}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Line saved</message></if>
-        </actions>
-        <default-response url="."><parameter name="orderId"/></default-response>
-        <error-response url="."><parameter name="orderId"/></error-response>
-    </transition>
+    <!-- the order page's own actions, each said and refused in words for its reader (OrderDialogs.js save); a promotion code is removed
+        when its promoCodeId is given. salesUpdateOrderFacility is a quote draft's too -->
     <transition name="salesDeleteOrderLine" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.delete#SalesOrderLine"
-                    in-map="{orderId:orderId, orderRevision:orderRevision, orderItemSeqId:orderItemSeqId}"/>
-        </actions>
-        <default-response url="."><parameter name="orderId"/></default-response>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('deleteLine', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="salesPlaceOrder" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.place#SalesOrder" out-map="placed"
-                    in-map="{orderId:orderId, orderRevision:orderRevision}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Order ${orderId} ${placed.outcome}</message></if>
-        </actions>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('place', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <!-- follow-up 5: the facility a quote draft or a sales order ships from (Mantle checks the right, the seller's facility and that
-        nothing is reserved or shipped yet) -->
     <transition name="salesUpdateOrderFacility" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.update#SalesOrderFacility"
-                    in-map="{orderId:orderId, orderRevision:orderRevision, facilityId:(facilityId || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${orderId} ships from the facility chosen</message></if>
-        </actions>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('facility', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="salesCheckAddress" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.check#SalesOrderAddress" out-map="checked"
-                    in-map="{orderId:orderId}"/>
-            <if condition="!ec.message.hasError()">
-                <message type="${checked.trustLevelEnumId == 'CmtlInvalid' || checked.correction ? 'warning' : 'success'}">Ship-to of
-                    order ${orderId}: ${checked.trustText}${checked.validateMessage ? ' · ' + checked.validateMessage : ''}${checked.correction
-                    ? ' · the carrier suggests ' + checked.correction.text + '; the order keeps its address until you confirm it' : ''}</message>
-            </if>
-            <!-- a correction opens its confirmation -->
-            <set field="openedDialog" from="checked?.correction ? 'SalesOrderAddressConfirm' : null"/>
-        </actions>
-        <default-response url=".">
-            <parameter name="orderId"/>
-            <parameter name="_openDialog" from="openedDialog"/>
-        </default-response>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('checkAddress', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="salesConfirmAddress" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.confirm#SalesOrderAddress" out-map="confirmed"
-                    in-map="{orderId:orderId, contactMechId:contactMechId}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Order ${orderId} ships to the corrected address${
-                    confirmed.shipmentIds.length ? ', and so does shipment ' + confirmed.shipmentIds.join(', ') : ''}</message></if>
-        </actions>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('confirmAddress', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="salesApproveOrder" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.approve#SalesOrder" out-map="approved"
-                    in-map="{orderId:orderId, orderRevision:orderRevision, operationKey:(operationKey || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="${approved.creditHeld ? 'warning' : 'success'}">Order ${orderId} ${approved.creditHeld ? 'held for credit' : approved.outcome}</message></if>
-        </actions>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('approve', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="salesHoldOrder" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.hold#SalesOrder"
-                    in-map="{orderId:orderId, holdTypeEnumId:(holdTypeEnumId || 'OhtManual'), holdComment:holdComment}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Order ${orderId} held</message></if>
-        </actions>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('hold', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="salesReleaseHold" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.release#SalesOrderHold"
-                    in-map="{orderHoldReasonId:orderHoldReasonId, releaseComment:releaseComment}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Hold released</message></if>
-        </actions>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('release', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="salesCancelRemainder" method="post">
-        <actions>
-            <service-call name="mantle.order.SalesOrderServices.cancel#SalesOrderRemainder" out-map="cancelled"
-                    in-map="{orderId:orderId, orderRevision:orderRevision}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Cancelled what was left of ${cancelled.cancelledCount} line(s)</message></if>
-        </actions>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('cancelRemainder', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesCancelOrder" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('cancelOrder', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesCloseOrderLine" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('closeLine', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesAuthorizePayment" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('authorize', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesShipPart" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('shipPart', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesInvoicePart" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('invoicePart', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesPromoCode" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js')
+                .save(promoCodeId ? 'removePromoCode' : 'addPromoCode', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <!-- the order as it is now, as a PDF: nothing is stored or sent -->
+    <transition name="salesPrintOrder" method="get" read-only="true">
+        <actions>
+            <service-call name="ironstone.shared.OrderPageServices.get#OrderPrint" out-map="printed" in-map="{appRoot:appRoot, orderId:orderId}"/>
+            <script>ec.web.sendBytesResponse(printed.pdfBytes, 'application/pdf', true, printed.fileName)</script>
+        </actions>
+        <default-response type="none"/>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="salesCloneOrder" method="post">
         <actions>
-            <service-call name="mantle.order.SalesOrderServices.clone#SalesOrder" out-map="cloned" in-map="{orderId:orderId}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Order ${cloned.orderId} copied from ${orderId}</message></if>
+            <script>cloned = ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('clone', context)</script>
         </actions>
-        <conditional-response url="."><condition><expression>!ec.message.hasError()</expression></condition>
+        <conditional-response url="."><condition><expression>cloned</expression></condition>
             <parameter name="orderId" from="cloned.orderId"/></conditional-response>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
@@ -179,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="NewSalesOrderForm">
             <widgets>
                 <form-single name="NewSalesOrder" transition="createSalesOrder" map="newOrderDefaults">
+                    <field name="operationKey"><default-field><hidden/></default-field></field>
                     <field name="organizationPartyId">
                         <default-field title="Selling organization">
                             <drop-down allow-empty="false">
@@ -205,6 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="salesOpportunityId">
+                        <conditional-field condition="newOrderDefaults.noOpportunity"><ignored/></conditional-field>
                         <default-field title="Opportunity">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"

@@ -276,7 +276,10 @@ const capabilityNames = [
 const reader = ["view", "catalogView"]
 const capabilityUsers = [
     {user: users.read, granted: reader},
-    {user: users.manager, granted: reader.concat(["storeEdit", "promotionEdit", "priceView", "reports", "settings"])},
+    {
+        user: users.manager,
+        granted: reader.concat(["storeEdit", "orderView", "promotionEdit", "priceView", "orders", "customers", "reports", "settings"])
+    },
     {user: users.merchandiser, granted: reader.concat(["merchandise", "priceView", "website"])},
     {user: users.designer, granted: reader.concat(["themeEdit", "website"])},
     {user: users.developer, granted: reader.concat(["themeEdit", "themeCode", "website"])},
@@ -477,7 +480,7 @@ feature(
             if (link("customerservice.read", ids.storeId, false) !== null) problems.push("customerservice.read links the store")
             for (const [user, path] of [
                 [users.read, "Website"],
-                [users.manager, "Orders"],
+                [users.merchandiser, "Orders"],
                 [users.designer, "Settings"]
             ]) {
                 const got = screenRefusal(user, path)

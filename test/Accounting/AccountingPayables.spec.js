@@ -280,6 +280,7 @@ feature("with a Supplier site for the organization, AP gets an approved order's 
         if (!ec.entity.find("mantle.public.PublicSite").condition("siteId", siteId).disableAuthz().one()) {
             c("create#mantle.public.PublicSite", {
                 siteId,
+                ownerPartyId: org,
                 name: "Accounting supplier site",
                 statusId: "PsiPublished",
                 registrationModeEnumId: "PrmInvitation",

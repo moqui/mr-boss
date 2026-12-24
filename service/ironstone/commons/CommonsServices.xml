@@ -197,14 +197,13 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="complete" noun="TodayItem">
-        <description>Mark done: a task or activity of the user to WeComplete (mantle.work.TaskServices.update#Task).</description>
+        <description>Mark done: a task or activity of the user to Complete, along its status flow (mantle.work.TaskServices.set#TaskStatus).</description>
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="workEffortName"/></out-parameters>
         <actions>
             <service-call name="ironstone.commons.CommonsServices.check#TaskUpdate" in-map="{workEffortId:workEffortId}" out-map="checked"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <service-call name="mantle.work.TaskServices.update#Task"
-                    in-map="{workEffortId:workEffortId, statusId:'WeComplete', resolutionEnumId:'WerCompleted', actualCompletionDate:ec.user.nowTimestamp}"/>
+            <service-call name="mantle.work.TaskServices.set#TaskStatus" in-map="{workEffortId:workEffortId, statusId:'WeComplete'}"/>
             <set field="workEffortName" from="checked.workEffort.workEffortName || workEffortId"/>
         </actions>
     </service>
@@ -745,7 +744,7 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = ec.user.userAccount?.partyId
             if (!partyId) return
             const rows = ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId).condition('partyContentTypeEnumId', 'PcntFaceImage')
-                    .orderBy('-contentDate,-partyContentId').limit(1).list()
+                    .orderBy('-contentDate,-partyContentId').limit(1).disableAuthz().list()
             if (!rows.length) return
             contentLocation = rows[0].contentLocation || null
             partyContentId = rows[0].partyContentId
@@ -764,7 +763,7 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = account?.partyId
             if (!partyId) return
             const rows = ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId).condition('partyContentTypeEnumId', 'PcntFaceImage')
-                    .orderBy('-contentDate,-partyContentId').limit(1).list()
+                    .orderBy('-contentDate,-partyContentId').limit(1).disableAuthz().list()
             if (!rows.length) return
             contentLocation = rows[0].contentLocation || null
             partyContentId = rows[0].partyContentId

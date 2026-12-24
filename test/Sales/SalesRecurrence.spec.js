@@ -1,5 +1,6 @@
 // Sales' recurring orders and subscriptions (impl-sales P16; design-sales §7 RecurringOrders and Subscriptions): Recurring orders'
-// one qvt render as the agreement keeper (a monthly base of Wingtip Traders made from an approved order: its schedule in its zone, the
+// one qvt render as the agreement keeper (a monthly base of Wingtip Traders the keeper made, with their own grants, from an approved
+// order not assigned to them: its schedule in its zone, the
 // next order, the state chip, New recurring order and the row's Edit) and Subscriptions' one html render in Sales' context as the
 // rep (a storeless subscription of the order with its billing "No billing link" and Follow up, and none of Commerce's find form). The rules are Mantle's SalesRecurrence; Commerce's own Subscriptions mount is CommerceSubscriptions'.
 // Run: ./moq test mr-boss --spec SalesRecurrence
@@ -26,10 +27,17 @@ spec({
     }
 })
 
-feature("Recurring orders shows a monthly base to its keeper; Subscriptions shows a storeless subscription to a rep", {
+feature("a keeper makes a colleague's approved order recurring and finds it in Recurring orders; Subscriptions shows a storeless subscription to a rep", {
     when() {
         return {
             list: asUser(users.agreement, () => page("Agreements/RecurringOrders", {state: "all"})),
+            assignees: Array.from(
+                ec.entity
+                    .find("mantle.order.OrderPartParty")
+                    .condition({orderId: made.sourceOrderId, partyId: "BOSS_SAL_AGREEMENT"})
+                    .disableAuthz()
+                    .list()
+            ),
             subscriptions: asUser(users.rep, () => page("Agreements/Subscriptions", {kind: "storeless"}, "html")),
             // the three P16 choices, each with a selected value outside the page
             choices: asUser(users.agreement, () =>
@@ -49,11 +57,14 @@ feature("Recurring orders shows a monthly base to its keeper; Subscriptions show
             )
         }
     },
-    then({list, subscriptions, choices}) {
+    then({list, assignees, subscriptions, choices}) {
         made.baseOrderId != null
         list.errors.length == 0
         list.output.includes("Recurring orders")
         list.output.includes("Monthly restock")
+        // the base itself, which is not the keeper's by an assignment
+        list.output.includes(made.baseOrderId)
+        assignees == []
         list.output.includes("Wingtip Traders")
         list.output.includes("America/Denver")
         list.output.includes("New recurring order")

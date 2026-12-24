@@ -603,9 +603,42 @@ function outboundDetail(p) {
 }
 
 // ===== OrderDetail's Warehouse branch =====
-// An order with a part shipping from one of the user's facilities: its header, open holds, the parts at those facilities
-// with each line's ordered, reserved, on shipments, picked and shipped quantities, its shipments, and (financial read
-// only) the amounts. A held order gets no new shipment (canCreateShipment false).
+// A line of an order as its Warehouse page shows it, its quantities in the line's unit: reservations, shipment sources, issuances
+// and receipts are in the product's stock unit
+function fulfillmentLine(item, {sources, products, financial, incomingOrder, currencyUomId}) {
+    const factor = number(lib.call("mantle.order.OrderServices.get#OrderItemStockFactor", {orderItem: item}).stockFactor) || 1
+    const key = {orderId: item.orderId, orderItemSeqId: item.orderItemSeqId}
+    const total = (list, field) => list.reduce((sum, row) => sum + number(row[field]), 0) / factor
+    const itemSources = sources.filter(row => row.orderItemSeqId === item.orderItemSeqId)
+    const receipts = incomingOrder ? rows("mantle.product.receipt.AssetReceipt", key) : []
+    const received = total(receipts, "quantityAccepted"),
+        rejected = total(receipts, "quantityRejected"),
+        shipped = total(rows("mantle.product.issuance.AssetIssuance", key), "quantity")
+    return {
+        orderItemSeqId: item.orderItemSeqId,
+        orderPartSeqId: item.orderPartSeqId,
+        productId: item.productId,
+        productName: products.get(item.productId) || item.itemDescription || item.productId,
+        quantity: number(item.quantity),
+        cancelled: number(item.quantityCancelled),
+        reserved: total(rows("mantle.product.issuance.AssetReservation", key), "quantityNotIssued"),
+        onShipments: total(itemSources, "quantity"),
+        picked: total(itemSources, "quantityPicked"),
+        shipped,
+        received,
+        rejected,
+        outstanding: Math.max(0, number(item.quantity) - (incomingOrder ? received + rejected : shipped)),
+        amountText:
+            financial && item.unitAmount != null
+                ? ec.l10n.formatCurrency(number(item.unitAmount) * number(item.quantity), currencyUomId)
+                : null
+    }
+}
+// An order with a part at one of the user's facilities: its header, open holds, the parts at those facilities, its shipments, and
+// (financial read only) the amounts. direction: out, what ships from there, each line with its ordered, reserved, on shipments,
+// picked and shipped quantities; in, a purchase order of ours, what is received there, with its accepted and rejected ones. A held
+// order gets no new shipment (canCreateShipment false), and a purchase order none; what is left of it is received
+// (canReceive: ensure#PurchaseReceipt opens the part's one receipt).
 function orderFulfillment(p) {
     const userScope = warehouse.required(warehouse.scope())
     const header = p.orderId ? one("mantle.order.OrderHeader", {orderId: p.orderId}) : null
@@ -632,53 +665,66 @@ function orderFulfillment(p) {
     const ownShipmentIds = shipmentIds.filter(id => (shipmentFacilities.get(id) || []).some(facilityId =>
         warehouse.inScope(userScope, one("mantle.facility.Facility", {facilityId}))))
     const shipments = ownShipmentIds.length ? Array.from(find(SHIPMENT).condition("shipmentId", "in", ownShipmentIds).list()) : []
-    const statuses = statusTexts(shipments.map(row => row.statusId).concat([header.statusId]))
-    const names = lib.partyNames(ownParts.map(part => part.customerPartyId))
+    const statuses = statusTexts(shipments.map(row => row.statusId))
+    const [first] = ownParts
+    const incomingOrder = lib.isInternalParty(first.customerPartyId) && !lib.isInternalParty(first.vendorPartyId)
+    const otherPartyId = incomingOrder ? first.vendorPartyId : first.customerPartyId
+    const kind = incomingOrder ? "purchaseOrder" : "salesOrder"
+    const statusText = ec.resource
+        .script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+        .statusLabel(header.statusId, kind, {orderId: header.orderId})
+    const headers = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderHeaders.js")
+    const day = value => (value ? warehouse.facilityDay(value, first.facilityId) : "")
+    const totalText =
+        financial && header.grandTotal != null ? ec.l10n.formatCurrency(header.grandTotal, header.currencyUomId) : null
+    const earliest = field =>
+        ownParts
+            .map(part => part[field])
+            .filter(Boolean)
+            .sort((a, b) => Number(a) - Number(b))[0]
+    const itemRows = items.map(item =>
+        fulfillmentLine(item, {sources, products, financial, incomingOrder, currencyUomId: header.currencyUomId})
+    )
+    const left = part => itemRows.some(row => row.orderPartSeqId === part.orderPartSeqId && row.outstanding > 0)
     return {
         orderFound: true,
         order: {
             orderId: header.orderId,
             orderName: header.orderName || "",
             statusId: header.statusId,
-            statusText: statuses.get(header.statusId) || header.statusId,
-            customerName: names[ownParts[0].customerPartyId] || ownParts[0].customerPartyId || "",
-            entryText: header.entryDate ? warehouse.facilityDay(header.entryDate, ownParts[0].facilityId) : "",
+            statusText,
+            direction: incomingOrder ? "in" : "out",
+            otherPartyName: lib.partyNames([otherPartyId])[otherPartyId] || otherPartyId || "",
             held,
             holdText: holds.map(row => (holdTypes.get(row.holdTypeEnumId) || row.holdTypeEnumId) +
                 (row.holdComment ? ": " + row.holdComment : "")).join("; "),
-            totalText: financial && header.grandTotal != null ? ec.l10n.formatCurrency(header.grandTotal, header.currencyUomId) : null,
+            totalText,
             financialRead: financial
         },
+        facts: headers.factRows([
+            incomingOrder
+                ? {label: "Expected", text: day(earliest("estimatedDeliveryDate")), main: true}
+                : {label: "Ship by", text: day(earliest("shipBeforeDate")), main: true},
+            {label: "Supplier reference", text: incomingOrder ? first.otherPartyOrderId : ""},
+            {label: "Entered", text: day(header.entryDate)},
+            {label: "Total", text: totalText}
+        ]),
+        stages: headers.stagesOf(
+            {statusId: header.statusId, statusText, placed: !!header.placedDate, approved: !!header.approvedDate},
+            kind
+        ),
         partRows: ownParts.map(part => ({
             orderPartSeqId: part.orderPartSeqId,
             facilityId: part.facilityId,
             statusId: part.statusId,
-            canCreateShipment: !held && part.statusId === "OrderApproved" && !!userScope.capabilities.loadEdit
+            canCreateShipment: !incomingOrder && !held && part.statusId === "OrderApproved" && !!userScope.capabilities.loadEdit,
+            canReceive:
+                incomingOrder &&
+                !!userScope.capabilities.receive &&
+                left(part) &&
+                [part.statusId, header.statusId].some(statusId => ["OrderApproved", "OrderSent"].includes(statusId))
         })),
-        itemRows: items.map(item => {
-            // reservations, sources and issuances are in the stock unit, the line in its own (F186)
-            const factor = number(lib.call("mantle.order.OrderServices.get#OrderItemStockFactor", {orderItem: item}).stockFactor) || 1
-            const itemSources = sources.filter(row => row.orderItemSeqId === item.orderItemSeqId)
-            const reserved = rows("mantle.product.issuance.AssetReservation", {orderId: item.orderId, orderItemSeqId: item.orderItemSeqId})
-                .reduce((sum, row) => sum + number(row.quantityNotIssued), 0)
-            const issued = rows("mantle.product.issuance.AssetIssuance", {orderId: item.orderId, orderItemSeqId: item.orderItemSeqId})
-                .reduce((sum, row) => sum + number(row.quantity), 0)
-            return {
-                orderItemSeqId: item.orderItemSeqId,
-                orderPartSeqId: item.orderPartSeqId,
-                productId: item.productId,
-                productName: products.get(item.productId) || item.itemDescription || item.productId,
-                quantity: number(item.quantity),
-                cancelled: number(item.quantityCancelled),
-                reserved: reserved / factor,
-                onShipments: itemSources.reduce((sum, row) => sum + number(row.quantity), 0) / factor,
-                picked: itemSources.reduce((sum, row) => sum + number(row.quantityPicked), 0) / factor,
-                shipped: issued / factor,
-                outstanding: Math.max(0, number(item.quantity) - issued / factor),
-                amountText: financial && item.unitAmount != null
-                    ? ec.l10n.formatCurrency(number(item.unitAmount) * number(item.quantity), header.currencyUomId) : null
-            }
-        }),
+        itemRows,
         shipmentRows: shipments.map(row => ({
             shipmentId: row.shipmentId,
             statusText: statuses.get(row.statusId) || row.statusId,
