@@ -60,5 +60,5 @@ allows it, an approver does not decide a quote they own, priced, changed or aske
 entered, placed or changed. An approver sees a quote once its approval is asked, and an order while it waits, to decide it, not
 to change it. The Sales administrator keeps the rules and does not approve.
 
-Where the organization has every sales order wait for an approver, an approved order's lines and terms change only by an order
-change, or after the order is taken back to Placed.
+Where the organization has every sales order wait for an approver, the lines and terms of an order in processing change by an
+order change too, as those of an approved order always do. An approval is not taken back.
