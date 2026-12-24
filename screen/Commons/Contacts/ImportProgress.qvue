@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- The progress of one contact import (ImportProgress.xml): its query (mScreen) names the import (importId) and the file's rows
     (total), and the topic when it is another import's (Projects' work item import: workItemImportProgress) or other work that runs
-    on (Accounting's period close: PeriodClose, with its own runningText, doneText and failedText). It listens on the topic,
+    on (Accounting's period close: PeriodClose, with its own runningText, countText ({done} of {total}), doneText and failedText). It listens on the topic,
     contactImportProgress by default (notificationClient.registerListener, which returns an unregister
     function, called when it leaves) for {progressKey, done, total, createdCount, updatedCount, skippedCount, failedCount,
     finished, failed} of this import, shows "Imported {done} of {total}" with a bar and the counts, and when the import finishes
@@ -60,6 +60,7 @@ module.exports = {
         text() {
             if (this.failed) return this.query.failedText || t('The import stopped; showing why');
             if (this.finished) return this.query.doneText || t('Imported; showing the result');
+            if (this.query.countText && this.message) return fill(this.query.countText, { done: count(this.done), total: count(this.total) });
             if (this.query.runningText) return this.query.runningText;
             if (!this.message) return this.total ? fill(t('Importing {total} rows'), { total: count(this.total) }) : t('Importing');
             return fill(t('Imported {done} of {total}'), { done: count(this.done), total: count(this.total) });

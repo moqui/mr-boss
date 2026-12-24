@@ -351,7 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="moveToProject" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'move'}"/>
-            <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="moveOut" in-map="{action:'moveToProject', workEffortIds:[workEffortId], value:rootWorkEffortId}"/>
+            <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="moveOut" in-map="{action:'move', workEffortIds:[workEffortId], rootWorkEffortId}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
                     if (moveOut.failedCount) ec.message.addError(moveOut.failures[0].reason)

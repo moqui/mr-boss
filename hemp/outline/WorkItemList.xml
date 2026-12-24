@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
         tab.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/BulkProgress.xml"/>
     <section id="shvm2" title="Work items">
         <element id="em5jf" kind="link" label="Open, Assigned to me, Unassigned, Overdue">
             <shows>ready lists, each with its count</shows>
@@ -52,26 +53,19 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveDue:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveWorkItem:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#workItemDetail:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#rowTimer:post"/>
         </element>
-        <element id="ecznf" kind="form" label="Assign, Status, Due, Sprint, Move to project">
+        <element id="ecznf" kind="form" label="Edit, Assign, Status, Move to project, Delete">
             <response>each is changed on its own, and those that could not be are told with the reason; only
                 managers delete, and only items with no time, parts, comments or files</response>
             <link type="designs" ref="story/FollowProjects#aie5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkEdit"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkAssign"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkUnassign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkStatus"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkPriority"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkDue"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkMilestone"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkRelease"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkSprint"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkLabel"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkUnlabel"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkVisibility"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkMoveToProject"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkMoveUnder"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkDelete"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#bulkAction:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BulkProgress.xml#state:get"/>
         </element>
         <element id="e7tzn" kind="link" label="Import">
             <link type="designs" ref="story/BringInRecords#abxhe"/>

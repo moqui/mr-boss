@@ -57,8 +57,8 @@ of the whole find show above the rows.
 The views show the same find:
 
 - **List**, with columns to choose (reporter, component, resolution, % done, points and the dates among them), CSV and XLSX
-  export of every item of the find, and status, priority, assignee and due changed in place. Several assignees are changed
-  on the item.
+  export of every item of the find, and status, priority, assignee and due changed in place. Several assignees
+  open the dialog to change them.
 - **Board**, by status along each item's flow, or grouped by assignee, priority, sprint, milestone or release; a drag
   sets that field. It shows the first 500 items: narrow the find when there are more.
 - **Calendar**, by due date; a drag moves the due date.
@@ -71,10 +71,16 @@ value since your list showed it, nothing is saved and the message says who.
 
 **Peek** opens a row beside the list on a wide screen, with **Open full** for the whole detail.
 
-The add row at the top takes type, title, assignee, project and sprint; a phone has **New work item** instead. Selected rows take **Assign**, **Unassign**,
-**Status**, **Priority**, **Due**, **Milestone**, **Release**, **Sprint**, **Label**, **Unlabel**, **Visibility**,
-**Move to project**, **Move under** and **Delete** (the item's owner or a manager). Each item changes on its own: one
-refused is named and the others go on. A project's Work items tab is this list with the project fixed.
+The add row at the top takes type, title, assignee, project and sprint; a phone has **New work item** instead. Selected rows take **Edit**, **Assign**,
+**Status**, **Move to project** and **Delete** (the item's owner or a manager), 200 items at once at most. **Edit** has the
+fields that several items can share: one left empty stays as it is on each item, **None** or **Clear** empties it, and a note
+goes on every item. People are set, added, taken off or all taken off; labels are added or taken off. Each item changes on its
+own: the message counts those changed and names the others with why, and a link lists
+those. A change of more than 25 items runs on by itself: the list shows how far it is, and you may leave it.
+Those who are on the items get one notice for all.
+
+The menu at the end of a row has **Edit** (the item's own dialog), **Log time** and **Start timer**; each comes back to the
+list as it was. A project's Work items tab is this list with the project fixed.
 
 ### The work item
 

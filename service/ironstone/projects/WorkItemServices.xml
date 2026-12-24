@@ -429,7 +429,8 @@ along with this software (see the LICENSE.md file). If not, see
             changed last; a drop-down's options (value, label), thirty at most. Only items of the projects the user sees, and none
             for a work item the user does not see. use: link, any item but this one; and of the item's own project those not closed
             or cancelled: parent, those it may go under (not the ones below it); subItem, those that may go under it (not the ones
-            above it, nor its sub-items); moveTime, those that may take its time when it is deleted.</description>
+            above it, nor its sub-items); moveTime, those that may take its time when it is deleted. bulkParent is for no one item:
+            None, then the open items.</description>
         <in-parameters>
             <parameter name="term"/>
             <parameter name="workEffortId"><description>The item to choose for</description></parameter>
@@ -439,13 +440,14 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             optionList = []
-            if (!['parent', 'subItem', 'link', 'moveTime'].includes(use)) { ec.message.addError(ec.resource.expand('${use} is not a use of a work item', '', {use})); return }
+            if (!['parent', 'subItem', 'link', 'moveTime', 'bulkParent'].includes(use)) { ec.message.addError(ec.resource.expand('${use} is not a use of a work item', '', {use})); return }
             const cf = ec.entity.conditionFactory
             const WORK = 'mantle.work.effort.WorkEffort'
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const seen = ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').seen(vis, rootWorkEffortId || null)
-            if (!seen || (use !== 'link' && !workEffortId)) return
+            if (!seen || (!['link', 'bulkParent'].includes(use) && !workEffortId)) return
             const conditions = Array.from(seen)
+            if (use === 'bulkParent') conditions.push(cf.makeCondition('statusId', 'not-in', ['WeClosed', 'WeCancelled']))
             if (workEffortId) {
                 const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId, need: 'check', app: 'projects'}).call()
                 if (!access?.visible) return
@@ -470,6 +472,7 @@ along with this software (see the LICENSE.md file). If not, see
             const byKey = words ? found([cf.makeCondition('workEffortId', 'equals', words.toUpperCase())]) : []
             const others = found(words ? [cf.makeCondition(['workEffortName', 'workEffortId'].map((field) => cf.makeCondition(field, 'contains', words, false, true)), 'or')] : [])
             optionList = byKey.concat(others.filter((option) => option.value !== byKey[0]?.value)).slice(0, 30)
+            if (use === 'bulkParent' && !words) optionList.unshift({value: '_none', label: ec.l10n.localize('None (top level)')})
         ]]></script></actions>
     </service>
 
@@ -943,79 +946,51 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="bulk" noun="WorkItems">
-        <description>A bulk change of WorkItems on the selected items (workEffortIds, a list or comma text): assign (partyId),
-            unassign, status (statusId), priority, due (empty clears), milestone, release, sprint (empty takes them out), label and
-            unlabel (labelId), visibility, move to project (rootWorkEffortId; each moves with its subtree, update#Task), move
-            under an item (parentWorkEffortId, empty to the top level) and delete (managers; items with no time, sub-items,
-            comments or files). A status goes to sub-items and blockers first, whatever the order chosen. Each item in its own transaction: one the user may not change, or whose change fails, is
-            logged and counted with its reason, and the others go on.</description>
+        <description>A change of the items of workEffortIds (a list or comma text, 200 at most), by WorkItemBulk.js. action edit saves the
+            fields of values as update#WorkItem takes them (empty clears one, one left out stays), people and labels added to those of
+            each item or taken off, and a note, a private one with notePrivate. move puts each with its sub-items into rootWorkEffortId.
+            delete is for the item's owner or a manager, of items with no time, sub-items, comments or files.
+
+            A status goes to sub-items and blockers first, whatever the order chosen. Each item has its own transaction: one that the
+            user may not change, or whose change is refused, is in failures with its reason, and the others go on. Those on the
+            items are told once for all of them.
+
+            With background, a change of more than 25 items runs on as its user's job (run#BulkChange), one at a time: running and runId
+            are then all that is answered, and the user is told how far it is on the topic workItemBulkProgress.</description>
         <in-parameters>
-            <parameter name="action" required="true"/>
+            <parameter name="background" type="Boolean" default="false"/>
+            <parameter name="action" default-value="edit"><description>edit, move or delete</description></parameter>
             <parameter name="workEffortIds" type="Object"/>
-            <parameter name="value"/>
+            <parameter name="values" type="Object"><description>A map, or its JSON text</description></parameter>
+            <parameter name="addAssignees" type="Object"><description>Party ids, a list or comma text</description></parameter>
+            <parameter name="removeAssignees" type="Object"/>
+            <parameter name="addLabels" type="Object"><description>Label ids, a list or comma text</description></parameter>
+            <parameter name="removeLabels" type="Object"/>
+            <parameter name="note" allow-html="app"/>
+            <parameter name="notePrivate" type="Boolean" default="false"/>
+            <parameter name="rootWorkEffortId"><description>The project to move to</description></parameter>
         </in-parameters>
         <out-parameters>
+            <parameter name="running" type="Boolean"/>
+            <parameter name="runId"/>
             <parameter name="doneCount" type="Integer"/>
+            <parameter name="sameCount" type="Integer"><description>Items that were so already</description></parameter>
             <parameter name="failedCount" type="Integer"/>
-            <parameter name="failures" type="List"/>
+            <parameter name="failures" type="List"><parameter name="failure" type="Map"><parameter name="workEffortId"/><parameter name="reason"/></parameter></parameter>
             <parameter name="message"/>
         </out-parameters>
         <actions><script><![CDATA[
-            doneCount = 0; failedCount = 0; failures = []
-            let ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
-            const fields = {assign: 'assignee', unassign: 'assignee', priority: 'priority', due: 'due', milestone: 'milestone', release: 'release',
-                sprint: 'sprint', label: 'label', unlabel: 'unlabel', visibility: 'visibility', moveUnder: 'parent'}
-            const actions = Object.keys(fields).concat(['status', 'moveToProject', 'delete'])
-            if (!actions.includes(action)) { ec.message.addError(ec.resource.expand('${action} is not a bulk change', '', {action})); return }
-            if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more work items first')); return }
-            if (['assign', 'status', 'priority', 'label', 'unlabel', 'visibility', 'moveToProject'].includes(action) && !value) {
-                ec.message.addError(ec.l10n.localize('Choose the value to set')); return
-            }
-            // sub-items and blockers first, so an item closes after those that hold it open
-            if (action === 'status') ids = ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').order(ids)
-            // one notice a user for all the items
-            ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').together(() => {
-                for (const id of ids) {
-                    ec.message.pushErrors()
-                    let reason = null
-                    try {
-                        const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
-                        if (!access.visible) reason = ec.l10n.localize('not available')
-                        else if (!access.canUpdate || (action === 'delete' && !access.canManage && !access.isOwner)) reason = ec.l10n.localize('you may not change it')
-                        else {
-                            let call
-                            if (action === 'status') call = ['ironstone.commons.TaskServices.set#TaskStatus', {workEffortId: id, toStatusId: value, app: 'projects'}]
-                            else if (action === 'moveToProject') call = ['mantle.work.TaskServices.update#Task', {workEffortId: id, rootWorkEffortId: value}]
-                            else if (action === 'delete') call = ['ironstone.commons.TaskServices.delete#OwnTask', {workEffortId: id, app: 'projects'}]
-                            else call = ['ironstone.projects.WorkItemServices.update#WorkItemField', {workEffortId: id, field: fields[action], value: action === 'unassign' ? '' : (value || '')}]
-                            // the target and the item's own project by Commons' check#Project: a member, or a Projects manager of a project
-                            // the user sees, or ADMIN (SEC-BOS-110); each in its own transaction, so a refusal marks no other item's
-                            if (action === 'moveToProject') for (const project of [value, access.workEffort.rootWorkEffortId].filter((id) => id && !reason)) {
-                                ec.service.sync().name('ironstone.commons.TaskServices.check#Project').parameters({rootWorkEffortId: project}).requireNewTransaction(true).call()
-                                if (ec.message.hasError()) reason = ec.message.getErrorsString()
-                            }
-                            if (!reason) {
-                                ec.service.sync().name(call[0]).parameters(call[1]).requireNewTransaction(true).call()
-                                if (ec.message.hasError()) reason = ec.message.getErrorsString()
-                            }
-                        }
-                    } catch (err) {
-                        reason = String(err && err.message ? err.message : err)
-                    } finally {
-                        ec.message.clearErrors()
-                        ec.message.popErrors()
-                    }
-                    if (reason) {
-                        failedCount++
-                        failures.push({workEffortId: id, reason: reason})
-                        ec.logger.warn(`Work items bulk ${action}: ${id} skipped: ${reason}`)
-                    } else doneCount++
-                }
-            })
-            message = ec.resource.expand('${count} work ${items} changed', '', {count: doneCount, items: doneCount === 1 ? ec.l10n.localize('item') : ec.l10n.localize('items')})
-                    + (failedCount ? ec.resource.expand('; ${count} skipped: ${reasons}', '', {count: failedCount,
-                        reasons: failures.map((failure) => failure.workEffortId + ' ' + failure.reason).join(', ')}) : '')
+            ec.context.putAll({running: false, doneCount: 0, sameCount: 0, failedCount: 0, failures: [], ...ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemBulk.js')
+                .run({action, workEffortIds, values, addAssignees, removeAssignees, addLabels, removeLabels, note, notePrivate, rootWorkEffortId, background})})
         ]]></script></actions>
+    </service>
+    <service verb="run" noun="BulkChange" allow-remote="false" transaction="ignore">
+        <description>The job of a bulk#WorkItems that runs on (WorkItemBulk.js runOn): wanted is what that one checked.</description>
+        <in-parameters>
+            <parameter name="runId" required="true"/>
+            <parameter name="wanted" type="Map" required="true" allow-html="any"/>
+        </in-parameters>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemBulk.js').runOn(runId, wanted)</script></actions>
     </service>
 
     <!-- ========== The detail ========== -->

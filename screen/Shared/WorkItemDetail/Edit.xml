@@ -18,13 +18,17 @@ along with this software (see the LICENSE.md file). If not, see
     The form posts what each field held when it was opened (readValues), so a save writes only what the user changed. A field that
     both the user and someone else changed meanwhile is a conflict: nothing is saved, and the dialog opens again with what the user
     typed and a line for each such field; it then holds the values as they are, so that a second Save writes over them. What was
-    typed travels in the user's session, for that one page: it is dropped as it is read, here or by the page (WorkItemDetail). -->
+    typed travels in the user's session, for that one page: it is dropped as it is read, here or by the page (WorkItemDetail).
+
+    Opened from a row of Projects' list (listFind, the find it has; listProjectId in the tab of a project) it goes back there. -->
 <!-- hemp: mr-boss:outline/WorkItemRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Edit" default-menu-include="false">
 
     <parameter name="workEffortId" required="true"/>
     <parameter name="fields"/>
+    <parameter name="listFind"/>
+    <parameter name="listProjectId"/>
 
     <always-actions>
         <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
@@ -34,6 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="save" method="post">
         <actions><script><![CDATA[
             const posted = ec.web.requestParameters
+            back = listFind && itemContext.app === 'projects' ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').backTo(listFind, listProjectId)
+                : {url: '..', parameters: {workEffortId}}
             const read = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').mapOf('readValues', posted.readValues)
             if (!read) return
             const EXTRA = ['note', 'notePrivate', 'hours', 'timeDay', 'timeWorkTypeEnumId', 'timeBillable', 'timeComments']
@@ -56,8 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
             } else ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
         <conditional-response url=".." condition="again"><parameter name="workEffortId"/><parameter name="_openDialog" value="WorkItemEditDialog"/></conditional-response>
-        <default-response url=".."><parameter name="workEffortId"/></default-response>
-        <error-response url=".."><parameter name="workEffortId"/></error-response>
+        <default-response url="${back.url}" parameter-map="back.parameters"/>
+        <error-response url="${back.url}" parameter-map="back.parameters"/>
     </transition>
 
     <actions>
@@ -86,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ({enumId, label}) => ({key: enumId, text: label})) : []
             // an item that is not done has no resolution
             doneStatusIds = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').DONE
-            editValues = {timeDay: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'), timeBillable: 'Y', ...(again?.extra || {}), ...values, workEffortId, fields: only ? Array.from(only).join(',') : '', readValues: JSON.stringify(read)}
+            editValues = {timeDay: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'), timeBillable: 'Y', ...(again?.extra || {}), ...values, workEffortId, listFind: listFind || '', listProjectId: listProjectId || '', fields: only ? Array.from(only).join(',') : '', readValues: JSON.stringify(read)}
         ]]></script>
     </actions>
 
@@ -104,6 +110,8 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="workEffortId"><default-field><hidden/></default-field></field>
             <field name="readValues"><default-field><hidden/></default-field></field>
             <field name="fields"><default-field><hidden/></default-field></field>
+            <field name="listFind"><default-field><hidden/></default-field></field>
+            <field name="listProjectId"><default-field><hidden/></default-field></field>
             <field name="title"><conditional-field condition="shown.title" title="Title"><text-line size="80"/></conditional-field><default-field><ignored/></default-field></field>
             <field name="type"><conditional-field condition="shown.type" title="Type"><drop-down><list-options list="options.type" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
             <field name="status"><conditional-field condition="shown.status" title="Status"><drop-down><list-options list="options.status" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>

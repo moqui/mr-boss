@@ -266,7 +266,8 @@ A find and list screen over one record type; the entry to every detail.
   `saved-finds="true"`, `select-columns="true"`, `paginate`, `show-page-size`, the
   export buttons (one dropdown); per-row actions as text links in a field, two at most; bulk
   actions as `multi="true"` with `row-selection` and its `action` children, which appear in the
-  header's Row Actions menu; a `container-dialog` for New when creation is a short form, a link
+  header's Row Actions menu, one Edit dialog for the fields that several records can share rather than an
+  action for each (an empty field stays as it is); a `container-dialog` for New when creation is a short form, a link
   to a wizard or detail otherwise. The link in the first column is a text link to the detail.
 - Rules: the identifier column first, status as a colored chip, amounts right-aligned, dates in
   the user's format; at most two inline row actions; bulk actions appear in the nav row only when

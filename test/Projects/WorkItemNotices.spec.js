@@ -85,7 +85,7 @@ feature("a bulk completion of items that duplicate each other completes the dupl
         // one with an open sub-item among them is refused
         const held = itemOfNobody("BOSS_TEST Held", { statusFlowId: "Default" })
         itemOfNobody("BOSS_TEST Part", { parentWorkEffortId: held })
-        const completed = post("WorkItems/List/bulkAction", { bulk: "status", selectedIds: [twins[0], held, twins[1]].join(), value: "WeComplete", keep: keep() })
+        const completed = post("WorkItems/List/bulkAction", { bulk: "edit", selectedIds: [twins[0], held, twins[1]].join(), status: "WeComplete", keep: keep() })
         // a change committed on its own, then one in place that is rolled back
         const [kept, lost] = ["kept", "lost"].map((name) => itemOfNobody("BOSS_TEST Half " + name))
         const change = (workEffortId) => ec.service.sync().name("update#mantle.work.effort.WorkEffort").parameters({ workEffortId, priority: 1 })

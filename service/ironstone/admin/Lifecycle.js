@@ -339,15 +339,17 @@ function transferAssignments(p) {
     if (!to?.partyId) throw new Error(ec.resource.expand("User ${id} has no party to assign work to", "", {id: text(p.toUserId)}))
     const ids = openAssignments(fromPartyId)[kind]
     const failures = []
-    if (kind === "workItems" && ids.length) {
-        const out = ownerCall("ironstone.projects.WorkItemServices.bulk#WorkItems", {
-            action: "assign",
-            workEffortIds: ids,
-            value: to.partyId
-        })
-        for (const failure of Array.from(out.failures || [])) failures.push(failure?.reason || String(failure))
-        if (Number(out.failedCount || 0) > failures.length) failures.push(Number(out.failedCount) + " refused")
-    } else
+    // others who are on a work item stay on it; fifty at a time, as a change of many has a limit of time
+    if (kind === "workItems")
+        for (let first = 0; first < ids.length; first += 50) {
+            const out = ownerCall("ironstone.projects.WorkItemServices.bulk#WorkItems", {
+                workEffortIds: ids.slice(first, first + 50),
+                addAssignees: to.partyId,
+                removeAssignees: fromPartyId
+            })
+            for (const failure of Array.from(out.failures || [])) failures.push(failure.reason)
+        }
+    else
         for (const id of ids) {
             try {
                 if (kind === "tasks")

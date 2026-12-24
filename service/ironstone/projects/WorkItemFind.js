@@ -93,7 +93,7 @@ function given(get) {
     const take = (name, ...suffixes) => {
         for (const suffix of suffixes) if (isSet(get(name + suffix))) out[name + suffix] = String(get(name + suffix)).trim()
     }
-    for (const name of ["text", "underWorkEffortId", "topLevel", "recurring"]) take(name, "")
+    for (const name of ["text", "underWorkEffortId", "topLevel", "recurring", "keys"]) take(name, "")
     for (const name of VALUES) {
         if (split(get(name)).length) out[name] = split(get(name)).join(",")
         if (out[name] && isYes(get(name + "_not"))) out[name + "_not"] = "Y"
@@ -108,7 +108,8 @@ function given(get) {
     return out
 }
 /* The find that the forms of the list post back (keep, JSON), as the parameters of the list: its filters, smart list, order, groups
- * and page, and nothing else of what was posted. */
+ * and page, and nothing else of what was posted. A parameter that it has not is blank: left out, the answer's address would take the value
+ * that the request has under that name, as the link of a row has the row's own status and release. */
 function kept(json) {
     let find = null
     try {
@@ -116,11 +117,19 @@ function kept(json) {
     } catch (error) {
         find = null
     }
-    if (find === null || typeof find !== "object") return {}
-    const out = given(name => find[name])
-    for (const name of ["list", "orderByField", "groupBy", "pageIndex"]) if (isSet(find[name])) out[name] = String(find[name])
+    if (find === null || typeof find !== "object") find = {}
+    const plain = ["text", "underWorkEffortId", "topLevel", "recurring", "due_period", "due_poffset", "due_pdate", "due_from", "due_thru"]
+    const place = ["list", "orderByField", "groupBy", "pageIndex"]
+    const out = {...Object.fromEntries([...plain, ...VALUES, ...place].map(name => [name, ""])), ...given(name => find[name])}
+    for (const name of place) if (isSet(find[name])) out[name] = String(find[name])
     return out
 }
+/* Where a dialog that a row of the list opened goes back to, as {url, parameters}: the list with the find it had, in Projects or as
+ * the tab of the project. */
+const backTo = (json, projectId) => ({
+    url: projectId ? "//Projects/Projects/ProjectDetail/WorkItems" : "//Projects/WorkItems/List",
+    parameters: {...kept(json), ...(projectId ? {workEffortId: projectId} : {})}
+})
 /* The find of the parameters of find#WorkItems for a user (vis, get#VisibleProjectInfo): find is its search, base that of every item
  * the user sees in its project, list(name) that of a smart list, keyMatch the item its text named by the key, chosen() what it
  * names, as options. Null for one who sees no project. */
@@ -224,6 +233,7 @@ function of(p, vis) {
             found => (found.length ? cf.makeCondition("workEffortId", "not-in", found) : null),
             idsOf
         )
+    if (split(p.keys).length) find.push(within("workEffortId", split(p.keys)))
     if (!projectId) byField("rootWorkEffortId")
     for (const field of ["purposeEnumId", "statusId", "resolutionEnumId", "visibilityEnumId", "milestoneId", "componentId"]) byField(field)
     byField("priorityBand", values => values.flatMap(value => BANDS[value] || [Number(value)]).filter(value => value > 0), "priority")
@@ -489,4 +499,4 @@ function readGroups(search, groupList, orderBy, offset, limit, each) {
     }
 }
 
-;({LISTS, CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS, PLANS, SPECIAL, GROUPS, given, kept, names, freely, of, counts, totals, groups, order, count, read, readGroups})
+;({LISTS, CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS, PLANS, SPECIAL, GROUPS, given, kept, backTo, names, freely, of, counts, totals, groups, order, count, read, readGroups})

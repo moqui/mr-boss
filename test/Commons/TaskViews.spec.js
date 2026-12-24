@@ -103,8 +103,8 @@ feature("a task goes into or out of a project only for a member of it: a General
             added: post("Tasks/List/quickAdd", { workEffortName: "BOSS_TEST Into a general project", list: "all", rootWorkEffortId: "BOSS_TEST_GEN_PRJ" }),
             out: sys(() => call("ironstone.commons.TaskServices.bulk#Tasks", { action: "moveToProject", workEffortIds: "BOSS_TEST_GEN_TASK", rootWorkEffortId: null })),
             // Projects' bulk move checks the item's own project too, and a sub-task goes into the parent's project only for a member
-            projectsOut: sys(() => call("ironstone.projects.WorkItemServices.bulk#WorkItems", { action: "moveToProject", workEffortIds: "BOSS_TEST_GEN_TASK",
-                value: "BOSS_DEMO_PROJECT" })),
+            projectsOut: sys(() => call("ironstone.projects.WorkItemServices.bulk#WorkItems", { action: "move", workEffortIds: "BOSS_TEST_GEN_TASK",
+                rootWorkEffortId: "BOSS_DEMO_PROJECT" })),
             subTask: refusal(() => sys(() => call("ironstone.commons.TaskServices.add#SubTask", { workEffortId: "BOSS_TEST_GEN_TASK", workEffortName: "BOSS_TEST Sub-task" }))),
             treeSubTask: refusal(() => sys(() => call("ironstone.commons.TaskServices.add#SubTask", { workEffortId: "BOSS_TEST_TREE_CHILD", workEffortName: "BOSS_TEST Tree sub-task" }))),
             projects: sys(() => call("ironstone.commons.TaskServices.get#ProjectOptions", {})),

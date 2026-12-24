@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     Under a work item's page (screen/Shared/WorkItemDetail.xml, which sets entryOfWorkItem) it is the page's Log time: a new entry is
     on that item, in Projects with what remains of its work, by the rule of the app (check#WorkItemContext), and each change answers
-    the page again. -->
+    the page again, or Projects' list of work items when a row of it opened the dialog (listFind, listProjectId). -->
 <!-- hemp: mr-boss:outline/TimeEntries -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Time entry" default-menu-include="false">
@@ -35,6 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="partyId"/>
     <parameter name="myTimeWeek"/>
     <parameter name="myTimePartyId"/>
+    <parameter name="listFind"/>
+    <parameter name="listProjectId"/>
 
     <always-actions>
         <set field="ofWorkItem" from="!!ec.context.get('entryOfWorkItem')"/>
@@ -45,6 +47,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/TimeEntries#e6xqg -->
     <transition name="saveEntry" method="post">
         <actions>
+            <script><![CDATA[
+                back = ofWorkItem && listFind && itemContext.app === 'projects' ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').backTo(listFind, listProjectId)
+                    : {url: '..', parameters: {workEffortId}}
+            ]]></script>
             <service-call name="ironstone.projects.TimeServices.save#TimeEntry" out-map="saveOut" in-map="{timeEntryId:(timeEntryId || null), partyId:(partyId || null),
                     workEffortId:(entryItemId || null), day:(day || null), fromTime:(fromTime || null), thruTime:(thruTime || null), hours:(hours || null),
                     breakHours:(breakHours || null), billable:(billable || 'Y'), workTypeEnumId:(workTypeEnumId || null), comments:(comments || null),
@@ -55,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             <condition><expression>myTimeWeek &amp;&amp; !ec.message.hasError()</expression></condition>
             <parameter name="weekDate" from="myTimeWeek"/><parameter name="partyId" from="myTimePartyId"/>
         </conditional-response>
-        <default-response url=".."><parameter name="workEffortId"/></default-response>
-        <error-response url=".."><parameter name="workEffortId"/></error-response>
+        <default-response url="${back.url}" parameter-map="back.parameters"/>
+        <error-response url="${back.url}" parameter-map="back.parameters"/>
     </transition>
     <!-- hemp: mr-boss:outline/TimeEntries#egeb5 -->
     <transition name="saveRates" method="post">
@@ -99,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
             onlyThisItem = ofWorkItem && edit.isNew
             entryValue = {timeEntryId: edit.timeEntryId, partyId: edit.partyId, entryItemId: edit.workEffortId, day: edit.day, fromTime: edit.fromTime,
                 thruTime: edit.thruTime, hours: edit.hours, breakHours: edit.breakHours, billable: edit.billable, workTypeEnumId: edit.workTypeEnumId,
-                comments: edit.comments, workEffortId: pageRecordId,
+                comments: edit.comments, workEffortId: pageRecordId, listFind: listFind || null, listProjectId: listProjectId || null,
                 myTimeWeek: myTimeWeek || null, myTimePartyId: myTimePartyId || null}
             ratesValue = {timeEntryId: edit.timeEntryId, clientHourRate: edit.clientHourRate, vendorHourRate: edit.vendorHourRate,
                 workEffortId: pageRecordId, myTimeWeek: myTimeWeek || null, myTimePartyId: myTimePartyId || null}
@@ -126,6 +132,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="timeEntryId"><default-field><hidden/></default-field></field>
                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                     <field name="myTimeWeek"><default-field><hidden/></default-field></field>
+                    <field name="listFind"><default-field><hidden/></default-field></field>
+                    <field name="listProjectId"><default-field><hidden/></default-field></field>
                     <field name="myTimePartyId"><default-field><hidden/></default-field></field>
                     <field name="partyId"><conditional-field condition="edit.showPerson" title="Person">
                             <drop-down><list-options list="personOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
