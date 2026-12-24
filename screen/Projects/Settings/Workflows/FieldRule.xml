@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- A new rule of a field of a status flow (design-projects.md §12 Workflows), the dialog of Add a rule on Workflows: the field, whether it
+    is required or read only, the status and the type it is so in (none chosen: all), and the roles it does not hold for. Services:
+    ironstone.projects.ProjectServices get#FieldRuleOptions; saved by the page's createFieldRule. -->
+<!-- hemp: mr-boss:outline/WorkItemSettings -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Rule of a field" default-menu-include="false">
+
+    <parameter name="statusFlowId" required="true"/>
+
+    <actions>
+        <service-call name="ironstone.projects.ProjectServices.get#FieldRuleOptions" in-map="{statusFlowId:statusFlowId}" out-map="rule"/>
+    </actions>
+
+    <widgets>
+        <label text="${rule.lockedText}" type="p" style="m-muted" condition="rule.lockedText"/>
+        <section name="RuleSection" condition="!rule.lockedText"><widgets>
+            <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+            <form-single name="FieldRule" transition="../createFieldRule" map="{statusFlowId:statusFlowId, ruleEnumId:'WfrRequired'}">
+                <field name="statusFlowId"><default-field><hidden/></default-field></field>
+                <field name="fieldName"><default-field title="Field">
+                    <drop-down required-manual-select="true"><list-options list="rule.fieldOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                <field name="ruleEnumId"><default-field title="It is"><radio>
+                    <option key="WfrRequired" text="Required: no item goes to the status without it"/>
+                    <option key="WfrReadOnly" text="Read only: it stays as it is in the status"/></radio></default-field></field>
+                <field name="statusId"><default-field title="In status (none: every one)">
+                    <drop-down allow-empty="true"><list-options list="rule.statusOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                <field name="purposeEnumId"><default-field title="For type (none: every one)">
+                    <drop-down allow-empty="true"><list-options list="rule.typeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                <field name="roles"><default-field title="But not for (none: it holds for everyone)" tooltip="It holds for the managers of a project too, unless they are chosen here.">
+                    <drop-down allow-empty="true" allow-multiple="true"><list-options list="rule.roleOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
+            </form-single>
+        </widgets></section>
+    </widgets>
+</screen>

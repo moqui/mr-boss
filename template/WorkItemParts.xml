@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
             </container-dialog>
         </widgets></section>
-        <section name="WorkItemAddLabel" condition="may.edit"><widgets>
+        <section name="WorkItemAddLabel" condition="may.edit &amp;&amp; !rules.labels.readOnly"><widgets>
             <container-dialog id="WorkItemLabelDialog" button-text="Label" icon="sym_o_new_label" button-style="m-btn-flat" width="420" title="Label ${workEffortId}">
                 <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
                 <form-single name="WorkItemNewLabel" transition="addLabel">

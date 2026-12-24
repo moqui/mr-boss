@@ -3,6 +3,7 @@ const {find, one, text} = ec.resource.script("component://framework/service/org/
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
 const {leadFor} = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectComponents.js")
 const rules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js")
+const {settled} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const L = (words, values) => ec.resource.expand(words, "", values || {})
@@ -25,9 +26,10 @@ function mayAdd(projectId) {
 // Whether a new item of the project is shared with its client.
 const sharesNew = projectId =>
     call("mantle.work.ProjectServices.get#ProjectSettings", {workEffortId: projectId}).settings?.WstShareNewItems === "Y"
-// The task, or a refusal when its key made another one, as from a form that was changed after it was saved.
+// The task, or a refusal when its key made another one, as from a form that was changed after it was saved. make has asked the field rules
+// for all that it is given, now and next.
 function created(fields) {
-    const made = call("mantle.work.TaskServices.create#Task", fields)
+    const made = settled(null, () => call("mantle.work.TaskServices.create#Task", fields))
     if (!ec.message.getErrorsString()?.includes("OPERATION_KEY_CONFLICT")) return made
     ec.message.clearErrors()
     return refuse("This form already made a work item: open it again to make another")
@@ -72,7 +74,9 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
         first.visibility = once(shared, "sharesNew", () => sharesNew(project)) ? "WevGeneral" : "WevWorkGroup"
     }
     const changes = {...first, ...values}
-    if (!edit.allowed({}, changes, "projects") || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
+    const me = ec.user.userAccount?.partyId || null
+    const item = {rootWorkEffortId: project || null, ownerPartyId: me}
+    if (!edit.allowed(item, changes, "projects") || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
 
     // the columns are written with the item, the rest each by its own service
     const columns = Object.keys(changes).filter(
@@ -84,7 +88,6 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
     const others = Object.keys(changes).filter(
         field => !columns.includes(field) && field !== "parent" && changes[field] !== first[field]
     )
-    const me = ec.user.userAccount?.partyId || null
     // two presses at once: the second waits here, then finds the item of the first by its key
     if (operationKey)
         find("moqui.security.UserAccount", {userId: ec.user.userId}).selectField("userId").forUpdate(true).disableAuthz().one()
@@ -106,7 +109,7 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
             roleTypeId: "Reporter",
             statusId: "WeptAssigned"
         })
-    if (!ec.message.hasError()) others.every(edit.saver(workEffortId, changes, {}, "projects").save)
+    if (!ec.message.hasError()) settled(workEffortId, () => others.every(edit.saver(workEffortId, changes, {}, "projects").save))
     return ec.message.hasError() ? {} : made
 }
 function create(p) {

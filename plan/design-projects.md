@@ -945,7 +945,10 @@ leaves, goes to any open status of the flow but those that a kept move leads to.
 an administrator of Projects make every move of the flow, and nobody one that it has not. Another type, project or flow of
 its own is no way round a kept move: once work on the item has begun, a manager gives it one. Nor is a role on the item: a manager
 says who is the reporter or the owner where a move is kept for them. A person makes an item in one of
-the flow's first statuses (`StatusFlowItem`), any open one when none is marked. Complete and Cancelled ask for a resolution (`WerCompleted`,
+the flow's first statuses (`StatusFlowItem`), any open one when none is marked. A flow of the projects' own may require a
+field or have it read only, by status and type, but for the roles a rule leaves out (`WorkFieldRule`, `WorkFieldRuleRole`; `WorkFieldRules.js`
+in Mantle: the `WorkItemFieldRules` rule on WorkEffort, and the services that ask first). The page and the forms ask it through
+`WorkItemEdit.js` `fieldRules`. A flow with such rules is one that another type, project or role is no way round, as with kept moves. Complete and Cancelled ask for a resolution (`WerCompleted`,
 `WerWontComplete`, `WerDuplicate`, `WerCannotReproduce`, `WerInsufficient`, `WerIncomplete`). **Priority** is
 1–9, shown in Commons' bands (high 1–3, normal 4–6, low 7–9) with the number kept. **Estimates** are hours by
 default, or story points when the project estimates in points; remaining and actual hours come from time entries
@@ -2514,12 +2517,13 @@ ProjectSettings. Global configuration defines and a project chooses among it, as
 | --- | --- | --- | --- | --- | --- | --- |
 | `FlowList` | list | The flows projects take | flow, used by n projects, offered or ended | | `get#Workflows`; `create#WorkFlow`, `update#WorkFlow` (`StatusFlow` with `WorkFlow`) | OpenProject workflows |
 | `FlowMatrix` | list, each row in a dialog | Moves | from status, to status, name, who may | the roles, on the project or the item, a multiple drop-down | `store#FlowTransition` (`StatusFlowTransition`, `WorkFlowMoveRole`) | Redmine workflow matrix |
+| `FieldRuleList` | list, a new one in a dialog | Rules of fields | the rule in a sentence, what keeps it from holding | field, required or read only, status, type, the roles left out | `create#WorkFieldRule`, `delete#WorkFieldRule` (`WorkFieldRule`, `WorkFieldRuleRole`) | Redmine field permissions, as sentences in place of its matrix |
 | `StatusList` | list, each row in a dialog | Statuses | status, sequence, color, new items start here | color from the brand set | `store#WorkStatus`, `delete#WorkStatus` (`StatusItem`), `set#FlowFirstStatus` (`StatusFlowItem`) | style-guide §5.2 color map; OpenProject statuses |
 
 - **Rules.** Statuses and flows are the server's, so a Projects administrator limited to no organization changes them; the others
   read the page, which says which flows their projects may take. A new status is an open one, since Complete, Closed and
   Cancelled tell done work in the closing rules, reports, requests and calendars. The Default flow is other work's too, so it
-  takes no roles and no first statuses.
+  takes no roles, no rules of fields and no first statuses.
 
 ### Labels
 
