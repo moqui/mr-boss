@@ -7,7 +7,8 @@ operator applies.
 ### Orders
 
 Orders lists the sales orders you may see, with the saved lists Recent, Awaiting approval, On hold, To fulfill, Part
-fulfilled, To invoice, Drafts and Cancelled. Each row shows the state, open holds, the total, how much has shipped (per
+fulfilled, To invoice, Drafts and Cancelled. To fulfill has the orders with something left to ship, those shipped in part
+too; To invoice those of which more has shipped than is billed. Each row shows the state, open holds, the total, how much has shipped (per
 unit) and been billed (per currency), when it was placed and its owner. Quotes not yet accepted, quote templates and
 open carts are not listed. **Mine** shows only yours.
 
