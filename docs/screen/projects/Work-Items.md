@@ -46,14 +46,16 @@ the text alone.
 **Find Options** has every filter: what the item is (title, description, type, status, priority, resolution, label,
 visibility), who (assignee, reporter), where (project, milestone, release, sprint, component, an item it is under), when
 (due, start, created, updated, closed) and numbers (estimate, % done). Choose several values in one filter to find items
-with any of them, and turn on **Not** for all the others. **Me** follows whoever uses the find, **Next release** and
+with any of them, and turn on **Not** for all the others, those that have none too. **Me** follows whoever uses the find, **Next release** and
 **Current sprint** follow the project's plan, and **Nobody**, **No release** and **Has no** find what is missing.
 
 **Saved Finds** keeps a find with its filters, order and groups, for you or for a group. **My bugs, next release** is one
 that is there. How many rows a page shows is your own choice for every list.
 
 **Group by** shows the groups of the find with their counts and estimated hours; a click shows the items of one, and
-**All groups** goes back. The rows stand in the order of the groups. The totals of estimated, remaining and actual hours
+**All groups** goes back. The rows stand in the order of the groups. By assignee, an item with several is counted and
+listed once, under one of them, while a click shows every item the person is on, so it can show more than the
+count. The totals of estimated, remaining and actual hours
 of the whole find show above the rows.
 
 The views show the same find:

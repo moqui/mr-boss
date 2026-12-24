@@ -149,6 +149,10 @@ const FILTERS = [
     [{workEffortName: "counted 50", workEffortName_op: "contains"}, 11], [{workEffortName: "counted 50", workEffortName_op: "contains", workEffortName_not: "Y"}, 499],
     [{workEffortName: "boss_test counted 5", workEffortName_op: "begins", workEffortName_ic: "Y"}, 22], [{workEffortName: "BOSS_TEST counted 5", workEffortName_op: "equals"}, 1],
     [{description_op: "empty"}, 510], [{description_op: "empty", description_not: "Y"}, 0],
+    // Not finds those without one too; a wildcard of the database is a character as any other
+    ...["contains", "equals", "begins"].map((op) => [{description: "x", description_op: op, description_not: "Y", description_ic: "Y"}, 510]),
+    [{workEffortName: "boss_test counted 5", workEffortName_op: "begins", workEffortName_ic: "Y", workEffortName_not: "Y"}, 488],
+    [{text: "counted%50"}, 0], [{text: "counted_50"}, 0], [{text: "Counted 50"}, 11],
     [{due_from: dayText(-4), due_thru: dayText(-2)}, 2], [{without: "due"}, 508], [{without: "due", without_not: "Y"}, 2], [{without: "start,estimate"}, 509],
     [{start_from: dayText(0)}, 1], [{created_period: "30d", created_poffset: "-1"}, 1], [{updated_period: "7d"}, 510], [{closed_period: "7d", closed_poffset: "-1"}, 5], [{percent_from: "100"}, 10], [{percent_from: "50", percent_thru: "70"}, 500],
     [{estimate_from: "2"}, 0], [{estimate_from: "1", estimate_thru: "1.5"}, 510], [{topLevel: "Y"}, 400], [{underWorkEffortId: "BCNT-1"}, 110], [{recurring: "Y"}, 0],

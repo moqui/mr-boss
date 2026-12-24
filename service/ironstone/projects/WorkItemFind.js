@@ -217,7 +217,7 @@ function of(p, vis) {
         find.push(
             exact
                 ? is("workEffortId", key)
-                : or(["workEffortName", "workEffortId", "description"].map(field => cf.makeCondition(field, "like", `%${words}%`, false, true)))
+                : or(["workEffortName", "workEffortId", "description"].map(field => cf.makeCondition(field, "contains", words, false, true)))
         )
     }
     // One of the values the filter has, or with Not none of them: isIn and isNot make the condition of its ids (null for every
@@ -341,6 +341,15 @@ function of(p, vis) {
     for (const [name, on] of [...WORDS.map(name => [name, name]), ...Object.entries({...PERIODS, ...RANGES})])
         for (const suffix of ["", "_op", "_not", "_ic", "_period", "_poffset", "_pdate", "_from", "_thru"])
             if (isSet(p[name + suffix])) form[on + suffix] = p[name + suffix]
+    // Not of a text finds the items that have none too, as Not of any other filter does
+    const NOT = {equals: "not-equals", contains: "not-contains", like: "not-like", begins: "not-like"}
+    for (const name of WORDS) {
+        const op = p[name + "_op"] || "equals"
+        if (!not(name) || !isSet(p[name]) || !Object.hasOwn(NOT, op)) continue
+        for (const suffix of ["", "_op", "_not", "_ic"]) delete form[name + suffix]
+        const value = op === "begins" ? p[name].replace(/[\\%_]/g, character => "\\" + character) + "%" : p[name]
+        find.push(cf.makeCondition(name, NOT[op], value, true, isYes(p[name + "_ic"])))
+    }
 
     // What the find names, by parameter, as options with their texts. The ids are whatever the address has, so each is named only as
     // the kind of record its filter is of and when the user may see it: another is its own text.
