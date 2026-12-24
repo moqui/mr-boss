@@ -56,7 +56,7 @@ Under **More**, what you may do with this order:
   it is released once everything shipped is billed and paid another way: a card payment captured or a check
   received counts, one only promised or authorized does not. Until then it stays, with an alert when nothing
   on the order needs it. The gateway is asked first, and a card charged there by hand is recorded, not
-  released. One the gateway does not release is tried again each day a few times and is then Accounting's; so
+  released; charged for another amount, it is not recorded, and an alert says what the gateway took. One the gateway does not release is tried again each day a few times and is then Accounting's; so
   is one whose gateway has no release here. Money already taken that is left over pays the order's unpaid
   invoices that are not disputed, and the page says what no invoice has. Money that waits, as its posting is
   in the error journal, a person took it off an invoice or it is in another currency, pays nothing yet, and no
