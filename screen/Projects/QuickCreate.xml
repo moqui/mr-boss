@@ -17,8 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     recordTitle, which the shell adds). QuickWorkItem: a work item in a project the user is on (the project of the screen
     context, of the list it was opened from, else the first), its type (of the types that project offers,
     ironstone.projects.ProjectServices.get#WorkItemTypes), title, assignee (unassigned by default, "me" one
-    click), priority and due (service/ironstone/projects/WorkItemServices.xml quickAdd#WorkItem); a record that is not a work effort is
-    linked to it; the sprint, of the project's open sprints (empty: the backlog; impl-projects.md P4a). QuickTime (impl-projects.md
+    click), priority and due (service/ironstone/projects/WorkItemServices.xml create#WorkItem); More options goes on in the New form (WorkItems/NewItem)
+    with what was typed; a record that is not a work effort is linked to it; the sprint, of the project's open sprints (empty: the backlog; impl-projects.md P4a). QuickTime (impl-projects.md
     P6a): time on a work item (the screen context's work item or project, else one of mine or recent, searched by key or title), the
     day (today), the hours, billable, the work type and a comment (service/ironstone/projects/TimeServices.xml save#TimeEntry, which checks the
     item and that the week is not submitted); From and to are in MyTime's entry form, which More options opens. The project kind is the managers-only screen Projects/QuickProject (impl-projects.md F8); here it only
@@ -36,14 +36,21 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createWorkItem" method="post">
         <actions><script><![CDATA[
             const linkable = recordEntity && recordId && recordEntity !== 'mantle.work.effort.WorkEffort'
-            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.quickAdd#WorkItem').parameters({rootWorkEffortId: rootWorkEffortId || null,
-                workEffortName: workEffortName || '', purposeEnumId: purposeEnumId || null, priority: priority || null,
-                assignToPartyId: assignToPartyId || (assignToMe === 'Y' ? ec.user.userAccount?.partyId : null),
-                estimatedCompletionDate: estimatedCompletionDate || null, sprintWorkEffortId: sprintWorkEffortId || null,
-                recordEntity: linkable ? recordEntity : null, recordId: linkable ? recordId : null}).call()
+            const asked = {rootWorkEffortId: rootWorkEffortId || null, recordEntity: linkable ? recordEntity : null, recordId: linkable ? recordId : null, operationKey: operationKey || null,
+                values: {title: workEffortName, type: purposeEnumId, priority, assignees: assignToPartyId || (assignToMe === 'Y' ? ec.user.userAccount?.partyId : null),
+                    due: estimatedCompletionDate, sprint: sprintWorkEffortId}}
+            more = !!moreOptions
+            if (more) {
+                ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js').keep(asked)
+                ec.message.addMessage(ec.l10n.localize('Not created yet: Create makes it'), 'info')
+                return
+            }
+            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.create#WorkItem').parameters(asked).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {workEffortId: out.workEffortId, url: out.url,
                 messageInfos: [{type: 'success', message: out.message, link: out.url}]})
         ]]></script></actions>
+        <!-- the list of the project, not narrowed to the type that was chosen -->
+        <conditional-response url="//Projects/WorkItems/List" condition="more" parameter-map="{rootWorkEffortId, purposeEnumId:'', _openDialog:'NewWorkItemDialog'}"/>
         <default-response type="none"/>
     </transition>
     <!-- the open sprints of the project chosen in the form -->
@@ -80,6 +87,8 @@ along with this software (see the LICENSE.md file). If not, see
             const kinds = ['workItem', 'time', 'project']
             kind = kinds.includes(kind) ? kind : 'workItem'
             hasRecord = !!(recordEntity && recordId)
+            // a second press of Create makes nothing twice
+            itemKey = StringUtilities.getRandomString(20)
             recordLabel = hasRecord ? (recordTitle || recordId) : null
             myPartyId = ec.user.userAccount?.partyId || null
             myName = ec.user.userAccount?.userFullName || ec.user.username
@@ -134,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="QuickWorkItem" transition="createWorkItem" focus-field="workEffortName">
                     <field name="recordEntity"><default-field><hidden/></default-field></field>
                     <field name="recordId"><default-field><hidden/></default-field></field>
+                    <field name="operationKey" from="itemKey"><default-field><hidden/></default-field></field>
                     <field name="rootWorkEffortId" from="defaultProjectId"><default-field title="Project">
                         <drop-down><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                     <field name="purposeEnumId" from="defaultTypeId"><default-field title="Type"><radio>
@@ -149,15 +159,15 @@ along with this software (see the LICENSE.md file). If not, see
                         <drop-down allow-empty="true"><dynamic-options transition="sprintOptions" depends-optional="true" server-search="false"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down>
                     </default-field></field>
                     <field name="createButton"><default-field title="Create"><submit/></default-field></field>
+                    <field name="moreOptions"><default-field title="More options"><submit type="default"/></default-field></field>
                     <field-layout>
                         <field-ref name="rootWorkEffortId"/><field-ref name="purposeEnumId"/><field-ref name="workEffortName"/>
                         <field-row><field-ref name="assignToPartyId"/><field-ref name="assignToMe"/></field-row>
                         <field-row><field-ref name="priority"/><field-ref name="estimatedCompletionDate"/></field-row>
                         <field-ref name="sprintWorkEffortId"/>
-                        <field-ref name="createButton"/>
+                        <field-row><field-ref name="createButton"/><field-ref name="moreOptions"/></field-row>
                     </field-layout>
                 </form-single>
-                <link url="../WorkItems" link-type="anchor" text="More options" parameter-map="{rootWorkEffortId:defaultProjectId}"/>
             </widgets><fail-widgets>
                 <label type="p" text="You are on no project yet: a work item goes in a project you are on. Ask a project manager to add you, or use a personal task in Commons." style="m-muted"/>
             </fail-widgets></section>

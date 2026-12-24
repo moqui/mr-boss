@@ -447,7 +447,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="check" noun="Project" allow-remote="false">
         <description>A project (WetProject) the user may put tasks in or take them out of: one the user may see
-            (get#RecordLinkInfo) and, as Projects' quickAdd#WorkItem asks, a member of (a current party), or a project of the
+            (get#RecordLinkInfo) and, as Projects' create#WorkItem asks, a member of (a current party), or a project of the
             user's that the user manages as a Projects manager, or any for ADMIN (mantle.work.ProjectServices
             get#VisibleProjectInfo). Seeing a General or All-users project is not enough (SEC-BOS-110).</description>
         <in-parameters><parameter name="rootWorkEffortId" required="true"/></in-parameters>
@@ -460,7 +460,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.addError(ec.resource.expand('Project ${rootWorkEffortId} is not available', '', {rootWorkEffortId: rootWorkEffortId}))
                 return
             }
-            // Projects' rule (WorkItemServices quickAdd#WorkItem): a member, or a Projects manager of a project the user sees
+            // Projects' rule (WorkItemServices create#WorkItem): a member, or a Projects manager of a project the user sees
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const may = !!vis.allProjects || Array.from(vis.memberProjectIds || []).includes(rootWorkEffortId)
                     || (Array.from(vis.visibleProjectIds || []).includes(rootWorkEffortId) && ec.user.hasPermission('PROJECT_MANAGE'))

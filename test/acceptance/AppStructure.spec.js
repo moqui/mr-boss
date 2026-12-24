@@ -319,6 +319,7 @@ const demoRecords = {
     "Projects/WorkItems/Import/Result": {},
     "Projects/WorkItems/BulkProgress": {},
     "Projects/WorkItems/ImportProgress": {},
+    "Projects/WorkItems/NewItem": { text: "NewWorkItemForm" },
     // Projects P6a: Time opens on My time (a .qvue: its component; in qvt it says so), its terminal twin on john.doe's week with his
     // running timer, the timesheets (To approve: Joe's submitted week) and one timesheet (Joe's, looked up in setupSpec)
     "Projects/Time": { text: "My time opens in the browser app" },

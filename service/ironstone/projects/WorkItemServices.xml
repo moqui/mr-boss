@@ -478,88 +478,42 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Changes from the list and the detail ========== -->
 
-    <service verb="quickAdd" noun="WorkItem">
-        <description>The quick-add rows of WorkItems and of a work item's sub-items, and QuickCreate's QuickWorkItem: a work item
-            in a project the user may add to (mantle.work.TaskServices.create#Task, numbered KEY-n), the user its owner and
-            reporter, with its type, an assignee, a priority, a due date and an estimate, under parentWorkEffortId (an item of
-            the same project) at the end of its siblings, in sprintWorkEffortId when given (a sprint of the project that is not
-            complete); Work group visibility unless the project shares new items
-            (WstShareNewItems Y: General); the project's flow. The context record of quick create is linked to it.</description>
+    <service verb="create" noun="WorkItem">
+        <description>A new work item of a project, by one who may add to it: a member, a Projects manager who sees it, ADMIN. The user
+            is its owner and reporter, and it is numbered KEY-n (mantle.work.TaskServices.create#Task). Every form that adds one calls
+            this: the New form, Quick create, the quick-add rows and the sub-items of an item.
+
+            values has its fields by the names that update#WorkItem has them (WorkItemEdit.js); one left out or empty has its first
+            value: type Task, priority 5, and the visibility that the project gives new items. With a parent the project is the
+            parent's. It goes to the end of its siblings.
+
+            All in one transaction: one part refused refuses the whole. A file that alone cannot be kept is named in the message. An
+            assignee or follower is told once. A repeat with the same operationKey, project, parent and title answers the item that the
+            first made.</description>
         <in-parameters>
             <parameter name="rootWorkEffortId"/>
-            <parameter name="parentWorkEffortId"/>
-            <parameter name="workEffortName" required="true"/>
-            <parameter name="purposeEnumId"/>
-            <parameter name="assignToPartyId"/>
-            <parameter name="priority"/>
-            <parameter name="estimatedCompletionDate"/>
-            <parameter name="estimatedWorkTime" type="BigDecimal"/>
-            <parameter name="estimatedPoints" type="BigDecimal"/>
-            <parameter name="sprintWorkEffortId"/>
-            <parameter name="description" allow-html="any"/>
-            <parameter name="recordEntity"/>
+            <parameter name="values" type="Object" allow-html="any" required="true"><description>A map, or its JSON text</description></parameter>
+            <parameter name="followers" type="Object"><description>The party ids of who follows it: a list, or one text with commas</description></parameter>
+            <parameter name="files" type="Object"><description>An uploaded file or a list of them</description></parameter>
+            <parameter name="recordEntity"><description>With recordId, a record that the item is linked to</description></parameter>
             <parameter name="recordId"/>
+            <parameter name="operationKey"><description>At most 40 characters, made with the form</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="workEffortId"/><parameter name="url"/><parameter name="message"/></out-parameters>
-        <actions><script><![CDATA[
-            const name = String(workEffortName || '').trim()
-            if (!name) { ec.message.addError(ec.l10n.localize('A work item needs a title')); return }
-            let root = rootWorkEffortId || null
-            let parent = null
-            if (parentWorkEffortId) {
-                const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: parentWorkEffortId, need: 'update', app: 'projects'}).call() || {}
-                if (ec.message.hasError()) return
-                parent = access.workEffort
-                if (root && parent.rootWorkEffortId !== root) { ec.message.addError(ec.resource.expand('${parentWorkEffortId} is in another project', '', {parentWorkEffortId})); return }
-                root = parent.rootWorkEffortId
-            }
-            if (!root) { ec.message.addError(ec.l10n.localize('Choose the project of the work item')); return }
-            const project = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', root).one()
-            const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            const may = !!vis.allProjects || Array.from(vis.memberProjectIds || []).includes(root)
-                    || (Array.from(vis.visibleProjectIds || []).includes(root) && ec.user.hasPermission('PROJECT_MANAGE'))
-            if (project == null || project.workEffortTypeEnumId !== 'WetProject' || !may) {
-                ec.message.addError(ec.resource.expand('You may not add work items to project ${root}', '', {root}))
-                return
-            }
-            const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: root}).call()?.settings || {}
-            const me = ec.user.userAccount?.partyId || null
-            const fields = {rootWorkEffortId: root, parentWorkEffortId: parent ? parent.workEffortId : null, workEffortName: name,
-                purposeEnumId: purposeEnumId || 'WepTask', priority: priority && /^[1-9]$/.test(String(priority)) ? Number(priority) : 5,
-                visibilityEnumId: settings.WstShareNewItems === 'Y' ? 'WevGeneral' : 'WevWorkGroup', ownerPartyId: me,
-                description: description || null, estimatedWorkTime: estimatedWorkTime ?? null, estimatedPoints: estimatedPoints ?? null}
-            if (estimatedCompletionDate) {
-                const text = String(estimatedCompletionDate).trim()
-                const due = /^\d{4}-\d{2}-\d{2}$/.test(text) ? ec.l10n.parseTimestamp(text + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS') : null
-                if (due == null) { ec.message.addError(ec.resource.expand('Not a date: ${text}; use yyyy-MM-dd', '', {text})); return }
-                fields.estimatedCompletionDate = due
-            }
-            if (assignToPartyId) Object.assign(fields, {assignToPartyId: assignToPartyId, assignRoleTypeId: 'Assignee', assignStatusId: 'WeptAssigned'})
-            workEffortId = ec.service.sync().name('mantle.work.TaskServices.create#Task').parameters(fields).call()?.workEffortId || null
-            if (ec.message.hasError() || !workEffortId) return
-            if (me) ec.service.sync().name('mantle.work.WorkEffortServices.add#WorkEffortParty').parameters({workEffortId: workEffortId, partyId: me,
-                roleTypeId: 'Reporter', statusId: 'WeptAssigned'}).call()
-            // at the end of its siblings
-            const siblings = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', root).condition('workEffortTypeEnumId', 'WetTask')
-                    .condition('workEffortId', 'not-equals', workEffortId).condition(parent ? ec.entity.conditionFactory.makeCondition('parentWorkEffortId', 'equals', parent.workEffortId)
-                    : ec.entity.conditionFactory.makeCondition('parentWorkEffortId', 'is-null', null)).selectField('workEffortId').selectField('sequenceNum').list())
-            const last = siblings.reduce((best, row) => row.sequenceNum != null && (best == null || Number(String(row.sequenceNum)) > Number(String(best.sequenceNum))) ? row : best, null)
-            if (!siblings.length || last) ec.service.sync().name('mantle.work.TaskServices.set#TaskRank').parameters({workEffortId: workEffortId,
-                previousSiblingId: last ? last.workEffortId : null}).call()
-            if (sprintWorkEffortId) {
-                const sprint = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', sprintWorkEffortId).one()
-                if (sprint == null || sprint.workEffortTypeEnumId !== 'WetSprint' || sprint.rootWorkEffortId !== root) {
-                    ec.message.addError(ec.resource.expand('${sprintWorkEffortId} is not a sprint of project ${root}', '', {sprintWorkEffortId, root})); return
-                }
-                ec.service.sync().name('mantle.work.TaskServices.set#TaskSprint').parameters({workEffortId: workEffortId, sprintWorkEffortId: sprintWorkEffortId}).call()
-                if (ec.message.hasError()) return
-            }
-            if (recordEntity && recordId) ec.service.sync().name('mantle.work.WorkEffortServices.link#WorkEffortRecord').parameters({workEffortId: workEffortId,
-                recordEntityName: recordEntity, recordId: recordId}).call()
-            if (ec.message.hasError()) return
-            url = '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(workEffortId)
-            message = ec.resource.expand('Work item ${workEffortId} added: ${name}', '', {workEffortId, name})
-        ]]></script></actions>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js')
+            .create({rootWorkEffortId, values, followers, files, recordEntity, recordId, operationKey}))</script></actions>
+    </service>
+    <service verb="get" noun="NewWorkItemOptions">
+        <description>The options of a field of the New form for a project the user may add to, none for another: the types that the project
+            offers, its open milestones, releases, components and sprints, the labels, its open items as a parent, and people, those of the
+            project first.</description>
+        <in-parameters>
+            <parameter name="rootWorkEffortId"/>
+            <parameter name="field" required="true"/>
+            <parameter name="term"/>
+        </in-parameters>
+        <out-parameters><parameter name="optionList" type="List"><description>value, label</description></parameter></out-parameters>
+        <actions><script>optionList = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js').options(rootWorkEffortId, field, term)</script></actions>
     </service>
 
     <service verb="update" noun="WorkItemField">
@@ -590,18 +544,6 @@ along with this software (see the LICENSE.md file). If not, see
                 const name = access.workEffort.workEffortName || workEffortId
                 const call = (service, parameters) => { ec.service.sync().name(service).parameters(parameters).call(); return !ec.message.hasError() }
                 const update = (fields) => call('mantle.work.TaskServices.update#Task', Object.assign({workEffortId: workEffortId}, fields))
-                const number = (label) => {
-                    if (!text) return null
-                    const parsed = Number(text)
-                    if (!Number.isFinite(parsed) || parsed < 0) { ec.message.addError(ec.resource.expand('${label} is a number of 0 or more', '', {label: ec.l10n.localize(label)})); return undefined }
-                    return parsed
-                }
-                const day = () => {
-                    if (!text) return null
-                    const parsed = /^\d{4}-\d{2}-\d{2}/.test(text) ? ec.l10n.parseTimestamp(text.substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS') : null
-                    if (parsed == null) { ec.message.addError(ec.resource.expand('Not a date: ${text}; use yyyy-MM-dd', '', {text})); return undefined }
-                    return parsed
-                }
                 const numeric = {estimate: ['estimatedWorkTime', 'Estimate'], remaining: ['remainingWorkTime', 'Remaining'], points: ['estimatedPoints', 'Points'],
                     budget: ['totalTimeAllowed', 'Hours budget']}
                 const plans = {milestone: 'WeatMilestone', release: 'WeatRelease', component: 'WeatComponent'}
@@ -610,12 +552,12 @@ along with this software (see the LICENSE.md file). If not, see
                     if (ec.message.hasError()) return
                     valueText = out.valueText; message = out.message
                 } else if (numeric[field]) {
-                    const parsed = number(numeric[field][1])
+                    const parsed = edit.parsed(field, text)
                     if (parsed === undefined || !update({[numeric[field][0]]: parsed})) return
                     valueText = parsed == null ? '' : ec.l10n.format(parsed, '#,##0.##')
                     message = ec.resource.expand('${name}: ${label} ${value}', '', {name, label: ec.l10n.localize(numeric[field][1]).toLowerCase(), value: valueText || '—'})
                 } else if (field === 'start') {
-                    const parsed = day()
+                    const parsed = edit.parsed(field, text)
                     if (parsed === undefined || !update({estimatedStartDate: parsed})) return
                     valueText = parsed == null ? '' : text.substring(0, 10)
                     message = ec.resource.expand('${name}: starts ${value}', '', {name, value: valueText || '—'})
@@ -627,8 +569,7 @@ along with this software (see the LICENSE.md file). If not, see
                     valueText = text; message = ec.l10n.localize('Description saved')
                 } else if (field === 'type') {
                     const purpose = edit.types().find(({key}) => key === text)
-                    if (!purpose) { ec.message.addError(ec.resource.expand('${text} is not a work item type', '', {text})); return }
-                    if (!update({purposeEnumId: text})) return
+                    if (!edit.parsed(field, text) || !update({purposeEnumId: text})) return
                     valueText = purpose.text; message = ec.resource.expand('${name}: ${type}', '', {name, type: purpose.text})
                 } else if (field === 'resolution') {
                     const resolution = ec.entity.find('moqui.basic.Enumeration').condition('enumId', text).useCache(true).one()
@@ -636,8 +577,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (!update({resolutionEnumId: text})) return
                     valueText = resolution.description; message = ec.resource.expand('${name}: ${value}', '', {name, value: resolution.description})
                 } else if (field === 'visibility') {
-                    if (!['WevGeneral', 'WevWorkGroup', 'WevRestricted', 'WevConfidential'].includes(text)) { ec.message.addError(ec.resource.expand('${text} is not a visibility', '', {text})); return }
-                    if (!update({visibilityEnumId: text})) return
+                    if (!edit.parsed(field, text) || !update({visibilityEnumId: text})) return
                     valueText = ec.entity.find('moqui.basic.Enumeration').condition('enumId', text).useCache(true).one()?.description || text
                     message = ec.resource.expand('${name}: ${value}', '', {name, value: valueText})
                 } else if (field === 'assignee') {
@@ -877,21 +817,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const out = ec.service.sync().name(name).parameters(Object.assign({workEffortId: workEffortId}, parameters)).call()
                     return ec.message.hasError() ? null : (out || {})
                 }
-                const save = (field, value) => call('ironstone.projects.WorkItemServices.update#WorkItemField', {field: field, value: value, app: app})
-                // the ids a save puts in a set and those it takes out
-                const added = (field) => field in changes ? edit.listOf(changes[field]).filter((id) => !edit.listOf(now[field]).includes(id)) : []
-                const removed = (field) => field in changes ? edit.listOf(now[field]).filter((id) => !edit.listOf(changes[field]).includes(id)) : []
-                const assign = (partyId) => edit.assign(workEffortId, partyId, 'Assignee')
-                const unassign = (partyId) => call('mantle.work.WorkEffortServices.remove#WorkEffortParty', {partyId: partyId, roleTypeId: 'Assignee'})
-                const own = ec.user.userAccount?.partyId
-                const writers = {
-                    labels: () => removed('labels').every((id) => save('unlabel', id)) && added('labels').every((id) => save('label', id)),
-                    status: (value) => call('ironstone.commons.TaskServices.set#TaskStatus', {toStatusId: value, resolutionEnumId: changes.resolution || null, app: app}),
-                    // with a status that closes it, the resolution went along
-                    resolution: (value) => 'status' in changes && edit.DONE.includes(changes.status) ? {} : save('resolution', value || 'WerUnresolved'),
-                    // the user's own assignment ends last
-                    assignees: () => added('assignees').every(assign) && removed('assignees').filter((id) => id !== own).every(unassign)
-                }
+                const saver = edit.saver(workEffortId, changes, now, app)
                 const write = () => {
                     // the time first: it lowers the remaining hours, which a value typed here then sets
                     if (hours != null && hours !== '') {
@@ -902,7 +828,7 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     // the visibility after the people, which it may keep the user from changing
                     const order = changedFields.filter((field) => field !== 'visibility').concat('visibility' in changes ? ['visibility'] : [])
-                    if (!order.every((field) => writers[field] ? writers[field](changes[field]) : save(field, changes[field]))) return false
+                    if (!order.every(saver.save)) return false
                     if (note != null && String(note).trim()) {
                         if ('visibility' in changes && !edit.mayName(workEffortId)) {
                             ec.message.addError(ec.l10n.localize('With this visibility you may not open the item yourself: save the note first, or without it')); return false }
@@ -911,7 +837,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (ec.message.hasError()) return false
                         communicationEventId = logged.communicationEventId
                     }
-                    return !removed('assignees').includes(own) || !!unassign(own)
+                    return saver.last()
                 }
                 changedFields = Object.keys(changes)
                 // one notice a user for the changes and the note
@@ -1056,7 +982,10 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const userIds = Array.from(ec.entity.find('moqui.security.UserAccount').condition('partyId', partyId).selectField('userId,disabled')
                     .disableAuthz().list()).filter((account) => account.disabled !== 'Y').map((account) => account.userId)
-            if (!userIds.length) { ec.message.addError(ec.l10n.localize('Choose who to add')); return }
+            if (!userIds.length) {
+                const name = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').partyName(partyId)
+                ec.message.addError(ec.resource.expand('${name} has no user account to follow it with', '', {name})); return
+            }
             message = ec.service.sync().name('ironstone.shared.ChatterServices.add#Followers')
                     .parameters({recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId, userIds}).call()?.message
         ]]></script></actions>

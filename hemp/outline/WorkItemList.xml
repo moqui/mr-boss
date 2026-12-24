@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/List.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/BulkProgress.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/NewItem.xml"/>
     <section id="shvm2" title="Work items">
         <element id="em5jf" kind="link" label="Open, Assigned to me, Unassigned, Overdue">
             <shows>ready lists, each with its count</shows>
@@ -38,6 +39,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#NewWorkItem"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#quickAdd:post"/>
+        </element>
+        <element id="enew1" kind="form" label="New work item">
+            <shows>every field an item can have, with the project, release or parent of the page filled in</shows>
+            <interaction>Create opens it; Create and add another keeps what the next one shares</interaction>
+            <response>one part refused refuses the whole, and what was typed stays</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#NewWorkItemForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#create:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#options:get"/>
         </element>
         <element id="ebz3s" kind="table" label="Work items">
             <shows>a list, a board by state, a calendar or a tree with the hours of the parts added up</shows>

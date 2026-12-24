@@ -202,9 +202,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'addSubItem'}"/>
             <if condition="itemContext.app == 'projects'"><then>
-                <service-call name="ironstone.projects.WorkItemServices.quickAdd#WorkItem" out-map="answer" in-map="{parentWorkEffortId:workEffortId,
-                        workEffortName:(workEffortName || ''), purposeEnumId:(purposeEnumId || null), assignToPartyId:(assignToPartyId || null),
-                        estimatedWorkTime:(estimatedWorkTime || null)}"/>
+                <service-call name="ironstone.projects.WorkItemServices.create#WorkItem" out-map="answer" in-map="{values:{parent:workEffortId,
+                        title:workEffortName, type:purposeEnumId, assignees:assignToPartyId, estimate:estimatedWorkTime}}"/>
             </then><else>
                 <service-call name="ironstone.commons.TaskServices.add#SubTask" out-map="answer" in-map="{workEffortId, workEffortName:(workEffortName || ''),
                         dueDate:(dueDate || null), app:itemContext.app}"/>

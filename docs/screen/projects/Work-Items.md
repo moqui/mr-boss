@@ -71,16 +71,27 @@ value since your list showed it, nothing is saved and the message says who.
 
 **Peek** opens a row beside the list on a wide screen, with **Open full** for the whole detail.
 
-The add row at the top takes type, title, assignee, project and sprint; a phone has **New work item** instead. Selected rows take **Edit**, **Assign**,
-**Status**, **Move to project** and **Delete** (the item's owner or a manager), 200 items at once at most. **Edit** has the
+Selected rows take **Edit**, **Assign**, **Status**, **Move to project** and **Delete** (the item's owner or a manager), 200 items at once at most. **Edit** has the
 fields that several items can share: one left empty stays as it is on each item, **None** or **Clear** empties it, and a note
 goes on every item. People are set, added, taken off or all taken off; labels are added or taken off. Each item changes on its
 own: the message counts those changed and names the others with why, and a link lists
 those. A change of more than 25 items runs on by itself: the list shows how far it is, and you may leave it.
 Those who are on the items get one notice for all.
 
-The menu at the end of a row has **Edit** (the item's own dialog), **Log time** and **Start timer**; each comes back to the
-list as it was. A project's Work items tab is this list with the project fixed.
+The menu at the end of a row has **Edit** (the item's own dialog), **Log time**, **Add sub-item** and **Start timer**; each comes
+back to the list as it was. A project's Work items tab is this list with the project fixed.
+
+### New work item
+
+The add row at the top of the list takes type, title, assignee, project and sprint. **New work item** has every field: also the
+priority, milestone, release, component, the item it goes under, labels, dates, points, hours, who sees it, followers, a
+description and files. It fills in what the page is of: the list's project, release, milestone and sprint, the release or
+milestone it is opened from (**New**), or the item (**Add sub-item** in a row's menu, **All fields** in the item's **Sub-item**).
+You need to be on the project, or to manage projects.
+
+**Create** opens the new item. **Create and add another** keeps the form open, with the project, type, milestone, release,
+sprint, component, parent and labels of the last one. When something is refused, nothing is made and what you typed stays. An
+assignee is told once.
 
 ### The work item
 

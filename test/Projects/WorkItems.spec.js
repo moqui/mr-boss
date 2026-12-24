@@ -4,8 +4,8 @@
 // the smart lists and the find, each row decorated with its roll-up; the projects a user sees (Joe Developer not HIRE,
 // impl-projects.md F1); the list in qvt with its views, peek pane and saved finds; the quick-add row; the in-place edits,
 // the board (status along the flow, assignee, milestone), the calendar and the tree (a level, the ancestors, a move); the
-// bulk changes, each item on its own; QuickCreate's work item and the managers' QuickProject (F8, F10). The save of the whole
-// form and the sprints are WorkItemSaves' to test. Authorization stays on.
+// New form; QuickCreate's work item and the managers' QuickProject (F8, F10). The save of the whole form and the sprints are
+// WorkItemSaves' to test, the changes of several items WorkItemBulk's. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItems
 const {render, post, sys, ask, pageOf, as, one, all, current, rows, idsOf, keep, dayOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
@@ -429,77 +429,54 @@ feature("the tree: a level through the form request, the ancestors of a match, a
     },
 })
 
-feature("a bulk change saves fields, people, labels and a note on each selected item for itself, names those refused with why, and tells who is on them once", {
-    when() {
-        const bulk = (ids, fields) => post("WorkItems/List/bulkAction", { selectedIds: ids.join(), keep: keep({ list: "mine" }), ...fields })
-        const make = (more) => call("mantle.work.TaskServices.create#Task", Object.assign({ rootWorkEffortId: "IRON", assignToPartyId: "ORG_ZIZI_BD", priority: 5 }, more)).workEffortId
-        const [parent, child] = sys(() => { const top = make({ workEffortName: "BOSS_TEST Parent", estimatedWorkTime: 3 })
-            return [top, make({ workEffortName: "BOSS_TEST Part", parentWorkEffortId: top, estimatedCompletionDate: ec.user.nowTimestamp })] })
-        const state = () => [parent, child].map((id) => { const item = ask("projects.WorkItemServices.get#WorkItemEdit", { workEffortId: id }).values
-            return [item.priority, item.due, item.estimate, item.release, item.assignees, item.labels, item.status].join("|") })
-        const day = dayText(3)
-        const edited = bulk([parent, child], { bulk: "edit", priority: "2", due: day, estimateClear: "Y", release: "IRON-REL-1", peopleMode: "add", people: "ORG_ZIZI_JD",
-            addLabels: "BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI", note: "BOSS_TEST all to 1.0" })
-        assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
-        const notices = all("moqui.security.user.NotificationMessage", { topic: "WorkItemChanged" }).map((row) => Object.assign(JSON.parse(row.messageJson), { title: row.titleText }))
-            .filter((row) => JSON.stringify(row).includes("BOSS_TEST Part"))
-        const afterEdit = state()
-        const again = bulk([parent, child], { bulk: "edit", dueClear: "Y", release: "_none", peopleMode: "remove", people: "ORG_ZIZI_BD", removeLabels: "BOSS_DEMO_LBL_UI" }).errors
-        const afterClear = state()
-        // the parent chosen before its sub-item: the sub-item goes first
-        const cancelled = bulk([parent, child], { bulk: "edit", peopleMode: "none", status: "WeCancelled" }).errors
-        // one Joe may not see, one that has no such status and one that is so already
-        const joe = (fields) => as("joe.developer", () => ask("projects.WorkItemServices.bulk#WorkItems", fields))
-        const mixed = joe({ workEffortIds: [made.quick, "HIRE-1", child], values: { priority: "2", resolution: "WerUnresolved" } })
-        const refused = [{ values: { priority: "2" } }, { workEffortIds: "IRON-1" }, { workEffortIds: "IRON-1", values: { nothing: "1" } }, { workEffortIds: "IRON-1", action: "copyAll" },
-            { workEffortIds: Array.from({ length: 201 }, (_, index) => "X-" + index), values: { priority: "2" } }, { workEffortIds: "IRON-1", action: "move" }].map((fields) => joe(fields).errors)
-        const answer = as("joe.developer", () => bulk([made.quick, "HIRE-1"], { bulk: "edit", priority: "7" }))
-        // the row's own values, which its menu's address has too, are no filters of the list it goes back to
-        // many items run on: the user's own job, one at a time, whose state another user is not told
-        const many = Array.from({ length: 25 }, (_, index) => "NONE-" + index).concat(parent)
-        const saved = (at) => sys(() => ec.user.setPreference("ironstone.projects.bulkChange", JSON.stringify({ runId: "BOSS_TEST", status: "running", at, done: 10, total: 30 })))
-        saved(Date.now())
-        const second = bulk(many, { bulk: "edit", priority: "4" }).errors
-        // one that told nothing for ten minutes has stopped, and holds no other
-        saved(Date.now() - 600000)
-        const stopped = post("WorkItems/BulkProgress/state", { importId: "BOSS_TEST" }, "get").json
-        const ran = bulk(many, { bulk: "edit", priority: "3" })
-        const runId = /bulkRun=([^&]+)/.exec(ran.location)?.[1]
-        const progress = () => post("WorkItems/BulkProgress/state", { importId: runId }, "get").json
-        const others = as("joe.developer", progress)
-        assert(ec.factory.waitWorkerPoolEmpty(100), "The change still runs")
-        const ended = progress()
-        const timed = ["start", "stop"].map((timer) => post("WorkItems/List/rowTimer", { timedId: made.quick, timer, statusId: "WeInPlanning", releaseId: "IRON-REL-1", keep: keep({ list: "mine" }) }))
-            .map(({ errors, location }) => [errors, location.split("?")[1]])
-        return { second, stopped, others, ended, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both: state(), child, mixed, refused, answer, hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }).priority,
-            quick: one("mantle.work.effort.WorkEffort", { workEffortId: made.quick }).priority, link: String(answer.location) }
-    },
+// create#WorkItem has the rules; the quick-add rows and Quick create, which call it too, are in the features beside this one
+feature("the New form makes an item with all its fields once, whatever is pressed twice, or nothing; the next one keeps what they share", {
     allowMessageErrors: true,
-    then({ second, stopped, others, ended, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both, child, mixed, refused, answer, hire, quick, link }) {
-        edited.errors == ""
-        const people = "ORG_ZIZI_BD,ORG_ZIZI_JD"
-        afterEdit == [0, 1].map(() => `2|${day}||IRON-REL-1|${people}|BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI|WeInPlanning`)
-        notices.map((row) => [row.itemCount, row.itemList.map((item) => item.workEffortName).join()]) == [[2, "BOSS_TEST Parent,BOSS_TEST Part"]]
-        notices[0].title.startsWith("John Doe changed 2 work items: ")
-        again == ""
-        afterClear == [0, 1].map(() => "2||||ORG_ZIZI_JD|BOSS_DEMO_LBL_DOCS|WeInPlanning")
-        cancelled == ""
-        both == ["3|||||BOSS_DEMO_LBL_DOCS|WeCancelled", "2|||||BOSS_DEMO_LBL_DOCS|WeCancelled"]
-        mixed.failures == [{ workEffortId: "HIRE-1", reason: "not available" }]
-        [mixed.doneCount, mixed.sameCount, mixed.failedCount] == [1, 1, 1]
-        mixed.message == "1 work item changed; 1 was so already; 1 not: HIRE-1: not available"
-        refused.map((errors, index) => errors.includes(["Select one or more", "Choose what to change", "nothing is not a field", "copyAll is not a bulk change", "201 work items are selected: change 200", "Choose the project"][index])) ==
-            [true, true, true, true, true, true]
-        // the list again, with its find and a way to those that were not changed
-        link.includes("list=mine")
-        link.includes("notChanged=HIRE-1")
-        [quick, hire] == [7, 5]
-        timed == [["", "list=mine"], ["", "list=mine"]]
-        second.includes("still running")
-        [stopped.finished, stopped.failed, stopped.message] == [true, true, "The change stopped after 10 of 30 work items"]
-        [others.finished, others.total, others.message] == [true, undefined, undefined]
-        [ended.finished, ended.failed, ended.done, ended.total, ended.notChanged.length] == [true, false, 26, 26, 25]
-        ended.message == "1 work item changed; 25 not: NONE-0, NONE-1, NONE-2, NONE-3, NONE-4 and 20 more: not available"
+    when() {
+        const ASSOC = "mantle.work.effort.WorkEffortAssoc"
+        const key = "BOSS_TEST_NEW"
+        const asked = { rootWorkEffortId: "IRON", title: "BOSS_TEST New item", type: "WepFix", priority: "2", assignees: "ORG_ZIZI_BD", followers: "ORG_ZIZI_JD", milestone: "IRON-MS-2",
+            release: "IRON-REL-2", sprint: "IRON-SP-2", component: "", parent: "IRON-2", labels: "BOSS_DEMO_LBL_UI", start: "2026-12-01", due: "2026-12-10", points: "3", estimate: "8", budget: "10",
+            visibility: "", description: "One < two", from: "release", fromId: "IRON-REL-2", operationKey: key }
+        const create = (more) => post("WorkItems/NewItem/create", { ...asked, ...more })
+        const madeWith = (title) => all("mantle.work.effort.WorkEffort", { workEffortName: title })
+        // each refused as a whole, whichever step it is
+        const refused = [{ title: " " }, { title: "BOSS_TEST <b>" }, { type: "WepProductionRun" }, { due: "2026-11-30" }, { rootWorkEffortId: "ACME" }, { followers: "ORG_ACME" }].map((more) => create(more).errors)
+        const none = madeWith("BOSS_TEST New item").length
+        const first = create()
+        const again = create({ addAnother: "Y" })
+        const items = madeWith("BOSS_TEST New item")
+        const id = items[0]?.workEffortId
+        const form = render("apps/Projects/WorkItems/NewItem", { from: "release", fromId: "IRON-REL-2" })
+        const people = current("mantle.work.effort.WorkEffortParty", { workEffortId: id }).map((row) => row.roleTypeId + " " + row.partyId).sort()
+        const plan = current(ASSOC, { toWorkEffortId: id }).map((row) => row.workEffortId).sort()
+        const told = all("moqui.security.user.NotificationMessage", {}).filter((row) => String(row.messageJson).includes('"' + id + '"')).map((row) => row.topic)
+        const joe = as("joe.developer", () => ({ made: create({ rootWorkEffortId: "HIRE", parent: "", operationKey: "BOSS_TEST_JOE" }).errors,
+            options: ["type", "assignees", "sprint", "parent"].map((field) => post("WorkItems/NewItem/options", { rootWorkEffortId: "HIRE", field }, "get").json.length) }))
+        const parents = post("WorkItems/NewItem/options", { rootWorkEffortId: "IRON", field: "parent", term: "IRON-2" }, "get").json
+        return { asked, refused, none, first, again, items, form, people, plan, told, joe, parents, values: sys(() => ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js").values(id)),
+            history: sys(() => Array.from(ec.resource.script("component://mr-mantle/service/mantle/work/WorkHistory.js").entries(id, null, 50))).length }
+    },
+    then({ asked, refused, none, first, again, items, form, people, plan, told, joe, parents, values, history }) {
+        refused == ["A work item needs a title", "HTML not allowed including less-than (<), greater-than (>), etc symbols", "WepProductionRun is not a work item type",
+            "It would be due Nov 30, before it starts Dec 1", "IRON-2 is in another project", "Another Company Making Everything has no user account to follow it with"]
+        none == 0
+        first.errors == ""
+        first.location.endsWith("workEffortId=" + items[0].workEffortId)
+        again.errors == ""
+        again.location.endsWith("?_openDialog=NewWorkItemDialog&workEffortId=IRON-REL-2")
+        items.length == 1
+        people == ["Assignee ORG_ZIZI_BD", "Reporter EX_JOHN_DOE"]
+        plan == ["IRON-MS-2", "IRON-REL-2", "IRON-SP-2"]
+        told.filter((topic) => topic.startsWith("WorkItem")) == ["WorkItemAssigned"]
+        joe == { made: "You may not add work items to project HIRE", options: [0, 0, 0, 0] }
+        parents[0].value == "IRON-2"
+        ({ ...values, ...Object.fromEntries(["title", "type", "description", "priority", "start", "due", "points", "estimate", "budget", "parent", "milestone", "release", "sprint", "labels", "assignees"]
+            .map((field) => [field, asked[field]])) }) == values
+        [values.remaining, values.status, values.visibility] == ["8", "WeInPlanning", "WevWorkGroup"]
+        history == 1
+        form.errors == ""
+        ["'title':''", "'type':'WepFix'", "'priority':'5'", "'milestone':'IRON-MS-2'", "'sprint':'IRON-SP-2'", "'parent':'IRON-2'", "'labels':['BOSS_DEMO_LBL_UI']", "'due':''", "NewItem/create"].filter((part) => !form.output.includes(part)) == []
     },
 })
 
@@ -512,18 +489,19 @@ feature("QuickCreate's work item in the project of the screen context; QuickTime
         const created = post("QuickCreate/createWorkItem", { rootWorkEffortId: "ACME", workEffortName: "BOSS_TEST Quick create item", purposeEnumId: "WepTask",
             assignToMe: "Y", priority: "2", estimatedCompletionDate: "2026-11-30", recordEntity: "mantle.party.Party", recordId: "ORG_ACME" })
         const item = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Quick create item" })[0] || null
+        const more = post("QuickCreate/createWorkItem", { rootWorkEffortId: "ACME", workEffortName: "BOSS_TEST Quick more", purposeEnumId: "WepTask", moreOptions: "Y" })
         const project = post("QuickProject/createProject", { workEffortName: "BOSS_TEST Quick project", workEffortId: "bqp", clientPartyId: "ORG_ACME" })
         const byJoe = as("joe.developer", () => sys(() => {
             try { call("ironstone.projects.WorkItemServices.create#QuickProject", { workEffortName: "BOSS_TEST Joe project", workEffortId: "BQJ" }); return null }
             catch (err) { ec.message.clearErrors(); return String(err.message) }
         }))
-        return { forms, created, item, records: item ? all("mantle.work.effort.WorkEffortRecord", { workEffortId: item.workEffortId }) : [],
+        return { forms, created, item, more, moreMade: all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Quick more" }).length, records: item ? all("mantle.work.effort.WorkEffortRecord", { workEffortId: item.workEffortId }) : [],
             assignees: item ? current("mantle.work.effort.WorkEffortParty", { workEffortId: item.workEffortId, roleTypeId: "Assignee" }).map((row) => row.partyId) : [],
             project, newProject: one("mantle.work.effort.WorkEffort", { workEffortId: "BQP" }), byJoe,
             managers: current("mantle.work.effort.WorkEffortParty", { workEffortId: "BQP", roleTypeId: "ProjectManager" }).map((row) => row.partyId),
             customers: current("mantle.work.effort.WorkEffortParty", { workEffortId: "BQP", roleTypeId: "Customer" }).map((row) => row.partyId) }
     },
-    then({ forms, created, item, records, assignees, project, newProject, byJoe, managers, customers }) {
+    then({ forms, created, item, more, moreMade, records, assignees, project, newProject, byJoe, managers, customers }) {
         forms.workItem.status == 200
         forms.workItem.errors == ""
         forms.workItem.output.includes("QuickWorkItem")
@@ -535,6 +513,9 @@ feature("QuickCreate's work item in the project of the screen context; QuickTime
         forms.teamProject.errors.includes("not authorized")
         created.errors == ""
         created.json.url.startsWith("/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=ACME-")
+        // More options makes nothing: the list opens the New form with what was typed
+        moreMade == 0
+        more.location.endsWith("?_openDialog=NewWorkItemDialog&rootWorkEffortId=ACME")
         item.rootWorkEffortId == "ACME"
         item.priority == 2
         records.length == 1

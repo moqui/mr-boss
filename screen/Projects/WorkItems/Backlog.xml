@@ -64,8 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="quickAdd" method="post">
         <actions><script><![CDATA[
             const project = ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || ''
-            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.quickAdd#WorkItem').parameters({rootWorkEffortId: project, workEffortName: workEffortName || '',
-                purposeEnumId: purposeEnumId || null, sprintWorkEffortId: sprintWorkEffortId || null}).call() || {}
+            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.create#WorkItem').parameters({rootWorkEffortId: project,
+                values: {title: workEffortName, type: purposeEnumId, sprint: sprintWorkEffortId}}).call() || {}
             if (!ec.message.hasError() && nextWorkEffortId) ec.service.sync().name('mantle.work.TaskServices.set#TaskBacklogRank').parameters({workEffortId: out.workEffortId,
                 nextWorkEffortId: nextWorkEffortId}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {workEffortId: out.workEffortId, messageInfos: [{type: 'success', message: out.message, link: out.url}]})

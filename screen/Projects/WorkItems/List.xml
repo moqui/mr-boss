@@ -61,9 +61,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="quickAdd" method="post">
         <actions>
             <script>keptFind = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').kept(keep)</script>
-            <service-call name="ironstone.projects.WorkItemServices.quickAdd#WorkItem" out-map="addOut" in-map="{workEffortName:(workEffortName || ''),
-                    rootWorkEffortId:(ec.context.get('projectTabId') || rootWorkEffortId || projectId || null), purposeEnumId:(purposeEnumId || null), assignToPartyId:(assignToPartyId || null),
-                    sprintWorkEffortId:(addSprintId || null)}"/>
+            <service-call name="ironstone.projects.WorkItemServices.create#WorkItem" out-map="addOut" in-map="{
+                    rootWorkEffortId:(ec.context.get('projectTabId') || rootWorkEffortId || projectId || null),
+                    values:{title:workEffortName, type:purposeEnumId, assignees:assignToPartyId, sprint:addSprintId}}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(addOut.message, 'success')</script></if>
         </actions>
         <default-response url="." parameter-map="keptFind"/>
@@ -334,11 +334,11 @@ along with this software (see the LICENSE.md file). If not, see
                 watching: 'You are not watching any open work item', unassigned: 'Every open work item has an assignee', week: 'Nothing due this week',
                 overdue: 'Nothing overdue', recent: 'Nothing changed in the last seven days', done: 'Nothing done yet', all: 'No work items'}
             emptyText = filtered ? L('No work items match') : (addProjectOptions.length ? L(empty[list]) : L('No work items yet: you are on no project'))
-            // Projects/QuickCreate from WorkItems/List or from the Work items tab of ProjectDetail
-            const quickCreateUrl = sri.buildUrl(ec.context.get('inProjectDetail') ? '../../../QuickCreate' : '../../QuickCreate').addParameters({kind: 'workItem', rootWorkEffortId: rootWorkEffortId || null}).getUrlWithParams()
-            const quickCreateItem = JSON.stringify({url: quickCreateUrl, label: L('New work item')})
-            newItemHtml = '<q-btn unelevated no-caps dense color="primary" class="q-ml-sm" icon="sym_o_add_task" label="' + sri.encodeHtml(L('New work item')) + '"'
-                    + ' @click="$root.openQuickCreate(' + sri.encodeHtml(quickCreateItem) + ')"></q-btn>'
+            // the New form, with what the find is of: its project, release, milestone and sprint
+            const oneOf = (field) => !find[field + '_not'] && /^[^,_|][^,|]*$/.test(String(find[field] || '')) ? find[field] : null
+            newItemParams = {rootWorkEffortId: addProjectId || null, release: oneOf('releaseId'), milestone: oneOf('milestoneId'), sprint: addSprintId || null,
+                listFind: keepJson, listProjectId: listProjectId}
+            addProjectIds = new Set(addProjectOptions.map((option) => option.key))
         ]]></script>
     </actions>
 
@@ -351,7 +351,8 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="Work items" type="h5" style="q-my-none q-mr-sm" condition="!projectFixed"/>
             <container style="col"/>
             <section name="NewWorkItemAction" condition="!rootWorkEffortId || addProjectId"><widgets>
-                <render-mode><text type="qvt"><![CDATA[${newItemHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "link", id: "WorkItemsNew", text: ec.l10n.localize("New work item"), url: sri.buildUrl("//Projects/QuickCreate").path + "?kind=workItem" + (rootWorkEffortId ? "&rootWorkEffortId=" + encodeURIComponent(rootWorkEffortId) : "")})}]]></text></render-mode>
+                <dynamic-dialog id="NewWorkItemDialog" button-text="New work item" icon="sym_o_add_task" title="New work item" width="900"
+                        transition="//Projects/WorkItems/NewItem" parameter-map="newItemParams"/>
             </widgets></section>
         </container>
 
@@ -695,6 +696,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{workEffortId:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
                         <dynamic-dialog id="RowLogTime_${workEffortId}" button-text="Log time" icon="sym_o_more_time" width="560" transition="//Projects/WorkItems/WorkItemDetail/LogTime"
                                 parameter-map="{workEffortId:workEffortId, itemId:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
+                        <dynamic-dialog id="RowSubItem_${workEffortId}" button-text="Add sub-item" icon="sym_o_account_tree" title="New item under ${workEffortId}" width="900"
+                                condition="isOpen &amp;&amp; addProjectIds.has(rootWorkEffortId)" transition="//Projects/WorkItems/NewItem"
+                                parameter-map="{rootWorkEffortId:rootWorkEffortId, parent:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
                         <link url="rowTimer" link-type="hidden-form" text="${timedIds.has(workEffortId) ? 'Stop timer' : 'Start timer'}" icon="sym_o_timer" condition="isOpen"
                                 parameter-map="{timedId:workEffortId, timer:(timedIds.has(workEffortId) ? 'stop' : 'start'), keep:keepJson}"/>
                     </button-menu>
