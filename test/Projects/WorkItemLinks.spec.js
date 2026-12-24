@@ -302,3 +302,25 @@ feature("an item with time is deleted when its time goes to another item of the 
         hours == 3
     },
 })
+
+feature("the owner of a task linked to a request deletes it, and the link goes with it", {
+    allowMessageErrors: true,
+    when() {
+        const workEffortId = itemOfNobody("BOSS_TEST Linked to a request")
+        const requestId = sys(() => {
+            const made = call("create#mantle.request.Request", {requestName: "BOSS_TEST Request of the task", statusId: "ReqSubmitted"}).requestId
+            call("create#mantle.request.RequestWorkEffort", {requestId: made, workEffortId})
+            return made
+        })
+        const deleted = ask("commons.TaskServices.delete#OwnTask", {workEffortId, app: "projects"})
+        return {deleted, gone: one("mantle.work.effort.WorkEffort", {workEffortId}) == null,
+            links: sys(() => all("mantle.request.RequestWorkEffort", {requestId})).length,
+            request: sys(() => one("mantle.request.Request", {requestId}))?.statusId}
+    },
+    then({deleted, gone, links, request}) {
+        deleted.errors == ""
+        gone
+        links == 0
+        request == "ReqSubmitted"
+    },
+})
