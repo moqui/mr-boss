@@ -52,9 +52,10 @@ feature("the box saves for who may change the record on the page: ${tab}", {
             entityName: PARTY,
             key: "partyId",
             id: "ORG_ACME",
-            holder: "john.doe",
+            // by Accounting's own right on a customer, without that of changing its name and contact information
+            holder: "finance.ar",
             reader: "finance.read",
-            other: "finance.ar"
+            other: "finance.ap"
         },
         // issued: its fields change all the same
         {
@@ -251,14 +252,42 @@ feature("in Accounting the fields of a customer change, and not those of another
             ),
             unchanged: kept() === before,
             // an account of Sales that has bought nothing of the organization
-            elsewhere: send("john.doe", "BOSS_SAL_ACC_WINGTIP", {organizationPartyId: "BOSS_ACCT_ORG"})
+            elsewhere: send("john.doe", "BOSS_SAL_ACC_WINGTIP", {organizationPartyId: "BOSS_ACCT_ORG"}),
+            clerkElsewhere: [{organizationPartyId: "BOSS_ACCT_ORG"}, {}].map(more => send("finance.ar", "BOSS_SAL_ACC_WINGTIP", more)),
+            // what the page offers them, and what stays theirs who correct a customer's record
+            offered: ["finance.ar", "finance.read"].map(username =>
+                asUser(
+                    username,
+                    () =>
+                        ec.resource
+                            .script("component://mr-boss/service/ironstone/shared/RecordFields.js")
+                            .shown(PARTY, "Accounting", "ORG_ACME")?.readOnly
+                )
+            ),
+            isEditor: asUser("finance.ar", () => {
+                ec.message.pushErrors()
+                try {
+                    ec.resource
+                        .script("component://mr-mantle/service/mantle/party/PartyNotes.js")
+                        .requirePartyEdit("ORG_ACME", true)
+                    return true
+                } catch (error) {
+                    return false
+                } finally {
+                    ec.message.clearErrors()
+                    ec.message.popErrors()
+                }
+            })
         }
     },
-    then({own, ownAsAdmin, unchanged, elsewhere}) {
+    then({own, ownAsAdmin, unchanged, elsewhere, clerkElsewhere, offered, isEditor}) {
         own != ""
         ownAsAdmin != ""
         unchanged == true
         elsewhere.includes("_UNAVAILABLE") == true
+        clerkElsewhere.every(text => text !== "") == true
+        offered == [false, true]
+        isEditor == false
     }
 })
 

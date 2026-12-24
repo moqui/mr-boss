@@ -48,10 +48,19 @@ const partyEdit = checkSeen => (partyId, inSave, values) => {
 }
 
 const checkRecord = (service, appRoot, recordType) => partyId => asked(service, {appRoot, recordType, recordId: partyId})
+// A customer of an organization in Accounting: by who edits its receivables, as its finance details are, or by the rule of partyEdit.
+// Its name and contact information stay with that rule alone.
+const customerEdit = (partyId, inSave, values) => {
+    const isOwn = partyId === ec.user.userAccount?.partyId
+    if (!isOwn && ec.user.hasPermission("RECEIVABLE_EDIT") && customerOrganization(partyId, values?.organizationPartyId, "RECEIVABLE_EDIT")) return
+    partyEdit((id, posted) => {
+        if (!customerOrganization(id, posted?.organizationPartyId)) denied("RECORD_UNAVAILABLE", "This customer is not available")
+    })(partyId, inSave, values)
+}
 const inSales = recordType => checkRecord("ironstone.sales.ContextServices.check#Record", "Sales", recordType)
 // The organization that the page of a customer in Accounting is of: the one that is named, else the active one or the first of the
-// user's that has the customer, as the form of a box does not name it
-function customerOrganization(customerPartyId, organizationPartyId) {
+// user's that has the customer, as the form of a box does not name it. With a permission, one where the user has that too.
+function customerOrganization(customerPartyId, organizationPartyId, permission = null) {
     const {userOrgIds, activeOrgId} = ec.resource.script("component://mr-mantle/service/mantle/Access.js").organizations()
     const candidates = blank(organizationPartyId)
         ? new Set([activeOrgId, ...Array.from(userOrgIds || [])])
@@ -61,7 +70,7 @@ function customerOrganization(customerPartyId, organizationPartyId) {
         try {
             asked(
                 "mantle.account.CustomerFinanceServices.check#CustomerScope",
-                {organizationPartyId: organization, customerPartyId},
+                {organizationPartyId: organization, customerPartyId, permission},
                 true
             )
             return true
@@ -124,10 +133,7 @@ const PLACES = {
             customerPartyId: partyId,
             organizationPartyId: customerOrganization(partyId, organizationPartyId)
         }),
-        requireChange: partyEdit((partyId, {organizationPartyId}) => {
-            if (!customerOrganization(partyId, organizationPartyId))
-                denied("RECORD_UNAVAILABLE", "This customer is not available")
-        })
+        requireChange: customerEdit
     },
     "Accounting/Receivables/InvoiceDetail": {
         entityName: INVOICE,

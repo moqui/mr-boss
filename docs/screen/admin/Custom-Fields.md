@@ -28,6 +28,8 @@ order say who changed a field and when, for the fields its reader sees.
 
 - A custom field is a note of your own and no agreed term. It can be changed on an approved order or an issued invoice
   too, asks for no approval, and leaves the order's revision and approval as they are.
+- In Accounting, who edits receivables changes the fields of the customers of their organizations, without the right to change
+  a customer's name and contact information.
 - Nobody changes the fields of their own record as a customer or contact: someone else does.
 - The fields of an employee belong to the employment, so each employer has its own. The employer's HR reads and changes
   them, and employees do not see them on their own page.

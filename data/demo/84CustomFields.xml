@@ -44,8 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.order.OrderHeader orderId="BOSS_CS_SO_HELD" customFields="{&quot;dockHours&quot;:&quot;Tuesday and Thursday, 8:00 to 15:00&quot;}"/>
     <mantle.order.OrderHeader orderId="BOSS_CS_SO_DELIVERED" customFields="{&quot;dockHours&quot;:&quot;Weekdays 7:00 to 11:00&quot;}"/>
 
-    <!-- who is in Accounting sees it; of them, the groups of receivables clerks and administrators change it for a customer whose
-        record they may change -->
+    <!-- who is in Accounting sees it; of them, the groups of receivables clerks and administrators change it -->
     <moqui.entity.CustomField customFieldId="BOSS_DEMO_CF_CREDIT" entityName="mantle.party.Party" fieldKey="creditReviewedOn"
             label="Credit reviewed on" help="The last time Accounting looked at this customer's credit" fieldTypeEnumId="CftDate"
             isRequired="N" showInList="Y" isFilter="Y" isIndexed="N" limitToGroups="Y" isAdminLimit="Y"/>
