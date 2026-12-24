@@ -218,7 +218,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                                         </default-field>
                                                                     </field>
                                                                     <field name="note"><default-field title="Message"><text-area rows="3" cols="50"/></default-field></field>
-                                                                    <field name="submitButton"><default-field title="Send"><submit/></default-field></field>
+                                                                    <field name="submitButton">
+                                                                        <conditional-field title="Send" condition="can.resendConfirmation.senderOptions.length"><submit/></conditional-field>
+                                                                        <default-field title=""><link url="." text="Send" disable-condition="true"
+                                                                                disable-message="You have no mail account to send from"/></default-field>
+                                                                    </field>
                                                                 </form-single>
                                                                 <label type="p" style="text-warning" condition="!can.resendConfirmation.senderOptions.length"
                                                                         text="You have no mail account to send from: ask your administrator for the service mailbox."/>

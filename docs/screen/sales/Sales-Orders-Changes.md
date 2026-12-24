@@ -32,7 +32,7 @@ the state:
   list or the shipping charge; the delivery box for the address, method and dates; **Payment**, and **Promo code** on an order
   of a store. A field you empty is cleared. If someone else changed the order meanwhile nothing is saved, and the message
   says so.
-- **Propose change** once it is approved (below).
+- **Propose change** once it is approved (below), and until it is completed.
 
 Under **More**, what you may do with this order:
 

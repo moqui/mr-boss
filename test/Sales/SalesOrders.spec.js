@@ -255,16 +255,18 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
             })
             return {corrected: id, partyContactMechId: link.partyContactMechId}
         })
-        // the page of the order as if it were approved: the correction with why it takes a proposed change
+        // the page of the order as if it were approved: the correction with why it takes a proposed change; and completed
         const statusOf = statusId =>
             lib.system(() => {
                 for (const entity of ["OrderHeader", "OrderPart"])
                     ec.entity.find("mantle.order." + entity).condition({orderId}).updateAll({statusId})
             })
-        statusOf("OrderApproved")
-        const shown = asUser(users.rep, () =>
-            lib.system(() => invoke("ironstone.shared.OrderPageServices.get#OrderPage", {orderId, appRoot: "Sales"}))
-        )
+        const [shown, completed] = ["OrderApproved", "OrderCompleted"].map(statusId => {
+            statusOf(statusId)
+            return asUser(users.rep, () =>
+                lib.system(() => invoke("ironstone.shared.OrderPageServices.get#OrderPage", {orderId, appRoot: "Sales"}))
+            )
+        })
         statusOf("OrderPlaced")
         const post = user =>
             asUser(user, () =>
@@ -281,7 +283,8 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
                 unchanged,
                 rep,
                 after: partOf().postalContactMechId,
-                alert: shown.alerts.find(row => row.key == "address")
+                alert: shown.alerts.find(row => row.key == "address"),
+                proposes: [shown, completed].map(row => [row.can.proposeChange.allowed, row.primary, row.second])
             }
         } finally {
             // The order keeps its corrected address. Later quotes for Wingtip must still use its demo ship-to.
@@ -292,6 +295,9 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
         r.approver.includes("not authorized for AT_SERVICE [mantle.order.SalesOrderServices.confirm#SalesOrderAddress]")
         r.unchanged == r.before
         r.alert.text.includes("9 Corrected Way") && r.alert.action == null && r.alert.note.includes("propose a change")
+        // an approved order is changed by a proposal, a completed one not at all
+        r.proposes[0][0] == true && r.proposes[0].includes("proposeChange")
+        r.proposes[1][0] == false && !r.proposes[1].includes("proposeChange")
         r.rep == ""
         r.after == r.corrected
     }

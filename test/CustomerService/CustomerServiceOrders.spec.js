@@ -635,7 +635,17 @@ feature("Customers' search opens a customer's Customer360 on its ServiceOverview
 
 feature("OrderDetail's and Customer360's Customer Service branches render for the agent (qvt)", {
     when() {
+        // without a mail account of theirs, so the resend has none to send from
+        const account = active =>
+            system(() =>
+                invoke("update#moqui.basic.email.EmailAccountUser", {
+                    emailAccountUserId: "DEMO_CS_BOSS_CS_AGENT",
+                    thruDate: active ? null : ec.user.nowTimestamp
+                })
+            )
+        account(false)
         const held = asUser(users.agent, () => lib.page("Orders/OrderDetail", {orderId: "BOSS_CS_SO_HELD"}))
+        account(true)
         const customer = asUser(users.agent, () => lib.page("Customers/Customer360", {customerPartyId: ids.customerId}))
         const other = asUser(users.agent, () => lib.page("Orders/OrderDetail", {orderId: ids.otherOrderId}))
         const conversation = asUser(users.agent, () =>
@@ -644,6 +654,7 @@ feature("OrderDetail's and Customer360's Customer Service branches render for th
         return {held, customer, other, conversation}
     },
     then({held, customer, other, conversation}) {
+        const resend = held.output.split('id="ServiceResendConfirmation"')[1].split("</m-container-dialog>")[0]
         held.status == 200
         held.errors == []
         held.output.includes("Order BOSS_CS_SO_HELD")
@@ -652,6 +663,7 @@ feature("OrderDetail's and Customer360's Customer Service branches render for th
         held.output.includes("Link to case")
         // who releases the hold in place of a button, no empty box, and nothing the agent has no right to
         held.output.includes("releases it")
+        resend.includes("Send: You have no mail account to send from") && !resend.includes('type="submit"')
         held.output.includes('id="ServiceResendConfirmation"') && held.output.includes('id="SalesOrderProposeChange"')
         !["SalesOrderRelease", "SalesOrderEdit", "SalesOrderHold", "SalesOrderCancel", "SalesOrderAddLines"].some(id => held.output.includes('id="' + id))
         !held.output.includes("Shipments · ") && !held.output.includes("Payments · ")

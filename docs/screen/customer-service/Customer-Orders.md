@@ -38,7 +38,7 @@ An order that is not approved yet is edited by the order desk:
 A field you empty is cleared. If someone else changed the order while your dialog was open, nothing is saved and what
 you entered stays: close it, look at the order and enter it again.
 
-Once an order is approved, **Propose change** files the change instead. It says before you save whether it is applied at
+Once an order is approved, and until it is completed, **Propose change** files the change instead. It says before you save whether it is applied at
 once or waits for another approver, and it needs the reason and, where it asks for it, how the customer agreed. An agent
 may propose; all proposals are under Orders, **Changes**.
 
@@ -73,7 +73,7 @@ they are, for Accounting to void or refund, and the page says so while there is 
 
 ### Confirmation, print and cases
 
-Under More, **Resend confirmation** sends the confirmation of the order as it is to an address of the customer, and lists
-when it was sent before and to whom. **Stored confirmation (PDF)** is what the customer got; **Print as it is now (PDF)**
+Under More, **Resend confirmation** sends the confirmation of the order as it is to an address of the customer, from a mail
+account you may send from, and lists when it was sent before and to whom. **Stored confirmation (PDF)** is what the customer got; **Print as it is now (PDF)**
 is the order today, neither stored nor sent. **Link to case** puts the order on one of the customer's open cases; **New case** starts one with the order on it,
 and **Return** a return of what was shipped. **Changes log** says who changed what, when and why.
