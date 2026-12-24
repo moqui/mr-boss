@@ -438,7 +438,7 @@ along with this software (see the LICENSE.md file). If not, see
             const to = carriedToSprintId ? (ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', carriedToSprintId).one()?.workEffortName || carriedToSprintId)
                     : ec.l10n.localize('the backlog')
             message = ec.resource.expand('${name} complete: ${done} done', '', {name, done: out.doneCount || 0})
-                    + (out.notDoneCount ? ec.resource.expand(', ${count} carried over to ${to}', '', {count: (out.carriedIds || []).length, to}) : '')
+                    + (out.notDoneCount ? ec.resource.expand(', ${count} carried over to ${to}', '', {count: (out.carriedIds || []).length + (out.otherCarriedCount || 0), to}) : '')
         ]]></script></actions>
     </service>
     <service verb="turnOn" noun="Sprints">
@@ -1457,6 +1457,8 @@ along with this software (see the LICENSE.md file). If not, see
             const others = movedList.filter((row) => row.workEffortId !== workEffortId).map((row) => row.workEffortId)
             message = others.length ? L('${id} moved, and ${others}', {id: workEffortId, others: others.join(', ')}) : L('${id} moved', {id: workEffortId})
             if (failed.length) message += '; ' + L('not moved: ${ids}', {ids: failed.map((row) => row.workEffortId + ' (' + row.error + ')').join(', ')})
+            if (out.otherMovedCount) message += '; ' + L('${count} more moved with it', {count: out.otherMovedCount})
+            if (out.otherFailedCount) message += '; ' + L('${count} more not moved', {count: out.otherFailedCount})
         ]]></script></actions>
     </service>
 
