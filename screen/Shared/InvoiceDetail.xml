@@ -284,7 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="${inv.pdfUrl}" url-type="plain" text="Download PDF" icon="sym_o_picture_as_pdf" target-window="_blank"/>
                             <container-dialog id="InvoiceEditDialog" button-text="Edit" icon="sym_o_edit" width="560" title="Edit invoice ${invoiceId}" condition="inv.canEdit">
                                 <!-- hemp: mr-boss:outline/InvoiceRecord#e0w9b -->
-                                <form-single name="EditInvoiceHeader" transition="updateHeader" map="headerValue">
+                                <form-single name="EditInvoiceHeader" transition="updateHeader" map="headerValue" co-edit="mantle.account.invoice.Invoice">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
                                     <field name="invoiceDate"><default-field title="Invoice date"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                                     <field name="settlementTermId"><default-field title="Payment terms">

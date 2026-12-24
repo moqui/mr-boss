@@ -349,6 +349,12 @@ module.exports = {
                 }
             }, () => { if (seq !== this.noteSeq) return; this.loadingNote = false; this.note = null; this.notFound = true; });
         },
+        // others changed what this screen loaded (Entity Watch) and the user wants it: the note open here is loaded again unless it
+        // is edited live, where its text is up to date, or holds what is not saved yet
+        entityChanged({ paths }) {
+            if (paths.some((path) => path.endsWith('/notes'))) this.loadList();
+            if (this.note && !this.useCoedit && !this.dirty && paths.some((path) => path.endsWith('/note'))) this.reloadNote(false);
+        },
         reloadNote(discard) {
             if (!this.note) return;
             if (discard) { this.savedText = this.text; this.conflict = null; }
@@ -522,6 +528,7 @@ module.exports = {
         },
         beforeUnload(event) { if (this.dirty) { this.saveNow(null, false); event.preventDefault(); event.returnValue = ''; } }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, this.entityChanged); },
     mounted() {
         if (moqui.keymap && moqui.keymap.registerScope) this.keysOff = moqui.keymap.registerScope('notes', this.keyBindings());
         window.addEventListener('beforeunload', this.beforeUnload);

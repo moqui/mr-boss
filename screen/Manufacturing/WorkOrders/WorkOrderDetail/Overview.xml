@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditHeaderDialog" button-text="Edit" icon="sym_o_edit" width="680"
                                         title="Edit the draft work order ${workEffortId}" condition="draft &amp;&amp; canPlan">
                                     <!-- hemp: mr-boss:outline/WorkOrderRecord#e4g2l -->
-                                    <form-single name="EditHeader" transition="storeHeader" map="headerValue">
+                                    <form-single name="EditHeader" transition="storeHeader" map="headerValue" co-edit="mantle.work.effort.WorkEffort">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
