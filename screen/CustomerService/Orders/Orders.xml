@@ -45,7 +45,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="createSalesOrder" location="component://mr-boss/template/SalesOrders.xml"/>
     <!-- hemp: mr-boss:outline/ServiceOrders#ehr4k -->
     <transition-include name="applyOrderBatch" location="component://mr-boss/template/SalesOrders.xml"/>
+    <!-- the custom fields of the records (RecordFields.js finds) -->
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <actions>
+        <set field="customFind" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').finds('mantle.order.OrderHeader', appRoot)"/>
         <!-- the Ordered period of the find, [from, thru): a thru day takes in that day -->
         <script><![CDATA[
             findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
@@ -55,12 +58,12 @@ along with this software (see the LICENSE.md file). If not, see
                 entryDate_pdate: param('entryDate_pdate'), entryDate_from: param('entryDate_from'), entryDate_thru: param('entryDate_thru')}
             // a period counts as a filter when it reads as one (a day that does not read is reported, not used)
             filtersUsed = !!(customerPartyId || productId || productStoreId || salesChannelEnumId || statusId
-                || entryRange.from || entryRange.thru)
+                || entryRange.from || entryRange.thru || customFind.filtered)
         ]]></script>
         <service-call name="ironstone.customerservice.CaseServices.find#ServiceOrders" out-map="found" transaction="force-new"
                 in-map="{appRoot:appRoot, list:list, withCounts:true, term:term, customerPartyId:customerPartyId, productId:productId,
                     productStoreId:productStoreId, salesChannelEnumId:salesChannelEnumId, statusId:statusId,
-                    fromDate:entryRange.from, thruDate:entryRange.thru, orderByField:(orderByField || null),
+                    fromDate:entryRange.from, thruDate:entryRange.thru, orderByField:(orderByField || null), customFind:customFind,
                     pageIndex:pageIndex, pageSize:pageSize}"/>
         <set field="orders" from="found?.orders || []"/>
         <set field="ordersCount" from="found?.ordersCount"/>
@@ -75,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                 productStoreId:productStoreId || '', salesChannelEnumId:salesChannelEnumId || '', statusId:statusId || ''}, periodValues)"/>
         <!-- the saved lists, each a link to the find that is shown; a phone has those most used and the one shown -->
         <script><![CDATA[
-            const find = Object.fromEntries(Object.entries({...findValues, orderByField: orderByField || ''}).filter(([, value]) => value !== ''))
+            const find = Object.fromEntries(Object.entries({...findValues, ...customFind.kept, orderByField: orderByField || ''}).filter(([, value]) => value !== ''))
             const lists = [['open', 'Open', 'sym_o_receipt_long'], ['held', 'Held', 'sym_o_pause_circle'], ['awaiting', 'To approve', 'sym_o_approval'],
                 ['toShip', 'To ship', 'sym_o_local_shipping'], ['late', 'Late', 'sym_o_schedule'], ['all', 'All', 'sym_o_select_all']]
             listChips = lists.map(([key, label, icon]) => ({
@@ -236,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="placedText"><default-field title="Placed"><display/></default-field></field>
                     <field name="storeName"><default-field title="Store"><display/></default-field></field>
                     <field name="channelText"><default-field title="Channel"><display/></default-field></field>
+                    <auto-fields-custom entity-name="mantle.order.OrderHeader" screen-path="${customFind.place}" options-transition="recordFieldOptions" after="totalText"/>
                     <!-- the row's actions, with OrderDetail's conditions: New case for a case editor (NewCase checks the
                         customer and the order), New return of an approved, sent or completed order (NewReturn checks it) -->
                     <field name="actions" priority="1">

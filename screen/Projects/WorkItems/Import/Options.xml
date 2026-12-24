@@ -13,8 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Import step 3, ImportOptions (design-projects.md §5 WorkItemImport): how. Milestones, releases, components, sprints and labels
-    the file names that the project does not have are made (or the rows are imported without them); rows already imported (an
-    item of the project with the row's original key) are skipped or updated; people are matched by user name, email or full name,
+    the file names that the project does not have are made (or the rows are imported without them); rows of an item that is
+    there (with the row's key as its original key, or as its own when the file is no tracker's) are skipped or updated; people are matched by user name, email or full name,
     else left unassigned; the original key is kept on each item. saveOptions keeps them in the import's draft. -->
 <!-- hemp: mr-boss:outline/WorkItemImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="importId"><default-field><hidden/></default-field></field>
                     <field name="createMissing"><default-field title="Milestones, releases, components, sprints and labels the project does not have">
                         <radio><option key="Y" text="Make them"/><option key="N" text="Leave them out of the items"/></radio></default-field></field>
-                    <field name="existingPolicy"><default-field title="Rows already imported (the same original key in the project)">
+                    <field name="existingPolicy"><default-field title="Rows of an item that the project has already (by its key, or its original key)">
                         <radio><option key="skip" text="Skip them"/><option key="update" text="Update the items from the file"/></radio></default-field></field>
                 </form-single>
                 <label type="p" text="Assignees and reporters are matched by user name, email or full name; one not found is left unassigned and named in the preview. Each item keeps its original key, so a later import of the same file finds it. A sprint the file shows as past (an item carried over from it) is completed after its items are in it." style="text-caption m-muted"/>

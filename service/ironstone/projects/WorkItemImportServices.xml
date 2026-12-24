@@ -216,7 +216,8 @@ along with this software (see the LICENSE.md file). If not, see
                 out = ec.service.sync().name('mantle.work.WorkItemImportServices.import#WorkItems').parameters({fileLocation: current.fileLocation,
                     presetId: draft.presetId, columnMapping: draft.columnMapping || null, valueMaps: draft.valueMaps || null, estimateUnit: draft.estimateUnit || null,
                     rootWorkEffortId: draft.rootWorkEffortId, createMissing: options.createMissing !== false, existingPolicy: options.existingPolicy || 'skip',
-                    progressUserId: ec.user.userId, progressKey: importId}).call()
+                    progressUserId: ec.user.userId, progressKey: importId,
+                    customPlace: ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js').PROJECTS}).call()
             } catch (err) {
                 fail(String(err && err.message ? err.message : err)); throw err
             }
