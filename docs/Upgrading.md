@@ -41,3 +41,25 @@ Nothing to load; what staff and administrators see changes.
 - Admin › Users, "Revoke all access" ends, with the sign-ins and keys of the account, the monitoring ingest keys it made
   and every file link, chat invite and call link it shared. A server that reports with such a key goes silent until it
   has a new one, and guests lose the links. The question names them before, and the answer counts them after.
+
+## Commerce shows no internal notes of a case (December 2026)
+
+A case's page in Commerce lists what was said with the customer. The case's internal notes and messages are read in Customer
+Service only, and Commerce opens no notes and files panel of a request. Store staff can still write an internal note there,
+for the people who work the case. Somebody who has to read them needs Customer Service.
+
+## A separation closes the account (December 2026)
+
+**Close their account** in People's Separation is ticked at first (mr-mantle `docs/Upgrading.md`). Untick it for somebody who
+goes on signing in, such as a customer's contact.
+
+## A draft of release notes says what it leaves out (December 2026)
+
+A release's draft names no Restricted item, whoever makes it (mr-mantle `docs/Upgrading.md`). The page and the message of
+**Generate draft** say how many were left out; the project's team adds a line by hand where the readers may know of one.
+
+## Labels of another organization's project (December 2026)
+
+One who manages a project finds its owner's labels in the project's lists, dialogs and items, whichever organization owns it,
+and an import they run makes the labels it lacks for that owner (mr-mantle `docs/Upgrading.md`). Settings, Labels still lists
+those of the user's own organizations.
