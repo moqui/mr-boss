@@ -1150,10 +1150,11 @@ along with this software (see the LICENSE.md file). If not, see
                 if (count('mantle.work.effort.WorkEffortCommEvent')) return refuse('comments')
                 if (count('mantle.work.effort.WorkEffortContent')) return refuse('files')
                 if (moveTimeTo && !ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemTime.js').moveAll(access.workEffort, moveTimeTo, app)) return
-                // the links and followers are only links
+                // the links and followers are only links: past the filters, as the owner's rule above decided and a linked request
+                // may be one they do not find
                 const removeAll = (entityName, conditions) => {
-                    for (const row of ec.entity.find(entityName).condition(conditions).list())
-                        ec.service.sync().name('delete#' + entityName).parameters(row.getPrimaryKeys()).call()
+                    for (const row of ec.entity.find(entityName).condition(conditions).disableAuthz().list())
+                        ec.service.sync().name('delete#' + entityName).parameters(row.getPrimaryKeys()).disableAuthz().call()
                 }
                 removeAll('mantle.work.effort.WorkEffortRecord', {workEffortId: workEffortId})
                 removeAll('mantle.request.RequestWorkEffort', {workEffortId: workEffortId})
