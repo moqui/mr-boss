@@ -287,6 +287,8 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body></container-box>
                     <container-box><box-header title="Work items · ${itemRowsCount}"/>
                         <box-toolbar>
+                            <dynamic-dialog id="NewWorkItemDialog" button-text="New" icon="sym_o_add_task" title="New work item in ${release.workEffortName}" width="900" condition="canUpdate"
+                                    transition="//Projects/WorkItems/NewItem" parameter-map="{rootWorkEffortId:release.rootWorkEffortId, release:workEffortId, from:'release', fromId:workEffortId}"/>
                             <container-dialog id="ReleaseAddItemsDialog" button-text="Add items" icon="sym_o_add" width="560" title="Add work items to ${release.workEffortName}" condition="canUpdate">
                                 <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
                                 <form-single name="AddReleaseItems" transition="addItems">

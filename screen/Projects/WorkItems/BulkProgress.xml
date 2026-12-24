@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- How far a bulk change of many work items is that runs on as a job (WorkItemBulk.js): Commons' progress component
+    (screen/Commons/Contacts/ImportProgress.qvue) on the topic workItemBulkProgress, which the job sends its user every ten items and
+    at the end, loaded by List in a dynamic-container while it runs. It asks state too, which knows the user's own last change. -->
+<!-- hemp: mr-boss:outline/WorkItemList -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Change progress" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
+    <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
+    <transition name="state" method="get" read-only="true">
+        <parameter name="importId"/>
+        <actions><script>ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemBulk.js').state(importId) || {finished: true})</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <widgets>
+        <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Contacts/ImportProgress.qvue" template="false"/><text type="tui" location="component://mr-boss/screen/Projects/WorkItems/BulkProgress.tui.json" template="false"/></render-mode>
+    </widgets>
+</screen>

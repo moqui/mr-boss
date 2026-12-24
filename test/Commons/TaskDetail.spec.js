@@ -179,7 +179,7 @@ feature("People of a task John only watches: he adds a follower but no assignee,
     then({ added, refused, watched, nothing, page }) {
         added == ""
         refused[0].includes("may not") || refused[0].includes("not available")
-        refused[1].includes("Choose who to add")
+        refused[1].includes("has no user account")
         // Bob is none of the task's people
         refused[2].includes("may not open this record: Bob Developer")
         watched == ["", ""]

@@ -5,8 +5,8 @@
 const webroot = "component://webroot/screen/webroot.xml"
 const projectsRoot = "component://mr-boss/screen/Projects.xml"
 
-function render(path, parameters) {
-    const renderer = ec.screen.makeTest().rootScreen(webroot).renderMode("qvt").withStaticData()
+function render(path, parameters, mode = "qvt") {
+    const renderer = ec.screen.makeTest().rootScreen(webroot).renderMode(mode).withStaticData()
     const str = renderer.render(path, {lastStandalone: "true", ...parameters}, null)
     const output = String(str.output || "")
     ec.message.clearErrors()

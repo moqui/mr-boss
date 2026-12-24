@@ -39,26 +39,64 @@ added without it.
 ### Finding work
 
 The list's chips are **Open**, **Assigned to me**, **Reported by me**, **Watching**, **Unassigned**, **Due this
-week**, **Overdue**, **Recently changed**, **Done** and **All**. **Find** narrows by text or key, project, type,
-status, priority band, assignee, milestone, release, sprint, label, an item it is under, top-level only, due, visibility
-and repeating; saved finds keep a find, and typing a key offers to open that item. The totals of estimated, remaining
-and actual hours of the find show above the rows.
+week**, **Overdue**, **Recently changed**, **Done** and **All**. The bar under them has text or key, project, type,
+assignee, release and **Group by**, applied as you choose. Typing a key offers to open that item. On a phone the bar is
+the text alone, the chips are Open, Assigned to me, Overdue, All and the one shown, and **Show** in Find Options has the others.
+
+**Find Options** has every filter: what the item is (title, description, type, status, priority, resolution, label,
+visibility), who (assignee, reporter), where (project, milestone, release, sprint, component, an item it is under), when
+(due, start, created, updated, closed) and numbers (estimate, % done). Choose several values in one filter to find items
+with any of them, and turn on **Not** for all the others, those that have none too. **Me** follows whoever uses the find, **Next release** and
+**Current sprint** follow the project's plan, and **Nobody**, **No release** and **Has no** find what is missing.
+
+**Saved Finds** keeps a find with its filters, order and groups, for you or for a group. **My bugs, next release** is one
+that is there. How many rows a page shows is your own choice for every list.
+
+**Group by** shows the groups of the find with their counts and estimated hours; a click shows the items of one, and
+**All groups** goes back. The rows stand in the order of the groups. By assignee, an item with several is counted and
+listed once, under one of them, while a click shows every item the person is on, so it can show more than the
+count. The totals of estimated, remaining and actual hours
+of the whole find show above the rows.
 
 The views show the same find:
 
-- **List**, with columns to choose, CSV and XLSX export, and due and priority changed in place.
+- **List**, with columns to choose (reporter, component, resolution, % done, points and the dates among them), CSV and XLSX
+  export of every item of the find, and status, priority, assignee and due changed in place. Several assignees
+  open the dialog to change them.
 - **Board**, by status along each item's flow, or grouped by assignee, priority, sprint, milestone or release; a drag
-  sets that field.
+  sets that field. It shows the first 500 items: narrow the find when there are more.
 - **Calendar**, by due date; a drag moves the due date.
 - **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted. A drag, or
   Tab and Shift+Tab on a row you clicked or reached with the arrow keys, moves an item under another or back up.
 
+A change in a row or a drag follows the rules of the item's own page. A due date before the start is refused, and an
+item with several assignees is not dropped on one of them: change them with **Edit**. When someone else changed the
+value since your list showed it, nothing is saved and the message says who.
+
 **Peek** opens a row beside the list on a wide screen, with **Open full** for the whole detail.
 
-The add row at the top takes type, title, assignee, project and sprint. Selected rows take **Assign**, **Unassign**,
-**Status**, **Priority**, **Due**, **Milestone**, **Release**, **Sprint**, **Label**, **Unlabel**, **Visibility**,
-**Move to project**, **Move under** and **Delete** (the item's owner or a manager). Each item changes on its own: one
-refused is named and the others go on. A project's Work items tab is this list with the project fixed.
+Selected rows take **Edit**, **Assign**, **Status**, **Move to project** and **Delete** (the item's owner or a manager), 200 items at once at most. **Edit** has the
+fields that several items can share: one left empty stays as it is on each item, **None** or **Clear** empties it, and a note
+goes on every item. People are set, added, taken off or all taken off; labels are added or taken off. An item that moves
+takes its sub-items along. Each item changes on its own: the message counts those changed and names the others with why, and a link lists
+those. A change of more than 25 items runs on by itself: the list shows how far it is, and you may leave it.
+Those who are on the items get one notice for all.
+
+The menu at the end of a row has **Edit** (the item's own dialog), **Log time**, **Add sub-item** and **Start timer**; each comes
+back to the list as it was. A project's Work items tab is this list with the project fixed.
+
+### New work item
+
+The add row at the top of the list takes type, title, assignee, project and sprint. **New work item** has every field: also the
+priority, milestone, release, component, the item it goes under, labels, dates, points, hours, who sees it, followers, a
+description and files. It fills in what the page is of: the list's project, release, milestone and sprint (**Next release** and
+**Current sprint** as they are now; in a find of several projects, the first of them you may add to), the release or
+milestone it is opened from (**New**), or the item (**Add sub-item** in a row's menu, **All fields** in the item's **Sub-item**).
+You need to be on the project, or to manage projects.
+
+**Create** opens the new item. **Create and add another** keeps the form open, with the project, type, milestone, release,
+sprint, component, parent and labels of the last one. When something is refused, nothing is made and what you typed stays. An
+assignee is told once.
 
 ### The work item
 
@@ -83,7 +121,8 @@ fields** shows the empty ones too, so that you can fill them in; the page stays 
   completed; **Stop repeating** keeps the items made.
 
 Under the facts are the description and what the item has: **Sub-items** (the tree with its roll-ups, where status, priority,
-assignee and due date change in place, and a drag moves an item), **Links** (blocks, is blocked by, relates to, duplicates and
+assignee and due date change in place, and a drag moves an item; ten show, the open ones first, then a hundred more at a
+time), **Links** (blocks, is blocked by, relates to, duplicates and
 others; a dependency has a lag in working days), **Requirements** and **Files**. What it has not yet is a row of buttons:
 **Sub-item**, **Link**, **Description**, **File**, **Branch**, **Requirement**. **Find** beside **Sub-item** puts an item that
 is there under this one. In a search you type a key or some words.

@@ -27,7 +27,7 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         const opened = sys(() => call(`${service}.get#WorkItemEdit`, { workEffortId: id }).values)
         const readValues = JSON.stringify(opened)
         const began = Date.now()
-        as("joe.developer", () => post("WorkItems/List/updateField", { workEffortId: id, field: "priority", value: "3" }))
+        as("joe.developer", () => post("WorkItems/List/updateField", { workEffortId: id, field: "priority", value: "3", currentValue: opened.priority }))
         const conflict = save({ readValues, values: { title: "BOSS_TEST Not saved", priority: "2" }, hours: 1 })
         const afterConflict = state()
         // the priority is as the form was opened with it: Joe's stays
@@ -225,10 +225,10 @@ feature("the sprints of WorkItems: the current sprint find, the quick add into a
         const inSprint = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
         const card = post("WorkItems/List/moveCard", { workEffortId: item.workEffortId, groupField: "sprintId", sprintId: "IRON-SP-3" })
         const afterCard = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
-        const bulk = post("WorkItems/List/bulkAction", { bulk: "sprint", selectedIds: item.workEffortId, value: "", keep: keep() })
+        const bulk = post("WorkItems/List/bulkAction", { bulk: "edit", selectedIds: item.workEffortId, sprint: "_none", keep: keep() })
         const afterBulk = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
         // a complete sprint takes no items: the bulk change skips it
-        post("WorkItems/List/bulkAction", { bulk: "sprint", selectedIds: item.workEffortId, value: "IRON-SP-1", keep: keep() })
+        post("WorkItems/List/bulkAction", { bulk: "edit", selectedIds: item.workEffortId, sprint: "IRON-SP-1", keep: keep() })
         const afterClosed = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
         // the sprint 2 audit row of the quick add: a scope change of the sprint in progress, by john.doe
         const period = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAssoc").condition({workEffortId: "IRON-SP-2",

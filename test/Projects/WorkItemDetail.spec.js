@@ -59,7 +59,7 @@ feature("a work item renders with its path, key, the development flow's stages, 
         three.output.includes('<m-chatter id="TaskChatter" record-entity="mantle.work.effort.WorkEffort" record-id="IRON-3"')
         three.output.includes("_openDialog=LinkWorkRequirement")
         // a parent: how much of it is done, and the hours with its sub-items
-        two.subItems == { ...two.subItems, total: 2, all: true, itemCount: 2, doneCount: 0 }
+        two.subItems == { ...two.subItems, total: 2, next: null, itemCount: 2, doneCount: 0 }
         two.subItems.hoursText.startsWith("14 h estimated")
         two.subItems.list.map((row) => row.subItemId) == ["IRON-3", "IRON-4"]
         // a project on the Default flow: its work effort stages only (the Default flow holds every status type's moves)
@@ -156,7 +156,8 @@ feature("in the other apps an item has its row's sections and actions, one who m
             sales: as("sales.rep", () => flags(pageOf("BOSS_SAL_ACT_WINGTIP", "Sales"))),
             reads: [reads.available, reads.readOnly, ...flags(reads)], does: as("people.hr", () => [...flags(pageOf(step, "People")), save("People", "Tasks/WorkItemDetail", step)]),
             watcher: flags(pageOf("BOSS_DEMO_TASK_WATCH", "Commons")),
-            may: pageOf(followUp, "Maintenance").may, deleted: rootOf("Maintenance")("WorkOrders/WorkItemDetail/Delete/deleteItem", { workEffortId: followUp }), left: one(WORK, { workEffortId: followUp }),
+            may: pageOf(followUp, "Maintenance").may, deleted: JSON.parse(String(ec.screen.makeTest().rootScreen("component://webroot/screen/webroot.xml").renderMode("qvt").header("Accept", "application/json")
+                .render("apps/Maintenance/WorkOrders/WorkItemDetail/Delete/deleteItem", { workEffortId: followUp }, "post").output)), left: one(WORK, { workEffortId: followUp }),
             // an employee with no People is told no more of a panel than one whose item it is not
             panels: as("people.employee", () => ["Chatter/chatterData", "RecordFiles/filesData"].map((path) => render("apps/People/" + path, { recordEntity: WORK, recordId: step }).errors)),
             order: as("maint.tech", () => flags(pageOf("BOSS_MNT_TASK_AHU_GASKET", "Maintenance"))),
@@ -177,10 +178,11 @@ feature("in the other apps an item has its row's sections and actions, one who m
         watcher == ["activity,files,people,records,subItems,time", "clone,request,watch"]
         // on the task, not its owner: no delete
         order == ["activity,files,people,records,subItems,time", "addSubItem,edit,logTime,request,timer,watch"]
-        // its owner deletes a follow-up task, and is then at its work order
+        // its owner deletes a follow-up task, and the page of its work order then says so
         may.delete && !may.clone
-        deleted.errors == "" && left == null
-        deleted.location.includes("/Maintenance/WorkOrders/WorkOrderDetail?workEffortId=BOSS_MNT_WO_AHU")
+        left == null
+        deleted.screenUrl == "/apps/Maintenance/WorkOrders/WorkOrderDetail?workEffortId=BOSS_MNT_WO_AHU"
+        deleted.messageInfos.some(({ message }) => message.includes("BOSS_TEST follow-up"))
     },
 })
 

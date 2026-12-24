@@ -257,12 +257,17 @@ A find and list screen over one record type; the entry to every detail.
 ```
 
 - Skeleton: `form-list` with its `header-field`s in Find Options (`header-dialog="true"` moves
-  every header field there; a list cannot mix inline and dialog finds) and, when two or three
-  filters are used constantly, a small find `form-single` with `field-row-big` above the list
-  posting to `.`; `saved-finds="true"`, `select-columns="true"`, `paginate`, `show-page-size`, the
+  every header field there; a list cannot mix inline and dialog finds) and, when a few filters are
+  used constantly, a find bar: a small `form-single` with `field-row-big` above the list, whose
+  drop-downs have `submit-on-select` and write the same parameters as the dialog. The bar shows a
+  filter of several values as one ("2 types") and an inverted one by its title ("Type is not");
+  on a phone it is the text field and Find. A list with **Group by** has a strip of groups above its
+  rows, each a button with its count and sum that narrows the find to it, twelve and then All groups;
+  `saved-finds="true"`, `select-columns="true"`, `paginate`, `show-page-size`, the
   export buttons (one dropdown); per-row actions as text links in a field, two at most; bulk
   actions as `multi="true"` with `row-selection` and its `action` children, which appear in the
-  header's Row Actions menu; a `container-dialog` for New when creation is a short form, a link
+  header's Row Actions menu, one Edit dialog for the fields that several records can share rather than an
+  action for each (an empty field stays as it is); a `container-dialog` for New when creation is a short form, a link
   to a wizard or detail otherwise. The link in the first column is a text link to the detail.
 - Rules: the identifier column first, status as a colored chip, amounts right-aligned, dates in
   the user's format; at most two inline row actions; bulk actions appear in the nav row only when

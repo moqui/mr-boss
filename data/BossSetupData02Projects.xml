@@ -429,6 +429,14 @@ along with this software (see the LICENSE.md file). If not, see
         <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_TEAM"/>
         <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_MANAGER"/>
     </moqui.screen.form.FormListFind>
+    <moqui.screen.form.FormListFind formListFindId="BOSS_PROJ_MY_BUGS" description="My bugs, next release"
+            formLocation="component://mr-boss/screen/Projects/WorkItems/List.xml.form_list$WorkItemList">
+        <moqui.screen.form.FormListFindField fieldName="list" fieldValue="mine"/>
+        <moqui.screen.form.FormListFindField fieldName="purposeEnumId" fieldValue="WepFix"/>
+        <moqui.screen.form.FormListFindField fieldName="releaseId" fieldValue="next"/>
+        <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_TEAM"/>
+        <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_MANAGER"/>
+    </moqui.screen.form.FormListFind>
     <!-- git over SSH needs SSH_GIT, which ALL_USERS cannot hold (mr-moqui plans/Remaining-Work.md) -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0720" userGroupId="BOSS_PROJECT_TEAM" userPermissionId="SSH_GIT" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0717" userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="SSH_GIT" fromDate="0"/>

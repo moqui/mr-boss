@@ -45,13 +45,15 @@ const REQUIRED = ["title", "type", "priority", "status", "visibility"]
 // type: {shown, required, readOnly (why it is only read, or null)}. The page, the Edit form and every save ask it here. issue is
 // Mantle's get#TaskIssue of the item, from a caller that has it.
 function fieldRules(item, type, app, issue = null) {
+    // an item that is not made yet is no issue
     const {issueNumber} =
         issue ||
-        ec.service
-            .sync()
-            .name("mantle.smithy.SmithyIssueServices.get#TaskIssue")
-            .parameters({workEffortId: item.workEffortId})
-            .call() ||
+        (item.workEffortId &&
+            ec.service
+                .sync()
+                .name("mantle.smithy.SmithyIssueServices.get#TaskIssue")
+                .parameters({workEffortId: item.workEffortId})
+                .call()) ||
         {}
     const readOnly = {
         // mr-pass design-smithy §8.1
@@ -361,6 +363,72 @@ function compare(workEffortId, posted, read) {
     }
 }
 
+// The value of a field that is a column of the work item, as it is written: null for an empty one; undefined, with an error, for
+// one that is not a value of it.
+function parsed(field, value) {
+    const [label, kind] = FIELDS[field]
+    const text = value == null ? "" : String(value).trim()
+    const refuse = (message, values) => {
+        ec.message.addError(ec.resource.expand(message, "", {text, label: L(label), ...values}))
+        return undefined
+    }
+    if (field !== "description" && text.includes("<"))
+        return refuse("HTML not allowed including less-than (<), greater-than (>), etc symbols")
+    if (!text) return null
+    if (field === "type") return types().some(({key}) => key === text) ? text : refuse("${text} is not a work item type")
+    if (field === "visibility")
+        return VISIBILITY[text] || text === "WevConfidential" ? text : refuse("${text} is not a visibility")
+    if (field === "priority") return /^[1-9]$/.test(text) ? Number(text) : refuse("${text} is not a priority from 1 to 9")
+    if (kind === "number")
+        return Number.isFinite(Number(text)) && Number(text) >= 0 ? Number(text) : refuse("${label} is a number of 0 or more")
+    if (kind === "day")
+        return (
+            (/^\d{4}-\d{2}-\d{2}/.test(text) &&
+                ec.l10n.parseTimestamp(text.slice(0, 10) + " 00:00:00.000", "yyyy-MM-dd HH:mm:ss.SSS")) ||
+            refuse("Not a date: ${text}; use yyyy-MM-dd")
+        )
+    return field === "description" ? String(value) : text
+}
+// Saves changes {field: value} of a work item, each through the service that saves it alone; now has the values as they are.
+// save(field) saves one of them, false with an error when it is refused; the user's own assignment ends in last, since their right
+// to change the item may end with it.
+function saver(workEffortId, changes, now, app) {
+    const call = (name, parameters) => {
+        ec.service
+            .sync()
+            .name(name)
+            .parameters({workEffortId, ...parameters})
+            .call()
+        return !ec.message.hasError()
+    }
+    const one = (field, value) => call("ironstone.projects.WorkItemServices.update#WorkItemField", {field, value, app})
+    // the ids a save puts in a set and those it takes out
+    const added = field => listOf(changes[field]).filter(id => !listOf(now[field]).includes(id))
+    const removed = field => (field in changes ? listOf(now[field]).filter(id => !listOf(changes[field]).includes(id)) : [])
+    const unassign = partyId => call("mantle.work.WorkEffortServices.remove#WorkEffortParty", {partyId, roleTypeId: "Assignee"})
+    const own = ec.user.userAccount?.partyId
+    const writers = {
+        labels: () => removed("labels").every(id => one("unlabel", id)) && added("labels").every(id => one("label", id)),
+        status: value =>
+            call("ironstone.commons.TaskServices.set#TaskStatus", {
+                toStatusId: value,
+                resolutionEnumId: changes.resolution || null,
+                app
+            }),
+        // with a status that closes it, the resolution went along
+        resolution: value => ("status" in changes && DONE.includes(changes.status)) || one("resolution", value || "WerUnresolved"),
+        assignees: () =>
+            added("assignees").every(id => assign(workEffortId, id, "Assignee")) &&
+            removed("assignees")
+                .filter(id => id !== own)
+                .every(unassign)
+    }
+    return {
+        save: field => (writers[field] ? writers[field](changes[field]) : one(field, changes[field])),
+        last: () => !removed("assignees").includes(own) || unassign(own)
+    }
+}
+
 // The fields a request posts, a map or its JSON text; null, with an error, for anything else.
 function mapOf(name, value) {
     let map = value ?? {}
@@ -424,5 +492,7 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     priorityText,
     textOf,
     compare,
-    complete
+    complete,
+    parsed,
+    saver
 })

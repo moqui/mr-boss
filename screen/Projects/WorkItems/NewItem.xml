@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The New form of a work item (style-guide §3.11 Dialog), over the page it is opened from: the fields of the Edit form in its order
+    (WorkItemEdit.js fieldRules), who follows the item and its files, made by create#WorkItem in one transaction. What the page knows
+    is filled in: its project, release, milestone or sprint, or the item that the new one goes under.
+
+    Create opens the item. Create and add another goes back to the page with the form open again, which keeps the project, the type and
+    where the item is planned; Quick create's More options opens it so with what was typed there. Both travel in the user's session,
+    for that one opening (WorkItemCreate.js keep, kept). A form refused stays as it is, and operationKey, made with the form, lets a
+    second press make nothing twice. The page is named by from and fromId, or by the find of Projects' list. -->
+<!-- hemp: mr-boss:outline/WorkItemList -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="New work item" default-menu-include="false">
+    <parameter name="rootWorkEffortId"/>
+    <parameter name="release"/>
+    <parameter name="milestone"/>
+    <parameter name="sprint"/>
+    <parameter name="parent"/>
+    <parameter name="from"/>
+    <parameter name="fromId"/>
+    <parameter name="listFind"/>
+    <parameter name="listProjectId"/>
+
+    <!-- hemp: mr-boss:outline/WorkItemList#enew1 -->
+    <transition name="create" method="post">
+        <actions><script><![CDATA[
+            const making = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js')
+            const asked = making.posted((name) => ec.web.requestParameters[name])
+            back = making.backTo({from, fromId, listFind, listProjectId})
+            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.create#WorkItem').parameters(asked).call()
+            if (ec.message.hasError()) return
+            ec.message.addMessage(out.message, 'success')
+            workEffortId = out.workEffortId
+            again = !!addAnother
+            if (again) { making.next(asked); back.parameters = {...back.parameters, _openDialog: 'NewWorkItemDialog'} }
+        ]]></script></actions>
+        <conditional-response url="${back.url}" condition="again" parameter-map="back.parameters"/>
+        <default-response url="//Projects/WorkItems/WorkItemDetail"><parameter name="workEffortId"/></default-response>
+        <error-response url="${back.url}" parameter-map="back.parameters"/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemList#enew1 -->
+    <transition name="options" method="get" read-only="true">
+        <actions>
+            <service-call name="ironstone.projects.WorkItemServices.get#NewWorkItemOptions" in-map="{rootWorkEffortId, field:(field || ''), term}" out-map="found"/>
+            <script>ec.web.sendJsonResponse(found.optionList || [])</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+
+    <actions>
+        <script><![CDATA[
+            const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
+            const making = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js')
+            projectOptions = Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').parameters({memberOnly: true}).call()?.projectList || [])
+            const draft = making.kept() || {}
+            const projectId = [draft.rootWorkEffortId, rootWorkEffortId, projectOptions[0]?.key].find((id) => projectOptions.some((option) => option.key === id)) || ''
+            const types = making.options(projectId, 'type')
+            const values = {priority: '5', release, milestone, sprint, parent, ...(draft.values || {})}
+            if (!types.some((type) => type.value === values.type)) values.type = types.some((type) => type.value === 'WepTask') ? 'WepTask' : types[0]?.value
+            shown = Object.fromEntries(Object.entries(edit.fieldRules({}, values.type, 'projects')).map(([field, rule]) => [field, rule.shown]))
+            // the options of a list come as it is opened; until then it has those chosen
+            chosen = {type: types}
+            chosen.labels = values.labels ? making.options(projectId, 'labels').filter(({value}) => edit.listOf(values.labels).includes(value)) : []
+            for (const field of ['milestone', 'release', 'sprint', 'component', 'parent', 'assignees', 'followers'])
+                chosen[field] = edit.listOf(values[field]).map((value) => ({value, label: edit.textOf(field === 'followers' ? 'assignees' : field, value)}))
+            for (const field of ['assignees', 'labels', 'followers']) values[field] = edit.listOf(values[field])
+            priorityOptions = edit.optionsOf('priority', {}, 'projects', '')
+            visibilityOptions = edit.optionsOf('visibility', {}, 'projects', '')
+            newValues = {...values, rootWorkEffortId: projectId, from: from || '', fromId: fromId || '', listFind: listFind || '', listProjectId: listProjectId || '',
+                recordEntity: draft.recordEntity || '', recordId: draft.recordId || '', operationKey: StringUtilities.getRandomString(20)}
+        ]]></script>
+    </actions>
+
+    <widgets>
+        <section name="NewWorkItemProjects" condition="projectOptions.length"><widgets>
+        <!-- hemp: mr-boss:outline/WorkItemList#enew1 -->
+        <form-single name="NewWorkItemForm" transition="create" map="newValues" focus-field="title">
+            <field name="from"><default-field><hidden/></default-field></field>
+            <field name="fromId"><default-field><hidden/></default-field></field>
+            <field name="listFind"><default-field><hidden/></default-field></field>
+            <field name="listProjectId"><default-field><hidden/></default-field></field>
+            <field name="recordEntity"><default-field><hidden/></default-field></field>
+            <field name="recordId"><default-field><hidden/></default-field></field>
+            <field name="operationKey"><default-field><hidden/></default-field></field>
+            <field name="rootWorkEffortId"><default-field title="Project"><drop-down><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+            <field name="title"><conditional-field condition="shown.title" title="Title"><text-line size="80"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="type"><conditional-field condition="shown.type" title="Type"><drop-down><list-options list="chosen.type" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="false" parameter-map="{field:'type'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="priority"><conditional-field condition="shown.priority" title="Priority"><drop-down><list-options list="priorityOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="assignees"><conditional-field condition="shown.assignees" title="Assignee"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.assignees" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'assignees'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="milestone"><conditional-field condition="shown.milestone" title="Milestone"><drop-down allow-empty="true"><list-options list="chosen.milestone" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'milestone'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="release"><conditional-field condition="shown.release" title="Release"><drop-down allow-empty="true"><list-options list="chosen.release" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'release'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="sprint"><conditional-field condition="shown.sprint" title="Sprint"><drop-down allow-empty="true"><list-options list="chosen.sprint" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'sprint'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="component"><conditional-field condition="shown.component" title="Component"><drop-down allow-empty="true"><list-options list="chosen.component" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'component'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="parent"><conditional-field condition="shown.parent" title="Under"><drop-down allow-empty="true"><list-options list="chosen.parent" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'parent'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="labels"><conditional-field condition="shown.labels" title="Labels"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.labels" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'labels'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="start"><conditional-field condition="shown.start" title="Start"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="due"><conditional-field condition="shown.due" title="Due"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="points"><conditional-field condition="shown.points" title="Points"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="estimate"><conditional-field condition="shown.estimate" title="Estimate (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="budget"><conditional-field condition="shown.budget" title="Budget (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="visibility"><conditional-field condition="shown.visibility" title="Visibility (empty: the project's)"><drop-down allow-empty="true"><list-options list="visibilityOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="followers"><default-field title="Followers"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.followers" key="${value}" text="${label}"/>
+                    <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'followers'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></default-field></field>
+            <field name="description"><conditional-field condition="shown.description" title="Description"><text-area rows="6" cols="80" editor-type="md"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="files"><default-field title="Files"><file multiple="true"/></default-field></field>
+            <field name="createItem"><default-field title="Create"><submit/></default-field></field>
+            <field name="addAnother"><default-field title="Create and add another"><submit type="default"/></default-field></field>
+            <field-layout>
+                <field-ref name="rootWorkEffortId"/>
+                <field-ref name="title"/>
+                <field-row><field-ref name="type"/><field-ref name="priority"/><field-ref name="assignees"/></field-row>
+                <field-row><field-ref name="milestone"/><field-ref name="release"/><field-ref name="sprint"/></field-row>
+                <field-row><field-ref name="component"/><field-ref name="parent"/><field-ref name="labels"/></field-row>
+                <field-row><field-ref name="start"/><field-ref name="due"/><field-ref name="points"/></field-row>
+                <field-row><field-ref name="estimate"/><field-ref name="budget"/><field-ref name="visibility"/></field-row>
+                <field-ref name="followers"/>
+                <field-ref name="description"/>
+                <field-ref name="files"/>
+                <field-row><field-ref name="createItem"/><field-ref name="addAnother"/></field-row>
+            </field-layout>
+        </form-single>
+        </widgets><fail-widgets>
+            <label type="p" text="You are on no project yet: a work item goes in a project you are on. Ask a project manager to add you, or use a personal task in Commons." style="m-muted"/>
+        </fail-widgets></section>
+    </widgets>
+</screen>
