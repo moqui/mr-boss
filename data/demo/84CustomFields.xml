@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Custom fields of the demo company (docs/screen/admin/Custom-Fields.md): six fields as Settings › Custom fields stores them,
+    each with values on a few records of the other demo files, so this one loads after them. They are demo data alone: a company
+    makes its own fields.
+    - Severity: a list on a work item of Projects, for a Bug Fix only
+    - Dock hours: a text on an order in Customer Service and Sales
+    - Credit reviewed on: a date on a customer in Accounting and Sales, seen by who is in Accounting alone
+    - Fire rating: a list on a product, on every screen that shows one
+    - Fault area: several choices on a case
+    - Locker number: a text on an employment, which its employer's HR reads
+    No field is required, so nothing that makes one of these records asks for more. -->
+<entity-facade-xml type="demo">
+    <moqui.entity.CustomField customFieldId="BOSS_DEMO_CF_SEVERITY" entityName="mantle.work.effort.WorkEffort" fieldKey="severity"
+            label="Severity" help="What the bug keeps people from doing" fieldTypeEnumId="CftChoice" typeFieldName="purposeEnumId"
+            isRequired="N" showInList="Y" isFilter="Y" isIndexed="N" limitToGroups="N"/>
+    <moqui.entity.CustomFieldRecordType customFieldId="BOSS_DEMO_CF_SEVERITY" typeValue="WepFix"/>
+    <moqui.entity.CustomFieldScreen customFieldId="BOSS_DEMO_CF_SEVERITY" screenPath="Projects/WorkItems/WorkItemDetail"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_SEVERITY" optionValue="critical" label="Critical" sequenceNum="1"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_SEVERITY" optionValue="major" label="Major" sequenceNum="2"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_SEVERITY" optionValue="minor" label="Minor" sequenceNum="3"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_SEVERITY" optionValue="cosmetic" label="Cosmetic" sequenceNum="4"/>
+    <!-- the demo's one Bug Fix -->
+    <mantle.work.effort.WorkEffort workEffortId="IRON-9" customFields="{&quot;severity&quot;:&quot;major&quot;}"/>
+
+    <moqui.entity.CustomField customFieldId="BOSS_DEMO_CF_DOCK" entityName="mantle.order.OrderHeader" fieldKey="dockHours"
+            label="Dock hours" help="When the customer's dock takes deliveries" fieldTypeEnumId="CftText"
+            isRequired="N" showInList="N" isFilter="N" isIndexed="N" limitToGroups="N"/>
+    <moqui.entity.CustomFieldScreen customFieldId="BOSS_DEMO_CF_DOCK" screenPath="CustomerService/Orders/OrderDetail"/>
+    <moqui.entity.CustomFieldScreen customFieldId="BOSS_DEMO_CF_DOCK" screenPath="Sales/Orders/OrderDetail"/>
+    <mantle.order.OrderHeader orderId="BOSS_CS_SO_PICK" customFields="{&quot;dockHours&quot;:&quot;Weekdays 7:00 to 11:00&quot;}"/>
+    <mantle.order.OrderHeader orderId="BOSS_CS_SO_HELD" customFields="{&quot;dockHours&quot;:&quot;Tuesday and Thursday, 8:00 to 15:00&quot;}"/>
+    <mantle.order.OrderHeader orderId="BOSS_CS_SO_DELIVERED" customFields="{&quot;dockHours&quot;:&quot;Weekdays 7:00 to 11:00&quot;}"/>
+
+    <!-- who is in Accounting sees it; of them, the groups of receivables clerks and administrators change it -->
+    <moqui.entity.CustomField customFieldId="BOSS_DEMO_CF_CREDIT" entityName="mantle.party.Party" fieldKey="creditReviewedOn"
+            label="Credit reviewed on" help="The last time Accounting looked at this customer's credit" fieldTypeEnumId="CftDate"
+            isRequired="N" showInList="Y" isFilter="Y" isIndexed="N" limitToGroups="Y" isAdminLimit="Y"/>
+    <moqui.entity.CustomFieldUserGroup customFieldId="BOSS_DEMO_CF_CREDIT" userGroupId="BOSS_ACCOUNTING" mayChange="N"/>
+    <moqui.entity.CustomFieldUserGroup customFieldId="BOSS_DEMO_CF_CREDIT" userGroupId="BOSS_ACCOUNTING_AR" mayChange="Y"/>
+    <moqui.entity.CustomFieldUserGroup customFieldId="BOSS_DEMO_CF_CREDIT" userGroupId="BOSS_ACCOUNTING_ADMIN" mayChange="Y"/>
+    <moqui.entity.CustomFieldScreen customFieldId="BOSS_DEMO_CF_CREDIT" screenPath="Accounting/Receivables/Customer360"/>
+    <moqui.entity.CustomFieldScreen customFieldId="BOSS_DEMO_CF_CREDIT" screenPath="Sales/Accounts/Customer360"/>
+    <!-- customers of both apps: Another Company Making Everything, Granite Peak Supply and Summit Retail -->
+    <mantle.party.Party partyId="ORG_ACME" customFields="{&quot;creditReviewedOn&quot;:&quot;2026-09-15&quot;}"/>
+    <mantle.party.Party partyId="BOSS_ACCT_COLLECT" customFields="{&quot;creditReviewedOn&quot;:&quot;2026-06-02&quot;}"/>
+    <mantle.party.Party partyId="BOSS_ACCT_CREDIT" customFields="{&quot;creditReviewedOn&quot;:&quot;2026-10-08&quot;}"/>
+
+    <moqui.entity.CustomField customFieldId="BOSS_DEMO_CF_FIRE" entityName="mantle.product.Product" fieldKey="fireRating"
+            label="Fire rating" fieldTypeEnumId="CftChoice"
+            isRequired="N" showInList="Y" isFilter="Y" isIndexed="N" limitToGroups="N"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FIRE" optionValue="classA" label="Class A" sequenceNum="1"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FIRE" optionValue="classB" label="Class B" sequenceNum="2"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FIRE" optionValue="classC" label="Class C" sequenceNum="3"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FIRE" optionValue="notRated" label="Not rated" sequenceNum="4"/>
+    <mantle.product.Product productId="BOSS_MNT_PART_FILTER" customFields="{&quot;fireRating&quot;:&quot;classA&quot;}"/>
+    <mantle.product.Product productId="BOSS_MNT_PART_GASKET" customFields="{&quot;fireRating&quot;:&quot;classB&quot;}"/>
+    <mantle.product.Product productId="BOSS_CS_FILTER" customFields="{&quot;fireRating&quot;:&quot;classA&quot;}"/>
+    <mantle.product.Product productId="BOSS_CS_THERMOSTAT" customFields="{&quot;fireRating&quot;:&quot;notRated&quot;}"/>
+
+    <moqui.entity.CustomField customFieldId="BOSS_DEMO_CF_FAULT" entityName="mantle.request.Request" fieldKey="faultArea"
+            label="Fault area" help="Everything the case turned out to be about" fieldTypeEnumId="CftChoices"
+            isRequired="N" showInList="Y" isFilter="Y" isIndexed="N" limitToGroups="N"/>
+    <moqui.entity.CustomFieldScreen customFieldId="BOSS_DEMO_CF_FAULT" screenPath="CustomerService/Cases/CaseDetail"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FAULT" optionValue="hardware" label="Hardware" sequenceNum="1"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FAULT" optionValue="software" label="Software" sequenceNum="2"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FAULT" optionValue="installation" label="Installation" sequenceNum="3"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FAULT" optionValue="delivery" label="Delivery" sequenceNum="4"/>
+    <moqui.entity.CustomFieldOption customFieldId="BOSS_DEMO_CF_FAULT" optionValue="billing" label="Billing" sequenceNum="5"/>
+    <mantle.request.Request requestId="BOSS_CS_CASE_THERMO" customFields="{&quot;faultArea&quot;:[&quot;hardware&quot;,&quot;installation&quot;]}"/>
+    <mantle.request.Request requestId="BOSS_CS_CASE_FILTERS" customFields="{&quot;faultArea&quot;:[&quot;delivery&quot;]}"/>
+    <mantle.request.Request requestId="BOSS_CS_CASE_PICK" customFields="{&quot;faultArea&quot;:[&quot;delivery&quot;,&quot;billing&quot;]}"/>
+
+    <moqui.entity.CustomField customFieldId="BOSS_DEMO_CF_LOCKER" entityName="mantle.humanres.employment.Employment" fieldKey="lockerNumber"
+            label="Locker number" fieldTypeEnumId="CftText" maxLength="10"
+            isRequired="N" showInList="N" isFilter="N" isIndexed="N" limitToGroups="N"/>
+    <moqui.entity.CustomFieldScreen customFieldId="BOSS_DEMO_CF_LOCKER" screenPath="People/Employees/Employee360"/>
+    <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_GRETA_EMP" customFields="{&quot;lockerNumber&quot;:&quot;A-02&quot;}"/>
+    <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_TOMAS_EMP" customFields="{&quot;lockerNumber&quot;:&quot;A-14&quot;}"/>
+    <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_AMARA_EMP" customFields="{&quot;lockerNumber&quot;:&quot;C-07&quot;}"/>
+</entity-facade-xml>
