@@ -414,7 +414,22 @@ feature("a privileged group's membership and a sealed grant need a member and a 
 // the administrative bundles (Admin's and each app's administrator) are assigned only by an access administrator: an identity
 // operator (ADMIN_IDENTITY_MANAGE) proposes an app's other bundles but none of these (SEC-ADM-06)
 const adminBundles = ["BOSS_ADMIN_CONFIGURE", "BOSS_ADMIN_DATA", "BOSS_ACCOUNTING_ADMIN", "BOSS_PEOPLE_ADMIN"]
-feature("an administrative bundle is proposed by an access administrator, never by an identity operator", {
+// and so are the ones that open pay, personnel records or cases, or that move or approve money
+const sensitiveWork = [
+    "BOSS_ACCOUNTING_AP",
+    "BOSS_ACCOUNTING_APPROVE",
+    "BOSS_ACCOUNTING_PAYROLL",
+    "BOSS_ACCOUNTING_TAX",
+    "BOSS_ACCOUNTING_TREASURY",
+    "BOSS_PEOPLE_CASE",
+    "BOSS_PEOPLE_DEVELOP",
+    "BOSS_PEOPLE_HR",
+    "BOSS_PEOPLE_INSIGHTS",
+    "BOSS_PEOPLE_MANAGER",
+    "BOSS_PEOPLE_PAYROLL",
+    "BOSS_PEOPLE_PAYROLL_APPROVE"
+]
+feature("an administrative or sensitive bundle is proposed by an access administrator, never by an identity operator", {
     when() {
         const proposal = (user, bundleGroupIdList) =>
             asUser(user, () => invoke("org.moqui.admin.AccessServices.check#GrantProposal", {bundleGroupIdList}))
@@ -425,16 +440,18 @@ feature("an administrative bundle is proposed by an access administrator, never 
         const accessEveryOrganization = proposal(users.access, adminBundles.slice(2))
         const unnamed = system(() =>
             Array.from(ec.entity.find("moqui.security.CapabilityBundle").list())
-                .filter(row => /^BOSS_ADMIN(_|$)|^BOSS_(ACCOUNTING|COMMERCE|COMMONS|COMMS|CUSTOMER_SERVICE|INSIGHTS|MAINTENANCE|MANUFACTURING|MARKETING|PEOPLE|PRODUCTS|PROJECTS|PURCHASING|SALES|WAREHOUSE)_ADMIN$/.test(row.userGroupId))
+                .filter(row => sensitiveWork.includes(row.userGroupId) || /^BOSS_ADMIN(_|$)|^BOSS_(ACCOUNTING|COMMERCE|COMMONS|COMMS|CUSTOMER_SERVICE|INSIGHTS|MAINTENANCE|MANUFACTURING|MARKETING|PEOPLE|PRODUCTS|PROJECTS|PURCHASING|SALES|WAREHOUSE)_ADMIN$/.test(row.userGroupId))
                 .filter(row => row.delegablePermissionId !== "ADMIN_ACCESS_MANAGE")
                 .map(row => row.userGroupId)
         )
-        return {operatorAdmin, operatorPlain, accessAdmin, accessEveryOrganization, unnamed}
+        const accessSensitive = proposal(users.access, sensitiveWork)
+        return {operatorAdmin, operatorPlain, accessAdmin, accessEveryOrganization, accessSensitive, unnamed}
     },
-    then({operatorAdmin, operatorPlain, accessAdmin, accessEveryOrganization, unnamed}) {
+    then({operatorAdmin, operatorPlain, accessAdmin, accessEveryOrganization, accessSensitive, unnamed}) {
         operatorAdmin.bundleList.every(row => row.allowed === false && row.reasonCode === "NOT_DELEGABLE")
         operatorPlain.allowed === true
         accessAdmin.allowed === true
+        accessSensitive.allowed === true
         accessEveryOrganization.allowed === false
         accessEveryOrganization.bundleList.every(row => row.reasonCode === "SEALED_GRANT")
         unnamed.length == 0

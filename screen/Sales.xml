@@ -35,12 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <set field="appRoot" value="Sales"/>
 
-        <!-- the search settings of the party and product lookups (mr-marble's PartyForms and ProductTransitions, which take the
-            app's document types, never a request's: SEC-DAT-81) -->
+        <!-- the search settings Search uses -->
         <set field="searchIndexName" value="mantle"/>
         <set field="searchLinkSets" value="boss"/>
-        <set field="searchProductDocType" value="MantleProduct"/>
-        <set field="searchPartyDocType" value="MantleParty"/>
 
         <service-call name="mantle.party.PartyServices.setup#UserOrganizationInfo" out-map="context"/>
         <service-call name="ironstone.sales.ContextServices.get#SharedContext" in-map="{appRoot:appRoot}" out-map="sales"/>

@@ -238,7 +238,7 @@ function supplierContext(p) {
             pseudoId: party.pseudoId || vendorPartyId,
             supplierName: partyName(vendorPartyId),
             ownerText: party.ownerPartyId === "_NA_" ? ec.l10n.localize("Shared with every organization") : "",
-            canEditContact: !!contacts.access?.canEdit
+            canEditContact: !!contacts.access?.canEditIdentity
         },
         contactRows: contacts.contactMechList || [],
         addressRows: contacts.addressList || [],

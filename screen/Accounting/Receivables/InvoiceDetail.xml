@@ -97,6 +97,8 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- a tab loaded alone reads the invoice itself: it finds none here -->
+    <always-actions><set field="receivable" from="null"/></always-actions>
     <subscreens default-item="Overview" always-use-full-path="true"/>
     <actions>
         <service-call name="ironstone.accounting.ReceivableServices.get#InvoiceContext"

@@ -22,7 +22,8 @@ IronStone BOSS users, the group that opens Commons and Comms, is always included
 
 **Invite users** takes the **Email**, the **First name** and **Last name** of a new person, the **Organization**, what
 they **Works as** (Employee, Agent or Member), the **Access** (the registered bundles you may assign; privileged and
-sealed access is never offered), when the **Link expires after** (3, 7, 14 or 30 days; 7 by default) and a **Note in the
+sealed access is never offered, and pay, HR, case handling, treasury and approval bundles only to an access
+administrator), when the **Link expires after** (3, 7, 14 or 30 days; 7 by default) and a **Note in the
 email**. **Send invitation** mails a link that works once. A second invitation of the same address to the same
 organization is refused while one is pending: resend that one. **Invite from a file**, on Invitations, invites many from
 a file and needs data import access too.
@@ -56,6 +57,8 @@ see it.
 
 ### Sign-in problems
 
+- For someone who holds access only an access administrator gives (payroll, HR, treasury, an app's administrator), an
+  access administrator with identity management does what is below.
 - **Send password reset** mails a reset password that can only set a new one; the current password stays valid.
 - **Recover second factor** is for a lost phone. First make sure who asks: in person, by a video call with someone who
   knows them, or by a call to the number on their employee record. Never act on a mail or a chat message. Choose how you
@@ -70,8 +73,9 @@ see it.
 - **Release sign-in lock** appears when failed sign-ins locked the account.
 - **Revoke** on a key, app password, SSH key or phone ends that one; **Revoke all access** signs the user out everywhere
   and revokes all of them, with their mesh radios, the monitoring ingest keys they made (a server that reports with one
-  goes silent) and the file, invite and call links they made. It says how many of each ended, and the account stays
-  enabled.
+  goes silent) and the file, invite and call links they made. What was mailed to them and not used yet ends too: a reset
+  password, codes, open invitations, so revoke first and mail a reset after. It says how many of each ended, and the
+  account stays enabled.
 - **Sign out** ends one session; **Sign out everywhere** ends them all. The next request goes to the sign-in page.
 
 Admin never sets or shows a password or a factor's secret. Each action asks for confirmation. A disabled or
@@ -88,4 +92,6 @@ you may not change is counted as not yours to end, and the others end.
 Users is for identity operators and the Admin administrator; inviting and changing accounts needs identity management
 access. Adding or ending group access needs access management. **Login as** shows only for an instance administrator
 given that right, which no Admin role includes; it needs a sign-in in the last few minutes and asks for confirmation. It
-is refused for an account in a privileged group you are not in, or holding a sealed permission you do not hold.
+is refused for an account in a privileged group you are not in, or holding a sealed permission you do not hold. For a
+person who also works for an organization you do not administer, both are for an administrator of every
+organization that person works for, one who is limited to no organization, or a holder of `ADMIN_IDENTITY_GLOBAL`.

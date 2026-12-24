@@ -1238,7 +1238,9 @@ function choices(p) {
     return {options: choiceSources[p.choice](userScope, String(p.term || "").trim(), p.selected || null, p)}
 }
 
-const operations = {sharedContext, checkRecord, search, choices}
+// check#CaseAccess: whether the user may open the case; asked outside Customer Service, of every user.
+const caseAccess = p => ({mayOpen: recordLink("case", p.requestId) !== null})
+const operations = {sharedContext, checkRecord, search, choices, caseAccess}
 ;({
     recordLink,
     isSalesOrder,

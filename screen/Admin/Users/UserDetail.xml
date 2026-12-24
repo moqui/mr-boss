@@ -19,12 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     the account's revision; each account-wide, so an identity shared with an organization outside the scope needs
     ADMIN_IDENTITY_GLOBAL), Access (the organization relationships the user administers through store#OrganizationMembership,
     dated and ended, never deleted; the group memberships through the framework's AccessServices store#Membership and
-    end#Membership, ADMIN_ACCESS_MANAGE, each member checked first), Credentials (the factors and credentials, metadata only:
+    end#Membership, ADMIN_ACCESS_MANAGE, each member checked first; account-wide), Credentials (the factors and credentials, metadata only:
     reset#Authentication sends the change-only reset password or releases a sign-in lock; a lost second factor is recovered by
     request#FactorRecovery and the services beside it, never ended, mr-moqui docs/security/Factor-Recovery.md; the framework's
     revoke#AccountAccess ends one credential or all access, account-wide), and Sessions and history (the account's sessions,
     framework find#Sessions and revoke#Sessions, account-wide; get#AccountHistory). Login as (ADMIN_LOGIN_AS, the framework's
-    guarded sign-in as another user, impl-admin F24) asks a named confirmation and never signs in as a member of a privileged
+    guarded sign-in as another user, impl-admin F24; account-wide) asks a named confirmation and never signs in as a member of a privileged
     group the user is not in or a holder of a sealed permission the user lacks. Setting another user's password stays the sealed
     ADMIN_PASSWORD's, in Tools. Every refusal is shown as its reason. Enabling, disabling and ending an account are the
     lifecycle's (P6): the Lifecycle box's LifecycleActions (Disable, with a date or at once; Remove from organization; Restore) open a
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="addMembership" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
-                    in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage'}"/>
+                    in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.admin.AccessServices.store#Membership" out-map="stored"
                         in-map="{userGroupId:userGroupId, userId:userId, fromDate:(fromDate || null), thruDate:(thruDate || null),
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="endMembership" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
-                    in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage'}"/>
+                    in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.admin.AccessServices.end#Membership" out-map="ended"
                         in-map="{userGroupId:userGroupId, userId:userId, userGroupMemberId:userGroupMemberId, expectedRevision:expectedRevision,
@@ -324,8 +324,11 @@ along with this software (see the LICENSE.md file). If not, see
             canChangeAccount = !!found?.canChangeAccount
             // the code of a recovery just made, shown this once
             recoveryCodesShown = ec.resource.script('component://mr-boss/template/ShownOnce.js').take('recoveryCodesShown')
-            canManageAccess = !!admin?.capabilities?.accessManage
-            canLoginAs = !!account && ec.user.hasPermission('ADMIN_LOGIN_AS') && account.userId !== ec.user.userId
+            // the groups are the account's in every organization, and so is what Login as opens (check#Record accountWide)
+            const needsGlobal = !!found?.sharedBeyondScope && !ec.user.hasPermission('ADMIN_IDENTITY_GLOBAL')
+            canManageAccess = !!admin?.capabilities?.accessManage && !needsGlobal
+            accessNeedsGlobal = !!admin?.capabilities?.accessManage && needsGlobal
+            canLoginAs = !!account && ec.user.hasPermission('ADMIN_LOGIN_AS') && account.userId !== ec.user.userId && !needsGlobal
             // People P2: the person's employee record, for a viewer People's scope admits
             employeeLink = {}
             if (account?.partyId) {
@@ -655,6 +658,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </columns>
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!currentMemberships.length" text="No group memberships."/>
+                        <label type="p" style="q-px-md q-pb-md m-muted" condition="accessNeedsGlobal" text="${account.userFullName} also works for an organization you do not administer: changing their access needs ADMIN_IDENTITY_GLOBAL."/>
                         <label type="p" style="q-px-md q-pb-md m-muted" condition="endedMembershipCount" text="${endedMembershipCount} ended membership(s) kept on record."/>
                     </box-body-nopad>
                 </container-box>
@@ -691,7 +695,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="resetAuthentication" text="Release sign-in lock" link-type="hidden-form-link" icon="sym_o_lock_open" condition="canChangeAccount &amp;&amp; account.locked"
                                 confirmation="Release the failed sign-in lock of ${account.username}?" parameter-map="{userId:userId, resetKind:'lock'}"/>
                         <link url="revokeAccess" text="Revoke all access" link-type="hidden-form-link" icon="sym_o_block" condition="canChangeAccount &amp;&amp; account.userId != ec.user.userId"
-                                confirmation="Sign ${account.username} out everywhere, revoke their keys, app passwords, SSH keys, phones, mesh radios and monitoring ingest keys (a server that reports with one goes silent), and end the file, invite and call links they made? The account stays enabled."
+                                confirmation="Sign ${account.username} out everywhere, revoke their keys, app passwords, SSH keys, phones, mesh radios and monitoring ingest keys (a server that reports with one goes silent), and end the file, invite and call links they made, and what was mailed to them and not used yet: a reset password, codes, open invitations? The account stays enabled."
                                 parameter-map="{userId:userId}"/>
                     </box-toolbar>
                     <box-body-nopad>
