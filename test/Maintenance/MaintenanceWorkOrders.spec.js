@@ -312,7 +312,7 @@ feature("the work order's project picker finds a project past the first 60 by na
             })
         )
         system(() => ec.transaction.runRequireNew(60, "Error making the spec projects", () => ec.entity.createBulk(values)))
-        const found = asUser(users.planner, () =>
+        const found = () => asUser(users.planner, () =>
             Array.from(
                 invoke("ironstone.maintenance.ContextServices.get#Choices", {
                     appRoot: "Maintenance",
@@ -322,20 +322,32 @@ feature("the work order's project picker finds a project past the first 60 by na
                 }).options || []
             ).map(option => option.value)
         )
-        return {found}
+        const unseen = found()
+        state.plannerPartyId = asUser(users.planner, () => ec.user.userAccount.partyId)
+        system(() => ec.service.sync().name("create#mantle.work.effort.WorkEffortParty").parameters({
+            workEffortId: projectIds[0], partyId: state.plannerPartyId, roleTypeId: "Manager", fromDate: 1000
+        }).requireNewTransaction(true).call())
+        return {unseen, found: found()}
     },
-    then({found}) {
+    then({unseen, found}) {
+        // a project is offered to who sees it
+        unseen.length == 0
         found.join(",") == "BOSS_MNT_SPEC_PRJ_00"
     },
     cleanup() {
         system(() =>
-            ec.transaction.runRequireNew(60, "Error removing the spec projects", () =>
+            ec.transaction.runRequireNew(60, "Error removing the spec projects", () => {
+                ec.entity
+                    .find("mantle.work.effort.WorkEffortParty")
+                    .condition("workEffortId", "in", state.projectIds)
+                    .disableAuthz()
+                    .deleteAll()
                 ec.entity
                     .find("mantle.work.effort.WorkEffort")
                     .condition("workEffortId", "in", state.projectIds)
                     .disableAuthz()
                     .deleteAll()
-            )
+            })
         )
     }
 })
