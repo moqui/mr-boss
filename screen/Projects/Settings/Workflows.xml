@@ -99,7 +99,8 @@ along with this software (see the LICENSE.md file). If not, see
             for (const key of ['statusFlowId', 'flowName', 'flowIsOwn', 'flowEnded', 'lockedText', 'stopText', 'canChangeStatuses']) context[key] = info[key] ?? null
             for (const key of ['flowList', 'transitionList', 'fieldRuleList', 'statusList']) context[key] = Array.from(info[key] || [])
             canChangeFlow = flowIsOwn && !lockedText
-            offeredText = flowList.filter((flow) => !flow.ended).map((flow) => flow.description).join(' · ')
+            offeredFlows = flowList.filter((flow) => !flow.ended)
+            offeredText = offeredFlows.map((flow) => flow.description).join(' · ')
         ]]></script>
     </actions>
 
@@ -116,8 +117,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                     <form-single name="NewFlow" transition="createFlow" focus-field="description">
                         <field name="description" from="''"><default-field title="Name"><text-line size="40" maxlength="60"/></default-field></field>
-                        <field name="fromFlowId" from="statusFlowId"><default-field title="With the moves of">
-                            <drop-down><list-options list="flowList" key="${statusFlowId}" text="${description}"/></drop-down></default-field></field>
+                        <field name="fromFlowId" from="flowEnded ? 'Default' : statusFlowId"><default-field title="With the moves of">
+                            <drop-down><list-options list="offeredFlows" key="${statusFlowId}" text="${description}"/></drop-down></default-field></field>
                         <field name="submitButton"><default-field title="Make the flow"><submit/></default-field></field>
                     </form-single>
                 </container-dialog>
@@ -168,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="editLink" hide="!!lockedText"><default-field title="">
                             <dynamic-dialog id="EditMoveDialog" button-text="Edit" icon="sym_o_edit" transition="Move" width="520" title="${fromText} to ${toText}"
                                     parameter-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId}"/>
-                            <link url="storeTransition" link-type="hidden-form-link" text="Remove" confirmation="Remove the move ${fromText} to ${toText}?"
+                            <link url="storeTransition" link-type="hidden-form-link" text="Remove" confirmation="Remove the move ${fromText} to ${toText}? ${leftText}"
                                     parameter-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId, remove:'Y'}"/></default-field></field>
                     </form-list>
                     <section name="NoMoves" condition="!transitionList.length"><widgets>
@@ -207,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="description"><default-field title="Status">
                             <status-chip text="${description ?? ''}" color="${colorShown}"/></default-field></field>
                         <field name="sequenceNum" align="right"><default-field title="Sequence"><display/></default-field></field>
-                        <field name="statusColor"><default-field title="Color"><display text="${statusColor || ec.l10n.localize('(by its name)')}"/></default-field></field>
+                        <field name="colorText"><default-field title="Color"><display/></default-field></field>
                         <field name="start"><default-field title="New items start here">
                             <label text="${ec.l10n.localize(isFirst ? 'Yes' : inFlow ? 'No' : '')}" type="span" condition="!canChangeFlow || !inFlow || !isOpen"/>
                             <link url="setFirst" link-type="hidden-form-link" text="${ec.l10n.localize(isFirst ? 'Yes' : 'No')}" condition="canChangeFlow &amp;&amp; inFlow &amp;&amp; isOpen"

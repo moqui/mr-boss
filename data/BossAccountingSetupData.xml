@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.account\.PaymentServices\.(change#PaymentState|preview#PaymentUnapply|get#PaymentUnapplyPreview|unapply#ReviewedPayment|get#PaymentOutput|approve#PaymentValidationNotice|refuse#PaymentValidationNotice)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(request#PaymentApproval|approve#Payment|deliver#RefundPayment)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|find#OpenPaymentGatewaySends|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(lookup#PaymentGatewayDetails|record#PaymentGatewayOutcome)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentRefundSummary|preview#PaymentRefund|get#PaymentRefundPreview|refund#ReviewedPayment)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>

@@ -823,6 +823,12 @@ along with this software (see the LICENSE.md file). If not, see
                     return
                 }
                 if (!edit.complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeComments})) return
+                // a type and a status in one save: the status is one that the flow of either type goes to
+                if ('type' in changes && 'status' in changes) {
+                    const item = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()
+                    const refusal = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').refusal(item, {purposeEnumId: changes.type, statusId: changes.status})
+                    if (refusal) { ec.message.addError(refusal); return }
+                }
                 const call = (name, parameters) => {
                     const out = ec.service.sync().name(name).parameters(Object.assign({workEffortId: workEffortId}, parameters)).call()
                     return ec.message.hasError() ? null : (out || {})

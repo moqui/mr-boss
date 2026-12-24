@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- A new card of the customer, below the Payment dialog's form (NewCard.qvue next to this file): whose it is, what the customer agreed
+    to, and a button that opens a window where the card is typed at the payment gateway. No card number reaches this server: no
+    transition here has a parameter for one, and the masked card comes from what the gateway answers it.
+
+    cardWindow answers the window's page (ironstone/shared/OrderCards.js, OrderCardWindow.js), a page of its own with its own
+    Content-Security-Policy. It is a POST, as the gateway is asked for its page; cardBack, where the gateway's page sends the window
+    back to, is a GET that changes nothing and asks nothing of the gateway; it takes the random value of the entry's return address. testCard is the page of the test gateway. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="New card" default-menu-include="false" render-modes="vue,qvue,tui,html" server-static="vue,qvue">
+    <parameter name="orderId"/>
+    <parameter name="orderPartSeqId"/>
+    <parameter name="paymentId"/>
+
+    <transition name="cardOptions" method="get" read-only="true">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').answer('options', context)</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="openCard" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').answer('open', context)</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="cardStatus" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').answer('status', context)</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="storeCard" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').answer('store', context)</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="cardWindow" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').page('window', context)</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="testCard" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').page('test', context)</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="cardBack" method="get" read-only="true">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').page('back', context)</script></actions>
+        <default-response type="none"/>
+    </transition>
+
+    <widgets>
+        <render-mode><text type="qvue" location="component://mr-boss/screen/Shared/OrderDetail/NewCard.qvue" template="false"/><text type="tui" location="component://mr-boss/screen/Shared/OrderDetail/NewCard.tui.json" template="false"/><text type="html"><![CDATA[<p>${WebUtilities.encodeHtml(ec.l10n.localize('A new card is added in the browser, on this order.'))}</p>]]></text></render-mode>
+    </widgets>
+</screen>

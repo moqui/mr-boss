@@ -53,7 +53,14 @@ feature("a move kept for a role is offered in Projects and in Commons to who has
             const bar = (workEffortId, appRoot) => Array.from(pageOf(workEffortId, appRoot).statusBar.allowed)
             const joe = as("joe.developer", () => ({ own: bar(id), reported: bar(reported), commons: ["", reported].map((other) => bar(other || id, "Commons")),
                 bulk: ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [id], values: { status: "WeComplete" } }).failures[0].reason }))
-            return { joe, john: bar(id), page: pageOf(id).statusBar }
+            // another type is no way round it, saved with the status or before it, alone or in a bulk change
+            const start = itemOfNobody("BOSS_TEST Deploy 3", { statusId: "WeInPlanning", purposeEnumId: "WepDeployment" })
+            const save = (workEffortId, values) => ask("projects.WorkItemServices.update#WorkItem", { workEffortId, values }).errors
+            const around = as("joe.developer", () => [save(id, { type: "WepTask", status: "WeComplete" }), save(id, { type: "WepTask" }),
+                ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [id], values: { type: "WepTask" } }).failures[0].reason,
+                save(start, { type: "WepTask", status: "WeApproved" }), save(start, { type: "WepTask" })])
+            const types = [id, start].map((workEffortId) => { const row = one("mantle.work.effort.WorkEffort", { workEffortId }); return row.purposeEnumId + " " + row.statusId })
+            return { around, types, joe, john: bar(id), page: pageOf(id).statusBar }
         } finally {
             sys(() => {
                 ec.entity.find("mantle.work.effort.WorkTypeFlow").condition("statusFlowId", FLOW).deleteAll()
@@ -62,7 +69,11 @@ feature("a move kept for a role is offered in Projects and in Commons to who has
             })
         }
     },
-    then({ joe, john, page }) {
+    then({ around, types, joe, john, page }) {
+        around.slice(0, 3).every((error) => error.includes("keeps a move for a role"))
+        around[3].includes("Status change not allowed from In Planning to Approved")
+        around[4] == ""
+        types == ["WepDeployment WeInProgress", "WepTask WeInPlanning"]
         page.statusFlowId == FLOW
         page.stages == ["WeInPlanning", "WeInProgress", "WeInReview", "WeComplete"]
         joe.own == ["WeInReview"]
