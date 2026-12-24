@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         const statusLabel = (id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id) : ''
         const planText = (plan) => plan ? plan.name + (plan.make ? ' (' + L('new') + ')' : '') : ''
         previewRows = Array.from(out.previewList || []).map((row) => ({rowNumber: row.rowNumber, key: row.key || '', title: row.title || L('(no title)'),
-            typeText: enumLabel(row.purposeEnumId) + ' · ' + row.priority, statusText: statusLabel(row.statusId), assigneeText: row.assigneeName || '',
+            typeText: [enumLabel(row.purposeEnumId), row.priority].filter((part) => part).join(' · '), statusText: statusLabel(row.statusId), assigneeText: row.assigneeName || '',
             parentText: row.parentKey || '', planText: [planText(row.sprint), planText(row.release), planText(row.milestone)].filter((part) => part).join(', '),
             actionLabel: actions[row.action] || row.action, actionStyle: styles[row.action] || '',
             problemText: Array.from(row.problems || []).concat(Array.from(row.warnings || [])).join('; '), problemStyle: (row.problems || []).length ? 'text-negative' : 'text-warning'}))

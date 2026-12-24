@@ -118,8 +118,7 @@ when the list is of that type alone.
   is shared shows nobody a field they do not see: it finds without it.
 - An import fills a field from a column that has its label or key as the heading, if you see and may change it; the preview says which.
   A list takes the label or the key of an option, and a user or party the ID, alone or before the name as the list's export has it. A
-  value that is none of the field fails its row, with the reason. In an update, a cell with what the export shows of the item changes
-  nothing, and a file with no type leaves the type as it is.
+  value that is none of the field fails its row, with the reason.
 
 ### Finding work
 
@@ -187,6 +186,20 @@ the project, and the message says so.
 **Create** opens the new item. **Create and add another** keeps the form open, with the project, type, milestone, release,
 sprint, component, parent and labels of the last one. When something is refused, nothing is made and what you typed stays. An
 assignee is told once.
+
+### Import
+
+**Import** makes items from a file of Jira, Redmine, GitHub or any other CSV, and updates those that the project has already, when you
+choose so in its options. A file's row is that of the item with its key as the original key, which an import keeps. In a file that is no
+tracker's, such as the list's own CSV export, it is also that of the item with the key itself, so an export that you edit goes back into
+its items. Where a key is one item's own and another's original one, the row is that of the item with its title, and the preview says so;
+with neither title the row fails.
+
+- An update changes what the file says. A column that the file lacks and an empty cell leave the item as it is, so a file empties nothing.
+- A cell that still has what the export shows changes nothing either: a day keeps its time, and an estimate its smaller digits.
+- An assignee, reporter or label of the file is added to those there. A milestone, release, sprint, component or parent takes the place of
+  the one there.
+- A new item gets the type Task, the status In Planning and priority 5 where the file does not say.
 
 ### The work item
 
