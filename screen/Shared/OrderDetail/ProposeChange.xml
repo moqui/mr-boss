@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- The order page's Propose change (style-guide §3.3, §3.7; OrderDialogs.js ProposeChange): a change of an order that is no longer edited
     directly, opened from the order, a part or a line with their present values. It says before it is saved whether it is applied at
-    once (the seller's policy and the user's permissions allow it) or waits for an approver. A substitute for a short line is
+    once (the seller's policy and the user's permissions allow it) or waits for an approver, and of a price or quantity the seller's
+    approval rules that it may meet with who decides each. A substitute for a short line is
     proposed on Order changes. -->
 <!-- hemp: mr-boss:outline/OrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -75,8 +76,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="customerConsentRef"><default-field title="Customer's agreement" tooltip="The call, message or reference where the customer agreed">
                         <text-line size="40"/></default-field></field>
                     <field name="reason"><default-field title="Reason"><text-area rows="2" cols="50"/></default-field></field>
-                    <field name="atOnce"><default-field title=""><label text="This is applied at once." type="span"/><visible-when field="orderChangeKindEnumId" from="found.oneStepKinds"/></default-field></field>
+                    <field name="atOnce"><default-field title=""><label text="This is applied at once." type="span"/><visible-when field="orderChangeKindEnumId" from="found.atOnceKinds"/></default-field></field>
+                    <field name="atOnceRuled"><default-field title=""><label text="This is applied at once, unless it meets an approval rule." type="span"/><visible-when field="orderChangeKindEnumId" from="found.ruledAtOnceKinds"/></default-field></field>
                     <field name="waits"><default-field title=""><label text="This waits for another approver." type="span"/><visible-when field="orderChangeKindEnumId" from="found.waitingKinds"/></default-field></field>
+                    <field name="rules"><default-field title="Approval rules"><label text="${found.rulesText}" type="span"/><visible-when field="orderChangeKindEnumId" from="found.ruledKinds"/></default-field></field>
                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                     <field-layout>
                         <field-row><field-ref name="orderChangeKindEnumId"/><field-ref name="orderItemSeqId"/></field-row>
@@ -87,7 +90,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-row><field-ref name="shipmentMethodEnumId"/><field-ref name="carrierPartyId"/></field-row>
                         <field-ref name="customerConsentRef"/>
                         <field-ref name="reason"/>
-                        <field-ref name="atOnce"/><field-ref name="waits"/>
+                        <field-ref name="atOnce"/><field-ref name="atOnceRuled"/><field-ref name="waits"/>
+                        <field-ref name="rules"/>
                         <field-ref name="submitButton"/>
                     </field-layout>
                 </form-single>

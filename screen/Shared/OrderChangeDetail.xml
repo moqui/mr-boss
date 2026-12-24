@@ -90,7 +90,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{requestId:requestId, sourceRevision:(sourceRevision || null), decision:decision, reason:(reason || null),
                         operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">Order change ${requestId} is ${decision == 'refuse' ? 'refused' : 'approved'}</message></if>
+                <message type="success">${decision == 'refuse' ? 'Order change ' + requestId + ' is refused' : decided.complete ?
+                        'Order change ' + requestId + ' is approved' : 'Your approval of order change ' + requestId + ' is kept; another approver decides the rest'}</message></if>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
@@ -508,6 +509,23 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="text-warning" condition="!change.appliedHere &amp;&amp; !salesRoot"
                                         text="The order's owner (Sales) decides and applies this kind of change; Customer Service files it."/>
                             </box-body>
+                        </container-box>
+                        <!-- the seller's rules for sales orders that the change meets; each is decided by its approver -->
+                        <container-box condition="change.rules.length">
+                            <box-header title="Approval rules"/>
+                            <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OrderChange#ecqie -->
+                                <form-list name="ChangeRules" list="change.rules" skip-form="true" paginate="false">
+                                    <field name="ruleText"><default-field title="Rule"><display/></default-field></field>
+                                    <field name="inputsText"><default-field title="What meets it"><display/></default-field></field>
+                                    <field name="approverText"><default-field title="Approver"><display/></default-field></field>
+                                    <field name="stateText"><default-field title="State"><display/></default-field></field>
+                                    <columns type="mobile">
+                                        <column><field-ref name="ruleText"/><field-ref name="inputsText"/></column>
+                                        <column><field-ref name="stateText"/><field-ref name="approverText"/></column>
+                                    </columns>
+                                </form-list>
+                            </box-body-nopad>
                         </container-box>
                         <container-box>
                             <box-header title="Decisions · ${change.decisions.length}"/>

@@ -329,6 +329,9 @@ const readers = {
               })
         const asked = kinds.find(row => row.value === p.orderChangeKindEnumId) || kinds[0]
         const oneStepKinds = kinds.filter(row => row.oneStep).map(row => row.value)
+        // the seller's rules a new price or a higher quantity may meet: one that does waits for the rule's approver
+        const approvalRules = Array.from(options.approvalRules || [])
+        const ruled = value => approvalRules.length > 0 && ["OckPrice", "OckQuantity"].includes(value)
         const values = Object.assign(baseValues(record), {
             orderChangeKindEnumId: asked?.value || "",
             orderItemSeqId: line?.orderItemSeqId || "",
@@ -359,8 +362,11 @@ const readers = {
             addressOptions: Array.from(options.addressOptions || []),
             methodOptions: Array.from(options.methodOptions || []),
             carrierOptions: Array.from(options.carrierOptions || []),
-            // the kinds that go through at once for this user, and those that wait
-            oneStepKinds,
+            // the kinds that go through at once for this user, those that do unless they meet a rule, and those that wait
+            atOnceKinds: oneStepKinds.filter(value => !ruled(value)),
+            ruledAtOnceKinds: oneStepKinds.filter(ruled),
+            ruledKinds: kinds.map(row => row.value).filter(ruled),
+            rulesText: approvalRules.map(row => row.ruleText + ": " + row.approverText).join("; "),
             waitingKinds: kinds.filter(row => !row.oneStep).map(row => row.value)
         }
     },

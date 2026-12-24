@@ -62,7 +62,8 @@ A change proposal changes a placed, approved or held order: a new unit price, a 
 ship date, ship-to address, ship method or carrier. Customer Service may file it from a case or an order; Sales files it
 with **Propose change** on the order or **New change** on Changes. A proposal records the customer's agreement and the
 reason. Before it is saved it says whether it is applied at once, which an organization may allow to who may approve and
-apply it, or waits for another approver.
+apply it, or waits for another approver. A new price or a higher quantity that meets one of the organization's approval
+rules for sales orders always waits, for that rule's approver (see the approvals help).
 
 Changes lists them: To decide, Approved (to apply), Applied, Stale and All. A proposal reads Requested, Needs
 information, Approved, Applied, Rejected, Cancelled or **Stale** (the order changed since it was filed; file it again).
@@ -71,6 +72,7 @@ On a proposal:
 
 - **Impact** shows each line before and after, with what is reserved, picked, packed, shipped and billed. **Effects**
   shows the order total before and after, a tax estimate, freight and the customer's credit standing.
+- **Approval rules**, when the change meets any, shows each with its approver and its state.
 - **Decide** approves or refuses (a refusal needs its reason). The person who proposed or changed it does not decide it.
   An approval holds until the date shown.
 - **Apply** changes the order. The order is held while it changes, and the hold is released when done. Apply is refused
@@ -83,5 +85,5 @@ On a proposal:
 ### Who does what
 
 Representatives and managers enter and place orders, and file changes of the orders they may edit. A sales approver
-approves orders and decides changes. A commercial change operator files and applies changes and sees the organization's
+approves orders and decides changes; one that meets an approval rule is decided by who that rule names. A commercial change operator files and applies changes and sees the organization's
 open orders to do so. Customer Service files changes and handles cancellations and substitutes on its side.

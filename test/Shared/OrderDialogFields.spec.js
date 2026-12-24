@@ -204,6 +204,24 @@ feature("a change proposed from an approved order says whether it waits, and doe
             post("ProposeChange/proposeChange", Object.assign({}, from, {proposedUnitAmount, reason: "Agreed"}))
         const waited = price(waiting, "8.5")
         const atOnce = open("ProposeChange", {orderId, orderItemSeqId: "01", orderChangeKindEnumId: "OckPrice"}).values
+        // a rule of the seller for its sales orders is told before the change is saved, and stops a change that meets it
+        const rule = system(() =>
+            invoke("mantle.order.SalesApprovalServices.store#SalesApprovalPolicy", {
+                organizationPartyId: partOf(orderId).vendorPartyId,
+                purposeEnumId: "SapOrder",
+                ruleTypeEnumId: "SarDiscount",
+                discountPercent: 90,
+                changeReason: "Spec"
+            })
+        )
+        const ruled = open("ProposeChange", {orderId, orderItemSeqId: "01", orderChangeKindEnumId: "OckPrice"})
+        const stopped = price(ruled.values, "0.01")
+        system(() =>
+            invoke("update#mantle.approval.ApprovalPolicy", {
+                approvalPolicyId: rule.approvalPolicyId,
+                thruDate: ec.user.nowTimestamp
+            })
+        )
         const applied = price(atOnce, "7.5")
         const appliedPrice = one("mantle.order.OrderItem", {orderId, orderItemSeqId: "01"}).unitAmount.toNumber()
         system(() => {
@@ -236,6 +254,8 @@ feature("a change proposed from an approved order says whether it waits, and doe
             waiting,
             waited,
             atOnce,
+            ruled,
+            stopped,
             applied,
             appliedPrice,
             cancelled,
@@ -260,6 +280,9 @@ feature("a change proposed from an approved order says whether it waits, and doe
         r.waiting.atOnceKinds == ""
         r.waited.errors == "" && r.waited.said.includes("waits for an approver")
         r.atOnce.atOnceKinds.split(",").includes("OckPrice")
+        r.ruled.ruledAtOnceKinds == ["OckPrice", "OckQuantity"] && !r.ruled.atOnceKinds.includes("OckPrice")
+        r.ruled.rulesText.startsWith("Discount at or beyond 90 %: ")
+        r.stopped.errors == "" && r.stopped.said.includes("waits for an approver: Discount at or beyond 90 %")
         r.applied.errors == "" && r.applied.said.includes("is applied")
         r.appliedPrice == 7.5
         r.cancelled.errors == "" && r.cancelled.said == "Order cancelled"
