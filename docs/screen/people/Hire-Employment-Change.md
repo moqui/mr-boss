@@ -56,7 +56,8 @@ a second account or invitation.
 With **Close their account** ticked, the person's account closes on the date too: it is disabled, and its sessions, keys,
 app passwords, SSH keys and phones end. Untick it for somebody who goes on signing in, such as a customer's contact: then
 only their access ends, and they are signed out. A person who still works for another of your organizations keeps the
-account and its access either way. When whoever records or approves the separation may not disable accounts, the request
+account and its access either way; when they are separated there too, the separation that takes effect last closes the
+account, whichever was entered first. When whoever records or approves the separation may not disable accounts, the request
 waits for an identity operator, who is told. Withdrawing a separation before its date gives the account back. An account
 that has closed is opened by an administrator (**Restore**), also when the person is hired again; keys and app passwords
 are made anew.
