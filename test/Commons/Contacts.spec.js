@@ -698,6 +698,42 @@ feature("New contact from Contacts (quick create with openAfter) makes a persona
     },
 })
 
+feature("Link to a directory party asks for a recent sign-in when the personal contact has a bank account, which it takes along; not when only the directory party has", {
+    when() {
+        const make = (contactName) => post("QuickCreate/createContact", { partyTypeEnumId: "PtyPerson", contactName, contactBookId: "BOSS_DEMO_BOOK_JD" }).json.partyId
+        const account = (ownerPartyId) => sys(() => ec.service.sync().name("mantle.account.PaymentMethodServices.create#BankAccount").parameters({ ownerPartyId,
+            bankName: "Own Bank", routingNumber: "021000021", accountNumber: "0700800900", typeEnumId: "BatChecking" }).call()).paymentMethodId
+        const vendor = sys(() => ec.service.sync().name("mantle.party.PartyServices.create#Person").parameters({ firstName: "Vera", lastName: "Vendor",
+            roleTypeId: "Supplier" }).call()).partyId
+        const [plain, paid] = ["Plain Personal", "Paid Personal"].map(make)
+        const paymentMethodIds = [vendor, paid].map(account)
+        const page = (mode, partyId) => {
+            const str = ec.screen.makeTest().rootScreen(commons).renderMode(mode).render("Contacts/ContactDetail", { partyId }, null)
+            ec.message.clearErrors()
+            return String(str.output || "")
+        }
+        const link = (partyId) => post("Contacts/ContactDetail/contactLink", { partyId, targetPartyId: vendor }).errors
+        try {
+            const forms = [plain, paid].map((partyId) => /<form[^>]*contactLink[^>]* data-recent-auth/.test(page("html", partyId)))
+            signedInAgo(6)
+            const terminals = [plain, paid].map((partyId) => page("tui", partyId).includes("needs a sign-in of the last five minutes"))
+            const refused = link(paid), kept = one("mantle.party.Party", { partyId: paid }).disabled
+            const linked = link(plain)
+            login("john.doe")
+            return { forms, terminals, refused, kept, linked, recent: link(paid) }
+        } finally {
+            login("john.doe")
+            sys(() => { for (const name of ["BankAccount", "PaymentMethod"]) for (const paymentMethodId of paymentMethodIds)
+                ec.entity.find("mantle.account.method." + name).condition({ paymentMethodId }).deleteAll() })
+        }
+    },
+    then({ forms, terminals, refused, kept, linked, recent }) {
+        forms == [false, true] && terminals == [false, true]
+        refused.includes("Confirm it is you") && kept != "Y"
+        linked == "" && recent == ""
+    },
+})
+
 feature("a photo for a contact: an image is its face image, shown as the avatar, a new one takes its place and Remove takes it away; another file and another user are refused", {
     when() {
         const png = "\u0089PNG fake image bytes for the spec"

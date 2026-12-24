@@ -1491,7 +1491,7 @@ module.exports = {
                 this.preview.loading = false;
             }, () => { this.preview.loading = false; });
         },
-        pagesLabel(pages) { return pages == 1 ? t('1 page') : (pages || 0) + ' ' + t('pages'); },
+        pagesLabel(pages) { return Number(pages) === 1 ? t('1 page') : (pages || 0) + ' ' + t('pages'); },
         sheetCellText(cell) { return cell == null ? '' : (typeof cell === 'number' ? cell.toLocaleString() : String(cell)); },
         movePreview(step) {
             const next = this.preview.index + step;

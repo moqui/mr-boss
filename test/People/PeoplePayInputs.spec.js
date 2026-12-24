@@ -190,10 +190,18 @@ feature(
             if (out.includes("New adjustment") && !out.includes('aria-label="New adjustment: Needs'))
                 problems.push("the approver offered New adjustment")
             const values = list => Array.from(list || []).map(option => option.value)
+            // Approve selected is asked for the recent sign-in once, not told for each
+            const payrollInputId = state.adjustment.payrollInputId
+            const unconfirmed = asUser(users.payApprover, () => {
+                signedInAgo(6)
+                return page("Payroll/PayAdjustments/approveSelected", {show: "decide", selectedIds: payrollInputId})
+            }).errors.join(" ")
+            const {statusId} = ec.entity.find("mantle.humanres.payroll.PayrollInput").condition({payrollInputId}).disableAuthz().one()
             return {
                 status: rendered.status,
                 errors: rendered.errors,
                 problems,
+                unconfirmed: [unconfirmed.includes("Confirm it is you"), statusId],
                 adjusted: state.adjustment.statusId,
                 payrollGroups: values(
                     options(users.payroll, {choice: "hoursGroups", term: "zzz no match", selected: state.group})
@@ -219,11 +227,12 @@ feature(
                 hrAdvances: values(options(users.hr, {choice: "payAdvances", partyRelationshipId: employmentId})).length
             }
         },
-        then({status, errors, problems, adjusted, payrollGroups, managerGroups, hrGroups, periods, advances, hrAdvances}) {
+        then({status, errors, problems, unconfirmed, adjusted, payrollGroups, managerGroups, hrGroups, periods, advances, hrAdvances}) {
             status == 200
             errors == []
             problems == []
             adjusted == "PinProposed"
+            unconfirmed == [true, "PinProposed"]
             payrollGroups == [state.group]
             managerGroups
             hrGroups == 0

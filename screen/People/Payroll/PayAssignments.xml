@@ -92,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an employee's payroll bank account added, or one of their accounts changed at its revision (an empty number keeps the
         stored one); Mantle checks the payroll editor and the employer -->
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <!-- hemp: mr-boss:outline/PayGroups#e4dwo -->
     <transition name="storePayrollBank" method="post">
         <actions>
@@ -164,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <container style="row items-center q-col-gutter-sm">
             <container style="col">
                 <label text="Pay assignments" type="h5"/>
@@ -475,7 +477,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         disable-message="Needs payroll editing access, which an administrator can grant.">
                                     <label type="p" text="Pay goes to the newest payroll bank account."/>
                                     <!-- hemp: mr-boss:outline/PayGroups#e4dwo -->
-                                    <form-single name="AddPayrollBank" transition="storePayrollBank" map="{partyRelationshipId:partyRelationshipId}">
+                                    <form-single name="AddPayrollBank" transition="storePayrollBank" map="{partyRelationshipId:partyRelationshipId}" recent-auth="true">
                                         <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
                                         <field name="bankName"><default-field title="Bank"><text-line size="40"/></default-field></field>
                                         <field name="accountNumber" ai-opt-out="true"><default-field title="Account number"><password/></default-field></field>
@@ -556,7 +558,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             width="560" title="Change ${referenceText}" condition="canEdit &amp;&amp; payroll">
                                                         <label type="p" text="The account ends and its successor takes the pay from now. An empty number keeps the stored one."/>
                                                         <!-- hemp: mr-boss:outline/PayGroups#e4dwo -->
-                                                        <form-single name="ChangePayrollBank" transition="storePayrollBank"
+                                                        <form-single name="ChangePayrollBank" transition="storePayrollBank" recent-auth="true"
                                                                 map="{partyRelationshipId:partyRelationshipId, paymentMethodId:paymentMethodId,
                                                                     lastUpdatedStamp:lastUpdatedStamp, bankName:bankName}">
                                                             <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
