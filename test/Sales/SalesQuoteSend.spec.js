@@ -90,6 +90,8 @@ feature("QuoteSend shows an issued quote's stored PDF and its recipient, to be s
         waiting.alerts.map(({text, note, action}) => [text, note, action].join()).join() == "Approval needed,A rule,ask"
         declined.stages.statusIds.join() == "OrderOpen,OrderProposed,OrderCancelled"
         declined.stages.labels.OrderCancelled == "Declined"
+        // what was offered, not the total of its cancelled lines
+        declined.facts[0].label == "Offered" && declined.facts[0].text == sent.facts[0].text
         declined.alerts[0].note.includes("Dana Morales") && declined.alerts[0].note.endsWith("Bought elsewhere")
         made.sent.newIssue == true
         made.address == "BOSS_SAL_WINGTIP_ADDR"

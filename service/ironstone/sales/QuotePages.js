@@ -15,7 +15,10 @@ function page({quote, approval}, found) {
     const sent = last?.recipients?.length ? last : null
     return {
         facts: headers().factRows([
-            {label: "Total", text: quote.totalText, main: true},
+            // one that ended has its lines cancelled: what was offered
+            open || !last?.totalText
+                ? {label: "Total", text: quote.totalText, main: true}
+                : {label: "Offered", text: last.totalText, main: true},
             {label: "Valid through", text: quote.validThruText, main: true},
             {
                 label: sent ? "Sent" : "Issued",

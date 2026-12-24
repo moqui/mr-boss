@@ -16,8 +16,8 @@ Within the policy, or the exception it found (price outside tolerance, quantity 
 one is required). A match that passes the left-to-bill quantity plus the tolerance is refused.
 
 A charge of the order, such as shipping or a fee, needs no receipt. All that is billed of it, on this and other bills, is
-held against its amount on the order: more than the price tolerance allows is an exception, and one billed in full before
-is refused.
+held against its amount on the order, whatever quantity the bill gives: more than the price tolerance allows is an
+exception, also when it was billed in full before.
 
 When an exception is outside the policy and the policy says Hold the bill, applying the match puts the bill on hold for
 Match exception. A finance approver who did not apply the match releases it on the Holds tab; nothing releases it by

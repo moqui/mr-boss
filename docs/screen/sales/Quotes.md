@@ -20,7 +20,7 @@ rows offers **Send** and **Withdraw**, each quote on its own.
 
 ### Drafting
 
-A quote opens on its own page. The top has its total, how long it is valid, when it was sent and at which revision, its
+A quote opens on its own page. The top has its total, or what was offered once it ended, how long it is valid, when it was sent and at which revision, its
 stages and the next step beside **More**. Below it stands what needs attention: that it has expired, an approval it
 needs with **Ask for approval**, a mail that failed, or who declined it and why. The lines with the totals and the
 issues are on the left; the approval, the customer and terms, the agreements and the files at the right, or below on a
