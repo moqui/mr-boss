@@ -5,6 +5,18 @@ BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSet
 changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## A project's client and an organization's own settings (December 2026)
+
+A client's contacts in Projects find none of an organization's settings, campaigns, forms, messages and the like, which no page
+of theirs shows (`BOSS_PROJECT_CLIENT`). What a client does there still sends its notices. Load the file, and Mantle's
+organization filters with it (mr-mantle `docs/Upgrading.md`), with the server stopped:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml
+```
+
+It writes the file's groups, permissions and grants as shipped, so redo a deployment's own changes to those rows afterwards.
+
 ## A project's purchase requests (December 2026)
 
 In Projects, an organization's purchase request is given its assignee, or none, by its requester or a buyer (`PURCHASE_ORDER_EDIT`),

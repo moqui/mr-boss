@@ -196,6 +196,75 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WES" entityName="mantle.work.effort.WorkEffortSetting"
                 filterMap="({settingTypeEnumId: ['WstEstimateUnit', 'WstClientSignIn', 'WstShareHours',
                     'WstShareRepositories', 'WstApprovalRequired', 'WstApproverParty']})"/>
+        <!-- what an organization keeps for itself, with no part of it a client's; the messages a client's own request sends are recorded -->
+        <filters entityFilterId="BOSS_PC_ApprovalPolicy" entityName="mantle.approval.ApprovalPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EdiDocument" entityName="mantle.edi.EdiDocument" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CountSchedule" entityName="mantle.facility.CountSchedule" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_WarehousePolicy" entityName="mantle.facility.WarehousePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EmploymentApplication" entityName="mantle.humanres.employment.EmploymentApplication" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AutomationEnrollment" entityName="mantle.marketing.automation.AutomationEnrollment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AutomationSourceEvent" entityName="mantle.marketing.automation.AutomationSourceEvent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingAutomation" entityName="mantle.marketing.automation.MarketingAutomation" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CampaignContent" entityName="mantle.marketing.campaign.CampaignContent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CampaignCost" entityName="mantle.marketing.campaign.CampaignCost" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CampaignExperiment" entityName="mantle.marketing.campaign.CampaignExperiment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CampaignRecipient" entityName="mantle.marketing.campaign.CampaignRecipient" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CampaignSend" entityName="mantle.marketing.campaign.CampaignSend" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingPolicy" entityName="mantle.marketing.campaign.MarketingPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingVocabulary" entityName="mantle.marketing.campaign.MarketingVocabulary" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AudienceImport" entityName="mantle.marketing.contact.AudienceImport" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SubscriptionRequest" entityName="mantle.marketing.contact.SubscriptionRequest" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingPageSpace" entityName="mantle.marketing.content.MarketingPageSpace" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingLeadCapture" entityName="mantle.marketing.lead.MarketingLeadCapture" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingLeadRule" entityName="mantle.marketing.lead.MarketingLeadRule" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingOutcomeLink" entityName="mantle.marketing.tracking.MarketingOutcomeLink" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingTrackingEvent" entityName="mantle.marketing.tracking.MarketingTrackingEvent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_TrackingCode" entityName="mantle.marketing.tracking.TrackingCode" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_BudgetCommitment" entityName="mantle.other.budget.BudgetCommitment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_BudgetControlPolicy" entityName="mantle.other.budget.BudgetControlPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_TaxAuthorityRate" entityName="mantle.other.tax.TaxAuthorityRate" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ExternalAccessCapability" entityName="mantle.party.ExternalAccessCapability" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ExternalAccessContact" entityName="mantle.party.ExternalAccessContact" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FormInvitation" entityName="mantle.party.FormInvitation" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FormPublication" entityName="mantle.party.FormPublication" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FormSubmission" entityName="mantle.party.FormSubmission" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MessageDelivery" entityName="mantle.party.MessageDelivery" filterMap="({organizationPartyId: '_NA_'})"
+                writeMap="({_comp: 'is-not-null', messageDeliveryId: null})"/>
+        <filters entityFilterId="BOSS_PC_MessageSendingProfile" entityName="mantle.party.MessageSendingProfile" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MessageSuppression" entityName="mantle.party.MessageSuppression" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MessageTemplate" entityName="mantle.party.MessageTemplate" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PartyBadge" entityName="mantle.party.PartyBadge" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AgreementRelease" entityName="mantle.party.agreement.AgreementRelease" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupplierRisk" entityName="mantle.party.supplier.SupplierRisk" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupplierScorecard" entityName="mantle.party.supplier.SupplierScorecard" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupplierScorecardAction" entityName="mantle.party.supplier.SupplierScorecardAction" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupplierScorecardCriterion" entityName="mantle.party.supplier.SupplierScorecardCriterion" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupplierScorecardPolicy" entityName="mantle.party.supplier.SupplierScorecardPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductCatalogOperation" entityName="mantle.product.ProductCatalogOperation" filterMap="({ownerPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductCatalogSetting" entityName="mantle.product.ProductCatalogSetting" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductIdentifierPolicy" entityName="mantle.product.ProductIdentifierPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductPricingSetting" entityName="mantle.product.ProductPricingSetting" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductVariantSetting" entityName="mantle.product.ProductVariantSetting" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AssetBookEvent" entityName="mantle.product.asset.AssetBookEvent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AssetRevaluationPreview" entityName="mantle.product.asset.AssetRevaluationPreview" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FixedAssetClass" entityName="mantle.product.asset.FixedAssetClass" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductCostCalculation" entityName="mantle.product.cost.ProductCostCalculation" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PlanSchedule" entityName="mantle.request.requirement.PlanSchedule" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PlanningRun" entityName="mantle.request.requirement.PlanningRun" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesLeadIntake" entityName="mantle.sales.opportunity.SalesLeadIntake" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesLeadSourceBinding" entityName="mantle.sales.opportunity.SalesLeadSourceBinding" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesLeadSourceMap" entityName="mantle.sales.opportunity.SalesLeadSourceMap" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesPipeline" entityName="mantle.sales.opportunity.SalesPipeline" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesPolicy" entityName="mantle.sales.policy.SalesPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesQuoteIssue" entityName="mantle.sales.quote.SalesQuoteIssue" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesQuoteResponse" entityName="mantle.sales.quote.SalesQuoteResponse" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProjectPolicy" entityName="mantle.work.effort.ProjectPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProjectWorkItemTypeIcon" entityName="mantle.work.effort.ProjectWorkItemTypeIcon" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ResourceBookingPolicy" entityName="mantle.work.effort.ResourceBookingPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ResourceUnavailability" entityName="mantle.work.effort.ResourceUnavailability" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MaintenancePolicy" entityName="mantle.work.maintenance.MaintenancePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MaintenanceSchedule" entityName="mantle.work.maintenance.MaintenanceSchedule" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MaintenanceTeamDefaults" entityName="mantle.work.maintenance.MaintenanceTeamDefaults" filterMap="({organizationPartyId: '_NA_'})"/>
     </moqui.security.EntityFilterSet>
     <!-- Projects (design-projects.md §1.1): the project team, the project managers and the client contacts. Managers are
         ALWAYS, so the denies below never reach them; the team is ALLOW, and denied the managers' screens, which leaves those out of
