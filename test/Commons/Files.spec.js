@@ -364,9 +364,16 @@ feature("the records drive shows each user the records they may see, by kind, wi
 
 feature("the drives: a new folder drive with members, its settings, a member added, archived and back", {
     when() {
-        const created = render(commons, "Files/Drives/createDrive", { driveName: "Spec drive", storage: "folder", quotaMb: "5", memberUserIds: "ORG_ZIZI_JD",
+        const created = render(commons, "Files/Drives/createDrive", { driveName: "Spec drive", storage: "folder", quotaMb: "5", quotaFiles: "3", memberUserIds: "ORG_ZIZI_JD",
             memberPermissionEnumId: "RdpView" }, "post")
         const drive = sys(() => ec.entity.find("moqui.resource.ResourceDrive").condition("driveName", "Spec drive").one())
+        const setFiles = (quotaFiles) => {
+            const saved = render(commons, "Files/DriveSettings/updateDrive", { driveId: drive.driveId, driveName: "Spec drive", quotaMb: "5", quotaFiles }, "post")
+            const row = sys(() => ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", drive.driveId).one())
+            return [saved.errors, row.quotaFiles, row.quotaBytes].join()
+        }
+        const limits = [setFiles("7"), setFiles("")]
+        setFiles("12")
         const added = render(commons, "Files/DriveSettings/addMember", { driveId: drive.driveId, memberValue: "user:ORG_ZIZI_BD", permissionEnumId: "RdpEdit" }, "post")
         const settings = sys(() => call("ironstone.commons.DriveServices.get#DriveSettings", { driveId: drive.driveId }))
         const archived = render(commons, "Files/DriveSettings/archiveDrive", { driveId: drive.driveId, archived: "true" }, "post")
@@ -376,14 +383,19 @@ feature("the drives: a new folder drive with members, its settings, a member add
         const settingsPage = ec.screen.makeTest().rootScreen(commons).renderMode("qvt").withStaticData().render("Files/DriveSettings", { driveId: drive.driveId, lastStandalone: "-2" }, null)
         const exported = ec.screen.makeTest().rootScreen(commons).render("Files/DriveSettings/exportZip", { driveId: "BOSS_DEMO_TEAM" }, "post")
         ec.message.clearErrors()
-        return { created, drive, added, settings, archived, rail, back, drivesPage, settingsPage, exported }
+        return { created, drive, limits, added, settings, archived, rail, back, drivesPage, settingsPage, exported }
     },
-    then({ created, drive, added, settings, archived, rail, back, drivesPage, settingsPage, exported }) {
+    then({ created, drive, limits, added, settings, archived, rail, back, drivesPage, settingsPage, exported }) {
         exported.status == 200
         String(exported.output).startsWith("PK")
         String(exported.header("Content-Disposition")).includes("Team.zip")
         created.errors == ""
         drive.quotaBytes == 5242880
+        drive.quotaFiles == 3
+        // empty takes the limit away, and leaves the one of bytes
+        limits.join(" ") == ",7,5242880 ,,5242880"
+        settings.drive.quotaFiles == 12
+        settingsPage.output.includes("Most files")
         drive.ownerUserId == "EX_JOHN_DOE"
         settings.memberList.map((member) => member.name + ":" + member.permissionEnumId).sort() == ["Bob Developer:RdpEdit", "Joe Developer:RdpView"]
         archived.errors == ""

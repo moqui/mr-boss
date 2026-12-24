@@ -890,13 +890,14 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="create" noun="SharedDrive">
         <description>A new shared drive of the user (FileServices.create#Drive): storage folder, gitDb or gitLocal, or for an
-            administrator mirror (a read-only drive over remoteUrl); a quota in MB; the members (user ids, one list or comma
-            text) with one permission.</description>
+            administrator mirror (a read-only drive over remoteUrl); a quota in MB and the most files it may hold; the members
+            (user ids, one list or comma text) with one permission.</description>
         <in-parameters>
             <parameter name="driveName" required="true"/>
             <parameter name="description"/>
             <parameter name="storage" default-value="folder"/>
             <parameter name="quotaMb"/>
+            <parameter name="quotaFiles" type="Long"/>
             <parameter name="memberUserIds" type="Object"/>
             <parameter name="memberPermissionEnumId" default-value="RdpEdit"/>
             <parameter name="remoteUrl"/>
@@ -911,7 +912,8 @@ along with this software (see the LICENSE.md file). If not, see
                     .filter((id) => id && id !== ec.user.userId).map((id) => id.startsWith('user:') ? id.slice(5) : id)
             const memberList = Array.from(new Set(ids)).map((id) => ({userId: id, permissionEnumId: memberPermissionEnumId || 'RdpEdit'}))
             const parameters = {driveName: driveName, description: description || null, storage: storage || 'folder', memberList: memberList,
-                quotaBytes: quotaMb != null && Number(quotaMb) > 0 ? Math.round(Number(quotaMb) * 1048576) : null}
+                quotaBytes: quotaMb != null && Number(quotaMb) > 0 ? Math.round(Number(quotaMb) * 1048576) : null,
+                quotaFiles: Number(quotaFiles) > 0 ? quotaFiles : null}
             if (storage === 'mirror') Object.assign(parameters, {remoteUrl: remoteUrl || null, branch: branch || null, username: username || null,
                 accessToken: accessToken || null, fetchIntervalMinutes: fetchIntervalMinutes ?? null})
             const out = ec.service.sync().name('org.moqui.resource.FileServices.create#Drive').parameters(parameters).call()
