@@ -27,13 +27,15 @@ const key = () => "walk-p14b-" + run + "-" + ++keySeq
 const rows = (entity, key) => system(() => Array.from(ec.entity.find(entity).condition(key).list()))
 const one = (entity, key) => rows(entity, key)[0] || null
 const opened = rendered => rendered.status === 200 && rendered.errors.length === 0
-// the planner's plan of the products from the Purchasing mount (Recalculate), then the plan as the buyer reads it
+// the planner's plan of the products from the Purchasing mount (Recalculate), then the plan as the buyer reads it: the product's open
+// suggestion, since a product recalculated is netted again in the same plan, which keeps its converted and ended suggestions
 function planned(productId) {
     const recalculated = asUser(users.planner, () =>
         page("Replenishment/SupplyPlanning/runPlan", Object.assign({productId}, facility))
     )
     const plan = asUser(users.buyer, () => invoke(S + "get#SupplyPlan", {facilityIds: [ids.facilityId]}), false)
-    return {recalculated, suggestion: (plan.suggestions || []).find(row => row.productId === productId) || null}
+    const open = row => ["PssProposed", "PssPartial", "PssException"].includes(row.statusId)
+    return {recalculated, suggestion: (plan.suggestions || []).find(row => row.productId === productId && open(row)) || null}
 }
 const convert = (planningSuggestionId, extra = {}) =>
     asUser(users.buyer, () =>
