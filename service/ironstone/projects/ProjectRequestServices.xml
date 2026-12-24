@@ -66,7 +66,10 @@ along with this software (see the LICENSE.md file). If not, see
                 canTriage = !!projectAccess.canUpdate
                 canManageProject = !!projectAccess.canManage
             } else {
-                canTriage = projects
+                // of no project: of a type the organization triages in Projects, as the list offers it; a support case is changed by
+                // Customer Service's rules (CaseGuard.js), another app's request (a purchase, a stock request) in its app
+                canTriage = projects && (ec.resource.script('component://mr-mantle/service/mantle/request/RequestScope.js').projectsTriage(request)
+                    || ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js').isCase(requestId))
             }
             if (need === 'triage' && !canTriage) ec.message.addError(ec.resource.expand('You may not triage request ${requestId}', '', {requestId}))
         ]]></script></actions>
@@ -381,7 +384,8 @@ along with this software (see the LICENSE.md file). If not, see
             else Completed, Cancelled with resolutionEnumId Rejected or Duplicate, Submitted puts an In Progress one back),
             assign (value a party; empty unassigns), project (value a project the user may work in; empty takes it off),
             priority (1 to 9), due (yyyy-MM-dd, empty for none), type (a RequestType). With comment (Complete and Cancel), the
-            text goes on the request's conversation as a note. A draft is the requester's: Submit is in Commons.</description>
+            text goes on the request's conversation as a note. A draft is the requester's: Submit is in Commons. An organization's
+            purchase request is assigned by its requester or a buyer alone (Mantle's PurchaseRequests.js requirePeople).</description>
         <in-parameters>
             <parameter name="requestId" required="true"/>
             <parameter name="action" required="true"/>
@@ -440,6 +444,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (ec.message.hasError()) return
                         message = ec.resource.expand('Assigned to ${who}', '', {who: party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || text})
                     } else {
+                        ec.resource.script('component://mr-mantle/service/mantle/request/PurchaseRequests.js').requirePeople({requestId, roleTypeId: 'Assignee'})
                         for (const rp of ec.entity.find('mantle.request.RequestParty').condition('requestId', requestId).condition('roleTypeId', 'Assignee')
                                 .conditionDate('fromDate', 'thruDate', null).list()) { rp.set('thruDate', ec.user.nowTimestamp); rp.update() }
                         message = L('Unassigned')
@@ -758,7 +763,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="ProjectRequestDetail">
         <description>What RequestDetail shows in Projects (design-projects.md §6, on Commons' get#RequestDetail for the record,
-            its people and linked records): the triage the user may do (canTriage), the status-bar's moves (Accept, Start,
+            its people and linked records): the triage the user may do (canTriage; canAssign: its assignee too, a purchase request's
+            only for its requester or a buyer), the status-bar's moves (Accept, Start,
             Complete, Cancel, back to Submitted, Re-open), the facts (customer, project, priority, due, assignee, filed by,
             date, channel; a public form's requester not yet confirmed is the base request's senderUnverified), the work (its linked
             work items decorated as WorkItems shows them, with the done count), the
@@ -810,6 +816,7 @@ along with this software (see the LICENSE.md file). If not, see
                     .list('mantle.request.Request', requestId).reverse()
                     .map(note => ({noteText: note.body || '', dateText: note.entryDate ? ec.l10n.format(note.entryDate, 'MMM d, yyyy') : ''}))
             detail = {base: base, request: request, project: project, canTriage: canTriage, canManageProject: !!access.canManageProject, open: open,
+                canAssign: canTriage && ec.resource.script('component://mr-mantle/service/mantle/request/PurchaseRequests.js').mayAssign(requestId),
                 stageStatusIds: ['ReqDraft', 'ReqSubmitted', 'ReqReviewed', 'ReqInProgress', 'ReqCompleted'], allowedStatusIds: allowed,
                 workList: workList, workDoneCount: doneCount, itemList: requestItems.map((row) => row.getMap()), itemsShown: itemsShown,
                 channelLabel: channel, customerOutside: customerOutside, noteList: notes,
@@ -1004,7 +1011,7 @@ along with this software (see the LICENSE.md file). If not, see
             const types = Array.from(ec.entity.find('moqui.basic.Enumeration').condition('enumTypeId', 'RequestType').orderBy('description').useCache(true).list())
                     .map((row) => ({enumId: row.enumId, label: row.description || row.enumId}))
             const party = settings.triagePartyId ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', settings.triagePartyId).one() : null
-            const categories = Array.from(ec.entity.find('mantle.request.RequestCategory').orderBy('description').list()).map((row) => {
+            const categories = Array.from(ec.entity.find('mantle.request.RequestCategory').condition('ownerPartyId', 'is-null', null).orderBy('description').list()).map((row) => {
                 const responsible = row.responsiblePartyId ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', row.responsiblePartyId).one() : null
                 return {requestCategoryId: row.requestCategoryId, description: row.description || '', parentCategoryId: row.parentCategoryId || '',
                     responsiblePartyId: row.responsiblePartyId || '', responsibleName: responsible ? (responsible.organizationName || [responsible.firstName, responsible.lastName].filter((part) => part).join(' ')) : ''}
@@ -1113,7 +1120,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="store" noun="RequestCategory">
         <description>IntakeSettings' RequestCategories, for the Projects managers: a category (requestCategoryId for an existing
             one) with its description, parent (not itself or below it) and responsible party; remove deletes one no request
-            uses (remove).</description>
+            uses (remove). A category an organization owns is a queue of its Customer Service, changed there, and is no category
+            here.</description>
         <in-parameters>
             <parameter name="requestCategoryId"/>
             <parameter name="description"/>
@@ -1126,6 +1134,10 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
             if (ec.message.hasError()) return
+            for (const id of [requestCategoryId, parentCategoryId]) {
+                if (id && ec.entity.find('mantle.request.RequestCategory').condition('requestCategoryId', id).disableAuthz().one()?.ownerPartyId) {
+                    ec.message.addError(ec.resource.expand('Category ${id} not found', '', {id})); return }
+            }
             if (remove) {
                 if (!requestCategoryId) { ec.message.addError(L('Choose the category')); return }
                 if (ec.entity.find('mantle.request.Request').condition('requestCategoryId', requestCategoryId).count() > 0) {

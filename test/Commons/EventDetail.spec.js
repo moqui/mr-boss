@@ -85,6 +85,8 @@ feature("EventDetail shows the sync's instance with its calendar, repeat, room a
         sync.output.includes("Send again")
         sync.output.includes("Cancel event")
         sync.output.includes("data-tab=\"attendees\"")
+        // a tab opens the same instance, here the one that was moved
+        sync.output.includes("?workEffortId=BOSS_DEMO_EV_SYNC_MOVED&amp;tab=attendees')")
         attendees.output.includes("Bob Developer")
         attendees.output.includes("Optional")
         planning.output.includes("Going?")

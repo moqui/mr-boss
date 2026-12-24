@@ -278,9 +278,13 @@ feature("who sees a project's request: the project's team triages it; one not on
             triage: post("Requests/RequestDetail/triage", { requestId: made.request, triageAction: "priority", value: "3" }),
             notSeen: render("apps/Projects/Requests/RequestDetail", { requestId: hidden }),
             list: ids(rows({ list: "all" })),
+            // of no project: a bug report is triaged here, a purchase request where purchases are approved
+            triages: sys(() => ["RqtBugFix", "RqtPurchase"].map((requestTypeEnumId) => call("ironstone.projects.ProjectRequestServices.get#ProjectRequestAccess", {
+                requestId: call("mantle.request.RequestServices.create#Request", { requestName: `BOSS_TEST Intake ${requestTypeEnumId}`, requestTypeEnumId,
+                    statusId: "ReqSubmitted", filedByPartyId: "EX_JOHN_DOE" }).requestId, need: "check" }).canTriage)),
         }))
     },
-    then({ seen, triage, notSeen, list }) {
+    then({ seen, triage, notSeen, list, triages }) {
         seen.output.includes("BOSS_TEST The board loses its scroll")
         triage.errors == ""
         notSeen.output.includes("is not available")
@@ -288,7 +292,33 @@ feature("who sees a project's request: the project's team triages it; one not on
         list.includes(made.request)
         !list.includes(made.hidden)
         !list.includes(made.other)
+        triages == [true, false]
         one("mantle.request.Request", { requestId: made.hidden }).priority == 5
+    },
+})
+
+feature("a project's purchase request is assigned by its requester or a buyer; the team triages the rest of it", {
+    when() {
+        const requestId = sys(() => call("mantle.request.RequestServices.create#Request", { requestName: "BOSS_TEST Two more monitors", requestTypeEnumId: "RqtPurchase",
+            rootWorkEffortId: "IRON", statusId: "ReqSubmitted", filedByPartyId: "EX_JOHN_DOE", organizationPartyId: "ORG_ZIZI_SERVICES" })).requestId
+        const detail = () => sys(() => call("ironstone.projects.ProjectRequestServices.get#ProjectRequestDetail", { requestId }).detail)
+        const assignees = () => current("mantle.request.RequestParty", { requestId, roleTypeId: "Assignee" }).map((rp) => rp.partyId)
+        const offered = detail().canAssign
+        const assign = post("Requests/RequestDetail/triage", { requestId, triageAction: "assign", value: "EX_JOHN_DOE" })
+        // on the project's team, and none of the request's people
+        const team = as("joe.developer", () => ({ canTriage: detail().canTriage, canAssign: detail().canAssign,
+            priority: post("Requests/RequestDetail/triage", { requestId, triageAction: "priority", value: "3" }) }))
+        const assigned = assignees()
+        const unassign = post("Requests/RequestDetail/triage", { requestId, triageAction: "assign", value: "" })
+        return { offered, assign, team, assigned, unassign, left: assignees(), after: one("mantle.request.Request", { requestId }) }
+    },
+    then({ offered, assign, team, assigned, unassign, left, after }) {
+        offered == true
+        assign.errors == ""
+        assigned == ["EX_JOHN_DOE"]
+        team.canTriage == true && team.canAssign == false
+        team.priority.errors == "" && after.priority == 3
+        unassign.errors == "" && left == []
     },
 })
 
@@ -355,6 +385,28 @@ feature("IntakeSettings: the types, the addresses and the public form; a plus ta
         taken.errors.includes("The plus tag iron is project IRON")
         // the team is denied the managers' settings
         teamPage.status != 200 || teamPage.errors != "" || !teamPage.output.includes("Request types")
+    },
+})
+
+feature("IntakeSettings' request categories: one added, renamed and deleted; a queue of Customer Service is not among them", {
+    when() {
+        const list = () => Array.from(sys(() => call("ironstone.projects.ProjectRequestServices.get#IntakeSettingsInfo", {}).info.categoryList))
+        const store = (parameters) => sys(() => { try { return call("ironstone.projects.ProjectRequestServices.store#RequestCategory", parameters) }
+            catch (e) { ec.message.clearErrors(); return { error: String(e.message) } } })
+        const { requestCategoryId } = store({ description: "BOSS_TEST Intake" })
+        store({ requestCategoryId, description: "BOSS_TEST Intake renamed" })
+        const renamed = list().find((row) => row.requestCategoryId === requestCategoryId)?.description
+        const queue = store({ requestCategoryId: "BOSS_CS_Q_SUPPORT", description: "BOSS_TEST Queue" })
+        const listed = list().some((row) => row.requestCategoryId === "BOSS_CS_Q_SUPPORT")
+        store({ requestCategoryId, remove: true })
+        return { renamed, queue, listed, gone: !one("mantle.request.RequestCategory", { requestCategoryId }) }
+    },
+    then({ renamed, queue, listed, gone }) {
+        renamed == "BOSS_TEST Intake renamed"
+        queue.error.includes("not found")
+        listed == false
+        one("mantle.request.RequestCategory", { requestCategoryId: "BOSS_CS_Q_SUPPORT" }).description == "Support"
+        gone
     },
 })
 

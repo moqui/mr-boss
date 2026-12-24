@@ -51,10 +51,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endMembership:post"/>
         </element>
         <element id="e59o8" kind="table" label="Credentials">
-            <shows>second factors, keys, app passwords and phones, with when each was used; never a secret</shows>
-            <interaction>a mail sent to set a new password, one key or all of them revoked, a lock after failed sign-ins
-                released; for a lost second factor, how the administrator verified the person, then a code to hand
-                over</interaction>
+            <shows>second factors, keys, app passwords, phones and mesh radios, with when each was used; never a secret</shows>
+            <interaction>a mail sent to set a new password, one key or all access revoked, with how many of each kind
+                ended and what the account set that still works named, a lock after failed sign-ins released; for a lost
+                second factor, how the administrator verified the person, then a code to hand over</interaction>
             <response>nobody learns or chooses the password of another; the code shows once, after a second administrator
                 approved it for an account with sealed access, and the user is told and can cancel it</response>
             <link type="designs" ref="tools:story/AdministerSignIn#aa31m"/>

@@ -27,7 +27,7 @@ spec({
 feature("TaskDetail renders the task with its stage chips, the next status as the primary action, the facts, the tabs and Chatter", {
     when() {
         return { overview: render("apps/Commons/Tasks/TaskDetail", { workEffortId: "BOSS_DEMO_TASK_PLAN",
-                taskListFind: keep({ list: "assigned", text: "office move" }) }),
+                taskListFind: keep({ list: "assigned", text: "Joe's office move" }) }),
             subtasks: render("apps/Commons/Tasks/TaskDetail", { workEffortId: "BOSS_DEMO_TASK_PLAN", tab: "subtasks" }),
             time: render("apps/Commons/Tasks/TaskDetail", { workEffortId: "BOSS_DEMO_TASK_PLAN", tab: "time" }),
             files: render("apps/Commons/Tasks/TaskDetail", { workEffortId: "BOSS_DEMO_TASK_PLAN", tab: "files" }),
@@ -40,8 +40,10 @@ feature("TaskDetail renders the task with its stage chips, the next status as th
         overview.output.includes("Plan the office move")
         // The explicit Tasks arrow restores the find; tabs/actions retain its context too.
         overview.output.includes("/Commons/Tasks/List?list=assigned")
-        overview.output.includes("text=office+move")
+        overview.output.includes("text=Joe%27s+office+move")
         overview.output.includes("taskListFind")
+        // a tab's handler has its link as a JavaScript string, an apostrophe of the find included
+        overview.output.includes("Joe\\'s%20office%20move%22%7D&amp;tab=files')")
         watched.output.includes("/Commons/Tasks/List")
         !watched.output.includes("taskListFind=")
         // an assignee who is a user has an avatar with the user id (the user's photo)

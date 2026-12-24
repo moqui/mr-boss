@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="erc77" kind="form" label="Request exception, Decide exception">
             <shows>what was decided, by whom and why</shows>
             <interaction>an exception asked for with a reason; approved or refused by a manager who neither asked
-                for it nor entered the return</interaction>
+                for it nor entered the return or changed its lines</interaction>
             <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w"/>
         </element>
         <element id="eeoon" kind="table" label="Items, Shipment and label">

@@ -406,6 +406,12 @@ function detailContext(parameters) {
         stateActionRows: stateRows,
         gatewayActionRows: gatewayRows,
         canEdit,
+        // the approval of a second person, above the organization's amount (Mantle PaymentApprovals.js summary)
+        approval: result.paymentApproval || {},
+        approvalParameters: Object.assign(paymentParameters(organizationPartyId, paymentId), {
+            sourceVersion,
+            approvalVersion: result.paymentApproval?.approvalVersion || null
+        }),
         printRows,
         hasMoreActions: canEdit || [...stateRows, ...gatewayRows].some(row => row.placement === "more") || printRows.length > 0,
         returnParameters: Object.assign({organizationPartyId}, findParameters(findJson)),

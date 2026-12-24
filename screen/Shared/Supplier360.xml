@@ -74,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="suspendSupplier" location="component://mr-boss/template/PurchasingSupplierApproval.xml"/>
     <!-- Purchasing P16: Invite to the Supplier app (template/PurchasingSupplierPortal.xml) -->
     <transition-include name="inviteSupplierContact" location="component://mr-boss/template/PurchasingSupplierPortal.xml"/>
+    <transition-include name="endOutsideContact" location="component://mr-boss/template/OutsideContacts.xml"/>
     <subscreens default-item="Overview">
         <subscreens-item name="InsightsRecord" location="component://mr-boss/screen/Shared/InsightsRecord.xml" menu-include="false"/>
         <subscreens-item name="Prices" menu-index="2" location="component://mr-boss/screen/Shared/SupplierPrices.xml" menu-title="Products &amp; prices"/>
@@ -164,6 +165,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- Purchasing P16: invite a contact of the supplier to the PASS Supplier app -->
                             <section-include name="PurchasingSupplierPortal"
                                     location="component://mr-boss/template/PurchasingSupplierPortal.xml"/>
+                            <!-- the contacts who see the record on the public pages, and End access (template/OutsideContacts.xml) -->
+                            <section name="SupplierOutsideContacts">
+                                <actions><set field="outsideContactsFor" from="{outsidePartyId: vendorPartyId}"/></actions>
+                                <widgets><section-include name="OutsideContacts" location="component://mr-boss/template/OutsideContacts.xml"/></widgets>
+                            </section>
                         </container>
                     </container>
                     <label text="${supplierCheck.message}" type="p" style="text-${supplierCheck.color} q-mt-sm q-mb-none"

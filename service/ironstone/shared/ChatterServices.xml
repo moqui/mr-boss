@@ -1669,7 +1669,7 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The card of a record for m-record-card (docs/ui/Qvt-Client.md, Record cards): {title, typeLabel, icon, id,
             entity, url, status {label, color}, fields}, from mantle.GeneralServices.lookup#ById and the record's BOSS screen
             (ironstone.commons.PaletteServices.get#RecordLink), under the user's filters. A record the user may not see answers only its
-            id.</description>
+            id; an order's total is there for one its own app shows the amounts to (Mantle's order/OrderAmounts.js).</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -1720,7 +1720,8 @@ along with this software (see the LICENSE.md file). If not, see
                 } else if (entityName === 'mantle.party.Party') {
                     fields.push({label: L('Id'), value: row.pseudoId || ''})
                 } else if (entityName === 'mantle.order.OrderHeader') {
-                    fields.push({label: L('Total'), value: row.grandTotal != null ? ec.l10n.formatCurrency(row.grandTotal, row.currencyUomId || 'USD') : ''})
+                    if (row.grandTotal != null && ec.resource.script('component://mr-mantle/service/mantle/order/OrderAmounts.js').amountsShown(recordId))
+                        fields.push({label: L('Total'), value: ec.l10n.formatCurrency(row.grandTotal, row.currencyUomId || 'USD')})
                 } else if (entityName === 'mantle.account.invoice.Invoice') {
                     fields.push({label: L('Total'), value: row.invoiceTotal != null ? ec.l10n.formatCurrency(row.invoiceTotal, row.currencyUomId || 'USD') : ''},
                         {label: L('Due'), value: dateText(row.dueDate)})

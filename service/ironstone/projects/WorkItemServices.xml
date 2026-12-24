@@ -210,17 +210,21 @@ along with this software (see the LICENSE.md file). If not, see
 
             const condition = cf.makeCondition(base.concat(conds), 'and')
             rowCount = ec.entity.find('mantle.work.effort.WorkEffort').condition(condition).count()
-            // the sums below the list: every row of the find (up to 5000), not the page
+            // the sums below the list: every row of the find (up to 5000), not the page; the hours logged, as on the rows, only of
+            // the projects that share them with a client contact
+            const sharedHours = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').sharedHours()
             const sums = {estimated: 0, remaining: 0, actual: 0}
             if (!parentWorkEffortId) for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition(condition).selectField('estimatedWorkTime')
-                    .selectField('remainingWorkTime').selectField('actualWorkTime').limit(5000).list()) {
+                    .selectField('remainingWorkTime').selectField('actualWorkTime').selectField('rootWorkEffortId').limit(5000).list()) {
                 sums.estimated += Number(String(row.estimatedWorkTime ?? 0)); sums.remaining += Number(String(row.remainingWorkTime ?? 0))
-                sums.actual += Number(String(row.actualWorkTime ?? 0))
+                if (!sharedHours || sharedHours.has(row.rootWorkEffortId)) sums.actual += Number(String(row.actualWorkTime ?? 0))
             }
             const hoursText = (value) => ec.l10n.format(Math.round(value * 100) / 100, '#,##0.##')
             totals = {estimatedText: hoursText(sums.estimated), remainingText: hoursText(sums.remaining), actualText: hoursText(sums.actual)}
             const sortable = ['workEffortId', 'workEffortName', 'statusId', 'priority', 'estimatedCompletionDate', 'sequenceNum', 'lastUpdatedStamp',
-                'rootWorkEffortId', 'purposeEnumId', 'estimatedWorkTime', 'remainingWorkTime', 'actualWorkTime']
+                'rootWorkEffortId', 'purposeEnumId', 'estimatedWorkTime', 'remainingWorkTime']
+            // the list has no column of the hours logged for a client contact, so no order by them either
+            if (!sharedHours) sortable.push('actualWorkTime')
             const orderField = orderByField ? String(orderByField).replace(/^[+^]/, '') : ''
             let orderBy
             if (orderField && sortable.includes(orderField.replace(/^-/, ''))) orderBy = [orderField, 'workEffortId']
@@ -319,17 +323,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (planIds.length) for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', planIds)
                     .selectField('workEffortId').selectField('workEffortName').list()) names[row.workEffortId] = row.workEffortName || row.workEffortId
             const labels = {}
-            const appls = Array.from(ec.entity.find('mantle.work.effort.WorkEffortCategoryAppl').condition('workEffortId', 'in', ids).list())
-            const labelRows = {}
-            const labelIds = Array.from(new Set(appls.map((appl) => appl.workEffortCategoryId)))
-            if (labelIds.length) for (const row of ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('workEffortCategoryId', 'in', labelIds)
-                    .condition('categoryTypeEnumId', 'WcatLabel').list()) labelRows[row.workEffortCategoryId] = row
-            for (const appl of appls) {
-                const label = labelRows[appl.workEffortCategoryId]
-                if (!label) continue
-                ;(labels[appl.workEffortId] || (labels[appl.workEffortId] = [])).push({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId,
-                    colorName: label.colorName || 'grey'})
-            }
+            for (const [id, onItem] of ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').onItems(tasks))
+                labels[id] = onItem.map((label) => ({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId,
+                    colorName: label.colorName || 'grey'}))
             // repeating: a series or an instance of one
             const recurring = new Set(Array.from(ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', 'in', ids).list()).map((row) => row.workEffortId))
             for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance')
@@ -392,14 +388,9 @@ along with this software (see the LICENSE.md file). If not, see
                     estimatedWorkTime_display: row.estimatedText, remainingWorkTime_display: row.remainingText, actualWorkTime_display: row.actualText})
             }
             // a client contact (impl-projects.md P10b): the hours logged only on a project that shares its hours with it
-            if (vis.isClient) {
-                let shareHours = []
-                ec.message.pushErrors()
-                try { shareHours = Array.from(ec.service.sync().name('mantle.work.ProjectServices.get#ClientProjectInfo').call()?.shareHoursProjectIds || []) }
-                catch (err) { shareHours = [] } finally { ec.message.clearErrors(); ec.message.popErrors() }
-                for (const row of rowList) if (!shareHours.includes(row.rootWorkEffortId)) Object.assign(row, {actualWorkTime: null, actualText: '',
-                    actualWorkTime_display: '', totalActualWorkTime: null, totalActualText: ''})
-            }
+            const sharedHours = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').sharedHours()
+            if (sharedHours) for (const row of rowList) if (!sharedHours.has(row.rootWorkEffortId)) Object.assign(row, {actualWorkTime: null,
+                actualText: '', actualWorkTime_display: '', totalActualWorkTime: null, totalActualText: ''})
         ]]></script></actions>
     </service>
 
@@ -451,7 +442,9 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="LabelOptions">
         <description>The labels (WorkEffortCategory WcatLabel) a work item may take: those of the user's organizations, and those
-            of no owner, by name.</description>
+            of no owner, by name; for a project the user manages (rootWorkEffortId), its owner's too, whichever organization that
+            is.</description>
+        <in-parameters><parameter name="rootWorkEffortId"/></in-parameters>
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             optionList = []
@@ -461,7 +454,10 @@ along with this software (see the LICENSE.md file). If not, see
             let find = ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('categoryTypeEnumId', 'WcatLabel')
             if (!vis.allProjects) find = find.condition(cf.makeCondition([cf.makeCondition('ownerPartyId', 'is-null', null)]
                     .concat(orgIds.length ? [cf.makeCondition('ownerPartyId', 'in', orgIds)] : []), 'or'))
-            for (const row of find.orderBy('description').limit(300).list())
+            const rows = Array.from(find.orderBy('description').limit(300).list())
+            const own = new Set(rows.map((row) => row.workEffortCategoryId))
+            for (const row of rows.concat(ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').ofManaged(rootWorkEffortId)
+                    .filter((label) => !own.has(label.workEffortCategoryId))))
                 optionList.push({key: row.workEffortCategoryId, text: row.description || row.workEffortCategoryId, colorName: row.colorName || 'grey'})
         ]]></script></actions>
     </service>
@@ -714,7 +710,7 @@ along with this software (see the LICENSE.md file). If not, see
                 } else if (field === 'label' || field === 'unlabel') {
                     if (!text) { ec.message.addError(ec.l10n.localize('Choose a label')); return }
                     if (!call(field === 'label' ? 'mantle.work.TaskServices.add#TaskLabel' : 'mantle.work.TaskServices.remove#TaskLabel', {workEffortId, workEffortCategoryId: text})) return
-                    const label = ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('workEffortCategoryId', text).one()?.description || text
+                    const label = ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').usable(text, workEffortId)?.description || text
                     valueText = label; message = ec.resource.expand(field === 'label' ? '${name}: labelled ${label}' : '${name}: ${label} taken off', '', {name, label})
                 } else {
                     ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field}))
@@ -1036,11 +1032,8 @@ along with this software (see the LICENSE.md file). If not, see
                     planItems[key] = {workEffortId: assoc.workEffortId, name: plan?.workEffortName || assoc.workEffortId}
                 }
                 labelList = []
-                for (const appl of ec.entity.find('mantle.work.effort.WorkEffortCategoryAppl').condition('workEffortId', workEffortId).list()) {
-                    const label = ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('workEffortCategoryId', appl.workEffortCategoryId).one()
-                    if (label?.categoryTypeEnumId === 'WcatLabel') labelList.push({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId,
-                        colorName: label.colorName || 'grey'})
-                }
+                for (const label of ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').onItems([item]).get(workEffortId) || [])
+                    labelList.push({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId, colorName: label.colorName || 'grey'})
                 // the roll-up and the sub-items
                 const tree = (parameters) => ec.service.sync().name('mantle.work.ProjectServices.get#WorkItemTree').parameters(parameters).call() || {}
                 const own = Array.from(tree({workEffortIds: [workEffortId]}).workItemList || [])[0] || {}
@@ -1049,13 +1042,9 @@ along with this software (see the LICENSE.md file). If not, see
                     totalEstimatedText: hours(own.totalEstimatedWorkTime), totalRemainingText: hours(own.totalRemainingWorkTime), totalActualText: hours(own.totalActualWorkTime),
                     totalBudgetText: hours(own.totalBudget), itemCount: own.itemCount || 0, doneCount: own.doneCount || 0, percentDone: own.percentDone}
                 // a client contact (impl-projects.md P10b): the hours logged only when the project shares its hours with it
-                if (ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')) {
-                    let shareHours = []
-                    ec.message.pushErrors()
-                    try { shareHours = Array.from(ec.service.sync().name('mantle.work.ProjectServices.get#ClientProjectInfo').call()?.shareHoursProjectIds || []) }
-                    catch (err) { shareHours = [] } finally { ec.message.clearErrors(); ec.message.popErrors() }
-                    if (!shareHours.includes(item.rootWorkEffortId)) Object.assign(rollup, {actualText: '', totalActualText: '', budgetText: '', totalBudgetText: ''})
-                }
+                const sharedHours = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').sharedHours()
+                const hoursKept = sharedHours && !sharedHours.has(item.rootWorkEffortId)
+                if (hoursKept) Object.assign(rollup, {actualText: '', totalActualText: '', budgetText: '', totalBudgetText: ''})
                 const level = tree({parentWorkEffortId: workEffortId})
                 const decorated = {}
                 const rows = Array.from(level.workItemList || [])
@@ -1063,7 +1052,8 @@ along with this software (see the LICENSE.md file). If not, see
                     decorated[row.workEffortId] = row
                 subItemList = rows.map((row) => Object.assign({}, decorated[row.workEffortId] || {}, {parentWorkEffortId: row.parentWorkEffortId}))
                 subItemTotals = Object.assign({}, level.totals || {}, {totalEstimatedText: hours(level.totals?.totalEstimatedWorkTime),
-                    totalRemainingText: hours(level.totals?.totalRemainingWorkTime), totalActualText: hours(level.totals?.totalActualWorkTime)})
+                    totalRemainingText: hours(level.totals?.totalRemainingWorkTime), totalActualText: hours(level.totals?.totalActualWorkTime)},
+                    hoursKept ? {totalActualWorkTime: null, totalActualText: '', totalBudget: null} : null)
                 // relations both ways: the kind as this item reads it
                 const kinds = {WeatDependsOn: ['Blocked by', 'Blocks'], WeatRelatesTo: ['Relates to', 'Relates to'], WeatDuplicates: ['Duplicates', 'Duplicated by'],
                     WeatCausedBy: ['Caused by', 'Causes'], WeatClone: ['Clones', 'Cloned by'], WeatBasedOn: ['Based on', 'Basis of'], WeatIndependentOf: ['Independent of', 'Independent of']}

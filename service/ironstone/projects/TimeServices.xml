@@ -1055,7 +1055,8 @@ along with this software (see the LICENSE.md file). If not, see
             projectTime = {hours: totals.hours, hoursText: n(totals.hours), billableText: n(totals.billableHours), nonBillableText: n(totals.nonBillableHours),
                 billablePct: pct(totals.billableHours, totals.hours), estimateText: estimate == null ? '' : n(estimate), estimatePct: estimate ? pct(totals.hours, estimate) : null,
                 overEstimate: estimate != null && totals.hours > estimate, entryCount: totals.entryCount || 0,
-                ratesShown: !!out.ratesShown, clientAmountText: out.ratesShown ? money(totals.clientAmount) : '', vendorAmountText: out.ratesShown ? money(totals.vendorAmount) : '',
+                ratesShown: !!out.ratesShown, clientAmountText: out.ratesShown ? money(totals.clientAmount) : '', vendorAmountText: !out.ratesShown ? ''
+                    : totals.vendorAmountHidden ? L("not shown: employees' pay is in it") : money(totals.vendorAmount),
                 byPerson: Array.from(totals.byPerson || []).map((row) => Object.assign({}, row, {hoursText: n(row.hours), billableText: n(row.billableHours), pct: pct(row.hours, totals.hours)})),
                 byWorkType: Array.from(totals.byWorkType || []).map((row) => Object.assign({}, row, {hoursText: n(row.hours), pct: pct(row.hours, totals.hours)})),
                 byItem: Array.from(totals.byItem || []).slice(0, 15).map((row) => Object.assign({}, row, {hoursText: n(row.hours), estimateText: row.estimate == null ? '' : n(row.estimate),

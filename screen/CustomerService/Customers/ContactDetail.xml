@@ -46,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="consentListSet" location="component://mr-boss/template/ConsentRecord.xml"/>
     <!-- P15: Invite to support (template/CustomerServiceSupportInvite.xml), SUPPORT_CONTACT_INVITE holders only -->
     <transition-include name="inviteSupportContact" location="component://mr-boss/template/CustomerServiceSupportInvite.xml"/>
+    <transition-include name="endOutsideContact" location="component://mr-boss/template/OutsideContacts.xml"/>
     <actions>
         <service-call name="ironstone.customerservice.CustomerServices.check#ServiceContact" out-map="serviceContact"
                 transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, partyId:partyId}"/>
@@ -76,6 +77,11 @@ along with this software (see the LICENSE.md file). If not, see
                             parameter-map="{customerPartyId:serviceContact.customerPartyId}"/>
                 </container>
                 <section-include name="CustomerServiceSupportInvite" location="component://mr-boss/template/CustomerServiceSupportInvite.xml"/>
+                <!-- the contacts who see the record on the public pages, and End access (template/OutsideContacts.xml) -->
+                <section name="ContactOutsideContacts">
+                    <actions><set field="outsideContactsFor" from="{outsidePartyId: serviceContact.customerPartyId, contactPartyId: partyId}"/></actions>
+                    <widgets><section-include name="OutsideContacts" location="component://mr-boss/template/OutsideContacts.xml"/></widgets>
+                </section>
                 <section-include name="ContactRecordSection" location="component://mr-boss/template/ContactRecord.xml"/>
             </widgets>
         </section>

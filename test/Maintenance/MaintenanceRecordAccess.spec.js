@@ -261,6 +261,14 @@ feature(
                         })
                     )
                 )
+            const draft = () =>
+                system(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", ids.draftProcedureId).one())
+            const before = draft().description
+            const authorChanges = change(users.author)
+            const stored = draft().description
+            system(() =>
+                call("update#mantle.work.effort.WorkEffort", {workEffortId: ids.draftProcedureId, description: before})
+            )
             return {
                 author: check(users.author),
                 approver: check(users.approver),
@@ -269,7 +277,8 @@ feature(
                 tech: check(users.tech),
                 retail: check(users.retailPlanner),
                 workOrder: check(users.author, ids.inProgressOrderId),
-                authorChanges: change(users.author),
+                authorChanges,
+                stored,
                 plannerChanges: change(users.planner),
                 retailChanges: change(users.retailPlanner)
             }
@@ -282,6 +291,7 @@ feature(
             // a work order is no procedure
             out.workOrder.includes("RECORD_UNAVAILABLE")
             out.authorChanges == ""
+            out.stored == "Before each trip"
             out.plannerChanges.includes("PERMISSION_DENIED")
             out.retailChanges.includes("PERMISSION_DENIED") || out.retailChanges.includes("RECORD_UNAVAILABLE")
         }
