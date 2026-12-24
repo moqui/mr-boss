@@ -1,0 +1,290 @@
+// The custom fields of records on BOSS's screens (mr-moqui docs/data/Custom-Fields.md): where each record shows them and who may
+// change them there. The definitions, the limits to groups, the checks of a value and the history are the framework's.
+//
+// A place is a record's page in an app, by its path under the apps root. A field that is defined for a place is on that page, on the
+// app's forms of the record and in its list, which all name the place as their screen-path; a field for no place is on every one.
+// A place is about where a field is shown and keeps nothing secret.
+//
+// Nothing here is authority but requireChange, which each save asks: the record as its page checks it, by the rule of the
+// record's own changes. Such a field is the company's own note and no agreed term, so an approved order's or an issued invoice's
+// changes too.
+const {find, one, blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const L = (words, values) => ec.resource.expand(words, "", values || {})
+const PARTY = "mantle.party.Party"
+const PRODUCT = "mantle.product.Product"
+const INVOICE = "mantle.account.invoice.Invoice"
+const REQUEST = "mantle.request.Request"
+const EMPLOYMENT = "mantle.humanres.employment.Employment"
+
+// What people call a record of each
+const RECORD_LABELS = {
+    [PARTY]: "Customer or contact",
+    [PRODUCT]: "Product",
+    [INVOICE]: "Invoice",
+    [REQUEST]: "Case",
+    [EMPLOYMENT]: "Employee"
+}
+
+const denied = (reason, message) =>
+    ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js").denied(reason, message)
+// A check of an app or of Mantle that is a service: its answer, its refusal thrown
+function asked(name, parameters) {
+    const out = ec.service.sync().name(name).parameters(parameters).call() || {}
+    if (!ec.message.hasError()) return out
+    const refusal = ec.message.getErrorsString()
+    ec.message.clearErrors()
+    throw new Error(refusal)
+}
+// A person or an organization, by the rule for who corrects its name and contact information
+const partyEdit = (check, appRoot, recordType) => (partyId, inSave) => {
+    if (check && inSave) asked(check, {appRoot, recordType, recordId: partyId})
+    ec.resource.script("component://mr-mantle/service/mantle/party/PartyNotes.js").requirePartyEdit(partyId, true)
+}
+
+// By path: the entity; the name of its records there, in the plural; isOffered, false where no field is defined for it alone; back,
+// what the page's address needs, of the record (its key when left out); requireChange(id, inSave), which refuses who may not change the record there. With inSave it checks that the user sees the record
+// in the app too, and locks it; a page that asks has checked that.
+const PLACES = {
+    "Sales/Accounts/Customer360": {
+        entityName: PARTY,
+        records: "Customers",
+        back: ({partyId}) => ({customerPartyId: partyId}),
+        requireChange: partyEdit("ironstone.sales.ContextServices.check#Record", "Sales", "account")
+    },
+    "Sales/Accounts/ContactDetail": {
+        entityName: PARTY,
+        records: "Contacts",
+        requireChange: partyEdit("ironstone.sales.ContextServices.check#Record", "Sales", "contact")
+    },
+    "CustomerService/Customers/Customer360": {
+        entityName: PARTY,
+        records: "Customers",
+        back: ({partyId}) => ({customerPartyId: partyId}),
+        requireChange: partyEdit("ironstone.customerservice.AccessServices.check#Record", "CustomerService", "customer")
+    },
+    "Accounting/Receivables/Customer360": {
+        entityName: PARTY,
+        records: "Customers",
+        back: ({partyId}) => ({customerPartyId: partyId}),
+        requireChange: partyEdit(null)
+    },
+    "Accounting/Receivables/InvoiceDetail": {
+        entityName: INVOICE,
+        records: "Customer invoices",
+        back: ({invoiceId, fromPartyId}) => ({invoiceId, recordId: invoiceId, organizationPartyId: fromPartyId}),
+        requireChange: (invoiceId, inSave) => {
+            ec.resource
+                .script("component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js")
+                .writeInvoice({invoiceId}, inSave)
+        }
+    },
+    "CustomerService/Cases/CaseDetail": {
+        entityName: REQUEST,
+        records: "Cases",
+        back: ({requestId}) => ({requestId, tab: "overview"}),
+        requireChange: requestId => {
+            const service = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
+            service.requireCaseEdit(service.required(), requestId)
+        }
+    },
+    "People/Employees/Employee360": {
+        entityName: EMPLOYMENT,
+        records: "Employees",
+        back: ({partyRelationshipId}) => ({
+            partyRelationshipId,
+            partyId: one("mantle.party.PartyRelationship", {partyRelationshipId})?.fromPartyId
+        }),
+        requireChange: partyRelationshipId => {
+            if (!asked("mantle.humanres.PeopleServices.check#EmploymentAccess", {partyRelationshipId}).canEdit)
+                denied("PERMISSION_DENIED", "Changing an employment needs HR editing at its employer")
+        }
+    }
+}
+const appOf = path => String(path).split("/")[0]
+// Product 360 in each app that shows it; the catalog's own check knows the apps that change it
+const PRODUCT_PATHS = [
+    "Products/Products/Product360",
+    "Commerce/Merchandising/Product360",
+    "Sales/Products/Product360",
+    "CustomerService/Availability/Product360",
+    "Purchasing/Products/Product360",
+    "Warehouse/Inventory/Product360",
+    "Manufacturing/BillsOfMaterials/Product360",
+    "Maintenance/Equipment/Product360",
+    "Accounting/Records/Product360"
+]
+// Those where the catalog is edited, the only ones that are offered for a field: on the others nobody could fill it
+const CATALOG_APPS = ["Products", "Commerce", "Maintenance"]
+const paths = () => [...Object.keys(PLACES), ...PRODUCT_PATHS]
+const productPlace = path => ({
+    entityName: PRODUCT,
+    records: "Products",
+    isOffered: CATALOG_APPS.includes(appOf(path)),
+    requireChange: productId => {
+        const parameters = {appRoot: appOf(path), recordId: productId, need: "catalogEdit", checkOnly: true}
+        if (!asked("ironstone.products.CatalogServices.get#CatalogRecord", parameters).record)
+            denied("PERMISSION_DENIED", "Changing a product needs catalog editing in an app that has it")
+    }
+})
+// What is at a path; null when it is no place
+const placeAt = path => (Object.hasOwn(PLACES, path) ? PLACES[path] : PRODUCT_PATHS.includes(path) ? productPlace(path) : null)
+
+const keyOf = entityName => ec.entity.getEntityDefinition(entityName).getPkFieldNames()[0]
+// The place of a record of the entity in the app; null when the app has none. An app has one place for an entity, the first.
+const placeOf = (entityName, appRoot) =>
+    paths().find(path => appOf(path) === appRoot && placeAt(path).entityName === entityName) || null
+
+// Whether requireChange lets the user change the record there, without an error left behind.
+function mayChange(path, id) {
+    ec.message.pushErrors()
+    try {
+        placeAt(path).requireChange(id, false)
+        return !ec.message.hasError()
+    } catch (error) {
+        if (!error.moquiRefusal)
+            ec.logger.warn(`Whether ${path} ${id} may be changed is not known, so it is shown to read: ${error.message}`)
+        return false
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+
+// What the box of a record's page shows: {path, record, readOnly}; null when the user sees no field of the record there, which
+// reads nothing while none is defined. The page has checked that the user sees the record.
+function shownAt(path, id) {
+    if (!path || blank(id)) return null
+    const {entityName} = placeAt(path)
+    const here = Array.from(ec.entity.getCustomFields(entityName)).filter(
+        ({ended, screens}) => !ended && (!screens.length || screens.includes(path))
+    )
+    if (!here.length) return null
+    const record = find(entityName, {[keyOf(entityName)]: id})
+        .useCache(false)
+        .one()
+    const fields = here.filter(
+        ({typeFieldName, recordTypes}) => !typeFieldName || !recordTypes.length || recordTypes.includes(record?.[typeFieldName])
+    )
+    if (!record || !fields.length) return null
+    return {path, record, readOnly: !fields.some(field => field.mayChange) || !mayChange(path, id)}
+}
+
+const shown = (entityName, appRoot, id) => shownAt(placeOf(entityName, appRoot), id)
+
+// Saves what the box's form posted, for one who may change the record at the place the form was on: {back}, the parameters of
+// the page. The app is the one the form was sent to, so a place of another app is none.
+function store({appRoot, values}) {
+    const path = String(values?.customFieldsScreen || "")
+    const place = appOf(path) === appRoot ? placeAt(path) : null
+    if (!place) denied("PLACE_UNAVAILABLE", "This page has no fields to save")
+    const key = keyOf(place.entityName)
+    const id = values[key]
+    if (blank(id)) denied("RECORD_UNAVAILABLE", "The record is not named")
+    place.requireChange(id, true)
+    requireReach(place.entityName, one(place.entityName, {[key]: id}), values)
+    // its refusals are of the fields by name, so they stay as they are
+    ec.service
+        .sync()
+        .name("org.moqui.impl.CustomFieldServices.store#CustomFieldValues")
+        .parameters({entityName: place.entityName, primaryKey: {[key]: id}, values, screenPath: path})
+        .call()
+    const record = one(place.entityName, {[key]: id})
+    return {back: place.back ? place.back(record) : {[key]: id}}
+}
+
+// ===== the people a field names =====
+
+const partyNotes = () => ec.resource.script("component://mr-mantle/service/mantle/party/PartyNotes.js")
+const partyOf = (type, id) => (type === "CftUser" ? one("moqui.security.UserAccount", {userId: id})?.partyId : id)
+// Whether the user may choose the user or party: one they read, as the page then shows its name
+const reaches = (type, id) => {
+    const partyId = partyOf(type, id)
+    return !blank(partyId) && partyNotes().reads(partyId)
+}
+// Refuses a user or party that the user may not choose, in the words of one that is not there; what the record has now stays.
+function requireReach(entityName, record, values) {
+    for (const {key, name, type} of Array.from(ec.entity.getCustomFields(entityName))) {
+        const id = blank(values[name]) || !["CftUser", "CftParty"].includes(type) ? null : String(values[name])
+        if (!id || id === record?.customFields?.[key]) continue
+        // a username, which the framework takes too
+        const userId = type === "CftUser" && (one("moqui.security.UserAccount", {username: id})?.userId || id)
+        if (!reaches(type, userId || id))
+            denied("RECORD_UNAVAILABLE", L(type === "CftUser" ? "There is no user ${id}" : "There is no party ${id}", {id}))
+    }
+}
+// The users or parties that a field may name, as a drop-down's options (options-transition of auto-fields-custom)
+function recordOptions({type, term}) {
+    const words = String(term || "").trim()
+    if (type === "CftUser") {
+        const found = asked("ironstone.shared.ChatterServices.search#Users", {term: words, limit: 20}).userList || []
+        return {optionList: Array.from(found, ({value, label}) => ({value, label}))}
+    }
+    if (type !== "CftParty") return {optionList: []}
+    const factory = ec.entity.conditionFactory
+    const named = ["organizationName", "firstName", "lastName", "pseudoId"].map(name =>
+        factory.makeCondition(name, "contains", words, false, true)
+    )
+    const query = ec.entity.find("mantle.party.PartyDetail").condition("disabled", "not-equals", "Y", true)
+    if (words) query.condition(factory.makeCondition(named, "or"))
+    const rows = Array.from(query.orderBy("^organizationName,^firstName,^lastName").limit(60).list())
+    return {
+        optionList: rows
+            .filter(({partyId}) => reaches(type, partyId))
+            .slice(0, 20)
+            .map(row => ({value: row.partyId, label: ec.resource.expand("PartyNameTemplate", "", row.getMap())}))
+    }
+}
+
+// ===== who defines the fields of an app =====
+
+// The apps with a place: their title, and the permission that changes the app's settings
+const APPS = {
+    Accounting: ["Accounting", "ACCOUNTING_ADMIN"],
+    Commerce: ["Commerce", "COMMERCE_STORE_EDIT"],
+    CustomerService: ["Customer Service", "SUPPORT_POLICY_EDIT"],
+    Maintenance: ["Maintenance", "MAINTENANCE_SETTINGS_EDIT"],
+    People: ["People", "PEOPLE_CONFIGURE"],
+    Products: ["Products", "PRODUCT_CATALOG_ADMIN"],
+    Sales: ["Sales", "SALES_CONFIGURE"]
+}
+const appAccess = () => ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
+const holds = permission => ec.resource.script("component://mr-mantle/service/mantle/Access.js").has(permission)
+// Whether the user changes the app's settings, or every custom field: Settings shows them the tab
+const changesSettings = app => ec.user.hasPermission("CUSTOM_FIELD_ADMIN") || holds(APPS[app][1])
+// What get#ManagedScreens answers for every app of BOSS at once, whichever app asks: the places the user may define fields for,
+// all of them for a general administrator, each one they can open, and the groups that Admin has for those apps.
+function managedScreens() {
+    const all = ec.user.hasPermission("CUSTOM_FIELD_ADMIN")
+    const apps = Object.keys(APPS).filter(
+        app => all || (changesSettings(app) && appAccess().mayOpen(app + "/Settings/CustomFields"))
+    )
+    const places = paths().filter(
+        path => apps.includes(appOf(path)) && placeAt(path).isOffered !== false && appAccess().mayOpen(path)
+    )
+    const bundles = apps.length
+        ? Array.from(
+              find("moqui.security.CapabilityBundle")
+                  .condition(
+                      "appName",
+                      "in",
+                      apps.map(app => APPS[app][0])
+                  )
+                  .list()
+          )
+        : []
+    const groupIds = bundles.filter(({disabled}) => disabled !== "Y").map(({userGroupId}) => userGroupId)
+    const groups = groupIds.length
+        ? Array.from(find("moqui.security.UserGroup").condition("userGroupId", "in", groupIds).list())
+        : []
+    const labelOf = path =>
+        L("${records} in ${app}", {records: L(placeAt(path).records), app: L(APPS[appOf(path)]?.[0] || appOf(path))})
+    return {
+        screenList: places.map(path => ({screenPath: path, label: labelOf(path), entityNames: [placeAt(path).entityName]})),
+        screenLabels: Object.fromEntries(paths().map(path => [path, labelOf(path)])),
+        groupList: groups.map(({userGroupId, description}) => ({userGroupId, label: L(description || userGroupId)})),
+        recordLabels: Object.fromEntries(Object.entries(RECORD_LABELS).map(([entityName, label]) => [entityName, L(label)]))
+    }
+}
+
+const operations = {store, recordOptions, managedScreens}
+;({paths, placeAt, appOf, placeOf, shownAt, shown, changesSettings, execute: (op, parameters) => operations[op](parameters)})

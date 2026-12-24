@@ -22,6 +22,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="recordId"/>
     <parameter name="invoiceId"/>
+    <!-- the custom fields of the record (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <actions>
         <!-- InvoiceDetail's actions read the invoice when it renders with the tab -->
         <if condition="receivable == null">
@@ -31,6 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new"
                     ignore-error="true"/>
         </if>
+        <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                .shown('mantle.account.invoice.Invoice', appRoot, recordFound ? receivable.invoiceId : null)"/>
     </actions>
     <widgets>
         <section name="InvoiceOverview" condition="recordFound">
@@ -78,6 +83,10 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-single>
                     </box-body>
                 </container-box>
+                <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+                    <custom-fields entity-name="mantle.account.invoice.Invoice" record="recordFields.record" screen-path="${recordFields.path}"
+                            read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+                </box-body></container-box>
                 <!-- Big-Reviews1 6.5: the due schedule, when the terms split the amount or offer a discount -->
                 <section-include name="DueSchedule" location="component://mr-boss/template/AccountingDocuments.xml"/>
                 <section name="InvoiceDeliveries" condition="receivable.deliveryRecipients.length">

@@ -30,6 +30,9 @@ along with this software (see the LICENSE.md file). If not, see
     <subscreens default-item="Readiness" always-use-full-path="true">
         <!-- a manager keeps teams alone, so lands there -->
         <conditional-default condition="ec.user.userId &amp;&amp; !ec.user.hasPermission('SALES_CONFIGURE')" item="Teams"/>
+        <!-- the custom fields of the app's records, for who changes its settings (RecordFields.js) -->
+        <subscreens-item name="CustomFields" location="component://mr-boss/screen/Shared/CustomFields.xml" menu-title="Custom fields" menu-index="30"
+                menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').changesSettings('Sales')"/>
     </subscreens>
     <widgets>
         <subscreens-menu id="SalesSettingsTabs" type="tab"/>

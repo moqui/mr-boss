@@ -26,6 +26,9 @@ along with this software (see the LICENSE.md file). If not, see
                 menu-title="Feedback forms" menu-index="13"/>
         <subscreens-item name="FeedbackFormDetail" location="component://mr-boss/screen/Shared/SurveyFormDetail.xml"
                 menu-include="false"/>
+        <!-- the custom fields of the app's records, for who changes its settings (RecordFields.js) -->
+        <subscreens-item name="CustomFields" location="component://mr-boss/screen/Shared/CustomFields.xml" menu-title="Custom fields" menu-index="30"
+                menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').changesSettings('CustomerService')"/>
     </subscreens>
     <widgets>
         <subscreens-menu id="CustomerServiceSettingsTabs" type="tab"/>

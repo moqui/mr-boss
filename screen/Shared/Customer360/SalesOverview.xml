@@ -24,11 +24,16 @@ along with this software (see the LICENSE.md file). If not, see
     <condition><expression>appRoot == 'Sales'</expression></condition>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <transition-include name="setAccountManager" location="component://mr-boss/template/SalesAccounts.xml"/>
+    <!-- the custom fields of the record (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <actions>
         <set field="managerRows" from="customerDetail?.managers || []"/>
         <set field="childRows" from="customerDetail?.children || []"/>
         <set field="canTake" from="!!customerDetail?.canEdit &amp;&amp; !customerDetail?.canManage &amp;&amp; !managerRows.length
                 &amp;&amp; !!customerDetail?.organizationPartyId &amp;&amp; !!sales.partyId"/>
+        <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                .shown('mantle.party.Party', appRoot, customerFound ? customerPartyId : null)"/>
     </actions>
     <widgets>
         <section name="SalesOverviewTab" condition="customerFound">
@@ -112,6 +117,10 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
+                <container-box condition="recordFields"><box-header title="Other details"/><box-body>
+                    <custom-fields entity-name="mantle.party.Party" record="recordFields.record" screen-path="${recordFields.path}"
+                            read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+                </box-body></container-box>
                 <section name="SalesAccountNotes" condition="customerDetail.comments">
                     <widgets>
                         <container-box>
