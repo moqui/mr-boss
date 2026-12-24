@@ -52,7 +52,8 @@ Under **More**, what you may do with this order:
   hold is Accounting's.
 - **Cancel order** cancels all of it, with a reason; **Cancel what is left** what has not shipped, and what was shipped
   and billed stays. Nothing is charged, voided or refunded by it: Accounting does that. Money already taken that is left
-  over pays the order's unpaid invoices that are not disputed, and the page says what no invoice has. A payment
+  over pays the order's unpaid invoices that are not disputed, and the page says what no invoice has. Money that waits, as its
+  posting is in the error journal or a person took it off an invoice, pays nothing yet, and no other card is charged for what it covers. A payment
   authorized for a cancelled part is not charged; Accounting releases it. An approved order nothing has shipped of is cancelled by a
   proposed change.
 - **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is
