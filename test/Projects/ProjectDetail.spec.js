@@ -158,7 +158,9 @@ feature("ProjectDetail renders in qvt with its title row, numbers, tabs and the 
         !joe.broken
         !joe.output.includes("Post update")
         !joe.output.includes("Budget used")
-        !joeOverview.broken
+        // a member who does not manage it has the boxes too
+        joeOverview.errors == ""
+        joeOverview.output.includes("Next milestones and releases") && joeOverview.output.includes("Recent activity")
         !joeOverview.output.includes("Time and budget")
         hidden.output.includes("is not available")
         joeSettings.status != 200 || joeSettings.output.includes("not authorized") || joeSettings.errors != ""
