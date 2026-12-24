@@ -66,8 +66,6 @@ feature("two people at an opportunity see each other, and one applies what the o
         const name = "Fabrikam line " + Date.now()
         button(sales, "Edit") == true
         sales.fill("input[name=opportunityName]", name)
-        // its 65,000 is not shown by a number input, which takes no separators, and would be refused as it is
-        sales.fill("input[name=estimatedAmount]", "650")
         shows(john, ".m-watch-person", "editing")
         sales.locator("[role=dialog]").getByRole("button", {name: "Save", exact: true}).click()
         shows(john, ".m-watch-notice", "Sales Administrator changed what this page shows")
