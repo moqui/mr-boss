@@ -239,6 +239,9 @@ along with this software (see the LICENSE.md file). If not, see
                     // (check#ContactAccess canEditIdentity; impl-sales P4, F98)
                     canEditIdentity = !!access.canEditIdentity
                     isPersonal = !!access.isPersonal
+                    // a personal contact with a bank account takes it to the directory party it is linked to: who links it is asked
+                    // to confirm who they are (merge#Parties)
+                    linkAsks = !!access.isMine && ec.resource.script('component://mr-mantle/service/mantle/party/PartyMerge.js').paidByBank([recordPartyId])
                     // the chatter column beside the overview on a wide full screen; in the split's pane and below 1440 px a tab
                     chatterColumn = !inSplit
                     // two columns of boxes: from 1024 px on the full screen, from 1440 px in the split's narrower pane
@@ -327,6 +330,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- the record for the shell: quick create's link chip, the activity kind; the side list's selection in the split -->
                     <context record-entity="mantle.party.Party" record-id="${recordPartyId}" title="${record.name}" selection-form="${inSplit ? 'ContactRows' : ''}"/>
 
+                    <section name="ConfirmLink" condition="linkAsks"><widgets>
+                        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
+                    </widgets></section>
                     <!-- ===== the header card (style-guide §3.3): the avatar, name, star and caption, the actions at their right; the banners under it ===== -->
                     <container style="m-record-header m-contact-header">
                         <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
@@ -415,7 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="ContactLinkDialog" button-text="Link to a directory party" icon="sym_o_link" width="560" title="Link to a directory party"
                                             condition="access.isMine">
                                         <label type="p" text="Make this personal contact a directory contact your organization sees, or merge it into a directory party that is the same person or organization." style="m-muted"/>
-                                        <form-single name="ContactLinkForm" transition="contactLink">
+                                        <form-single name="ContactLinkForm" transition="contactLink" recent-auth="${linkAsks}">
                                             <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
                                             <field name="targetPartyId"><default-field title="Directory party (empty: this contact joins the directory)">
                                                 <drop-down allow-empty="true"><dynamic-options transition="contactSearch" server-search="true" min-length="2"

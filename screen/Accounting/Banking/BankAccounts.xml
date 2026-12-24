@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="text"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <!-- hemp: mr-boss:outline/BankAccounts#ecxtu -->
     <transition name="createBankAccount" method="post">
         <actions>
@@ -51,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                 {detailParameters:{paymentMethodId:row.paymentMethodId, organizationPartyId:organizationPartyId}}))"/>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
         <label text="Choose an organization to see its bank accounts." type="p" condition="!organizationPartyId"/>
         <section name="BankAccountList" condition="organizationPartyId">
@@ -71,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 disable-condition="!banks.canReconcile"
                                 disable-message="Needs bank reconciliation access, which an administrator can grant.">
                             <!-- hemp: mr-boss:outline/BankAccounts#ecxtu -->
-                            <form-single name="AddBankAccount" transition="createBankAccount">
+                            <form-single name="AddBankAccount" transition="createBankAccount" recent-auth="true">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field>
                                         <hidden/>

@@ -32,6 +32,9 @@ calls for:
 - **Resume execution**: shown when an execution did not finish, with the reason in the header. Suppliers already paid
   are not paid again.
 
+Approve run, Execute run, Resume execution and the first download of the bank file ask for your password when you signed in
+more than five minutes ago.
+
 The totals are To pay, Bills, Discounts taken, Left out and Failed. Bills in the run lists each bill with its supplier,
 the bank account it pays to, due date, open amount, discount and the date the discount is open through, the amount to
 pay and, once executed, its payment (with the check number) and result. Leave out takes a bill out of the run with a

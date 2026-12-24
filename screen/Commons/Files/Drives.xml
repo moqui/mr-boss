@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/Drives#eijya -->
     <transition name="createDrive" method="post">
         <service-call name="ironstone.commons.DriveServices.create#SharedDrive" in-map="{driveName:driveName, description:description, storage:(storage || 'folder'),
-                quotaMb:(quotaMb || null), memberUserIds:(memberUserIds || null), memberPermissionEnumId:(memberPermissionEnumId || 'RdpEdit')}" out-map="createOut"/>
+                quotaMb:(quotaMb || null), quotaFiles:(quotaFiles || null), memberUserIds:(memberUserIds || null), memberPermissionEnumId:(memberPermissionEnumId || 'RdpEdit')}" out-map="createOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">${createOut.message}</message></if></actions>
         <default-response url="."/>
     </transition>
@@ -82,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <option key="RdpView" text="View"/><option key="RdpEdit" text="Edit (add, change, share)"/><option key="RdpManage" text="Manage the drive"/></radio>
                     </default-field></field>
                     <field name="quotaMb"><default-field title="Quota in MB (empty for none)"><text-line size="10"/></default-field></field>
+                    <field name="quotaFiles"><default-field title="Most files (empty for no limit)"><text-line size="10" input-type="number"/></default-field></field>
                     <field name="submitButton"><default-field title="Create"><submit/></default-field></field>
                 </form-single>
             </container-dialog>

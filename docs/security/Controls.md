@@ -111,6 +111,24 @@ A field is read and changed with its record, by the permission for the record, b
 | The active organization | Every application | Narrows what is read and written |
 | The time since the sign-in | Actions that need a recent one ([Recent-Auth](https://github.com/moqui/mr-moqui/blob/master/docs/security/Recent-Auth.md)) | Asks for a sign-in again |
 
+## Scripts from another host
+
+No page of BOSS loads a script, style, font or frame from another host, but one, and only where the deployer turned it on:
+Google's reCAPTCHA (`https://www.google.com/recaptcha/api.js`), on a public request form (`/r/<token>`) that asks for a
+check (`captcha`), once the site key preference is set. None is set as shipped.
+
+The decision to take it unpinned and with no hash: Google serves one address, with no version in it, and changes what is
+behind it, so a hash would break the form at the next change; and a copy kept here does not work, as the check is
+Google's. What a deployment that sets the key accepts: the script runs in a page of the business host, so it could act as
+whoever is signed in there in the same browser, and Google sees each visitor of the form. What the form has without it: a
+rate limit for each client and address, a field that only a robot fills, and the limits on its files. Set the key
+only when those do not hold the spam off. Nothing else is to be set: the content policy names Google's hosts on that form's
+page alone, and only with a key (the framework's `PublicShell.xml`), so leave the policy of the other pages as it is.
+
+A payment provider's browser script (Authorize.Net's Accept.js, PayTrace's Protect.js) is loaded by no page here. Mantle's REST
+answers its address to a checkout page of the deployer's own, which has the same choice to make: both are served without a
+version, and the card rules want them from the provider's host, on a page that shows nothing else.
+
 ## Records of events
 
 Besides the framework's [logs](https://github.com/moqui/mr-moqui/blob/master/docs/security/Logs.md):

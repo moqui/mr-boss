@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // john.doe's time zone for every date here, whatever the server's is (a data load has no user)
             const account = ec.entity.find('moqui.security.UserAccount').condition('userId', 'EX_JOHN_DOE').disableAuthz().one()
-            const zone = account?.timeZone || 'US/Central'
+            const zone = ec.resource.script('component://framework/service/org/moqui/impl/AccountFields.js').zoneOf(account) || 'US/Central'
             const signedIn = !!ec.user.userId
             const previousZone = ec.user.timeZone
             if (!signedIn && zone !== previousZone) ec.user.setTimeZone(zone)

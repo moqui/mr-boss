@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="saveIdentification" location="component://mr-boss/template/AccountingFinanceDetails.xml"/>
     <transition-include name="saveTaxRegistration" location="component://mr-boss/template/AccountingFinanceDetails.xml"/>
     <transition-include name="saveFinanceBank" location="component://mr-boss/template/AccountingFinanceDetails.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <actions>
         <!-- Supplier360's actions read the supplier when it renders with the tab -->
         <if condition="supplierDetail == null &amp;&amp; organizationPartyId">
@@ -42,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="financeFound" from="supplierFound"/>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <section-include name="FinanceDetails" location="component://mr-boss/template/AccountingFinanceDetails.xml"/>
     </widgets>
 </screen>
