@@ -491,7 +491,7 @@ project with sub-projects (`parentWorkEffortId`); there is no separate portfolio
 | --- | --- | --- | --- | --- | --- | --- |
 | `ProjectStart` | wizard step | What and for whom | template (blank or one of Settings/Templates, with what it brings), name, key, purpose, client, manager (me), start, target date, visibility (all internal users, members only), program | key suggested from the name (the first letters of its words) when left empty; template as cards by `render-mode` | `create#Project`; from a template `mantle.work.ProjectServices.clone#Project` (`deepClone`, ids prefixed with the new key, dates moved to the start date) | `FindProject` `NewProject`; `EditProject` `CloneProject`; OpenProject creation wizard and templates; ERPNext project template |
 | `ProjectTeamStep` | wizard step, editable rows | Who works on it | person or team, role (`RgpProject`), hours per week, from, thru | person `server-search`; role defaults from the template's members | `mantle.work.WorkEffortServices.add#WorkEffortParty`; `mantle.work.ResourceServices.create#Allocation` (new) | `Project/EditUsers` `AddUserAssignForm`; OpenProject members; Odoo project roles |
-| `ProjectModulesStep` | wizard step | How it works | modules (Backlog and sprints, Requests, Code, Docs, Time, Money, Client access), estimate in hours or points, work item flow (`Default` or `WorkEffortDevelopment`), repository (none, new on disk, new in the database, link one, mirror a URL for admins), documentation (none, in the repository, in the database) | checks for modules; repository as a `radio` with its fields shown by `visible-when` | `mantle.work.ProjectServices.store#ProjectSetting` (new); `mantle.work.GitServices.create#ProjectRepository`, `add#ProjectRepository`; `org.moqui.resource.WikiServices.create#WikiSpace` | Redmine project modules; OpenProject project modules and repository settings |
+| `ProjectModulesStep` | wizard step | How it works | modules (Backlog and sprints, Requests, Code, Docs, Time, Money, Client access), estimate in hours or points, work item flow (one that projects take: `Default`, `WorkEffortDevelopment`), repository (none, new on disk, new in the database, link one, mirror a URL for admins), documentation (none, in the repository, in the database) | checks for modules; repository as a `radio` with its fields shown by `visible-when` | `mantle.work.ProjectServices.store#ProjectSetting` (new); `mantle.work.GitServices.create#ProjectRepository`, `add#ProjectRepository`; `org.moqui.resource.WikiServices.create#WikiSpace` | Redmine project modules; OpenProject project modules and repository settings |
 | `ProjectMoneyStep` | wizard step | How it is paid for (Money on) | billing basis (time and materials, fixed price, milestones, not billed), hours budget (`totalTimeAllowed`), client budget (`totalClientCostAllowed`), the order line it fulfils, project client rates (person, position class or work type, rate) | order line `server-search` over open sales order items of the client | `update#Project`; `mantle.humanres.RateServices.create#RateAmount`; `OrderItemWorkEffort` (`entity`) | `EditProject` `EditProject` budget fields; Odoo service product tracking; ERPNext project costing |
 | `ProjectReview` | wizard step, read | The summary | everything chosen | | | style-guide §3.10 review step |
 
@@ -789,6 +789,7 @@ The `record-files` element over the project (design-drawers-commons §9 RecordFi
 | `ProjectGeneral` | single | The project's record | name, purpose, priority, visibility, status flow, client, vendor, program, start and target dates, description | client and vendor `server-search`; status through the flow | `update#Project` | `EditProject` `EditProject` |
 | `ProjectModules` | single | Tabs on or off | Backlog and sprints, Requests, Code, Docs, Time, Money, Client access | | `store#ProjectSetting` (new) | Redmine project modules |
 | `ProjectWorkItemSettings` | single | How work items behave | types offered, work item flow, estimate unit (hours, points), several active sprints (off; for teams sharing a project), new items shared with the client (yes, no), Fixes keywords complete items (on), a request completes when its work does (on) | | `store#ProjectSetting` | OpenProject per-project work-package settings; Redmine trackers per project |
+| `TypeFlows` | list, edited in place | The flow of each type | type, flow (the project's, or one that projects take) | the flow a select edited in place | `store#ProjectTypeFlows` (`WorkTypeFlow`) | Redmine workflow per tracker |
 | `ComponentList`, `AddComponent` | list, editable rows; dialog | Components | name, lead (someone who works on the project; a new item of it with no assignee is theirs), description, open items (the list), Close or Open again (a closed one is offered no more and stays on its items) | name, lead and description edited in place | `ironstone.projects.PlanningServices.get#ProjectComponents`, `add#ProjectComponent`, `update#ProjectComponent` over `mantle.work.ProjectServices.create#Component` and `update#Milestone` (`leadPartyId`, a `WorkEffortParty` `DefaultAssignee` of the component) | Redmine issue categories; Jira components |
 | `ProjectIntake` | single | How requests arrive | mail account and plus tag, public form on and its link (rotate), triage assignee, default request type, new requests become (requests, work items for internal senders) | | `store#ProjectSetting`; `mantle.request.RequestServices.create#IntakeToken` (new) | Odoo project email alias; Redmine mail handler |
 | `ProjectCodeSettings` | single | Code conventions | branch name pattern (`<KEY>-<n>-<words>`), merge request opened moves items to In Review, merged moves them to Complete, require a work item in commits to protected branches | | `store#ProjectSetting` | Git-Hosting "Projects and tasks" |
@@ -934,13 +935,17 @@ subtree's **roll-up**: its own plus all its descendants', cancelled items left o
 on a top-level item, as the baseline does, and covers its whole subtree (the roll-up sums budgets, so one deeper
 down would count twice). Start and due of a parent are its own; the Timeline draws the span of its subtree
 around them. Ranks (`sequenceNum`) order the children of one parent, so a tree reads in the order it was planned.
-**Status** follows the work item's flow, else its project's, else `Default` (as
-SimpleScreens `EditTask` resolves it). Two flows are offered: `Default` (In Planning, Approved, In Progress, On
+**Status** follows the work item's own flow, else its type's in the project (`WorkTypeFlow`), else its project's, else
+`Default`. Two flows are offered: `Default` (In Planning, Approved, In Progress, On
 Hold, Complete, Closed, Cancelled) and the new `WorkEffortDevelopment`, which adds In Review and In Testing between
 In Progress and Complete for software teams. The flow holds whatever changes the status (`WorkRules.js` in Mantle: the
 `WorkItemFlow` rule on WorkEffort, and the services that ask first); another flow's move does not open it, and other kinds of
-work keep to their own services. An item whose status its flow has not, after its project took another flow, goes to any open
-status of the flow. Complete and Cancelled ask for a resolution (`WerCompleted`,
+work keep to their own services. An item whose status its flow has not, after its project took another flow, or that no move
+leaves, goes to any open status of the flow but those that a kept move leads to. A move may be kept for roles on the project or on the item (`WorkFlowMoveRole`); the project's managers and
+an administrator of Projects make every move of the flow, and nobody one that it has not. Another type, project or flow of
+its own is no way round a kept move: once work on the item has begun, a manager gives it one. Nor is a role on the item: a manager
+says who is the reporter or the owner where a move is kept for them. A person makes an item in one of
+the flow's first statuses (`StatusFlowItem`), any open one when none is marked. Complete and Cancelled ask for a resolution (`WerCompleted`,
 `WerWontComplete`, `WerDuplicate`, `WerCannotReproduce`, `WerInsufficient`, `WerIncomplete`). **Priority** is
 1–9, shown in Commons' bands (high 1–3, normal 4–6, low 7–9) with the number kept. **Estimates** are hours by
 default, or story points when the project estimates in points; remaining and actual hours come from time entries
@@ -2507,9 +2512,14 @@ ProjectSettings. Global configuration defines and a project chooses among it, as
 
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
-| `FlowList` | list | Flows | flow, description, used by n projects | | `StatusFlow` (`entity`) | OpenProject workflows |
-| `FlowMatrix` | list, editable rows | Transitions | from status, to status, transition name, user group allowed | | `StatusFlowTransition` (`entity`) | Redmine workflow matrix |
-| `StatusList` | list, editable rows | Statuses | status, description, sequence, color | color from the brand set | `StatusItem` (`entity`) with `statusColor` | style-guide §5.2 color map; OpenProject statuses |
+| `FlowList` | list | The flows projects take | flow, used by n projects, offered or ended | | `get#Workflows`; `create#WorkFlow`, `update#WorkFlow` (`StatusFlow` with `WorkFlow`) | OpenProject workflows |
+| `FlowMatrix` | list, each row in a dialog | Moves | from status, to status, name, who may | the roles, on the project or the item, a multiple drop-down | `store#FlowTransition` (`StatusFlowTransition`, `WorkFlowMoveRole`) | Redmine workflow matrix |
+| `StatusList` | list, each row in a dialog | Statuses | status, sequence, color, new items start here | color from the brand set | `store#WorkStatus`, `delete#WorkStatus` (`StatusItem`), `set#FlowFirstStatus` (`StatusFlowItem`) | style-guide §5.2 color map; OpenProject statuses |
+
+- **Rules.** Statuses and flows are the server's, so a Projects administrator limited to no organization changes them; the others
+  read the page, which says which flows their projects may take. A new status is an open one, since Complete, Closed and
+  Cancelled tell done work in the closing rules, reports, requests and calendars. The Default flow is other work's too, so it
+  takes no roles and no first statuses.
 
 ### Labels
 

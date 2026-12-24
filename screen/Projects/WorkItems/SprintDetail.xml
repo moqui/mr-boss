@@ -85,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         isClosed = sprint.state === 'closed'
         stageStatusIds = ['WeInPlanning', 'WeInProgress', 'WeComplete']
         itemRows = sprint.rowList
+        boardFlowId = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').flowOfAll([sprint.rootWorkEffortId])
         // the list header's count (select-columns and the views): a list that is not paged sets it itself
         itemRowsCount = itemRows.length
         scopeRows = sprint.scopeChangeList
@@ -267,7 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <column><field-ref name="statusId"/><field-ref name="sizeText"/></column>
                             </columns>
                             <view-board group-field="statusId" card-title-field="workEffortName" card-fields="workEffortId,assigneePartyId,sizeText" key-fields="workEffortId"
-                                    transition="moveCard" all-rows="true"/>
+                                    transition="moveCard" status-flow-id="${boardFlowId}" all-rows="true"/>
                         </form-list>
                         <label type="p" text="No work items in this sprint: plan it on the Backlog." style="m-muted q-pa-sm q-mb-none" condition="!itemRows.length"/>
                     </box-body-nopad></container-box>
