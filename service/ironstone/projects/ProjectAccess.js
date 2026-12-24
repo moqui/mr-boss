@@ -13,4 +13,19 @@ function manager(path = "Projects/NewProject") {
     return managerGrant || (root.read && app.mayOpen("Projects/" + path, root.authzRows) &&
         ec.artifactExecution.isPermittedOwn("component://mr-boss/screen/Projects/" + path + ".xml", "AT_XML_SCREEN", "AUTHZA_ALL"))
 }
-;({manager})
+/* The projects whose worked hours the user may see: null for all of them, and for a client contact the set of those that share
+ * their hours with it (WstShareHours). None when they cannot be read. vis is get#VisibleProjectInfo's answer. */
+function hoursShared(vis) {
+    if (!vis?.isClient) return null
+    ec.message.pushErrors()
+    try {
+        const info = ec.service.sync().name("mantle.work.ProjectServices.get#ClientProjectInfo").call()
+        return new Set(ec.message.hasError() ? [] : Array.from(info?.shareHoursProjectIds || []))
+    } catch (err) {
+        return new Set()
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+;({manager, hoursShared})

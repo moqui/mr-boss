@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Who reaches a customer's or supplier's records on the public pages by an invitation they redeemed (Billing, Supplier, Support,
+    Sales), and End access, for the users who may invite there: mantle.party.ExternalAccessServices find#Contacts and end#Contact,
+    which ask the permission of the invitation in the organization. Nothing shows when there is nobody the user may list. Included
+    by name beside the invitations: in Shared/Customer360 and template/SalesCustomer360 and CustomerServiceCustomer360 (the
+    customer), Shared/Supplier360 (the supplier) and Customer Service's ContactDetail (one contact of the customer). The host
+    sets outsideContactsFor {outsidePartyId, contactPartyId} of the record it shows. -->
+<!-- hemp: mr-boss:outline/CustomerRecord mr-boss:outline/SupplierRecord mr-boss:outline/ServiceCustomers -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <transition name="endOutsideContact" method="post">
+        <service-call name="mantle.party.ExternalAccessServices.end#Contact"
+                in-map="{externalAccessContactId:externalAccessContactId, outsidePartyId:outsidePartyId}"/>
+        <actions><if condition="!ec.message.hasError()"><message type="success">Access ended: the contact no longer sees these records when they sign in</message></if></actions>
+        <default-response url=".">
+            <parameter name="customerPartyId"/><parameter name="vendorPartyId"/><parameter name="partyId"/>
+            <parameter name="organizationPartyId"/>
+        </default-response>
+        <error-response url=".">
+            <parameter name="customerPartyId"/><parameter name="vendorPartyId"/><parameter name="partyId"/>
+            <parameter name="organizationPartyId"/>
+        </error-response>
+    </transition>
+    <widgets>
+        <section name="OutsideContacts">
+            <actions>
+                <set field="outsideContactList" from="[]"/>
+                <if condition="outsideContactsFor?.outsidePartyId">
+                    <service-call name="mantle.party.ExternalAccessServices.find#Contacts" out-map="outsideContactsOut"
+                            transaction="force-new" ignore-error="true" in-map="outsideContactsFor"/>
+                    <script><![CDATA[
+                        ec.message.clearErrors()
+                        const appNames = {billing: 'Billing', supplier: 'Supplier', support: 'Support', sales: 'Sales'}
+                        outsideContactList = Array.from(outsideContactsOut?.contactList || []).map((row) => ({
+                            externalAccessContactId: row.externalAccessContactId, outsidePartyId: row.outsidePartyId,
+                            contactName: row.partyName, emailAddress: row.emailAddress || '', organizationName: row.organizationName,
+                            appText: ec.l10n.localize(appNames[row.app] || row.app)
+                                + (row.administrator ? ' (' + ec.l10n.localize('Customer administrator') + ')' : ''),
+                            sinceText: ec.l10n.format(row.fromDate, 'MMM d, yyyy')}))
+                    ]]></script>
+                </if>
+            </actions>
+            <widgets>
+                <section name="OutsideContactsOfRecord" condition="outsideContactList.length">
+                    <widgets>
+                        <container-dialog id="OutsideContactsDialog" button-text="Outside access (${outsideContactList.length})" icon="sym_o_key"
+                                width="760" title="Contacts who sign in to see these records">
+                            <label type="p" style="m-muted" text="Each accepted an invitation to one of your public apps. End access stops it now, and the links the contact shared stop with it; the others keep theirs."/>
+                            <form-list name="OutsideContactList" list="outsideContactList" skip-form="true" paginate="false">
+                                <field name="contactName"><default-field title="Contact"><display/></default-field></field>
+                                <field name="emailAddress"><default-field title="Email"><display/></default-field></field>
+                                <field name="appText"><default-field title="App"><display/></default-field></field>
+                                <field name="organizationName"><default-field title="Organization"><display/></default-field></field>
+                                <field name="sinceText"><default-field title="Since"><display/></default-field></field>
+                                <field name="endAccess" align="right"><default-field title="">
+                                    <link url="endOutsideContact" link-type="hidden-form-link" icon="sym_o_link_off" text="End access"
+                                            btn-type="danger" style="m-btn-flat"
+                                            confirmation="End the access of ${contactName}? Their account stays, and you can invite them again."
+                                            parameter-map="{externalAccessContactId:externalAccessContactId, outsidePartyId:outsidePartyId,
+                                                customerPartyId:(customerPartyId || null), vendorPartyId:(vendorPartyId || null),
+                                                partyId:(partyId || null), organizationPartyId:(organizationPartyId || null)}"/>
+                                </default-field></field>
+                                <columns type="mobile">
+                                    <column><field-ref name="contactName"/><field-ref name="emailAddress"/></column>
+                                    <column><field-ref name="appText"/><field-ref name="endAccess"/></column>
+                                </columns>
+                            </form-list>
+                        </container-dialog>
+                    </widgets>
+                </section>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

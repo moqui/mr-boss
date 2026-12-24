@@ -6,7 +6,9 @@
 const {find, one, blank, toMillis, enumText, statusText} = ec.resource.script(
     "component://framework/service/org/moqui/ScriptLib.js"
 )
-const {openable, DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
+const {openable, DONE, OTHER_WORK} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
+// the labels of an item that its user may see, here as on the page: another's are neither named nor taken off by a save
+const workLabels = () => ec.resource.script("component://mr-mantle/service/mantle/work/WorkLabels.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const HIDDEN = "hidden"
 // the statuses of one who is on a work item in name only
@@ -35,18 +37,22 @@ const FIELDS = {
     visibility: ["Visibility", "enum", "visibilityEnumId"],
     assignees: ["Assignee", "parties", "party:Assignee"]
 }
+const isField = name => Object.hasOwn(FIELDS, name)
 // Commons offers these fields of a work item, Projects all of them.
 const COMMONS = ["title", "type", "description", "priority", "due", "status", "resolution", "assignees"]
 const REQUIRED = ["title", "type", "priority", "status", "visibility"]
 // What a user who may change a work item may do with each of its fields in an app (commons or projects), once the item is of the
-// type: {shown, required, readOnly (why it is only read, or null)}. The page, the Edit form and every save ask it here.
-function fieldRules(item, type, app) {
+// type: {shown, required, readOnly (why it is only read, or null)}. The page, the Edit form and every save ask it here. issue is
+// Mantle's get#TaskIssue of the item, from a caller that has it.
+function fieldRules(item, type, app, issue = null) {
     const {issueNumber} =
+        issue ||
         ec.service
             .sync()
             .name("mantle.smithy.SmithyIssueServices.get#TaskIssue")
             .parameters({workEffortId: item.workEffortId})
-            .call() || {}
+            .call() ||
+        {}
     const readOnly = {
         // mr-pass design-smithy §8.1
         description: issueNumber ? L("This item is an issue: its text is the first post, edited on the issue's page") : null
@@ -107,7 +113,7 @@ function values(workEffortId) {
         let value
         if (kind === "plan") value = planned[name]
         else if (kind === "labels")
-            value = Array.from(find(WORK + "CategoryAppl", {workEffortId}).list(), row => row.workEffortCategoryId)
+            value = (workLabels().onItems([item]).get(workEffortId) || []).map(row => row.workEffortCategoryId)
         else if (kind === "parties")
             value = Array.from(
                 find(WORK + "Party", {workEffortId, roleTypeId: "Assignee"})
@@ -127,6 +133,13 @@ function values(workEffortId) {
 function timeText(date) {
     const [now, text] = [ec.user.nowTimestamp, date].map(time => ec.l10n.format(new Date(toMillis(time)), "yyyy-MM-dd HH:mm"))
     return text.slice(0, 10) === now.slice(0, 10) ? text.slice(11) : text
+}
+// A day as it is read: Dec 30, with its year when that is another one. For a time, or a day as yyyy-MM-dd.
+function shortDay(value) {
+    if (blank(value)) return ""
+    const [date, now] = [value, ec.user.nowTimestamp].map(time => new Date(toMillis(time)))
+    const [year, thisYear] = [date, now].map(time => ec.l10n.format(time, "yyyy"))
+    return ec.l10n.format(date, year === thisYear ? "MMM d" : "MMM d, yyyy")
 }
 function partyName(partyId) {
     const party = ec.entity.find("mantle.party.PartyDetail").condition("partyId", partyId).one()
@@ -166,15 +179,24 @@ function assign(workEffortId, partyId, roleTypeId) {
 }
 // A priority of 1 to 9 as the lists show it.
 const priorityText = priority => L(priority <= 3 ? "High" : priority <= 6 ? "Normal" : "Low") + " (" + priority + ")"
-// A value as the page shows it: names for ids.
-function textOf(field, value) {
+// Who sees an item, as its options say it.
+const VISIBILITY = {
+    WevGeneral: "General (shared with the client)",
+    WevWorkGroup: "Work group (internal)",
+    WevRestricted: "Restricted (its people and the managers)"
+}
+// The fields that count hours.
+const HOURS = ["estimate", "remaining", "budget"]
+// A value as the page shows it: names for ids; the labels', of the item workEffortId.
+function textOf(field, value, workEffortId = null) {
     const kind = FIELDS[field][1]
     if (blank(value)) return ""
     if (value === HIDDEN) return L("An item you may not see")
-    if (kind === "enum") return L(enumText(value))
+    if (kind === "enum") return L(VISIBILITY[value] || enumText(value))
     if (kind === "status") return L(statusText(value))
     if (field === "priority") return priorityText(value)
-    if (kind === "number") return ec.l10n.format(toDecimal(value), "#,##0.##")
+    if (kind === "number") return ec.l10n.format(toDecimal(value), "#,##0.##") + (HOURS.includes(field) ? " h" : "")
+    if (kind === "day") return shortDay(value)
     if (kind === "work" || kind === "plan") {
         if (!mayName(value)) return L("An item you may not see")
         const name = one(WORK, {workEffortId: value})?.workEffortName
@@ -182,9 +204,116 @@ function textOf(field, value) {
     }
     if (kind === "labels")
         return listOf(value)
-            .map(id => one(WORK + "Category", {workEffortCategoryId: id})?.description || id)
+            .map(id => workLabels().usable(id, workEffortId)?.description || id)
             .join(", ")
     return kind === "parties" ? listOf(value).map(partyName).join(", ") : String(value)
+}
+// The purposes a work item may have, its types: those of a task but of the work of a run, a shipment or an asset.
+const types = () =>
+    Array.from(
+        find("moqui.basic.Enumeration", {enumTypeId: "WorkEffortPurpose", parentEnumId: "WetTask"})
+            .useCache(true)
+            .orderBy("description")
+            .list()
+    )
+        .filter(({enumId}) => !OTHER_WORK.includes(enumId))
+        .map(({enumId, description}) => ({key: enumId, text: description}))
+// What the project of the item is planned by.
+const PLANS = {milestone: "WetMilestone", release: "WetRelease", component: "WetComponent"}
+// The roles on a project of those who do not work on it.
+const OUTSIDE = ["Customer", "CustomerBillTo", "ClientManager", "ClientBilling", "Vendor", "VendorBillFrom", "Watcher"]
+// The status bar: the stages of the item's flow and the moves the user may make of it.
+function statusBar(item, app, canUpdate) {
+    if (app === "projects") {
+        const flow =
+            ec.service
+                .sync()
+                .name("mantle.work.TaskServices.get#TaskStatusFlow")
+                .parameters({workEffortId: item.workEffortId})
+                .call() || {}
+        return {
+            statusFlowId: flow.statusFlowId || "Default",
+            stages: Array.from(flow.flowStatusIds || []).filter(id => !["WeOnHold", "WeCancelled", "WeClosed"].includes(id)),
+            allowed: canUpdate ? Array.from(flow.transitionList || [], move => move.toStatusId) : []
+        }
+    }
+    const {statusFlowId} = (!item.statusFlowId && item.rootWorkEffortId && one(WORK, {workEffortId: item.rootWorkEffortId})) || item
+    // the review and the testing of a task of a development project
+    const tested = ["WeInReview", "WeInTesting"].includes(item.statusId) ? ["WeInReview", "WeInTesting"] : []
+    return {
+        statusFlowId: statusFlowId || "Default",
+        stages: ["WeInPlanning", "WeInProgress", ...tested, "WeComplete"],
+        allowed: canUpdate ? ["WeInPlanning", "WeInProgress", ...tested, "WeOnHold", "WeComplete", "WeCancelled"] : []
+    }
+}
+
+// The options of a field that has a list of them, {key, text}, for one who may change the item; the value it has is one of them. A
+// status is one that the item may be moved to.
+function optionsOf(field, item, app, value) {
+    const {workEffortId, rootWorkEffortId} = item
+    const optionList = (name, parameters) =>
+        Array.from(ec.service.sync().name(name).parameters(parameters).call()?.optionList || [])
+    const enums = enumTypeId =>
+        Array.from(find("moqui.basic.Enumeration", {enumTypeId}).useCache(true).orderBy("description").list(), row => ({
+            key: row.enumId,
+            text: row.description
+        }))
+    const lists = {
+        type: types,
+        priority: () => {
+            const words = {1: "highest", 2: "high", 5: "normal", 8: "low", 9: "lowest"}
+            return [1, 2, 3, 4, 5, 6, 7, 8, 9].map(key => ({
+                key: String(key),
+                text: key + (words[key] ? " (" + L(words[key]) + ")" : "")
+            }))
+        },
+        resolution: () => enums("WorkEffortResolution"),
+        visibility: () => Object.keys(VISIBILITY).map(key => ({key, text: L(VISIBILITY[key])})),
+        status: () => statusBar(item, app, true).allowed.map(key => ({key, text: L(statusText(key))})),
+        labels: () => optionList("ironstone.projects.WorkItemServices.get#LabelOptions", {rootWorkEffortId}),
+        sprint: () => optionList("ironstone.projects.PlanningServices.get#SprintOptions", {rootWorkEffortId}),
+        assignees: () => {
+            const me = ec.user.userAccount?.partyId
+            const team = rootWorkEffortId
+                ? Array.from(
+                      find(WORK + "Party", {workEffortId: rootWorkEffortId})
+                          .condition("roleTypeId", "not-in", OUTSIDE)
+                          .conditionDate("fromDate", "thruDate", null)
+                          .list(),
+                      row => row.partyId
+                  )
+                : []
+            const ids = Array.from(new Set([me, ...team].filter(Boolean)))
+            const people = ids
+                .map(key => ({key, text: partyName(key) + (key === me ? " (" + L("you") + ")" : "")}))
+                .sort((left, right) => (right.key === me) - (left.key === me) || left.text.localeCompare(right.text))
+            const found = rootWorkEffortId
+                ? []
+                : optionList("ironstone.commons.TaskServices.search#Assignees", {}).map(({value: key, label: text}) => ({key, text}))
+            return [...people, ...found.filter(({key}) => !ids.includes(key))]
+        }
+    }
+    for (const [plan, workEffortTypeEnumId] of Object.entries(PLANS))
+        lists[plan] = () =>
+            rootWorkEffortId
+                ? optionList("ironstone.projects.WorkItemServices.get#PlanItemOptions", {rootWorkEffortId, workEffortTypeEnumId})
+                : []
+    const options = lists[field]?.() || []
+    return blank(value) || options.some(({key}) => key === value) ? options : [{key: value, text: textOf(field, value, workEffortId)}, ...options]
+}
+// The options of each field of the Edit form that has a list, with each of the several values that one may have.
+function formOptions(item, app, now) {
+    const rules = fieldRules(item, item.purposeEnumId, app)
+    const lists = Object.keys(FIELDS).filter(
+        field => rules[field].shown && ["enum", "status", "plan", "labels", "parties"].includes(FIELDS[field][1])
+    )
+    return Object.fromEntries(
+        [...lists, "priority"].map(field => {
+            const options = optionsOf(field, item, app, ["labels", "parties"].includes(FIELDS[field][1]) ? "" : now[field])
+            const missing = listOf(now[field]).filter(id => !options.some(({key}) => key === id))
+            return [field, [...missing.map(key => ({key, text: textOf(field, key, item.workEffortId)})), ...options]]
+        })
+    )
 }
 // What a save does: changes {field: value} are the fields the user changed from what the form was opened with (read) and
 // that differ from what they are now; conflicts are those of them that someone changed meanwhile to another value, each
@@ -212,7 +341,7 @@ function compare(workEffortId, posted, read) {
             const save = history.find(entry => entry.changeList.some(change => change.fieldName === historyName(field)))
             const user = save?.authorUserId ? one("moqui.security.UserAccount", {userId: save.authorUserId}) : null
             const name = !user ? null : user.partyId ? partyName(user.partyId) : user.userFullName || user.username
-            const valueText = textOf(field, current[field])
+            const valueText = textOf(field, current[field], workEffortId)
             const value = valueText || "–"
             return {
                 field,
@@ -223,7 +352,7 @@ function compare(workEffortId, posted, read) {
                     ? ec.resource.expand("${name} set ${value} at ${time}", "", {name, value, time: timeText(save.date)})
                     : ec.resource.expand("changed to ${value}", "", {value}),
                 yourValue: changes[field],
-                yourText: textOf(field, changes[field]),
+                yourText: textOf(field, changes[field], workEffortId),
                 changedByUserId: save?.authorUserId ?? null,
                 changedByName: name,
                 changedDate: save?.date ?? null
@@ -247,8 +376,9 @@ function mapOf(name, value) {
     )
     return null
 }
-// Refuses what a save would drop: a resolution for an item that stays or becomes open, and when time was spent without how much.
-function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComments}) {
+// Refuses what a save would drop: a resolution for an item that stays or becomes open, and when time was spent without how much;
+// and a due date before the start, once either is changed. now has the values as they are.
+function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeComments}) {
     const statusId = changes.status || one(WORK, {workEffortId}).statusId
     const {resolution} = changes
     if (resolution && resolution !== "WerUnresolved" && !DONE.includes(statusId))
@@ -261,6 +391,11 @@ function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComment
                 }
             )
         )
+    const {start, due} = {...now, ...changes}
+    if (("start" in changes || "due" in changes) && [start, due].every(day => /^\d{4}-\d{2}-\d{2}$/.test(day)) && due < start)
+        ec.message.addError(
+            ec.resource.expand("It would be due ${due}, before it starts ${start}", "", {due: shortDay(due), start: shortDay(start)})
+        )
     if (blank(hours) && (!blank(timeWorkTypeEnumId) || !blank(timeComments)))
         ec.message.addError(L("Enter the hours of the time to log"))
     return !ec.message.hasError()
@@ -268,6 +403,7 @@ function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComment
 
 ;({
     FIELDS,
+    isField,
     HIDDEN,
     DONE,
     fieldRules,
@@ -279,6 +415,11 @@ function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComment
     assignable,
     roles,
     assign,
+    types,
+    optionsOf,
+    formOptions,
+    statusBar,
+    shortDay,
     partyName,
     priorityText,
     textOf,

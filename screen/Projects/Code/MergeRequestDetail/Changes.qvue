@@ -468,7 +468,7 @@ module.exports = {
             const decision = draft.decision;
             const note = draft.note;
             draft.busy = true;
-            this.post('submitReview', { decision, note: note || '' }, context).then((json) => {
+            this.post('submitReview', { decision, note: note || '', expectedHeadCommitId: (this.changes && this.changes.headCommitId) || '' }, context).then((json) => {
                 if (!this.isCurrent(context) || this.review !== draft) return;
                 draft.busy = false;
                 if (!json.statusId || !draft.open) return;

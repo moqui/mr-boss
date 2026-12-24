@@ -10,7 +10,7 @@
 // admin deletes another's note, and a note with replies stays until they go. A record the user may
 // not see (another user's personal contact) shows nothing and a write on it is refused (IronStone R5), and an activity
 // that is not on the record cannot be changed. The record screens render with the chatter and record-files elements, and
-// the shell data gives every BOSS app root its Chatter and RecordFiles panels.
+// the two panels answer their components (that every BOSS app root mounts them is ChatPanel.spec.js's, which has the shell data).
 // Run: ./moq test mr-boss --spec Chatter
 const webroot = "component://webroot/screen/webroot.xml"
 const commons = "component://mr-boss/screen/Commons.xml"
@@ -486,22 +486,25 @@ feature("an activity that is not on the record cannot be changed from its Chatte
     },
 })
 
-feature("Unfollow, Follow and Add followers", {
+feature("Unfollow, Follow and Add followers, of those who may open the record", {
     when() {
+        sharedRequest()
         const unfollowed = post("unfollow")
         const afterUnfollow = get("chatterData").json
         const followed = post("follow")
         const kinds = post("follow", { kinds: "notes,changes" })
         const mine = one("mantle.record.RecordFollower", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST", userId: "EX_JOHN_DOE" })
-        const added = post("addFollowers", { userIds: "ORG_ZIZI_BD" })
-        const withBob = get("chatterData").json
-        const removed = post("unfollow", { userId: "ORG_ZIZI_BD" })
-        const afterRemove = get("chatterData").json
+        // Joe is on the shared request; Bob may open neither it nor the other
+        const both = post("addFollowers", { userIds: "ORG_ZIZI_BD,ORG_ZIZI_JD" }, shared)
+        const withJoe = get("chatterData", shared).json
+        const removed = post("unfollow", { userId: "ORG_ZIZI_JD" }, shared)
+        const afterRemove = get("chatterData", shared).json
+        const bob = post("addFollowers", { userIds: "ORG_ZIZI_BD" })
         // the demo's kinds again
         post("follow", { kinds: "messages,notes,activities" })
-        return { unfollowed, afterUnfollow, followed, kinds, mine, added, withBob, removed, afterRemove }
+        return { unfollowed, afterUnfollow, followed, kinds, mine, both, withJoe, removed, afterRemove, bob }
     },
-    then({ unfollowed, afterUnfollow, followed, kinds, mine, added, withBob, removed, afterRemove }) {
+    then({ unfollowed, afterUnfollow, followed, kinds, mine, both, withJoe, removed, afterRemove, bob }) {
         unfollowed.status == 200
         !afterUnfollow.isFollowing
         !afterUnfollow.followerList.some((follower) => follower.userId === "EX_JOHN_DOE")
@@ -511,11 +514,12 @@ feature("Unfollow, Follow and Add followers", {
         mine.notifyNotes == "Y"
         mine.notifyChanges == "Y"
         mine.notifyMessages == "N"
-        added.status == 200
-        added.json.addedUserIds.includes("ORG_ZIZI_BD")
-        withBob.followerList.some((follower) => follower.userId === "ORG_ZIZI_BD")
+        both.json.addedUserIds == ["ORG_ZIZI_JD"]
+        message(both) == "Following now: Joe Developer. Not added, as they may not open this record: Bob Developer"
+        withJoe.followerList.some((follower) => follower.userId === "ORG_ZIZI_JD")
         removed.status == 200
-        !afterRemove.followerList.some((follower) => follower.userId === "ORG_ZIZI_BD")
+        !afterRemove.followerList.some((follower) => follower.userId === "ORG_ZIZI_JD")
+        bob.status == 400 && bob.errors.includes("Not added, as they may not open this record: Bob Developer")
     },
 })
 
@@ -529,6 +533,21 @@ feature("the record card of the demo request, from lookup#ById and its Commons s
         json.url == requestUrl
         json.status.label == "Submitted"
         json.fields.some((field) => field.label === "Type")
+    },
+})
+
+feature("an order's card has its total for a reader of the books, and not for a colleague with no permission on order amounts", {
+    when() {
+        const order = { recordEntity: "mantle.order.OrderHeader", recordId: "BOSS_DEMO_ACME_SO" }
+        return { reader: call_("recordCard", order), ...as("joe.developer", () => ({ colleague: call_("recordCard", order) })) }
+    },
+    then({ reader, colleague }) {
+        reader.status == 200
+        reader.json.fields.some((field) => field.label === "Total" && field.value.includes("24,000.00"))
+        colleague.status == 200
+        colleague.json.title == reader.json.title
+        colleague.json.status.label == reader.json.status.label
+        !colleague.json.fields.some((field) => field.label === "Total")
     },
 })
 
@@ -758,8 +777,6 @@ feature("the record screens render with their chatter and record-files elements,
     where: [
         { path: "apps/Commons/Requests/RequestDetail", parameters: { requestId: "BOSS_DEMO_REQUEST" }, id: "RequestChatter", entity: "mantle.request.Request",
             recordId: "BOSS_DEMO_REQUEST", tab: "log", files: "RequestFiles", filesParameters: { requestId: "BOSS_DEMO_REQUEST", tab: "files" } },
-        { path: "apps/Commons/Tasks/TaskDetail", parameters: { workEffortId: "BOSS_DEMO_TASK" }, id: "TaskChatter", entity: "mantle.work.effort.WorkEffort",
-            recordId: "BOSS_DEMO_TASK", tab: "log", files: "TaskFiles", filesParameters: { workEffortId: "BOSS_DEMO_TASK", tab: "files" } },
         { path: "apps/Commons/Calendar/EventDetail", parameters: { workEffortId: "BOSS_DEMO_EVENT" }, id: "EventChatter", entity: "mantle.work.effort.WorkEffort",
             recordId: "BOSS_DEMO_EVENT", tab: "log", files: "EventFiles", filesParameters: { workEffortId: "BOSS_DEMO_EVENT", tab: "files" } },
         { path: "apps/Commons/Contacts/ContactDetail", parameters: { partyId: "ORG_ACME_BA" }, id: "ContactChatter", entity: "mantle.party.Party",
@@ -767,7 +784,7 @@ feature("the record screens render with their chatter and record-files elements,
     ],
     expect({ path, parameters, id, entity, recordId, tab, files, filesParameters }) {
         const shown = render(path, parameters)
-        // the contact record (M4), the task and the request (M6) and the event (M7) have their files on the Files tab
+        // the contact record (M4), the request (M6) and the event (M7) have their files on the Files tab; the task's page is TaskDetail.spec.js's
         const filesShown = filesParameters ? render(path, filesParameters) : shown
         shown.status == 200
         shown.errors == ""
@@ -787,20 +804,11 @@ feature("a contact the user may not see shows the not available box, without Cha
     },
 })
 
-feature("every BOSS app root mounts its Chatter and RecordFiles panels, which answer their components in qvue", {
+feature("the Chatter and RecordFiles panels answer their components in qvue", {
     when() {
-        const str = ec.screen.makeTest().rootScreen(webroot).render("shellData", {}, null)
-        const json = JSON.parse(str.output)
-        // the apps every internal user opens (BOSS_USERS); the others are opened by their own groups
-        const boss = (json.apps || []).filter((app) => /^\/qapps\/(Commons|Comms)$/.test(app.path))
-        return { shell: json.shell || {}, boss, chatter: render("apps/Commons/Chatter", {}, "qvue"), files: render("apps/Commons/RecordFiles", {}, "qvue") }
+        return { chatter: render("apps/Commons/Chatter", {}, "qvue"), files: render("apps/Commons/RecordFiles", {}, "qvue") }
     },
-    then({ shell, boss, chatter, files }) {
-        shell.chatterScreen == "Chatter"
-        shell.recordFilesScreen == "RecordFiles"
-        boss.length >= 2
-        boss.every((app) => app.recordScreens.chatter.url === app.path + "/Chatter" && app.recordScreens.chatter.renderModes.includes("qvue"))
-        boss.every((app) => app.recordScreens.recordFiles.url === app.path + "/RecordFiles")
+    then({ chatter, files }) {
         chatter.status == 200
         chatter.output.includes("module.exports")
         chatter.output.includes("inject: { mRecordPanel")

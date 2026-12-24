@@ -51,14 +51,11 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the stored PDF carries the order's prices and total: a price or finance reader's only (§2) -->
             <if condition="!ec.resource.script('component://mr-boss/service/ironstone/customerservice/Orders.js').amountRead()">
                 <return error="true" message="You do not read order prices, so the stored confirmation is not shown"/></if>
-            <entity-find entity-name="mantle.order.OrderContent" list="storedList" disable-authz="true" limit="1">
-                <econdition field-name="orderId"/>
-                <econdition field-name="orderContentTypeEnumId" value="OctOrderConfirmation"/>
-                <order-by field-name="-contentDate"/>
-            </entity-find>
-            <if condition="!storedList">
+            <set field="storedConfirmation" from="ec.resource.script('component://mr-mantle/service/mantle/order/OrderConfirmations.js')
+                    .storedOf(orderId)"/>
+            <if condition="!storedConfirmation">
                 <return error="true" message="Order ${orderId} has no stored confirmation yet"/></if>
-            <script>ec.web.sendResourceResponse(storedList[0].contentLocation, true)</script>
+            <script>ec.web.sendResourceResponse(storedConfirmation.contentLocation, true)</script>
         </actions>
         <default-response type="none"/>
     </transition>

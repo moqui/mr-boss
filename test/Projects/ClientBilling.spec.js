@@ -710,6 +710,98 @@ feature(
     }
 )
 
+feature("the hours worked on a project are in no row, total, order or list of a client whose project does not share them", {
+    when() {
+        const effort = workEffortId => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", workEffortId)
+        const share = settingValue =>
+            ec.entity
+                .find("mantle.work.effort.WorkEffortSetting")
+                .condition({workEffortId: "ACME", settingTypeEnumId: "WstShareHours"})
+                .updateAll({settingValue})
+        const {hours, project} = sys(() => ({hours: effort("ACME-1").one().actualWorkTime, project: effort("ACME").one()}))
+        const find = () => {
+            const itemsBy = orderByField => service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", orderByField})
+            const items = itemsBy("-actualWorkTime")
+            const projects = service("ironstone.projects.ProjectServices.find#Projects", {list: "all"})
+            return {
+                total: items.totals.actualText,
+                ordered: items.rowList[0].workEffortId != itemsBy("actualWorkTime").rowList[0].workEffortId,
+                item: items.rowList.find(row => row.workEffortId == "ACME-1").actualText,
+                project: projects.rowList.find(row => row.workEffortId == "ACME"),
+                // more projects at risk than those with such a health
+                atRisk: projects.counts.atRisk > projects.rowList.filter(row => ["WehAtRisk", "WehOffTrack"].includes(row.healthEnumId)).length
+            }
+        }
+        try {
+            sys(() => {
+                effort("ACME-1").updateAll({actualWorkTime: 6540000})
+                effort("ACME").updateAll({totalTimeAllowed: 100, healthEnumId: "WehOnTrack"})
+            })
+            const shared = as(SHELDON, () => sys(find))
+            sys(() => share("N"))
+            const own = as(SHELDON, () => ({
+                ...sys(find),
+                exports: ["WorkItems/List", "Projects/List"].map(
+                    path => hit(path, {list: "all", renderMode: "csv", pageNoLimit: "true"}).output
+                )
+            }))
+            const worked = /6,?54\d,?\d{3}/
+            // every place that tells the hours
+            own.told = Object.entries({
+                total: own.total,
+                order: own.ordered,
+                item: own.item,
+                hoursText: own.project.hoursText,
+                hoursActual: own.project.hoursActual,
+                hoursPercent: own.project.hoursPercent,
+                hoursOver: own.project.hoursOver,
+                warning: own.project.warning,
+                atRisk: own.atRisk,
+                itemExport: worked.test(own.exports[0]),
+                projectExport: worked.test(own.exports[1])
+            })
+                .filter(([, value]) => value)
+                .map(([name]) => name)
+            return {own, shared}
+        } finally {
+            sys(() => {
+                share("Y")
+                effort("ACME-1").updateAll({actualWorkTime: hours ?? null})
+                effort("ACME").updateAll({totalTimeAllowed: project.totalTimeAllowed ?? null, healthEnumId: project.healthEnumId})
+            })
+        }
+    },
+    then({own, shared}) {
+        shared.total.startsWith("6,540,")
+        shared.ordered == true
+        shared.item == "6,540,000"
+        shared.project.hoursText.startsWith("6,540,")
+        shared.project.hoursOver == true
+        own.exports[0].includes("Sign-in page")
+        own.exports[1].includes("Acme customer portal")
+        own.told == []
+    }
+})
+
+feature("the hours logged under a list of work items are the sum of the hours its rows show", {
+    when() {
+        const listOf = (user, rootWorkEffortId) =>
+            as(user, () => service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", rootWorkEffortId, pageSize: 200}))
+        return {shared: listOf(SHELDON, "ACME"), kept: listOf(GOB, "BLUTH"), team: listOf("john.doe", "BLUTH")}
+    },
+    then({shared, kept, team}) {
+        const sumOf = list => list.rowList.reduce((sum, row) => sum + Number(String(row.actualWorkTime ?? 0)), 0)
+        shared.rowList.length > 0
+        sumOf(shared) > 0
+        Number(shared.totals.actualText) == Math.round(sumOf(shared) * 100) / 100
+        kept.rowList.length > 0
+        Number(kept.totals.actualText) == 0
+        sumOf(kept) == 0
+        sumOf(team) > 0
+        Number(team.totals.actualText) == Math.round(sumOf(team) * 100) / 100
+    }
+})
+
 feature("a status update posted for the client is emailed to Acme's contact only; one for the team is emailed to no one", {
     when() {
         const before = emailIds("MANTLE_PROJECT_UPDATE")
