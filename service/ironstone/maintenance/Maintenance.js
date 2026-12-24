@@ -1058,10 +1058,15 @@ function chargeOptions(userScope, term, selected, p, kind) {
                 .list()
         ).map(row => ({value: row.workEffortId, label: row.workEffortName || row.workEffortId}))
     options = options.slice(0, choiceLimit)
+    // the project chosen before, closed or not: one of the organization
+    const ownProject = id => {
+        const project = one("mantle.work.effort.WorkEffort", {workEffortId: id})
+        return project?.workEffortTypeEnumId === "WetProject" && project.ownerPartyId === organizationPartyId
+    }
     return withSelected(
         options,
         selected,
-        id => (kind === "costCenter" ? !!one("mantle.party.PartyRole", {partyId: id, roleTypeId: "OrgInternal"}) : !!one("mantle.work.effort.WorkEffort", {workEffortId: id})),
+        id => (kind === "costCenter" ? !!one("mantle.party.PartyRole", {partyId: id, roleTypeId: "OrgInternal"}) : ownProject(id)),
         id => (kind === "costCenter" ? partyLabel(id) : one("mantle.work.effort.WorkEffort", {workEffortId: id})?.workEffortName || id)
     )
 }
