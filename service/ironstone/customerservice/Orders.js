@@ -13,6 +13,10 @@ const cs = ec.resource.script("component://mr-boss/service/ironstone/customerser
 // a sales order's status in the words Sales uses (mr-mantle StatusLabels.js salesOrder): Awaiting approval, On hold or In revision
 const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const orderText = (statusId, context) => statusLabels.statusLabel(statusId, "salesOrder", context)
+// what one order's reads share in every app: its facts, and the record of its page (OrderRecords.js)
+const orderFacts = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFacts.js")
+const orderRecords = ec.resource.script("component://mr-mantle/service/mantle/order/OrderRecords.js")
+const {recipientOptions, senderOptions} = orderRecords
 const {find, one, rows, ms} = lib
 
 const ORDER_PART = "mantle.order.OrderHeaderAndPart"
@@ -248,48 +252,21 @@ function orderRow(orderId, inRevision = false) {
     }
 }
 // The shipments of an order's items (ShipmentItemSource), oldest first.
-function shipmentsOf(orderId) {
-    const ids = Array.from(
-        new Set(
-            rows("mantle.shipment.ShipmentItemSource", {orderId})
-                .map(row => row.shipmentId)
-                .filter(Boolean)
-        )
-    )
-    return ids.length
-        ? Array.from(find("mantle.shipment.Shipment").condition("shipmentId", "in", ids).orderBy("entryDate").list())
-        : []
-}
+const shipmentsOf = orderId => orderFacts.factsOf(orderId).shipments
 function fulfillmentText(order, shipments) {
     if (!shipments.length) return openOrderStatuses.includes(order.statusId) ? L("Not shipped") : ""
-    const statuses = shipments.map(row => row.statusId)
-    if (statuses.every(statusId => statusId === "ShipDelivered")) return L("Delivered")
-    if (statuses.some(statusId => statusId === "ShipShipped" || statusId === "ShipDelivered")) return L("Shipped")
-    if (statuses.some(statusId => statusId === "ShipPacked")) return L("Packed")
-    return L("Preparing")
+    return L(orderFacts.shipmentsText(shipments))
 }
 // The invoices billing an order (OrderItemBilling).
-function invoiceIdsOf(orderId) {
-    return Array.from(
-        new Set(
-            rows("mantle.order.OrderItemBilling", {orderId})
-                .map(row => row.invoiceId)
-                .filter(Boolean)
+const invoiceIdsOf = orderId => orderFacts.factsOf(orderId).invoiceIds
+// Paid, not paid or not invoiced: a state, never an amount.
+const paymentText = (orderId, parts) =>
+    orderFacts.invoicedState(
+        orderRecords.receivablesOf(
+            invoiceIdsOf(orderId),
+            parts.map(part => part.vendorPartyId)
         )
     )
-}
-// Paid, not paid or not invoiced: a state, never an amount.
-function paymentText(orderId, parts) {
-    const ids = invoiceIdsOf(orderId)
-    if (!ids.length) return L("Not invoiced")
-    const invoices = Array.from(find("mantle.account.invoice.InvoiceAndOrganization", {direction: "receivable"})
-        .condition("organizationPartyId", "in", parts.map(part => part.vendorPartyId))
-        .condition("invoiceId", "in", ids).list()).filter(
-        row => row.statusId !== "InvoiceCancelled"
-    )
-    if (!invoices.length) return L("Not invoiced")
-    return invoices.every(row => row.statusId === "InvoicePmtRecvd") ? L("Paid") : L("Not paid")
-}
 
 // ===== OrderDetail's Customer Service branch (crosscut §3.6) =====
 function orderDetail(p) {
@@ -311,9 +288,6 @@ function orderDetail(p) {
                 .filter(row => row.orderItemSeqId === item.orderItemSeqId)
                 .reduce((total, row) => total.add(toDecimal(row.quantity ?? 0)), toDecimal(0))
             const cancelled = toDecimal(item.quantityCancelled ?? 0)
-            const amount = toDecimal(item.quantity ?? 0)
-                .subtract(cancelled)
-                .multiply(toDecimal(item.unitAmount ?? 0))
             return {
                 orderItemSeqId: item.orderItemSeqId,
                 productId: item.productId,
@@ -322,7 +296,7 @@ function orderDetail(p) {
                 cancelledText: cancelled.isZero() ? "" : quantityText(cancelled),
                 shippedText: item.productId ? quantityText(shippedQuantity) : "",
                 priceText: amounts ? money(item.unitAmount ?? 0, currencyUomId) : withheld(),
-                amountText: amounts ? money(amount, currencyUomId) : withheld(),
+                amountText: amounts ? money(orderFacts.lineTotal(item, currencyUomId), currencyUomId) : withheld(),
                 productUrl: item.productId
                     ? "/qapps/CustomerService/Availability/Product360?productId=" + encodeURIComponent(item.productId)
                     : null
@@ -334,7 +308,7 @@ function orderDetail(p) {
             .condition("organizationPartyId", "in", cs.vendorIds(userScope)).one())
         .filter(Boolean)
         .map(invoice => invoiceRow(userScope, invoice))
-    const confirmation = confirmationOf(orderId)
+    const confirmation = orderRecords.confirmationOf(orderId, textOf)
     const holds = holdRows(userScope, orderId)
     const recipients = recipientOptions(customerIds)
     return {
@@ -431,77 +405,38 @@ function casesOf(userScope, recordEntityName, recordId) {
     }
     return out
 }
-// The stored confirmation and its sends: each with its recipient, when, and the result on its message.
-function confirmationOf(orderId) {
-    const stored =
-        rows("mantle.order.OrderContent", {orderId, orderContentTypeEnumId: "OctOrderConfirmation"}).sort(
-            (a, b) => ms(a.contentDate) - ms(b.contentDate)
-        )[0] || null
-    const sends = rows("mantle.order.OrderEmailMessage", {orderId})
-        .filter(row => row.orderContentId)
-        .map(row => {
-            const message = one("moqui.basic.email.EmailMessage", {emailMessageId: row.emailMessageId})
-            return {
-                emailMessageId: row.emailMessageId,
-                recipient: message?.toAddresses || "",
-                recipientName: row.partyId ? cs.partyName(row.partyId) : "",
-                sentText: textOf(message?.sentDate || message?.messageDate),
-                sortDate: ms(message?.sentDate || message?.messageDate) || 0,
-                statusText: message ? cs.statusText(message.statusId) : "",
-                versionText: row.orderContentId === stored?.orderContentId ? L("As placed") : row.orderContentId
-            }
-        })
-        .sort((a, b) => b.sortDate - a.sortDate)
-    return {
-        stored: !!stored,
-        storedText: stored ? textOf(stored.contentDate) : "",
-        description: stored?.description || "",
-        sends
-    }
-}
-// The addresses a confirmation may go to (Mantle's check, OrderConfirmations.js), with their parties' names.
-function recipientOptions(customerIds) {
-    const allowed = ec.resource
-        .script("component://mr-mantle/service/mantle/order/OrderConfirmations.js")
-        .allowedRecipients(customerIds)
-    return Array.from(allowed.entries()).map(([address, partyId]) => ({
-        value: address,
-        label: address + " · " + cs.partyName(partyId)
-    }))
-}
-// The mail accounts the user may send from.
-function senderOptions() {
-    try {
-        const access = lib.call("org.moqui.mail.EmailClientServices.get#EmailAccountAccess")
-        return Array.from(access.accountList || [])
-            .filter(account => account.canSend)
-            .map(account => ({value: account.emailAccountId, label: account.accountName || account.emailAddress}))
-    } catch (error) {
-        ec.logger.warn("Customer Service sender accounts: " + error.message)
-        return []
-    }
-}
-
-// ===== shipments =====
-function trackingOf(shipmentId) {
-    const segments = rows("mantle.shipment.ShipmentRouteSegment", {shipmentId})
-    const packages = rows("mantle.shipment.ShipmentPackageRouteSeg", {shipmentId})
-    return segments.map(segment => {
-        const codes = packages
-            .filter(row => row.shipmentRouteSegmentSeqId === segment.shipmentRouteSegmentSeqId && row.trackingCode)
-            .map(row => ({code: row.trackingCode, url: row.trackingUrl || null}))
-        if (segment.masterTrackingCode) codes.unshift({code: segment.masterTrackingCode, url: segment.masterTrackingUrl || null})
-        return {
-            carrierName: segment.carrierPartyId && segment.carrierPartyId !== "_NA_" ? cs.partyName(segment.carrierPartyId) : "",
-            methodText: cs.enumText(segment.shipmentMethodEnumId),
-            statusText: cs.statusText(segment.statusId),
-            codes,
-            trackingText: codes.map(row => row.code).join(", "),
-            trackingUrl: codes.find(row => row.url)?.url || null,
-            arrivalText: dayText(segment.actualArrivalDate || segment.estimatedArrivalDate)
-        }
+// ===== get#OrderRecord =====
+// The order record (OrderRecords.js) as Customer Service shows an order: its amounts for amountRead, invoice amounts and payments for
+// moneyRead, a credit hold's type and reason for a credit reader, each linked record the user sees with its link.
+const orderAudience = userScope => orderId => {
+    cs.recordOf(userScope, "order", orderId)
+    const url = (kind, id) => linkOf(userScope, kind, id)
+    return facts => ({
+        amounts: amountRead(),
+        trail: !!userScope.capabilities.orderEdit,
+        finance: moneyRead(),
+        payments: moneyRead(),
+        invoices: true,
+        invoiceAmounts: moneyRead(),
+        credit: creditRead(userScope),
+        customerPartyId: facts.parts.find(part => part.customerPartyId)?.customerPartyId || null,
+        urlOf: url,
+        sees: id => !!url("order", id),
+        returns: list => list.filter(row => url("return", row.returnId)),
+        cases: id => casesOf(userScope, "mantle.order.OrderHeader", id),
+        changes: orderRecords.changesOf,
+        confirmation: true,
+        newCase: !!userScope.capabilities.caseEdit
     })
 }
+const orderRecord = p => ({record: orderRecords.read(p.orderId, orderAudience(cs.required()))})
+
+// ===== shipments =====
+const trackingOf = shipmentId =>
+    orderFacts
+        .trackingOf([shipmentId])
+        .get(shipmentId)
+        .map(({arrivalDate, ...row}) => Object.assign(row, {arrivalText: dayText(arrivalDate)}))
 function shipmentRow(userScope, shipment, sources) {
     const tracking = trackingOf(shipment.shipmentId)
     return {
@@ -664,7 +599,7 @@ function invoiceDetail(p) {
     }
 }
 
-const operations = {serviceOrders, orderDetail, shipmentDetail, invoiceDetail}
+const operations = {serviceOrders, orderDetail, orderRecord, shipmentDetail, invoiceDetail}
 ;({
     orderRow,
     shipmentsOf,

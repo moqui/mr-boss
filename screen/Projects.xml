@@ -66,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             submit, and the new requests of the projects I triage (impl-projects.md P6b); work items due reach Today as tasks -->
         <today-source service="mantle.work.ProjectServices.get#ProjectTodayItems" label="Projects"/>
         <notification-topic topic="WorkItemAssigned"/>
+        <notification-topic topic="WorkItemChanged"/>
         <notification-topic topic="ProjectStatusUpdate"/>
         <notification-topic topic="MergeRequestReview"/>
         <notification-topic topic="MergeRequestUpdate"/>

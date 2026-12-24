@@ -576,7 +576,7 @@ function spend(p, only = null) {
     const placed = orderLines(scope, p, period)
     if (placed.truncated) omitted.push("Only the newest " + readCap + " purchase orders of the period are counted as committed.")
     for (const {item, part} of placed.lines) {
-        const quantity = dec(item.quantity).subtract(dec(item.quantityCancelled))
+        const quantity = dec(item.quantity)
         if (quantity.compare(0) <= 0) continue
         add(
             keyOf(part.vendorPartyId, item.productId, part.placedDate),
@@ -1132,7 +1132,7 @@ function orderLineTrace(scope, orderId, orderItemSeqId) {
     const part = item ? one("mantle.order.OrderPart", {orderId, orderPartSeqId: item.orderPartSeqId}) : null
     const receipts = rows(RECEIPT, {orderId, orderItemSeqId})
     const received = receipts.reduce((sum, row) => sum.add(dec(row.quantityAccepted)).add(dec(row.quantityRejected)), zero())
-    const ordered = item ? dec(item.quantity).subtract(dec(item.quantityCancelled)) : zero()
+    const ordered = item ? dec(item.quantity) : zero()
     const inspections = rows("mantle.product.quality.QualityInspection", {orderId, orderItemSeqId}).filter(
         row => row.statusId !== "QiCancelled"
     )

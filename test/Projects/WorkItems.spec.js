@@ -4,50 +4,15 @@
 // the smart lists and the find, each row decorated with its roll-up; the projects a user sees (Joe Developer not HIRE,
 // impl-projects.md F1); the list in qvt with its views, peek pane and saved finds; the quick-add row; the in-place edits,
 // the board (status along the flow, assignee, milestone), the calendar and the tree (a level, the ancestors, a move); the
-// bulk changes, each item on its own; QuickCreate's work item and the managers' QuickProject (F8, F10). The spec changes
-// only the items it makes and moves back what it moves, so the demo stays for the specs after it. Authorization stays on.
+// bulk changes, each item on its own; QuickCreate's work item and the managers' QuickProject (F8, F10). The save of the whole
+// form and the sprints are WorkItemSaves' to test. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItems
-const webroot = "component://webroot/screen/webroot.xml"
-const projectsRoot = "component://mr-boss/screen/Projects.xml"
+const {render, post, sys, as, one, all, current, rows, idsOf, keep, dayOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
 
-function render(path, parameters) {
-    const str = ec.screen.makeTest().rootScreen(webroot).renderMode("qvt").withStaticData().render(path, Object.assign({ lastStandalone: "true" }, parameters || {}), null)
-    const output = String(str.output || "")
-    ec.message.clearErrors()
-    return { status: str.status, errors: str.errorMessages.join(" | "), output, broken: /Error rendering|Exception in render/.test(output) }
-}
-function post(path, parameters, method) {
-    const str = ec.screen.makeTest().rootScreen(projectsRoot).render(path, parameters || {}, method || "post")
-    const output = String(str.output || "")
-    let json = null
-    try { json = JSON.parse(output) } catch (err) { json = null }
-    ec.message.clearErrors()
-    return { status: str.status, errors: str.errorMessages.join(" | "), json: json || {}, output }
-}
-function sys(run) {
-    const wasDisabled = ec.artifactExecution.disableAuthz()
-    try { return run() } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
-}
-function as(username, run) {
-    login(username)
-    try { return run() } finally { login("john.doe") }
-}
-const one = (entityName, fields) => sys(() => ec.entity.find(entityName).condition(fields).one())
-const all = (entityName, fields) => sys(() => Array.from(ec.entity.find(entityName).condition(fields).list()))
-const current = (entityName, fields) => sys(() => Array.from(ec.entity.find(entityName).condition(fields)
-        .condition(ec.entity.conditionFactory.makeConditionDate("fromDate", "thruDate", null)).list()))
-const rows = (parameters) => sys(() => call("ironstone.projects.WorkItemServices.find#WorkItems", Object.assign({ pageSize: 200 }, parameters || {})))
-// the demo's items (this component's data files), not those another spec made, here (BOSS_TEST names) or in another
-// component's run before
-const demoItems = new Set()
-for (const fileRef of ec.resource.getLocationReference("component://mr-boss/data/demo").getDirectoryEntries())
-    if (fileRef.location.endsWith(".xml"))
-        for (const match of String(ec.resource.getLocationText(fileRef.location) || "").matchAll(/<mantle\.work\.effort\.WorkEffort workEffortId="([^"]+)"/g))
-            demoItems.add(match[1])
-const idsOf = (out) => (out.rowList || []).filter((row) => demoItems.has(String(row.workEffortId))).map((row) => row.workEffortId)
-const keep = (map) => JSON.stringify(map || { list: "open" })
-const dayOf = (value) => value == null || value === "" ? "" : ec.l10n.format(value, "yyyy-MM-dd")
+spec({
+    setupSpec() { login("john.doe") },
+})
 
 feature("closed project work is read only in Projects and Commons, while its manager can reopen it", {
     when() {
@@ -102,10 +67,6 @@ feature("closed project work is read only in Projects and Commons, while its man
         status == "WeInPlanning"
         openProjects.canUpdate && openCommons.canUpdate
     },
-})
-
-spec({
-    setupSpec() { login("john.doe") },
 })
 
 feature("the smart lists and the find narrow the work items, each row with its type, status, people, plan items, labels and roll-up", {
@@ -346,63 +307,31 @@ feature("the bulk changes take each selected item on its own: one Joe may not ch
         const labelled = post("WorkItems/List/bulkAction", { bulk: "label", selectedIds: `${made.quick},IRON-10`, value: "BOSS_DEMO_LBL_DOCS", keep: keep() })
         const unlabelled = post("WorkItems/List/bulkAction", { bulk: "unlabel", selectedIds: "IRON-10", value: "BOSS_DEMO_LBL_DOCS", keep: keep() })
         const joePriority = as("joe.developer", () => post("WorkItems/List/bulkAction", { bulk: "priority", selectedIds: `${made.quick},HIRE-1`, value: "7", keep: keep() }))
-        return { labelled, unlabelled, joePriority, quick: one("mantle.work.effort.WorkEffort", { workEffortId: made.quick }),
+        // a parent chosen before its sub-item: the sub-item goes first; Bob, who has both, gets one notice of them
+        const make = (more) => call("mantle.work.TaskServices.create#Task", Object.assign({ rootWorkEffortId: "IRON", assignToPartyId: "ORG_ZIZI_BD" }, more)).workEffortId
+        const [parent, child] = sys(() => { const top = make({ workEffortName: "BOSS_TEST Parent" }); return [top, make({ workEffortName: "BOSS_TEST Part", parentWorkEffortId: top })] })
+        const cancelled = post("WorkItems/List/bulkAction", { bulk: "status", selectedIds: `${parent},${child}`, value: "WeCancelled", keep: keep() })
+        assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
+        const notices = all("moqui.security.user.NotificationMessage", { topic: "WorkItemChanged" }).map((row) => Object.assign(JSON.parse(row.messageJson), { title: row.titleText }))
+            .filter((row) => JSON.stringify(row).includes("BOSS_TEST Part"))
+        return { notices, labelled, unlabelled, joePriority, cancelled, both: [parent, child].map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id }).statusId), quick: one("mantle.work.effort.WorkEffort", { workEffortId: made.quick }),
             hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }),
             quickLabels: all("mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: made.quick }).map((row) => row.workEffortCategoryId),
             tenLabels: all("mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: "IRON-10" }).map((row) => row.workEffortCategoryId) }
     },
     allowMessageErrors: true,
-    then({ labelled, unlabelled, joePriority, quick, hire, quickLabels, tenLabels }) {
+    then({ notices, labelled, unlabelled, joePriority, cancelled, both, quick, hire, quickLabels, tenLabels }) {
+        notices.map((row) => [row.itemCount, row.itemList.map((item) => item.workEffortName).join()]) == [[2, "BOSS_TEST Part,BOSS_TEST Parent"]]
+        notices[0].title.startsWith("John Doe changed 2 work items: ")
         labelled.errors == ""
         unlabelled.errors == ""
         quickLabels == ["BOSS_DEMO_LBL_DOCS"]
         tenLabels == []
         joePriority.errors == ""
+        cancelled.errors == ""
+        both == ["WeCancelled", "WeCancelled"]
         quick.priority == 7
         hire.priority == 5
-    },
-})
-
-// impl-projects.md P4a: the sprint find, the quick add into a sprint, the board's sprint group and the bulk Sprint
-feature("the sprints of WorkItems: the current sprint find, the quick add into a sprint, a board move to a sprint and the bulk Sprint", {
-    when() {
-        const currentIds = idsOf(rows({ sprintId: "current", list: "all", rootWorkEffortId: "IRON" }))
-        const planned = idsOf(rows({ sprintId: "IRON-SP-3", list: "all" }))
-        const page = render("apps/Projects/WorkItems/List", { rootWorkEffortId: "IRON", sprintId: "current", list: "all" })
-        const added = post("WorkItems/List/quickAdd", { workEffortName: "BOSS_TEST sprint quick add", projectId: "IRON", addSprintId: "IRON-SP-2", keep: keep({ list: "all" }) })
-        const item = sys(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortName", "BOSS_TEST sprint quick add").one())
-        const inSprint = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
-        const card = post("WorkItems/List/moveCard", { workEffortId: item.workEffortId, groupField: "sprintId", sprintId: "IRON-SP-3" })
-        const afterCard = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
-        const bulk = post("WorkItems/List/bulkAction", { bulk: "sprint", selectedIds: item.workEffortId, value: "", keep: keep() })
-        const afterBulk = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
-        // a complete sprint takes no items: the bulk change skips it
-        post("WorkItems/List/bulkAction", { bulk: "sprint", selectedIds: item.workEffortId, value: "IRON-SP-1", keep: keep() })
-        const afterClosed = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
-        // the sprint 2 audit row of the quick add: a scope change of the sprint in progress, by john.doe
-        const period = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAssoc").condition({workEffortId: "IRON-SP-2",
-            toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint"}).one())
-        const audit = sys(() => ec.entity.find("moqui.entity.EntityAuditLog").condition({ changedEntityName: "mantle.work.effort.WorkEffortAssoc",
-            pkPrimaryValue: period.workEffortAssocId }).list()).map((row) => row.changedFieldName + " " + row.changedByUserId)
-        sys(() => { item.statusId = "WeCancelled"; item.update() })
-        return { currentIds, planned, page, added, inSprint, card, afterCard, bulk, afterBulk, afterClosed, audit }
-    },
-    allowMessageErrors: true,
-    then({ currentIds, planned, page, added, inSprint, card, afterCard, bulk, afterBulk, afterClosed, audit }) {
-        currentIds.sort() == ["IRON-10", "IRON-3", "IRON-7", "IRON-9"]
-        planned == ["IRON-8"]
-        page.status == 200
-        !page.broken
-        page.output.includes("Current sprint (in progress)")
-        page.output.includes("Sprint 2 · Active")
-        added.errors == ""
-        inSprint == ["IRON-SP-2"]
-        card.errors == ""
-        afterCard == ["IRON-SP-3"]
-        bulk.errors == ""
-        afterBulk == []
-        afterClosed == []
-        audit.sort() == ["fromDate EX_JOHN_DOE", "thruDate EX_JOHN_DOE"]
     },
 })
 
