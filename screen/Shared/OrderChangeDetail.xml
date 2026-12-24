@@ -435,7 +435,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="OrderChangeEdit" button-text="Edit" icon="sym_o_edit" width="640"
                                     title="Edit order change ${requestId}" condition="change.actions.save.allowed &amp;&amp; !salesRoot">
                                 <!-- hemp: mr-boss:outline/OrderChange#eqov8 -->
-                                <form-single name="ChangeProposalEdit" transition="saveChange" map="editValue">
+                                <form-single name="ChangeProposalEdit" transition="saveChange" map="editValue" co-edit="mantle.request.Request">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                     <field name="orderChangeKindEnumId"><default-field><hidden/></default-field></field>

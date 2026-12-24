@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <!-- one layout for every user: an editor edits the fields a reader sees as text (style-guide §3.3) -->
                         <!-- hemp: mr-boss:outline/ProductRecord#ebq1c -->
-                        <form-single name="Product" transition="../save" map="product">
+                        <form-single name="Product" transition="../save" map="product" co-edit="mantle.product.Product">
                             <field name="productId">
                                 <default-field>
                                     <hidden/>

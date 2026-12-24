@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col md="6">
                 <container-box><box-header title="General"/><box-body>
                     <!-- hemp: mr-boss:outline/ProjectSettings#eowko -->
-                    <form-single name="ProjectGeneral" transition="saveGeneral" map="general">
+                    <form-single name="ProjectGeneral" transition="saveGeneral" map="general" co-edit="mantle.work.effort.WorkEffort">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="workEffortName"><default-field title="Name"><text-line size="40"/></default-field></field>
                         <field name="purposeEnumId"><default-field title="Purpose">

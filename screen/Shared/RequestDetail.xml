@@ -726,7 +726,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="RequestEditDialog" button-text="Edit" icon="sym_o_edit" width="640" title="Edit the draft" condition="canEdit">
                                 <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
-                                <form-single name="RequestEdit" transition="updateRequest" map="requestEdit" focus-field="requestName">
+                                <form-single name="RequestEdit" transition="updateRequest" map="requestEdit" co-edit="mantle.request.Request" focus-field="requestName">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="tab" from="tab"><default-field><hidden/></default-field></field>
                                     <field name="requestName"><default-field title="Request"><text-line size="40"/></default-field></field>
