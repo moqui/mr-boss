@@ -35,6 +35,10 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
         const refused = [{ values: { priority: "2" } }, { workEffortIds: "IRON-1" }, { workEffortIds: "IRON-1", values: { nothing: "1" } }, { workEffortIds: "IRON-1", action: "copyAll" },
             { workEffortIds: Array.from({ length: 201 }, (_, index) => "X-" + index), values: { priority: "2" } }, { workEffortIds: "IRON-1", action: "move" }].map((fields) => joe(fields).errors)
         const answer = as("joe.developer", () => bulk([own, "HIRE-1"], { bulk: "edit", priority: "7" }))
+        // a sub-item chosen before its parent stays under it, and is moved too
+        const [top, part] = sys(() => { const above = make({ workEffortName: "BOSS_TEST Goes" }); return [above, make({ workEffortName: "BOSS_TEST Goes along", parentWorkEffortId: above })] })
+        const move = ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [part, top], action: "move", rootWorkEffortId: "ACME" })
+        const moved = [move.doneCount, move.sameCount, ...[part, top].map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id })).flatMap((row) => [row.rootWorkEffortId, row.parentWorkEffortId])]
         // the row's own values, which its menu's address has too, are no filters of the list it goes back to
         const timed = ["start", "stop"].map((timer) => post("WorkItems/List/rowTimer", { timedId: own, timer, statusId: "WeInPlanning", releaseId: "IRON-REL-1", keep: keep({ list: "mine" }) }))
             .map(({ errors, location }) => [errors, location.split("?")[1]])
@@ -51,11 +55,11 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
             return ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [own], addLabels: "BOSS_DEMO_LBL_UI" }).message
         })
         const lateLabels = ask("projects.WorkItemServices.get#WorkItemEdit", { workEffortId: own }).values.labels
-        return { late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both: state(), child, mixed, refused, answer, hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }).priority,
+        return { top, moved, late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both: state(), child, mixed, refused, answer, hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }).priority,
             quick: one("mantle.work.effort.WorkEffort", { workEffortId: own }).priority, link: String(answer.location) }
     },
     allowMessageErrors: true,
-    then({ late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both, child, mixed, refused, answer, hire, quick, link }) {
+    then({ top, moved, late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both, child, mixed, refused, answer, hire, quick, link }) {
         edited.errors == ""
         const people = "ORG_ZIZI_BD,ORG_ZIZI_JD"
         afterEdit == [0, 1].map(() => `2|${day}||IRON-REL-1|${people}|BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI|WeInPlanning`)
@@ -74,6 +78,7 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
         link.includes("list=mine")
         link.includes("notChanged=HIRE-1")
         [quick, hire] == [7, 5]
+        moved == [2, 0, "ACME", top, "ACME", null]
         [late, lateLabels] == ["1 work item changed", "BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI"]
         timed == [["", "list=mine"], ["", "list=mine"]]
     },
@@ -127,6 +132,8 @@ feature("a label of another organization is not named, found, offered, put on or
                 add: change(plain, { addLabels: "BOSS_TEST_LBL_OTHER" }),
                 remove: change(item, { removeLabels: "BOSS_TEST_LBL_OTHER" }),
                 own: change(item, { addLabels: "BOSS_TEST_LBL_OWN" }),
+                // with a label of the same find that Joe sees on it too
+                both: ["BOSS_TEST_LBL_OTHER", "BOSS_TEST_LBL_OTHER,BOSS_TEST_LBL_OWN"].map((labelId) => found(labelId).rowCount),
                 made: ask("projects.WorkItemServices.create#WorkItem", { rootWorkEffortId: "IRON", values: { title: "BOSS_TEST Label 3", labels: "BOSS_TEST_LBL_OTHER" } }).errors
             }
         })
@@ -135,6 +142,7 @@ feature("a label of another organization is not named, found, offered, put on or
     then({ joe, item, plain, on, made }) {
         joe.rows == [[item, ""], [plain, ""]].sort()
         joe.counts == [0, 0, 2]
+        joe.both == [0, 1]
         joe.offered == ["BOSS_TEST_LBL_OWN"]
         [joe.add.failedCount, joe.remove.doneCount, joe.own.doneCount] == [1, 0, 1]
         !JSON.stringify(joe).includes("LBL_OTHER name")

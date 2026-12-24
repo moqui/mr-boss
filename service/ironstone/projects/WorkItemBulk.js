@@ -75,10 +75,10 @@ function save(workEffortId, {values, sets, note, notePrivate}) {
         }
     }
 }
-// Moves an item with its sub-items. The project it leaves and the one it goes to are checked as Commons does: the user is on
-// it, or manages Projects and sees it.
-function move(workEffortId, {rootWorkEffortId}, item) {
-    if (item.rootWorkEffortId === rootWorkEffortId) return false
+// Moves an item with its sub-items; one that was elsewhere (a set of ids) and went along with its parent just now counts as moved.
+// The project it leaves and the one it goes to are checked as Commons does: the user is on it, or manages Projects and sees it.
+function move(workEffortId, {rootWorkEffortId, elsewhere}, item) {
+    if (item.rootWorkEffortId === rootWorkEffortId) return elsewhere.has(workEffortId)
     for (const project of [rootWorkEffortId, item.rootWorkEffortId].filter(Boolean)) {
         call("ironstone.commons.TaskServices.check#Project", {rootWorkEffortId: project})
         if (ec.message.hasError()) return false
@@ -175,10 +175,32 @@ function askedOf(p) {
     const action = p.action || "edit"
     return valid(action, ids, asked) ? {action, ids, asked} : null
 }
+// Those of the items that are not in the project.
+const placedElsewhere = (ids, rootWorkEffortId) =>
+    new Set(
+        Array.from(
+            ec.entity
+                .find("mantle.work.effort.WorkEffort")
+                .condition("workEffortId", "in", ids)
+                .condition("rootWorkEffortId", "not-equals", rootWorkEffortId)
+                .selectField("workEffortId")
+                .disableAuthz()
+                .list(),
+            row => row.workEffortId
+        )
+    )
 // Makes the change of each item; progress(how many are done) is told after each.
 function change({action, ids, asked}, progress = () => {}) {
     // sub-items and blockers first, so an item closes after those that hold it open, and goes after its sub-items
-    const ordered = asked.values.status || action === "delete" ? closing.order(ids) : ids
+    let ordered = asked.values.status || action === "delete" ? closing.order(ids) : ids
+    if (action === "move") {
+        // parents first, which take their sub-items along: one moved by itself leaves its parent
+        const read = () => [closing.order(ids).reverse(), placedElsewhere(ids, asked.rootWorkEffortId)]
+        // in a transaction of its own: the request's would keep the project each had before
+        const [order, elsewhere] = ec.transaction.runRequireNew(null, "Error reading the work items", read)
+        ordered = order
+        asked = {...asked, elsewhere}
+    }
     const failures = []
     let [doneCount, sameCount] = [0, 0]
     closing.together(() => {
