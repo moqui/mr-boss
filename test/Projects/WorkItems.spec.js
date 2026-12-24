@@ -529,6 +529,25 @@ feature("the New form makes an item with all its fields once, whatever is presse
     },
 })
 
+feature("a member of the project makes an item that only its people and the managers see, and puts others and labels on it", {
+    when() {
+        const made = as("joe.developer", () => ask("projects.WorkItemServices.create#WorkItem", { rootWorkEffortId: "IRON", values: { title: "BOSS_TEST Restricted",
+            visibility: "WevRestricted", assignees: "ORG_ZIZI_BD", labels: "BOSS_DEMO_LBL_UI", sprint: "IRON-SP-2" }, followers: "EX_JOHN_DOE" }))
+        const on = made.workEffortId ? current("mantle.work.effort.WorkEffortParty", { workEffortId: made.workEffortId }).map((row) => row.roleTypeId + " " + row.partyId).sort() : []
+        const seen = as("joe.developer", () => ask("projects.WorkItemServices.get#WorkItemEdit", { workEffortId: made.workEffortId || "NONE" }).values)
+        return { made, on, seen, item: one("mantle.work.effort.WorkEffort", { workEffortId: made.workEffortId || "NONE" }) }
+    },
+    then({ made, on, seen, item }) {
+        made.errors == ""
+        item.visibilityEnumId == "WevRestricted"
+        item.ownerPartyId == "ORG_ZIZI_JD"
+        on.includes("Reporter ORG_ZIZI_JD")
+        on.includes("Assignee ORG_ZIZI_BD")
+        seen.labels == "BOSS_DEMO_LBL_UI"
+        seen.sprint == "IRON-SP-2"
+    },
+})
+
 feature("QuickCreate's work item in the project of the screen context; QuickTime logs time (P6a); the project kind is the managers' QuickProject", {
     allowMessageErrors: true,
     when() {
