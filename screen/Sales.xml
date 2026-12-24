@@ -35,12 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <set field="appRoot" value="Sales"/>
 
-        <!-- the search settings of the party and product lookups (mr-marble's PartyForms and ProductTransitions, which take the
-            app's document types, never a request's: SEC-DAT-81) -->
+        <!-- the search settings Search uses -->
         <set field="searchIndexName" value="mantle"/>
         <set field="searchLinkSets" value="boss"/>
-        <set field="searchProductDocType" value="MantleProduct"/>
-        <set field="searchPartyDocType" value="MantleParty"/>
 
         <service-call name="mantle.party.PartyServices.setup#UserOrganizationInfo" out-map="context"/>
         <service-call name="ironstone.sales.ContextServices.get#SharedContext" in-map="{appRoot:appRoot}" out-map="sales"/>
@@ -65,6 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
                     'mantle.order.OrderHeader': 'orderDocument', 'mantle.request.Request': 'quoteRequest'}
                 // P15: a customer agreement the user sees (Sales.js recordKinds agreement, SalesAccess.js agreementOf)
                 panelHosts['mantle.party.agreement.Agreement'] = 'agreement'
+                // an activity of a lead or opportunity the user sees, as its page here admits it
+                panelHosts['mantle.work.effort.WorkEffort'] = 'workItem'
                 if (!Object.hasOwn(panelHosts, entityName))
                     throw new Error('RECORD_PANEL_UNAVAILABLE: Notes and files of this record are kept in the app that owns it')
                 panelRecordType = panelHosts[entityName]
@@ -72,8 +71,12 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
         <!-- the check is a service-call of the read-only check#Record, as Maintenance's root does -->
         <if condition="panelRecordType">
-            <service-call name="ironstone.sales.ContextServices.check#Record" out-map="panelRecord" ignore-error="true"
-                    in-map="{appRoot:'Sales', recordType:panelRecordType, recordId:ec.context.recordId || ''}"/>
+            <if condition="panelRecordType == 'workItem'"><then>
+                <script>panelRecord = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemContexts.js').panel(String(ec.context.recordId || ''), 'Sales')</script>
+            </then><else>
+                <service-call name="ironstone.sales.ContextServices.check#Record" out-map="panelRecord" ignore-error="true"
+                        in-map="{appRoot:'Sales', recordType:panelRecordType, recordId:ec.context.recordId || ''}"/>
+            </else></if>
             <script>if (!ec.context.panelRecord?.recordId) throw new Error('RECORD_PANEL_UNAVAILABLE: Notes and files of this record are not available')</script>
         </if>
         <set field="sharedLinks" from="sales.sharedLinks"/>

@@ -255,9 +255,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const content = contentRepository === 'Y' || contentRepository === true
             const isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
-            // a URL only, checked before anything is made: the import runs with authorization disabled, where a git://
-            // source (another repository) or a directory of the server would be taken without a check of the caller
-            // (plans/archive/Security-Review.md SEC-GIT-01); import#GitRepository holds a URL to https and public addresses itself
+            // a URL only, checked before anything is made; import#GitRepository, called with authorization disabled, takes
+            // nothing else and holds it to https and public addresses itself (plans/archive/Security-Review.md SEC-GIT-01)
             if (importUrl && !/^https?:\/\//i.test(String(importUrl).trim())) {
                 ec.message.addError(ec.l10n.localize('Import from an https URL')); return }
             if (workEffortId) {
@@ -1723,8 +1722,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="submit" noun="Review">
         <description>The review dialog of MergeRequestDetail and MergeRequestChanges: approve, request changes or comment with a
-            summary (org.moqui.git.GitReviewServices.submit#MergeRequestReview, at the current head, an approval refused when
-            expectedHeadCommitId, the head the page showed, is no longer it; the author does not approve their own, and only
+            summary (org.moqui.git.GitReviewServices.submit#MergeRequestReview, at the current head, an approval refused
+            without expectedHeadCommitId, the head the page showed, or when that is no longer it; the author does not approve their own, and only
             one who may push approves); the author and reviewers are told (the Mantle rule on the reviewed event).</description>
         <in-parameters>
             <parameter name="mergeRequestId" required="true"/>
@@ -1858,7 +1857,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <!-- ========== A work item's development (design-projects.md §5 WorkItemDetail, the Development tab) ========== -->
+    <!-- ========== A work item's development (design-projects.md §5 WorkItemDetail, Development) ========== -->
 
     <service verb="get" noun="CommitTimeline" allow-remote="false">
         <description>A RecordTimelineSource (ServiceRegister of BossSetupData02Projects.xml; mantle.party.CommunicationServices
@@ -1885,7 +1884,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="get" noun="WorkItemDevelopment">
-        <description>WorkItemDetail's Development tab for a work item the user sees (mantle.work.TaskServices.get#TaskAccess, projects):
+        <description>WorkItemDetail's Development for a work item the user sees (mantle.work.TaskServices.get#TaskAccess, projects):
             whether it shows (the item's project has the Code module on or a repository linked); its branches (WorkEffortGitRef of
             repositories the user may view) with their head, ahead and behind the default branch, open merge request and check;
             its commits (WorkEffortGitCommit, the newest 30) with their branch and how they were linked; its merge requests

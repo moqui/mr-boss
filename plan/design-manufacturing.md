@@ -905,7 +905,7 @@ Nothing yet holds an unapproved stop out of a total: the OEE and downtime report
 
 ### WorkItemDetail
 
-**Context passed.** Projects row (Projects §5, crosscut §3.12): panes Overview, linked run/operation, source evidence, Time and Files; filters fixed to corrective-action and maintenance tasks of authorized plants; actions update and complete the task, with no production transition; emphasis on follow-up of production findings. Open Projects-owned corrective-action/maintenance tasks with parent Request, run/operation and source quality evidence. This is for follow-up work, not an alternative editor for an executable production operation. Existing time, approvals and file controls remain in force.
+**Context passed.** Projects row (Projects §5, crosscut §3.12): the linked run/operation and source evidence, then Commons' sections; filters fixed to corrective-action and maintenance tasks of authorized plants; actions update and complete the task, with no production transition; emphasis on follow-up of production findings. Open Projects-owned corrective-action/maintenance tasks with parent Request, run/operation and source quality evidence. This is for follow-up work, not an alternative editor for an executable production operation. Existing time, approvals and file controls remain in force.
 
 ## 7. Planning and outside processing
 

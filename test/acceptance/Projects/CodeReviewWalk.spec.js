@@ -1,7 +1,7 @@
 // The usable-when walk of IronStone Projects P3b (impl-projects.md P3b; design-projects.md §7 and §5 Development) through the
 // screens' transitions, with authorization on: in a project of its own (CRW, with john.doe its manager and joe.developer a
 // programmer, and the repository crw-walk whose main asks for one approval and a passed ci/build), joe makes a branch from a work
-// item on its Development tab, commits on it through the services (as a push would), opens a merge request from Compare (its
+// item from its Create branch dialog, commits on it through the services (as a push would), opens a merge request from Compare (its
 // Closes line links the item to complete on merge), john is asked to review, comments on a line and approves, CI posts its
 // status, and joe merges: the merge request is merged, the branch deleted and the work item complete. The project is
 // cancelled and the repository archived after, so the other specs' lists keep their records.
@@ -90,10 +90,10 @@ spec({
     },
 })
 
-feature("joe makes a branch for the work item on its Development tab, named by the project's pattern", {
+feature("joe makes a branch for the work item in its Create branch dialog, named by the project's pattern", {
     when() {
-        const before = as("joe.developer", () => render("apps/Projects/WorkItems/WorkItemDetail", { workEffortId: ITEM, tab: "development" }))
-        const made = as("joe.developer", () => post("WorkItems/WorkItemDetail/createBranch", { workEffortId: ITEM }))
+        const before = as("joe.developer", () => render("apps/Projects/WorkItems/WorkItemDetail/Branch", { workEffortId: ITEM }))
+        const made = as("joe.developer", () => post("WorkItems/WorkItemDetail/Branch/createBranch", { workEffortId: ITEM }))
         settle()
         const dev = as("joe.developer", () => sys(() => call("ironstone.projects.CodeServices.get#WorkItemDevelopment", { workEffortId: ITEM }).development))
         branchName = dev.branchList[0]?.name
@@ -102,7 +102,7 @@ feature("joe makes a branch for the work item on its Development tab, named by t
     then({ before, made, dev }) {
         before.status == 200
         !before.broken
-        before.output.includes("WorkItemBranchDialog")
+        before.output.includes("WorkItemCreateBranch")
         before.output.includes("CRW-1-show-the-review-threads-under-their")
         made.errors == ""
         dev.branchList.length == 1
@@ -122,7 +122,7 @@ feature("joe commits on the branch through the services, as a push would; the co
         } finally { sys(() => call("org.moqui.git.GitServices.update#GitRepository", { repositoryId: REPO, branch: "main" })) }
         settle()
         const dev = as("joe.developer", () => sys(() => call("ironstone.projects.CodeServices.get#WorkItemDevelopment", { workEffortId: ITEM }).development))
-        const page = as("joe.developer", () => render("apps/Projects/WorkItems/WorkItemDetail", { workEffortId: ITEM, tab: "development" }))
+        const page = as("joe.developer", () => render("apps/Projects/WorkItems/WorkItemDetail/Development", { workEffortId: ITEM }))
         return { dev, page }
     },
     then({ dev, page }) {
@@ -169,7 +169,8 @@ feature("john comments on a line of the diff and approves; the merge waits for c
         const line = changes.fileList.find((file) => file.path == "src/threads.js").hunkList[0].lineList.find((one) => one.tag == "insert")
         const comment = json("Code/MergeRequestDetail/Changes/comment", { mergeRequestId, body: "Sort the threads by line?", path: "src/threads.js",
             newLine: line.newNo, lineText: line.text }, "post")
-        const approved = json("Code/MergeRequestDetail/Changes/submitReview", { mergeRequestId, decision: "approve", note: "Good, with the one question" }, "post")
+        const approved = json("Code/MergeRequestDetail/Changes/submitReview", { mergeRequestId, decision: "approve", note: "Good, with the one question",
+            expectedHeadCommitId: sys(() => ec.entity.find("moqui.resource.GitMergeRequest").condition("mergeRequestId", mergeRequestId).one()).headCommitId }, "post")
         const detail = as("joe.developer", () => sys(() => call("ironstone.projects.CodeServices.get#MergeRequestDetail", { mergeRequestId, parts: "threads" }).detail))
         return { changes, line, comment, approved, detail }
     },

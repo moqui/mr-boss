@@ -142,6 +142,35 @@ feature(
     }
 )
 
+feature("a shared customer's contact information is corrected in Commons by a Sales account editor, its organizations by a contact administrator", {
+    when() {
+        const partyId = "SAL_SPEC_SHARED_CUST"
+        system(() => {
+            call("create#mantle.party.Party", {partyId, partyTypeEnumId: "PtyOrganization", ownerPartyId: "_NA_"})
+            call("create#mantle.party.Organization", {partyId, organizationName: "Spec Shared Customer"})
+            call("create#mantle.party.PartyRole", {partyId, roleTypeId: "Customer"})
+        })
+        return asUser(users.rep, () =>
+            system(() => {
+                const {canEdit, canEditIdentity} = invoke("ironstone.commons.ContactServices.check#ContactAccess", {partyId})
+                const stored = invoke("ironstone.commons.ContactServices.store#ContactInfo", {
+                    partyId,
+                    kind: "email",
+                    emailAddress: "orders@shared-customer.example"
+                })
+                const email = ec.entity.find("mantle.party.contact.ContactMech")
+                    .condition("contactMechId", stored.contactMechId).one()?.infoString
+                return {canEdit, canEditIdentity, email}
+            })
+        )
+    },
+    then({canEdit, canEditIdentity, email}) {
+        canEdit == false
+        canEditIdentity == true
+        email == "orders@shared-customer.example"
+    }
+})
+
 feature(
     "Commons' Compare admits the Sales manager for two accounts of their organization; MergeAccounts and Compare show the pair",
     {

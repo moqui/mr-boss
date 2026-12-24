@@ -44,31 +44,35 @@ feature("a save with a note tells each reader once: of the changes with the note
         follow("ORG_ZIZI_BD")
         follow("ORG_ZIZI_JD")
         const seen = new Set()
-        const told = (parameters) => {
+        const told = (parameters, more = () => {}) => {
             ec.artifactExecution.push(projectsRoot, "AT_XML_SCREEN", "AUTHZA_VIEW", false)
-            try { sys(() => call("ironstone.projects.WorkItemServices.update#WorkItem", { workEffortId: item, ...parameters })) }
+            try { sys(() => ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js").together(() => { more(); call("ironstone.projects.WorkItemServices.update#WorkItem", { workEffortId: item, ...parameters }) })) }
             finally { ec.artifactExecution.pop() }
             assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
             return topics.flatMap((topic) => all("moqui.security.user.NotificationMessageByUser", { topic }).map((row) => ({ topic, row, message: JSON.parse(row.messageJson) })))
                 .filter(({ row, message }) => message.recordId === item && !seen.has(row.notificationMessageId + row.userId) && seen.add(row.notificationMessageId + row.userId))
-                .map(({ topic, row, message }) => [one("moqui.security.UserAccount", { userId: row.userId }).username, topic, message.summary].join(" | ")).sort()
+                .map(({ topic, row, message }) => [one("moqui.security.UserAccount", { userId: row.userId }).username, topic, message.itemList?.map((entry) => entry.summary).join(" / ") ?? message.summary].join(" | ")).sort()
         }
         const both = told({ values: { priority: "2" }, note: "<p>BOSS_TEST <b>why</b></p>" })
         const kept = told({ values: { priority: "3" }, note: "<p>BOSS_TEST secret</p>", notePrivate: true })
         const alone = told({ note: "<p>BOSS_TEST alone</p>" })
         follow("ORG_ZIZI_JD", "notes")
         const apart = told({ values: { priority: "4" }, note: "<p>BOSS_TEST apart</p>" })
+        // a link made with the note changes the other item too, which Bob is on, and comes first
+        const other = itemOfNobody("BOSS_TEST Noted other")
+        const linked = told({ note: "<p>BOSS_TEST linked</p>" }, () => call("ironstone.projects.WorkItemServices.add#WorkItemLink", { workEffortId: other, otherWorkEffortId: item, kind: "relatesTo" }))
         sys(() => {
             ec.entity.find("moqui.security.UserGroupMember").condition(manager).deleteAll()
-            call("update#mantle.work.effort.WorkEffort", { workEffortId: item, statusId: "WeCancelled" })
+            for (const workEffortId of [item, other]) call("update#mantle.work.effort.WorkEffort", { workEffortId, statusId: "WeCancelled" })
         })
-        return { both, kept, alone, apart }
+        return { both, kept, alone, apart, linked: linked.map((text) => text.replaceAll(item, "it").replaceAll(other, "the other")) }
     },
     allowMessageErrors: true,
-    then({ both, kept, alone, apart }) {
+    then({ both, kept, alone, apart, linked }) {
         both == ["bob.developer | WorkItemChanged | Priority: 5 → 2; Note: BOSS_TEST why", "joe.developer | WorkItemChanged | Priority: 5 → 2; Note: BOSS_TEST why"]
         kept == ["bob.developer | WorkItemChanged | Priority: 2 → 3; Note: BOSS_TEST secret", "joe.developer | WorkItemChanged | Priority: 2 → 3"]
         alone == ["bob.developer | RecordFollow | BOSS_TEST alone", "joe.developer | RecordFollow | BOSS_TEST alone"]
+        linked == ["bob.developer | WorkItemChanged | Relates to: Added the other BOSS_TEST Noted other; Note: BOSS_TEST linked / Relates to: Added it BOSS_TEST Noted", "joe.developer | RecordFollow | BOSS_TEST linked"]
         apart == ["bob.developer | WorkItemChanged | Priority: 3 → 4; Note: BOSS_TEST apart", "joe.developer | RecordFollow | BOSS_TEST apart"]
     },
 })

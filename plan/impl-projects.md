@@ -1079,9 +1079,9 @@ Nov 13, 2026 — built (Dogfood DG3; mr-pass `plan/design-smithy.md` §8.1, §8.
 A repository of IronStone PASS's Smithy app with issues on names a project, and an issue is a task of that project.
 Projects is the maintainers' view of the same task. Which tasks and posts a user sees is Mantle's rule; BOSS adds none.
 
-- **WorkItemDetail** (`screen/Shared/WorkItemDetail.xml`, `get#WorkItemDetail`'s `issue`, from
+- **WorkItemDetail** (`screen/Shared/WorkItemDetail.xml`, `get#WorkItemPage`'s `issue`, from
   `mantle.smithy.SmithyIssueServices.get#TaskIssue`): the issue's number in its repository (`#12`) beside the key,
-  linked to the public page, and on the Overview a **Public conversation** box with the posts of the issue's topic that
+  linked to the public page, and a **Public conversation** box with the posts of the issue's topic that
   `mantle.forum.ForumServices.get#Posts` gives the user, apart from Chatter, which stays the internal notes. The Edit
   dialog does not offer the description: it is the issue's first post, edited on the issue's page.
 - **Confidential issues.** Mantle keeps a confidential issue's task in a companion project of the repository, whose
@@ -1111,7 +1111,7 @@ Projects is the maintainers' view of the same task. Which tasks and posts a user
   item (`set#DayHours`'s and the entry save's check); a universal search row and a notification of a task; Comms'
   "Link to record"; `get#WhichRate`; taking a link off a commit, a branch, a merge request or a request; a request's
   new work item's parent, and a work item's new parent.
-- **An issue's text.** `update#WorkItemField` `description` and Commons' `update#TaskInfo` refuse the description of a
+- **An issue's text.** `update#WorkItem` and `update#WorkItemField` `description` refuse the description of a
   task that is an issue; when the forum does not let the user read the conversation, the box says so.
 - **Left to Mantle:** the work item tree, the reports and report scope, the time entry check and
   `mantle.party.CommunicationServices.get#RecordLinkInfo` (Chatter's check of a record) are Mantle's reads.

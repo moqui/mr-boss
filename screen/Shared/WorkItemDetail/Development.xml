@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Development, the box beside a work item in Projects (screen/Shared/WorkItemDetail.xml) that loads after the page: its branches,
+    merge requests, commits and tags (CodeServices get#WorkItemDevelopment), of the repositories the user may view. The newest
+    commits are in the box, all of them in its dialog. -->
+<!-- hemp: mr-boss:outline/WorkItemBreakdown -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Development" default-menu-include="false">
+    <parameter name="workEffortId" required="true"/>
+
+    <always-actions>
+        <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'development'}"/>
+    </always-actions>
+
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#e9f3t -->
+    <transition name="unlinkBranch" method="post">
+        <actions>
+            <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="answer" in-map="{repositoryId, refName, workEffortId}"/>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
+        </actions>
+        <default-response url=".."><parameter name="workEffortId"/></default-response>
+        <error-response url=".."><parameter name="workEffortId"/></error-response>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#ej5j8 -->
+    <transition name="unlinkCommit" method="post">
+        <actions>
+            <service-call name="ironstone.projects.CodeServices.unlink#CommitItem" out-map="answer" in-map="{repositoryId, commitId, workEffortId}"/>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
+        </actions>
+        <default-response url=".."><parameter name="workEffortId"/></default-response>
+        <error-response url=".."><parameter name="workEffortId"/></error-response>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.projects.CodeServices.get#WorkItemDevelopment" out-map="developmentOut" in-map="{workEffortId}"/>
+        <script><![CDATA[
+            development = developmentOut.development || {branchList: [], mergeRequestList: [], commitList: [], tagList: []}
+            branches = Array.from(development.branchList); mergeRequests = Array.from(development.mergeRequestList)
+            commits = Array.from(development.commitList); tags = Array.from(development.tagList)
+            newest = commits.slice(0, 5)
+            isEmpty = !branches.length && !mergeRequests.length && !commits.length && !tags.length
+        ]]></script>
+    </actions>
+
+    <widgets>
+        <container-box id="WorkItemDevelopment"><box-header title="Development"/>
+            <box-toolbar>
+                <dynamic-dialog id="DevelopmentBranchDialog" button-text="Branch" icon="sym_o_call_split" transition="../Branch" width="560"
+                        condition="itemContext.may.branch &amp;&amp; development.canCreateBranch" parameter-map="{workEffortId}"/>
+            </box-toolbar>
+            <box-body>
+                <label type="p" text="This server was built without git hosting, so its code cannot be shown here" style="m-muted q-mb-none" condition="!development.hosting"/>
+                <label type="p" text="Nothing of its code is in a repository you see" style="m-muted q-mb-none" condition="development.hosting &amp;&amp; isEmpty"/>
+                <section-iterate name="WorkItemBranches" list="branches" entry="branch"><widgets>
+                    <container style="q-mb-sm m-wrap-anywhere">
+                        <container style="row items-center m-row-gap">
+                            <link url="//Projects/Code/RepositoryDetail/Files" text="${branch.name}" link-type="anchor" icon="sym_o_call_split" style="text-mono"
+                                    parameter-map="{repositoryId:branch.repositoryId, ref:branch.name}" condition="branch.exists"/>
+                            <label text="${branch.name} (deleted)" type="span" style="text-mono m-muted" condition="!branch.exists"/>
+                            <status-chip text="${branch.checkLabel}" color="${branch.checkColor}" condition="branch.checkLabel"/>
+                            <link url="unlinkBranch" link-type="hidden-form-link" text="" icon="sym_o_link_off" tooltip="Unlink ${branch.name}" style="m-btn-flat" condition="development.canUpdate"
+                                    confirmation="Unlink ${branch.name} from ${workEffortId}? The branch stays." parameter-map="{workEffortId, repositoryId:branch.repositoryId, refName:branch.refName}"/>
+                        </container>
+                        <container style="row items-center q-gutter-x-sm text-caption m-muted">
+                            <label text="${branch.repositoryId}" type="span"/>
+                            <label text="${branch.aheadText}" type="span" condition="branch.aheadText"/>
+                            <link url="//Projects/Code/Compare" text="New merge request" icon="sym_o_merge" link-type="anchor"
+                                    parameter-map="{repositoryId:branch.repositoryId, head:branch.name}" condition="branch.canOpenMergeRequest"/>
+                        </container>
+                    </container>
+                </widgets></section-iterate>
+                <section-iterate name="WorkItemMergeRequests" list="mergeRequests" entry="mergeRequest"><widgets>
+                    <container style="q-mb-sm m-wrap-anywhere">
+                        <container style="row items-center m-row-gap">
+                            <link url="${mergeRequest.url}" url-type="plain" text="${mergeRequest.numText} ${mergeRequest.title}" icon="sym_o_merge" link-type="anchor"/>
+                            <status-chip text="${mergeRequest.statusLabel}" color="${mergeRequest.statusColor}"/>
+                            <status-chip text="${mergeRequest.checkLabel}" color="${mergeRequest.checkColor}" condition="mergeRequest.checkLabel"/>
+                        </container>
+                        <label text="${[mergeRequest.sourceRef + ' → ' + mergeRequest.targetRef, mergeRequest.approvalsText, mergeRequest.completeOnMerge ? ec.l10n.localize('completes this item on merge') : ''].filter(Boolean).join(' · ')}"
+                                type="div" style="text-caption m-muted"/>
+                    </container>
+                </widgets></section-iterate>
+                <section-iterate name="WorkItemCommits" list="newest" entry="commit"><widgets>
+                    <container style="q-mb-xs">
+                        <link url="//Projects/Code/CommitDetail" text="${commit.summary}" link-type="anchor" icon="sym_o_commit" parameter-map="{repositoryId:commit.repositoryId, commitId:commit.commitId}"/>
+                        <label text="${commit.shortId} · ${commit.authorName} · ${commit.dateText}" type="div" style="text-caption m-muted"/>
+                    </container>
+                </widgets></section-iterate>
+                <container-dialog id="WorkItemCommitsDialog" button-text="All commits (${commits.length})" icon="sym_o_list_alt" width="800" title="Commits of ${workEffortId}" condition="commits.length">
+                    <!-- hemp: mr-boss:outline/WorkItemBreakdown#ej5j8 -->
+                    <form-list name="WorkItemCommitList" list="commits" skip-form="true" paginate="false">
+                        <field name="summary"><default-field title="Commit">
+                            <link url="//Projects/Code/CommitDetail" text="${summary}" link-type="anchor" parameter-map="{repositoryId, commitId}"/>
+                            <label text="${repositoryId}${refText ? ' · ' + refText : ''} · ${linkedBy}" type="div" style="text-caption m-muted"/></default-field></field>
+                        <field name="authorName"><default-field title="Author"><display/></default-field></field>
+                        <field name="dateText"><default-field title="Date"><label text="${dateText}" type="span" style="text-no-wrap"/></default-field></field>
+                        <field name="shortId"><default-field title="ID"><label text="${shortId}" type="span" style="text-mono"/></default-field></field>
+                        <field name="unlink" align="right"><default-field title="">
+                            <link url="unlinkCommit" link-type="hidden-form-link" text="" icon="sym_o_link_off" tooltip="Unlink ${shortId}" style="m-btn-flat" condition="development.canUpdate"
+                                    confirmation="Unlink commit ${shortId} from ${workEffortId}?" parameter-map="{workEffortId, repositoryId, commitId}"/></default-field></field>
+                        <columns type="mobile">
+                            <column><field-ref name="summary"/></column>
+                            <column><field-ref name="dateText"/><field-ref name="shortId"/></column>
+                        </columns>
+                    </form-list>
+                </container-dialog>
+                <section-iterate name="WorkItemTags" list="tags" entry="tag"><widgets>
+                    <label text="${tag.name} · ${tag.repositoryId} · ${tag.shortId} · ${tag.whenText}" type="div" style="text-caption m-muted"/>
+                </widgets></section-iterate>
+            </box-body>
+        </container-box>
+    </widgets>
+</screen>

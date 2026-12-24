@@ -1,10 +1,10 @@
 // Merge requests and review in IronStone Projects (screen/Projects/Code/MergeRequests.xml, MergeRequestDetail with Overview,
-// Commits and Changes (a .qvue with ChangesTui), RepositoryDetail's Merge requests tab, the Development tab of WorkItemDetail and
+// Commits and Changes (a .qvue with ChangesTui), RepositoryDetail's Merge requests tab, the Development of WorkItemDetail and
 // Home's reviews waiting; service/ironstone/projects/CodeServices.xml; design-projects.md §7, §5, §3; impl-projects.md P3b2) on the code
 // demo (service/ironstone/projects/CodeDemoServices.xml: !1 of iron, IRON-3-expand-collapse into main by joe.developer, john.doe asked to
 // review; IRON-7-timer with a failed check): the list by chip and by who may view what, the detail and its tabs, the review
 // threads (a line comment, a reply, resolve and reopen), a review, reviewers added and removed, work items linked and unlinked,
-// the draft and close moves, and a branch made for a work item. WorkItemDetail's Development tab and Commons' TaskDetail are rendered
+// the draft and close moves, and a branch made for a work item. WorkItemDetail's Development and Commons' TaskDetail are rendered
 // in WorkItemDetail.spec.js, and Home's reviews waiting in Billing.spec.js, on their one render. The usable-when walk of P3b is
 // test/acceptance/Projects/CodeReviewWalk.spec.js. Authorization stays on. The spec puts the demo's !1 back as it found it.
 // Run: ./moq test mr-boss --spec MergeRequests
@@ -225,7 +225,8 @@ feature("reviewers and the review: john asks bob, removes him; joe may not appro
         const ownApproval = as("joe.developer", () => json("Code/MergeRequestDetail/Changes/submitReview", { mergeRequestId: mrId, decision: "approve" }, "post"))
         const changes = json("Code/MergeRequestDetail/Changes/submitReview", { mergeRequestId: mrId, decision: "request_changes", note: "One question on the key" }, "post")
         const afterChanges = sys(() => call("ironstone.projects.CodeServices.find#MergeRequests", {}))
-        const approved = post("Code/MergeRequestDetail/submitReview", { mergeRequestId: mrId, decision: "approve", note: "Looks good" })
+        const headCommitId = sys(() => ec.entity.find("moqui.resource.GitMergeRequest").condition("mergeRequestId", mrId).one()).headCommitId
+        const approved = post("Code/MergeRequestDetail/submitReview", { mergeRequestId: mrId, decision: "approve", note: "Looks good", expectedHeadCommitId: headCommitId })
         const overview = render("apps/Projects/Code/MergeRequestDetail/Overview", { mergeRequestId: mrId })
         const joeHeader = as("joe.developer", () => render("apps/Projects/Code/MergeRequestDetail", { mergeRequestId: mrId }, "qvt", "2"))
         return { added, withBob, removed, withoutBob, ownApproval, changes, afterChanges, approved, overview, joeHeader }
@@ -289,10 +290,10 @@ feature("work items linked and unlinked by hand; Edit; Mark as draft and ready; 
 feature("a work item's development: IRON-3's branch, merge request and commits; a branch made for IRON-10 by its pattern", {
     when() {
         const dev = sys(() => call("ironstone.projects.CodeServices.get#WorkItemDevelopment", { workEffortId: "IRON-3" }).development)
-        const made = post("WorkItems/WorkItemDetail/createBranch", { workEffortId: "IRON-10", repositoryId: "iron", branchName: "IRON-10-mr-spec" })
+        const made = post("WorkItems/WorkItemDetail/Branch/createBranch", { workEffortId: "IRON-10", repositoryId: "iron", branchName: "IRON-10-mr-spec" })
         settle()
         const iron10 = sys(() => call("ironstone.projects.CodeServices.get#WorkItemDevelopment", { workEffortId: "IRON-10" }).development)
-        const otherRepo = post("WorkItems/WorkItemDetail/createBranch", { workEffortId: "IRON-10", repositoryId: "acme-portal", branchName: "IRON-10-mr-spec-2" })
+        const otherRepo = post("WorkItems/WorkItemDetail/Branch/createBranch", { workEffortId: "IRON-10", repositoryId: "acme-portal", branchName: "IRON-10-mr-spec-2" })
         return { dev, made, iron10, otherRepo }
     },
     then({ dev, made, iron10, otherRepo }) {

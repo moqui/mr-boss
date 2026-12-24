@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </widgets>
         </section>
-        <section name="ManufacturingWorkItemContext" condition="mfgTask &amp;&amp; tab == 'overview'">
+        <section name="ManufacturingWorkItemContext" condition="productionTask">
             <actions>
                 <set field="productionRequest" from="{downtimeRows:productionTask.downtimeRows || [],
                         equipmentRows:productionTask.equipmentRows || []}"/>
