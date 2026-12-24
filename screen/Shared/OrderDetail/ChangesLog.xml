@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The order page's Changes log (style-guide §3.3; OrderDialogs.js ChangesLog): the order's status and what was changed in it, by whom and
+    when, newest first. Who and why, and prices, are left out where the app's record leaves them out. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Changes log" default-menu-include="false">
+    <parameter name="orderId"/>
+
+
+    <actions>
+        <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
+                in-map="{dialog:'ChangesLog', appRoot:appRoot, orderId:(orderId || null)}"/>
+        <set field="found" from="dialogOut.found || {available:false}"/>
+        <set field="refusedText" from="found.refusedText || ''"/>
+    </actions>
+
+    <widgets>
+        <section name="Unavailable" condition="!found.available"><widgets>
+            <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
+        </widgets></section>
+        <section name="Available" condition="found.available"><widgets>
+            <label type="p" text="The newest ${found.history.length} changes." style="text-caption m-muted" condition="found.cut"/>
+            <form-list name="OrderChangesLogList" list="found.history" skip-form="true" paginate="false">
+                <field name="changedText"><default-field title="When"><display/></default-field></field>
+                <field name="changeText"><default-field title="Change"><display/></default-field></field>
+                <field name="userName"><default-field title="Who"><display/></default-field></field>
+                <field name="reason"><default-field title="Reason"><display/></default-field></field>
+            </form-list>
+        </widgets></section>
+    </widgets>
+</screen>

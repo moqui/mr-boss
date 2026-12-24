@@ -46,6 +46,6 @@ also says how a document is written.
   [RFQs and award](purchasing/RFQs-Award.md)
 - **Customer Service:** [overview](customer-service/Customer-Service-Overview.md),
   [working a case](customer-service/Working-Cases.md), [case statuses and service clocks](customer-service/Case-Status-SLA.md),
-  [returns](customer-service/Customer-Returns.md)
+  [customers' orders](customer-service/Customer-Orders.md), [returns](customer-service/Customer-Returns.md)
 - **Maintenance:** [overview](maintenance/Maintenance-Overview.md), [work orders](maintenance/Work-Orders.md),
   [doing the work](maintenance/Doing-The-Work.md), [requests](maintenance/Maintenance-Requests.md)

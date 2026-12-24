@@ -494,7 +494,91 @@ feature("Customer360 shows a customer's identifications, masked, only to a recei
     }
 })
 
+// The order page's read (get#OrderPage, OrderPages.js): one first action, its links and what More offers, from what each user
+// may do; and the one answer to a missing order, another organization's and an app or a user the order is closed to.
+feature("the order page's first action, links and More are what the user may do; a hidden and a missing order answer alike", {
+    when() {
+        const orderId = "BOSS_CS_SO_HELD"
+        const read = (user, parameters = {}) =>
+            asUser(
+                user,
+                () =>
+                    invoke(
+                        "ironstone.shared.OrderPageServices.get#OrderPage",
+                        Object.assign({orderId, appRoot: "CustomerService"}, parameters)
+                    ),
+                false
+            )
+        const print = user =>
+            asUser(
+                user,
+                () => lib.refusal("ironstone.shared.OrderPageServices.get#OrderPrint", {orderId, appRoot: "CustomerService"}),
+                false
+            )
+        // a part of 25 lines, the last one short, and one of 10
+        const lines = (count, last = {}) => Array.from({length: count}, (row, i) => Object.assign({openText: "1"}, i === count - 1 ? last : {}))
+        const {partsOf} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderPages.js")
+        const long = (filter, showAll) => {
+            const found = partsOf({parts: [{lines: lines(25, {openText: "", shortText: "2"})}, {lines: lines(10)}]}, filter, showAll)
+            return found.parts.map(part => part.lines.length + "+" + part.hiddenCount).join(" ") + (found.lineView.cut ? " cut" : "")
+        }
+        return {
+            long: [long("all", false), long("all", true), long("open", false), long("short", false)].join(", "),
+            agent: read(users.agent),
+            delivered: read(users.agent, {orderId: ids.deliveredOrderId}),
+            desk: read(users.orderDesk),
+            reader: read(users.read),
+            missing: read(users.agent, {orderId: "BOSS_CS_SPEC_NONE"}),
+            hidden: read(users.agent, {orderId: ids.otherOrderId}),
+            outsider: read("sales.rep"),
+            otherApps: ["Purchasing", "Insights", "", null, "constructor"].map(appRoot => read(users.agent, {appRoot})),
+            readerPrint: print(users.read)
+        }
+    },
+    then(r) {
+        r.agent.orderFound == true
+        r.agent.primary == "newCase"
+        r.agent.links.newCase.startsWith("/qapps/CustomerService/Cases/NewCase?orderId=BOSS_CS_SO_HELD&customerPartyId=")
+        r.agent.can.linkCase.allowed == true
+        r.agent.can.edit.allowed == false
+        r.agent.can.reorder.shown == false
+        r.agent.facts.find(row => row.key == "total").text == r.agent.order.totalText
+        r.agent.facts.filter(row => row.main).length <= 4
+        // held before its approval: the hold stands after the last stage the order reached, and the alert says who releases it
+        r.agent.stages.statusIds.join() == "OrderOpen,OrderPlaced,OrderHold,OrderApproved,OrderCompleted"
+        r.agent.stages.labels.OrderHold == r.agent.order.statusText
+        const holdAlert = r.agent.alerts.find(row => row.key == "hold")
+        holdAlert.action == null && holdAlert.note != "" && holdAlert.note == r.agent.holds[0].releaserText
+        r.agent.totalRows.at(-1).text == r.agent.order.totalText
+        // what the header says is not said again beside the items, and what its alert says is not said in the header
+        !r.agent.parts[0].facts.some(row => ["customer", "shipBy", "reference"].includes(row.key)) && r.agent.parts[0].facts.some(row => row.key == "email")
+        // of what has shipped: a return, and the shipment's tracking from the header
+        r.delivered.can.return.allowed == true
+        r.delivered.links.newReturn.startsWith("/qapps/CustomerService/Returns/NewReturn?orderId=")
+        r.delivered.facts.find(row => row.key == "shipped").url != null
+        r.delivered.linked.some(row => row.key == "invoices" && row.rows[0].url.includes("InvoiceDetail"))
+        r.delivered.parts[0].lines[0].stateText.includes("Shipped")
+        // the order desk takes a case first, and edits beside it
+        r.desk.primary == "newCase" && r.desk.second == "edit"
+        r.agent.second == "proposeChange"
+        // a hold placed by hand on an order that is not approved is the desk's to release, from its alert
+        r.desk.alerts.find(row => row.key == "hold").action == "release" && r.desk.holds[0].releaserText == ""
+        r.desk.can.linkCase.allowed == true
+        r.reader.primary == "" && r.reader.second == ""
+        r.reader.order.totalText == "Withheld"
+        Object.values(r.reader.can).every(row => !row.allowed || row === r.reader.can.changesLog)
+        r.missing.orderFound == false
+        r.missing.order == null
+        r.missing.unavailableText != ""
+        JSON.stringify(r.hidden) == JSON.stringify(r.missing)
+        JSON.stringify(r.outsider) == JSON.stringify(r.missing)
+        r.otherApps.every(row => row.orderFound == false && row.order == null && row.parts == null && row.unavailableText != "")
+        r.readerPrint.includes("PERMISSION_DENIED")
+        r.long == "20+5 10+0 cut, 25+0 10+0, 20+4 10+0 cut, 1+0 0+0"
+    }
+})
 feature("a case's linked order opens OrderDetail here, named by its kind", {
+
     when() {
         const detail = asUser(users.agent, () => invoke(cases + "get#CaseDetail", {requestId: ids.thermostatCaseId}).detail)
         return {orderLink: Array.from(detail.links || []).find(row => row.recordId === ids.deliveredOrderId)}
@@ -551,7 +635,17 @@ feature("Customers' search opens a customer's Customer360 on its ServiceOverview
 
 feature("OrderDetail's and Customer360's Customer Service branches render for the agent (qvt)", {
     when() {
+        // without a mail account of theirs, so the resend has none to send from
+        const account = active =>
+            system(() =>
+                invoke("update#moqui.basic.email.EmailAccountUser", {
+                    emailAccountUserId: "DEMO_CS_BOSS_CS_AGENT",
+                    thruDate: active ? null : ec.user.nowTimestamp
+                })
+            )
+        account(false)
         const held = asUser(users.agent, () => lib.page("Orders/OrderDetail", {orderId: "BOSS_CS_SO_HELD"}))
+        account(true)
         const customer = asUser(users.agent, () => lib.page("Customers/Customer360", {customerPartyId: ids.customerId}))
         const other = asUser(users.agent, () => lib.page("Orders/OrderDetail", {orderId: ids.otherOrderId}))
         const conversation = asUser(users.agent, () =>
@@ -560,12 +654,19 @@ feature("OrderDetail's and Customer360's Customer Service branches render for th
         return {held, customer, other, conversation}
     },
     then({held, customer, other, conversation}) {
+        const resend = held.output.split('id="ServiceResendConfirmation"')[1].split("</m-container-dialog>")[0]
         held.status == 200
         held.errors == []
         held.output.includes("Order BOSS_CS_SO_HELD")
         held.output.includes("Waiting for the customer to confirm the delivery address")
         held.output.includes("Resend confirmation")
         held.output.includes("Link to case")
+        // who releases the hold in place of a button, no empty box, and nothing the agent has no right to
+        held.output.includes("releases it")
+        resend.includes("Send: You have no mail account to send from") && !resend.includes('type="submit"')
+        held.output.includes('id="ServiceResendConfirmation"') && held.output.includes('id="SalesOrderProposeChange"')
+        !["SalesOrderRelease", "SalesOrderEdit", "SalesOrderHold", "SalesOrderCancel", "SalesOrderAddLines"].some(id => held.output.includes('id="' + id))
+        !held.output.includes("Shipments · ") && !held.output.includes("Payments · ")
         // neither the order nor the customer (a person) has an address the agent reads: no View map (design-crosscut §3.32;
         // MapLinks.js placeShown)
         !held.output.includes("View map")

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Parts of the sales order page and its dialogs (Shared/OrderDetail; OrderPages.js, OrderDialogs.js). OrderFactRow, OrderPartFacts and
+    OrderPartActions: of the page's facts and of a part of it (SalesOrderRecord.xml). OrderLineFacts: below the form of the Line dialog,
+    all that became of a line, for reading: found.line and found.part. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <widgets>
+        <!-- a fact of the header in the list a phone opens -->
+        <section name="OrderFactRow">
+            <widgets>
+                <container style="m-field-text">
+                    <label type="div" text="${fact.label}" style="m-field-text-label"/>
+                    <label type="div" text="${fact.text}" style="m-field-text-value"/>
+                </container>
+            </widgets>
+        </section>
+        <!-- a part of the page's Customer and delivery: its facts, and what may be done with it, which its menu keeps room for -->
+        <section name="OrderPartFacts">
+            <widgets>
+                <section-iterate name="OrderPartFactRows" list="part.facts" entry="fact">
+                    <widgets>
+                        <container style="m-field-text">
+                            <label type="div" text="${fact.label}" style="m-field-text-label"/>
+                            <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor" style="m-field-text-value" condition="fact.url"/>
+                            <label type="div" text="${fact.text}" style="m-field-text-value" condition="!fact.url"/>
+                        </container>
+                    </widgets>
+                </section-iterate>
+                <!-- the map of the order's ship-to (design-crosscut §3.32): the app's LocalMap with Mantle's transactionAddress adapter,
+                    for a reader of the document by Mantle's rules, when it has an address (MapLinks.js placeShown) -->
+                <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" button-style="m-btn-flat" width="760"
+                        title="${ec.l10n.localize('Order')} ${orderId}" transition="//${appRoot}/LocalMap"
+                        parameter-map="{adapterKey: 'transactionAddress', recordKey: JSON.stringify({orderId: orderId})}"
+                        condition="!part.index &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/shared/MapLinks.js').placeShown('transactionAddress', {orderId: orderId})"/>
+                <link url="salesCheckAddress" link-type="hidden-form" text="Check address" icon="sym_o_fact_check" style="m-btn-flat"
+                        condition="!part.index &amp;&amp; part.can.checkAddress.allowed" parameter-map="{orderId:orderId}"/>
+            </widgets>
+        </section>
+        <section name="OrderPartActions">
+            <widgets>
+                <dynamic-dialog id="OrderPartDelivery" button-text="Edit" icon="sym_o_edit" transition="Delivery" width="900"
+                        title="Delivery of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}"
+                        condition="part.offers.edit == 'open'"/>
+                <link url="." text="Edit" icon="sym_o_edit" condition="part.offers.edit == 'why'" disable-condition="true"
+                        disable-message="${part.can.edit.reason}"/>
+                <button-menu text="" icon="more_vert" tooltip="Actions on this part" condition="part.menu.any">
+                    <dynamic-dialog id="OrderPartTerms" button-text="Terms and reference" icon="sym_o_contract" transition="Edit" width="700"
+                            title="Edit order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.terms"/>
+                    <link url="salesShipPart" link-type="hidden-form" text="Create shipment" icon="sym_o_local_shipping" condition="part.menu.ship"
+                            parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'ship-' + tryKey + part.orderPartSeqId}"
+                            confirmation="${part.menu.shipText}"/>
+                    <link url="salesInvoicePart" link-type="hidden-form" text="Create invoice" icon="sym_o_request_quote" condition="part.menu.invoice"
+                            parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'invoice-' + tryKey + part.orderPartSeqId}"
+                            confirmation="${part.menu.invoiceText}"/>
+                </button-menu>
+            </widgets>
+        </section>
+        <!-- the stored confirmation of the order and where it was sent -->
+        <section name="OrderConfirmationSends">
+            <widgets>
+                <label type="p" style="text-caption m-muted" text="${orderPage.confirmation?.stored
+                        ? ec.resource.expand('Stored $' + '{stored}. While the order is as it says, the same file is sent again.', '', {stored: orderPage.confirmation.storedText})
+                        : ec.l10n.localize('Not stored yet: the first send prints the order and keeps the file.')}"/>
+                <section name="OrderConfirmationSent" condition="orderPage.confirmation?.sends.length"><widgets>
+                    <form-list name="OrderConfirmationSendList" list="orderPage.confirmation?.sends || []" skip-form="true" paginate="false">
+                        <field name="recipient"><default-field title="To"><display/></default-field></field>
+                        <field name="sentText"><default-field title="When"><display/></default-field></field>
+                        <field name="versionText"><default-field title="Version"><display/></default-field></field>
+                        <field name="statusText"><default-field title="Result"><display/></default-field></field>
+                        <columns type="mobile">
+                            <column><field-ref name="recipient"/><field-ref name="sentText"/></column>
+                            <column><field-ref name="statusText"/></column>
+                        </columns>
+                    </form-list>
+                </widgets></section>
+            </widgets>
+        </section>
+        <section name="OrderLineFacts">
+            <widgets>
+                <container style="m-fact-grid q-mt-md">
+                    <section-iterate name="LineFact" list="found.facts" entry="fact"><widgets>
+                        <container style="m-field-text">
+                            <label type="div" text="${fact.label}" style="m-field-text-label"/>
+                            <label type="div" text="${fact.text}" style="m-field-text-value"/>
+                        </container>
+                    </widgets></section-iterate>
+                </container>
+                <section name="LineReservations" condition="found.line.reservations.length"><widgets>
+                    <label type="h6" text="Reserved stock" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineReservations" list="found.line.reservations" skip-form="true" paginate="false">
+                        <field name="quantityText"><default-field title="Quantity"><display/></default-field></field>
+                        <field name="notAvailableText"><default-field title="Not there yet"><display/></default-field></field>
+                        <field name="facilityName"><default-field title="Where"><display text="${[facilityName, locationSeqId].filter(Boolean).join(' · ')}"/></default-field></field>
+                        <field name="lotNumber"><default-field title="Lot"><display text="${[lotNumber, expirationText].filter(Boolean).join(' · ')}"/></default-field></field>
+                        <field name="promisedText"><default-field title="Promised for"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LineShipments" condition="found.line.shipments.length"><widgets>
+                    <label type="h6" text="Shipments" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineShipments" list="found.line.shipments" skip-form="true" paginate="false">
+                        <field name="shipmentId"><default-field title="Shipment"><display/></default-field></field>
+                        <field name="quantityText"><default-field title="Quantity"><display/></default-field></field>
+                        <field name="statusText"><default-field title="State"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LineAdjustments" condition="found.line.adjustments.length"><widgets>
+                    <label type="h6" text="Discounts and charges" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineAdjustments" list="found.line.adjustments" skip-form="true" paginate="false">
+                        <field name="description"><default-field title="What"><display/></default-field></field>
+                        <field name="totalText"><default-field title="Amount"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LinePrices" condition="found.line.priceHistory.length"><widgets>
+                    <label type="h6" text="Earlier prices" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLinePrices" list="found.line.priceHistory" skip-form="true" paginate="false">
+                        <field name="dateText"><default-field title="When"><display/></default-field></field>
+                        <field name="userName"><default-field title="Who"><display/></default-field></field>
+                        <field name="fromTo"><default-field title="From, to"><display text="${fromText || '-'} → ${toText || '-'}"/></default-field></field>
+                        <field name="reason"><default-field title="Reason"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

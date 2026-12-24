@@ -1,0 +1,80 @@
+## Customers' orders
+
+An order opens on one page: where it stands, what holds it up, its lines, its delivery, its payments and everything
+that came of it. You see the orders of customers you serve; any other reads "not available" whether or not it exists.
+
+### Reading an order
+
+- The **header** has the customer, the main facts and the order's stages. **Payment** says how far it is paid,
+  **Fulfillment** how far it is shipped; once shipped it opens the carrier's tracking.
+- The box under it lists **what needs attention**, each with who can do something about it, or the button if that is
+  you: a hold, an order that is late and why, a missing or corrected address, a payment that was declined, comes to less
+  than the total or has had no answer yet, and a change somebody asked for that is not decided.
+- **Items** shows each line with what is reserved, short, packed, shipped, returned or cancelled. A long order shows its
+  first lines; **Show all** shows the rest, and the filter only the open or the short ones. A line's name opens the
+  line.
+- **Linked records** are the cases, returns, invoices, changes and related orders. A box that would be empty is not
+  shown.
+- An order in several parts, each with its own delivery, shows its lines and its deliveries by part.
+
+An order is late from the day after its **Ship by** date, in your time zone.
+
+Amounts are for who may read them; to others they read "Withheld".
+
+### Changing an order
+
+An order that is not approved yet is edited by the order desk:
+
+- **Edit** changes the name, the customer's reference (PO) and the payment terms.
+- **Items**: a line's name changes its quantity, price, description and required-by date. A new price needs its reason;
+  **The customer's price** goes back to the calculated one. **Add lines** takes several products at once, or a pasted
+  list with a product and a quantity on each line, and has the shipping charge. A line's menu has **Remove**, or
+  **Cancel what is left** once some of it is on a shipment.
+- **Delivery** changes the address, phone, ship method, dates, instructions, signature and gift message. The address is
+  one of the customer's, or a new one, which is saved for the customer too. **Check address** asks the carrier; the
+  order keeps its address until someone confirms a correction.
+- **Promo code**, on an order of a store, adds a code; **Remove** beside it takes it off.
+
+A field you empty is cleared. If someone else changed the order while your dialog was open, nothing is saved and what
+you entered stays: close it, look at the order and enter it again.
+
+Once an order is approved, and until it is completed, **Propose change** files the change instead. It says before you save whether it is applied at
+once or waits for another approver, and it needs the reason and, where it asks for it, how the customer agreed. An agent
+may propose; all proposals are under Orders, **Changes**. Where the organization has its sales orders approved, an order
+in processing changes that way too, and so does an approved part of an order whose other parts you still edit.
+
+A line that is on a shipment, picked, shipped, billed or returned does not change; the message says which, and what to
+do instead.
+
+### Payments
+
+**Add** in the Payments box, or **Payment** when there is none, takes a payment by one of the customer's cards or
+accounts on file, or another way such as a check. **Save and authorize** also asks the gateway for the amount:
+
+- Declined: the payment stays, with the gateway's reason. Take another card, or change it.
+- No answer yet: nothing more is sent. The page says it, and someone in Accounting asks the gateway or records the
+  outcome.
+
+The payments of an order never come to more than its total. Capturing, voiding and refunding are Accounting's.
+
+### Shipping and invoicing
+
+The menu of an approved part has **Create shipment** for who makes shipments in Warehouse and **Create invoice** for who
+invoices in Accounting. Each takes what is left of the part, once: Warehouse picks and packs the shipment, and the invoice
+is a draft until Accounting finalizes it.
+
+### Holding and cancelling
+
+**Hold**, under More, keeps an order from going on, with a reason all can read. **Release**, beside the hold, ends it
+with a comment. The order desk places and releases a Change hold, and releases a Manual one of an order that was not
+approved before; other holds say who releases them.
+
+**Cancel order** cancels all of it, with the reason; **Cancel what is left** only what has not shipped. Payments stay as
+they are, for Accounting to void or refund, and the page says so while there is one.
+
+### Confirmation, print and cases
+
+Under More, **Resend confirmation** sends the confirmation of the order as it is to an address of the customer, from a mail
+account you may send from, and lists when it was sent before and to whom. **Stored confirmation (PDF)** is what the customer got; **Print as it is now (PDF)**
+is the order today, neither stored nor sent. **Link to case** puts the order on one of the customer's open cases; **New case** starts one with the order on it,
+and **Return** a return of what was shipped. **Changes log** says who changed what, when and why.
