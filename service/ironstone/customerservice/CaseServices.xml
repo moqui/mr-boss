@@ -277,6 +277,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="orderByField"><description>entryDate, grandTotal or statusId (or the OrderResults column
                 entryText, totalText or statusText), "-" for descending; grandTotal only for a reader of order amounts.
                 Empty: newest first.</description></parameter>
+            <parameter name="customFind" type="Map"><description>The find and the order by the orders' custom fields
+                (mr-mantle CustomFieldFind.js); an exact match is shown whatever these are</description></parameter>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
         </in-parameters>

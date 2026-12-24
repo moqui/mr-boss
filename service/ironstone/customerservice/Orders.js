@@ -16,6 +16,7 @@ const orderText = (statusId, context) => statusLabels.statusLabel(statusId, "sal
 // what one order's reads share in every app: its facts, and the record of its page (OrderRecords.js)
 const orderFacts = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFacts.js")
 const orderRecords = ec.resource.script("component://mr-mantle/service/mantle/order/OrderRecords.js")
+const customFinds = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
 const orderFinds = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFinds.js")
 const {recipientOptions, senderOptions} = orderRecords
 const {find, one, rows, ms} = lib
@@ -181,9 +182,11 @@ function serviceOrders(p) {
         if (p.thruDate) conditions.push(is("entryDate", "<", p.thruDate))
     }
     // an exact match is shown whatever its status
-    const narrowed = conditions.length > within.length
+    const fieldsOfOrders = customFinds.of("mantle.order.OrderHeader", p.customFind)
+    const custom = exactly.length ? null : fieldsOfOrders
+    const narrowed = conditions.length > within.length || Object.keys(custom?.given || {}).length > 0
     const list = exactly.length ? "all" : savedLists.includes(p.list) ? p.list : narrowed ? "all" : "open"
-    const search = orderFinds.search(list, conditions)
+    const search = orderFinds.search(list, conditions, custom)
     const orderBy = orderByOf(p.orderByField)
     const fields = ["orderId"].concat(orderBy.map(field => field.replace(/^-/, "")))
     const paged = lib.page(search.query(Array.from(new Set(fields)).join(","), orderBy.join(",")), p, "orders", search.count())
@@ -206,9 +209,9 @@ function serviceOrders(p) {
         }
     }
     const result = Object.assign(paged, offers(), {
-        orders,
+        orders: fieldsOfOrders ? fieldsOfOrders.onto(orders, "orderId") : orders,
         list,
-        counts: p.withCounts ? orderFinds.counts(savedLists, conditions) : {},
+        counts: p.withCounts ? orderFinds.counts(savedLists, conditions, custom) : {},
         exact: exactly.length > 0,
         more: more || search.more,
         message: paged.ordersCount ? "" : L("No order matches")

@@ -100,7 +100,8 @@ feature("a file a user added to their request of no organization is replaced, pu
         const target = {recordEntity: "mantle.request.Request", recordId: requestId}
         const asJoe = (path, parameters) => post("joe.developer", "Commons", path, parameters)
         const read = path => JSON.parse(send("joe.developer", "Commons", "RecordFiles/" + path, {...target, drivePath}, null).output)
-        const row = () => stored("mantle.record.RecordContent", {recordId: requestId})[0]
+        // by its entity too: a record of another one may have the same id
+        const row = () => stored("mantle.record.RecordContent", {recordEntityName: target.recordEntity, recordId: requestId})[0]
         let drivePath
         const contentFile = text => uploadedFile("offer.txt", text)
         const errors = [asJoe("RecordFiles/upload", {...target, contentTypeEnumId: "RqCntInternal", contentFile: contentFile("first")})]

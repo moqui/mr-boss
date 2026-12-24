@@ -45,6 +45,9 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.addMessage(ec.l10n.localize('Not created yet: Create makes it'), 'info')
                 return
             }
+            // with a custom field that a new item needs it goes on in the New form
+            const goesOn = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js').goesOn(asked)
+            if (goesOn) { more = true; ec.message.addMessage(goesOn, 'warning'); return }
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.create#WorkItem').parameters(asked).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {workEffortId: out.workEffortId, url: out.url,
                 messageInfos: [{type: 'success', message: out.message, link: out.url}]})

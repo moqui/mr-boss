@@ -855,6 +855,10 @@ module.exports = {
             if (parameters && !parameters.itemId && String(parameters.workEffortId) === String(this.recordId)) this.loadTimeline(false);
         }
     },
+    created() {
+        // what others changed of what the panel loaded (Entity Watch), taken in place: what is being written stays
+        if (moqui.watch) moqui.watch.follow(this, this.base, () => { this.reloadData(); this.loadTimeline(false); });
+    },
     mounted() {
         document.addEventListener('m-record-files-changed', this.onFilesChanged);
         document.addEventListener('m-editable-saved', this.onFieldSaved);

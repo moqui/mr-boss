@@ -89,14 +89,13 @@ const rolesOf = move => storedRows(MOVE_ROLE, {statusFlowId: move.statusFlowId, 
 const whoText = roles => (roles.length ? roles.map(roleText).sort().join(", ") : L("Anyone who may change the item"))
 // ---- the rules of fields ----
 const itemTypes = () => ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js").types()
-/* the fields a rule may be of, {key, text}: those the project's forms show, and the custom ones on Projects' screens that the user sees. No
- * form of an item has the custom ones yet, where one could be filled, so a rule has them read only, never required. */
+/* the fields a rule may be of, {key, text}: those the project's forms show, and the custom ones on Projects' screens that the user sees */
 function fieldOptions() {
     const onProjects = ({screens}) => !screens.length || screens.some(path => path === "Projects" || path.startsWith("Projects/"))
     const own = fields.RULED.map(key => ({key, text: L(fields.FIELDS[key][0])}))
     const custom = Array.from(ec.entity.getCustomFields(EFFORT))
         .filter(field => field.maySee && !field.ended && onProjects(field))
-        .map(({key, label}) => ({key: fields.CUSTOM + key, text: L("${field} (as read only alone)", {field: L(label)})}))
+        .map(({key, label}) => ({key: fields.CUSTOM + key, text: L(label)}))
     return own.concat(custom).sort((left, right) => left.text.localeCompare(right.text))
 }
 const meets = (left, right) => !left || !right || left === right
@@ -398,8 +397,6 @@ const createRule = ({statusFlowId, statusId, purposeEnumId, fieldName, ruleEnumI
             if (!fieldOptions().some(({key}) => key === fieldName)) return refuse("${field} is not a field that a rule is made for", {field: fieldName})
             if (![fields.REQUIRED, fields.READ_ONLY].includes(ruleEnumId)) return refuse("Choose whether the field is required or read only")
             if (ruleEnumId === fields.REQUIRED && ["priority", "visibility"].includes(fieldName)) return refuse("${field} always has a value", {field: fields.labelOf(fieldName)})
-            if (ruleEnumId === fields.REQUIRED && !fields.FIELDS[fieldName])
-                return refuse("${field} is on no form of a work item, so it is not required", {field: fields.labelOf(fieldName)})
             if (ruleEnumId === fields.REQUIRED && fieldName === "resolution" && statusId && !DONE.includes(statusId))
                 return refuse("An item that is ${status} has no resolution, so it is not required there", {status: statusName(statusId)})
             if (statusId && !rules.statusesOf(statusFlowId).includes(statusId)) return refuse("${status} is not a status of the flow", {status: statusName(statusId)})

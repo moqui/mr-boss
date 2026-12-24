@@ -27,6 +27,8 @@ spec({
     setupSpec() {
         login("john.doe")
         capture.enable()
+        // the mails that specs before this one had kept
+        capture.clear()
         sys(() => {
             call("create#moqui.basic.email.EmailServer", { emailServerId: RELAY, smtpHost: "relay.example.test" })
             mailFrom("accounts@example.test", RELAY)

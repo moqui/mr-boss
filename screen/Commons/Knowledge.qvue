@@ -260,7 +260,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <q-btn unelevated no-caps color="primary" icon="sym_o_save" :label="t('Save')" :loading="saving" @click="save(false)">
                                 <q-tooltip>{{t('Save a new version')}} (Ctrl+S)</q-tooltip></q-btn>
                         </template>
+                        <!-- what others write, as they write it -->
+                        <template v-else-if="following === 'on'">
+                            <span class="text-caption m-muted q-mr-xs">{{t('Live')}}</span>
+                            <q-btn id="boss-knowledge-live-close" flat dense no-caps :label="t('Close')" @click="stopFollowing"><q-tooltip>{{t('Back to the page as last saved')}}</q-tooltip></q-btn>
+                        </template>
                         <template v-else-if="page.exists">
+                            <q-btn v-if="mayFollow && !following" id="boss-knowledge-live" unelevated dense no-caps class="m-btn-tonal q-px-sm" icon="sym_o_visibility" :label="t('See it live')" @click="follow(true)">
+                                <q-tooltip>{{t('Someone is writing this page now')}}</q-tooltip></q-btn>
                             <q-btn v-if="canEdit" unelevated no-caps color="primary" icon="sym_o_edit" :label="t('Edit')" @click="startEdit"><q-tooltip>{{t('Edit')}} (e)</q-tooltip></q-btn>
                             <q-btn v-if="!phone" unelevated dense no-caps class="m-btn-tonal q-px-sm" icon="sym_o_history" :label="t('History')" @click="openHistory()">
                                 <q-tooltip>{{t('History')}} (h)</q-tooltip></q-btn>
@@ -335,19 +342,23 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <div class="row no-wrap items-start">
                     <div class="col" style="min-width:0">
+                        <!-- edited together (m-coedit over the page's co-edited document), also to see what others write -->
+                        <m-coedit v-if="useCoedit" v-show="editing || following === 'on'" id="boss-knowledge-editor" :key="'coedit-' + page.wikiPageId" :doc-key="'WikiPage:' + page.wikiPageId"
+                                rows="20" :placeholder="t('Write the page; others editing it now see each change')" :follows="!!following" @status="coeditStatusIs" @fallback="coeditFallback"
+                                @saved="coeditSaved" @wrote="coeditWrote"></m-coedit>
+                        <div v-if="following === 'on'" id="boss-knowledge-following" class="text-caption m-muted q-mt-xs" role="status">{{canEdit ? t('Others are writing this page: you see each change, and may write too.') : t('Others are writing this page: you see each change.')}}</div>
                         <!-- the editor -->
                         <template v-if="editing">
-                            <!-- edited together (m-coedit over the page's co-edited document), else the markdown text -->
-                            <m-coedit v-if="useCoedit" id="boss-knowledge-editor" :key="'coedit-' + page.wikiPageId" :doc-key="'WikiPage:' + page.wikiPageId" rows="20"
-                                    :placeholder="t('Write the page; others editing it now see each change')" @status="coeditStatus = $event" @fallback="coeditFallback"
-                                    @saved="coeditSaved"></m-coedit>
-                            <m-text-area v-else id="boss-knowledge-editor" name="pageText" v-model="editText" editor-type="md" rows="20" :label="t('Text (Markdown)')"></m-text-area>
+                            <!-- else the markdown text -->
+                            <m-text-area v-if="!useCoedit" id="boss-knowledge-editor" name="pageText" v-model="editText" editor-type="md" rows="20" :label="t('Text (Markdown)')"></m-text-area>
                             <div class="row items-center q-col-gutter-sm q-mt-xs">
                                 <div class="col-12 col-sm"><m-text-line id="boss-knowledge-note" name="versionNote" v-model="versionNote" :label="t('Version note (optional)')"
                                         @keyup.enter="save(false)"></m-text-line></div>
                             </div>
                             <div class="text-caption m-muted q-mt-xs">{{t('Ctrl+S saves a new version. Link a page with [text](Page name), [[Page/Child]] or [text](wiki:SPACE/Page); a link from a page goes from where the page is.')}}</div>
                         </template>
+
+                        <template v-else-if="following === 'on'"></template>
 
                         <!-- a page not made yet -->
                         <div v-else-if="!page.exists" class="q-pa-lg text-center">
@@ -673,6 +684,9 @@ module.exports = {
             drag: null, dropHint: { key: null, position: null },
             searchText: '', search: { active: false, loading: false, results: [], seq: 0 },
             editing: false, editText: '', versionNote: '', baseVersion: null, saving: false, conflict: null, savedAt: '', coeditOff: false, coeditStatus: null,
+            // seeing what others write: '' (not), 'wait' (in the document, until someone else there edits it), 'on'; stayOut: the user
+            // closed it, saved or was done, so not by itself until nobody writes any more
+            following: '', stayOut: false,
             newTag: '', linkRecordValue: null, uploadOpen: false, uploadFiles: [], uploading: false,
             history: { open: false, loading: false, versions: [], picked: [], canRestore: false, canPublish: false, storage: null, review: null },
             diff: { open: false, loading: false, html: '', stats: {}, fromShort: '', toShort: '' },
@@ -773,7 +787,17 @@ module.exports = {
             return parts.join(' · ');
         },
         // co-edited when the page exists and the page has its notification socket; the markdown text otherwise
-        useCoedit() { return this.editing && !this.coeditOff && !this.inCommerce && !!(this.page && this.page.exists && this.page.wikiPageId && this.$root.notificationClient); },
+        useCoedit() { return (this.editing || !!this.following) && !this.coeditOff && !this.inCommerce && !!(this.page && this.page.exists && this.page.wikiPageId && this.$root.notificationClient); },
+        // someone else who has the page open wrote in it lately (Entity Watch)
+        othersWrite() {
+            const people = (moqui.watch && moqui.watch.state && moqui.watch.state.people) || [];
+            const here = this.page && people.find((record) => record.entity === 'moqui.resource.wiki.WikiPage' && String(record.id) === String(this.page.wikiPageId));
+            return !!here && here.people.some((person) => person.editing);
+        },
+        mayFollow() {
+            return this.othersWrite && !this.editing && !this.coeditOff && !this.inCommerce && !this.subActive && !this.isBoard && !this.page.viewingOld
+                && !!(this.page.exists && this.page.wikiPageId && this.$root.notificationClient);
+        },
         // a co-edited page's changes are kept by the server, so leaving loses nothing
         editDirty() { return this.editing && !this.useCoedit && this.page && this.editText !== this.page.text; },
         editStateText() { return this.saving ? this.t('Saving…') : this.editDirty ? this.t('Not saved yet') : (this.savedAt ? this.t('Saved') + ' ' + this.savedAt : ''); },
@@ -792,6 +816,11 @@ module.exports = {
     watch: {
         // the page is in the URL: another page, version or review does not remount the screen
         '$root.currentParameters': { handler() { if (!this.subActive && this.ready) this.loadCurrent(); }, deep: true },
+        othersWrite(now) {
+            if (now) { this.follow(); return; }
+            this.stayOut = false;
+            if (this.following === 'wait') this.following = '';
+        },
         subActive(active) { if (!active && this.ready) { this.loadCurrent(true); this.loadSetup(); } },
         searchText(text) {
             clearTimeout(this.searchTimer);
@@ -909,6 +938,8 @@ module.exports = {
             const seq = ++this.pageSeq;
             this.loadingPage = true;
             this.editing = false;
+            this.following = '';
+            if (key !== this.loadedKey) this.stayOut = false;
             this.conflict = null;
             moqui.request(this.url('page'), { params: this.withProject(query) }).then((result) => {
                 if (seq !== this.pageSeq) return;
@@ -955,8 +986,24 @@ module.exports = {
                 this.handledEditKey = this.loadedKey;
                 this.startEdit();
             }
+            this.follow();
         },
         reloadPage() { this.loadCurrent(true); },
+        // others changed what this screen loaded (Entity Watch) and the user wants it: the page being edited keeps its text, and
+        // the version it began from, by which a save finds a conflict
+        entityChanged({ paths }) {
+            const names = paths.map((path) => path.slice(path.lastIndexOf('/') + 1));
+            if (names.includes('setup')) this.loadSetup();
+            if (names.includes('children') && this.treeSpaceId) {
+                const spaceId = this.treeSpaceId;
+                this.treeSpaceId = null;
+                this.ensureTree(spaceId).then(() => { if (this.page && !this.page.isNotes) this.expandTo(this.page.pagePath); });
+            }
+            if (!names.includes('page') || !this.page) return;
+            if (!this.editing && !this.following) { this.reloadPage(); return; }
+            const { wikiPageId, text } = this.page;
+            this.request('page', { wikiPageId }).then(({ page }) => { if (page && this.page && this.page.wikiPageId === wikiPageId) this.page = Object.assign({}, page, { text }); }, () => {});
+        },
         // ===== the rendered page (m-markdown) =====
         // a link of the page: a wiki or relative link to the page index#WikiPageLinks found for it, else from the page's parent
         // (resolveTarget), as that page's URL here, in negative when it is not made yet; an image of the page's files as its file
@@ -1140,7 +1187,8 @@ module.exports = {
             return true;
         },
         // ===== edit =====
-        startEdit() {
+        // already: in the shared text, where the user is typing
+        startEdit(already) {
             if (!this.canEdit) return;
             this.editing = true;
             this.editText = this.page.text || '';
@@ -1148,11 +1196,11 @@ module.exports = {
             this.baseVersion = this.page.currentVersionName || null;
             this.conflict = null;
             this.savedAt = '';
-            this.$nextTick(() => { const el = document.getElementById('boss-knowledge-editor'); if (el && el.focus) el.focus(); });
+            if (already !== true) this.$nextTick(() => { const el = document.getElementById('boss-knowledge-editor'); if (el && el.focus) el.focus(); });
         },
         cancelEdit() {
             const done = () => { this.editing = false; this.conflict = null; };
-            if (this.useCoedit) { done(); this.reloadPage(); return; }
+            if (this.useCoedit) { this.stay(); done(); this.reloadPage(); return; }
             if (!this.editDirty) { done(); return; }
             this.ask(this.t('Discard your changes?'), this.t('What you changed since the last save is lost.'), this.t('Discard'), true, done);
         },
@@ -1168,6 +1216,7 @@ module.exports = {
                     this.savedAt = json.savedText || '';
                     this.versionNote = '';
                     this.editing = false;
+                    this.stay();
                     this.reloadPage();
                 }, () => { this.saving = false; });
                 return true;
@@ -1183,13 +1232,54 @@ module.exports = {
             }, () => { this.saving = false; });
             return true;
         },
+        // ===== what others write, live =====
+        // Into the page's document when someone writes in it, unless the user is writing elsewhere on the page or stays out:
+        // asked for, in any case. It is shown once another there edits: what they write may be a comment only.
+        follow(asked) {
+            if (!this.mayFollow || this.following || (this.stayOut && !asked)) return;
+            const at = document.activeElement;
+            if (!asked && at && this.$el.contains && this.$el.contains(at) && (at.isContentEditable || /^(INPUT|TEXTAREA)$/.test(at.tagName))) return;
+            this.stayOut = false;
+            this.following = 'wait';
+        },
+        stopFollowing() {
+            clearTimeout(this.followTimer);
+            this.stay();
+            if (this.following) this.reloadPage();
+        },
+        // The user is done with the shared text: what others write now does not bring them back, until someone begins anew. Who is
+        // in the text is known before the page is told that they write.
+        stay() {
+            clearTimeout(this.stayTimer);
+            this.stayOut = this.othersWrite || this.othersEdit();
+            if (this.stayOut && !this.othersWrite) this.stayTimer = setTimeout(() => { if (!this.othersWrite) this.stayOut = false; }, 15000);
+        },
+        othersEdit() { return !!this.coeditStatus && this.coeditStatus.peers.some((peer) => peer.edits); },
+        coeditStatusIs(status) {
+            this.coeditStatus = status;
+            if (!this.following || !['synced', 'saving', 'readonly'].includes(status.state)) return;
+            clearTimeout(this.followTimer);
+            if (this.othersEdit()) this.following = 'on';
+            // the last who edits left: the page is shown again with the version made of it (coeditSaved), or without one soon
+            else if (this.following === 'on') this.followTimer = setTimeout(() => this.stopFollowing(), 10000);
+        },
+        // the user wrote into what they only looked at: they edit it now
+        coeditWrote() {
+            if (!this.following) return;
+            this.following = '';
+            this.startEdit(true);
+        },
         // the shared editor did not start: the markdown text, from the last saved version
         coeditFallback(event) {
+            if (this.following) { this.following = ''; this.stay(); return; }
             this.coeditOff = true;
             this.editText = this.page ? (this.page.text || '') : '';
             moqui.notifyMessages(null, this.t('Editing together is not available here now; edit the markdown text') + (event && event.message ? ' (' + event.message + ')' : ''));
         },
         coeditSaved(event) {
+            if (this.following === 'on' && !this.othersEdit()) { this.stopFollowing(); return; }
+            // the version made is the page's: its text here is the document's own
+            this.entityChanged({ paths: ['page'] });
             this.savedAt = event && event.name ? this.t('by') + ' ' + event.name : '';
         },
         // ===== tags, records, files, watch =====
@@ -1492,6 +1582,7 @@ module.exports = {
         },
         beforeUnload(event) { if (this.editDirty) { event.preventDefault(); event.returnValue = ''; } }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.url(''), this.entityChanged); },
     mounted() {
         if (moqui.keymap && moqui.keymap.registerScope) this.keysOff = moqui.keymap.registerScope('knowledge', this.keyBindings());
         // Ctrl+F finds in the page's text by meaning where the shell loaded the find (an embedding model is set up; mr-moqui
@@ -1507,6 +1598,8 @@ module.exports = {
         if (this.finder) this.finder.detach();
         window.removeEventListener('beforeunload', this.beforeUnload);
         clearTimeout(this.searchTimer);
+        clearTimeout(this.followTimer);
+        clearTimeout(this.stayTimer);
     }
 };
 </script>
