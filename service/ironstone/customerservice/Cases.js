@@ -80,7 +80,8 @@ function assignedTo(partyId) {
 }
 function scopeCondition(userScope) {
     const conditions = []
-    if (userScope.queueIds.length) conditions.push(factory().makeCondition("requestCategoryId", "in", userScope.queueIds))
+    const queueIds = cs.caseQueueIds(userScope)
+    if (queueIds.length) conditions.push(factory().makeCondition("requestCategoryId", "in", queueIds))
     const mine = assignedTo(userScope.partyId)
     if (mine.length) conditions.push(factory().makeCondition("requestId", "in", mine))
     return conditions.length ? factory().makeCondition(conditions, "or") : factory().makeCondition("requestId", "equals", "_NA_")
@@ -191,7 +192,7 @@ function viewCondition(view, userScope) {
                 find(CASE_PARTY, {roleTypeId: "Assignee"})
                     .conditionDate("fromDate", "thruDate", null)
                     .condition("statusId", "in", openStatuses)
-                    .condition("requestCategoryId", "in", userScope.queueIds.length ? userScope.queueIds : ["_NA_"])
+                    .condition("requestCategoryId", "in", [...cs.caseQueueIds(userScope), "_NA_"])
                     .selectField("requestId")
                     .list()
             ).map(row => row.requestId)
