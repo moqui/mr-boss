@@ -549,8 +549,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="toggle" noun="TaskDone">
-        <description>The done checkbox: an open task to Complete, a done one back (Complete to In Progress, Closed to In
-            Planning, as the status flow has them).</description>
+        <description>The done checkbox: an open task to Complete, a done one back to the first open status that its flow goes to from
+            there, In Progress before others.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="app" default-value="commons"><description>commons or projects (get#TaskAccess)</description></parameter>
@@ -562,8 +562,12 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="fromStatusId" from="access.workEffort.statusId"/>
             <set field="isDone" from="!['WeComplete', 'WeClosed'].includes(fromStatusId)"/>
             <if condition="fromStatusId == 'WeCancelled'"><return error="true" message="A cancelled task is not done; open it again first"/></if>
+            <if condition="!isDone">
+                <service-call name="mantle.work.TaskServices.get#TaskStatusFlow" in-map="{workEffortId:workEffortId}" out-map="flow"/>
+                <set field="openIds" from="Array.from(flow.transitionList).map(move =&gt; move.toStatusId).filter(id =&gt; !['WeComplete', 'WeClosed', 'WeCancelled'].includes(id))"/>
+            </if>
             <service-call name="ironstone.commons.TaskServices.set#TaskStatus" out-map="statusOut" in-map="{workEffortId:workEffortId, app:app,
-                    toStatusId:(isDone ? 'WeComplete' : (fromStatusId == 'WeClosed' ? 'WeInPlanning' : 'WeInProgress'))}"/>
+                    toStatusId:(isDone ? 'WeComplete' : (openIds.includes('WeInProgress') ? 'WeInProgress' : openIds[0] || 'WeInProgress'))}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="message" from="ec.resource.expand(isDone ? 'Done: ${name}' : 'Open again: ${name}', '', {name:statusOut.workEffortName})"/>
         </actions>

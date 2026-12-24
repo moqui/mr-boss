@@ -942,7 +942,8 @@ In Progress and Complete for software teams. The flow holds whatever changes the
 `WorkItemFlow` rule on WorkEffort, and the services that ask first); another flow's move does not open it, and other kinds of
 work keep to their own services. An item whose status its flow has not, after its project took another flow, goes to any open
 status of the flow. A move may be kept for roles on the project or on the item (`WorkFlowMoveRole`); the project's managers and
-an administrator of Projects make every move of the flow, and nobody one that it has not. Complete and Cancelled ask for a resolution (`WerCompleted`,
+an administrator of Projects make every move of the flow, and nobody one that it has not. A person makes an item in one of
+the flow's first statuses (`StatusFlowItem`), any open one when none is marked. Complete and Cancelled ask for a resolution (`WerCompleted`,
 `WerWontComplete`, `WerDuplicate`, `WerCannotReproduce`, `WerInsufficient`, `WerIncomplete`). **Priority** is
 1–9, shown in Commons' bands (high 1–3, normal 4–6, low 7–9) with the number kept. **Estimates** are hours by
 default, or story points when the project estimates in points; remaining and actual hours come from time entries
@@ -2509,9 +2510,14 @@ ProjectSettings. Global configuration defines and a project chooses among it, as
 
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
-| `FlowList` | list | Flows | flow, description, used by n projects | | `StatusFlow` (`entity`) | OpenProject workflows |
-| `FlowMatrix` | list, editable rows | Transitions | from status, to status, transition name, user group allowed | | `StatusFlowTransition` (`entity`) | Redmine workflow matrix |
-| `StatusList` | list, editable rows | Statuses | status, description, sequence, color | color from the brand set | `StatusItem` (`entity`) with `statusColor` | style-guide §5.2 color map; OpenProject statuses |
+| `FlowList` | list | The flows projects take | flow, used by n projects, offered or ended | | `get#Workflows`; `create#WorkFlow`, `update#WorkFlow` (`StatusFlow` with `WorkFlow`) | OpenProject workflows |
+| `FlowMatrix` | list, each row in a dialog | Moves | from status, to status, name, who may | the roles, on the project or the item, a multiple drop-down | `store#FlowTransition` (`StatusFlowTransition`, `WorkFlowMoveRole`) | Redmine workflow matrix |
+| `StatusList` | list, each row in a dialog | Statuses | status, sequence, color, new items start here | color from the brand set | `store#WorkStatus`, `delete#WorkStatus` (`StatusItem`), `set#FlowFirstStatus` (`StatusFlowItem`) | style-guide §5.2 color map; OpenProject statuses |
+
+- **Rules.** Statuses and flows are the server's, so a Projects administrator limited to no organization changes them; the others
+  read the page, which says which flows their projects may take. A new status is an open one, since Complete, Closed and
+  Cancelled tell done work in the closing rules, reports, requests and calendars. The Default flow is other work's too, so it
+  takes no roles and no first statuses.
 
 ### Labels
 

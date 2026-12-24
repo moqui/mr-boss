@@ -158,6 +158,84 @@ feature("a move of the Development flow added and removed, and a status's color 
     },
 })
 
+feature("a flow made for projects from another: its moves kept for roles, a status of its own, where new items start; and what is refused", {
+    when() {
+        const go = (transition, parameters) => post("Settings/Workflows/" + transition, parameters)
+        const page = (statusFlowId) => sys(() => call("ironstone.projects.ProjectServices.get#Workflows", { statusFlowId }))
+        const made = go("createFlow", { description: "BOSS_TEST Checked", fromFlowId: "WorkEffortDevelopment" })
+        const { statusFlowId } = sys(() => ec.entity.find("moqui.basic.StatusFlow").condition("description", "BOSS_TEST Checked").one())
+        const waiting = go("updateStatus", { description: "BOSS_TEST Waiting", sequenceNum: "5", statusColor: "warning" }).errors
+        const { statusId } = sys(() => ec.entity.find("moqui.basic.StatusItem").condition("description", "BOSS_TEST Waiting").one())
+        const move = (from, to, more) => go("storeTransition", { statusFlowId, statusId: from, toStatusId: to, ...more })
+        const errors = [move("WeInProgress", statusId, { transitionName: "Wait" }), move("WeInReview", "WeComplete", { withRoles: "Y", roles: ["WrrProject|QualityLead", "WrrItem|Reporter"] })]
+            .map((answer) => answer.errors)
+        const stops = page(statusFlowId).stopText
+        errors.push(move(statusId, "WeInProgress", { transitionName: "Resume" }).errors, go("setFirst", { statusFlowId, statusId: "WeInPlanning", isFirst: "Y" }).errors)
+        for (const id of ["WeApproved", "WeInProgress", "WeOnHold", "WeInReview", "WeInTesting", statusId]) errors.push(go("setFirst", { statusFlowId, statusId: id, isFirst: "N" }).errors)
+        const shown = page(statusFlowId)
+        const form = render("apps/Projects/Settings/Workflows/Move", { statusFlowId, statusId: "WeInReview", toStatusId: "WeComplete" })
+        const statusForm = render("apps/Projects/Settings/Workflows/Status", { statusFlowId, statusId })
+        const refused = {
+            sameName: go("createFlow", { description: "boss_test checked" }).errors, markup: go("createFlow", { description: "A <b>" }).errors, from: go("createFlow", { description: "BOSS_TEST X", fromFlowId: "WorkEffortOther" }).errors,
+            role: move("WeInReview", "WeComplete", { withRoles: "Y", roles: ["WrrProject|Customer"] }).errors,
+            onDefault: go("storeTransition", { statusFlowId: "Default", statusId: "WeInProgress", toStatusId: "WeComplete", withRoles: "Y", roles: ["WrrItem|Reporter"] }).errors,
+            last: go("setFirst", { statusFlowId, statusId: "WeInPlanning", isFirst: "N" }).errors, done: go("setFirst", { statusFlowId, statusId: "WeComplete", isFirst: "Y" }).errors,
+            used: go("deleteStatus", { statusId }).errors, sequence: go("updateStatus", { statusId, sequenceNum: "x" }).errors,
+        }
+        // Joe manages projects in one of the demo's organizations: these are every organization's
+        sys(() => call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD", fromDate: 0 }))
+        let joe
+        try {
+            joe = as("joe.developer", () => ({ errors: [go("createFlow", { description: "BOSS_TEST Joe" }), go("updateFlow", { statusFlowId, ended: "Y" }), go("setFirst", { statusFlowId, statusId: "WeApproved", isFirst: "Y" }),
+                go("updateStatus", { description: "BOSS_TEST Joe" }), go("deleteStatus", { statusId }), move("WeInReview", "WeComplete", { withRoles: "Y", roles: [] })].map((answer) => answer.errors),
+                page: render("apps/Projects/Settings/Workflows", { statusFlowId }) }))
+        } finally {
+            sys(() => ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll())
+        }
+        // ended: offered no more, and there for the projects that have it
+        const ended = go("updateFlow", { statusFlowId, ended: "Y" }).errors
+        const offered = sys(() => ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js").choices().map((flow) => flow.statusFlowId))
+        const taken = [move("WeInProgress", statusId, { remove: "Y" }), move(statusId, "WeInProgress", { remove: "Y" }), go("deleteStatus", { statusId })].map((answer) => answer.errors)
+        const kept = sys(() => ec.entity.find("mantle.work.effort.WorkFlowMoveRole").condition("statusFlowId", statusFlowId).count())
+        sys(() => {
+            for (const entity of ["mantle.work.effort.WorkFlowMoveRole", "mantle.work.effort.WorkFlow", "moqui.basic.StatusFlowTransition", "moqui.basic.StatusFlowItem", "moqui.basic.StatusFlow"])
+                ec.entity.find(entity).condition("statusFlowId", statusFlowId).deleteAll()
+        })
+        return { made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone: one("moqui.basic.StatusItem", { statusId }) == null }
+    },
+    then({ made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone }) {
+        made.errors == ""
+        waiting == ""
+        errors.filter((error) => error) == []
+        stops == "No move leads out of: BOSS_TEST Waiting"
+        shown.stopText == null
+        shown.transitionList.find((move) => move.statusId == "WeInReview" && move.toStatusId == "WeComplete").whoText == "Quality Lead on the project, Reporter of the item"
+        shown.transitionList.find((move) => move.statusId == "WeInPlanning" && move.toStatusId == "WeInProgress").whoText == "Anyone who may change the item"
+        shown.statusList.filter((status) => status.isFirst).map((status) => status.statusId) == ["WeInPlanning"]
+        [form, statusForm].every((render) => render.status == 200 && render.errors == "")
+        form.output.includes("Quality Lead on the project")
+        statusForm.output.includes("BOSS_TEST Waiting")
+        refused.sameName.includes("is there already")
+        refused.markup.includes("HTML not allowed")
+        refused.from.includes("not a status flow that projects take")
+        refused.role.includes("not a role that a move is kept for")
+        refused.onDefault.includes("kept for no role")
+        refused.last.includes("needs a status that new items start in")
+        refused.done.includes("not an open status of the flow")
+        refused.used.includes("it stays")
+        refused.sequence.includes("whole number")
+        joe.errors.every((error) => error.includes("All organizations share"))
+        joe.page.output.includes("Your projects may take: Default")
+        joe.page.output.includes("All organizations share the work statuses and flows")
+        !joe.page.output.includes("New flow")
+        ended == ""
+        !offered.includes(statusFlowId)
+        taken == ["", "", ""]
+        kept == 2
+        gone
+    },
+})
+
 feature("statuses, flows and shared labels are changed by who is limited to no organization; the Default flow by an administrator, another app's flow in Tools", {
     when() {
         const move = (statusFlowId, more) => Object.assign({ statusFlowId, statusId: "WeInTesting", toStatusId: "WeOnHold", transitionName: "Park" }, more)
@@ -166,7 +244,7 @@ feature("statuses, flows and shared labels are changed by who is limited to no o
         const locked = (statusFlowId) => !!workflows(statusFlowId).lockedText
         const admin = { added: change(move("Default")), removed: change(move("Default", { remove: "Y" })), locked: locked("Default"),
             statuses: workflows("Default").canChangeStatuses, run: change(move("WorkEffortProduction")),
-            kept: change({ statusFlowId: "WorkEffortDevelopment", statusId: "WeApproved", toStatusId: "WeInPlanning" }) }
+            kept: change({ statusFlowId: "Default", statusId: "WeApproved", toStatusId: "WeInPlanning" }) }
         sys(() => call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD", fromDate: 0 }))
         try {
             // Joe manages projects in one of the demo's organizations

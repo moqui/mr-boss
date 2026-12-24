@@ -36,12 +36,22 @@ Completing an item completes its duplicates right after it, with the same resolu
 repeats, or that you may not change stays open, and the message names it as a duplicate and says why. A client contact, or someone in a public issue
 tracker, is told only that other work is still open.
 
-Settings › Workflows (managers) shows each flow with the projects using it, its moves (**Add or rename a move**,
-**Remove**) and the work statuses with their sequence and color. All organizations on the server share the statuses and flows,
-and the labels of no organization: where there are several, a Projects administrator who is not limited to one of them makes
-and changes them, and the pages leave the buttons out for others. The moves of the Default flow are an administrator's of
-Projects to change in any case, those of another app's flow are changed in Tools, and a move that a flow keeps for a
-permission is not added without it.
+Settings › Workflows (managers) shows the flows that projects take, with how many use each, and the moves of the one chosen:
+
+- **New flow** makes one with the moves of another. A project then chooses it in its Settings. **Offer no more** ends a flow:
+  projects that have it keep it.
+- **Add a move**, **Edit** and **Remove** change its moves. **Who may** keeps a move for roles on the project (a quality lead) or
+  on the item (its reporter, assignee or owner). The managers of the project may make every move of the flow. Others are not
+  offered the move, and a commit or merge request of theirs does not make it. The flow itself holds for everybody.
+- **New status** adds a status of open work, such as one waiting for a supplier; done work is always Complete, Closed or
+  Cancelled. A status that no flow and no work has can be deleted.
+- **New items start here** marks the statuses that a person may make an item in, all of the open ones until one is taken off. An
+  import brings items in with the status they have.
+
+All organizations on the server share the statuses and flows, and the labels of no organization: where there are several, a
+Projects administrator who is not limited to one of them makes and changes them, and the pages leave the buttons out for
+others. The Default flow is other work's too: an administrator of Projects changes its moves, and it has no roles or first
+statuses of its own. The flows of another app are changed in Tools.
 
 ### Finding work
 

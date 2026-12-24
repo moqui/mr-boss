@@ -2,6 +2,7 @@
 const {find, one, text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
 const {leadFor} = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectComponents.js")
+const rules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const L = (words, values) => ec.resource.expand(words, "", values || {})
@@ -67,11 +68,11 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
     if (lead) values.assignees = lead.partyId
     const first = {type: "WepTask", priority: "5"}
     if (project) {
-        first.status = "WeInPlanning"
+        first.status = rules.firstStatus({rootWorkEffortId: project, purposeEnumId: values.type || first.type})
         first.visibility = once(shared, "sharesNew", () => sharesNew(project)) ? "WevGeneral" : "WevWorkGroup"
     }
     const changes = {...first, ...values}
-    if (!edit.allowed({}, changes, "projects") || !edit.complete(null, {status: "WeInPlanning", ...changes}, {}, {})) return {}
+    if (!edit.allowed({}, changes, "projects") || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
 
     // the columns are written with the item, the rest each by its own service
     const columns = Object.keys(changes).filter(

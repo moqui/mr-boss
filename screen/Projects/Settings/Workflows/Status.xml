@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- A work status (design-projects.md §12 Workflows), the dialog of New status and Edit on Workflows: its name, sequence and color.
+    A new one is of open work. Saved by the page's updateStatus (ironstone.projects.ProjectServices store#WorkStatus). -->
+<!-- hemp: mr-boss:outline/WorkItemSettings -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Status" default-menu-include="false">
+
+    <parameter name="statusFlowId"/>
+    <parameter name="statusId"/>
+
+    <actions>
+        <set field="status" from="null"/>
+        <if condition="statusId"><entity-find-one entity-name="moqui.basic.StatusItem" value-field="status"/></if>
+        <set field="statusValue" from="{statusFlowId, statusId, description:(status?.description || ''), sequenceNum:(status?.sequenceNum ?? '4'), statusColor:(status?.statusColor || '')}"/>
+    </actions>
+
+    <widgets>
+        <label type="p" text="Work in it is still open: done work is Complete, Closed or Cancelled. Add moves to it and from it in a flow." style="m-muted" condition="!statusId"/>
+        <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+        <form-single name="WorkStatus" transition="../updateStatus" map="statusValue" focus-field="description">
+            <field name="statusFlowId"><default-field><hidden/></default-field></field>
+            <field name="statusId"><default-field><hidden/></default-field></field>
+            <field name="description"><default-field title="Name"><text-line size="24" maxlength="60"/></default-field></field>
+            <field name="sequenceNum"><default-field title="Sequence (its place among the others)"><text-line size="5" input-type="number"/></default-field></field>
+            <field name="statusColor"><default-field title="Color">
+                <drop-down allow-empty="true"><option key="grey-7" text="Grey: draft, proposed"/><option key="primary" text="Blue: in progress"/>
+                    <option key="warning" text="Amber: waiting"/><option key="positive" text="Green: done well"/>
+                    <option key="negative" text="Red: ended badly"/><option key="info" text="Teal: informational"/></drop-down></default-field></field>
+            <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+        </form-single>
+    </widgets>
+</screen>

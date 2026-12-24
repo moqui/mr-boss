@@ -453,7 +453,7 @@ feature("the tree: a level through the form request, the ancestors of a match, a
         level.status == 200
         level.output.includes("IRON-7")
         level.output.includes("IRON-8")
-        !level.output.includes("IRON-3")
+        !/IRON-3\b/.test(level.output)
         ancestors.json.workItemRows.map((row) => row.workEffortId) == ["IRON-1", "IRON-2"]
         deepAncestors.json.workItemRows.map((row) => row.workEffortId) == ["IRON-1", "IRON-2", "IRON-3"]
         deepAncestors.json.workItemRows[0].totalEstimatedText == "19"
