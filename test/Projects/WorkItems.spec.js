@@ -190,8 +190,8 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
             return {rows: out.rowCount, given: out.rowList.length, ...out.totals, ...out.counts, first: out.rowList.map((row) => row.workEffortId)}
         }
         try {
-            // the Restricted item and one Joe may see, each given as a plan item
-            const {chosen} = as("joe.developer", () => ask(FIND, {rootWorkEffortId: projectId, milestoneId: `${projectId}-20,${projectId}-21`, releaseId: projectId + "-R1"}))
+            // the Restricted item and one Joe may see, each given as a plan item, and a customer he does not see
+            const {chosen} = as("joe.developer", () => ask(FIND, {rootWorkEffortId: projectId, milestoneId: `${projectId}-20,${projectId}-21`, releaseId: projectId + "-R1", assigneePartyId: "CustJqp,ORG_ZIZI_BD"}))
             const place = (filters, addIds = ["HIRE", projectId]) => sys(() => ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemFind.js").place(filters, addIds))
             const both = "ACME," + projectId
             const places = [{rootWorkEffortId: projectId, releaseId: "next"}, {rootWorkEffortId: projectId, releaseId: projectId + "-R2"}, {rootWorkEffortId: both}, {rootWorkEffortId: "HIRE", rootWorkEffortId_not: "Y"},
@@ -219,6 +219,7 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
     },
     then({chosen, places, plans, manager, all, mine, found, byRelease, byAssignee, sorted, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
         [chosen.milestoneId, chosen.releaseId] == [["BCNT-20", "BCNT-21"].map((key) => ({key, text: key})), [{key: "BCNT-R1", text: "BOSS_TEST z"}]]
+        chosen.assigneePartyId.map(({key, text}) => [key, text === key]) == [["CustJqp", true], ["ORG_ZIZI_BD", false]]
         places == [["BCNT", "BCNT", "BCNT", "BCNT-R1", null], ["BCNT", "BCNT", "BCNT", "BCNT-R2", null], [null, "ACME,BCNT", "BCNT", null, null], [null, "", "BCNT", null, null],
             ["ACME", "ACME", null, null, null], [null, "ACME,IRON", "HIRE", null, null], ["BCNT", "BCNT", "BCNT", null, null], ["BCNT", "BCNT", "BCNT", null, null]]
         plans[0].some(([key, text]) => key === "BCNT-R1" && text === "BOSS_TEST z")
