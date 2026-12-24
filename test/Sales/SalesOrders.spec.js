@@ -258,8 +258,8 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
         // the page of the order as if it were approved: the correction with why it takes a proposed change; and completed
         const statusOf = statusId =>
             lib.system(() => {
-                for (const entity of ["OrderHeader", "OrderPart"])
-                    ec.entity.find("mantle.order." + entity).condition({orderId}).updateAll({statusId})
+                for (const entity of ["mantle.order.OrderHeader", "mantle.order.OrderPart"])
+                    ec.entity.find(entity).condition({orderId}).updateAll({statusId})
             })
         const [shown, completed] = ["OrderApproved", "OrderCompleted"].map(statusId => {
             statusOf(statusId)
