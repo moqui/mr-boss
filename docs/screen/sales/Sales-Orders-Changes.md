@@ -33,7 +33,8 @@ the state:
   of a store. A field you empty is cleared. If someone else changed the order meanwhile nothing is saved, and the message
   says so.
 - **Propose change** once it is approved (below), and until it is completed. Where an organization has its sales orders
-  approved, an order in processing changes by a proposal too.
+  approved, an order in processing changes by a proposal too. Of an order with one part approved, that part changes by a
+  proposal and the others by **Edit**: both are there.
 
 Under **More**, what you may do with this order:
 

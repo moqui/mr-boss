@@ -3,7 +3,7 @@
 // of one part of several. The rules, and two people at the same moment, are Mantle's SalesOrderEdits.
 // Run: ./moq test mr-boss --spec OrderPartActions
 const {ids, users, asUser, invoke, system} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
-const {one, rows, repOrder, post} = ec.resource.script("component://mr-boss/test/Shared/OrderDialogsSpecLib.js")
+const {one, rows, repOrder, post, product, open} = ec.resource.script("component://mr-boss/test/Shared/OrderDialogsSpecLib.js")
 const capture = ec.factory.getTool("MailCapture")
 // the rep's work in Warehouse and Accounting
 const members = ["BOSS_WAREHOUSE", "BOSS_WAREHOUSE_PICK_SUPERVISOR", "BOSS_ACCOUNTING", "BOSS_ACCOUNTING_AR"].map(
@@ -179,7 +179,22 @@ feature("the menu of one part of several asks about that part, and its corrected
                 contactMechId: alert.part.shipTo.correction.contactMechId
             })
             const after = one("mantle.order.OrderPart", {orderId, orderPartSeqId}).postalContactMechId
-            return {orderPartSeqId, menu: page.parts[1].menu, alert, posted, after, corrected}
+            // the added part, with a line, approved before the first
+            system(() => {
+                invoke("mantle.order.OrderServices.create#OrderItem", {
+                    orderId,
+                    orderPartSeqId,
+                    productId: product,
+                    quantity: 1,
+                    unitAmount: 5
+                })
+                invoke("mantle.order.OrderServices.update#OrderStatus", {orderId, orderPartSeqId, statusId: "OrderApproved"})
+            })
+            const approved = asUser(users.rep, () =>
+                system(() => invoke("ironstone.shared.OrderPageServices.get#OrderPage", {orderId, appRoot: "Sales"}))
+            )
+            const proposal = open("ProposeChange", {orderId})
+            return {orderPartSeqId, page, approved, proposal, menu: page.parts[1].menu, alert, posted, after, corrected}
         } finally {
             // later orders for Wingtip still go to its demo ship-to
             system(() =>
@@ -195,5 +210,11 @@ feature("the menu of one part of several asks about that part, and its corrected
         r.alert.text.startsWith("Part " + r.orderPartSeqId + ": The carrier corrected") && r.alert.text.includes("2 Second St")
         r.alert.action == "confirmAddress"
         r.posted.errors == "" && r.after == r.corrected
+        // a change is proposed once a part takes no edit, of that part's lines
+        !r.page.can.proposeChange.allowed && r.page.parts.every(part => part.lines.every(line => !line.propose))
+        r.approved.can.edit.allowed && r.approved.can.proposeChange.allowed
+        r.approved.primary == "edit" && r.approved.second == "proposeChange"
+        r.approved.parts.map(part => part.lines.map(line => line.propose)) == [[false], [true]]
+        r.proposal.values.orderPartSeqId == r.orderPartSeqId
     }
 })

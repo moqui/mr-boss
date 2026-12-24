@@ -343,6 +343,8 @@ function factsOf(record, urlTo) {
         .filter(row => row.text)
         .map(row => Object.assign({url: null, tracking: false, main: false}, row, {label: L(row.label)}))
 }
+// Whether a part takes no edit now, as one approved before the others: it changes by a proposal
+const byProposal = part => !part.can.edit.allowed && !finished.includes(part.statusId)
 // What the page offers beside the record's own can, each as can is: a return, a link to a case, a schedule and the like.
 function pageCan(app, record, context, urlTo) {
     const {order, can} = record
@@ -365,8 +367,8 @@ function pageCan(app, record, context, urlTo) {
                 ? yes
                 : no,
         changesLog: record.history?.length ? yes : no,
-        // an order that takes the edit itself needs no proposal, and one of which nothing went is cancelled as a whole
-        proposeChange: can.edit.allowed ? no : can.proposeChange,
+        // an order that takes the edit itself in all of its parts needs no proposal, and one of which nothing went is cancelled whole
+        proposeChange: can.edit.allowed && !record.parts.some(byProposal) ? no : can.proposeChange,
         cancelRemainder: record.parts.some(part => part.lines.some(line => line.shippedText)) ? can.cancelRemainder : no,
         // ships from is one part's; with several parts each has it in its own menu
         changeFacility: record.parts.length === 1 ? record.parts[0].can.changeFacility : no
@@ -380,10 +382,11 @@ function primaryOf(app, can, draft) {
     return can.edit.allowed ? "edit" : can.proposeChange.allowed ? "proposeChange" : ""
 }
 
-// What stands beside the first action: the edit, or for an order that takes none the proposal of a change, or "why" for an edit that is
-// refused now; nothing of an order that ended.
+// What stands beside the first action: the edit, or the proposal of a change for an order that takes none or beside its edit where one
+// part takes none, or "why" for an edit that is refused now; nothing of an order that ended.
 function secondOf(can, primary, order) {
-    if (["edit", "proposeChange"].includes(primary)) return ""
+    if (primary === "edit") return can.proposeChange.allowed ? "proposeChange" : ""
+    if (primary === "proposeChange") return ""
     return can.edit.allowed ? "edit" : can.proposeChange.allowed ? "proposeChange" : can.edit.shown && !finished.includes(order.statusId) ? "why" : ""
 }
 // The stages of the order for the status bar, with its words: one that is held or ended stands after the last one it reached.
@@ -535,10 +538,11 @@ function pageParts(record, parts, can) {
     const shipped = record.parts.some(part => part.lines.some(line => line.shippedText))
     const several = record.parts.length > 1
     return parts.map((part, index) => {
+        const settled = byProposal(part)
         const offers = Object.fromEntries(Object.entries(part.can).map(([name, one]) => [name, offerOf(one, orderReason)]))
         const lines = part.lines.map(line => {
             const last = !shipped && open.length === 1 && open[0].orderItemSeqId === line.orderItemSeqId
-            const propose = !can.edit.allowed && can.proposeChange.allowed && !!line.productId
+            const propose = settled && can.proposeChange.allowed && !!line.productId
             const returned = can.return.allowed && !!line.shippedText
             return Object.assign({}, line, {
                 propose,

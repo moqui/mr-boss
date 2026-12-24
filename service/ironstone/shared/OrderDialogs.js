@@ -316,7 +316,11 @@ const readers = {
         const refusedText = kinds.length ? refusedOf(can.proposeChange) : L("You may not change this order")
         const lines = record.parts.flatMap(part => part.lines).filter(line => line.kind === "product" || line.productId)
         const line = lines.find(row => row.orderItemSeqId === String(p.orderItemSeqId || "")) || null
-        const part = partIn(record, p.orderPartSeqId || line?.orderPartSeqId)
+        // with none named the first part that takes no edit of its own
+        const settled = record.parts.find(
+            row => !row.can.edit.allowed && !["OrderCancelled", "OrderRejected"].includes(row.statusId)
+        )
+        const part = partIn(record, p.orderPartSeqId || line?.orderPartSeqId || settled?.orderPartSeqId)
         const options = refusedText
             ? {}
             : lib.call("mantle.order.OrderChangeServices.get#OrderChangeOptions", {
