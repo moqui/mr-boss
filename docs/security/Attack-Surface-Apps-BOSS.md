@@ -728,6 +728,12 @@ assignees after its own check (`change#Activity`), but not one an application ke
 Account changes an event by the same rule as the others, so not for an attendee. Marble's Project area answers any work
 effort that is neither a project the user sees nor part of one as not available.
 
+Work of no project is of the organization of the record it was made for (a request, an order, an opportunity, a collection
+case); with no organization either it is its owner's, its people's and an unlimited administrator's (`managesUnprojected`). The
+work of a bulk time entry is stored by one who may change it, or make it (`requireBulkWork`). The rows a service has
+answered for by a check of its own (an event by its calendar, a load by its shipments, People's checklists) are read and
+written past the filters of the user's grant, in the smallest block after that check (`WorkRows.js`, `uncheckedCall`).
+
 **Making a project, its people and their weeks.** `create#Project` asks a person's call (`requireProjectCreate`) for
 `PROJECT_MANAGE` or an administrator of Projects, an owner and a vendor that are not another internal organization, a parent
 the user may change, and no other kind than a project. A party put on a project (`create#Project`, `add#` and
