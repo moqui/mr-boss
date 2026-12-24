@@ -63,6 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <parameter name="orderId" required="true"/>
     <parameter name="organizationPartyId"/>
+    <!-- true in the Peek pane of a list -->
+    <parameter name="peek"/>
     <!-- Purchasing: the time a print as of was asked for -->
     <parameter name="printAsOf"/>
 

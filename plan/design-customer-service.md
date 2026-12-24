@@ -270,14 +270,14 @@ Create contact/person/organization/account opens the shared Customer360/contact 
 
 ### Orders
 
-**Layout.** Quick lookup above result list; advanced find expands. Results summarize fulfillment and payment state without copying the full order editor.
+**Layout.** Saved lists with counts (Open, Held, To approve, To ship, Late, All; a phone has Open, Held and Late), the quick lookup, and the result list with its find dialog. The screen opens on Open; a search is of all orders, whatever list was shown. Results summarize fulfillment and payment state without copying the full order editor, and Peek shows the order page beside the list without its conversation, its files and what may be added.
 
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
-| OrderLookup | find | Locate an order | order/display/external ID, customer, email, phone, product, date period | exact quick lookup then permitted fuzzy results | proposed `CaseServices.find#ServiceOrders` over OrderHeader/party/contact reads | baseline `Order/FindOrder` and shared OrderDetail; ERPNext sales order |
-| OrderResults | list | Choose record | order, customer, ordered date, total/currency, order/fulfillment/payment states, next delivery | select-columns; tracking links | same proposed read; shared order display services | same baseline |
+| OrderLookup | find | Locate an order | order/display/external ID, customer, email, phone, product, date period | exact quick lookup, whatever the status, then permitted fuzzy results | `CaseServices.find#ServiceOrders` over `mantle.order.OrderFindView` (Mantle's `order/OrderFinds.js`): rows and counts are of the orders the user may open | baseline `Order/FindOrder` and shared OrderDetail; ERPNext sales order |
+| OrderResults | list | Choose record | order with its name, customer with the PO, ordered date, status with its holds and when it was due, shipped and payment states, total/currency | select-columns (next delivery with its tracking link, placed, store, channel); peek; Hold and Release of the selected orders | same read; `mantle.order.SalesOrderServices.apply#SalesOrderBatch` | same baseline |
 
-Actions open OrderDetail, new linked case or new return. Unauthorized IDs and missing IDs use the same safe result. **Source.** Research §6 and [R4](#reference-files). **Needs.** CX-ACCESS, CS-ORDER-CHANGE.
+Actions open OrderDetail, new linked case or new return. The order desk and an order approver hold and release several orders at once, with one reason: each by the right to that order, and one refused is named. Orders are not approved here. Unauthorized IDs and missing IDs use the same safe result. **Source.** Research §6 and [R4](#reference-files). **Needs.** CX-ACCESS, CS-ORDER-CHANGE.
 
 ### OrderDetail
 

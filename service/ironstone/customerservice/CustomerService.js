@@ -1266,6 +1266,7 @@ const operations = {sharedContext, checkRecord, search, choices, caseAccess}
     queueOwner,
     vendorIds,
     ofOrganizations,
+    templatePurposes,
     // whether a kind has its Customer Service screen yet (get#RecordLink leaves a customer to Commons until it has)
     hasScreen: kind => !!recordKinds[kind]?.destination,
     // P3: the kind of a linked record's entity, and the shared reads of the customer and order modules

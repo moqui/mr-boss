@@ -3,6 +3,20 @@
 An order opens on one page: where it stands, what holds it up, its lines, its delivery, its payments and everything
 that came of it. You see the orders of customers you serve; any other reads "not available" whether or not it exists.
 
+### Finding an order
+
+Orders opens on the **Open** orders of the customers you serve. **Held**, **To approve**, **To ship**, **Late** and **All** are
+beside it, each with how many there are; on a phone the ones without a button are under **Show** in **Find Options**.
+
+- Type an order number, the customer's own number (PO) or a tracking code for that order, or a name, an email or a phone
+  number for the customer's orders. A search looks at all orders, whatever list you were in.
+- **Find Options** narrows a list by customer, product, status, store, sales channel and when it was ordered.
+- The **Status** says what holds an order and, when it is late, the day it was due. **Columns** adds the next delivery, the day
+  it was placed, the store and the channel.
+- **Peek** shows an order beside the list. A row's menu starts a case or a return for it.
+- The order desk selects several orders to **Hold** or **Release** them, from the menu at the top of the selection. Each order
+  goes on its own, and one that is refused is named.
+
 ### Reading an order
 
 - The **header** has the customer, the main facts and the order's stages. **Payment** says how far it is paid,

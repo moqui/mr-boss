@@ -43,6 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <set field="so" from="orderPage.order"/>
                         <set field="recordFacts" from="orderPage.facts"/>
                         <set field="can" from="orderPage.can"/>
+                        <!-- in the Peek pane of a list: without the files, the conversation and what may be added -->
+                        <set field="compact" from="peek == 'true'"/>
                         <!-- one try of each action: a second press sends the same key -->
                         <set field="tryKey" from="ec.user.randomString(20)"/>
                         <set field="orderState" from="{orderId:orderId, orderRevision:so.orderRevision}"/>
@@ -66,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <label text="${so.customerName}" type="span" condition="!so.customerUrl"/>
                                             <section-include name="RecordFacts" location="component://mr-boss/template/OrderPageParts.xml"/>
                                         </container>
-                                        <container style="col-12 col-md-auto m-record-status m-status-with-actions">
+                                        <container style="${compact ? 'col-12' : 'col-12 col-md-auto m-record-status m-status-with-actions'}">
                                             <status-bar id="OrderStatusBar" status-id="${so.statusId}" status-flow-id="Default" read-only="true"
                                                     stages="${orderPage.stages.statusIds}" labels="${orderPage.stages.labels}"/>
                                             <container style="row items-center m-row-gap m-record-foot m-record-actions">
@@ -597,11 +599,11 @@ along with this software (see the LICENSE.md file). If not, see
                                         </widgets>
                                     </section>
                                     <record-files id="OrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"
-                                            condition="orderPage.files.count"/>
+                                            condition="orderPage.files.count &amp;&amp; !compact"/>
                                 </container>
                                 <container style="m-record-last">
                                     <!-- what is not there yet and may be added, in place of an empty box each -->
-                                    <section name="OrderAdds" condition="(orderPage.addPayment &amp;&amp; !orderPage.payments.length) || can.promoCode.allowed || (orderPage.files.canUpload &amp;&amp; !orderPage.files.count)">
+                                    <section name="OrderAdds" condition="!compact &amp;&amp; ((orderPage.addPayment &amp;&amp; !orderPage.payments.length) || can.promoCode.allowed || (orderPage.files.canUpload &amp;&amp; !orderPage.files.count))">
                                         <widgets>
                                             <container style="row items-center m-row-gap q-px-sm q-mt-xs">
                                                 <dynamic-dialog id="SalesOrderFirstPayment" button-text="Payment" icon="sym_o_add" transition="Payment" width="600" title="Add a payment"
@@ -622,7 +624,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container>
                                         </widgets>
                                     </section>
-                                    <chatter id="OrderChatter" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
+                                    <chatter id="OrderChatter" record-entity="mantle.order.OrderHeader" record-id="${orderId}" condition="!compact"/>
                                 </container>
                             </container>
                         </container>

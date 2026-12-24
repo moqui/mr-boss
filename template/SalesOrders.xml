@@ -45,19 +45,24 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <set field="orderKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
             <service-call name="mantle.order.SalesOrderServices.apply#SalesOrderBatch" out-map="batchOut"
-                    in-map="{operation:batch, orderKeys:orderKeys, operationKey:('batch-' + ec.user.randomString(24))}"/>
+                    in-map="{operation:batch, orderKeys:orderKeys, reason:(reason || null), operationKey:('batch-' + ec.user.randomString(24))}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
-                    const verb = {approve: 'Approved', close: 'Closed'}[batch] || 'Done'
+                    const verb = {approve: 'Approved', close: 'Closed', hold: 'Held', release: 'Released'}[batch] || 'Done'
+                    // an order that did not end as the operation leaves it, such as one held by its credit check, or by another hold still
+                    const usual = {approve: 'approved', hold: 'held', release: null}[batch]
+                    const outcomeOf = row => row.outcome && row.outcome != usual && (batch != 'release' || row.outcome == 'held') ? ' (' + row.outcome + ')' : ''
                     if (batchOut.successCount) ec.message.addMessage(verb + ' ' + batchOut.successCount + ' of ' + batchOut.results.length + ': '
-                            + batchOut.results.filter(row => row.ok).map(row => row.orderId + (row.outcome && row.outcome != 'approved' ? ' (' + row.outcome + ')' : '')).join(', '), 'success')
+                            + batchOut.results.filter(row => row.ok).map(row => row.orderId + outcomeOf(row)).join(', '), 'success')
                     for (const row of batchOut.results.filter(row => !row.ok))
                         ec.message.addMessage('Not done ' + row.orderId + ': ' + String(row.message || '').replace(/^(Error: )?([A-Z_]+: )/, ''), 'warning')
                 }
             ]]></script>
+            <!-- the find the list had (keep, a JSON map), so the user is back at it -->
+            <script>keptFind = Object.fromEntries(Object.entries(JSON.parse(keep || '{}')).filter(([, value]) =&gt; typeof value == 'string'))</script>
         </actions>
-        <default-response url="."/>
-        <error-response url="."/>
+        <default-response url="." parameter-map="keptFind"/>
+        <error-response url="." parameter-map="keptFind"/>
     </transition>
     <!-- the order page's own actions, each said and refused in words for its reader (OrderDialogs.js save); a promotion code is removed
         when its promoCodeId is given. salesUpdateOrderFacility is a quote draft's too -->
