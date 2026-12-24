@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <link url="salesProposeQuote" link-type="hidden-form" text="Propose" icon="sym_o_outgoing_mail" btn-type="primary"
                                                 condition="primaryAction == 'propose'" parameter-map="stateActions"
                                                 confirmation="Propose quote ${orderId} as it is now (revision ${sq.orderRevision})? Its lines are then fixed until you revise it."/>
-                                        <dynamic-dialog id="SalesQuoteSend" button-text="${qi.standingIssueId ? 'Send again' : 'Send'}" icon="sym_o_send"
+                                        <dynamic-dialog id="SalesQuoteSend" button-text="${ec.l10n.localize(qi.standingIssueId ? 'Send again' : 'Send')}" icon="sym_o_send"
                                                 transition="../QuoteSend" width="720" title="Send quote ${orderId}" type="${primaryAction == 'send' ? 'primary' : 'default'}"
                                                 parameter-map="{orderId:orderId}" condition="qi.canSend"/>
                                         <container-dialog id="SalesQuoteAccept" button-text="Record acceptance" icon="sym_o_task_alt" width="640"
@@ -408,7 +408,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <box-body-nopad>
                                             <form-list name="SalesQuoteIssues" list="issueRows" skip-form="true" paginate="false">
                                                 <field name="issuedText">
-                                                    <default-field title="Issued">
+                                                    <default-field title="Issued##Quote">
                                                         <label text="${issuedText}" type="span"/>
                                                         <label text="${ec.l10n.localize('Revision')} ${orderRevision} · ${issuedByName}" type="div" style="text-caption m-muted"/>
                                                     </default-field>

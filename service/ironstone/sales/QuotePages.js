@@ -21,7 +21,7 @@ function page({quote, approval}, found) {
                 : {label: "Offered", text: last.totalText, main: true},
             {label: "Valid through", text: quote.validThruText, main: true},
             {
-                label: sent ? "Sent" : "Issued",
+                label: sent ? "Sent" : "Issued##Quote",
                 text: last && last.issuedText + ", " + L("revision") + " " + last.orderRevision,
                 main: true
             },
