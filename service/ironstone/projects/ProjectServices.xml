@@ -728,10 +728,12 @@ along with this software (see the LICENSE.md file). If not, see
             const clientParty = client ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', client.partyId).one() : null
             const program = project.parentWorkEffortId ? ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', project.parentWorkEffortId).one() : null
             const types = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: workEffortId}).call() || {}
-            const itemIds = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').limit(5000).list())
+            // what keeps the project, past the user's filters: whether or not they find it
+            const itemIds = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').limit(5000)
+                    .disableAuthz().list())
                     .map((row) => row.workEffortId).concat([workEffortId])
-            const hasItems = ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).condition('workEffortTypeEnumId', 'WetTask').count() > 0
-            const linked = (entityName) => ec.entity.find(entityName).condition('workEffortId', 'in', itemIds).count() > 0
+            const hasItems = ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).condition('workEffortTypeEnumId', 'WetTask').disableAuthz().count() > 0
+            const linked = (entityName) => ec.entity.find(entityName).condition('workEffortId', 'in', itemIds).disableAuthz().count() > 0
             const yn = (key) => settings[key] === 'Y' ? 'Y' : 'N'
             info = {canManage: !!access.canManage, canChange: !!access.canChange, project: project,
                 general: {workEffortId: workEffortId, workEffortName: project.workEffortName || '', purposeEnumId: project.purposeEnumId || '',
@@ -923,13 +925,14 @@ along with this software (see the LICENSE.md file). If not, see
             const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectSettingsInfo').parameters({workEffortId: workEffortId}).call()?.info || {}
             if (!info.canDelete) { ec.message.addError(ec.l10n.localize('Only a project with no work items, time, invoices or commits is deleted; close or cancel it instead')); return }
             const name = access.project.workEffortName || workEffortId
-            const ids = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').list())
+            // all of the project, past the user's filters: they may delete it, checked above
+            const ids = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').disableAuthz().list())
                     .map((row) => row.workEffortId).concat([workEffortId])
             for (const entityName of ['mantle.work.effort.ProjectProfile', 'mantle.work.effort.WorkEffortSetting', 'mantle.work.effort.WorkEffortUpdate', 'mantle.work.effort.WorkEffortCommEvent',
                     'mantle.work.effort.WorkEffortGitRepository', 'mantle.work.effort.WorkEffortCategoryAppl'])
-                ec.entity.find(entityName).condition('workEffortId', 'in', ids).deleteAll()
-            ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', 'in', ids).deleteAll()
-            ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', 'in', ids).deleteAll()
+                ec.entity.find(entityName).condition('workEffortId', 'in', ids).disableAuthz().deleteAll()
+            ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', 'in', ids).disableAuthz().deleteAll()
+            ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', 'in', ids).disableAuthz().deleteAll()
             ec.service.sync().name('mantle.work.WorkEffortServices.delete#WorkEffort').parameters({workEffortId: workEffortId, deleteChildWorkEfforts: true,
                 deleteWorkEffortParties: true}).call()
             if (!ec.message.hasError()) message = ec.resource.expand('${name} deleted', '', {name})
@@ -1438,10 +1441,12 @@ along with this software (see the LICENSE.md file). If not, see
             WorkEffortDevelopment, and any other flow of WorkEffort statuses) with the projects using each as their work
             item flow; the transitions of one flow between WorkEffort statuses (from, to, name); and the WorkEffort statuses
             with their sequence and color (StatusItem statusColor, else the guessed one). lockedText says why the flow's moves
-            are not changed here (WorkFlows.js flowRefusal), empty when they are.</description>
+            are not changed here (WorkFlows.js flowRefusal), empty when they are; canChangeStatuses whether the user changes the
+            statuses (sharedRefusal).</description>
         <in-parameters><parameter name="statusFlowId" default-value="WorkEffortDevelopment"/></in-parameters>
         <out-parameters>
             <parameter name="lockedText"/>
+            <parameter name="canChangeStatuses" type="Boolean"/>
             <parameter name="flowList" type="List"/>
             <parameter name="transitionList" type="List"/>
             <parameter name="statusList" type="List"/>
@@ -1468,13 +1473,16 @@ along with this software (see the LICENSE.md file). If not, see
                     .condition('toStatusId', 'in', ids).list()).map((row) => ({statusFlowId: row.statusFlowId, statusId: row.statusId, toStatusId: row.toStatusId,
                         fromText: text(row.statusId), toText: text(row.toStatusId), transitionName: row.transitionName || '', fromSeq: Number(String(statuses.find((s) => s.statusId === row.statusId)?.sequenceNum ?? 0))}))
                     .sort((a, b) => a.fromSeq - b.fromSeq || a.toText.localeCompare(b.toText))
-            lockedText = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').flowRefusal(statusFlowId)
+            const flows = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+            canChangeStatuses = !flows.sharedRefusal()
+            lockedText = flows.flowRefusal(statusFlowId)
         ]]></script></actions>
     </service>
     <service verb="store" noun="FlowTransition">
         <description>Adds or renames a move of a flow between WorkEffort statuses (StatusFlowTransition), or with remove (Y or true)
-            takes it out. For the Projects managers, in a flow of the projects' own work (the Default flow for an administrator
-            of Projects), and never a new move that another flow keeps for a permission (WorkFlows.js).</description>
+            takes it out. For the Projects managers who change what all organizations share, in a flow of the projects' own work
+            (the Default flow for an administrator of Projects), and never a new move that another flow keeps for a permission
+            (WorkFlows.js).</description>
         <in-parameters>
             <parameter name="statusFlowId" required="true"/>
             <parameter name="statusId" required="true"/>
@@ -1508,7 +1516,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="update" noun="WorkStatus">
         <description>A WorkEffort status's description, sequence or color (statusColor: grey-7, primary, warning, positive,
-            negative or info; empty for the guessed one). For the Projects managers.</description>
+            negative or info; empty for the guessed one). For the Projects managers who change what all organizations share
+            (WorkFlows.js sharedRefusal).</description>
         <in-parameters>
             <parameter name="statusId" required="true"/>
             <parameter name="description"/>
@@ -1519,6 +1528,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
             if (ec.message.hasError()) return
+            const refusal = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').sharedRefusal()
+            if (refusal) { ec.message.addError(refusal); return }
             const status = ec.entity.find('moqui.basic.StatusItem').condition('statusId', statusId).one()
             if (status?.statusTypeId !== 'WorkEffort') { ec.message.addError(ec.resource.expand('${statusId} is not a work status', '', {statusId})); return }
             if (statusColor && !['grey-7', 'primary', 'warning', 'positive', 'negative', 'info'].includes(statusColor)) {
@@ -1536,16 +1547,19 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="Labels">
         <description>Labels (design-projects.md §12): the organization's labels (WorkEffortCategory WcatLabel, owned by it or by
-            no one) by name, each with its color and the count of work items that have it.</description>
+            no one) by name, each with its color, the count of work items that have it and whether the user changes it (canChange:
+            a label of no one, which all organizations share, only one who changes what all share, WorkLabels.js).</description>
         <out-parameters><parameter name="labelList" type="List"/><parameter name="organizationPartyId"/></out-parameters>
         <actions><script><![CDATA[
             labelList = []
             organizationPartyId = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call()?.organizationPartyId || null
             const cf = ec.entity.conditionFactory
+            const workLabels = ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js')
             const owners = [cf.makeCondition('ownerPartyId', 'is-null', null)].concat(organizationPartyId ? [cf.makeCondition('ownerPartyId', 'equals', organizationPartyId)] : [])
             for (const row of ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('categoryTypeEnumId', 'WcatLabel').condition(cf.makeCondition(owners, 'or'))
                     .orderBy('description').limit(500).list())
                 labelList.push({workEffortCategoryId: row.workEffortCategoryId, description: row.description || row.workEffortCategoryId, colorName: row.colorName || 'grey',
+                    canChange: workLabels.mayChange(row),
                     itemCount: ec.entity.find('mantle.work.effort.WorkEffortCategoryAppl').condition('workEffortCategoryId', row.workEffortCategoryId).count()})
         ]]></script></actions>
     </service>

@@ -292,6 +292,8 @@ along with this software (see the LICENSE.md file). If not, see
             shared: an edit of it in Commons, Calendar is overwritten by the next change of the chat event, which is its
             source. Out: eventUrl, the user's event in Commons, Calendar.</description>
         <actions><script><![CDATA[
+            // the event of a chat room the user reads (get#RoomAccess below), past their filters (mr-mantle WorkRows.js)
+            const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             eventUrl = null
             // a shared event: only one who can read the chat room changes it
             const access = ec.service.sync().name('org.moqui.chat.ChatServices.get#RoomAccess').parameter('chatRoomId', chatRoomId).call()
@@ -301,12 +303,12 @@ along with this software (see the LICENSE.md file). If not, see
             const cal = ec.entity.find('moqui.chat.ChatCalEvent').condition('chatRoomId', chatRoomId).condition('eventSeq', eventSeq)
                     .forUpdate(true).disableAuthz().one()
             if (!cal) ec.entity.find('moqui.chat.ChatRoom').condition('chatRoomId', chatRoomId).forUpdate(true).disableAuthz().one()
-            const efforts = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('universalId', uid).condition('workEffortTypeEnumId', 'WetEvent')
+            const efforts = Array.from(eventRows.find('mantle.work.effort.WorkEffort').condition('universalId', uid).condition('workEffortTypeEnumId', 'WetEvent')
                     .orderBy('workEffortId').disableAuthz().forUpdate(true).list())
             let effort = efforts.length ? efforts[0] : null
             // a cancel: every event of the UID, also when the chat event's message is gone (its rows may be removed already)
             if (action === 'cancel') {
-                for (const one of efforts) if (one.statusId !== 'WeCancelled') { one.set('statusId', 'WeCancelled'); one.update() }
+                for (const one of efforts) if (one.statusId !== 'WeCancelled') { one.set('statusId', 'WeCancelled'); eventRows.save(one) }
                 return
             }
             if (!cal) return
@@ -321,7 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                     statusId: cal.cancelledDate ? 'WeCancelled' : 'WeInPlanning'}
             }
             if (action === 'change') {
-                for (const one of efforts) { one.setFields(fields(), true, null, null); one.update() }
+                for (const one of efforts) { one.setFields(fields(), true, null, null); eventRows.save(one) }
                 return
             }
             if (action !== 'answer') { ec.message.addError(`Unknown chat calendar action ${action}`); return }
@@ -331,14 +333,14 @@ along with this software (see the LICENSE.md file). If not, see
             const answer = ec.entity.find('moqui.chat.ChatCalAnswer').condition('chatRoomId', chatRoomId).condition('eventSeq', eventSeq)
                     .condition('userId', userId).disableAuthz().one()
             const status = {CcaGoing: 'WeptAssigned', CcaMaybe: 'WeptTentative'}[answer?.answerEnumId] || null
-            const parties = effort ? Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', effort.workEffortId)
+            const parties = effort ? Array.from(eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', effort.workEffortId)
                     .condition('partyId', partyId).condition('roleTypeId', 'Assignee').condition('thruDate', null).disableAuthz().list()) : []
             if (!status) {
                 // no, or no answer: the entry off the user's calendars, and their part of the event ended
                 if (!effort) return
-                for (const party of parties) { party.set('thruDate', now); party.update() }
+                for (const party of parties) { party.set('thruDate', now); eventRows.save(party) }
                 const mine = Array.from(ec.entity.find('mantle.work.calendar.Calendar').condition('ownerPartyId', partyId).disableAuthz().list()).map((row) => row.calendarId)
-                if (mine.length) ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', effort.workEffortId)
+                if (mine.length) eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', effort.workEffortId)
                         .condition('calendarId', 'in', mine).disableAuthz().deleteAll()
                 return
             }
@@ -346,24 +348,24 @@ along with this software (see the LICENSE.md file). If not, see
                 effort = ec.entity.makeValue('mantle.work.effort.WorkEffort')
                 effort.setSequencedIdPrimary()
                 effort.setFields(Object.assign({workEffortTypeEnumId: 'WetEvent', purposeEnumId: 'WepMeeting', universalId: uid}, fields()), true, null, null)
-                effort.create()
+                eventRows.past(() => effort.create())
             } else {
                 effort.setFields(fields(), true, null, null)
-                effort.update()
+                eventRows.save(effort)
             }
             if (parties.length) {
-                for (const party of parties) if (party.statusId !== status) { party.set('statusId', status); party.update() }
+                for (const party of parties) if (party.statusId !== status) { party.set('statusId', status); eventRows.save(party) }
             } else {
-                ec.entity.makeValue('mantle.work.effort.WorkEffortParty').setFields({workEffortId: effort.workEffortId, partyId: partyId, roleTypeId: 'Assignee',
-                    fromDate: now, statusId: status}, true, null, null).create()
+                eventRows.past(() => ec.entity.makeValue('mantle.work.effort.WorkEffortParty').setFields({workEffortId: effort.workEffortId, partyId: partyId,
+                    roleTypeId: 'Assignee', fromDate: now, statusId: status}, true, null, null).create())
             }
             const calendars = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').call()
             if (ec.message.hasError()) return
             const calendarId = calendars?.defaultCalendarId
-            if (calendarId && !ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition('calendarId', calendarId)
+            if (calendarId && !eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition('calendarId', calendarId)
                     .condition('workEffortId', effort.workEffortId).disableAuthz().count()) {
-                ec.entity.makeValue('mantle.work.calendar.CalendarWorkEffort').setFields({calendarId: calendarId, workEffortId: effort.workEffortId,
-                    addedDate: now}, true, null, null).create()
+                eventRows.past(() => ec.entity.makeValue('mantle.work.calendar.CalendarWorkEffort').setFields({calendarId: calendarId,
+                    workEffortId: effort.workEffortId, addedDate: now}, true, null, null).create())
             }
             eventUrl = link(effort.workEffortId)
         ]]></script></actions>
