@@ -363,7 +363,7 @@ function run(op, parameters) {
         }
         if (p.copyContent === true || p.copyContent === "Y") {
             // a copied file goes in the new product's own content folder, content_<the new row's id>, where Shop reads a name or
-            // description and serves a download (mantle Content.js copyFile, SEC-PSS-82): the row is made first, then its file
+            // description and serves a download (mantle Content.js copyFile): the row is made first, then its file
             const content = ec.resource.script("component://mr-mantle/service/mantle/product/Content.js"),
                 contentConfig = content.config({}),
                 legacyFolder = "dbresource://ironstone/products/" + p.baseProductId + "/"
@@ -380,6 +380,10 @@ function run(op, parameters) {
                 // where it is (Content.js served, the demo's images), which the copy names as it is
                 if (location && !copied && !content.served(row, contentConfig)) {
                     warnings.push("Content " + row.productContentId + " is outside its product's folder: add it to the copy separately")
+                    continue
+                }
+                if (copied && !ec.resource.getLocationReference(location).exists) {
+                    warnings.push("The file of content " + row.productContentId + " is missing: add it to the copy separately")
                     continue
                 }
                 if (copied) data.contentLocation = null
