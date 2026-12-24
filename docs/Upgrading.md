@@ -70,3 +70,10 @@ A release's draft names no Restricted item, whoever makes it (mr-mantle `docs/Up
 One who manages a project finds its owner's labels in the project's lists, dialogs and items, whichever organization owns it,
 and an import they run makes the labels it lacks for that owner (mr-mantle `docs/Upgrading.md`). Settings, Labels still lists
 those of the user's own organizations.
+
+## The server's seal and a new root key (December 2026)
+
+An existing `seal.json` is read as it is, and there is nothing to do at the first start. In a cluster, start every member on the
+new build before the next `moqui operator rotate-root`: an earlier build refuses the `seal.json` a new root key leaves for its first
+minutes. After it, export the recovery bundle at once (`moqui operator export-seal`), since the one from before no longer opens
+the database, and restore each other member from the new one (mr-moqui `docs/Run-Deploy.md`).
