@@ -27,7 +27,7 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         const opened = sys(() => call(`${service}.get#WorkItemEdit`, { workEffortId: id }).values)
         const readValues = JSON.stringify(opened)
         const began = Date.now()
-        as("joe.developer", () => post("WorkItems/List/updateField", { workEffortId: id, field: "priority", value: "3" }))
+        as("joe.developer", () => post("WorkItems/List/updateField", { workEffortId: id, field: "priority", value: "3", currentValue: opened.priority }))
         const conflict = save({ readValues, values: { title: "BOSS_TEST Not saved", priority: "2" }, hours: 1 })
         const afterConflict = state()
         // the priority is as the form was opened with it: Joe's stays

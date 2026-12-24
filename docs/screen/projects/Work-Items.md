@@ -51,6 +51,10 @@ The views show the same find:
 - **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted. A drag, or
   Tab and Shift+Tab on a row you clicked or reached with the arrow keys, moves an item under another or back up.
 
+A change in a row or a drag follows the rules of the item's own page. A due date before the start is refused, and an
+item with several assignees is not dropped on one of them: change them with **Edit**. When someone else changed the
+value since your list showed it, nothing is saved and the message says who.
+
 **Peek** opens a row beside the list on a wide screen, with **Open full** for the whole detail.
 
 The add row at the top takes type, title, assignee, project and sprint. Selected rows take **Assign**, **Unassign**,

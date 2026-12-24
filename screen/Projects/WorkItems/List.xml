@@ -106,28 +106,26 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
 
-    <!-- ========== the in-place edits of a row (m-editable), as JSON ========== -->
+    <!-- ========== the in-place edits of a row (m-editable), as JSON: by the rules of the item's page, with currentValue what the
+        editor was opened with, so that a value someone else changed meanwhile is not written over ========== -->
     <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
     <transition name="updateField" method="post">
-        <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItemField').parameters({workEffortId: workEffortId, field: field,
-                value: value == null ? '' : value}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: out.valueText, messageInfos: [{type: 'success', message: out.message}]})
-        ]]></script></actions>
+        <actions>
+            <service-call name="ironstone.projects.WorkItemServices.update#WorkItem" out-map="saveOut" in-map="{workEffortId,
+                    values:{[field]:value ?? ''}, readValues:{[field]:currentValue ?? ''}}"/>
+            <script><![CDATA[
+                if (!ec.message.hasError() && !saveOut.saved) ec.message.addError(saveOut.message)
+                ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: saveOut.valueTexts?.[field] || '—', messageInfos: [{type: 'success', message: saveOut.message}]})
+            ]]></script>
+        </actions>
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
     <transition name="fieldValue" method="post" read-only="true">
-        <actions><script><![CDATA[
-            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'view', app: 'projects'}).call()
-            let value = ''
-            if (!ec.message.hasError() && access.workEffort) {
-                const item = access.workEffort
-                if (field === 'due') value = item.estimatedCompletionDate != null && item.estimatedCompletionDate !== '' ? ec.l10n.format(item.estimatedCompletionDate, 'yyyy-MM-dd') : ''
-                else if (field === 'priority') value = item.priority != null ? String(item.priority) : ''
-            }
-            ec.web.sendJsonResponse({value: value})
-        ]]></script></actions>
+        <actions>
+            <service-call name="ironstone.projects.WorkItemServices.get#WorkItemFieldValue" out-map="fieldOut" in-map="{workEffortId, field}"/>
+            <script>ec.web.sendJsonResponse(fieldOut.answer || {})</script>
+        </actions>
         <default-response type="none"/>
     </transition>
 
@@ -150,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const day = estimatedCompletionDate == null ? '' : String(estimatedCompletionDate).trim().substring(0, 10)
             if (!day) { ec.message.addError(ec.l10n.localize('Drop the work item on a day')); ec.web.sendJsonResponse({}); return }
-            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItemField').parameters({workEffortId: workEffortId, field: 'due', value: day}).call()
+            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItem').parameters({workEffortId: workEffortId, values: {due: day}}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>
         <default-response type="none"/>
@@ -534,7 +532,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <conditional-field condition="canUpdate &amp;&amp; isOpen">
                         <container style="text-no-wrap ${overdue ? 'text-warning' : ''}">
                             <render-mode><text type="qvt"><![CDATA[<span @click.stop>]]></text><text type="tui" template="false">[]</text></render-mode>
-                            <editable id="WorkItemDue" text="${dueText || '—'}" transition="updateField" widget-type="select" parameter-map="{workEffortId:workEffortId, field:'due'}">
+                            <editable id="WorkItemDue" text="${dueText || '—'}" transition="updateField" widget-type="date" parameter-map="{workEffortId:workEffortId, field:'due'}">
                                 <editable-load transition="fieldValue" parameter-map="{workEffortId:workEffortId, field:'due'}"/></editable>
                             <render-mode><text type="qvt"><![CDATA[</span>]]></text><text type="tui" template="false">[]</text></render-mode>
                         </container>

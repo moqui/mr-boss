@@ -971,7 +971,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="move" noun="WorkItemCard">
         <description>A card moved on the WorkItems board to another column of the field it is grouped by (groupField): the status
-            along the item's flow (set#TaskStatus), else the assignee, priority, milestone, release or sprint (update#WorkItemField).</description>
+            along the item's flow, the assignee, priority, milestone, release or sprint, saved as update#WorkItem does. An item with
+            several assignees takes no one in the place of all of them.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="groupField" default-value="statusId"/>
@@ -979,15 +980,13 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            const fields = {assigneePartyId: 'assignee', priority: 'priority', milestoneId: 'milestone', releaseId: 'release', sprintId: 'sprint'}
-            if (!groupField || groupField === 'statusId') {
-                if (!value) { ec.message.addError(ec.l10n.localize('Drop the card on a status')); return }
-                message = ec.service.sync().name('ironstone.commons.TaskServices.set#TaskStatus').parameters({workEffortId, toStatusId: value, app: 'projects'}).call()?.message
-            } else if (fields[groupField]) {
-                message = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItemField').parameters({workEffortId, field: fields[groupField], value: value || ''}).call()?.message
-            } else {
-                ec.message.addError(ec.resource.expand('The board does not group by ${groupField}', '', {groupField}))
-            }
+            const field = {statusId: 'status', assigneePartyId: 'assignees', priority: 'priority', milestoneId: 'milestone', releaseId: 'release', sprintId: 'sprint'}[groupField]
+            if (!field) { ec.message.addError(ec.resource.expand('The board does not group by ${groupField}', '', {groupField})); return }
+            if (field === 'status' && !value) { ec.message.addError(ec.l10n.localize('Drop the card on a status')); return }
+            const call = (name, parameters) => ec.service.sync().name('ironstone.projects.WorkItemServices.' + name).parameters({workEffortId, ...parameters}).call()
+            // the same refusal as the editor in a row
+            if (field === 'assignees') { call('get#WorkItemFieldValue', {field}); if (ec.message.hasError()) return }
+            message = call('update#WorkItem', {values: {[field]: value || ''}})?.message
         ]]></script></actions>
     </service>
 

@@ -245,23 +245,38 @@ feature("the quick-add row makes a work item in a project the user is on, number
     },
 })
 
-feature("in-place edits, the board's moves (the status along the flow, the assignee, the milestone) and the calendar's due date", {
+feature("in-place edits, the board's moves (the status along the flow, the assignee, the milestone) and the calendar's due date, by the rules of the item's page", {
+    allowMessageErrors: true,
     when() {
         const id = made.quick
-        const priority = post("WorkItems/List/updateField", { workEffortId: id, field: "priority", value: "2" })
+        const set = (field, value, currentValue) => post("WorkItems/List/updateField", { workEffortId: id, field, value, currentValue })
+        const priority = set("priority", "2", String(one("mantle.work.effort.WorkEffort", { workEffortId: id }).priority))
         const loaded = post("WorkItems/List/fieldValue", { workEffortId: id, field: "priority" })
+        // from a page that showed another value
+        const stale = set("priority", "9", "7").errors
         const begun = post("WorkItems/List/moveCard", { workEffortId: id, groupField: "statusId", statusId: "WeInProgress" })
         const toBob = post("WorkItems/List/moveCard", { workEffortId: id, groupField: "assigneePartyId", assigneePartyId: "ORG_ZIZI_BD" })
         const inBeta = post("WorkItems/List/moveCard", { workEffortId: id, groupField: "milestoneId", milestoneId: "IRON-MS-1" })
         const due = post("WorkItems/List/moveDue", { workEffortId: id, estimatedCompletionDate: "2026-12-01" })
-        return { priority, loaded, begun, toBob, inBeta, due, item: one("mantle.work.effort.WorkEffort", { workEffortId: id }),
+        // it starts on that day, so it is not due before it; with two people on it, a card is not put on one in the place of both
+        const update = (values) => sys(() => call("ironstone.projects.WorkItemServices.update#WorkItem", { workEffortId: id, values }))
+        update({ start: "2026-12-01", assignees: "ORG_ZIZI_BD,ORG_ZIZI_JD" })
+        const refused = [set("due", "2026-11-30", "2026-12-01"), post("WorkItems/List/moveDue", { workEffortId: id, estimatedCompletionDate: "2026-11-30" }),
+            post("WorkItems/List/moveCard", { workEffortId: id, groupField: "assigneePartyId", assigneePartyId: "EX_JOHN_DOE" })].map(({ errors }) => errors)
+        const both = current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).length
+        update({ start: "", assignees: "ORG_ZIZI_BD" })
+        return { priority, loaded, stale, begun, toBob, inBeta, due, refused, both, item: one("mantle.work.effort.WorkEffort", { workEffortId: id }),
             assignees: current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).map((row) => row.partyId),
             milestones: current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: id, workEffortAssocTypeEnumId: "WeatMilestone" }).map((row) => row.workEffortId) }
     },
-    then({ priority, loaded, begun, toBob, inBeta, due, item, assignees, milestones }) {
+    then({ priority, loaded, stale, begun, toBob, inBeta, due, refused, both, item, assignees, milestones }) {
         priority.errors == ""
         priority.json.valueText == "High (2)"
-        loaded.json.value == "2"
+        refused.map((errors) => ["before it starts", "Several people are assigned"].filter((text) => errors.includes(text)).join()) ==
+            ["before it starts", "before it starts", "Several people are assigned"]
+        both == 2
+        stale.includes("Not saved, as this changed meanwhile: Priority")
+        loaded.json.selected == "2"
         begun.errors == ""
         toBob.errors == ""
         inBeta.errors == ""
