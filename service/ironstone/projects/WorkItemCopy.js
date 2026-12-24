@@ -169,23 +169,37 @@ function valuesOf(row, project, {now, people, app, shared}) {
 }
 const isOpen = workEffortId => !ENDED.includes(one(WORK, {workEffortId})?.statusId)
 /* Gives the copy of a row the custom fields that the user sees and may change on both, each as its definition has it: an option that
- * is offered no more stays behind, and another value that its field takes no more refuses the copy. */
-function copyCustomFields(row, workEffortId) {
-    if (!Object.keys(row.customFields || {}).length) return
+ * is offered no more stays behind, and another value that its field takes no more refuses the copy. left takes what stays behind of
+ * the fields there are now: the labels of those the user sees, and how many values they do not. */
+function copyCustomFields(row, workEffortId, left) {
+    const had = row.customFields || {}
+    if (!Object.keys(had).length) return
     const fieldsOf = id =>
         Array.from(
             call("org.moqui.impl.CustomFieldServices.get#CustomFieldValues", {entityName: WORK, primaryKey: {workEffortId: id}})
                 .fieldList || []
-        ).filter(field => field.mayChange)
-    const there = new Set(fieldsOf(workEffortId).map(field => field.key))
+        )
+    const there = new Set(
+        fieldsOf(workEffortId)
+            .filter(field => field.mayChange)
+            .map(field => field.key)
+    )
     const values = {}
-    for (const {name, key, type, value, options} of fieldsOf(row.workEffortId)) {
-        if (blank(value) || !there.has(key)) continue
+    for (const {name, key, label, type, value, options, mayChange} of fieldsOf(row.workEffortId)) {
+        if (blank(value) || value.length === 0) continue
         const offered = one => Array.from(options).some(option => option.value === one)
-        const kept =
-            type === "CftChoices" ? Array.from(value).filter(offered) : type !== "CftChoice" || offered(value) ? value : null
-        if (kept != null && kept.length !== 0) values[name] = kept
+        const all = type === "CftChoices" ? Array.from(value) : [value]
+        const kept = !mayChange || !there.has(key) ? [] : type.startsWith("CftChoice") ? all.filter(offered) : all
+        if (kept.length) values[name] = type === "CftChoices" ? kept : value
+        if (kept.length < all.length) left.fields.add(label)
     }
+    left.hidden += Array.from(ec.entity.getCustomFields(WORK, true)).filter(
+        ({maySee, ended, key, typeFieldName, recordTypes}) =>
+            !maySee &&
+            !ended &&
+            !blank(had[key]) &&
+            (!typeFieldName || !recordTypes.length || recordTypes.includes(row[typeFieldName]))
+    ).length
     if (!Object.keys(values).length || ec.message.hasError()) return
     call("org.moqui.impl.CustomFieldServices.store#CustomFieldValues", {entityName: WORK, primaryKey: {workEffortId}, values})
 }
@@ -200,8 +214,8 @@ function copyFiles(rows, workEffortId) {
     return missing
 }
 /* Copies the item of p.workEffortId for a user who sees it in the app: {workEffortId, url, message, copies (the id of each copy by
- * that of its original), hiddenCount, internalCount, offProjectPartyIds, alreadyMade}, or with running and runId how a large one goes
- * on. Sub-items the user does not see are not copied, which only staff are told. */
+ * that of its original), hiddenCount, internalCount, offProjectPartyIds, leftFields, hiddenFieldCount, alreadyMade}, or with running
+ * and runId how a large one goes on. Sub-items and custom fields the user does not see are not copied, which only staff are told. */
 function copy(p) {
     const app = p.app || "projects"
     const parts = new Set(p.parts == null ? USUAL : edit.listOf(p.parts))
@@ -257,6 +271,7 @@ function copy(p) {
     const internalCount = project && creating.sharesNew(project) ? all.filter(row => !isShared(row)).length : 0
     const made = new Map()
     const lost = []
+    const left = {fields: new Set(), hidden: 0}
     const leadTexts = []
     // the item stays under its parent beside the original, where the user may add to that and it is open
     const parentOf = ({parentWorkEffortId: id}) => {
@@ -286,7 +301,7 @@ function copy(p) {
         const {workEffortId} = out
         made.set(id, workEffortId)
         if (out.leadText) leadTexts.push(out.leadText)
-        copyCustomFields(row, workEffortId)
+        copyCustomFields(row, workEffortId, left)
         lost.push(...copyFiles(files.get(id), workEffortId))
         for (const {partyId, roleTypeId} of people.get(id))
             if (roleTypeId !== "Assignee" && !ec.message.hasError()) edit.assign(workEffortId, partyId, roleTypeId)
@@ -324,7 +339,14 @@ function copy(p) {
               ? "Copied as ${workEffortId} with 1 sub-item: ${title}"
               : "Copied as ${workEffortId} with ${count} sub-items: ${title}"
           : "Copied as ${workEffortId}: ${title}"
-    const told = employed() ? hiddenCount : 0
+    const isStaff = employed()
+    const told = {
+        hiddenCount: isStaff ? hiddenCount : 0,
+        internalCount,
+        offProjectPartyIds,
+        leftFields: Array.from(left.fields),
+        hiddenFieldCount: isStaff ? left.hidden : 0
+    }
     return {
         workEffortId,
         url:
@@ -334,9 +356,7 @@ function copy(p) {
         copies: alreadyMade
             ? {...Object.fromEntries(allIds.map(id => [id, ""])), [item.workEffortId]: workEffortId}
             : Object.fromEntries(made),
-        hiddenCount: told,
-        internalCount,
-        offProjectPartyIds,
+        ...told,
         alreadyMade: !!alreadyMade,
         message: [
             L(words, {workEffortId, title, count}),
@@ -345,7 +365,7 @@ function copy(p) {
                 : leadTexts.length
                   ? L("${count} assigned to who leads their component", {count: leadTexts.length})
                   : "",
-            ...(alreadyMade ? [] : notesOf({hiddenCount: told, internalCount, offProjectPartyIds})),
+            ...(alreadyMade ? [] : notesOf(told)),
             lost.length ? L("not copied, as they are no longer stored: ${names}", {names: lost.join(", ")}) : ""
         ]
             .filter(Boolean)
@@ -353,10 +373,12 @@ function copy(p) {
     }
 }
 /* What a user is told of a copy beside its number: what was left behind, and what stays internal where new items are shared. */
-function notesOf({hiddenCount, internalCount, offProjectPartyIds}) {
+function notesOf({hiddenCount, internalCount, offProjectPartyIds, leftFields, hiddenFieldCount}) {
     const counted = (count, single, several) => (count ? L(count === 1 ? single : several, {count}) : "")
     const names = offProjectPartyIds.slice(0, NAMED).map(edit.partyName).join(", ")
     const more = offProjectPartyIds.length - NAMED
+    const labels = leftFields.slice(0, NAMED).join(", ")
+    const moreFields = leftFields.length - NAMED
     return [
         counted(
             hiddenCount,
@@ -372,7 +394,17 @@ function notesOf({hiddenCount, internalCount, offProjectPartyIds}) {
             ? ""
             : more > 0
               ? L("not put on it, as they are not on the project: ${names} and ${more} more", {names, more})
-              : L("not put on it, as not on the project: ${names}", {names})
+              : L("not put on it, as not on the project: ${names}", {names}),
+        !labels
+            ? ""
+            : moreFields > 0
+              ? L("custom fields not copied in full: ${names} and ${more} more", {names: labels, more: moreFields})
+              : L("custom fields not copied in full: ${names}", {names: labels}),
+        counted(
+            hiddenFieldCount,
+            "1 value of a custom field that you may not see was not copied",
+            "${count} values of custom fields that you may not see were not copied"
+        )
     ].filter(Boolean)
 }
 // The records an item is on, but one that the user may not see.

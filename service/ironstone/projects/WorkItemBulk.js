@@ -122,7 +122,9 @@ function copy(workEffortId, {rootWorkEffortId, title, parts, operationKey, isJob
     if (!isNew) return false
     told.hiddenCount += out.hiddenCount || 0
     told.internalCount += out.internalCount || 0
-    told.offProjectPartyIds = Array.from(new Set([...told.offProjectPartyIds, ...Array.from(out.offProjectPartyIds || [])]))
+    told.hiddenFieldCount += out.hiddenFieldCount || 0
+    for (const list of ["offProjectPartyIds", "leftFields"])
+        told[list] = Array.from(new Set([...told[list], ...Array.from(out[list] || [])]))
     return true
 }
 const ACTIONS = {edit: save, move, copy, delete: remove}
@@ -265,7 +267,8 @@ function change({action, ids, asked}, progress = () => {}) {
     if (action === "copy") {
         // parents first, which take their sub-items along
         ordered = parentsFirst(ids)
-        asked = {...asked, copied: new Map(), told: {hiddenCount: 0, internalCount: 0, offProjectPartyIds: []}}
+        const told = {hiddenCount: 0, internalCount: 0, offProjectPartyIds: [], leftFields: [], hiddenFieldCount: 0}
+        asked = {...asked, copied: new Map(), told}
     }
     const failures = []
     let [doneCount, sameCount] = [0, 0]

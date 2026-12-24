@@ -325,6 +325,7 @@ feature("a copy has the item's fields, open plan, labels and sub-items, its file
         item("first", { parentWorkEffortId: top, sequenceNum: 1, assignToPartyId: "ORG_ZIZI_JD" })
         item("hidden", { parentWorkEffortId: top, visibilityEnumId: "WevRestricted" })
         item("cancelled", { parentWorkEffortId: top, statusId: "WeCancelled" })
+        const contracted = item("contracted")
         const { open, done, customFieldIds } = asNobody(() => {
             const plan = (name, statusId) => call("mantle.work.ProjectServices.create#" + name, { rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST copy " + name, statusId }).workEffortId
             const [open, done] = [plan("Release", "WeInPlanning"), plan("Milestone", "WeInPlanning")]
@@ -336,9 +337,11 @@ feature("a copy has the item's fields, open plan, labels and sub-items, its file
             call("create#" + WORK + "Setting", { workEffortId: "ACME", settingTypeEnumId: "WstShareNewItems", settingValue: "Y" })
             const FIELD = "moqui.entity.CustomField"
             const defined = (fieldKey, more) => call("create#" + FIELD, { entityName: WORK, fieldKey, label: fieldKey, fieldTypeEnumId: "CftText", ...more }).customFieldId
-            const customFieldIds = [defined("bossTestText"), defined("bossTestPick", { fieldTypeEnumId: "CftChoice" }), defined("bossTestLimited", { limitToGroups: "Y" })]
+            const customFieldIds = [defined("bossTestText"), defined("bossTestPick", { fieldTypeEnumId: "CftChoice" }), defined("bossTestLimited", { limitToGroups: "Y" }), defined("bossTestRead", { limitToGroups: "Y" })]
+            call("create#" + FIELD + "UserGroup", { customFieldId: customFieldIds[3], userGroupId: "ALL_USERS", mayChange: "N" })
             for (const [optionValue, thruDate] of [["one", null], ["gone", "2026-01-01 00:00:00"]]) call("create#" + FIELD + "Option", { customFieldId: customFieldIds[1], optionValue, label: optionValue, thruDate })
-            call("update#" + WORK, { workEffortId: top, customFields: { bossTestText: "Kept", bossTestPick: "gone", bossTestLimited: "Private" } })
+            call("update#" + WORK, { workEffortId: top, customFields: { bossTestText: "Kept", bossTestPick: "gone", bossTestLimited: "Private", bossTestRead: "Set" } })
+            call("update#" + WORK, { workEffortId: contracted, customFields: { bossTestLimited: "Private", bossTestRead: "Set" } })
             call("update#" + WORK, { workEffortId: part, customFields: { bossTestPick: "one" } })
             return { open, done, customFieldIds }
         })
@@ -353,8 +356,15 @@ feature("a copy has the item's fields, open plan, labels and sub-items, its file
             const again = copyOf(top, { operationKey: "BOSS_TEST_COPY" })
             const whole = copyOf(top, { title: "BOSS_TEST Copied whole", parts: ["people"] })
             const away = copyOf(moved, { rootWorkEffortId: "ACME", parts: ["subItems"] })
-            return { form, usual, again, whole, away, hidden: copyOf(one(WORK, { workEffortName: "BOSS_TEST Copied hidden" }).workEffortId) }
+            const several = ask("projects.WorkItemServices.bulk#WorkItems", { action: "copy", workEffortIds: [top, contracted], parts: [] }).message
+            return { form, usual, again, whole, away, several, hidden: copyOf(one(WORK, { workEffortName: "BOSS_TEST Copied hidden" }).workEffortId) }
         })
+        // Bob, as one who works on the project and for none of our organizations
+        const ofBob = (fields) => asNobody(() => bobs.forEach(({ partyRelationshipId }) => call("update#mantle.party.PartyRelationship", { partyRelationshipId, ...fields })))
+        const bobs = current("mantle.party.PartyRelationship", { fromPartyId: "ORG_ZIZI_BD" })
+        ofBob({ thruDate: ec.user.nowTimestamp })
+        out.contractor = as("bob.developer", () => copyOf(contracted))
+        ofBob({ thruDate: null })
         asNobody(() => {
             call("delete#" + WORK + "Setting", { workEffortId: "ACME", settingTypeEnumId: "WstShareNewItems" })
             customFieldIds.forEach((customFieldId) => ec.entity.find("moqui.entity.CustomField").condition({ customFieldId }).one().set("thruDate", new Date("2026-01-01")).update())
@@ -369,9 +379,12 @@ feature("a copy has the item's fields, open plan, labels and sub-items, its file
             links: current(WORK + "Assoc", { workEffortId: out.usual.workEffortId }).map(({ toWorkEffortId, workEffortAssocTypeEnumId }) => [toWorkEffortId, workEffortAssocTypeEnumId]),
             notes: all("mantle.work.effort.WorkEffortCommEvent", { workEffortId: out.usual.workEffortId }).length }
     },
-    then({ form, usual, again, whole, away, hidden, top, open, row, custom, awaySeen, tree, values, people, wholeFiles, file, links, notes }) {
+    then({ form, usual, again, whole, away, several, contractor, hidden, top, open, row, custom, awaySeen, tree, values, people, wholeFiles, file, links, notes }) {
         ["Sub-items (3)", "Files (1)", "People (3), who are each told", "Link to the original"].filter((text) => !form.output.includes(text)) == []
-        usual.message == `Copied as ${usual.workEffortId} with 3 sub-items: BOSS_TEST Copied top (copy); 1 sub-item that you may not see was not copied`
+        usual.message == `Copied as ${usual.workEffortId} with 3 sub-items: BOSS_TEST Copied top (copy); 1 sub-item that you may not see was not copied; custom fields not copied in full: bossTestPick, bossTestRead; 1 value of a custom field that you may not see was not copied`
+        several.endsWith("; custom fields not copied in full: bossTestPick, bossTestRead; 2 values of custom fields that you may not see were not copied") == true
+        // only who works for the company is told of what they may not see
+        contractor.message == `Copied as ${contractor.workEffortId}: BOSS_TEST Copied contracted (copy); custom fields not copied in full: bossTestRead`
         tree == ["BOSS_TEST Copied top (copy)", ["BOSS_TEST Copied first"], ["BOSS_TEST Copied part", ["BOSS_TEST Copied below"]]]
         [again.workEffortId, again.message.startsWith("Copied already as")] == [usual.workEffortId, true]
         [values.type, values.priority, values.description, values.estimate, values.remaining, values.points] == ["WepFix", "2", "Say **why**", "6", "6", "3"]
@@ -381,7 +394,7 @@ feature("a copy has the item's fields, open plan, labels and sub-items, its file
         file == ["WectDesign", "How", false, "BOSS_TEST bytes"]
         links == [[top, "WeatClone"]]
         [notes, wholeFiles] == [0, 0]
-        whole.message == `Copied as ${whole.workEffortId}: BOSS_TEST Copied whole; not put on it, as not on the project: ${whole.message.split(": ").pop()}`
+        whole.message == `Copied as ${whole.workEffortId}: BOSS_TEST Copied whole; not put on it, as not on the project: ${whole.message.split("on the project: ").pop()}`
         whole.offProjectPartyIds == ["ORG_ZIZI_DEVA"]
         custom == [{ bossTestText: "Kept" }, { bossTestPick: "one" }]
         away.message == `Copied as ${away.workEffortId} with 1 sub-item: BOSS_TEST Copied elsewhere; 1 work item stays internal, though the project shares new items: share it by hand if its client is to see it`
