@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                     .map((row) => ({value: row.workEffortId, label: row.workEffortId + ' ' + (row.workEffortName || '')}))
             const componentOptions = Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.get#PlanItemOptions').parameters({rootWorkEffortId: rootWorkEffortId,
                 workEffortTypeEnumId: 'WetComponent'}).call()?.optionList || []).map((option) => ({value: option.key, label: option.text}))
-            const labelOptions = Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.get#LabelOptions').call()?.optionList || [])
+            const labelOptions = Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.get#LabelOptions').parameters({rootWorkEffortId}).call()?.optionList || [])
                     .map((option) => ({value: option.key, label: option.text}))
             const typeOptions = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: rootWorkEffortId}).call()?.offeredList || [])
                     .map((type) => ({value: type.enumId, label: type.label}))

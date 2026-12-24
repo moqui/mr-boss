@@ -38,3 +38,9 @@ goes on signing in, such as a customer's contact.
 
 A release's draft names no Restricted item, whoever makes it (mr-mantle `docs/Upgrading.md`). The page and the message of
 **Generate draft** say how many were left out; the project's team adds a line by hand where the readers may know of one.
+
+## Labels of another organization's project (December 2026)
+
+One who manages a project finds its owner's labels in the project's lists, dialogs and items, whichever organization owns it,
+and an import they run makes the labels it lacks for that owner (mr-mantle `docs/Upgrading.md`). Settings, Labels still lists
+those of the user's own organizations.
