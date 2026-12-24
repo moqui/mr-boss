@@ -41,7 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a role of an app given or ended, from a day on and with the reason</interaction>
             <response>this needs the right to manage access, which looking after accounts does not bring. A role of
                 administrators is given only by one who has it, and nobody gives themselves a role with sensitive
-                rights: another administrator does, unless they administer the whole instance</response>
+                rights: another administrator does, unless they administer the whole instance. The roles of a person who also
+                works for an organization the user does not administer are changed by an administrator of all of them</response>
             <link type="designs" ref="story/SetUpApp#a6uwj"/>
             <link type="designs" ref="tools:story/AdministerAccess#ahdin"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserMemberships"/>
@@ -83,7 +84,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="erpbg" kind="button" label="Login as">
             <response>needs a right of its own that no role of Admin brings, after confirming who they are. Refused
                 for administrators and holders of protected rights the user does not have; what else that person may see
-                or do, the user then can too, and it is recorded</response>
+                or do, the user then can too, and it is recorded. A person of two organizations is signed in as only by an
+                administrator of both</response>
             <link type="designs" ref="tools:story/AdministerSignIn#az6hv"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#loginAs:post"/>
         </element>

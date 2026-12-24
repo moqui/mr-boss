@@ -5,6 +5,13 @@ BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSet
 changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## A person who works for two organizations (December 2026)
+
+In Admin, Login as for a person who works for two organizations on one server, and every change of such a person's groups (a hire's
+too), need an administrator of both or the permission `ADMIN_IDENTITY_GLOBAL` (`ADMIN` holds it), as an invitation does (the owner's
+decision of December 2026); an administrator of one organization goes on doing both for the people who work only there. Nothing is
+to load.
+
 ## A project's purchase requests (December 2026)
 
 In Projects, an organization's purchase request is given its assignee, or none, by its requester or a buyer (`PURCHASE_ORDER_EDIT`),
