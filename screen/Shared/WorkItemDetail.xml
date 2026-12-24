@@ -65,7 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (fill) {
                     const neededText = ec.resource.expand('For status ${status} it needs: ${fields}', '', {status: edit.textOf('status', toStatusId), fields: needed.map((entry) => entry.label).join(', ')})
                     ec.message.addMessage(neededText, 'warning')
-                    ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed: {status: toStatusId, ...(resolutionEnumId ? {resolution: resolutionEnumId} : {})}, neededText})
+                    ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed: {status: toStatusId, ...(resolutionEnumId ? {resolution: resolutionEnumId} : {})}, neededText,
+                        needed: needed.map((entry) => entry.field)})
                 }
             ]]></script>
             <if condition="fill"><return/></if>
@@ -622,7 +623,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <section name="FactRead" condition="!fact.widget"><widgets>
                                                 <link url="${fact.url}" url-type="plain" link-type="anchor" text="${fact.text}" condition="fact.url"/>
                                                 <label text="${fact.text}" type="span" condition="!fact.url"/>
-                                                <label text="${fact.lockedText}" type="span" style="q-ml-sm text-caption m-muted" condition="fact.lockedText"/>
+                                                <label text="${fact.readOnly}" type="span" style="q-ml-sm text-caption m-muted" condition="fact.readOnly"/>
                                             </widgets></section>
                                             <link url="${fact.url}" url-type="plain" link-type="anchor" text="" icon="sym_o_open_in_new" tooltip="Open ${fact.text}" style="q-ml-xs"
                                                     condition="fact.widget &amp;&amp; fact.url"/>
@@ -644,6 +645,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </container>
                                     </widgets></section-iterate>
                                     <section-include name="WorkItemAddLabel" location="component://mr-boss/template/WorkItemParts.xml"/>
+                                    <label text="${rules.labels.readOnly}" type="span" style="q-ml-sm text-caption m-muted" condition="may.edit &amp;&amp; rules.labels.readOnly"/>
                                 </container>
                             </container>
                         </widgets></section>

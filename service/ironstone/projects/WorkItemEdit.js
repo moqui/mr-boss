@@ -62,8 +62,6 @@ function fieldRules(item, app, issue = null) {
     }
     return rules
 }
-// The reason beside the value of a field that the item's flow has read only in a status.
-const lockedText = statusId => ec.resource.expand("read only in status ${status}", "", {status: L(statusText(statusId))})
 const TITLES = {start: "Start", assignees: "Assignees", labels: "Labels", estimate: "Estimate (h)", remaining: "Remaining (h)", budget: "Budget (h)"}
 // The title of each field in a form of the item (a row, or what a new one has, with the status and type the form opens at), those that its
 // flow requires there with a mark; names has those that the form words otherwise.
@@ -93,8 +91,8 @@ function neededFor(item, statusId, app, resolution) {
     const {workEffortId} = item
     const [flows, closing] = ["WorkRules.js", "WorkClosing.js"].map(file => ec.resource.script("component://mr-mantle/service/mantle/work/" + file))
     const found = itemRules.problems(item, {status: statusId, ...(resolution ? {resolution} : {})})
-    if (!found.length || flows.refusalOf(workEffortId, statusId) || closing.refusal(workEffortId, statusId)) return []
-    const rules = fieldRules(item, app)
+    if (!found.length || flows.refusalOf(workEffortId, {statusId}) || closing.refusal(workEffortId, statusId)) return []
+    const rules = appRules(item, null, app)
     const has = ({field, ruleEnumId}) => ruleEnumId === itemRules.REQUIRED && rules[field]?.shown && !rules[field].readOnly
     return found.every(has) ? found.map(({field}) => ({field, label: L(FIELDS[field][0])})) : []
 }
@@ -507,7 +505,6 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     allowed,
     neededFor,
     titlesOf,
-    lockedText,
     mayName,
     listOf,
     mapOf,

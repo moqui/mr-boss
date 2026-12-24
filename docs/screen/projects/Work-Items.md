@@ -70,10 +70,13 @@ project too, but for the roles named on it.
   Edit form opens at the new status with the field marked with *, and one save fills it and moves the item. Elsewhere the message names
   the field: the board puts the card back, a bulk change or an import names each item it left, a commit leaves its item as it is
   with the reason in the server's log, and a phone's task list gets its change back. An item that was in the status before the rule can
-  be read, commented, moved on and changed in one field at a time; the Edit form asks for the field, and nobody empties it.
-- **Read only.** The page and the Edit form show the value as text with the reason, and a change of it is refused while the item is in
+  be read, commented, moved on and changed in one field at a time; the Edit form asks for the field, and nobody empties it. Zero counts
+  as a value. An item made from an email is made without it, with a note that tells who triages.
+- **Read only.** The page and the Edit form show the value as text and say why, and a change of it is refused while the item is in
   the status. What is worked out goes on: the hours left as time is logged, or a sprint or a release that carries its items over.
-- Where one rule requires a field and another has it read only, it is read only; Settings says so beside the rule. A rule of a custom
+- Where one rule requires a field and another has it read only, it is read only; Settings says so beside the rule. Where the field is
+  read only in one status and required in the next, an item without it is given it in the move, in the Edit form that opens; Settings
+  says that too. A rule of a custom
   field that has ended does nothing, which it says too. A custom field is read only by a rule, not required, while no form of
   a work item has it.
 - While a flow has rules, only a manager gives an item with that flow another type or project with other rules once work on it has begun, or

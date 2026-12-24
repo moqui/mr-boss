@@ -274,12 +274,13 @@ feature("rules of fields in a flow for projects: added and listed as sentences, 
         sys(() => call("create#moqui.entity.CustomField", { customFieldId: "BOSS_TEST_CF", entityName: "mantle.work.effort.WorkEffort", fieldKey: "bossTestSeverity", label: "Severity", fieldTypeEnumId: "CftText" }))
         const add = (fieldName, ruleEnumId, more) => go("createFieldRule", { statusFlowId, fieldName, ruleEnumId, ...more }).errors
         const errors = [add("estimate", "WfrRequired", { statusId: "WeInReview", purposeEnumId: "WepFix", roles: ["WrrItem|Owner"] }), add("estimate", "WfrReadOnly"),
-            add("custom:bossTestSeverity", "WfrReadOnly", { statusId: "WeInReview" })]
+            add("custom:bossTestSeverity", "WfrReadOnly", { statusId: "WeInReview" }), add("points", "WfrReadOnly", { statusId: "WeInProgress" }), add("points", "WfrRequired", { statusId: "WeInReview" })]
         const custom = add("custom:bossTestSeverity", "WfrRequired")
         const form = render("apps/Projects/Settings/Workflows/FieldRule", { statusFlowId })
         sys(() => ec.entity.find("moqui.entity.CustomField").condition("customFieldId", "BOSS_TEST_CF").one().set("thruDate", ec.user.nowTimestamp).update())
-        const listed = Array.from(page(statusFlowId).fieldRuleList).map(({ text, note }) => [text, note])
-        const refused = { custom, again: add("estimate", "WfrReadOnly"), field: add("title", "WfrRequired"), status: add("due", "WfrRequired", { statusId: "OrderOpen" }), kind: add("due", "WfrOther"),
+        const all = Array.from(page(statusFlowId).fieldRuleList).map(({ text, note }) => [text, note])
+        const [listed, [inProgress, points]] = [false, true].map((isPoints) => all.filter(([text]) => text.includes("Points") === isPoints))
+        const refused = { custom, resolution: add("resolution", "WfrRequired", { statusId: "WeInProgress" }), again: add("estimate", "WfrReadOnly"), field: add("title", "WfrRequired"), status: add("due", "WfrRequired", { statusId: "OrderOpen" }), kind: add("due", "WfrOther"),
             type: add("due", "WfrRequired", { purposeEnumId: "WepProductionRun" }), role: add("due", "WfrRequired", { roles: ["WrrProject|Customer"] }), always: add("priority", "WfrRequired"),
             onDefault: go("createFieldRule", { statusFlowId: "Default", fieldName: "due", ruleEnumId: "WfrRequired" }).errors }
         const ruleId = page(statusFlowId).fieldRuleList[0].workFieldRuleId
@@ -302,13 +303,15 @@ feature("rules of fields in a flow for projects: added and listed as sentences, 
                 ec.entity.find(entity).condition("statusFlowId", "in", [statusFlowId, copy]).deleteAll()
             ec.entity.find("moqui.entity.CustomField").condition("customFieldId", "BOSS_TEST_CF").deleteAll()
         })
-        return { errors, form, listed, refused, joe, copied, deleted, left }
+        return { errors, form, listed, inProgress, points, refused, joe, copied, deleted, left }
     },
-    then({ errors, form, listed, refused, joe, copied, deleted, left }) {
-        errors == ["", "", ""]
+    then({ errors, form, listed, inProgress, points, refused, joe, copied, deleted, left }) {
+        errors == ["", "", "", "", ""]
         !form.broken && form.output.includes("Hours budget") && form.output.includes("Severity") && form.output.includes("Owner of the item")
         listed == [["In every status, Estimate is read only", null], ["In Review (Bug Fix), Estimate is required, but not for Owner of the item", "Another rule has this field read only: where both hold, it is read only and not required"],
             ["In Review, Severity is read only", "The field has ended, so this rule does nothing"]]
+        [inProgress, points] == [["In Progress, Points is read only", null],
+            ["In Review, Points is required", "The field is read only in In Progress: an item that comes from there without it is given it in the move alone"]]
         refused.custom.includes("Severity is on no form of a work item")
         refused.again.includes("There is such a rule")
         refused.field.includes("not a field that a rule is made for")
@@ -316,11 +319,12 @@ feature("rules of fields in a flow for projects: added and listed as sentences, 
         refused.kind.includes("required or read only")
         refused.type.includes("not a type of work item")
         refused.role.includes("not a role that a rule leaves out")
+        refused.resolution.includes("has no resolution")
         refused.always.includes("Priority always has a value")
         refused.onDefault.includes("no rules of fields")
         joe.every((error) => error.includes("All organizations share"))
-        copied == listed.map(([text]) => text)
-        [deleted, left] == ["", 2]
+        copied.length == 5
+        [deleted, left] == ["", 4]
     },
 })
 

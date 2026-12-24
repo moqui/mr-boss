@@ -1020,8 +1020,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="move" noun="UnfinishedItems" allow-remote="false">
         <description>Move unfinished items: a milestone's or release's items not done (not Complete, Closed or Cancelled) to another
-            open one of the project (toWorkEffortId) or out of it (empty), each on its own; one that fails is named, the others go on. By the
-            project's team.</description>
+            open one of the project (toWorkEffortId) or out of it (empty), each on its own. By the project's team.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="toWorkEffortId"/>
@@ -1044,7 +1043,6 @@ along with this software (see the LICENSE.md file). If not, see
                     .conditionDate('fromDate', 'thruDate', null).list()).map((row) => row.toWorkEffortId)
             const open = ids.length ? Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', ids)
                     .condition('statusId', 'not-in', ['WeComplete', 'WeClosed', 'WeCancelled']).list()) : []
-            const failed = []
             // one notice a user for all the items
             ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(() => {
                 for (const item of open) {
@@ -1055,14 +1053,12 @@ along with this software (see the LICENSE.md file). If not, see
                         if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                         movedCount++
                     } catch (err) {
-                        failed.push(item.workEffortId)
                         ec.logger.warn(`Move unfinished of ${workEffortId}: ${item.workEffortId} not moved: ${err && err.message ? err.message : err}`)
                     } finally { ec.message.clearErrors(); ec.message.popErrors() }
                 }
             })
             const to = toWorkEffortId ? (ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', toWorkEffortId).one()?.workEffortName || toWorkEffortId) : null
             message = to ? ec.resource.expand('${count} unfinished moved to ${to}', '', {count: movedCount, to}) : ec.resource.expand('${count} unfinished taken out', '', {count: movedCount})
-            if (failed.length) message += ec.resource.expand('; not done: ${ids}', '', {ids: failed.join(', ')})
         ]]></script></actions>
     </service>
 

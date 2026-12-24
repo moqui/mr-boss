@@ -467,7 +467,7 @@ function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis}
                     label: labelOf(field),
                     text: text[field] || "–",
                     empty: isEmpty(field),
-                    lockedText: may.edit && rules[field]?.readOnly ? edit.lockedText(item.statusId) : null,
+                    readOnly: (may.edit && rules[field]?.readOnly) || null,
                     url: url[field] || null,
                     warn: field === "due" && !!row.overdue,
                     // one choice would take the place of several assignees: they are changed in the Edit form
@@ -618,10 +618,6 @@ function fieldValue(item, field, app) {
     const rule = edit.isField(field) ? edit.fieldRules(item, app)[field] : null
     if (!rule?.shown) {
         ec.message.addError(ec.resource.expand("${field} is not a field of a work item", "", {field}))
-        return {}
-    }
-    if (rule.readOnly) {
-        ec.message.addError(rule.readOnly)
         return {}
     }
     const value = edit.values(workEffortId)[field]

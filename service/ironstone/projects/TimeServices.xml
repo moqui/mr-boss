@@ -307,9 +307,6 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!workEffortId) { ec.message.addError(L('Choose the work item')); return }
                 ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: app}).call()
                 if (ec.message.hasError()) return
-                const refusal = ec.resource.script('component://mr-mantle/service/mantle/work/WorkFieldRules.js')
-                    .updateRefusal(workEffortId, (name) => name === 'remainingWorkTime' ? left : undefined)
-                if (refusal) { ec.message.addError(refusal); return }
             }
             const breakValue = num(breakHours) || 0
             if (breakValue < 0 || breakValue > 12) { ec.message.addError(L('A break is from 0 to 12 hours')); return }

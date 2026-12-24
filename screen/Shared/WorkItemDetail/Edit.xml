@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     typed and a line for each such field; it then holds the values as they are, so that a second Save writes over them. What was
     typed travels in the user's session, for that one page: it is dropped as it is read, here or by the page (WorkItemDetail).
 
-    A field that the item's flow has read only in its status shows as text with the reason, and one it requires has a mark: in the status
+    A field that the item's flow has read only in its status shows as text, with the reason at the head, and one it requires has a mark: in the status
     the form opens at, which a move that lacks such a field gives it (the page's changeStatus). For another status chosen here the save
     says what is missing, and the form stays as it is.
 
@@ -80,17 +80,21 @@ along with this software (see the LICENSE.md file). If not, see
             conflicts = again?.conflicts || []
             // what a move to the status chosen lacks (the page's changeStatus)
             neededText = again?.neededText || null
+            focusField = again?.needed?.[0] || ''
             options = editOut.options
-            shown = {}; locked = {}
+            // each field that the app offers; of one that is only read, its value as text and the reason at the head of the form
+            offered = {}; shown = {}; readOnlyText = {}
+            reasons = []
             const read = {}
             const item = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one().getMap()
             titles = edit.titlesOf({...item, statusId: again?.typed?.status || item.statusId, purposeEnumId: again?.typed?.type || item.purposeEnumId})
             for (const [field, rule] of Object.entries(editOut.fieldRules)) {
                 if (!rule.shown || (only && !only.has(field))) continue
-                locked[field] = !rule.readOnly ? null : field === 'description' ? rule.readOnly
-                    : (edit.textOf(field, editOut.values[field], workEffortId) || '–') + ' · ' + edit.lockedText(editOut.values.status)
-                shown[field] = !rule.readOnly
+                offered[field] = true
+                // one that the move needs is filled with it
+                shown[field] = !rule.readOnly || !!again?.needed?.includes(field)
                 if (shown[field]) read[field] = editOut.values[field]
+                else { reasons.push(rule.readOnly); readOnlyText[field] = edit.textOf(field, editOut.values[field], workEffortId) || '–' }
             }
             const listed = ['assignees', 'labels']
             const values = {...read, ...(again?.typed || {})}
@@ -116,8 +120,9 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body></container-box>
         </widgets></section>
         <label type="p" text="${neededText}" style="text-weight-medium" condition="neededText"/>
+        <label type="p" text="${reasons.join('. ')}" style="m-muted" condition="reasons.length"/>
         <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
-        <form-single name="WorkItemEditForm" transition="save" map="editValues">
+        <form-single name="WorkItemEditForm" transition="save" map="editValues" focus-field="${focusField}">
             <field name="workEffortId"><default-field><hidden/></default-field></field>
             <field name="readValues"><default-field><hidden/></default-field></field>
             <field name="fields"><default-field><hidden/></default-field></field>
@@ -126,61 +131,26 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="title"><conditional-field condition="shown.title" title="Title"><text-line size="80"/></conditional-field><default-field><ignored/></default-field></field>
             <field name="type"><conditional-field condition="shown.type" title="${titles.type}"><drop-down><list-options list="options.type" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
             <field name="status"><conditional-field condition="shown.status" title="${titles.status}"><drop-down><list-options list="options.status" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="resolution"><conditional-field condition="shown.resolution" title="${titles.resolution}"><drop-down allow-empty="true"><list-options list="options.resolution" key="${key}" text="${text}"/></drop-down>
-                <visible-when field="status" from="doneStatusIds"/></conditional-field>
-                <conditional-field condition="locked.resolution" title="${titles.resolution}"><display text="${locked.resolution}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="priority"><conditional-field condition="shown.priority" title="${titles.priority}"><drop-down><list-options list="options.priority" key="${key}" text="${text}"/></drop-down></conditional-field>
-                <conditional-field condition="locked.priority" title="${titles.priority}"><display text="${locked.priority}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="assignees"><conditional-field condition="shown.assignees" title="${titles.assignees}"><drop-down allow-empty="true" allow-multiple="true"><list-options list="options.assignees" key="${key}" text="${text}"/><dynamic-options transition="../assigneeSearch" server-search="true" min-length="0"/></drop-down></conditional-field>
-                <conditional-field condition="locked.assignees" title="${titles.assignees}"><display text="${locked.assignees}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="visibility"><conditional-field condition="shown.visibility" title="${titles.visibility}"><drop-down><list-options list="options.visibility" key="${key}" text="${text}"/></drop-down></conditional-field>
-                <conditional-field condition="locked.visibility" title="${titles.visibility}"><display text="${locked.visibility}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="milestone"><conditional-field condition="shown.milestone" title="${titles.milestone}"><drop-down allow-empty="true"><list-options list="options.milestone" key="${key}" text="${text}"/></drop-down></conditional-field>
-                <conditional-field condition="locked.milestone" title="${titles.milestone}"><display text="${locked.milestone}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="release"><conditional-field condition="shown.release" title="${titles.release}"><drop-down allow-empty="true"><list-options list="options.release" key="${key}" text="${text}"/></drop-down></conditional-field>
-                <conditional-field condition="locked.release" title="${titles.release}"><display text="${locked.release}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="sprint"><conditional-field condition="shown.sprint" title="${titles.sprint}"><drop-down allow-empty="true"><list-options list="options.sprint" key="${key}" text="${text}"/></drop-down></conditional-field>
-                <conditional-field condition="locked.sprint" title="${titles.sprint}"><display text="${locked.sprint}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="component"><conditional-field condition="shown.component" title="${titles.component}"><drop-down allow-empty="true"><list-options list="options.component" key="${key}" text="${text}"/></drop-down></conditional-field>
-                <conditional-field condition="locked.component" title="${titles.component}"><display text="${locked.component}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="parent"><conditional-field condition="shown.parent" title="${titles.parent}">
+            <field name="resolution" hide="!offered.resolution"><conditional-field condition="shown.resolution" title="${titles.resolution}"><drop-down allow-empty="true"><list-options list="options.resolution" key="${key}" text="${text}"/></drop-down>
+                <visible-when field="status" from="doneStatusIds"/></conditional-field><default-field title="${titles.resolution}"><display text="${readOnlyText.resolution}" also-hidden="false"/></default-field></field>
+            <field name="priority" hide="!offered.priority"><conditional-field condition="shown.priority" title="${titles.priority}"><drop-down><list-options list="options.priority" key="${key}" text="${text}"/></drop-down></conditional-field><default-field title="${titles.priority}"><display text="${readOnlyText.priority}" also-hidden="false"/></default-field></field>
+            <field name="assignees" hide="!offered.assignees"><conditional-field condition="shown.assignees" title="${titles.assignees}"><drop-down allow-empty="true" allow-multiple="true"><list-options list="options.assignees" key="${key}" text="${text}"/><dynamic-options transition="../assigneeSearch" server-search="true" min-length="0"/></drop-down></conditional-field><default-field title="${titles.assignees}"><display text="${readOnlyText.assignees}" also-hidden="false"/></default-field></field>
+            <field name="visibility" hide="!offered.visibility"><conditional-field condition="shown.visibility" title="${titles.visibility}"><drop-down><list-options list="options.visibility" key="${key}" text="${text}"/></drop-down></conditional-field><default-field title="${titles.visibility}"><display text="${readOnlyText.visibility}" also-hidden="false"/></default-field></field>
+            <field name="milestone" hide="!offered.milestone"><conditional-field condition="shown.milestone" title="${titles.milestone}"><drop-down allow-empty="true"><list-options list="options.milestone" key="${key}" text="${text}"/></drop-down></conditional-field><default-field title="${titles.milestone}"><display text="${readOnlyText.milestone}" also-hidden="false"/></default-field></field>
+            <field name="release" hide="!offered.release"><conditional-field condition="shown.release" title="${titles.release}"><drop-down allow-empty="true"><list-options list="options.release" key="${key}" text="${text}"/></drop-down></conditional-field><default-field title="${titles.release}"><display text="${readOnlyText.release}" also-hidden="false"/></default-field></field>
+            <field name="sprint" hide="!offered.sprint"><conditional-field condition="shown.sprint" title="${titles.sprint}"><drop-down allow-empty="true"><list-options list="options.sprint" key="${key}" text="${text}"/></drop-down></conditional-field><default-field title="${titles.sprint}"><display text="${readOnlyText.sprint}" also-hidden="false"/></default-field></field>
+            <field name="component" hide="!offered.component"><conditional-field condition="shown.component" title="${titles.component}"><drop-down allow-empty="true"><list-options list="options.component" key="${key}" text="${text}"/></drop-down></conditional-field><default-field title="${titles.component}"><display text="${readOnlyText.component}" also-hidden="false"/></default-field></field>
+            <field name="parent" hide="!offered.parent"><conditional-field condition="shown.parent" title="${titles.parent}">
                 <drop-down allow-empty="true"><list-options list="options.parent" key="${key}" text="${text}"/><dynamic-options transition="../itemSearch" server-search="true" min-length="0"
-                        parameter-map="{workEffortId, use:'parent'}"/></drop-down></conditional-field>
-                <conditional-field condition="locked.parent" title="${titles.parent}"><display text="${locked.parent}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="labels"><conditional-field condition="shown.labels" title="${titles.labels}"><drop-down allow-empty="true" allow-multiple="true"><list-options list="options.labels" key="${key}" text="${text}"/></drop-down></conditional-field>
-                <conditional-field condition="locked.labels" title="${titles.labels}"><display text="${locked.labels}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="start"><conditional-field condition="shown.start" title="${titles.start}"><date-time type="date" format="yyyy-MM-dd"/></conditional-field>
-                <conditional-field condition="locked.start" title="${titles.start}"><display text="${locked.start}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="due"><conditional-field condition="shown.due" title="${titles.due}"><date-time type="date" format="yyyy-MM-dd"/></conditional-field>
-                <conditional-field condition="locked.due" title="${titles.due}"><display text="${locked.due}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="points"><conditional-field condition="shown.points" title="${titles.points}"><text-line size="6" input-type="number"/></conditional-field>
-                <conditional-field condition="locked.points" title="${titles.points}"><display text="${locked.points}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="estimate"><conditional-field condition="shown.estimate" title="${titles.estimate}"><text-line size="6" input-type="number"/></conditional-field>
-                <conditional-field condition="locked.estimate" title="${titles.estimate}"><display text="${locked.estimate}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="remaining"><conditional-field condition="shown.remaining" title="${titles.remaining}"><text-line size="6" input-type="number"/></conditional-field>
-                <conditional-field condition="locked.remaining" title="${titles.remaining}"><display text="${locked.remaining}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="budget"><conditional-field condition="shown.budget" title="${titles.budget}"><text-line size="6" input-type="number"/></conditional-field>
-                <conditional-field condition="locked.budget" title="${titles.budget}"><display text="${locked.budget}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
-            <field name="description">
-                <conditional-field condition="shown.description" title="${titles.description}"><text-area rows="6" cols="80" editor-type="md"/></conditional-field>
-                <conditional-field condition="locked.description" title="Description"><display text="${locked.description}" also-hidden="false"/></conditional-field>
-                <default-field><ignored/></default-field></field>
+                        parameter-map="{workEffortId, use:'parent'}"/></drop-down></conditional-field><default-field title="${titles.parent}"><display text="${readOnlyText.parent}" also-hidden="false"/></default-field></field>
+            <field name="labels" hide="!offered.labels"><conditional-field condition="shown.labels" title="${titles.labels}"><drop-down allow-empty="true" allow-multiple="true"><list-options list="options.labels" key="${key}" text="${text}"/></drop-down></conditional-field><default-field title="${titles.labels}"><display text="${readOnlyText.labels}" also-hidden="false"/></default-field></field>
+            <field name="start" hide="!offered.start"><conditional-field condition="shown.start" title="${titles.start}"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field title="${titles.start}"><display text="${readOnlyText.start}" also-hidden="false"/></default-field></field>
+            <field name="due" hide="!offered.due"><conditional-field condition="shown.due" title="${titles.due}"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field title="${titles.due}"><display text="${readOnlyText.due}" also-hidden="false"/></default-field></field>
+            <field name="points" hide="!offered.points"><conditional-field condition="shown.points" title="${titles.points}"><text-line size="6" input-type="number"/></conditional-field><default-field title="${titles.points}"><display text="${readOnlyText.points}" also-hidden="false"/></default-field></field>
+            <field name="estimate" hide="!offered.estimate"><conditional-field condition="shown.estimate" title="${titles.estimate}"><text-line size="6" input-type="number"/></conditional-field><default-field title="${titles.estimate}"><display text="${readOnlyText.estimate}" also-hidden="false"/></default-field></field>
+            <field name="remaining" hide="!offered.remaining"><conditional-field condition="shown.remaining" title="${titles.remaining}"><text-line size="6" input-type="number"/></conditional-field><default-field title="${titles.remaining}"><display text="${readOnlyText.remaining}" also-hidden="false"/></default-field></field>
+            <field name="budget" hide="!offered.budget"><conditional-field condition="shown.budget" title="${titles.budget}"><text-line size="6" input-type="number"/></conditional-field><default-field title="${titles.budget}"><display text="${readOnlyText.budget}" also-hidden="false"/></default-field></field>
+            <field name="description" hide="!offered.description"><conditional-field condition="shown.description" title="${titles.description}"><text-area rows="6" cols="80" editor-type="md"/></conditional-field><default-field title="${titles.description}"><display text="${readOnlyText.description}" also-hidden="false"/></default-field></field>
             <field name="note"><conditional-field condition="allFields" title="Note"><text-area rows="2" cols="80" editor-type="rich-light"/></conditional-field><default-field><ignored/></default-field></field>
             <field name="notePrivate"><conditional-field condition="canNote" title=""><check><option key="true" text="Private: only you and those who may read private notes"/></check></conditional-field>
                 <default-field><ignored/></default-field></field>

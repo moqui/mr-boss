@@ -99,18 +99,13 @@ function fieldOptions() {
         .map(({key, label}) => ({key: fields.CUSTOM + key, text: L("${field} (as read only alone)", {field: L(label)})}))
     return own.concat(custom).sort((left, right) => left.text.localeCompare(right.text))
 }
-function fieldText(fieldName) {
-    if (fields.FIELDS[fieldName]) return L(fields.FIELDS[fieldName][0])
-    const custom = fields.customField(fieldName)
-    return custom && !custom.maySee ? L("A field that you may not see") : L(custom?.label || fieldName)
-}
 const meets = (left, right) => !left || !right || left === right
 /* what a rule says, in a sentence: "In Review (Bug Fix), Estimate is required, but not for Owner of the item" */
 function ruleText(rule) {
     const status = rule.statusId ? statusName(rule.statusId) : L("In every status")
     const type = rule.purposeEnumId ? " (" + L(one("moqui.basic.Enumeration", {enumId: rule.purposeEnumId})?.description || rule.purposeEnumId) + ")" : ""
     const roles = Array.from(fields.rolesLeftOut(rule), roleText).sort().join(", ")
-    const words = {where: status + type, field: fieldText(rule.fieldName), roles}
+    const words = {where: status + type, field: fields.labelOf(rule.fieldName), roles}
     if (rule.ruleEnumId === fields.REQUIRED)
         return L(roles ? "${where}, ${field} is required, but not for ${roles}" : "${where}, ${field} is required", words)
     return L(roles ? "${where}, ${field} is read only, but not for ${roles}" : "${where}, ${field} is read only", words)
@@ -120,11 +115,17 @@ function ruleNote(rule, others) {
     const custom = fields.FIELDS[rule.fieldName] ? null : fields.customField(rule.fieldName)
     if (!fields.FIELDS[rule.fieldName] && (!custom || custom.ended)) return L("The field has ended, so this rule does nothing")
     if (rule.ruleEnumId !== fields.REQUIRED) return null
-    const over = others.some(
-        ({ruleEnumId, fieldName, statusId, purposeEnumId}) =>
-            ruleEnumId === fields.READ_ONLY && fieldName === rule.fieldName && meets(statusId, rule.statusId) && meets(purposeEnumId, rule.purposeEnumId)
+    const over = others.filter(
+        ({ruleEnumId, fieldName, purposeEnumId}) => ruleEnumId === fields.READ_ONLY && fieldName === rule.fieldName && meets(purposeEnumId, rule.purposeEnumId)
     )
-    return over ? L("Another rule has this field read only: where both hold, it is read only and not required") : null
+    if (over.some(({statusId}) => meets(statusId, rule.statusId)))
+        return L("Another rule has this field read only: where both hold, it is read only and not required")
+    // the people that both leave out fill it beforehand
+    const rolesOut = one => Array.from(fields.rolesLeftOut(one), roleKey).sort().join()
+    const moves = storedRows(MOVE, {statusFlowId: rule.statusFlowId})
+    const before = over.filter(other => !rolesOut(rule) || rolesOut(other) !== rolesOut(rule)).map(({statusId}) => statusId)
+    const from = Array.from(new Set(moves.filter(move => before.includes(move.statusId) && move.toStatusId === rule.statusId).map(move => statusName(move.statusId))))
+    return from.length ? L("The field is read only in ${statuses}: an item that comes from there without it is given it in the move alone", {statuses: from.join(", ")}) : null
 }
 function ruleList(statusFlowId) {
     const all = storedRows(FIELD_RULE, {statusFlowId})
@@ -396,9 +397,11 @@ const createRule = ({statusFlowId, statusId, purposeEnumId, fieldName, ruleEnumI
             const rule = {statusFlowId, statusId: statusId || null, purposeEnumId: purposeEnumId || null, fieldName, ruleEnumId}
             if (!fieldOptions().some(({key}) => key === fieldName)) return refuse("${field} is not a field that a rule is made for", {field: fieldName})
             if (![fields.REQUIRED, fields.READ_ONLY].includes(ruleEnumId)) return refuse("Choose whether the field is required or read only")
-            if (ruleEnumId === fields.REQUIRED && ["priority", "visibility"].includes(fieldName)) return refuse("${field} always has a value", {field: fieldText(fieldName)})
+            if (ruleEnumId === fields.REQUIRED && ["priority", "visibility"].includes(fieldName)) return refuse("${field} always has a value", {field: fields.labelOf(fieldName)})
             if (ruleEnumId === fields.REQUIRED && !fields.FIELDS[fieldName])
-                return refuse("${field} is on no form of a work item, so it is not required", {field: fieldText(fieldName)})
+                return refuse("${field} is on no form of a work item, so it is not required", {field: fields.labelOf(fieldName)})
+            if (ruleEnumId === fields.REQUIRED && fieldName === "resolution" && statusId && !DONE.includes(statusId))
+                return refuse("An item that is ${status} has no resolution, so it is not required there", {status: statusName(statusId)})
             if (statusId && !rules.statusesOf(statusFlowId).includes(statusId)) return refuse("${status} is not a status of the flow", {status: statusName(statusId)})
             if (purposeEnumId && !itemTypes().some(({key}) => key === purposeEnumId)) return refuse("${type} is not a type of work item", {type: purposeEnumId})
             const wanted = chosenRoles(roles, "${roles} is not a role that a rule leaves out")

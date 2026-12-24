@@ -59,11 +59,10 @@ function once(shared, key, read) {
     return shared.get(key)
 }
 /* Makes an item in a project the user may add to, or with none a task of the user's own, of values {field: text} with the parent
- * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day, and custom
- * the values of custom fields that the caller gives the item next, by the names of its flow's field rules (custom:severity). With a
+ * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day. With a
  * component and no assignee it goes to the component's lead, as leadText says. Several of one project, made one after the other in
  * a transaction, are given one map as shared. */
-function make({project, values: given, times = {}, custom = {}, operationKey, shared = new Map()}) {
+function make({project, values: given, times = {}, operationKey, shared = new Map()}) {
     const values = Object.fromEntries(Object.entries(given).filter(([, value]) => text(value)))
     const {parent} = values
     const lead =
@@ -77,7 +76,7 @@ function make({project, values: given, times = {}, custom = {}, operationKey, sh
     const changes = {...first, ...values}
     const me = ec.user.userAccount?.partyId || null
     const item = {rootWorkEffortId: project || null, ownerPartyId: me}
-    if (!edit.allowed(item, changes, "projects", {now: custom}) || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
+    if (!edit.allowed(item, changes, "projects") || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
 
     // the columns are written with the item, the rest each by its own service
     const columns = Object.keys(changes).filter(

@@ -31,7 +31,7 @@ spec({
             const ids = Array.from(ec.entity.find(RULE).condition("statusFlowId", FLOW).list()).map((row) => row.workFieldRuleId)
             ec.entity.find(RULE + "Role").condition("workFieldRuleId", "in", ids).deleteAll()
             ec.entity.find("mantle.work.effort.WorkTypeFlow").condition("statusFlowId", FLOW).deleteAll()
-            for (const entity of [RULE, "mantle.work.effort.WorkFlow", "moqui.basic.StatusFlowTransition", "moqui.basic.StatusFlow"])
+            for (const entity of [RULE, "mantle.work.effort.WorkFlowMoveRole", "mantle.work.effort.WorkFlow", "moqui.basic.StatusFlowTransition", "moqui.basic.StatusFlow"])
                 ec.entity.find(entity).condition("statusFlowId", FLOW).deleteAll()
         })
     },
@@ -43,6 +43,14 @@ const isEstimated = (id) => String(stored(id).estimatedWorkTime ?? "")
 feature("a move that lacks a required field opens Edit at the new status with it marked, one save fills it, and a board, a bulk change and a copy say what is missing", {
     allowMessageErrors: true,
     when() {
+        // a move that is another's to make too: that is said, and no form opened
+        sys(() => {
+            call("create#moqui.basic.StatusFlowTransition", { statusFlowId: FLOW, statusId: "WeInProgress", toStatusId: "WeInTesting", transitionName: "Test" })
+            call("create#mantle.work.effort.WorkFlowMoveRole", { statusFlowId: FLOW, statusId: "WeInProgress", toStatusId: "WeInTesting", roleOfEnumId: "WrrProject", roleTypeId: "QualityLead" })
+            rule("points", "WfrRequired", { statusId: "WeInTesting" })
+        })
+        const kept = item("kept", "WeInProgress")
+        const others = as("joe.developer", () => post("WorkItems/WorkItemDetail/changeStatus", { workEffortId: kept, toStatusId: "WeInTesting" }))
         const id = item("fill", "WeInProgress")
         const moved = post("WorkItems/WorkItemDetail/changeStatus", { workEffortId: id, toStatusId: "WeInReview" })
         const form = render("apps/Projects/WorkItems/WorkItemDetail/Edit", { workEffortId: id })
@@ -63,15 +71,18 @@ feature("a move that lacks a required field opens Edit at the new status with it
         const create = (values) => ask("projects.WorkItemServices.create#WorkItem", { rootWorkEffortId: "IRON", values: { title: "BOSS_TEST Rules new", type: "WepFix", ...values } })
         const made = [create({}).errors, create({ budget: "8" })]
         const copies = [ask("projects.WorkItemServices.copy#WorkItem", { workEffortId: old }).errors, ask("projects.WorkItemServices.copy#WorkItem", { workEffortId: made[1].workEffortId }).errors]
-        return { moved, form, before, filled, after, emptied, card: card.errors || card.output, lacks, bulk, whole, alone, made, copies }
+        return { others, moved, form, before, filled, after, emptied, card: card.errors || card.output, lacks, bulk, whole, alone, made, copies }
     },
-    then({ moved, form, before, filled, after, emptied, card, lacks, bulk, whole, alone, made, copies }) {
+    then({ others, moved, form, before, filled, after, emptied, card, lacks, bulk, whole, alone, made, copies }) {
+        others.errors.includes("it is moved by: Quality Lead on the project")
+        !others.location.includes("_openDialog")
         moved.errors == ""
         moved.location.includes("_openDialog=WorkItemEditDialog")
         before == "WeInProgress"
         !form.broken
         form.output.includes("For status In Review it needs: Estimate")
         form.output.includes("Estimate (h) *")
+        form.output.includes('focus-field="estimate"')
         [filled.errors, filled.saved] == ["", true]
         after == ["WeInReview", "3"]
         emptied.includes(NEEDED)
@@ -96,7 +107,7 @@ feature("what is read only is text with the reason on the page and in Edit, and 
             const page = pageOf(id)
             const facts = Object.fromEntries(page.factGroups.flatMap((group) => Array.from(group.facts)).map((fact) => [fact.field, fact]))
             return { due: facts.due, assignees: facts.assignees, priority: facts.priority, removes: page.people.find((group) => group.key === "Assignee").list[0].canRemove,
-                form: render("apps/Projects/WorkItems/WorkItemDetail/Edit", { workEffortId: id, fields: "due,priority" }), value: ask("projects.WorkItemServices.get#WorkItemFieldValue", { workEffortId: id, field: "due" }).errors,
+                form: render("apps/Projects/WorkItems/WorkItemDetail/Edit", { workEffortId: id, fields: "due,priority" }),
                 errors: [due("2026-03-04").errors, due("2026-03-04", "commons").errors, ask("projects.WorkItemServices.update#WorkItemField", { workEffortId: id, field: "assignee", value: "" }).errors],
                 // the whole form with the due date as it is
                 same: ask("projects.WorkItemServices.update#WorkItem", { workEffortId: id, values: { due: "", priority: "7" } }).errors }
@@ -106,11 +117,10 @@ feature("what is read only is text with the reason on the page and in Edit, and 
     then({ joe, john, priority, day }) {
         const reason = "Due cannot be changed in status In Review"
         joe.due.widget == null
-        joe.due.lockedText == "read only in status In Review"
+        joe.due.readOnly == reason
         [joe.assignees.widget, joe.assignees.assignMe, joe.removes] == [null, false, false]
-        joe.priority.widget == "select" && joe.priority.lockedText == null
-        joe.form.output.includes("– · read only in status In Review") && joe.form.output.includes("WorkItemEditForm_priority") && !joe.form.output.includes("WorkItemEditForm_due\"")
-        joe.value.includes(reason)
+        joe.priority.widget == "select" && joe.priority.readOnly == null
+        joe.form.output.includes(reason) && joe.form.output.includes("WorkItemEditForm_priority") && !joe.form.output.includes("WorkItemEditForm_due\"")
         joe.errors.slice(0, 2).every((error) => error.includes(reason))
         joe.errors[2].includes("Assignee cannot be changed in status In Review")
         joe.same == ""
