@@ -83,12 +83,8 @@ along with this software (see the LICENSE.md file). If not, see
             options = editOut.options
             shown = {}; locked = {}
             const read = {}
-            // the names of the fields, those required in the status that the form opens at with a mark
-            const TITLES = {type: 'Type', status: 'Status', resolution: 'Resolution', priority: 'Priority', assignees: 'Assignees', visibility: 'Visibility', milestone: 'Milestone',
-                release: 'Release', sprint: 'Sprint', component: 'Component', parent: 'Under', labels: 'Labels', start: 'Start', due: 'Due', points: 'Points', estimate: 'Estimate (h)',
-                remaining: 'Remaining (h)', budget: 'Budget (h)', description: 'Description'}
-            const required = edit.requiredIn(workEffortId, again?.typed || {})
-            titles = Object.fromEntries(Object.entries(TITLES).map(([field, title]) => [field, ec.l10n.localize(title) + (required.includes(field) ? ' *' : '')]))
+            const item = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one().getMap()
+            titles = edit.titlesOf({...item, statusId: again?.typed?.status || item.statusId, purposeEnumId: again?.typed?.type || item.purposeEnumId})
             for (const [field, rule] of Object.entries(editOut.fieldRules)) {
                 if (!rule.shown || (only && !only.has(field))) continue
                 locked[field] = !rule.readOnly ? null : field === 'description' ? rule.readOnly

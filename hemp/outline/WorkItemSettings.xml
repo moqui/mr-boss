@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Workflows.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Workflows/Move.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Workflows/FieldRule.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Workflows/Status.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Labels.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Templates.xml"/>

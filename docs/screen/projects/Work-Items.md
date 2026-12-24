@@ -74,7 +74,10 @@ project too, but for the roles named on it.
 - **Read only.** The page and the Edit form show the value as text with the reason, and a change of it is refused while the item is in
   the status. What is worked out goes on: the hours left as time is logged, or a sprint or a release that carries its items over.
 - Where one rule requires a field and another has it read only, it is read only; Settings says so beside the rule. A rule of a custom
-  field that has ended does nothing, which it says too. Nobody is asked for a custom field that they may not change.
+  field that has ended does nothing, which it says too. A custom field is read only by a rule, not required, while no form of
+  a work item has it.
+- While a flow has rules, only a manager gives an item with that flow another type or project with other rules once work on it has begun, or
+  makes someone its reporter or owner where a rule leaves that role out.
 - A rule reads the status the item has before a save for what is read only, and the one it has after it for what is required.
 
 ### Finding work

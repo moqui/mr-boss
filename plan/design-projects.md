@@ -948,7 +948,7 @@ says who is the reporter or the owner where a move is kept for them. A person ma
 the flow's first statuses (`StatusFlowItem`), any open one when none is marked. A flow of the projects' own may require a
 field or have it read only, by status and type, but for the roles a rule leaves out (`WorkFieldRule`, `WorkFieldRuleRole`; `WorkFieldRules.js`
 in Mantle: the `WorkItemFieldRules` rule on WorkEffort, and the services that ask first). The page and the forms ask it through
-`WorkItemEdit.js` `fieldRules`. Complete and Cancelled ask for a resolution (`WerCompleted`,
+`WorkItemEdit.js` `fieldRules`. A flow with such rules is one that another type, project or role is no way round, as with kept moves. Complete and Cancelled ask for a resolution (`WerCompleted`,
 `WerWontComplete`, `WerDuplicate`, `WerCannotReproduce`, `WerInsufficient`, `WerIncomplete`). **Priority** is
 1–9, shown in Commons' bands (high 1–3, normal 4–6, low 7–9) with the number kept. **Estimates** are hours by
 default, or story points when the project estimates in points; remaining and actual hours come from time entries

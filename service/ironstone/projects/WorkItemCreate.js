@@ -26,9 +26,10 @@ function mayAdd(projectId) {
 // Whether a new item of the project is shared with its client.
 const sharesNew = projectId =>
     call("mantle.work.ProjectServices.get#ProjectSettings", {workEffortId: projectId}).settings?.WstShareNewItems === "Y"
-// The task, or a refusal when its key made another one, as from a form that was changed after it was saved.
+// The task, or a refusal when its key made another one, as from a form that was changed after it was saved. make has asked the field rules
+// for all that it is given, now and next.
 function created(fields) {
-    const made = call("mantle.work.TaskServices.create#Task", fields)
+    const made = settled(null, () => call("mantle.work.TaskServices.create#Task", fields))
     if (!ec.message.getErrorsString()?.includes("OPERATION_KEY_CONFLICT")) return made
     ec.message.clearErrors()
     return refuse("This form already made a work item: open it again to make another")
@@ -91,29 +92,26 @@ function make({project, values: given, times = {}, custom = {}, operationKey, sh
     // two presses at once: the second waits here, then finds the item of the first by its key
     if (operationKey)
         find("moqui.security.UserAccount", {userId: ec.user.userId}).selectField("userId").forUpdate(true).disableAuthz().one()
-    // allowed has asked the field rules for all that the item is given here
-    return settled(null, () => {
-        const {workEffortId, alreadyApplied} = created({
-            ...fields,
-            rootWorkEffortId: project || null,
-            parentWorkEffortId: parent || null,
-            sequenceNum: project ? nextRank(project, parent || null, shared) : null,
-            ownerPartyId: me,
-            assignToPartyId: project ? null : me,
-            operationKey: operationKey || null
-        })
-        const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied, leadText: lead?.text || null}
-        if (ec.message.hasError() || alreadyApplied || !project) return made
-        if (me)
-            call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
-                workEffortId,
-                partyId: me,
-                roleTypeId: "Reporter",
-                statusId: "WeptAssigned"
-            })
-        if (!ec.message.hasError()) others.every(edit.saver(workEffortId, changes, {}, "projects").save)
-        return ec.message.hasError() ? {} : made
+    const {workEffortId, alreadyApplied} = created({
+        ...fields,
+        rootWorkEffortId: project || null,
+        parentWorkEffortId: parent || null,
+        sequenceNum: project ? nextRank(project, parent || null, shared) : null,
+        ownerPartyId: me,
+        assignToPartyId: project ? null : me,
+        operationKey: operationKey || null
     })
+    const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied, leadText: lead?.text || null}
+    if (ec.message.hasError() || alreadyApplied || !project) return made
+    if (me)
+        call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
+            workEffortId,
+            partyId: me,
+            roleTypeId: "Reporter",
+            statusId: "WeptAssigned"
+        })
+    if (!ec.message.hasError()) settled(workEffortId, () => others.every(edit.saver(workEffortId, changes, {}, "projects").save))
+    return ec.message.hasError() ? {} : made
 }
 function create(p) {
     const given = edit.mapOf("values", p.values)

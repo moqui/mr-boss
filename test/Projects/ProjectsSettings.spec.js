@@ -274,11 +274,12 @@ feature("rules of fields in a flow for projects: added and listed as sentences, 
         sys(() => call("create#moqui.entity.CustomField", { customFieldId: "BOSS_TEST_CF", entityName: "mantle.work.effort.WorkEffort", fieldKey: "bossTestSeverity", label: "Severity", fieldTypeEnumId: "CftText" }))
         const add = (fieldName, ruleEnumId, more) => go("createFieldRule", { statusFlowId, fieldName, ruleEnumId, ...more }).errors
         const errors = [add("estimate", "WfrRequired", { statusId: "WeInReview", purposeEnumId: "WepFix", roles: ["WrrItem|Owner"] }), add("estimate", "WfrReadOnly"),
-            add("custom:bossTestSeverity", "WfrRequired", { statusId: "WeInReview" })]
+            add("custom:bossTestSeverity", "WfrReadOnly", { statusId: "WeInReview" })]
+        const custom = add("custom:bossTestSeverity", "WfrRequired")
         const form = render("apps/Projects/Settings/Workflows/FieldRule", { statusFlowId })
         sys(() => ec.entity.find("moqui.entity.CustomField").condition("customFieldId", "BOSS_TEST_CF").one().set("thruDate", ec.user.nowTimestamp).update())
         const listed = Array.from(page(statusFlowId).fieldRuleList).map(({ text, note }) => [text, note])
-        const refused = { again: add("estimate", "WfrReadOnly"), field: add("title", "WfrRequired"), status: add("due", "WfrRequired", { statusId: "OrderOpen" }), kind: add("due", "WfrOther"),
+        const refused = { custom, again: add("estimate", "WfrReadOnly"), field: add("title", "WfrRequired"), status: add("due", "WfrRequired", { statusId: "OrderOpen" }), kind: add("due", "WfrOther"),
             type: add("due", "WfrRequired", { purposeEnumId: "WepProductionRun" }), role: add("due", "WfrRequired", { roles: ["WrrProject|Customer"] }), always: add("priority", "WfrRequired"),
             onDefault: go("createFieldRule", { statusFlowId: "Default", fieldName: "due", ruleEnumId: "WfrRequired" }).errors }
         const ruleId = page(statusFlowId).fieldRuleList[0].workFieldRuleId
@@ -307,7 +308,8 @@ feature("rules of fields in a flow for projects: added and listed as sentences, 
         errors == ["", "", ""]
         !form.broken && form.output.includes("Hours budget") && form.output.includes("Severity") && form.output.includes("Owner of the item")
         listed == [["In every status, Estimate is read only", null], ["In Review (Bug Fix), Estimate is required, but not for Owner of the item", "Another rule has this field read only: where both hold, it is read only and not required"],
-            ["In Review, Severity is required", "The field has ended, so this rule does nothing"]]
+            ["In Review, Severity is read only", "The field has ended, so this rule does nothing"]]
+        refused.custom.includes("Severity is on no form of a work item")
         refused.again.includes("There is such a rule")
         refused.field.includes("not a field that a rule is made for")
         refused.status.includes("is not a status of the flow")

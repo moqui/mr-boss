@@ -64,14 +64,14 @@ function fieldRules(item, app, issue = null) {
 }
 // The reason beside the value of a field that the item's flow has read only in a status.
 const lockedText = statusId => ec.resource.expand("read only in status ${status}", "", {status: L(statusText(statusId))})
-// The names of the fields that must have a value once a form saves the values typed (a status or a type among them).
-function requiredIn(workEffortId, typed) {
-    const item = one(WORK, {workEffortId})
-    const {REQUIRED, rulesAt} = itemRules
-    const {statusFlowId, rootWorkEffortId, ownerPartyId, workEffortTypeEnumId} = item
-    const [statusId, purposeEnumId] = [typed.status || item.statusId, typed.type || item.purposeEnumId]
-    const rules = rulesAt({workEffortId, statusFlowId, rootWorkEffortId, ownerPartyId, workEffortTypeEnumId, statusId, purposeEnumId})
-    return Object.keys(rules).filter(field => rules[field] === REQUIRED)
+const TITLES = {start: "Start", assignees: "Assignees", labels: "Labels", estimate: "Estimate (h)", remaining: "Remaining (h)", budget: "Budget (h)"}
+// The title of each field in a form of the item (a row, or what a new one has, with the status and type the form opens at), those that its
+// flow requires there with a mark; names has those that the form words otherwise.
+function titlesOf(item, names = {}) {
+    const rules = itemRules.rulesAt(item)
+    const words = {...TITLES, ...names}
+    const titleOf = field => L(words[field] || FIELDS[field][0]) + (rules[field] === itemRules.REQUIRED ? " *" : "")
+    return Object.fromEntries(Object.keys(FIELDS).map(field => [field, titleOf(field)]))
 }
 // Whether the app and the rules of the item's flow let the changes {field: value} of the item be saved; an error for each that they do
 // not. now has the values as they are, and saved the names of all that a form gives back.
@@ -506,7 +506,7 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     fieldRules,
     allowed,
     neededFor,
-    requiredIn,
+    titlesOf,
     lockedText,
     mayName,
     listOf,

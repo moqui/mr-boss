@@ -89,13 +89,14 @@ const rolesOf = move => storedRows(MOVE_ROLE, {statusFlowId: move.statusFlowId, 
 const whoText = roles => (roles.length ? roles.map(roleText).sort().join(", ") : L("Anyone who may change the item"))
 // ---- the rules of fields ----
 const itemTypes = () => ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js").types()
-/* the fields a rule may be of, {key, text}: those the project's forms show, and the custom ones on Projects' screens that the user sees */
+/* the fields a rule may be of, {key, text}: those the project's forms show, and the custom ones on Projects' screens that the user sees. No
+ * form of an item has the custom ones yet, where one could be filled, so a rule has them read only, never required. */
 function fieldOptions() {
     const onProjects = ({screens}) => !screens.length || screens.some(path => path === "Projects" || path.startsWith("Projects/"))
     const own = fields.RULED.map(key => ({key, text: L(fields.FIELDS[key][0])}))
     const custom = Array.from(ec.entity.getCustomFields(EFFORT))
         .filter(field => field.maySee && !field.ended && onProjects(field))
-        .map(({key, label}) => ({key: fields.CUSTOM + key, text: L(label)}))
+        .map(({key, label}) => ({key: fields.CUSTOM + key, text: L("${field} (as read only alone)", {field: L(label)})}))
     return own.concat(custom).sort((left, right) => left.text.localeCompare(right.text))
 }
 function fieldText(fieldName) {
@@ -118,9 +119,7 @@ function ruleText(rule) {
 function ruleNote(rule, others) {
     const custom = fields.FIELDS[rule.fieldName] ? null : fields.customField(rule.fieldName)
     if (!fields.FIELDS[rule.fieldName] && (!custom || custom.ended)) return L("The field has ended, so this rule does nothing")
-    if (rule.statusId && !rules.statusesOf(rule.statusFlowId).includes(rule.statusId)) return L("The flow does not have this status, so this rule does nothing")
     if (rule.ruleEnumId !== fields.REQUIRED) return null
-    if (rule.fieldName === "resolution" && rule.statusId && !DONE.includes(rule.statusId)) return L("An item that is open has no resolution, so this rule does nothing")
     const over = others.some(
         ({ruleEnumId, fieldName, statusId, purposeEnumId}) =>
             ruleEnumId === fields.READ_ONLY && fieldName === rule.fieldName && meets(statusId, rule.statusId) && meets(purposeEnumId, rule.purposeEnumId)
@@ -398,6 +397,8 @@ const createRule = ({statusFlowId, statusId, purposeEnumId, fieldName, ruleEnumI
             if (!fieldOptions().some(({key}) => key === fieldName)) return refuse("${field} is not a field that a rule is made for", {field: fieldName})
             if (![fields.REQUIRED, fields.READ_ONLY].includes(ruleEnumId)) return refuse("Choose whether the field is required or read only")
             if (ruleEnumId === fields.REQUIRED && ["priority", "visibility"].includes(fieldName)) return refuse("${field} always has a value", {field: fieldText(fieldName)})
+            if (ruleEnumId === fields.REQUIRED && !fields.FIELDS[fieldName])
+                return refuse("${field} is on no form of a work item, so it is not required", {field: fieldText(fieldName)})
             if (statusId && !rules.statusesOf(statusFlowId).includes(statusId)) return refuse("${status} is not a status of the flow", {status: statusName(statusId)})
             if (purposeEnumId && !itemTypes().some(({key}) => key === purposeEnumId)) return refuse("${type} is not a type of work item", {type: purposeEnumId})
             const wanted = chosenRoles(roles, "${roles} is not a role that a rule leaves out")

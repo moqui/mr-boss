@@ -75,19 +75,11 @@ along with this software (see the LICENSE.md file). If not, see
             const types = making.options(projectId, 'type')
             const values = {priority: '5', release, milestone, sprint, parent, ...(draft.values || {})}
             if (!types.some((type) => type.value === values.type)) values.type = types.some((type) => type.value === 'WepTask') ? 'WepTask' : types[0]?.value
-            // the fields that the flow of the type requires in its first status have a mark; for another project or type chosen here the save says
-            // what is missing
+            // the marks are for the project and type that the form opens with: for another chosen here the save says what is missing
             const flow = {rootWorkEffortId: projectId, purposeEnumId: values.type, ownerPartyId: ec.user.userAccount?.partyId}
             flow.statusId = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').firstStatus(flow)
-            const TITLES = {type: 'Type', priority: 'Priority', assignees: 'Assignee', milestone: 'Milestone', release: 'Release', sprint: 'Sprint', component: 'Component', parent: 'Under',
-                labels: 'Labels', start: 'Start', due: 'Due', points: 'Points', estimate: 'Estimate (h)', budget: 'Budget (h)', visibility: "Visibility (empty: the project's)",
-                description: 'Description'}
-            shown = {}; titles = {}
-            for (const [field, rule] of Object.entries(edit.fieldRules(flow, 'projects'))) {
-                shown[field] = rule.shown
-                const isMarked = rule.required && !['type', 'priority', 'visibility'].includes(field)
-                titles[field] = ec.l10n.localize(TITLES[field] || edit.FIELDS[field][0]) + (isMarked ? ' *' : '')
-            }
+            titles = edit.titlesOf(flow, {assignees: 'Assignee', visibility: "Visibility (empty: the project's)"})
+            shown = Object.fromEntries(Object.entries(edit.fieldRules(flow, 'projects')).map(([field, rule]) => [field, rule.shown]))
             // the options of a list come as it is opened; until then it has those chosen
             chosen = {type: types}
             chosen.labels = values.labels ? making.options(projectId, 'labels').filter(({value}) => edit.listOf(values.labels).includes(value)) : []
