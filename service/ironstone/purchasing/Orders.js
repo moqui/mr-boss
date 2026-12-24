@@ -556,12 +556,12 @@ const L = text => ec.l10n.localize(text)
 function progressText(items, doneOf) {
     const counted = items.filter(item => dec(item.quantity).compare(0) > 0)
     const done = counted.map(item => [doneOf(item), dec(item.quantity)])
-    if (!done.length || done.every(([quantity]) => quantity.compare(0) <= 0)) return L("Nothing")
+    if (!done.length || done.every(([quantity]) => quantity.compare(0) <= 0)) return L("Nothing##Quantity")
     return done.every(([quantity, ordered]) => quantity.compare(ordered) >= 0) ? L("All") : L("In part")
 }
 // The header's facts and the Details box, each a label and a text (OrderHeaders.js factRows).
 function factsOf(po, items, received, billed) {
-    const working = po.placedText !== "" || billed !== L("Nothing") || received !== L("Nothing")
+    const working = po.placedText !== "" || billed !== L("Nothing##Quantity") || received !== L("Nothing##Quantity")
     return headers().factRows([
         {label: "Total", text: po.totalText, main: true},
         {label: "Received", text: working ? received : "", main: true},

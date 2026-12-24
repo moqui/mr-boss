@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field>
             </field>
             <field name="attention">
-                <default-field title="Attention">
+                <default-field title="Attention##Work">
                     <drop-down allow-empty="true">
                         <option key="paymentHold" text="Payment hold"/><option key="hold" text="Any hold"/>
                         <option key="cancelRequest" text="Cancellation requested"/><option key="stuck" text="Placement waiting"/>
@@ -147,14 +147,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusText">
                         <default-field title="Status">
                             <label text="${statusText}" type="div" style="${held ? 'text-warning' : ''}"/>
-                            <label text="${paymentHold ? 'Payment hold · Accounting releases it' : holdText ? 'On hold: ' + holdText : ''}"
+                            <label text="${paymentHold ? ec.l10n.localize('Payment hold · Accounting releases it') : holdText ? ec.l10n.localize('On hold') + ': ' + ec.l10n.localize(holdText) : ''}"
                                     type="div" style="text-caption text-warning" condition="held || paymentHold"/>
                             <label text="Cancellation requested" type="div" style="text-caption text-warning" condition="cancelRequested"/>
                             <label text="${failureText}" type="div" style="text-caption text-negative" condition="stuck"/>
                         </default-field>
                     </field>
-                    <field name="paymentText"><default-field title="Payment"><display/></default-field></field>
-                    <field name="fulfillmentText"><default-field title="Fulfillment"><display/></default-field></field>
+                    <field name="paymentText"><default-field title="Payment"><display text="${ec.l10n.localize(paymentText || '')}"/></default-field></field>
+                    <field name="fulfillmentText"><default-field title="Fulfillment"><display text="${ec.l10n.localize(fulfillmentText || '')}"/></default-field></field>
                     <field name="totalText" align="right"><default-field title="Total"><display/></default-field></field>
                     <columns type="mobile">
                         <column><field-ref name="orderId"/><field-ref name="customerName"/></column>
