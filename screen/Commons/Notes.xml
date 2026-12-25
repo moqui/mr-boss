@@ -119,8 +119,10 @@ along with this software (see the LICENSE.md file). If not, see
             if (!ec.message.hasError() && !page?.isMyNotes) ec.message.addError(ec.l10n.localize('Note not found'))
             if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.save#Page').parameters({wikiPageId: wikiPageId, pageText: pageText ?? '',
-                versionNote: versionNote || null, baseVersionName: baseVersionName || null, force: String(force) === 'true', collab: String(collab) === 'true'}).call()
+                versionNote: versionNote || null, baseVersionName: baseVersionName || null, baseText: baseText ?? null, force: String(force) === 'true',
+                collab: String(collab) === 'true'}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {versionName: out.versionName, currentVersionName: out.currentVersionName,
+                mergedText: out.mergedText, mergedVersionName: out.mergedVersionName,
                 conflict: out.conflict, conflictText: out.conflictText, savedText: out.savedText,
                 messageInfos: versionNote && out.versionName ? [{type: 'success', message: ec.l10n.localize('Version saved')}] : []})
         ]]></script></actions>

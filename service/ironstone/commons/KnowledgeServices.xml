@@ -540,8 +540,11 @@ along with this software (see the LICENSE.md file). If not, see
             git, the history note on database files), as a user who may update it. With baseVersionName (the version the
             editor opened) and not force, a page changed since by someone else is not overwritten: conflict is true with who
             changed it. A save with a note on a Knowledge page tells the page's followers (RecordFollow, kind changes;
-            failure tolerant). versionName is empty when the text was unchanged. With collab the page's co-edited document
-            is saved instead of pageText.</description>
+            failure tolerant). versionName is empty when the text was unchanged. What others wrote in the page's co-edited
+            document and is in no version yet goes into the save: mergedText is then the text written, and
+            currentVersionName stays the version there was before, so an editor that does not take that text is told of a
+            conflict by its next save rather than take the others' text out. With collab the page's co-edited document is
+            saved instead of pageText.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
@@ -550,6 +553,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="versionNote"/>
             <parameter name="baseVersionName"/>
             <parameter name="force" type="Boolean" default="false"/>
+            <parameter name="baseText" allow-html="any"><description>The text pageText was made from, given by an editor whose
+                last save was answered with a mergedText that it did not take: what that had more stays</description></parameter>
             <parameter name="collab" type="Boolean" default="false"><description>Save the page's co-edited document (m-coedit) as
                 the version instead of pageText (CollabServices.save#CollabDocument): edits merge as they are made, so there
                 is no conflict to check</description></parameter>
@@ -560,6 +565,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="pagePath"/>
             <parameter name="versionName"/>
             <parameter name="currentVersionName"/>
+            <parameter name="mergedText"/>
+            <parameter name="mergedVersionName"><description>The version of mergedText, from which an editor that takes it goes
+                on</description></parameter>
             <parameter name="conflict" type="Boolean"/>
             <parameter name="conflictText"/>
             <parameter name="savedText"/>
@@ -598,15 +606,30 @@ along with this software (see the LICENSE.md file). If not, see
                     pagePath = ref.pagePath
                     return
                 }
+                // in a transaction of its own with a baseText, whose refusal is answered as a conflict: it would undo the caller's
                 const saved = ec.service.sync().name('org.moqui.resource.WikiServices.update#WikiPage').parameters({wikiSpaceId: ref.wikiSpaceId,
                     wikiPageId: ref.wikiPageId || null, pagePath: path || null, pageName: name,
-                    parentPath: path.includes('/') ? path.substring(0, path.lastIndexOf('/')) : null, pageText: pageText ?? '', versionNote: note}).call()
-                if (ec.message.hasError()) return
+                    parentPath: path.includes('/') ? path.substring(0, path.lastIndexOf('/')) : null, pageText: pageText ?? '', versionNote: note,
+                    baseText: baseText ?? null}).requireNewTransaction(baseText != null).call()
+                if (ec.message.hasError()) {
+                    if (baseText == null) return
+                    // the lines someone else changed too: the editor asks what to do, as of a version of theirs
+                    conflict = true
+                    conflictText = ec.message.getErrorsString()
+                    ec.message.clearErrors()
+                    currentVersionName = current
+                    wikiPageId = ref.wikiPageId
+                    wikiSpaceId = ref.wikiSpaceId
+                    pagePath = path
+                    return
+                }
                 wikiPageId = saved.wikiPageId || ref.wikiPageId
                 wikiSpaceId = ref.wikiSpaceId
                 pagePath = saved.pagePath ?? path
                 versionName = saved.versionName || null
-                currentVersionName = versionName || current
+                mergedText = saved.mergedText ?? null
+                mergedVersionName = mergedText === null ? null : versionName || current
+                currentVersionName = mergedText === null ? versionName || current : current
             }
             savedText = ec.l10n.format(ec.user.nowTimestamp, 'h:mm a')
             if (versionName && note && !ref.isNotes && wikiPageId) {

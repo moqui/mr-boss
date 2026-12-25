@@ -96,3 +96,78 @@ feature("a note opened while a save is on its way keeps the earlier note's later
         opened.savedAt == ""
     }
 })
+
+// Others' text that a save took in (KnowledgeServices.save#Page, mergedText): the text area takes it, or says with its next save what
+// it was made from.
+feature("a save that took in what others wrote is the note's text, and is not taken out by what was typed meanwhile", {
+    when() {
+        const state = () =>
+            page.evaluate(() => {
+                const screen = vm.$refs.screen
+                return {text: screen.text, savedText: screen.savedText, baseVersion: screen.baseVersion, dirty: screen.dirty}
+            })
+        const save = text =>
+            page.evaluate(async text => {
+                const screen = vm.$refs.screen
+                screen.text = text
+                screen.saveNow(null, false)
+                await settle()
+                return true
+            }, text)
+        const answer = (json, typed) =>
+            page.evaluate(
+                async ({json, typed}) => {
+                    if (typed) vm.$refs.screen.text = typed
+                    await settle()
+                    take("saveNote").resolve({json})
+                    await settle()
+                    return true
+                },
+                {json, typed: typed || null}
+            )
+        const params = () => page.evaluate(() => pending.find(request => request.name === "saveNote").params)
+        save("# Second\nmine")
+        const first = params()
+        answer({
+            currentVersionName: "n2-v1",
+            mergedText: "# Second\nmine\n\nTheirs.\n",
+            mergedVersionName: "n2-v2",
+            savedText: "now"
+        })
+        const taken = state()
+        save("# Second\nmine, more\n\nTheirs.\n")
+        answer(
+            {
+                currentVersionName: "n2-v2",
+                mergedText: "# Second\nmine, more\n\nTheirs.\n\nAgain.\n",
+                mergedVersionName: "n2-v3",
+                savedText: "now"
+            },
+            "# Second\nmine, more and more\n\nTheirs.\n"
+        )
+        const typed = state()
+        page.waitFor(() => pending.some(request => request.name === "saveNote"))
+        const second = params()
+        answer({
+            currentVersionName: "n2-v3",
+            mergedText: "# Second\nmine, more and more\n\nTheirs.\n\nAgain.\n",
+            mergedVersionName: "n2-v4",
+            savedText: "now"
+        })
+        return {first, taken, typed, second, last: state()}
+    },
+    then({first, taken, typed, second, last}) {
+        first.baseText === undefined
+        taken.text == "# Second\nmine\n\nTheirs.\n"
+        taken.savedText == taken.text
+        taken.baseVersion == "n2-v2"
+        taken.dirty == false
+        // what is typed stays, and the save after it says what it was made from
+        typed.text == "# Second\nmine, more and more\n\nTheirs.\n"
+        typed.dirty == true
+        second.baseVersionName == "n2-v3"
+        second.baseText == "# Second\nmine, more\n\nTheirs.\n"
+        last.text == "# Second\nmine, more and more\n\nTheirs.\n\nAgain.\n"
+        last.dirty == false
+    }
+})
