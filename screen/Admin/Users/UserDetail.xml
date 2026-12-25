@@ -208,7 +208,8 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     if (revoked.leftList?.length) {
                         const leftKinds = {gitMirror: ec.l10n.localize('Repository mirror'), gitWebhook: ec.l10n.localize('Repository webhook'),
-                            chatBridge: ec.l10n.localize('Chat bridge'), sharedDevice: ec.l10n.localize('Shared device')}
+                            chatBridge: ec.l10n.localize('Chat bridge'), sharedDevice: ec.l10n.localize('Shared device'),
+                            scopedKey: ec.l10n.localize('Key for one service')}
                         const shown = Array.from(revoked.leftList).slice(0, 10).map(row => (leftKinds[row.kind] || row.kind) + ' ' + row.name + (row.where ? ' (' + row.where + ')' : ''))
                         ec.message.addMessage(ec.resource.expand('Set by this account and still working, for you to decide (${count}): ${names}', '',
                             {count: revoked.leftList.length, names: shown.join(', ') + (revoked.leftList.length > shown.length ? ', …' : '')}), 'warning')
