@@ -117,10 +117,14 @@ feature("every IronStone write service is in the client's deny pattern, and only
         walk(root, "")
         const clientText = String(ec.resource.getLocationReference(root + "/client/ClientServices.xml").getText())
         const remoteOpen = (clientText.match(/<service verb="/g) || []).length - (clientText.match(/<service verb="[^"]+" noun="[^"]+" allow-remote="false"/g) || []).length
-        return { notDenied, clientExtra, clientWrites, clientDenied, remoteOpen }
+        // an artifactName is at most 255 characters, which MySQL holds to and Postgres does not: a longer one stops its file's load
+        const tooLong = sys(() => ec.entity.find("moqui.security.ArtifactGroupMember").selectField("artifactGroupId").selectField("artifactName").list())
+            .filter((row) => row.artifactName.length > 255).map((row) => row.artifactGroupId + ": " + row.artifactName)
+        return { notDenied, clientExtra, clientWrites, clientDenied, remoteOpen, tooLong }
     },
-    then({ notDenied, clientExtra, clientWrites, clientDenied, remoteOpen }) {
+    then({ notDenied, clientExtra, clientWrites, clientDenied, remoteOpen, tooLong }) {
         notDenied == []
+        tooLong == []
         clientExtra == []
         clientDenied == []
         clientWrites.length >= 6
