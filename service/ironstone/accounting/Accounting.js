@@ -269,7 +269,8 @@ function rollupChildren(parameters) {
 }
 function counterparties() {
     // Organizations only, keeping the private-contact rule and the organization filter that disabling authz would otherwise drop:
-    // those of the shared directory (no owner or _NA_) and of the user's organizations.
+    // those of the shared directory (no owner or _NA_) and of the user's organizations. The companies of the instance are all
+    // offered, since one bills another whoever works for it.
     const conditions = ec.entity.conditionFactory
     const query = ec.entity
         .find("mantle.party.PartyDetail")
@@ -286,12 +287,14 @@ function counterparties() {
         )
         .orderBy("organizationName")
     if (policy.capabilities().allOrganizations) return query
+    const internal = policy.rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
     const owners = Array.from(ec.resource.script("component://mr-mantle/service/mantle/Access.js").organizations().userOrgIds || [])
     return query.condition(
         conditions.makeCondition(
             [
                 conditions.makeCondition("ownerPartyId", "is-null", null),
-                conditions.makeCondition("ownerPartyId", "in", ["_NA_", ...owners])
+                conditions.makeCondition("ownerPartyId", "in", ["_NA_", ...owners]),
+                conditions.makeCondition("partyId", "in", internal)
             ],
             "or"
         )

@@ -290,18 +290,22 @@ function choicesFeature() {
 
 // mr-pass impl-shop P5 (X4, F15): the payment operator (treasury) releases a Payment hold; AR does not hold the permission
 
-feature("the organizations chosen from are the shared directory's and the user's own organizations'", {
+feature("the organizations chosen from are the shared directory's, the user's own organizations' and every company of the instance", {
     when() {
         const parties = [
             ["SHARED", "_NA_"],
             ["NONE", null],
             ["OWN", org],
+            ["SISTER", "ACC_CHOICE_SISTER"],
+            // a customer of the other organization
             ["FOREIGN", ids.foreignOrganizationPartyId]
         ]
         for (const [key, ownerPartyId] of parties) {
             invoke("create#mantle.party.Party", {partyId: "ACC_CHOICE_" + key, partyTypeEnumId: "PtyOrganization", ownerPartyId})
             invoke("create#mantle.party.Organization", {partyId: "ACC_CHOICE_" + key, organizationName: "Zzchoice " + key})
         }
+        invoke("create#mantle.party.PartyRole", {partyId: "ACC_CHOICE_SISTER", roleTypeId: "OrgInternal"})
+        invoke("create#mantle.party.PartyRole", {partyId: "ACC_CHOICE_FOREIGN", roleTypeId: "Customer"})
         const offered = (user, p) =>
             as(user, () =>
                 (lib.call("ironstone.accounting.AccessServices.get#Choices", {organizationPartyId: org, choice: "parties", ...p}).options || [])
@@ -312,7 +316,7 @@ feature("the organizations chosen from are the shared directory's and the user's
         return {ar: offered("finance.ar", {term: "Zzchoice"}), selected: offered("finance.ar", {term: "zzz-none", selected: "ACC_CHOICE_FOREIGN"})}
     },
     then({ar, selected}) {
-        ar == ["ACC_CHOICE_NONE", "ACC_CHOICE_OWN", "ACC_CHOICE_SHARED"]
+        ar == ["ACC_CHOICE_NONE", "ACC_CHOICE_OWN", "ACC_CHOICE_SHARED", "ACC_CHOICE_SISTER"]
         selected == []
     }
 })
