@@ -1596,8 +1596,9 @@ function makeSession() {
         return id;
     }
     async function deleteItem(vaultId, itemId) {
-        await api('DELETE', '/items/' + enc(itemId));
+        const out = await api('DELETE', '/items/' + enc(itemId));
         await loadItems(vault(vaultId));
+        return out.rotateItems || [];
     }
     /** A generated key for a new single-secret vault, made in the module with the vault key: shown once, wrapped by HKDF. */
     async function prepareGenerated() {
@@ -1656,8 +1657,9 @@ function makeSession() {
         return id;
     }
     async function deleteVault(vaultId) {
-        await api('DELETE', '/vaults/' + enc(vaultId));
+        const out = await api('DELETE', '/vaults/' + enc(vaultId));
         await refreshVaults();
+        return out.rotateItems || [];
     }
     /** A new name: the header sealed again under the vault's current key version, stored from the revision read just before
      * (update#VaultHeader), which an item written since moves too. */
@@ -2615,7 +2617,7 @@ module.exports = {
             const item = this.currentItem;
             this.$q.dialog({ title: t('Delete the item'), message: fill(t('Delete {name}? Its history goes too.'), { name: item.name || t('Untitled') }),
                 ok: { label: t('Delete'), color: 'negative', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
-                .onOk(() => session.deleteItem(v.vaultId, item.id).then(() => { this.selectItem(v.vaultId, null); this.notify(t('Deleted')); }, (err) => this.fail(err)));
+                .onOk(() => session.deleteItem(v.vaultId, item.id).then((rotate) => { this.selectItem(v.vaultId, null); this.notify(t('Deleted')); this.tellRotate(rotate); }, (err) => this.fail(err)));
         },
         confirmForgetSeen() {
             const v = this.current;
@@ -2707,11 +2709,19 @@ module.exports = {
                 this.fail(err);
             } finally { r.busy = false; }
         },
+        /** What the server held a key of, by a lease or machine access, of the items deleted: shown until it is read. */
+        tellRotate(items) {
+            if (!items.length) return;
+            const names = items.map((item) => (item.itemName || item.vaultItemId) + (item.bindingKey ? ' (' + item.bindingKey + ')' : ''));
+            this.$q.dialog({ title: t('Change these at their source'), persistent: true,
+                message: t('The server opened these for an operation, so it may have kept them. Deleting them here does not end them: change each where it is used.') + ' ' + names.join(', '),
+                ok: { label: t('Close'), flat: true, noCaps: true } });
+        },
         confirmDeleteVault() {
             const v = this.current;
             this.$q.dialog({ title: t('Delete the vault'), message: fill(t('Delete {name} and its {count} items, for every member? This cannot be undone.'), { name: v.name || t('the vault'), count: v.items.length }),
                 ok: { label: t('Delete'), color: 'negative', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
-                .onOk(() => session.deleteVault(v.vaultId).then(() => { this.selectVault(null); this.notify(t('Deleted')); }, (err) => this.fail(err)));
+                .onOk(() => session.deleteVault(v.vaultId).then((rotate) => { this.selectVault(null); this.notify(t('Deleted')); this.tellRotate(rotate); }, (err) => this.fail(err)));
         },
         downloadKey(text, name) { moqui.saveBlob(name + '.txt', new Blob([text + '\n'], { type: 'text/plain' })); },
         printKey(text, title) {
