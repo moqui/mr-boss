@@ -49,6 +49,8 @@ function plain(reasonCode, subject) {
             return L("Your use of speech to text is at its limit for now. Try again later.")
         case "notTranscribed":
             return L("The transcript is not made yet.")
+        case "refused":
+            return L("Speech to text is not available to you for this file. Ask someone at this organization to transcribe it.")
         case "noSource":
             return L("There is no transcript to save.")
         case "noSummary":
