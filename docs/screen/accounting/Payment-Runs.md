@@ -8,8 +8,8 @@ runs lists the runs with their bank account, pay date, total, progress and statu
 
 - **Proposed**: the run is being prepared; its bills can be changed.
 - **Approved**: a finance approver approved the bills and amounts as they stand. Changing the selection, or a change
-  to a paid supplier's bank details (an account changed, added, removed or given an end date), sends the run back to
-  Proposed, and the header says why.
+  of the bank account an ACH run pays a supplier into (it was changed or removed, it ends by the pay date, or a newer one
+  was added), sends the run back to Proposed, and the header says why. A change of a card or of another account does not.
 - **Executed**: every payment of the run is made and applied.
 - **Cancelled**: cancelled before it was executed.
 
@@ -53,7 +53,9 @@ downloaded), Import bank returns and Cancel run with a reason.
 Each supplier is paid on its own: holds, approval, open amounts, discounts and bank account are read again first. A
 supplier that fails has the reason on its bills and the others keep their payments. A discount taken is applied to the
 bill as a prompt-payment credit before the payment. A check is numbered; an ACH run's bank file holds only the run's
-payments.
+payments, each to the bank account the run was approved with. When a supplier's account changed after the payment was made and
+before the file, the payment is left out and its bills say so: cancel that payment, choose Resume execution, and propose another
+run for the bills.
 
 Import bank returns takes the bank's NACHA return file, or its pasted contents. A returned payment is declined, its
 posting reversed, its bills marked Returned with the bank's reason and the discount credits on them cancelled.
