@@ -79,6 +79,22 @@ feature("the Today view has the demo items in their groups, the Requests source 
     },
 })
 
+// Home shows the first eight: the rest are counted, and their links are not looked for
+feature("an item limit answers the first items of the day, and the counts of all", {
+    when() {
+        const all = view()
+        const two = sys(() => call("ironstone.commons.CommonsServices.get#TodayView", { sourceServiceNames: [requestsSource], itemLimit: 2 }))
+        return { all, two, first: allIds(all).slice(0, 2) }
+    },
+    then({ all, two, first }) {
+        all.itemCount > 2
+        allIds(two) == first
+        two.itemCount == all.itemCount
+        two.counts == all.counts
+        two.groups.map((group) => group.key) == all.groups.map((group) => group.key)
+    },
+})
+
 feature("TodayPanel renders in qvt with the groups in order and the approvals line", {
     when() { return panel() },
     then({ status, errors, output, broken }) {

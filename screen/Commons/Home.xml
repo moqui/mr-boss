@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (source && source.service && !sources.some((known) => known.service === source.service)) sources.push(source)
             sourceServiceNames = sources
         ]]></script>
-        <service-call name="ironstone.commons.CommonsServices.get#TodayView" in-map="{sourceServiceNames:sourceServiceNames}" out-map="today"/>
+        <service-call name="ironstone.commons.CommonsServices.get#TodayView" in-map="{sourceServiceNames:sourceServiceNames, itemLimit:8}" out-map="today"/>
         <!-- The task counters link to Tasks' smart lists, whose own counts include the same owned, assigned and watched work. -->
         <service-call name="ironstone.commons.TaskServices.find#TaskRows" in-map="{pageSize:1}" out-map="taskCountsOut"/>
         <service-call name="ironstone.commons.CommonsServices.get#SetupItems" out-map="setup"/>
@@ -68,8 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
             const items = []
             for (const group of groups) for (const item of Array.from(group.items || [])) items.push(item)
             // the terminal's card text: the time, and the record or where it is from
-            stripItems = items.slice(0, 8).map((item) => Object.assign({}, item, {stripText: [item.timeText, item.recordCaption || item.source || item.kindLabel].filter((part) => part).join(' · ')}))
-            stripMore = Math.max(0, items.length - 8)
+            stripItems = items.map((item) => Object.assign({}, item, {stripText: [item.timeText, item.recordCaption || item.source || item.kindLabel].filter((part) => part).join(' · ')}))
+            stripMore = Math.max(0, (today.itemCount || 0) - items.length)
             const counts = today.counts || {}
             dueTodayCount = (taskCountsOut.counts || {}).today || 0
             overdueCount = (taskCountsOut.counts || {}).overdue || 0
