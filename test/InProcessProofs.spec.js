@@ -156,7 +156,7 @@ const SAFE = [
     /^html\(.*\)$/,
     /^(?:kiosk|door)(?:Lang|Title|Head|Island|Scripts)$/,
     // a color, an icon, a class, a number; a map's color of a status id
-    /^[\w.]*(?:[cC]olor|[cC]olorName|[iI]con|Class|Attr|\.length|Px|Percent|Done|Open|Items|Count|Value|Hours|fromDate|Counts|Colors)$/,
+    /^[\w.]*(?:[cC]olor|[cC]olorName|[iI]con|Class|Attr|\.length|\.count|Px|Percent|Done|Open|Items|Count|Value|Hours|fromDate|Counts|Colors)$/,
     /^\w+Colors\[[\w.]+\] \|\| '[\w-]+'$/,
     /^ec\.l10n\.localize\((?:'[^']*'|printLinkText)\)$/,
     /\/ 100$/,
