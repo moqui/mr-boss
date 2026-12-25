@@ -138,17 +138,24 @@ feature("a share with a group reaches its members", {
             }
         })
         const shared = post("share", { driveId: personalDriveId, path: "Share spec/readme.txt", shareWith: "group:BOSS_TEST_FILES_GROUP", permissionEnumId: "RspView" })
+        // a file shared and then in the trash
+        post("saveText", { driveId: personalDriveId, path: "Share spec", name: "old.txt", text: "Old\n" })
+        post("share", { driveId: personalDriveId, path: "Share spec/old.txt", shareWith: "group:BOSS_TEST_FILES_GROUP", permissionEnumId: "RspView" })
+        post("trash", { driveId: personalDriveId, pathListJson: JSON.stringify(["Share spec/old.txt"]) })
+        const labels = sys(() => call("ironstone.commons.DriveServices.get#SharesData", {})).outgoingList
+            .filter((share) => String(share.path).startsWith("Share spec/")).map((share) => `${share.path}: ${share.stateLabel}`).sort()
         // the file's details as a member opens it (Files renders its download)
         login("bob.developer")
         const opened = get("detail", { driveId: personalDriveId, path: "Share spec/readme.txt" })
         login("john.doe")
-        return { shared, opened, targets: get("shareTargets", { term: "Files spec", driveId: personalDriveId, path: "Share spec/readme.txt" }) }
+        return { shared, labels, opened, targets: get("shareTargets", { term: "Files spec", driveId: personalDriveId, path: "Share spec/readme.txt" }) }
     },
-    then({ shared, opened, targets }) {
+    then({ shared, labels, opened, targets }) {
         shared.status == 200
         shared.json.notifiedUserIds.includes("ORG_ZIZI_BD")
         opened.status == 200
         opened.errors == ""
+        labels == ["Share spec/old.txt: In the trash", "Share spec/readme.txt: "]
         targets.json.some((option) => option.value === "group:BOSS_TEST_FILES_GROUP")
     },
 })

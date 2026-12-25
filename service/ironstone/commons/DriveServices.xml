@@ -471,7 +471,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="ItemDetail">
         <description>One file or folder for the details pane: FileServices.get#ResourceInfo with its favorite, tags and shared
             mark (from its folder's list when the user may read the folder), the user's level on it, the drive with its
-            storage, the shares and links of the item (the user's, or all of them for a manager of the drive), and the record
+            storage, the shares and links of the item (the user's, or all of them for a manager of the drive; stateNote says why
+            one gives nothing now), and the record
             of a records drive path.</description>
         <in-parameters>
             <parameter name="driveId" required="true"/>
@@ -518,8 +519,10 @@ along with this software (see the LICENSE.md file). If not, see
             } finally { ec.message.clearErrors(); ec.message.popErrors() }
             if (item.tags == null) item.tags = []
             const shares = ec.service.sync().name(`${FILES}.get#Shares`).parameters({driveId: driveId, path: path}).call()
-            shareList = Array.from(shares.outgoingList || [])
-            linkList = Array.from(shares.linkList || [])
+            const {shareNote} = ec.resource.script('component://mr-boss/service/ironstone/commons/ShareNotes.js')
+            const noted = (share) => Object.assign({}, share, {stateNote: shareNote(share)})
+            shareList = Array.from(shares.outgoingList || []).map(noted)
+            linkList = Array.from(shares.linkList || []).map(noted)
             // a records drive path: its innermost record, with its title and link
             const inner = Array.from(info.resource.recordList || [])[0] || null
             if (inner) {
@@ -956,7 +959,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="SharesData">
         <description>The shares screen: what is shared with the user (waiting for an answer first), what the user shared with
-            people, and the user's links (FileServices.get#Shares), each with its drive's name and a link into Files.</description>
+            people, and the user's links (FileServices.get#Shares), each with its drive's name and a link into Files, and
+            one that gives nothing now with the reason (stateLabel).</description>
         <out-parameters>
             <parameter name="incomingList" type="List"/>
             <parameter name="outgoingList" type="List"/>
@@ -974,6 +978,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 return driveNames[id]
             }
+            const {shareNote} = ec.resource.script('component://mr-boss/service/ironstone/commons/ShareNotes.js')
             const PERMISSION = {RspView: 'View', RspEdit: 'Edit', RspUpload: 'Upload only'}
             const fmt = (millis) => millis ? ec.l10n.format(new Date(Number(millis)), 'yyyy-MM-dd') : ''
             const decorate = (share) => {
@@ -994,8 +999,10 @@ along with this software (see the LICENSE.md file). If not, see
             }).sort((left, right) => (left.pending === right.pending ? (right.createdDate || 0) - (left.createdDate || 0) : (left.pending ? -1 : 1)))
             outgoingList = Array.from(shares.outgoingList || []).map((share) => Object.assign(decorate(share), {withText: share.sharedWithName
                     || share.sharedWithUserGroupId || share.sharedWithEmail || share.sharedWithPartyId || '',
-                stateLabel: share.declinedDate ? L('Declined') : (share.acceptedDate ? L('Accepted') : L('Not answered yet'))}))
-            linkList = Array.from(shares.linkList || []).map((share) => decorate(share))
+                // of a share with a group each member answers for themselves
+                stateLabel: shareNote(share) || (share.declinedDate ? L('Declined') : share.acceptedDate ? L('Accepted')
+                    : share.sharedWithUserId ? L('Not answered yet') : '')}))
+            linkList = Array.from(shares.linkList || []).map((share) => Object.assign(decorate(share), {stateLabel: shareNote(share)}))
         ]]></script></actions>
     </service>
 </services>

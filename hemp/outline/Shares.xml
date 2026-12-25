@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Shares.xml#answerShare:post"/>
         </element>
         <element id="exbvc" kind="table" label="Shared by me">
-            <shows>with whom each is shared, what they may do and until when</shows>
+            <shows>with whom each is shared, what they may do and until when, and why one gives nothing now</shows>
             <interaction>a share ended</interaction>
             <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Shares.xml#OutgoingShares"/>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eai36" kind="table" label="Links">
             <shows>each link with what visitors may do, whether it asks for a password, when it ends, and how often
-                it was opened</shows>
+                it was opened, and why one gives nothing now</shows>
             <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
             <link type="designs" ref="story/KeepOwnOffice#a4apu"/>
             <link type="target" ref="outline/SharedFilesPage"/>

@@ -300,7 +300,7 @@ along with this software (see the LICENSE.md file). If not, see
             const trashed = Array.from(out.trashList || []).filter((row) => row.outcome === 'trashed')
             const infos = [{type: trashed.length ? 'success' : 'warning', message: trashed.length === 1 ? ec.resource.expand('${name} moved to the trash', '',
                 {name: String(trashed[0].path).split('/').pop()}) : ec.resource.expand('${count} items moved to the trash', '', {count: trashed.length})}]
-            for (const row of Array.from(out.trashList || [])) if (row.outcome === 'failed') infos.push({type: 'warning', message: row.path + ': ' + row.error})
+            for (const row of Array.from(out.trashList || [])) if (row.outcome === 'failed') infos.push({type: 'warning', message: row.path + ': ' + ec.l10n.localize(row.error || 'failed')})
             ec.web.sendJsonResponse({trashList: out.trashList, messageInfos: infos})
         ]]></script></actions>
         <default-response type="none"/>
