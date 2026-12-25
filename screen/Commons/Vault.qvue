@@ -630,6 +630,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-item-section side><div class="row no-wrap q-gutter-x-xs">
                             <q-btn flat dense no-caps size="sm" color="primary" :label="t('Compare their key')" @click="openCheck(d.delivery.sender_id, null)"></q-btn>
                             <q-btn unelevated dense no-caps size="sm" color="primary" :label="t('File')" :loading="deliveries.busy === d.deliveryId" :disable="!deliveries.vaultId" @click="submitFile(d)"></q-btn>
+                            <q-btn flat dense no-caps size="sm" color="negative" :label="t('Remove')" @click="confirmRemoveDelivery(d)"></q-btn>
                         </div></q-item-section>
                     </q-item>
                 </q-list>
@@ -1791,6 +1792,11 @@ function makeSession() {
         await loadItems(vault(vaultId));
         await refreshDeliveries();
     }
+    /** A delivery taken off the list without filing it, which one whose sender's key is not compared needs no key for. */
+    async function removeDelivery(delivery) {
+        await api('POST', '/deliveries/' + enc(delivery.deliveryId) + '/file', { removed: true });
+        await refreshDeliveries();
+    }
     async function sendItem(vaultId, itemId, key) {
         requireUnlocked();
         const c = await ensureClient();
@@ -1845,12 +1851,18 @@ function makeSession() {
     async function importItems(vaultId, items, progress) {
         let done = 0;
         let failed = 0;
+        let limit = '';
         for (const body of items) {
-            try { await saveItem(vaultId, null, body); done++; } catch (err) { failed++; console.warn('Vault import: an item was not stored: ' + messageOf(err)); }
+            try { await saveItem(vaultId, null, body); done++; } catch (err) {
+                failed++;
+                console.warn('Vault import: an item was not stored: ' + messageOf(err));
+                // how much a person may keep: each further item would be refused the same way
+                if (err && err.reasonCode === 'vaultLimit') { limit = messageOf(err); break; }
+            }
             if (progress) progress(done + failed);
         }
         await loadItems(vault(vaultId));
-        return { done, failed };
+        return { done, failed: items.length - done, limit };
     }
 
     // ----- organization recovery (§3.10; Admin › Security › Recovery keys) -----
@@ -1996,7 +2008,7 @@ function makeSession() {
     return { S, api, init, refresh, refreshVaults, refreshDeliveries, refreshChecks, refreshRecoveryKeys, refreshRecoverySessions, names, unlock,
         changePassphrase, unlockWithCode, strongReady, makeKey, saveKey, discardKey, checked, publicKeyOf, fingerprintOf, storeCheck, signersToCompare, openVault, loadItems,
         itemBody, saveItem, deleteItem, forgetSeen, prepareGenerated, discardPrepared, makeVault, deleteVault, renameVault, setMember, recoveryOn, removeMember, replaceRecovery,
-        fileDelivery, sendItem, exportVault, readExport, importItems, makeRecoveryKey, startRecovery, deliverShare, finishRecovery, cancelRecovery, myHolder,
+        fileDelivery, removeDelivery, sendItem, exportVault, readExport, importItems, makeRecoveryKey, startRecovery, deliverShare, finishRecovery, cancelRecovery, myHolder,
         lock, touch, copy, typeOf, vault, anyOpen, lastOpened, openRow, parseBody, refreshMemory, rememberKey, restoreKey, forgetMemory, watchLeave, keepsOpen, INFO_TYPE,
         itemCodes, otpParse };
 }
@@ -2865,6 +2877,11 @@ module.exports = {
             this.deliveries = { open: true, vaultId: this.writableOpen.length ? (this.current && this.writable(this.current) && this.current.open ? this.current.vaultId : this.writableOpen[0].vaultId) : null, busy: '', error: '' };
             session.refreshDeliveries().catch((err) => { this.deliveries.error = messageOf(err); });
         },
+        confirmRemoveDelivery(d) {
+            this.$q.dialog({ title: t('Remove what was sent to you'), message: fill(t('Remove what {name} sent you, without filing it? You cannot open it after that.'), { name: this.nameOf(d.delivery.sender_id) }),
+                ok: { label: t('Remove'), color: 'negative', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
+                .onOk(() => session.removeDelivery(d).then(() => this.notify(t('Removed')), (err) => this.fail(err)));
+        },
         async submitFile(d) {
             this.deliveries.busy = d.deliveryId;
             this.deliveries.error = '';
@@ -2933,6 +2950,7 @@ module.exports = {
                 im.progress = 0;
                 const out = await session.importItems(im.vaultId, items, (n) => { im.progress = n; });
                 im.result = fill(t('{done} imported'), { done: out.done }) + (out.failed ? ', ' + fill(t('{failed} not imported'), { failed: out.failed }) : '');
+                im.error = out.limit;
                 im.parsed = null;
                 im.password = '';
             } catch (err) {
