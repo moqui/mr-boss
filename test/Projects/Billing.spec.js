@@ -447,6 +447,60 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
     }
 })
 
+feature("a project invoice prints whole for who issues it, and as they see it for others on the project", {
+    when() {
+        const projectId = "BILPRT", keptId = "BILPRK"
+        const people = {issuer: ["ORG_ZIZI_SERVICES", "BOSS_PROJECT_MANAGER"], viewer: ["ORG_ZIZI_SERVICES", "BIL_PRINT_MONEY"], elsewhere: ["ORG_ZIZI_RETAIL", "BOSS_PROJECT_MANAGER"]}
+        const idOf = kind => "BIL_PRINT_" + kind.toUpperCase()
+        let invoiceId
+        sys(() => {
+            // manages money, and edits no receivable
+            call("create#moqui.security.UserGroup", {userGroupId: "BIL_PRINT_MONEY", description: "Billing print money"})
+            call("create#moqui.security.UserGroupPermission", {userGroupId: "BIL_PRINT_MONEY", userPermissionId: "TIME_ENTRY_RATE", fromDate: 0})
+            for (const [kind, [toPartyId, groupId]] of Object.entries(people)) {
+                const partyId = idOf(kind)
+                call("create#mantle.party.Party", {partyId, partyTypeEnumId: "PtyPerson", ownerPartyId: toPartyId})
+                call("create#mantle.party.Person", {partyId, firstName: "Print", lastName: kind})
+                call("create#mantle.party.PartyRelationship", {relationshipTypeEnumId: "PrtAgent", fromPartyId: partyId, toPartyId, fromDate: 0})
+                call("create#moqui.security.UserAccount", {userId: partyId, username: partyId, partyId,
+                    currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394", passwordHashType: "SHA"})
+                for (const userGroupId of ["BOSS_USERS", groupId]) call("create#moqui.security.UserGroupMember", {userId: partyId, userGroupId, fromDate: 0})
+            }
+            for (const [workEffortId, workEffortName, members] of [[projectId, "Print scope seen", Object.keys(people)], [keptId, "Print scope kept", []]]) {
+                call("mantle.work.ProjectServices.create#Project", {workEffortId, workEffortName, visibilityEnumId: "WevWorkGroup"})
+                call("update#mantle.work.effort.WorkEffort", {workEffortId, ownerPartyId: "ORG_ZIZI_SERVICES"})
+                for (const [partyId, roleTypeId] of [["ORG_ZIZI_SERVICES", "Vendor"], ["ORG_ACME", "Customer"], ...members.map(kind => [idOf(kind), "ProjectManager"])])
+                    call("create#mantle.work.effort.WorkEffortParty", {workEffortId, partyId, roleTypeId, fromDate: 0, statusId: "WeptAssigned"})
+            }
+            invoiceId = call("create#mantle.account.invoice.Invoice", {invoiceTypeEnumId: "InvoiceSales", statusId: "InvoiceFinalized", fromPartyId: "ORG_ZIZI_SERVICES",
+                toPartyId: "ORG_ACME", currencyUomId: "USD", invoiceDate: ec.user.nowTimestamp}).invoiceId
+            const {invoiceItemSeqId} = call("create#mantle.account.invoice.InvoiceItem", {invoiceId, itemTypeEnumId: "ItemTimeEntry", description: "Print", quantity: 2, amount: 25})
+            for (const workEffortId of [projectId, keptId]) {
+                call("create#mantle.work.effort.WorkEffortInvoice", {workEffortId, invoiceId})
+                call("create#mantle.work.time.TimeEntry", {partyId: idOf("issuer"), workEffortId, hours: 1, fromDate: at(6, 9), thruDate: at(6, 10),
+                    clientHourRate: 25, rateTypeEnumId: "RatpStandard", hasModifiedRates: "Y", invoiceId, invoiceItemSeqId})
+            }
+        })
+        try {
+            return Object.fromEntries(Object.keys(people).map(kind => [kind, as(idOf(kind), () => sys(() => {
+                const html = String(call("ironstone.projects.BillingServices.get#InvoicePrint", {invoiceId}).printHtml)
+                return [html.includes("Print scope seen"), html.includes("Print scope kept"), html.includes("Other work")]
+            }))]))
+        } finally {
+            sys(() => {
+                call("update#mantle.account.invoice.Invoice", {invoiceId, statusId: "InvoiceCancelled",
+                    lastUpdatedStamp: one("mantle.account.invoice.Invoice", {invoiceId}).lastUpdatedStamp})
+                for (const workEffortId of [projectId, keptId]) call("update#mantle.work.effort.WorkEffort", {workEffortId, statusId: "WeCancelled"})
+            })
+        }
+    },
+    then({issuer, viewer, elsewhere}) {
+        issuer == [true, true, false]
+        viewer == [true, false, true]
+        elsewhere == [true, false, true]
+    }
+})
+
 // SEC-BOS-101: a rate of no project is an organization's, or shared by every organization; a Projects manager of one organization
 // (joe.developer, of Biziwork Services, made one for the moment) lists only those of their own and the shared ones, adds one for their
 // own organization, and neither changes a shared one nor ends another organization's

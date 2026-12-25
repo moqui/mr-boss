@@ -516,7 +516,8 @@ along with this software (see the LICENSE.md file). If not, see
             clientView: its own sent invoice, impl-projects.md P10b) the detail is read only (no move, no address to send to, no order
             link), and its time is only that of the projects sharing their hours with it, each entry as its day, work item (a shared item
             by name, any other as other work) and hours, never who, a rate, an amount or a comment; hoursText sums those. The time of a work item the user does not see is other work,
-            but in the invoice as it is printed or sent (forPrint), which is the same whoever of those who issue it makes it.</description>
+            but in the invoice as it is printed or sent (forPrint), which is the same whoever of those who issue it makes it (InvoiceWorkflowLib.js projectIssuer); for another
+            who sees the invoice it is as on the page.</description>
         <in-parameters>
             <parameter name="invoiceId" required="true"/>
             <parameter name="forPrint" type="Boolean" default="false"/>
@@ -546,7 +547,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // The confirmed invoice is the only input. The client's raw time rows stay hidden by its
                 // entity filter. Below, only shared hours are projected, never a worker's invoice detail.
                 const timeCall = ec.service.sync().name('mantle.account.InvoiceServices.get#InvoiceTimeDetail').parameters({invoiceId, wholeWork: access.clientView ||
-                    (forPrint && ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js').projectEditor({invoiceId}))})
+                    (forPrint && ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js').projectIssuer(invoiceId))})
                 const time = (access.clientView ? timeCall.disableAuthz() : timeCall).call() || {}
                 const entries = access.clientView && time.workerInvoice ? [] : Array.from(time.entryList || [])
                 // a client (impl-projects.md P10b) sees the time of a line only on a project that shares its hours with it, as the day,
