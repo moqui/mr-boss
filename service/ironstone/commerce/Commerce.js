@@ -290,8 +290,8 @@ function readStore(productStoreId) {
         detail: partyName(store.organizationPartyId)
     }
 }
-// A PASS site: the organizations its targeted mounts serve (Billing, Support) and the stores its Shop mounts sell from (Shop
-// P1), else the organization that owns it. A site with none of these is refused unless the user works in every one.
+// A PASS site: the organization that owns it, those its targeted mounts serve (Billing, Support) and the stores its Shop mounts
+// sell from (Shop P1). Who works in any of them sees it, as the panels of a record have it (ChatterServices check#AppRecordVisible).
 function readSite(siteId) {
     const site = one("mantle.public.PublicSite", {siteId})
     if (!site) return null
@@ -301,11 +301,12 @@ function readSite(siteId) {
         .filter(mount => mount.appCode === "shop" && one("mantle.product.store.ProductStore", {productStoreId: mount.targetId}))
         .map(mount => mount.targetId)
     const owners = mounts.filter(mount => mount.appCode !== "shop" && isInternal(mount.targetId)).map(mount => mount.targetId)
-    if (!owners.length && !stores.length && site.ownerPartyId) owners.push(site.ownerPartyId)
+    if (site.ownerPartyId) owners.push(site.ownerPartyId)
     const hosts = rows("mantle.public.PublicSiteHost", {siteId}).map(host => host.hostname)
     return {
         owners: Array.from(new Set(owners)),
         stores: Array.from(new Set(stores)),
+        any: true,
         // a store-limited staff member reaches a site only through one of their stores
         storeBound: true,
         label: site.name || siteId,
@@ -344,8 +345,8 @@ const recordKinds = {
     customer: {name: "Customer", icon: "sym_o_person", destination: null, read: readCustomer}
 }
 
-// A record the user may work with: every organization it names is one of theirs and every store it names one they work; a
-// customer is one customerOf passes; one that names no organization or store is refused unless the user works in every
+// A record the user may work with: every organization it names is one of theirs and every store it names one they work (of a
+// site, any of them); a customer is one customerOf passes; one that names no organization or store is refused unless the user works in every
 // organization; a store-limited staff member reaches a site only through one of their stores. A missing record and one
 // outside the scope are refused alike (RECORD_UNAVAILABLE), so a forged id learns nothing.
 function recordOf(userScope, kind, recordId) {
@@ -361,12 +362,17 @@ function recordOf(userScope, kind, recordId) {
     if (!recordId || !definition) unavailable()
     const found = definition.read(recordId)
     if (!found) unavailable()
+    const ownsOf = owner => owns(userScope, owner)
+    const worksStore = productStoreId => !!storeIn(userScope, productStoreId)
     const allowed = found.customer
         ? !!customerOf(userScope, found.customer)
-        : (found.owners.length > 0 || found.stores.length > 0 || !userScope.ownerIds) &&
-          found.owners.every(owner => owns(userScope, owner)) &&
-          found.stores.every(productStoreId => !!storeIn(userScope, productStoreId)) &&
-          !(found.storeBound && userScope.storeLimit && !found.stores.length)
+        : found.any
+          ? !userScope.ownerIds ||
+            found.stores.some(worksStore) ||
+            (!(found.storeBound && userScope.storeLimit) && found.owners.some(ownsOf))
+          : (found.owners.length > 0 || found.stores.length > 0 || !userScope.ownerIds) &&
+            found.owners.every(ownsOf) &&
+            found.stores.every(worksStore)
     if (!allowed) unavailable()
     return {recordType: kind, recordId, kindName: definition.name, label: found.label, detail: found.detail}
 }
