@@ -30,7 +30,30 @@ spec({
 
 feature("Ship shows the packed shipment's addresses, rates and packages to the shipper, and nothing to a reader", {
     when() {
+        // a door code that could not be decrypted
+        const lostCode = () => {
+            const code = asUser("warehouse.ship", () => invoke(shipping + "get#ShipContext", {shipmentId})).destination
+            const keys = ec.resource.script("component://mr-mantle/test/LostKeys.js")
+            const by = ["POSTAL_ADDRESS", "ACCESS_CODE", "CONTACT_MECH_ID", code.contactMechId]
+            login("john.doe")
+            const disabled = ec.artifactExecution.disableAuthz()
+            try {
+                keys.lose(...by)
+                ec.cache.clearAllCaches()
+                return asUser("warehouse.ship", () => invoke(shipping + "get#ShipContext", {shipmentId})).destination.accessCode
+            } finally {
+                ec.entity
+                    .find("mantle.party.contact.PostalAddress")
+                    .condition({contactMechId: code.contactMechId})
+                    .useCache(false)
+                    .one()
+                    .set("accessCode", code.accessCode)
+                    .update()
+                if (!disabled) ec.artifactExecution.enableAuthz()
+            }
+        }
         return {
+            lostCode: lostCode(),
             context: asUser("warehouse.ship", () => invoke(shipping + "get#ShipContext", {shipmentId})),
             toShip: asUser("warehouse.ship", () => invoke(shipping + "get#ShipContext", {facilityId: ids.facilityId})),
             rates: asUser("warehouse.ship", () => invoke(task + "get#ShipmentRates", {shipmentId}), false),
@@ -44,7 +67,7 @@ feature("Ship shows the packed shipment's addresses, rates and packages to the s
             )
         }
     },
-    then({context, toShip, rates, shipper, reader, readerContext, queue}) {
+    then({lostCode, context, toShip, rates, shipper, reader, readerContext, queue}) {
         context.found == true
         context.packageRows.length == 2
         context.labelsByGateway == true
@@ -53,6 +76,7 @@ feature("Ship shows the packed shipment's addresses, rates and packages to the s
         // the door code of where it goes, for who ships it and no one else
         context.destination.accessCode == "#4417"
         context.origin.accessCode == null
+        lostCode == "not readable"
         context.canShip == false
         context.blockers.some(row => row.code == "TRACKING_REQUIRED")
         toShip.shipmentRows.some(row => row.shipmentId == "BOSS_WH_SHIP_SHIP")
