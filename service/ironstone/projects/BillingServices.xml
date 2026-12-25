@@ -277,7 +277,8 @@ along with this software (see the LICENSE.md file). If not, see
                     hours: row.hours, hoursText: hoursText(row.hours), amount: row.amount, amountText: money(row.amount, uom), currencyUomId: uom,
                     readyCount: row.readyCount, readyHoursText: hoursText(row.readyHours), readyAmountText: money(row.readyAmount, uom),
                     readyAmount: row.readyAmount,
-                    waitingText: [toDecimal(row.waitingHours).isZero() ? '' : hoursText(row.waitingHours) + ' h ' + L('submitted'), toDecimal(row.openHours).isZero() ? '' : hoursText(row.openHours) + ' h ' + L('open')]
+                    waitingText: [toDecimal(row.waitingHours).isZero() ? '' : hoursText(row.waitingHours) + ' h ' + L('submitted'), toDecimal(row.openHours).isZero() ? '' : hoursText(row.openHours) + ' h ' + L('open'),
+                        toDecimal(row.otherVendorHours).isZero() ? '' : hoursText(row.otherVendorHours) + ' h ' + L('of another vendor')]
                         .filter((part) => part).join(', '),
                     missingRateCount: row.missingRateCount, missingRateText: row.missingRateCount ? ec.resource.expand('${count} without a rate', '', {count: row.missingRateCount}) : '',
                     periodText: row.firstDate == null ? '' : (day(row.firstDate) + (row.lastDate != null && row.lastDate !== row.firstDate ? ' – ' + day(row.lastDate) : '')),
@@ -598,7 +599,7 @@ along with this software (see the LICENSE.md file). If not, see
                         hoursText: hoursText(entry.hours)}
                 }) : entries.map((entry) => ({timeEntryId: entry.timeEntryId, invoiceItemSeqId: entry.invoiceItemSeqId || '', personName: entry.personName,
                     dayText: entry.fromDate == null ? '' : ec.l10n.format(new Date(entry.fromDate), 'EEE MMM d'),
-                    itemText: entry.workEffortId ? (entry.workEffortId === entry.rootWorkEffortId ? entry.workEffortName : entry.workEffortId + ' ' + entry.workEffortName) : '',
+                    itemText: entry.workEffortId ? (entry.workEffortId === entry.rootWorkEffortId ? entry.workEffortName : entry.workEffortId + ' ' + entry.workEffortName) : entry.workEffortName,
                     itemUrl: entry.workEffortId && entry.workEffortId !== entry.rootWorkEffortId ? '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId) : null,
                     hoursText: hoursText(entry.hours), rateText: entry.rate == null ? '' : money(entry.rate), amountText: entry.amount == null ? '' : money(entry.amount),
                     comments: entry.comments || ''}))
@@ -1347,6 +1348,7 @@ along with this software (see the LICENSE.md file). If not, see
                 profitText: cash(sm.profit), invoicedText: cash(sm.invoiced), paidText: cash(sm.paid), openText: cash(sm.openReceivable),
                 unbilledText: cash(sm.unbilledAmount), unbilledHoursText: hoursText(sm.unbilledHours), readyText: cash(sm.readyAmount), readyHoursText: hoursText(sm.readyHours),
                 waitingHoursText: unbilled ? hoursText(toDecimal(unbilled.waitingHours).add(toDecimal(unbilled.openHours))) : '0',
+                otherVendorHoursText: unbilled && !toDecimal(unbilled.otherVendorHours).isZero() ? hoursText(unbilled.otherVendorHours) + ' h' : '',
                 expensesUnbilledText: toDecimal(sm.unbilledExpenses).isZero() ? '' : cash(sm.unbilledExpenses),
                 sharesDueText: cash(sm.sharesDue), sharesBilledText: cash(sm.sharesBilled), contractedText: cash(sm.contracted), hasShares: shareRows.length > 0,
                 canInvoice: ready, cannotReason: unbilled ? (unbilled.cannotReason || '') : L('Nothing to invoice'),

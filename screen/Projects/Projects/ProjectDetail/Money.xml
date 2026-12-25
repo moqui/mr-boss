@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
             budgetValue = {workEffortId: workEffortId, billingBasis: settings.WstBillingBasis || 'TimeAndMaterials', totalTimeAllowed: num(project?.totalTimeAllowed),
                 totalClientCostAllowed: num(project?.totalClientCostAllowed)}
             unbilledLines = [[L('Ready to invoice'), money.readyText + ' · ' + money.readyHoursText + ' h ' + L('approved')],
-                [L('Waiting for approval'), money.waitingHoursText + ' h'], [L('All unbilled time'), money.unbilledText + ' · ' + money.unbilledHoursText + ' h'],
+                [L('Waiting for approval'), money.waitingHoursText + ' h'], [L('Time of another vendor'), money.otherVendorHoursText], [L('All unbilled time'), money.unbilledText + ' · ' + money.unbilledHoursText + ' h'],
                 [L('Expenses to bill'), money.expensesUnbilledText], [L('Milestone shares due'), money.hasShares ? money.sharesDueText : '']]
                     .filter((pair) => pair[1]).map((pair) => ({label: pair[0], value: pair[1]}))
         ]]></script>
