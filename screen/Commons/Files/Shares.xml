@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Shares (design-drawers-commons.md §9 Shares; style-guide §3.2 List, §3.3 boxes on one page): what is shared with the user
     (IncomingShares, waiting ones first, with Accept and Decline), what the user shared with people (OutgoingShares) and the
     user's links (Links: label, permission, password, expiry, opened count and last opened; a link's address is shown only
-    when it is made), each with Stop sharing or Revoke. Through org.moqui.resource.FileServices get#Shares, accept#Share,
+    when it is made), each with Stop sharing or Revoke, and why one gives nothing now. Through org.moqui.resource.FileServices get#Shares, accept#Share,
     decline#Share and revoke#Share, which answer only the user's own shares and those of drives the user manages. -->
 <!-- hemp: mr-boss:outline/Shares -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -84,14 +84,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="permissionLabel"><default-field title="May"><display/></default-field></field>
                 <field name="expireText"><default-field title="Until"><display/></default-field></field>
                 <field name="createdText"><default-field title="Shared"><display/></default-field></field>
-                <field name="stateLabel"><default-field title=""><display style="text-caption m-muted"/></default-field></field>
+                <field name="stateLabel"><default-field title=""><display style="text-caption ${state === 'works' ? 'm-muted' : 'text-warning'}"/></default-field></field>
                 <field name="revoke" align="right"><default-field title="">
                     <link url="revokeShare" link-type="hidden-form-link" icon="sym_o_person_remove" text="" tooltip="Stop sharing" style="m-btn-flat"
                             confirmation="Stop sharing ${name} with ${withText}?" parameter-map="{shareId:shareId}"/>
                 </default-field></field>
                 <columns type="mobile">
                     <column><field-ref name="name"/><field-ref name="withText"/></column>
-                    <column><field-ref name="permissionLabel"/><field-ref name="revoke"/></column>
+                    <column><field-ref name="permissionLabel"/><field-ref name="stateLabel"/><field-ref name="revoke"/></column>
                 </columns>
             </form-list>
             <section name="NoOutgoing" condition="!outgoingList.length"><widgets>
@@ -108,13 +108,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="passwordText"><default-field title="Password"><display/></default-field></field>
                 <field name="expireText"><default-field title="Until"><display/></default-field></field>
                 <field name="openedText"><default-field title="Opened"><display/></default-field></field>
+                <field name="stateLabel"><default-field title=""><display style="text-caption text-warning"/></default-field></field>
                 <field name="revoke" align="right"><default-field title="">
                     <link url="revokeShare" link-type="hidden-form-link" icon="sym_o_link_off" text="" tooltip="Revoke" style="m-btn-flat"
                             confirmation="Revoke this link to ${name}? Anyone who has it can no longer open it." parameter-map="{shareId:shareId}"/>
                 </default-field></field>
                 <columns type="mobile">
                     <column><field-ref name="name"/><field-ref name="linkLabel"/></column>
-                    <column><field-ref name="openedText"/><field-ref name="revoke"/></column>
+                    <column><field-ref name="openedText"/><field-ref name="stateLabel"/><field-ref name="revoke"/></column>
                 </columns>
             </form-list>
             <section name="NoLinks" condition="!linkList.length"><widgets>

@@ -391,7 +391,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <q-item-section avatar style="min-width:36px"><m-avatar :name="share.sharedWithName || share.sharedWithUserGroupId || '?'" :user-id="share.sharedWithUserId" size="28px"></m-avatar></q-item-section>
                                         <q-item-section><q-item-label class="ellipsis">{{share.sharedWithName || share.sharedWithUserGroupId || share.sharedWithEmail}}</q-item-label>
                                             <q-item-label caption>{{permissionLabel(share.permissionEnumId)}}<span v-if="share.expireDate"> · {{t('until')}} {{shortDate(share.expireDate)}}</span>
-                                                <span v-if="share.declinedDate"> · {{t('declined')}}</span></q-item-label></q-item-section>
+                                                <span v-if="share.declinedDate"> · {{t('declined')}}</span></q-item-label>
+                                            <q-item-label v-if="share.stateNote" caption class="text-warning">{{share.stateNote}}</q-item-label></q-item-section>
                                         <q-item-section side><q-btn flat round dense size="sm" icon="sym_o_close" :aria-label="t('Stop sharing')" @click="revokeShare(share)">
                                             <q-tooltip>{{t('Stop sharing')}}</q-tooltip></q-btn></q-item-section>
                                     </q-item>
@@ -403,7 +404,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <q-item-section avatar style="min-width:36px"><q-icon name="sym_o_link"></q-icon></q-item-section>
                                         <q-item-section><q-item-label class="ellipsis">{{link.linkLabel || t('Link')}}</q-item-label>
                                             <q-item-label caption>{{permissionLabel(link.permissionEnumId)}}<span v-if="link.hasPassword"> · {{t('password')}}</span>
-                                                <span v-if="link.expireDate"> · {{t('until')}} {{shortDate(link.expireDate)}}</span> · {{t('opened')}} {{link.openedCount || 0}}</q-item-label></q-item-section>
+                                                <span v-if="link.expireDate"> · {{t('until')}} {{shortDate(link.expireDate)}}</span> · {{t('opened')}} {{link.openedCount || 0}}</q-item-label>
+                                            <q-item-label v-if="link.stateNote" caption class="text-warning">{{link.stateNote}}</q-item-label></q-item-section>
                                         <q-item-section side><q-btn flat round dense size="sm" icon="sym_o_link_off" :aria-label="t('Revoke the link')" @click="revokeShare(link)">
                                             <q-tooltip>{{t('Revoke the link')}}</q-tooltip></q-btn></q-item-section>
                                     </q-item>
@@ -592,7 +594,8 @@ along with this software (see the LICENSE.md file). If not, see
             <q-item v-for="item in share.shareList" :key="item.shareId" class="q-px-none">
                 <q-item-section avatar style="min-width:36px"><m-avatar :name="item.sharedWithName || item.sharedWithUserGroupId || '?'" :user-id="item.sharedWithUserId" size="28px"></m-avatar></q-item-section>
                 <q-item-section><q-item-label>{{item.sharedWithName || item.sharedWithUserGroupId || item.sharedWithEmail}}</q-item-label>
-                    <q-item-label caption>{{permissionLabel(item.permissionEnumId)}}<span v-if="item.expireDate"> · {{t('until')}} {{shortDate(item.expireDate)}}</span></q-item-label></q-item-section>
+                    <q-item-label caption>{{permissionLabel(item.permissionEnumId)}}<span v-if="item.expireDate"> · {{t('until')}} {{shortDate(item.expireDate)}}</span></q-item-label>
+                    <q-item-label v-if="item.stateNote" caption class="text-warning">{{item.stateNote}}</q-item-label></q-item-section>
                 <q-item-section side><q-btn flat dense no-caps size="sm" color="negative" :label="t('Remove')" @click="revokeShare(item)"></q-btn></q-item-section>
             </q-item>
         </q-list>
@@ -620,7 +623,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-item-section avatar style="min-width:36px"><q-icon name="sym_o_link"></q-icon></q-item-section>
                 <q-item-section><q-item-label>{{link.linkLabel || t('Link')}}</q-item-label>
                     <q-item-label caption>{{permissionLabel(link.permissionEnumId)}}<span v-if="link.hasPassword"> · {{t('password')}}</span>
-                        <span v-if="link.expireDate"> · {{t('until')}} {{shortDate(link.expireDate)}}</span> · {{t('opened')}} {{link.openedCount || 0}}</q-item-label></q-item-section>
+                        <span v-if="link.expireDate"> · {{t('until')}} {{shortDate(link.expireDate)}}</span> · {{t('opened')}} {{link.openedCount || 0}}</q-item-label>
+                    <q-item-label v-if="link.stateNote" caption class="text-warning">{{link.stateNote}}</q-item-label></q-item-section>
                 <q-item-section side><q-btn flat dense no-caps size="sm" color="negative" :label="t('Revoke')" @click="revokeShare(link)"></q-btn></q-item-section>
             </q-item>
         </q-list>
