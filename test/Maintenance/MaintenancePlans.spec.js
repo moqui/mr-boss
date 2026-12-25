@@ -84,6 +84,36 @@ feature(
     }
 )
 
+feature("an equipment model of another organization is a choice for who finds it, and named to who has equipment of it", {
+    when() {
+        const productId = "BOSS_MNT_SPEC_MODEL"
+        const make = (entity, values) => system(() => call("create#mantle.product." + entity, values))
+        const model = {
+            productId,
+            productName: "Spec model of Retail",
+            productTypeEnumId: "PtAsset",
+            assetTypeEnumId: "AstTpEquipment"
+        }
+        make("Product", {...model, ownerPartyId: ids.otherOrganizationId})
+        const choice = (user, extra) => options(users[user], {choice: "equipmentModels", ...extra}).map(option => option.value)
+        const searched = ["retailPlanner", "planner"].map(user => choice(user, {term: "Spec model of Retail"}))
+        const selected = {term: "no such model", selected: productId}
+        const before = choice("planner", selected)
+        make("asset.Asset", {
+            productId,
+            assetTypeEnumId: "AstTpRental",
+            assetName: "Spec loan",
+            ownerPartyId: ids.organizationId
+        })
+        return {productId, searched, before, after: choice("planner", selected)}
+    },
+    then({productId, searched, before, after}) {
+        searched == [[productId], []]
+        before == []
+        after == [productId]
+    }
+})
+
 feature("the plan choices offer the model's defaults and counting meters and the holiday calendars, each with a selected value", {
     when() {
         const choice = (choice, extra = {}) => options(users.planner, Object.assign({choice}, extra))
