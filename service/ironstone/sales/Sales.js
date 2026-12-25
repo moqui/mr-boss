@@ -683,7 +683,7 @@ Object.assign(choiceSources, {
         }
         const factory = ec.entity.conditionFactory
         let query = find("mantle.product.Product")
-            .condition("ownerPartyId", "in", owners)
+            .condition(ec.resource.script("component://mr-mantle/service/mantle/product/ProductReads.js").ofOwners(owners))
             .condition("productTypeEnumId", "not-equals", "PtVirtual")
             .condition(
                 factory.makeCondition(

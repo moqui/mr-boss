@@ -57,7 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="org.moqui.git.GitServices.store#GitBranchRule" in-map="{branchRuleId:(branchRuleId || null), repositoryId:repositoryId, refPattern:refPattern,
                     allowForcePush:(allowForcePush || 'N'), allowDelete:(allowDelete || 'N'), requireMergeRequest:(requireMergeRequest || 'N'),
-                    requiredApprovals:(requiredApprovals || 0), dismissStaleApprovals:(dismissStaleApprovals || 'N'), requiredStatusContexts:(requiredStatusContexts || null),
+                    requiredApprovals:(requiredApprovals || 0), dismissStaleApprovals:(dismissStaleApprovals || 'N'),
+                    excludePusherApprovals:(excludePusherApprovals || 'N'), requiredStatusContexts:(requiredStatusContexts || null),
                     allowedMergeMethods:(allowedMergeMethods ? (allowedMergeMethods instanceof Array || (typeof allowedMergeMethods == 'object' &amp;&amp; allowedMergeMethods.length != null) ? Array.from(allowedMergeMethods).join(',') : allowedMergeMethods) : null),
                     pushUserGroupId:(pushUserGroupId || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize('Branch rule saved'), 'success')</script></if>
@@ -358,6 +359,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="requireMergeRequest"><default-field title=" "><check><option key="Y" text="Changes only through a merge request"/></check></default-field></field>
                                 <field name="requiredApprovals" from="1"><default-field title="Approvals required"><text-line size="4" input-type="number"/></default-field></field>
                                 <field name="dismissStaleApprovals"><default-field title=" "><check><option key="Y" text="A new push sets the approvals back"/></check></default-field></field>
+                                <field name="excludePusherApprovals"><default-field title=" "><check><option key="Y" text="The approval of who pushed commits counts once another person approves them"/></check></default-field></field>
                                 <field name="requiredStatusContexts"><default-field title="Checks required (ci/build, ci/test)"><text-line size="40"/></default-field></field>
                                 <field name="allowedMergeMethods"><default-field title="Merge methods allowed (none: any)"><check>
                                     <option key="GmmMerge" text="Merge commit"/><option key="GmmFastForward" text="Fast-forward"/>
@@ -372,7 +374,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="BranchRules" list="ruleList" skip-form="true" paginate="false">
                             <field name="refPattern"><default-field title="Branch"><label text="${refPattern}" type="span" style="text-mono text-weight-medium"/></default-field></field>
                             <field name="summary"><default-field title="Protection">
-                                <label text="${[allowForcePush == 'Y' ? 'force pushes allowed' : 'no force push', allowDelete == 'Y' ? 'may be deleted' : 'no delete', requireMergeRequest == 'Y' ? 'merge requests only' : '', requiredApprovals ? requiredApprovals + (requiredApprovals == 1 ? ' approval' : ' approvals') : '', dismissStaleApprovals == 'Y' ? 'stale approvals dismissed' : '', requiredStatusContexts ? 'checks: ' + requiredStatusContexts : '', allowedMergeMethods ? 'methods: ' + allowedMergeMethods : '', pushUserGroupId ? 'pushes: ' + pushUserGroupId : ''].filter((part) => part).join(' · ')}" type="span" style="text-caption"/>
+                                <label text="${[allowForcePush == 'Y' ? 'force pushes allowed' : 'no force push', allowDelete == 'Y' ? 'may be deleted' : 'no delete', requireMergeRequest == 'Y' ? 'merge requests only' : '', requiredApprovals ? requiredApprovals + (requiredApprovals == 1 ? ' approval' : ' approvals') : '', dismissStaleApprovals == 'Y' ? 'stale approvals dismissed' : '', excludePusherApprovals == 'Y' ? 'pushers need another approval' : '', requiredStatusContexts ? 'checks: ' + requiredStatusContexts : '', allowedMergeMethods ? 'methods: ' + allowedMergeMethods : '', pushUserGroupId ? 'pushes: ' + pushUserGroupId : ''].filter((part) => part).join(' · ')}" type="span" style="text-caption"/>
                             </default-field></field>
                             <field name="actions"><default-field title="">
                                 <container-dialog id="EditRuleDialog" button-text="Edit" icon="sym_o_edit" width="600" title="The branch rule ${refPattern}">
@@ -386,6 +388,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="requireMergeRequest"><default-field title=" "><check><option key="Y" text="Changes only through a merge request"/></check></default-field></field>
                                         <field name="requiredApprovals"><default-field title="Approvals required"><text-line size="4" input-type="number"/></default-field></field>
                                         <field name="dismissStaleApprovals"><default-field title=" "><check><option key="Y" text="A new push sets the approvals back"/></check></default-field></field>
+                                        <field name="excludePusherApprovals"><default-field title=" "><check><option key="Y" text="The approval of who pushed commits counts once another person approves them"/></check></default-field></field>
                                         <field name="requiredStatusContexts"><default-field title="Checks required"><text-line size="40"/></default-field></field>
                                         <field name="allowedMergeMethods"><default-field title="Merge methods allowed (none: any)"><text-line size="40"/></default-field></field>
                                         <field name="pushUserGroupId"><default-field title="Only this user group pushes directly, and merges where no approval is required"><text-line size="30"/></default-field></field>

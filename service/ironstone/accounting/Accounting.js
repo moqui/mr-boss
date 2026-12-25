@@ -172,8 +172,10 @@ function entitySource(entity, idField, labelField, scoped = query => query) {
 function ownedBy(chain) {
     return (query, parameters) => {
         const organizationPartyId = policy.organization(parameters).organizationPartyId
-        const owners = chain ? ["_NA_", ...policy.organizationChain(organizationPartyId)] : [organizationPartyId]
-        return query.condition("ownerPartyId", "in", owners)
+        if (!chain) return query.condition("ownerPartyId", organizationPartyId)
+        // a product's or a category's: those of no owner are everyone's
+        const {ofOwners} = ec.resource.script("component://mr-mantle/service/mantle/product/ProductReads.js")
+        return query.condition(ofOwners(policy.organizationChain(organizationPartyId)))
     }
 }
 function recordSource(kind, conditions = {}, statusIds = null) {

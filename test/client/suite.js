@@ -21,6 +21,7 @@ suite(
         "InsightsDashboardsWalk",
         "AdminUsersWalk",
         "AdminAreaPanels",
+        "InvitationFactor",
         "PeopleHireWalk",
         "MaintenanceWorkOrdersWalk",
         "SalesPipelineWalk",

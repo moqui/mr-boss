@@ -44,9 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
             const keys = Array.from(typeof sessionKeys === 'string' ? sessionKeys.split(',') : (sessionKeys || []))
                 .map(key => String(key).trim()).filter(Boolean)
             const owners = new Map()
-            for (const visit of Array.from(ec.entity.find('moqui.server.Visit').condition('visitId', 'in', keys.concat(['_NA_'])).disableAuthz().list())) {
-                if (!owners.has(visit.userId)) owners.set(visit.userId, [])
-                owners.get(visit.userId).push(visit.visitId)
+            for (const {sessionKey, userId} of ec.resource.script('component://framework/service/org/moqui/admin/Identity.js').sessionOwners(keys)) {
+                if (!owners.has(userId)) owners.set(userId, [])
+                owners.get(userId).push(sessionKey)
             }
             let ended = 0
             let refused = keys.length - Array.from(owners.values()).reduce((sum, list) => sum + list.length, 0)
