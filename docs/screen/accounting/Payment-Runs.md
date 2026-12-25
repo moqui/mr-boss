@@ -56,7 +56,12 @@ supplier that fails has the reason on its bills and the others keep their paymen
 bill as a prompt-payment credit before the payment. A check is numbered; an ACH run's bank file holds only the run's
 payments, each to the bank account the run was approved with. When a supplier's account changed after the payment was made and
 before the file, the payment is left out and its bills say so: choose **Release the payments left out**, which cancels those
-payments, then Resume execution, and propose another run for the bills.
+payments, then Resume execution, and propose another run for the bills. The same goes for a payment the file cannot carry, such as one
+to an account whose routing number is not nine digits, or that waits for another person's approval: its bills say why, and a payment that
+waits loses its request when it is released.
+
+When a finance approver cancels the run's bank file on the bank account's page, its payments are open again and keep their posting.
+Resume execution, or Download bank file on an executed run, writes a new file with them.
 
 Import bank returns takes the bank's NACHA return file, or its pasted contents. A returned payment is declined, its
 posting reversed, its bills marked Returned with the bank's reason and the discount credits on them cancelled.

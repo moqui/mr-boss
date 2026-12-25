@@ -253,7 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     link-type="hidden-form"
                                     icon="sym_o_undo"
                                     condition="runCapabilities.canReleaseLeftOut"
-                                    confirmation="Cancel the payments the bank file leaves out? Their ${run.leftOutCount} bills can then go in another run."
+                                    confirmation="Cancel the payments the bank file leaves out? Their ${run.leftOutCount} bills can then go in another run. A payment that waits for approval loses its request."
                                     parameter-map="runParameters"/>
                             <button-menu text="More" icon="more_horiz">
                                 <link url="selectBills"
