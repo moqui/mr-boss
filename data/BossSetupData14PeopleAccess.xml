@@ -165,6 +165,9 @@ along with this software (see the LICENSE.md file). If not, see
         from People's Approvals or from the notification tray -->
     <moqui.security.user.NotificationTopic topic="PeopleEmploymentChangeApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Employees/Employee360?partyId=${partyId}"/>
+    <!-- a fixed term that ends soon (Mantle's PeopleTermEnding topic, to the employer's HR editors) opens the person's record -->
+    <moqui.security.user.NotificationTopic topic="PeopleTermEnding"
+            linkTemplate="/qapps/People/Employees/Employee360?partyId=${partyId}&amp;partyRelationshipId=${partyRelationshipId}"/>
     <!-- impl-people P7 review (the user's call, Nov 11): a People hire's provisioning or a separation's access end waiting for an
         identity operator (Mantle's IdentityOperatorRequest topic, sent to the employer's operators) opens the operation in Admin's
         LifecycleDetail, where the operator runs its steps under Admin's delegation rules; the groups a person who moved to another

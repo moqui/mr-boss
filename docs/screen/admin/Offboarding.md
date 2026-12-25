@@ -47,14 +47,16 @@ organization), when it takes effect, who asked and when, source (Admin, or Peopl
 progress and what waits. A hire in People that asked for an account adds a **Provisioning** operation; if the person has an
 account that closed when they left before, **Restore** it, then **Retry** the invitation step. A separation in People adds
 an **Organization removal**, which also closes the account unless HR unticked that: for a later date the account's end date
-is set at once, and its keys and phones end on the date, by the daily job. Find by
+is set at once, and its keys and phones end on the date, by the daily job. An employment with an end date and no separation adds
+one some days before it ends, whose steps close the account on the date unless the person is hired on. Find by
 **Organization**, **Kind** (Disable, Organization removal, Restore or Provisioning), **State** and the requested
 dates. States:
 
 - **Scheduled**: the date has not come yet.
 - **Needs attention**: a step failed or a resource waits for a new owner.
 - **Completed**: its date has come and no step failed or waits.
-- **Withdrawn**: HR withdrew the separation before its date, and the steps not done are skipped.
+- **Withdrawn**: HR withdrew the separation before its date, or a fixed term was extended or ended by a separation, and the
+  steps not done are skipped.
 
 ### An operation
 
