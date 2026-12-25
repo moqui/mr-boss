@@ -44,6 +44,11 @@ when signed in as someone else, or **Create account and accept** with the invite
 second factor, they set up an authenticator app next. A used, revoked, expired or replaced link shows "This invitation
 is no longer valid".
 
+An invitation goes with the employment. When the person is separated, or their employment there ends, their open invitations to
+that organization are revoked, and a link still held says to ask the organization for a new one; so does a hire's link when the
+person's address on record has changed since. **Resend** refuses such an invitation. Invite the person again when they are hired
+again, or still need an account before they leave.
+
 ### A user's page
 
 The header shows the state and markers such as **Password change required**, **IP limited**, **Shared identity** (works

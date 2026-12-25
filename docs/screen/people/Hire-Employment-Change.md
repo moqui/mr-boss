@@ -75,12 +75,17 @@ separation of a fixed term waits for approval, the account stays open. Someone w
 or goes on as a contractor of this one, keeps the account.
 
 The account closes by itself only for a term set here, and only after that notice. An employment ended in Admin, or imported with
-an end date, closes nothing by itself: record a separation. A term entered when its end is already past, and the account of an
+an end date, closes nothing by itself: record a separation. When a term whose closing was set already is ended in Admin instead,
+the HR officers and identity operators are told once that the account stays open. An employment is separated once for a date:
+withdraw that separation to record another. A term entered when its end is already past, and the account of an
 administrator, wait for an identity operator, who is told.
 
 When whoever records or approves the separation may not disable accounts, the request waits for an identity operator, who is
 told; so they are when the account was restored before the date, or a step fails on it. Withdrawing a separation before its
-date gives the account back, unless another separation closes it. An account that has closed is opened by an administrator
+date gives the account back, unless another separation closes it. A person who has no account yet gets none by a link sent before:
+a separation, for a later date too, and the end of a fixed term end the invitations to your organization that are still open.
+Withdrawing the separation does not bring them back; an identity operator invites the person again from Admin's **Invitations**, as
+for one who still needs an account until the date. An account made during the notice period closes on the date like any other. An account that has closed is opened by an administrator
 (**Restore**), also when the person is hired again; keys and app passwords are made anew.
 
 ### Checklists

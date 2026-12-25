@@ -58,7 +58,8 @@ dates. States:
   day by the daily job, for two weeks; then it waits for you, and you are told.
 - **Completed**: its date has come and no step failed or waits.
 - **Withdrawn**: HR withdrew the separation before its date, or a fixed term was extended or ended by a separation, and the
-  steps not done are skipped. When the account had closed before the term was extended, you are told: **Restore** it.
+  steps not done are skipped. When the account had closed before the term was extended, you are told: **Restore** it. When the
+  employment was ended in Admin instead, you are told that the account stays open: disable it if nobody is to use it.
 
 ### An operation
 
