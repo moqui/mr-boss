@@ -13,6 +13,16 @@ const calendarDay = value => (value == null || value === "" ? "" : policy.calend
 const inIds = (entity, field, ids, conditions = {}) =>
     ids.length ? array(policy.find(entity, conditions).condition(field, "in", ids).list()) : []
 const readsReceivables = scope => ["arRead", "reportRead", "admin", "systemAdmin"].some(name => scope.capabilities[name])
+const readsPayables = scope => ["apRead", "reportRead", "admin", "systemAdmin"].some(name => scope.capabilities[name])
+// the template invoices of the organizations' schedules that are bills, for a reader who has no payables: their schedules are left out
+function hiddenTemplateIds(scope, organizationPartyIds) {
+    if (readsPayables(scope)) return []
+    const templateIds = inIds("mantle.account.invoice.InvoiceSchedule", "organizationPartyId", organizationPartyIds)
+        .map(row => row.templateInvoiceId)
+        .filter(Boolean)
+    const bills = inIds("mantle.account.invoice.InvoiceAndOrganization", "invoiceId", [...new Set(templateIds)], {direction: "payable"})
+    return [...new Set(bills.filter(row => organizationPartyIds.includes(row.organizationPartyId)).map(row => row.invoiceId))]
+}
 const bucketLabels = {
     current: ec.l10n.localize("Not yet due"),
     d30: ec.l10n.localize("1–30 days"),
@@ -159,14 +169,16 @@ function policies(parameters) {
     }
 }
 
-// The organization's invoice schedules with their next day, last invoice and failure; the recurring sales orders with
-// their last copy and invoice; and the last run of the create_RecurringOrders job.
+// The organization's invoice schedules with their next day, last invoice and failure (a supplier bill's for a payables reader
+// only); the recurring sales orders with their last copy and invoice; and the last run of the create_RecurringOrders job.
 function schedules(parameters) {
     const scope = receivableScope(parameters)
     const org = scope.organizationPartyId
+    const hiddenIds = hiddenTemplateIds(scope, [org])
     const query = () => {
         let found = policy.find("mantle.account.invoice.InvoiceSchedule", {organizationPartyId: org})
         if (parameters.statusId) found = found.condition("statusId", parameters.statusId)
+        if (hiddenIds.length) found = found.condition("templateInvoiceId", "not-in", hiddenIds)
         return found
     }
     const page = policy.lib.page(query().orderBy("nextDate,invoiceScheduleId"), parameters, "schedules", query().count())
@@ -363,9 +375,10 @@ function todayItems() {
         }
     }
     if (scope.capabilities.arEdit || scope.capabilities.admin) {
+        const hiddenIds = hiddenTemplateIds(scope, Array.from(orgs))
         const schedules = array(
             policy.find("mantle.account.invoice.InvoiceSchedule").condition("organizationPartyId", "in", orgs).limit(500).list()
-        )
+        ).filter(row => !hiddenIds.includes(row.templateInvoiceId))
         const failed = inIds(
             "mantle.account.invoice.InvoiceScheduleOccurrence",
             "invoiceScheduleId",
@@ -393,12 +406,13 @@ function todayItems() {
     return {items, label: "Accounting"}
 }
 
-// The drop-downs of these screens: a customer's open invoices, the organization's invoices that can be templates, the
+// The drop-downs of these screens: a customer's open invoices (for a receivables reader), the organization's invoices that can be templates, the
 // people who can be collectors, and the email templates.
 const sources = {
     collectionInvoices: parameters => {
-        const org = policy.organization(parameters).organizationPartyId
-        if (!parameters.partyId) return []
+        const scope = policy.organization(parameters)
+        const org = scope.organizationPartyId
+        if (!parameters.partyId || !readsReceivables(scope)) return []
         let query = policy
             .find("mantle.account.invoice.InvoiceAndOrganization", {organizationPartyId: org, direction: "receivable", toPartyId: parameters.partyId})
             .condition("statusId", "in", OPEN_INVOICE_STATUSES)

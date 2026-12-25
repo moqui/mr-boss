@@ -109,13 +109,14 @@ function scope() {
         partyId: ec.user.userAccount?.partyId || null,
         capabilities
     }
-    return Object.assign(base, grants.read ? serviceScope(base) : {queueIds: [], teamIds: [], managedTeamIds: []})
+    return Object.assign(base, grants.read ? serviceScope(base) : {queueIds: [], endedQueueIds: [], teamIds: [], managedTeamIds: []})
 }
 // The service teams and queues the user works (P2; design §1 CX-ACCESS): the teams they are a current member of
 // (PrtServiceTeam; as Manager, a team they manage) of their organizations, and the queues whose cases they see: a queue of
 // one of their teams, any queue of their organizations visible to its organization (SqvOrganization), and for a manager or
 // the administrator a team queue (SqvTeam); a restricted queue (SqvRestricted, the Privacy queue) only by its team. A case
-// assigned to the user is theirs too (recordOf).
+// assigned to the user is theirs too (recordOf). endedQueueIds: the queues of their organizations that have ended, whose cases
+// a manager still works (QueueAccess.js endedQueues): for a case to open or find, never a queue to choose.
 function serviceScope(base) {
     const memberships = base.partyId
         ? rows("mantle.party.PartyRelationship", {fromPartyId: base.partyId, relationshipTypeEnumId: "PrtServiceTeam"}).filter(
@@ -135,8 +136,19 @@ function serviceScope(base) {
         const visible = queueAccess.visible(queue, team, manager)
         if (visible && !queueIds.includes(queue.requestCategoryId)) queueIds.push(queue.requestCategoryId)
     }
-    return {queueIds, teamIds, managedTeamIds}
+    const endedQueueIds = !manager
+        ? []
+        : queueAccess
+              .endedQueues()
+              .map(queue => queue.requestCategoryId)
+              .filter(requestCategoryId => {
+                  const owner = one("mantle.request.RequestCategory", {requestCategoryId})?.ownerPartyId
+                  return !!owner && owns(base, owner)
+              })
+    return {queueIds, endedQueueIds, teamIds, managedTeamIds}
 }
+// The queues whose cases the user sees, the ended ones with them.
+const caseQueueIds = userScope => [...userScope.queueIds, ...(userScope.endedQueueIds || [])]
 const queueAccess = ec.resource.script("component://mr-mantle/service/mantle/request/QueueAccess.js")
 const currentQueues = queueAccess.currentQueues
 function required(userScope = scope()) {
@@ -539,10 +551,10 @@ function requireCaseEdit(userScope, requestId) {
     return record
 }
 
-// Whether the user sees a case they may work with by organization and customer: its queue is one of theirs, or it is
+// Whether the user sees a case they may work with by organization and customer: its queue is one of theirs (caseQueueIds), or it is
 // assigned to them (a restricted queue's case only by its team, whoever it is assigned to).
 function caseVisible(userScope, found) {
-    if (found.queueId && userScope.queueIds.includes(found.queueId)) return true
+    if (found.queueId && caseQueueIds(userScope).includes(found.queueId)) return true
     const queue = found.queueId ? currentQueues().find(row => row.requestCategoryId === found.queueId) : null
     if (queue?.visibilityEnumId === "SqvRestricted") return false
     return !!userScope.partyId && found.assigneePartyId === userScope.partyId
@@ -678,7 +690,7 @@ const searchFinds = [
                       .map(row => row.requestId)
                 : []
             const scoped = [
-                factory.makeCondition("requestCategoryId", "in", userScope.queueIds.length ? userScope.queueIds : ["_NA_"])
+                factory.makeCondition("requestCategoryId", "in", [...caseQueueIds(userScope), "_NA_"])
             ]
             if (mine.length) scoped.push(factory.makeCondition("requestId", "in", mine))
             return checkedFind("mantle.request.support.CaseRequest")
@@ -1038,7 +1050,7 @@ choiceSources.cases = (userScope, term, selected) => {
     const factory = ec.entity.conditionFactory
     const seen = factory.makeCondition(
         [
-            factory.makeCondition("requestCategoryId", "in", userScope.queueIds.length ? userScope.queueIds : ["_NONE_"]),
+            factory.makeCondition("requestCategoryId", "in", [...caseQueueIds(userScope), "_NONE_"]),
             factory.makeCondition("requestId", "in", assignedCaseIds(userScope))
         ],
         "or"
@@ -1306,6 +1318,7 @@ const operations = {sharedContext, checkRecord, search, choices, caseAccess}
     recordUrl,
     // P2: the reads the case and settings modules share
     caseVisible,
+    caseQueueIds,
     currentQueues,
     partyName,
     statusText,

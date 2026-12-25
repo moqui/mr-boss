@@ -37,9 +37,26 @@ const LINKS = [
 const rows = ([entity, field = "workEffortId", more = {}], workEffortId) =>
     find(entity, {[field]: workEffortId, ...more}).disableAuthz()
 const hasTime = workEffortId => rows([ENTRY], workEffortId).count() > 0
-/* Why the item is not deleted, in a few words each; empty when it may be. Its time is no reason in a project: it goes to another item. */
+// Whether the user sees a row that keeps the item: a sub-item or a request may be one that its page leaves out
+const SEES = {
+    "sub-items": row => ec.resource.script("component://mr-mantle/service/mantle/work/WorkAccess.js").seenByUser([row.workEffortId]).size > 0,
+    requests: ({requestId}) =>
+        ec.resource
+            .script("component://mr-mantle/service/mantle/request/RequestScope.js")
+            .visible(find("mantle.request.Request", {requestId}).disableAuthz().one())
+}
+/* Why the item is not deleted, in a few words each; empty when it may be. What the user does not see is not said to be of a kind.
+ * Its time is no reason in a project: it goes to another item. */
 function hindrances(workEffortId) {
-    const found = HOLD.filter(([, ...places]) => places.some(place => rows(place, workEffortId).count())).map(([word]) => L(word))
+    const found = []
+    let unseen = false
+    for (const [word, ...places] of HOLD) {
+        const held = places.flatMap(place => (SEES[word] ? Array.from(rows(place, workEffortId).list()) : rows(place, workEffortId).count() ? [true] : []))
+        const seen = SEES[word] ? held.filter(SEES[word]) : held
+        if (seen.length) found.push(L(word))
+        if (seen.length < held.length) unseen = true
+    }
+    if (unseen) found.push(L("a record that you may not see"))
     if (!one(WORK, {workEffortId})?.rootWorkEffortId && hasTime(workEffortId)) found.push(L("time logged"))
     // private notes go with it, unsaid (Mantle's delete#WorkEffort)
     const known = [WORK, WORK + "Party", ENTRY, "mantle.party.communication.CommunicationEvent"]

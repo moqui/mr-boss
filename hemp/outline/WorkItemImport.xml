@@ -39,14 +39,14 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ehlfk" kind="form" label="Options">
             <interaction>whether missing milestones, releases, sprints and labels are made, and whether items
-                imported before are left or updated</interaction>
+                that are there already, imported before or read back from the list's own export, are left or updated</interaction>
             <link type="designs" ref="story/BringInRecords#agyn9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Options.xml#ImportOptions"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Options.xml#saveOptions:post"/>
         </element>
         <element id="evsv8" kind="table" label="Preview">
-            <shows>the first fifty rows as they will be made, with what is wrong; people who are not found leave an
-                item unassigned</shows>
+            <shows>the first fifty rows as they will be made, with what is wrong, and which of the business's own fields a column
+                fills by its name; people who are not found leave an item unassigned</shows>
             <link type="designs" ref="story/BringInRecords#a825n"/>
             <link type="designs" ref="story/BringInRecords#a0m0h"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml#ImportPreviewRows"/>

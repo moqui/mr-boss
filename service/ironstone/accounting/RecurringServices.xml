@@ -19,8 +19,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="find" noun="Schedules" allow-remote="false">
         <description>A page of the organization's invoice schedules, by next day: each with its party, cadence, amount,
             next day, last invoice, last failure and state; the recurring sales orders of the organization (up to 100) with
-            their recurrence, last copy and its invoice; and the last run of the create_RecurringOrders job. Refuses a user
-            without receivables or report read authority.</description>
+            their recurrence, last copy and its invoice; and the last run of the create_RecurringOrders job. A supplier
+            bill's schedule is read with payables or report read authority only. Refuses a user without receivables or report
+            read authority.</description>
         <implements service="ironstone.accounting.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="statusId" type="String"/>

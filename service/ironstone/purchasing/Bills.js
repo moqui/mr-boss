@@ -50,6 +50,11 @@ const withheld = ec.l10n.localize("Withheld")
 // reads payables (the match operator); its payments to a finance reader only.
 const amountsVisible = can =>
     !!(can.buy || can.approve || can.orderApprove || can.supplierPriceRead || can.financialRead || can.payableRead)
+// The texts of a match (its result, a line's exception, the comment of the hold it placed) name the billed and ordered prices and
+// the tolerance: to whoever sees the amounts, or matches. Others have the exception's name.
+const matchTextVisible = can => amountsVisible(can) || !!can.match
+const holdCommentOf = (hold, can) =>
+    hold && (hold.holdReasonEnumId !== "IhrMatchException" || matchTextVisible(can)) ? hold.holdComment || "" : ""
 const paymentsVisible = can => !!(can.financialRead || can.payableRead)
 // Asking for a hold's release: AP, a match operator or a buyer (mantle request#HoldRelease)
 const mayRequestRelease = can => !!(can.payableEdit || can.match || can.buy)
@@ -422,6 +427,7 @@ function findExceptions(p) {
         : []
     const exceptionNames = enumNames(matchLines.map(row => row.exceptionEnumId))
     const requestable = mayRequestRelease(can)
+    const showTexts = matchTextVisible(can)
     const billRowsOut = bills.map(row => {
         const billHolds = holds.filter(hold => hold.invoiceId === row.invoiceId)
         const hold = billHolds[0] || null
@@ -435,14 +441,14 @@ function findExceptions(p) {
                           line.invoiceItemSeqId +
                           ": " +
                           (exceptionNames[line.exceptionEnumId] || line.exceptionEnumId) +
-                          (line.exceptionText ? " (" + line.exceptionText + ")" : "")
+                          (showTexts && line.exceptionText ? " (" + line.exceptionText + ")" : "")
                   )
             : []
         return Object.assign(row, {
             invoiceHoldId: hold?.invoiceHoldId || null,
             reasonText: hold ? reasons[hold.holdReasonEnumId] || hold.holdReasonEnumId : row.matchText,
-            holdComment: hold?.holdComment || "",
-            exceptionText: lineTexts.join("; ") || (match?.staleReason ? match.staleReason : match?.resultText || ""),
+            holdComment: holdCommentOf(hold, can),
+            exceptionText: lineTexts.join("; ") || match?.staleReason || (showTexts && match?.resultText) || "",
             placedText: hold
                 ? [lib.dateText(hold.placedDate), users[hold.placedByUserId] || hold.placedByUserId].filter(Boolean).join(" · ")
                 : "",
@@ -519,7 +525,7 @@ function billDetail(p) {
     const holdRows = holds.map(hold => ({
         invoiceHoldId: hold.invoiceHoldId,
         reasonText: reasons[hold.holdReasonEnumId] || hold.holdReasonEnumId,
-        comment: hold.holdComment || "",
+        comment: holdCommentOf(hold, can),
         placedText: [lib.dateText(hold.placedDate), users[hold.placedByUserId] || hold.placedByUserId]
             .filter(Boolean)
             .join(" · "),
@@ -595,12 +601,12 @@ function billDetail(p) {
             matchColor: match ? resultColors[match.resultEnumId] || "grey-8" : "grey-8",
             matchDetail: match
                 ? (match.staleDate ? "Waiting for re-evaluation: " + (match.staleReason || "a source changed") + ". " : "") +
-                  (match.resultText || "")
+                  (matchTextVisible(can) ? match.resultText || "" : matchResult)
                 : "",
             exceptionRows: matchLines.map(line => ({
                 invoiceItemSeqId: line.invoiceItemSeqId,
                 exceptionText: exceptionNames[line.exceptionEnumId] || line.exceptionEnumId,
-                detail: line.exceptionText || ""
+                detail: matchTextVisible(can) ? line.exceptionText || "" : ""
             })),
             itemRows,
             sourceRows,
