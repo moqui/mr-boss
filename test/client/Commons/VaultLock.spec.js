@@ -276,7 +276,7 @@ feature("a removal the server refuses leaves no key version behind; a manager's 
             const seen = JSON.parse(localStorage.getItem(chainKey))
             await s.lock()
             await s.unlock("the first user's long pass phrase")
-            localStorage.setItem(chainKey, JSON.stringify(Object.assign({}, seen, {key_version: seen.key_version + 1})))
+            localStorage.setItem(chainKey, JSON.stringify(Object.assign({}, seen, {version: seen.version + 1})))
             const restored = {}
             try { await s.openVault(vaultId) } catch (err) { restored.offered = err.olderChain === "here" }
             await s.forgetSeen(vaultId)
