@@ -447,7 +447,7 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
     }
 })
 
-feature("an employee's own pay rate is ended, and their own time's worker rate set, by another payroll editor (SEC-BOS-114)", {
+feature("an employee's own pay rate is ended, and their own time's worker rate set, by another payroll editor", {
     when() {
         const password = "Lantern-quartz-41!"
         const RATE = "mantle.humanres.rate.RateAmount"
