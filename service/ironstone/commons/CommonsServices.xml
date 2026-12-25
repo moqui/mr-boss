@@ -35,11 +35,14 @@ along with this software (see the LICENSE.md file). If not, see
                 label, or names</description></parameter>
             <parameter name="itemLimit" type="Integer"><description>Answer only the first items, in the order of the groups:
                 each item's links take reads of its own. The counts are of all. Default every item</description></parameter>
+            <parameter name="groupLimit" type="Integer"><description>Answer only the first items of each group. Default every
+                item</description></parameter>
+            <parameter name="wholeGroupKey"><description>The key of a group that groupLimit leaves whole</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="dayLabel"/>
             <parameter name="groups" type="List"><parameter name="group" type="Map"><description>key, label, warning, isSource,
-                items</description></parameter></parameter>
+                items, count (of all its items)</description></parameter></parameter>
             <parameter name="failedSources" type="List"><parameter name="failure" type="Map"><description>label, service</description></parameter></parameter>
             <parameter name="approvalCount" type="Integer"/>
             <parameter name="counts" type="Map"><description>overdue, dueToday, laterToday, eventsToday, sourceItems, total</description></parameter>
@@ -143,25 +146,27 @@ along with this software (see the LICENSE.md file). If not, see
                     canStopTimer: kind === 'timer' && !!item.timeEntryId, timeEntryId: item.timeEntryId || null}
             }
             let room = itemLimit == null ? Infinity : Number(itemLimit)
-            const shown = (all, groupOf) => {
-                const items = all.slice(0, room).map((item) => decorate(item, groupOf(item)))
+            const shown = (key, all, groupOf) => {
+                const most = groupLimit == null || key === wholeGroupKey ? room : Math.min(room, Number(groupLimit))
+                const items = all.slice(0, most).map((item) => decorate(item, groupOf(item)))
                 room -= items.length
                 return items
             }
             const builtIn = [['overdue', 'Overdue', true], ['dueToday', 'Due today', false], ['laterToday', 'Later today', false]]
             for (const [key, label, warning] of builtIn) {
                 const all = Array.from(out[key] || [])
-                const items = shown(all, () => key)
+                const items = shown(key, all, () => key)
                 counts[key] = all.length
                 counts.eventsToday += key === 'overdue' ? 0 : all.filter((item) => item.kind === 'event' || item.kind === 'meeting').length
-                groups.push({key: key, label: L(label), warning: warning, isSource: false, items: items})
+                groups.push({key: key, label: L(label), warning: warning, isSource: false, items: items, count: all.length})
             }
             let index = 0
             for (const source of Array.from(out.sourceGroups || [])) {
                 const all = Array.from(source.items || [])
-                const items = shown(all, (item) => item.overdue ? 'overdue' : 'source')
+                const key = 'source' + (index++)
+                const items = shown(key, all, (item) => item.overdue ? 'overdue' : 'source')
                 counts.sourceItems += all.length
-                groups.push({key: 'source' + (index++), label: source.label || source.service, warning: false, isSource: true, items: items})
+                groups.push({key: key, label: source.label || source.service, warning: false, isSource: true, items: items, count: all.length})
             }
             for (const failure of Array.from(out.failedSources || [])) {
                 const builtInFailed = failure.service === 'mantle.work.WorkEffortServices.get#UserTodayItems'

@@ -21,8 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="snxek" title="What is due">
         <element id="e4wvw" kind="table" label="Overdue, Due today, Later today">
             <shows>tasks, events and activities by when they are due, and a group for each app that has something
-                waiting; an app whose items could not be read is named</shows>
-            <interaction>an item opened, or the record it is about</interaction>
+                waiting; an app whose items could not be read is named; the first 50 of each, with the number of all</shows>
+            <interaction>an item opened, or the record it is about; all of a group shown</interaction>
             <link type="designs" ref="story/StartTheDay#a18ik"/>
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>

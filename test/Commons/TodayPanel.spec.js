@@ -95,6 +95,46 @@ feature("an item limit answers the first items of the day, and the counts of all
     },
 })
 
+// each item takes reads of its own: the panel shows the first 50 of a group and says how many there are
+feature("a group of more than 50 shows its first 50, its count and a link to all of it, which shows that group whole", {
+    when() {
+        const ids = Array.from({ length: 60 }, (_, index) => "BOSS_TEST_MANY_" + index)
+        const due = Number(String(ec.user.nowTimestamp)) - 40 * 86400000
+        sys(() => ids.forEach((workEffortId) => {
+            call("create#mantle.work.effort.WorkEffort", { workEffortId, workEffortTypeEnumId: "WetTask", statusId: "WeApproved",
+                workEffortName: workEffortId, ownerPartyId: "ORG_ZIZI_JD", estimatedCompletionDate: due })
+            call("create#mantle.work.effort.WorkEffortParty", { workEffortId, partyId: "EX_JOHN_DOE", roleTypeId: "Assignee", fromDate: due, statusId: "WeptAssigned" })
+        }))
+        try {
+            const limited = (more) => sys(() => call("ironstone.commons.CommonsServices.get#TodayView",
+                Object.assign({ sourceServiceNames: [requestsSource], groupLimit: 1 }, more)))
+            const all = view(), one = limited(), whole = limited({ wholeGroupKey: "overdue" })
+            const sizes = (found) => found.groups.map((group) => group.items.length)
+            const shown = (page) => (page.output.match(/m-today-item/g) || []).length
+            const first = panel(), rest = panel({ wholeGroupKey: "overdue", recordId: "KEPT" })
+            const count = all.groups[0].count
+            return { count, one: sizes(one), whole: sizes(whole), all: sizes(all), counts: one.groups.map((group) => group.count),
+                first, rest, more: shown(rest) - shown(first) }
+        } finally {
+            sys(() => ids.forEach((workEffortId) => {
+                ec.entity.find("mantle.work.effort.WorkEffortParty").condition({ workEffortId }).deleteAll()
+                ec.entity.find("mantle.work.effort.WorkEffort").condition({ workEffortId }).deleteAll()
+            }))
+        }
+    },
+    then({ count, one, whole, all, counts, first, rest, more }) {
+        count >= 60
+        counts == all
+        one == all.map((size) => Math.min(size, 1))
+        whole == [count, ...one.slice(1)]
+        !first.broken && !rest.broken
+        first.output.includes("Show all " + count) && first.output.includes("wholeGroupKey")
+        first.output.includes(">" + count + "</q-badge>")
+        !rest.output.includes("Show all " + count)
+        more == count - 50
+    },
+})
+
 feature("TodayPanel renders in qvt with the groups in order and the approvals line", {
     when() { return panel() },
     then({ status, errors, output, broken }) {

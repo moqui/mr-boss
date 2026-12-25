@@ -30,6 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordEntity"/>
     <parameter name="recordId"/>
     <parameter name="recordTitle"/>
+    <!-- the group shown whole; of the others the first 50 are, as each item takes reads of its own -->
+    <parameter name="wholeGroupKey"/>
 
     <!-- the quick actions: each answers JSON messages, so the page under the tray stays; the service is called in the script so
         that an error is answered too (a JSON answer with errors is a 500 the m-form shows) -->
@@ -96,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (source && source.service && !sources.some((known) => known.service === source.service)) sources.push(source)
             sourceServiceNames = sources
         ]]></script>
-        <service-call name="ironstone.commons.CommonsServices.get#TodayView" in-map="{sourceServiceNames:sourceServiceNames}" out-map="context"/>
+        <service-call name="ironstone.commons.CommonsServices.get#TodayView" in-map="{sourceServiceNames:sourceServiceNames, groupLimit:50, wholeGroupKey:wholeGroupKey}" out-map="context"/>
         <set field="approvalsText" from="approvalCount == 1 ? ec.l10n.localize('1 approval waiting') : ec.resource.expand('${count} approvals waiting', '', {count: approvalCount})"/>
         <set field="hasRecord" from="!!(recordEntity &amp;&amp; recordId)"/>
     </actions>
@@ -159,7 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-center q-mt-sm q-mb-xs">
                     <label type="span" text="${group.label}" style="${group.warning ? 'text-subtitle2 text-warning' : 'text-subtitle2'}"/>
                     <section name="GroupCount" condition="group.items &amp;&amp; group.items.length &gt; 0"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="${group.warning ? 'warning' : 'primary'}"${group.warning ? ' text-color="dark"' : ''}>${group.items.length}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(group.items.length))}}]]></text></render-mode>
+                        <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="${group.warning ? 'warning' : 'primary'}"${group.warning ? ' text-color="dark"' : ''}>${group.count}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(group.items.length))}}]]></text></render-mode>
                     </widgets></section>
                 </container>
                 <!-- in the terminal a list: a row an item, its title opening it (Enter), its actions on F10 -->
@@ -247,6 +249,14 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section-iterate>
                     <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
                 </fail-widgets></section>
+            </widgets></section>
+
+            <!-- the rest of a group with more than its first 50 -->
+            <section name="GroupRest" condition="group.items &amp;&amp; group.count &gt; group.items.length"><widgets>
+                <container style="q-mt-xs">
+                    <link url="." link-type="anchor" text="Show all ${group.count}" dynamic-load-id="m-tray-today"
+                            parameter-map="{wholeGroupKey:group.key, recordEntity:recordEntity, recordId:recordId, recordTitle:recordTitle}"/>
+                </container>
             </widgets></section>
 
             <!-- the quick-add line under Due today: a task due today for the user, on the record given -->
