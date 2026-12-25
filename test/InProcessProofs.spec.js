@@ -152,7 +152,7 @@ const TEXTS = /<text(?=\s)[^>]*\btype="([^"]*)"[^>]*>([^]*?)<\/text>/g
 const ENCODED = /encodeHtml|encodeURIComponent|cleanHtml|JSON\.stringify/
 const LITERALS = String.raw`(?:'[^'<]*'|\d+)`
 const SAFE = [
-    /^[\w.]*(?:Html|Svg|\.svg|printBody|diff\.html|safeBody|labelsJson|seriesJson|donutLabels)(?: \|\| '')?$/,
+    /^[\w.]*(?:Html|Svg|\.svg|printBody|diff\.html|safeBody)(?: \|\| '')?$/,
     /^html\(.*\)$/,
     /^(?:kiosk|door)(?:Lang|Title|Head|Island|Scripts)$/,
     // a color, an icon, a class, a number; a map's color of a status id

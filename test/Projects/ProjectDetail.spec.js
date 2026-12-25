@@ -159,6 +159,7 @@ feature("ProjectDetail renders in qvt with its title row, numbers, tabs and the 
         acmeOverview.output.includes("Customer sign-in")
         acmeOverview.output.includes("Time and budget")
         acmeOverview.output.includes("ProjectChatter")
+        /data: \{labels: \[&quot;[^"']+&quot;\], datasets/.test(acmeOverview.output)
         iron.status == 200
         !iron.broken
         iron.output.includes("Sprint 2 started on time")
