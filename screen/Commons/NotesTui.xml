@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveNote" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.rewrite#Page').parameters({wikiPageId: wikiPageId || null,
-                notesOnly: true, fromText: ec.context.get('pageText_base') ?? '', toText: pageText ?? '', mine: String(mine || '').includes('Y'),
-                versionNote: versionNote || null, versionName: versionName || null}).call() || {}
+                notesOnly: true, fromText: ec.context.get('pageText_base') ?? null, toText: pageText ?? '', mine: String(mine || '').includes('Y'),
+                versionNote: versionNote || null}).call() || {}
             if (!ec.message.hasError() && out.conflict) ec.message.addError([out.conflictText, out.theirText ? ec.l10n.localize('It is now:') + ' "' + out.theirText + '".' : '',
                 ec.l10n.localize('Your text is kept here.')].filter((part) => part).join(' '))
         ]]></script></actions>
@@ -49,10 +49,11 @@ along with this software (see the LICENSE.md file). If not, see
 
     <actions><script><![CDATA[
         const L = (text) => ec.l10n.localize(text)
-        editing = null; editedText = ''
+        editing = null; editedText = ''; mineText = ''
         if (edit) {
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageEdit').parameters({wikiPageId: wikiPageId || null, notesOnly: true}).call()
             if (!ec.message.hasError()) editing = out?.editing
+            mineText = editing?.together ? L('Keep mine where someone changed the same lines') : L('Replace the whole page with mine')
             return
         }
         const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#NotesList').call()
@@ -76,10 +77,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- hemp: mr-boss:outline/Notes#ed2sr -->
                 <form-single name="NotesTuiEditNote" transition="saveNote" map="editing" background-reload-id="NotesTui">
                     <field name="wikiPageId"><default-field><hidden/></default-field></field>
-                    <field name="versionName"><default-field><hidden/></default-field></field>
                     <field name="pageText"><default-field title="Text (markdown)"><text-area rows="12" cols="80" editor-type="md" merge="true"/></default-field></field>
                     <field name="versionNote"><default-field title="What changed (optional)"><text-line size="60"/></default-field></field>
-                    <field name="mine"><default-field title=""><check><option key="Y" text="Keep mine where someone changed the same lines"/></check></default-field></field>
+                    <field name="mine"><default-field title=""><check><option key="Y" text="${mineText}"/></check></default-field></field>
                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                 </form-single>
             </widgets></section>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box><box-header title="${note.title || note.pageName}"/><box-body>
                 <label type="p" style="text-caption m-muted" condition="note.lastChange" text="Changed ${note.lastChange?.dateText || ''}"/>
                 <dynamic-dialog id="NotesTuiEditDialog" button-text="Edit" icon="sym_o_edit" transition="../NotesTui" width="900" title="Edit"
-                        parameter-map="{wikiPageId:note.wikiPageId, edit:'page'}" condition="note.exists"/>
+                        parameter-map="{wikiPageId:note.wikiPageId, edit:'page'}" condition="note.canEditText"/>
                 <label type="p" style="text-caption" condition="editedText" text="${editedText}"/>
                 <markdown-view text="${note.text || ''}" live="true"/>
                 <link url="//Commons/Notes" link-type="anchor" text="All notes"/>

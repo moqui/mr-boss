@@ -43,8 +43,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="savePage" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.rewrite#Page').parameters({wikiPageId: wikiPageId || null,
-                wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', section: section || null, fromText: ec.context.get('pageText_base') ?? '', toText: pageText ?? '', mine: String(mine || '').includes('Y'),
-                versionNote: versionNote || null, versionName: versionName || null}).call() || {}
+                wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', section: section || null,
+                fromText: ec.context.get('pageText_base') ?? null, toText: pageText ?? '', mine: String(mine || '').includes('Y'),
+                versionNote: versionNote || null}).call() || {}
             if (!ec.message.hasError() && out.conflict) ec.message.addError([out.conflictText, out.theirText ? ec.l10n.localize('It is now:') + ' "' + out.theirText + '".' : '',
                 ec.l10n.localize('Your text is kept here.')].filter((part) => part).join(' '))
         ]]></script></actions>
@@ -63,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions><script><![CDATA[
-        editing = null; editSectionList = []
+        editing = null; editSectionList = []; mineText = ''
         // the dialogs of this screen are this screen, where it is mounted; a project's stays that project's
         ownUrl = '../KnowledgeTui'
         editAt = {wikiPageId: wikiPageId || null, wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || null,
@@ -73,7 +74,9 @@ along with this software (see the LICENSE.md file). If not, see
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', section: section || null}).call() || {}
             if (!ec.message.hasError()) {
                 editing = out.editing
-                editSectionList = Array.from(out.sectionList || []).map((one) => ({sectionName: one.section, sectionText: '#'.repeat(Math.max(one.level, 1)) + ' ' + one.section}))
+                mineText = editing?.together ? ec.l10n.localize('Keep mine where someone changed the same lines') : ec.l10n.localize('Replace the whole page with mine')
+                editSectionList = Array.from(out.sectionList || []).map((one) => ({sectionId: one.sectionId, sectionName: one.section,
+                    sectionText: '#'.repeat(Math.max(one.level, 1)) + ' ' + one.section}))
             }
             return
         }
@@ -177,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="KnowledgeTuiEdit" condition="edit"><widgets>
             <section name="KnowledgeTuiEditSections" condition="editing &amp;&amp; edit === 'sections'"><widgets>
                 <section-iterate name="KnowledgeTuiSections" list="editSectionList" entry="part"><widgets>
-                    <container><dynamic-dialog id="KnowledgeTuiSectionDialog" button-text="${part.sectionText}" transition="${ownUrl}" width="900" title="${part.sectionName}"
+                    <container><dynamic-dialog id="KnowledgeTuiSectionDialog_${part.sectionId}" button-text="${part.sectionText}" transition="${ownUrl}" width="900" title="${part.sectionName}"
                             parameter-map="Object.assign({}, editAt, {edit:'page', section:part.sectionName})"/></container>
                 </widgets></section-iterate>
                 <label type="p" style="m-muted" condition="editSectionList.length == 0" text="This page has no headings: edit all of it."/>
@@ -189,10 +192,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
                     <field name="pagePath"><default-field><hidden/></default-field></field>
                     <field name="section"><default-field><hidden/></default-field></field>
-                    <field name="versionName"><default-field><hidden/></default-field></field>
                     <field name="pageText"><default-field title="Text (markdown)"><text-area rows="12" cols="80" editor-type="md" merge="true"/></default-field></field>
                     <field name="versionNote"><default-field title="What changed (optional)"><text-line size="60"/></default-field></field>
-                    <field name="mine"><default-field title=""><check><option key="Y" text="Keep mine where someone changed the same lines"/></check></default-field></field>
+                    <field name="mine"><default-field title=""><check><option key="Y" text="${mineText}"/></check></default-field></field>
                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                 </form-single>
             </widgets></section>
@@ -238,11 +240,11 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <label type="h5" text="${page.title || page.pageName || page.spaceDescription}"/>
             <label type="p" style="text-caption m-muted" condition="changeText" text="Changed ${changeText}"/>
-            <container style="row q-gutter-sm" condition="page.exists &amp;&amp; page.canUpdate &amp;&amp; page.wikiType === 'md'">
+            <container style="row q-gutter-sm">
                 <dynamic-dialog id="KnowledgeTuiEditDialog" button-text="Edit" icon="sym_o_edit" transition="${ownUrl}" width="900" title="Edit"
-                        parameter-map="Object.assign({}, editAt, {edit:'page'})"/>
+                        parameter-map="Object.assign({}, editAt, {edit:'page'})" condition="page.canEditText"/>
                 <dynamic-dialog id="KnowledgeTuiSectionsDialog" button-text="Edit a section" icon="sym_o_toc" transition="${ownUrl}" width="700" title="Edit a section"
-                        parameter-map="Object.assign({}, editAt, {edit:'sections'})" condition="page.wikiPageId"/>
+                        parameter-map="Object.assign({}, editAt, {edit:'sections'})" condition="page.canEditText &amp;&amp; page.wikiPageId"/>
             </container>
             <label type="p" style="text-caption" condition="editedText" text="${editedText}"/>
             <section name="KnowledgeTuiText" condition="page.exists"><widgets>
