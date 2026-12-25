@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <q-banner v-if="conflict" dense rounded class="q-mb-sm" :class="dark ? 'bg-grey-9' : 'bg-orange-1'">
                     <template v-slot:avatar><q-icon name="sym_o_warning" color="warning"></q-icon></template>
-                    {{conflict}}. {{t('Your text is kept here and not saved.')}}
+                    {{conflict}}. {{t('Your text is kept here and not saved.')}} {{t('Saving yours anyway takes out what others wrote since.')}}
                     <template v-slot:action>
                         <q-btn flat dense no-caps color="primary" :label="t('Load the saved text')" @click="reloadNote(true)"></q-btn>
                         <q-btn flat dense no-caps color="negative" :label="t('Save mine anyway')" @click="saveNow(null, true)"></q-btn>
@@ -214,7 +214,7 @@ module.exports = {
     data() {
         return {
             ready: false, notes: [], tags: [], totalCount: 0, tag: null, searchText: '', loadingList: false, listSeq: 0, creating: false,
-            note: null, loadingNote: false, notFound: false, noteSeq: 0, text: '', savedText: '', baseVersion: null, saving: false, savePending: null, saveFailed: false,
+            note: null, loadingNote: false, notFound: false, noteSeq: 0, text: '', savedText: '', baseText: null, baseVersion: null, saving: false, savePending: null, saveFailed: false,
             savedAt: '', conflict: null, newTag: '', linkRecordValue: null, coeditOff: false,
             named: { open: false, note: '' },
             move: { open: false, spaceId: null, spaceOptions: [], parentPath: '', options: [], name: '', busy: false },
@@ -342,6 +342,7 @@ module.exports = {
                 this.note = page;
                 this.savedText = page.text || '';
                 this.text = this.savedText;
+                this.baseText = null;
                 this.baseVersion = page.currentVersionName || null;
                 if (this.focusEditor) {
                     this.focusEditor = false;
@@ -383,8 +384,8 @@ module.exports = {
                 const text = this.text;
                 const title = this.liveTitle;
                 this.saving = true;
-                pending = this.post('saveNote', { wikiPageId: note.wikiPageId, pageText: text, versionNote: versionNote || '', baseVersionName: this.baseVersion || '',
-                    force: force ? 'true' : 'false' }).then((json) => {
+                pending = this.post('saveNote', Object.assign({ wikiPageId: note.wikiPageId, pageText: text, versionNote: versionNote || '', baseVersionName: this.baseVersion || '',
+                    force: force ? 'true' : 'false' }, this.baseText === null || force ? {} : { baseText: this.baseText })).then((json) => {
                     const item = this.notes.find((row) => row.wikiPageId === note.wikiPageId);
                     if (item && !json.conflict) { item.title = title; item.whenText = json.savedText || item.whenText; }
                     // the saved state is the note's that was saved: another note opened since keeps its own
@@ -393,14 +394,32 @@ module.exports = {
                     this.conflict = null;
                     this.saveFailed = false;
                     this.savedText = text;
-                    if (json.currentVersionName) this.baseVersion = json.currentVersionName;
+                    this.baseText = null;
+                    if (json.mergedText != null) this.takeMerged(text, json);
+                    else if (json.currentVersionName) this.baseVersion = json.currentVersionName;
                     this.savedAt = json.savedText || '';
-                    if (this.text !== text) this.saveTimer = setTimeout(() => this.saveNow(null, false), AUTOSAVE_MS);
+                    if (this.dirty) this.saveTimer = setTimeout(() => this.saveNow(null, false), AUTOSAVE_MS);
                 }, () => { if (this.note === note) this.saveFailed = true; });
             }
             pending = pending.finally(() => { if (this.savePending === pending) { this.savePending = null; this.saving = false; } });
             this.savePending = pending;
             return pending;
+        },
+        // The save of text took in what others wrote: that is the note now, and is shown. While more is typed the text stays as it
+        // is, and the next save says what it was made from, or it would take the others' text out.
+        takeMerged(text, { mergedText, mergedVersionName }) {
+            this.baseVersion = mergedVersionName || this.baseVersion;
+            if (this.text !== text) { this.baseText = text; return; }
+            this.savedText = mergedText;
+            this.text = mergedText;
+            const el = document.getElementById('boss-notes-editor');
+            if (!el || el !== document.activeElement || typeof el.selectionStart !== 'number') return;
+            // the caret stays by the words it is at
+            let same = 0;
+            while (same < text.length && text[same] === mergedText[same]) same++;
+            const placeOf = (at) => at <= same ? at : Math.max(same, at + mergedText.length - text.length);
+            const [from, to] = [placeOf(el.selectionStart), placeOf(el.selectionEnd)];
+            this.$nextTick(() => { if (el.value === mergedText) el.setSelectionRange(from, to); });
         },
         flush() { return this.dirty && !this.conflict ? this.saveNow(null, false).catch(() => {}) : Promise.resolve(); },
         // the shared editor did not start: the markdown text, from the last saved version

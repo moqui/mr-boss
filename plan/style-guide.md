@@ -63,7 +63,7 @@ Assist" asks for. §2.8 lists what is new against today's shell; the implementat
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
-│ ≡ [logo▾] IronStone Sales › Orders › SO10023   [Search ⌘K] [+] [Today] [Chat] [Mail] [Msgs] [Notif] [?] [Account] [Assist] │  header
+│ ≡ [logo▾] IronStone Sales › Orders › SO10023   [Search ⌘K] [+] [Today] [Alerts] | [Chat] [Call] [Mail] [?] [Account] [Assist] │  header
 ├──────────────┬──────────────────────────────────────────────────┬──────────┬──────────┤
 │ app drawer   │ canvas (the screen)                              │ tray     │ Assist   │
 │ menu tree    │                                                  │ panel    │ drawer   │

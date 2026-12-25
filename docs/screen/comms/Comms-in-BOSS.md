@@ -7,11 +7,12 @@ see.
 
 ### Internal messages
 
-Beside your mail accounts, the Inbox has your **Internal** messages: **Received**, **Sent**, **Comments on my records**
-and **Archive**, with their own count in the header and on Home. An internal message goes to people here, or to a
-mailbox, with no mail server: in Compose choose the internal identity in From, and To takes people or mailboxes. Each
-person keeps their own read, flag, archive, snooze and labels on it. Internal messages have labels but no folders, and
-go at once: scheduled sending is for email. `g m` goes to them.
+Beside your mail accounts, the Inbox has your **Internal** messages: **Received**, **Sent**, **Comments on my
+records** and **Archive**. The header has one button for mail and messages: its number is your unread mail and
+internal messages together, and its tooltip gives each. Home counts the internal ones by themselves. An internal
+message goes to people here, or to a mailbox, with no mail server: in Compose choose the internal identity in From,
+and To takes people or mailboxes. Each person keeps their own read, flag, archive, snooze and labels on it. Internal
+messages have labels but no folders, and go at once: scheduled sending is for email. `g m` goes to them.
 
 ### Mailboxes
 

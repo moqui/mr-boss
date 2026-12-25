@@ -425,6 +425,33 @@ feature("a new repository's import is an http(s) URL: another repository or a se
     },
 })
 
+// the import runs once the repository is committed, so its failure takes nothing back (a private address is refused before it is asked)
+feature("a new repository whose import fails stays, empty, with a message that says why", {
+    when() {
+        const repositoryId = "bt-import-fails"
+        ec.message.clearAll()
+        const str = ec.screen.makeTest().rootScreen(webroot).render("apps/Projects/Code/Repositories/createRepository",
+            { workEffortId: "IRON", repositoryId, repositoryKind: "db", importUrl: "https://127.0.0.1:9/some/repo.git" }, "post")
+        const texts = Array.from(ec.message.messageInfos || []).map((info) => info.message).join("\n")
+        ec.message.clearAll()
+        const row = sys(() => ec.entity.find("moqui.resource.GitRepository").condition("repositoryId", repositoryId).one())
+        const page = render("apps/Projects/Code/RepositoryDetail/Files", { repositoryId })
+        if (row) sys(() => {
+            ec.entity.find("mantle.work.effort.WorkEffortGitRepository").condition("repositoryId", repositoryId).deleteAll()
+            call("org.moqui.git.GitServices.delete#GitRepository", { repositoryId })
+        })
+        return { errors: str.errorMessages.join(" | "), redirect: String(str.header("Location") || ""), texts, kind: row?.repositoryKind, page }
+    },
+    then({ errors, redirect, texts, kind, page }) {
+        errors == ""
+        redirect.includes("RepositoryDetail?repositoryId=bt-import-fails")
+        kind == "db"
+        texts.includes("Repository bt-import-fails made")
+        texts.includes("The import failed, so the repository is empty: ") && texts.includes("is an internal address")
+        page.status == 200 && !page.broken
+    },
+})
+
 feature("ProjectCode: IRON's repositories, open merge request, recent commits and tags; the palette's Code group; the raw file", {
     when() {
         const tab = render("apps/Projects/Projects/ProjectDetail/Code", { workEffortId: "IRON" })

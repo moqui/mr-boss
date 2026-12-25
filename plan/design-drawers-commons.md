@@ -117,10 +117,10 @@ tab) and of the quick-create dialog, never anything of Assist's own.
 | Search | Opens the palette; Ctrl+K or Cmd+K | Providers of every app (§1.5); Commons and Comms register the ones in §1.5 |
 | Quick create `+` | A `q-menu` of kinds; each opens `Commons/QuickCreate?kind=…` (or Comms' composer) in a dialog, prefilled from the screen context | `<shell-providers><quick-create>` of Commons (task, event, note, contact, request, and activity when a record is in context), Comms (email, chat message, call) and any app |
 | Today | Badge: tasks and activities due today plus overdue; opens the tray panel on Today | `shellCounts.today` from `mantle.party.PartyServices.get#ShellCounts` (new, §19), which the framework finds through the theme value `STRT_SHELL_COUNTS_SERVICE`, over the notification WebSocket topic `shellCounts`; the screen `Commons/Panel/Today` |
+| Alerts | Badge: unread notifications of the **Notifications** inbox plus approvals waiting; the automatic **Updates** inbox (record-update feeds, system messages, job reports; chosen per topic, `NotificationTopic.inboxEnumId`) has no badge and is read in the Alerts tab and the notification center; opens the tray panel on Alerts | `shellCounts.notifications` (`shellCounts.updates` for the Updates count shown in the tab); the screen `Commons/Panel/Notifications` |
 | Chat | Badge: unread rooms and mentions; presence dot; opens the tray panel on Chat | `shellCounts.chat`; the screen `Comms/Panel/Chat` |
-| Mail | Badge: unread email across the user's mail accounts (§12); a link to `Comms/Inbox` (the theme value `STRT_MAIL_SCREEN`), not a panel (initial-design: "async things get a count") | `shellCounts.email` |
-| Messages | Badge: unread internal messages and the mailbox posts delivered to the Inbox (§12), each counted once per user; a link to the Internal account of `Comms/Inbox` (`STRT_MESSAGES_SCREEN`). Below 600 px Mail and Messages are one button with the summed badge, linking to the mail screen | `shellCounts.messages` |
-| Notifications | Badge: unread notifications of the **Notifications** inbox plus approvals waiting; the automatic **Updates** inbox (record-update feeds, system messages, job reports; chosen per topic, `NotificationTopic.inboxEnumId`) has no badge and is read in the Notifications tab and center; opens the tray panel on Notifications | `shellCounts.notifications` (`shellCounts.updates` for the Updates count shown in the tab); the screen `Commons/Panel/Notifications` |
+| Call | Badge: missed calls; opens the tray panel on Call, which starts with a link to the missed calls while there are some; with no Call tab a link to them (`STRT_CALLS_SCREEN`) | `shellCounts.calls`; the screen `Comms/Panel/Dialer` |
+| Mail and messages | One button. Badge: unread email across the user's mail accounts and unread internal messages with the mailbox posts delivered to the Inbox (§12), each counted once per user, added up; the tooltip and label give each count. A link to `Comms/Inbox` (the theme value `STRT_MAIL_SCREEN`), not a panel (initial-design: "async things get a count"); for a user who may not open that, to its Internal account (`STRT_MESSAGES_SCREEN`) with the count of messages alone. The desktop and mobile apps have the same one button | `shellCounts.email`, `shellCounts.messages` |
 | Documentation `?` | As today | Framework |
 | Theme plugins | As today; the My Account counters widget retires | Theme data |
 | Account | Avatar with presence dot; menu: name and user name, **status** (online, away, do not disturb, invisible, custom text with clear-at), Preferences (`Commons/Settings/Preferences`), Account (`Commons/Settings/Account`) (both `<account-menu-item>` providers of Commons), dark mode, the `STRT_HEADER_ACCOUNT_COMP` plugins, re-login, log out | Framework; `UserStatus` (§1.8) |
@@ -128,8 +128,8 @@ tab) and of the quick-create dialog, never anything of Assist's own.
 
 The theme values that name the BOSS screens for the framework frames are seeded by BOSS in
 `data/BossSetupData03CommonsAndPermissions.xml`: `STRT_TRAY_TODAY`, `STRT_TRAY_CHAT`, `STRT_TRAY_NOTIFICATIONS`, `STRT_TRAY_DIALER`
-(`Comms/Panel/Dialer`), `STRT_QUICK_CREATE`, `STRT_MAIL_SCREEN` and `STRT_MESSAGES_SCREEN` (the Mail and Messages counts'
-links, `Comms/Inbox` and `Comms/Inbox?view=internal`), `STRT_CALLS_SCREEN` (the missed calls link,
+(`Comms/Panel/Dialer`), `STRT_QUICK_CREATE`, `STRT_MAIL_SCREEN` and `STRT_MESSAGES_SCREEN` (the links of the button for
+mail and messages, `Comms/Inbox` and `Comms/Inbox?view=internal`), `STRT_CALLS_SCREEN` (the missed calls link,
 `Comms/Calls/History?outcome=missed`), `STRT_CHATTER_SCREEN`,
 `STRT_RECORD_FILES_SCREEN` (these two are how
 the `chatter` and `record-files` elements of style-guide §8 find their Mantle-aware screens,
@@ -247,7 +247,7 @@ Commons" / "Open in Comms" on each tab goes to the full screen.
 **Undocked tabs** (mr-moqui `plans/Terminal-Fancy.md` §10.6). Undock, in the tray's strip, makes the current tab a
 floating window (400 by 560) with the tab's label and its count badge; it leaves the strip, and each tab floats on its
 own. The window's Dock puts it back and opens the tray on it; its Close puts it back in the strip and leaves the tray
-as it was. The header's Today, Chat and Notifications buttons show, raise or hide a floated tab's window in place of
+as it was. The header's Today, Alerts, Chat and Call buttons show, raise or hide a floated tab's window in place of
 opening the tray. A floated tab refreshes as a docked one does (the `shellCounts` topic and its own), keeps its draft
 and scroll, and stays in Assist's reach; its links still open their record in the page. Esc closes the tray, never a
 window. Below 600 px nothing floats.

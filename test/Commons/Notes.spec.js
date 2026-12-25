@@ -115,6 +115,69 @@ feature("a new note starts empty and saves itself as typed; a named version keep
     },
 })
 
+// What an agent or someone else edited in the note's shared document is in no version yet when the text area saves: it goes into that
+// save, and the text area is told, or its next save would take it out.
+feature("a note saved while others' text is in no version yet has that too, and no later save of the text area takes it out", {
+    when() {
+        const created = post("createNote", { title: `Spec merged note ${RUN}` })
+        const wikiPageId = created.json.wikiPageId
+        const start = `# Spec merged note ${RUN}\n\nFirst thought\n`
+        const first = post("saveNote", { wikiPageId, pageText: start, baseVersionName: note(wikiPageId).currentVersionName })
+        sys(() => ec.service.sync().name("org.moqui.resource.CollabServices.edit#CollabPage").parameters({ documentKey: "WikiPage:" + wikiPageId,
+            changeList: [{ insert: "From elsewhere." }] }).call())
+        const typed = start.replace("First", "My first")
+        const merged = post("saveNote", { wikiPageId, pageText: typed, baseVersionName: first.json.currentVersionName })
+        // one that does not know of it goes on from its own text
+        const unaware = post("saveNote", { wikiPageId, pageText: typed + "\nMore\n", baseVersionName: merged.json.currentVersionName })
+        // one that typed on meanwhile says what its text was made from
+        const aware = post("saveNote", { wikiPageId, pageText: typed + "\nMore\n", baseVersionName: merged.json.mergedVersionName, baseText: typed })
+        const now = note(wikiPageId).text
+        // the same line as someone else changed is asked about, not written
+        const clash = post("saveNote", { wikiPageId, pageText: now.replace("From elsewhere.", "Mine."), baseVersionName: aware.json.mergedVersionName,
+            baseText: now.replace("From elsewhere.", "What was here.") })
+        const taken = post("saveNote", { wikiPageId, pageText: now.replace("From elsewhere.\n", ""), baseVersionName: aware.json.mergedVersionName })
+        return { first, typed, merged, unaware, aware, now, clash, taken, last: note(wikiPageId).text }
+    },
+    then({ first, typed, merged, unaware, aware, now, clash, taken, last }) {
+        first.json.mergedText == null
+        merged.errors == ""
+        merged.json.mergedText.includes("My first thought")
+        merged.json.mergedText.includes("From elsewhere.")
+        merged.json.currentVersionName == first.json.currentVersionName
+        merged.json.mergedVersionName != first.json.currentVersionName
+        unaware.json.conflict
+        !aware.json.conflict
+        aware.json.mergedText == now
+        now.includes("From elsewhere.")
+        now.includes("More")
+        clash.json.conflict
+        clash.json.conflictText.includes("the same part")
+        // who was shown it may take it out
+        taken.json.mergedText == null
+        !last.includes("From elsewhere.")
+    },
+})
+
+// A conflict stops the text area's saves and asks its user: any other error is one, and the text area tries again.
+feature("a note's save that fails for anything but another's change is an error and no conflict", {
+    when() {
+        const wikiPageId = post("createNote", { title: `Spec failed note ${RUN}` }).json.wikiPageId
+        const write = bytes => sys(() => {
+            const info = ec.service.sync().name("org.moqui.resource.WikiServices.get#WikiPageInfoById").parameters({ wikiPageId }).call()
+            ec.resource.getLocationReference(info.pageLocation).putBytes(new Uint8Array(bytes))
+        })
+        // a file that is there and cannot be read as text
+        write([0xff, 0xfe, 0x41])
+        const failed = post("saveNote", { wikiPageId, pageText: "Mine\n", baseText: "Before\n" })
+        write([0x41])
+        return { failed }
+    },
+    then({ failed }) {
+        failed.errors.includes("not read")
+        !failed.json?.conflict
+    },
+})
+
 feature("pin, tags and a linked request on a note; the list follows", {
     when() {
         const pinned = post("setPinned", { wikiPageId: made.noteId, pinned: "true" })

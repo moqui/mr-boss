@@ -242,7 +242,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>Repositories' and ProjectCode's NewRepository: a repository of a project (mantle.work.GitServices.create#ProjectRepository,
             with the organization's repository defaults), for those who manage the project; without a project, for
             administrators only (a GitRepository row and init#GitRepository). importUrl, for a database repository, copies a
-            branch with its history from a URL (import#GitRepository).</description>
+            branch with its history from a URL once the repository is committed (import#NewRepository): one that fails is a
+            warning, and the repository stays, empty.</description>
         <in-parameters>
             <parameter name="workEffortId"/>
             <parameter name="repositoryId"/>
@@ -280,10 +281,39 @@ along with this software (see the LICENSE.md file). If not, see
             if (importUrl) {
                 const kind = ec.entity.find('moqui.resource.GitRepository').condition('repositoryId', repositoryId).one()?.repositoryKind
                 if (kind !== 'db') { ec.message.addError(ec.l10n.localize('Only a repository in the database imports from a URL')); return }
-                ec.service.sync().name('org.moqui.git.GitServices.import#GitRepository').parameters({repositoryId, source: String(importUrl).trim()}).disableAuthz().call()
-                if (ec.message.hasError()) return
+                // once it is committed: the fetch and its malware scan may outlast this transaction
+                ec.service.special().name('ironstone.projects.CodeServices.import#NewRepository')
+                        .parameters({repositoryId, importUrl: String(importUrl).trim()}).runOnCommit()
             }
             message = ec.resource.expand('Repository ${repositoryId} made', '', {repositoryId})
+        ]]></script></actions>
+    </service>
+    <service verb="import" noun="NewRepository" allow-remote="false" transaction="ignore">
+        <description>The import of a repository just made (create#Repository), which runs once that is committed: the fetch and
+            the malware scan take as long as they take, and import#GitRepository writes in a transaction of its own. One that
+            fails is a warning for the person who made the repository, which stays, empty.</description>
+        <in-parameters>
+            <parameter name="repositoryId" required="true"/>
+            <parameter name="importUrl" required="true"/>
+        </in-parameters>
+        <actions><script><![CDATA[
+            ec.message.pushErrors()
+            let failure = null
+            try {
+                // authorization disabled takes an https URL of a public address alone (create#Repository checked who asks)
+                ec.service.sync().name('org.moqui.git.GitServices.import#GitRepository').parameters({repositoryId, source: importUrl}).disableAuthz().call()
+                if (ec.message.hasError()) failure = ec.message.errorsString
+            } catch (e) {
+                failure = String(e.message || e)
+            } finally {
+                ec.message.clearErrors()
+                ec.message.popErrors()
+            }
+            if (failure) {
+                // the address may hold a password: the import's own reason leaves that out
+                ec.logger.warn(`The import into new git repository ${repositoryId} failed: ${failure}`)
+                ec.message.addMessage(ec.resource.expand('The import failed, so the repository is empty: ${failure}', '', {failure}), 'warning')
+            }
         ]]></script></actions>
     </service>
     <service verb="link" noun="Repository">

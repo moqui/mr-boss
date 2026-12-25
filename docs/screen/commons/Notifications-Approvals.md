@@ -6,12 +6,12 @@ your own notifications only.
 
 ### The two inboxes
 
-- **Notifications** holds mentions, assignments, approvals and reminders. The header's Notifications button counts its
+- **Notifications** holds mentions, assignments, approvals and reminders. The header's **Alerts** button counts its
   unread ones, the approvals waiting among them.
 - **Updates** holds what comes on its own: record updates, system messages and job reports. It has no badge in the
   header; its unread count shows beside it.
 
-The header button opens the side panel's Notifications tab, with a toggle between the two inboxes, the chips of
+The header button opens the side panel's Alerts tab, with a toggle between the two inboxes, the chips of
 reasons and apps, **Approvals waiting**, **Unread** and **Earlier** (those of the last 7 days you have read). Mark all
 read and the notification settings are there too; **Open in Commons** opens the full list. A reminder of a task or
 event has **Snooze** on its row: 10 minutes, 1 hour or tomorrow at the same time. It marks the reminder read, and the
