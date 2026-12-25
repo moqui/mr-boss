@@ -969,7 +969,8 @@ function generatePassword(length) {
     while (out.length < length) for (const b of randomBytes(length * 2)) { if (b < limit && out.length < length) out.push(alphabet[b % alphabet.length]); }
     return out.join('');
 }
-/** What is wrong with a password or passphrase, in the user's words; empty when it passes (§3.5, §3.11: length and common words). */
+/** What is wrong with a password or passphrase, in the user's words; empty when it passes (§3.5, §3.11: length and common words).
+ * The same rule as moqui-vault's passphrase_problem, which `moqui vault` asks: change both. */
 function passwordProblem(value, username) {
     const text = String(value || '');
     if (!text) return t('Enter one');
