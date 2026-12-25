@@ -8,7 +8,8 @@ runs lists the runs with their bank account, pay date, total, progress and statu
 
 - **Proposed**: the run is being prepared; its bills can be changed.
 - **Approved**: a finance approver approved the bills and amounts as they stand. Changing the selection, or a change
-  to a paid supplier's bank details, sends the run back to Proposed, and the header says why.
+  to a paid supplier's bank details (an account changed, added, removed or given an end date), sends the run back to
+  Proposed, and the header says why.
 - **Executed**: every payment of the run is made and applied.
 - **Cancelled**: cancelled before it was executed.
 
@@ -39,6 +40,10 @@ The totals are To pay, Bills, Discounts taken, Left out and Failed. Bills in the
 the bank account it pays to, due date, open amount, discount and the date the discount is open through, the amount to
 pay and, once executed, its payment (with the check number) and result. Leave out takes a bill out of the run with a
 reason; Put back returns one you left out.
+
+Until an ACH run is executed, the header counts the suppliers whose bank account changed since they were last paid, and
+each of their bills says so under Pays to, with the date of that payment. Check such an account with the supplier before you
+approve the run.
 
 More holds Refresh selection (selects the due bills again), Download bank file (the same file each time it is
 downloaded), Import bank returns and Cancel run with a reason.

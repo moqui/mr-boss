@@ -194,6 +194,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     text="Approval voided: ${run.approvalVoidReason}"/>
                             <label type="p"
                                     style="text-caption text-warning"
+                                    condition="run.changedBankCount"
+                                    text="Suppliers whose bank account changed since they were last paid: ${run.changedBankCount}"/>
+                            <label type="p"
+                                    style="text-caption text-warning"
                                     condition="run.statusId == 'PrunApproved' &amp;&amp; run.executionMessage"
                                     text="Execution not finished: ${run.executionMessage}"/>
                         </container>
@@ -354,6 +358,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <header-field title="Pays to"/>
                                 <default-field>
                                     <display/>
+                                    <label style="text-caption text-warning" condition="bankChanged"
+                                            text="Account changed since the payment of ${lastPaidDateText}"/>
                                 </default-field>
                             </field>
                             <field name="dueDateText">
