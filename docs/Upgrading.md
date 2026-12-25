@@ -215,3 +215,15 @@ moqui load location=runtime/components/addon/mr-boss/data/BossSetupData06Commerc
 ```
 
 They write those sets and their groups as shipped, so redo a deployment's own changes to them afterwards.
+
+## Another person approves a raise of a budget (December 2026)
+
+A revision that raises an approved budget's total waits on the budget until a finance approver who wrote none of it approves it, and
+other decisions ask for a second person too (mr-mantle `docs/Upgrading.md`, What waits for another person now). With the server
+stopped, load the grants and the links of the notices, after Mantle's file:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupData.xml
+```
+
+It writes Accounting's groups and topics as shipped, so redo a deployment's own changes to them afterwards.

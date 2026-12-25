@@ -39,7 +39,8 @@ the date it applies from and a note; a transfer or a separation needs a **Why**.
 with no manager, the units left with no lead and the account) and **Who decides**.
 
 A manager change, a leave and a return are applied with **Apply**; your own manager is changed by another HR editor, here
-and on the org chart. A transfer and a separation **Ask for approval**:
+and on the org chart, and hiring yourself names none. Where you are the only HR editor, an administrator changes it, or gives
+a second person the right for a day; the same holds for your own pay rate and payroll. A transfer and a separation **Ask for approval**:
 the person's manager decides unless the employer's approval rules name someone else, and the last approval applies it.
 The record's **Employment changes** lists each with its state: **Waiting for approval**, **Applied**, **Refused**,
 **Superseded by a change** or **Withdrawn**. An approver may **Approve** or **Refuse** there (with a reason; the
