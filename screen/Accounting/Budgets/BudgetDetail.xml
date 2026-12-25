@@ -41,7 +41,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <message type="info">The revision raises the approved total of budget ${budgetId}: it waits for another person's approval, and the budget keeps its amounts until then</message>
                 </then><else>
                     <message type="success">Budget ${budgetId} revised (revision ${Number(revised.revisionSeqId)})</message>
-                    <if condition="revised.endedWaiting">
+                    <if condition="revised.joinedWaiting">
+                        <message type="info">What was left of the revision that waited for approval took effect with it, within the approved total; who asked for it is told</message>
+                    </if>
+                    <if condition="revised.endedWaiting &amp;&amp; !revised.joinedWaiting">
                         <message type="info">The revision that waited for approval has ended; who asked for it is told and may ask again</message>
                     </if>
                 </else></if>

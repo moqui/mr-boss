@@ -36,7 +36,8 @@ The budget shows each account's amount for the period and by sub period.
   Approvals, and one who wrote none of it chooses Approve revision, or Refuse with a reason. The budget keeps its amounts
   until then. A further raise joins the revision that waits, and it is asked again with everyone's reasons. A change that
   stays within the approved total takes effect at once and ends the waiting revision; who asked for it is told and may ask
-  again on the new amounts. A budget editor can Withdraw it. Where
+  again on the new amounts. A change that takes back so much of the waiting revision that the rest is within the approved total
+  takes effect with that rest and everyone's reasons, and who asked is told so. A budget editor can Withdraw it. Where
   self approval is turned on, a person who may both edit and approve budgets revises at once.
 
 More holds the approved PDF, the budget variance, Add party, Close budget and Cancel budget, each closing or cancelling
