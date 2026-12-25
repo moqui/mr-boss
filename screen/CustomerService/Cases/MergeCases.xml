@@ -70,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="keptCase" from="targetOut?.detail?.theCase || null"/>
         <set field="mergeCheckErrors" from="[]"/>
         <set field="mergeError" from="null"/>
+        <set field="previewOut" from="null"/>
         <!-- the preview of the cases chosen, each checked as the user's first -->
         <if condition="keptCase &amp;&amp; mergeSourceList.length">
             <script><![CDATA[
@@ -92,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>{
                     const probed = ec.service.sync().name('mantle.request.SupportCaseServices.preview#MergeCases').requireNewTransaction(true)
                             .parameters({targetRequestId:mergeTarget, sourceRequestIds:mergeSourceList}).call()
-                    if (probed != null) previewOut = Object.assign({}, previewOut || {}, probed)
+                    if (probed != null) previewOut = Object.assign({}, probed)
                 }</script>
                 <set field="mergeError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
                 <script>ec.message.clearErrors()</script>

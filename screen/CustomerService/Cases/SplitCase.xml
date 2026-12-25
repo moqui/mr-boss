@@ -86,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="sourceCase" from="sourceOut?.detail?.theCase || null"/>
         <set field="splitError" from="null"/>
+        <set field="previewOut" from="null"/>
         <if condition="sourceCase">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
@@ -93,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                         .parameters({requestId:requestId, communicationEventIds:splitChosen.communicationEventIds,
                         recordKeys:splitChosen.recordKeys, workEffortIds:splitChosen.workEffortIds,
                         requestContentIds:splitChosen.requestContentIds}).call()
-                if (probed != null) previewOut = Object.assign({}, previewOut || {}, probed)
+                if (probed != null) previewOut = Object.assign({}, probed)
             }</script>
             <set field="splitError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
             <script>ec.message.clearErrors()</script>
