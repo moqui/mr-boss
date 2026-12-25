@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     notes, pinned first, the note open (wikiPageId) with its text, and a form for a new note. The same services as Notes.qvue
     (KnowledgeServices get#NotesList, get#PageView with the same isMyNotes check as its note transition, create#Note), over the
     user's own notes space: another user's note is not found. A note being written in another window of the user's is shown as it is
-    written (get#PageLive), and is edited as Markdown in a dialog of this screen (edit), saved with rewrite#Page. Tags, history,
+    written (get#PageLive), and is edited as Markdown in a dialog of this screen (edit), saved with save#PageText. Tags, history,
     formatted editing and moving a note are the browser's. -->
 <!-- hemp: mr-boss:outline/Notes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/Notes#ed2sr -->
     <transition name="saveNote" method="post">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.rewrite#Page').parameters({wikiPageId: wikiPageId || null,
+            const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.save#PageText').parameters({wikiPageId: wikiPageId || null,
                 notesOnly: true, fromText: ec.context.get('pageText_base') ?? null, toText: pageText ?? '', mine: String(mine || '').includes('Y'),
                 versionNote: versionNote || null}).call() || {}
             if (!ec.message.hasError() && out.conflict) ec.message.addError([out.conflictText, out.theirText ? ec.l10n.localize('It is now:') + ' "' + out.theirText + '".' : '',

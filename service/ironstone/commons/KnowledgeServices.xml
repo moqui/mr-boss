@@ -409,7 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="PageEdit" allow-remote="false">
         <description>A page, or one section of it, for an editor of its own (the terminal's): the text as it is now, with what others
-            are writing in it, for a user who may change it, refused with the words of save#Page. rewrite#Page takes what the user
+            are writing in it, for a user who may change it, refused with the words of save#Page. save#PageText takes what the user
             made of it.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
@@ -452,7 +452,7 @@ along with this software (see the LICENSE.md file). If not, see
                 versionName: ref.pageReference.supportsVersion() ? ref.pageReference.getCurrentVersion()?.versionName ?? null : null, together: together}
         ]]></script></actions>
     </service>
-    <service verb="rewrite" noun="Page" allow-remote="false">
+    <service verb="save" noun="PageText" allow-remote="false">
         <description>Saves what the user made of the text get#PageEdit gave, as a new version. It is put into the page as it is now,
             so what others wrote meanwhile stays, those who have the page open see it at once, and the version has what they
             wrote too. Where someone changed the same lines nothing is written, but for mine: conflict is true, conflictText says

@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     Knowledge.qvue (KnowledgeServices get#KnowledgeSetup, get#PageView, get#PageChildren), which ask the wiki's own access
     rule first: a page the user may not view is not found. While others edit the page its text is theirs as they write it, and the
     screen follows them (get#PageLive, markdown-view's live). Who may change the page edits it, or a section of it, as Markdown in a
-    dialog of this screen (edit, section), saved with rewrite#Page. History, reviews, files, formatted editing, and where others are
+    dialog of this screen (edit, section), saved with save#PageText. History, reviews, files, formatted editing, and where others are
     in the text are the browser's.
     The project mode (impl-projects.md P11): ProjectDetail mounts this screen as its hidden KnowledgeTui beside its Docs tab
     (Knowledge.xml), so its always-actions put the project in projectTabId and inProjectDetail. Then the space is the project's
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/KnowledgePages#ecn11 -->
     <transition name="savePage" method="post">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.rewrite#Page').parameters({wikiPageId: wikiPageId || null,
+            const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.save#PageText').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', section: section || null,
                 fromText: ec.context.get('pageText_base') ?? null, toText: pageText ?? '', mine: String(mine || '').includes('Y'),
                 versionNote: versionNote || null}).call() || {}

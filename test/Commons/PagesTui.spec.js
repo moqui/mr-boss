@@ -1,5 +1,5 @@
 // The pages of Knowledge and the notes in a terminal (screen/Commons/KnowledgeTui.xml and NotesTui.xml, service/ironstone/commons/
-// KnowledgeServices.xml get#PageLive, get#PageEdit, rewrite#Page): a page someone writes is read as they write it, with who they are;
+// KnowledgeServices.xml get#PageLive, get#PageEdit, save#PageText): a page someone writes is read as they write it, with who they are;
 // who may change it saves their own text of it, or of a section, with what others wrote meanwhile in it; where both changed the same
 // lines nothing is written until they say so. Bob Developer, who may only read the handbook, is told what the browser tells him.
 // Run: ./moq test mr-boss --spec PagesTui
