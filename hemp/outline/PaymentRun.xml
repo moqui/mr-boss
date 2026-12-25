@@ -78,6 +78,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#a9fqb"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#downloadFile:post"/>
         </element>
+        <element id="eq4nf" kind="button" label="Write a new bank file">
+            <interaction>shown after the run's bank file was cancelled, to those who may both execute and approve runs; it
+                names the number and the total of the payments</interaction>
+            <response>a new file pays them; until then the page says who cancelled the first and when, the download gives
+                nothing and the run is not resumed</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#a9fqb"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#writeNewFile:post"/>
+        </element>
         <element id="epdk7" kind="form" label="Import bank returns">
             <interaction>the bank's file of returned transfers</interaction>
             <response>the bills of a returned payment are open again, with the bank's reason</response>

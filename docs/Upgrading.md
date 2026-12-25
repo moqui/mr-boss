@@ -57,7 +57,7 @@ load.
 
 ## The payments a run's bank file left out (December 2026)
 
-**Release the payments left out** on a payment run needs the grant of its service: with the server stopped, load
+**Release the payments left out** and **Write a new bank file** on a payment run need the grants of their services: with the server stopped, load
 `data/BossAccountingSetupData.xml` as shown under A project's Requirements tab. A new database needs nothing.
 
 ## A project's purchase requests (December 2026)

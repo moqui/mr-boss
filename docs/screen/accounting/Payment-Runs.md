@@ -34,7 +34,7 @@ calls for:
   are not paid again.
 - **Release the payments left out**: shown to treasury when the bank file leaves a payment out (see Execution and returns).
 
-Approve run, Execute run, Resume execution and the first download of the bank file ask for your password when you signed in
+Approve run, Execute run, Resume execution, Write a new bank file and the first download of the bank file ask for your password when you signed in
 more than five minutes ago.
 
 The totals are To pay, Bills, Discounts taken, Left out and Failed. Bills in the run lists each bill with its supplier,
@@ -60,8 +60,15 @@ payments, then Resume execution, and propose another run for the bills. The same
 to an account whose routing number is not nine digits, or that waits for another person's approval: its bills say why, and a payment that
 waits loses its request when it is released.
 
-When a finance approver cancels the run's bank file on the bank account's page, its payments are open again and keep their posting.
-Resume execution, or Download bank file on an executed run, writes a new file with them.
+When a finance approver cancels the run's bank file on the bank account's page, its payments are open again and keep their posting,
+and nothing pays them until a new file is written. The run says who cancelled the file and when and which payments are in no bank file,
+Download bank file gives none, and the execution is not resumed. **Write a new bank file** names the number and total of the payments and
+writes it. It takes someone who may both execute and approve payment runs, such as an accounting administrator, and a sign-in of the last
+five minutes. Then resume an execution that did not finish. A payment whose supplier changed the account meanwhile is not in that file:
+give it the current account, and make a file from the bank account's page.
+
+Cancel a bank file only when the bank does not have it. Its payments go in the next file, so a file that was uploaded would be paid twice.
+One that the bank has answered is not cancelled.
 
 Import bank returns takes the bank's NACHA return file, or its pasted contents. A returned payment is declined, its
 posting reversed, its bills marked Returned with the bank's reason and the discount credits on them cancelled.
