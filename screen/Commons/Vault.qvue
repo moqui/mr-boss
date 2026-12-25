@@ -66,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-tooltip v-if="!S.config.recoveryHolder">{{t('Making a recovery key needs the vault recovery permission, which an administrator grants through a group.')}}</q-tooltip></q-btn>
         </div>
         <div class="text-body2 m-muted q-mb-md">{{t('The organization\'s recovery keys give a member of a shared vault with recovery on their vault back after they lost both their key passphrase and their recovery code. Each key is split among its holders: a recovery takes as many of them as the key needs, each in their own browser. A key used for a recovery can be rebuilt whole in one browser, so it is replaced once the recovery ends; until then it still recovers the vaults that list it.')}}</div>
+        <div v-if="!S.config.recoveryHolder" class="text-body2 m-muted q-mb-md">{{t('You see the keys of your own vaults and those you can turn recovery on with. All of them show with the vault recovery permission.')}}</div>
         <div v-if="!S.recoveryKeys.length" class="text-body2 m-muted q-pa-md">{{t('No recovery keys yet.')}}</div>
         <q-list v-else bordered separator class="rounded-borders boss-vault-recovery-keys">
             <q-item v-for="key in S.recoveryKeys" :key="key.recoveryKeyId" :data-key="key.recoveryKeyId">
@@ -76,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-chip v-else dense square class="m-tonal text-positive q-my-none">{{t('Active')}}</q-chip>
                     </q-item-label>
                     <q-item-label caption>{{keptFor(key)}} · {{fill(t('Made by {name}'), {name: nameOf(key.record.maker_user_id)})}}<span v-if="key.usedDate"> · {{t('Used')}} {{dateText(key.usedDate)}}</span></q-item-label>
-                    <q-item-label caption>{{t('Holders')}}: <span v-for="(holder, i) in key.holders" :key="holder.userId">{{i ? ', ' : ''}}{{nameOf(holder.userId)}}<span v-if="!holder.keyActive" class="text-warning"> ({{t('key replaced: their share no longer opens')}})</span></span></q-item-label>
+                    <q-item-label v-if="key.holders.length" caption>{{t('Holders')}}: <span v-for="(holder, i) in key.holders" :key="holder.userId">{{i ? ', ' : ''}}{{nameOf(holder.userId)}}<span v-if="!holder.keyActive" class="text-warning"> ({{t('key replaced: their share no longer opens')}})</span></span></q-item-label>
                     <q-item-label caption class="m-muted">{{key.recoveryKeyId}}</q-item-label>
                 </q-item-section>
                 <q-item-section side>
