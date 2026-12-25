@@ -65,6 +65,24 @@ feature(
     "SatisfactionResults shows the demo answer and its counts (qvt); ResponseDetail reads it as answered; Home measures CSAT",
     {
         when() {
+            // an answer on a case of the restricted Privacy queue, which the administrator is of the team of and the manager is not
+            const form = demoForm()
+            system(() => {
+                const response = ec.entity.makeValue("moqui.screen.form.FormResponse")
+                response.setAll({formResponseId: "BOSS_CS_SPEC_FRP_PRIV", formId: form.formId, responseDate: ec.user.nowTimestamp}).create()
+                ec.entity.makeValue("mantle.party.FormInvitation").setAll({
+                    formInvitationId: "BOSS_CS_SPEC_FIN_PRIV", formId: form.formId, organizationPartyId: ids.organizationId,
+                    recordEntityName: "mantle.request.Request", recordId: ids.privacyCaseId, invitationKey: "BOSS_CS_SPEC_FIN_PRIV",
+                    statusId: "FinResponded", createdDate: ec.user.nowTimestamp, responseDate: ec.user.nowTimestamp, score: 1,
+                    formResponseId: "BOSS_CS_SPEC_FRP_PRIV"
+                }).create()
+            })
+            const privacy = username => asUser(username, () => ({
+                listed: invoke(B + "find#CaseResponses", {appRoot: "CustomerService", formId: form.formId}).rows
+                    .some(row => row.requestId == ids.privacyCaseId),
+                refused: lib.refusal(B + "get#CaseResponse", {appRoot: "CustomerService", formResponseId: "BOSS_CS_SPEC_FRP_PRIV"})
+            }))
+            const restricted = {team: privacy(users.admin), other: privacy(users.manager)}
             const found = asUser(users.manager, () => invoke(B + "find#CaseResponses", {appRoot: "CustomerService"}))
             const answered = found.rows.find(row => row.scoreText == "4 / 5")
             const page = asUser(users.manager, () => lib.page("Reports/SatisfactionResults", {}))
@@ -74,9 +92,11 @@ feature(
             const dashboard = asUser(users.manager, () =>
                 invoke("ironstone.customerservice.ReportingServices.get#ServiceDashboard", {appRoot: "CustomerService"})
             )
-            return {found, answered, page, detail, csat: dashboard.measures.find(measure => measure.key == "csat")}
+            return {restricted, found, answered, page, detail, csat: dashboard.measures.find(measure => measure.key == "csat")}
         },
-        then({found, answered, page, detail, csat}) {
+        then({restricted, found, answered, page, detail, csat}) {
+            restricted.team.listed == true && restricted.team.refused == ""
+            restricted.other.listed == false && restricted.other.refused.includes("RECORD_UNAVAILABLE")
             found.formId == demoForm().formId
             found.periodOptions.length >= 1
             answered.commentText.includes("The new filter came the next day")

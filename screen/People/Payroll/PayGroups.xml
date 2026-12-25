@@ -68,6 +68,9 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.PayrollSetupServices.find#Groups" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
         <script>ec.message.clearErrors()</script>
+        <set field="previewed" from="null"/>
+        <set field="opened" from="null"/>
+        <set field="previewError" from="null"/>
         <if condition="payrollGroupId &amp;&amp; found?.groups">
             <service-call name="mantle.humanres.PayrollSetupServices.find#Groups" out-map="opened" transaction="force-new" ignore-error="true"
                     in-map="{payrollGroupId:payrollGroupId}"/>
@@ -77,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>{
                     const probed = ec.service.sync().name('mantle.humanres.PayrollSetupServices.prepare#Periods').requireNewTransaction(true)
                             .parameters({payrollGroupId:payrollGroupId, periodCount:previewCount, preview:true}).call()
-                    if (probed != null) previewed = Object.assign({}, previewed || {}, probed)
+                    if (probed != null) previewed = Object.assign({}, probed)
                 }</script>
                 <script>previewError = ec.message.errorsString; ec.message.clearErrors()</script>
             </if>

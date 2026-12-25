@@ -47,12 +47,13 @@ along with this software (see the LICENSE.md file). If not, see
         }</script>
         <set field="firstDay" from="ec.l10n.format(loadRange.from || ec.user.nowTimestamp, 'yyyy-MM-dd')"/>
         <set field="theBucket" from="['day', 'week'].includes(bucket) ? bucket : 'range'"/>
+        <set field="load" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('mantle.work.ProductionPlanningServices.get#WorkCenterLoad').requireNewTransaction(true)
                     .parameters({plantFacilityId:plant, text:text, bucket:theBucket == 'range' ? null : theBucket,
                     pageIndex:pageIndex, fromDate:loadRange.from, thruDate:loadRange.thru}).call()
-            if (probed != null) load = Object.assign({}, load || {}, probed)
+            if (probed != null) load = Object.assign({}, probed)
         }</script>
         <set field="loadError" from="load ? '' : ec.message.getErrorsString()"/>
         <script>ec.message.clearErrors()</script>

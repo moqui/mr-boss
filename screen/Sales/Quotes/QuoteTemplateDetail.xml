@@ -43,12 +43,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="tp" from="detail?.template || {}"/>
         <set field="templateLines" from="detail?.lines || []"/>
         <set field="templateHistory" from="detail?.history || []"/>
+        <set field="previewOut" from="null"/>
+        <set field="previewRefusal" from="null"/>
         <if condition="recordFound">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.order.SalesQuoteServices.preview#QuoteTemplate').requireNewTransaction(true)
                         .parameters({orderId:orderId, customerPartyId:(previewCustomerPartyId || null), validDate:(previewDate || null)}).call()
-                if (probed != null) previewOut = Object.assign({}, previewOut || {}, probed)
+                if (probed != null) previewOut = Object.assign({}, probed)
             }</script>
             <set field="previewRefusal" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^(Error: )?([A-Z_]+: )/, '') : ''"/>
             <script>ec.message.clearErrors()</script>

@@ -86,7 +86,7 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
         link.includes("notChanged=HIRE-1")
         [quick, hire] == [7, 5]
         moved == [2, 0, "ACME", top, "ACME", null]
-        away == [[true, true], [true, false], `1 not: ${top}: the project is of another organization`]
+        away == [[true, true], [true, false], `1 not: ${top}: Project BOSS_TEST_RETAIL is of another organization; ${top} moves only to a project of its own`]
         [late, lateLabels] == ["1 work item changed", "BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI"]
         timed == [["", "list=mine"], ["", "list=mine"]]
     },

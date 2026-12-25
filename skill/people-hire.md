@@ -24,7 +24,8 @@ person's own in their self-service.
    from their drop-downs; only what the employer has is offered.
 4. Next. Confirm hire shows the plan and anything to settle first (a person already employed there, a seat taken, a
    manager who is not an employee). Read the findings to the user; an account request proposes IronStone BOSS users and
-   employee self-service, which the user may leave or change.
+   employee self-service, which the user may leave or change. For a person already known it shows the address on their
+   record, which the user confirms as the person's own.
 5. Do not press Hire. Tell the user the hire is ready to review and that they press Hire themselves.
 
 ## After

@@ -801,6 +801,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     type="danger" width="520" title="${withdrawText}: the ${changeText.toLowerCase()} of ${overview.personName}"
                                                     condition="canWithdraw">
                                                 <label type="p" text="${changeText} from ${effectiveDateText} never takes effect; the employment stays as it is now."/>
+                                                <label type="p" condition="changeKindEnumId == 'EckSeparation'" text="An invitation to an account that the separation ended is not given back: if they still need one, invite them again from Admin's Invitations."/>
                                                 <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
                                                 <form-single name="WithdrawChange" transition="withdrawChange"
                                                         map="{partyId:partyId, partyRelationshipId:record.partyRelationshipId, employmentChangeId:employmentChangeId}">

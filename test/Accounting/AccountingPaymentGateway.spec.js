@@ -31,6 +31,29 @@ function promised(amount = "40", gateway = {}) {
         ...gateway
     }).paymentId
 }
+// A gateway that cannot be asked, and a customer's method at it.
+function noLookup(paymentGatewayConfigId, services = {}) {
+    app.call("create#mantle.account.method.PaymentGatewayConfig", {
+        paymentGatewayConfigId,
+        paymentGatewayTypeEnumId: "PgtTest",
+        description: "Test gateway with no lookup",
+        authorizeServiceName: "mantle.account.PaymentTestServices.alwaysApprove#PaymentAuthorization",
+        ...services
+    })
+    app.call("create#mantle.account.method.PaymentGatewayOrganization", {
+        paymentGatewayConfigId,
+        organizationPartyId: org,
+        fromDate: "1970-01-01T00:00:00Z",
+        disabled: "N"
+    })
+    const {paymentMethodId} = app.call("create#mantle.account.method.PaymentMethod", {
+        ownerPartyId: app.ids.paymentPartyId,
+        paymentMethodTypeEnumId: "PmtBankAccount",
+        fromDate: "1970-01-01T00:00:00Z",
+        paymentGatewayConfigId
+    })
+    return {paymentGatewayConfigId, paymentMethodId}
+}
 // Review and confirm one action as the screen does: the dialog's input, then the confirm form's operation key.
 function act(paymentId, action, extra = {}) {
     const input = screen().execute(
@@ -142,6 +165,46 @@ feature("treasury reviews and confirms an authorization and a capture; the revie
 })
 
 // PaymentDetail's header with its gateway primary action (Authorize payment) is on AccountingPayments' render.
+feature("a capture of a payment whose gateway took another amount is offered, reviewed and recorded for that amount", {
+    when() {
+        const captureServiceName = "mantle.account.PaymentTestServices.alwaysApprove#PaymentCapture"
+        const paymentId = promised("40", noLookup("BOSS_ACCT_GW_TOOK", {captureServiceName}))
+        return app.asUser("finance.treasury", () => {
+            act(paymentId, "authorize")
+            // the gateway was found to have taken another amount
+            ec.artifactExecution.disableAuthz()
+            ec.entity
+                .find("mantle.account.method.PaymentGatewayResponse")
+                .condition({paymentId})
+                .updateAll({takenThereDate: ec.user.nowTimestamp, takenThereAmount: 28})
+            ec.artifactExecution.enableAuthz()
+            const {gatewayActionRows} = screen().execute("detail", {organizationPartyId: org, paymentId}).financePayment
+            const offered = Array.from(gatewayActionRows, row => row.action + " " + toDecimal(row.amount).toNumber())
+            const preview = app.call(
+                native + "preview#PaymentGatewayAction",
+                screen().execute("gatewayActionInput", {
+                    organizationPartyId: org,
+                    paymentId,
+                    action: "capture",
+                    reason: "Seen there"
+                })
+            )
+            const {paymentReview} = app.call("ironstone.accounting.PaymentScreenServices.get#PaymentReviewContext", {
+                ...{organizationPartyId: org, paymentId, previewId: preview.previewId, previewKind: "gateway"}
+            })
+            const done = app.call(native + "execute#PaymentGatewayAction", paymentReview.confirmParameters)
+            const after = ec.entity.find("mantle.account.payment.Payment").condition({paymentId}).disableAuthz().one()
+            return {offered, paymentReview, outcome: done.outcome, after}
+        })
+    },
+    then({offered, paymentReview, outcome, after}) {
+        offered == ["capture 28"]
+        paymentReview.amountText == "$28.00"
+        JSON.stringify(paymentReview.factRows).includes("Nothing is sent: this records the amount")
+        outcome == "accepted" && after.statusId == "PmntDelivered" && toDecimal(after.amount).eq(28)
+    }
+})
+
 feature("a receivables user reads the payment without gateway actions and cannot open gateway transactions", {
     when() {
         const paymentId = promised(),
@@ -175,25 +238,7 @@ feature("a receivables user reads the payment without gateway actions and cannot
 
 feature("the outcome of an authorization that was not answered is recorded on the Gateway tab at a gateway with no lookup", {
     when() {
-        const paymentGatewayConfigId = "BOSS_ACCT_GW_NO_LOOKUP"
-        app.call("create#mantle.account.method.PaymentGatewayConfig", {
-            paymentGatewayConfigId,
-            paymentGatewayTypeEnumId: "PgtTest",
-            description: "Test gateway with no lookup",
-            authorizeServiceName: "mantle.account.PaymentTestServices.alwaysApprove#PaymentAuthorization"
-        })
-        app.call("create#mantle.account.method.PaymentGatewayOrganization", {
-            paymentGatewayConfigId,
-            organizationPartyId: org,
-            fromDate: "1970-01-01T00:00:00Z",
-            disabled: "N"
-        })
-        const {paymentMethodId} = app.call("create#mantle.account.method.PaymentMethod", {
-            ownerPartyId: app.ids.paymentPartyId,
-            paymentMethodTypeEnumId: "PmtBankAccount",
-            fromDate: "1970-01-01T00:00:00Z",
-            paymentGatewayConfigId
-        })
+        const {paymentGatewayConfigId, paymentMethodId} = noLookup("BOSS_ACCT_GW_NO_LOOKUP")
         const sentDate = Math.floor(Number(ec.user.nowTimestamp) / 1000) * 1000 - 60000
         // one at a gateway with a lookup and one at a gateway without, each sent and not answered
         const [asked, paymentId] = [{paymentGatewayConfigId: gatewayId}, {paymentGatewayConfigId, paymentMethodId}].map(

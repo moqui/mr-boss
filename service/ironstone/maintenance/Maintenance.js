@@ -682,27 +682,8 @@ const choiceSources = {
     // a custodian or operator: the scope's organizations' employees, and the organizations
     custodians: (userScope, term, selected) => custodianOptions(userScope, term, selected),
     // equipment models: products of equipment type
-    equipmentModels: (userScope, term, selected) => {
-        const factory = ec.entity.conditionFactory
-        let query = find("mantle.product.Product")
-            .condition("assetTypeEnumId", "AstTpEquipment")
-            .orderBy("productName")
-            .limit(choiceLimit)
-        if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["productId", "productName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
-                    "or"
-                )
-            )
-        const options = Array.from(query.list()).map(row => ({value: row.productId, label: row.productName || row.productId}))
-        return withSelected(
-            options,
-            selected,
-            productId => !!one("mantle.product.Product", {productId}),
-            productId => one("mantle.product.Product", {productId})?.productName || productId
-        )
-    },
+    equipmentModels: (userScope, term, selected) =>
+        productOptions(term, selected, "AstTpEquipment", productId => equipmentHasModel(userScope, productId)),
     // equipment of the scope (a parent), never the asset itself (assetId)
     equipment: (userScope, term, selected, p) => {
         const found = lib.probe("mantle.product.MaintenanceResourceServices.find#MaintenanceEquipment", {
@@ -884,7 +865,8 @@ const choiceSources = {
     procedureTypes: (userScope, term, selected) => enumOptions("MaintenanceType", term, selected),
     procedureClasses: (userScope, term, selected) => enumOptions("AssetClass", term, selected),
     procedureFacilityTypes: (userScope, term, selected) => enumOptions("FacilityType", term, selected),
-    procedureModels: (userScope, term, selected) => productOptions(term, selected, "AstTpEquipment"),
+    procedureModels: (userScope, term, selected) =>
+        productOptions(term, selected, "AstTpEquipment", productId => procedureHasModel(userScope, productId)),
     parts: (userScope, term, selected) => productOptions(term, selected, null),
     skillTypes: (userScope, term, selected) => enumOptions("SkillType", term, selected),
     responseKinds: (userScope, term, selected) => enumOptions("WorkStepResponseKind", term, selected),
@@ -1032,7 +1014,7 @@ const choiceSources = {
     }
 }
 // P9: the cost centres a work order may be charged to (its organization and the internal organizations rolling up to it) and
-// its organization's open projects, as Mantle's store#MaintenanceWorkOrder admits them.
+// its organization's open projects that the user sees, as Mantle's store#MaintenanceWorkOrder admits them.
 function chargeOptions(userScope, term, selected, p, kind) {
     const organizationPartyId = p?.organizationPartyId
     if (!organizationPartyId || !covers(userScope, organizationPartyId)) return []
@@ -1048,27 +1030,66 @@ function chargeOptions(userScope, term, selected, p, kind) {
         options = ids
             .map(partyId => ({value: partyId, label: partyLabel(partyId)}))
             .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
-    } else
+    } else {
+        const seen = ec.service.sync().name("mantle.work.ProjectServices.get#VisibleProjectInfo").call() || {}
+        const visible = Array.from(seen.visibleProjectIds || [])
+        const projects = find("mantle.work.effort.WorkEffort", {workEffortTypeEnumId: "WetProject", ownerPartyId: organizationPartyId})
+        if (!seen.allProjects) projects.condition("workEffortId", "in", visible.length ? visible : ["_NA_"])
         options = Array.from(
-            find("mantle.work.effort.WorkEffort", {workEffortTypeEnumId: "WetProject", ownerPartyId: organizationPartyId})
+            projects
                 .condition("statusId", "not-in", ["WeClosed", "WeCancelled", "WeComplete"])
                 .condition(termCondition(term, ["workEffortId", "workEffortName"]))
                 .orderBy("workEffortName")
                 .limit(choiceLimit)
                 .list()
         ).map(row => ({value: row.workEffortId, label: row.workEffortName || row.workEffortId}))
+    }
     options = options.slice(0, choiceLimit)
+    // the project chosen before, closed or not: one of the organization, named to who sees it, else its id
+    const ownProject = id => {
+        const project = one("mantle.work.effort.WorkEffort", {workEffortId: id})
+        return project?.workEffortTypeEnumId === "WetProject" && project.ownerPartyId === organizationPartyId
+    }
     return withSelected(
         options,
         selected,
-        id => (kind === "costCenter" ? !!one("mantle.party.PartyRole", {partyId: id, roleTypeId: "OrgInternal"}) : !!one("mantle.work.effort.WorkEffort", {workEffortId: id})),
-        id => (kind === "costCenter" ? partyLabel(id) : one("mantle.work.effort.WorkEffort", {workEffortId: id})?.workEffortName || id)
+        id => (kind === "costCenter" ? !!one("mantle.party.PartyRole", {partyId: id, roleTypeId: "OrgInternal"}) : ownProject(id)),
+        id => (kind === "costCenter" ? partyLabel(id) : maintenanceAccess.projectName(id))
     )
 }
-// Products by id or name, of an asset type (or types) when one is named (equipment models, parts), with the selected one.
-function productOptions(term, selected, assetTypeEnumId) {
+// Whether a record of the user's scope is of a model, which its page then names though the user finds no such product: a piece of
+// equipment, its organization its owner or its facility's (MaintenanceAccess.js assetOrganization), and a procedure
+function equipmentHasModel(userScope, productId) {
+    const {stockTypes} = ec.resource.script("component://mr-mantle/service/mantle/product/MaintenanceResources.js")
+    const equipment = () => find("mantle.product.asset.Asset", {productId}).condition("assetTypeEnumId", "not-in", stockTypes)
+    const organizations = organizationIds(userScope)
+    if (!organizations.length) return false
+    if (equipment().condition("ownerPartyId", "in", organizations).count()) return true
+    const facilities = Array.from(equipment().selectField("facilityId").distinct(true).list()).map(row => row.facilityId)
+    return facilities.some(facilityId => facilityId && organizations.includes(maintenanceAccess.facilityOrganization(facilityId)))
+}
+function procedureHasModel(userScope, productId) {
+    const policies = Array.from(
+        find("mantle.work.effort.WorkEffortProcessPolicy", {applicableProductId: productId}).selectField("workEffortId").list()
+    )
+    const organizations = organizationIds(userScope)
+    if (!policies.length || !organizations.length) return false
+    return (
+        find("mantle.work.effort.WorkEffort")
+            .condition(
+                "workEffortId",
+                "in",
+                policies.map(row => row.workEffortId)
+            )
+            .condition("ownerPartyId", "in", organizations)
+            .count() > 0
+    )
+}
+// Products by id or name, of an asset type (or types) when one is named (equipment models, parts), as the user finds them, with the
+// selected one: one they find, or one that a record of theirs has (isHeld).
+function productOptions(term, selected, assetTypeEnumId, isHeld = () => false) {
     const factory = ec.entity.conditionFactory
-    let query = find("mantle.product.Product").orderBy("productName").limit(choiceLimit)
+    let query = lib.checkedFind("mantle.product.Product").orderBy("productName").limit(choiceLimit)
     if (Array.isArray(assetTypeEnumId)) query = query.condition("assetTypeEnumId", "in", assetTypeEnumId)
     else if (assetTypeEnumId) query = query.condition("assetTypeEnumId", assetTypeEnumId)
     if (term)
@@ -1082,7 +1103,7 @@ function productOptions(term, selected, assetTypeEnumId) {
     return withSelected(
         options,
         selected,
-        productId => !!one("mantle.product.Product", {productId}),
+        productId => !!lib.checkedOne("mantle.product.Product", {productId}) || isHeld(productId),
         productId => one("mantle.product.Product", {productId})?.productName || productId
     )
 }

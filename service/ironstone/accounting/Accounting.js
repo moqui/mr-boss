@@ -172,8 +172,10 @@ function entitySource(entity, idField, labelField, scoped = query => query) {
 function ownedBy(chain) {
     return (query, parameters) => {
         const organizationPartyId = policy.organization(parameters).organizationPartyId
-        const owners = chain ? ["_NA_", ...policy.organizationChain(organizationPartyId)] : [organizationPartyId]
-        return query.condition("ownerPartyId", "in", owners)
+        if (!chain) return query.condition("ownerPartyId", organizationPartyId)
+        // a product's or a category's: those of no owner are everyone's
+        const {ofOwners} = ec.resource.script("component://mr-mantle/service/mantle/product/ProductReads.js")
+        return query.condition(ofOwners(policy.organizationChain(organizationPartyId)))
     }
 }
 function recordSource(kind, conditions = {}, statusIds = null) {
@@ -268,9 +270,11 @@ function rollupChildren(parameters) {
         .orderBy("organizationName")
 }
 function counterparties() {
-    // Organizations only, keeping the private-contact rule that disabling authz would otherwise drop.
+    // Organizations only, keeping the private-contact rule and the organization filter that disabling authz would otherwise drop:
+    // those of the shared directory (no owner or _NA_) and of the user's organizations. The companies of the instance are all
+    // offered, since one bills another whoever works for it.
     const conditions = ec.entity.conditionFactory
-    return ec.entity
+    const query = ec.entity
         .find("mantle.party.PartyDetail")
         .disableAuthz()
         .condition("partyTypeEnumId", "PtyOrganization")
@@ -284,6 +288,19 @@ function counterparties() {
             )
         )
         .orderBy("organizationName")
+    if (policy.capabilities().allOrganizations) return query
+    const internal = policy.rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    const owners = Array.from(ec.resource.script("component://mr-mantle/service/mantle/Access.js").organizations().userOrgIds || [])
+    return query.condition(
+        conditions.makeCondition(
+            [
+                conditions.makeCondition("ownerPartyId", "is-null", null),
+                conditions.makeCondition("ownerPartyId", "in", ["_NA_", ...owners]),
+                conditions.makeCondition("partyId", "in", internal)
+            ],
+            "or"
+        )
+    )
 }
 // The user accounts of the people who work for the organization (a current agent, employee or member relationship), the
 // lock exception picker's: an organization-bound administrator does not list the instance's accounts (SEC-BOS-138);

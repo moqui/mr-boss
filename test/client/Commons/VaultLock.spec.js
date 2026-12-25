@@ -81,10 +81,11 @@ feature("an encrypted export opens with its password, and a file naming a vault'
     when() {
         return page.evaluate(async () => {
             const s = window.BossVaultSession
-            const text = await s.exportVault(homeId, "Export pass phrase 77!")
+            const {text, leftOut} = await s.exportVault(homeId, "Export pass phrase 77!")
             const json = JSON.parse(text)
             const tryRead = async (file) => { try { return (await s.readExport(file, "Export pass phrase 77!")).map((body) => body.name) } catch (err) { return "refused: " + err.message } }
             return {
+                leftOut,
                 clear: text.includes("Quillon") || text.includes("Home"),
                 asVault: await tryRead(Object.assign({}, json, {export_id: homeId})),
                 noId: await tryRead(Object.assign({}, json, {export_id: "export-zz"})),
@@ -93,7 +94,8 @@ feature("an encrypted export opens with its password, and a file naming a vault'
             }
         })
     },
-    then({clear, asVault, noId, read, again}) {
+    then({leftOut, clear, asVault, noId, read, again}) {
+        leftOut == 0
         clear == false
         asVault.startsWith("refused")
         noId.startsWith("refused")
@@ -190,6 +192,8 @@ feature("Codes lists the module's codes of the open vaults' seeds, never a seed;
             const screen = vm.$refs.screen
             const now = screen.codeTime()
             const expected = (await s.otpParse(seed, now)).entries[0]
+            // the page draws a code on its own second: at a step's edge it may still show the step before
+            const before = (await s.otpParse(seed, now - 30000)).entries[0]
             const rows = Array.from(document.querySelectorAll(".boss-vault-code-row")).map((row) => row.innerText.replace(/\s+/g, " "))
             const shown = Array.from(document.querySelectorAll(".boss-vault-code-row .boss-vault-code")).map((el) => el.innerText.replace(/\s/g, ""))
             const kept = JSON.stringify(s.S.vaults.map((v) => v.items)) + JSON.stringify(screen.codes)
@@ -205,8 +209,10 @@ feature("Codes lists the module's codes of the open vaults' seeds, never a seed;
             const preview = screen.addCode.entries.map((entry) => entry.code.length)
             screen.addCode.issuer = "Pasted Co"
             await screen.saveCodes()
-            await new Promise((resolve) => setTimeout(resolve, 1500))
-            return {rows, shown, expected: [expected.code, expected.next], onPage: document.body.innerText.includes(seed), kept: kept.includes(seed),
+            // sealing and loading the item takes as long as the machine is busy
+            for (let tries = 0; tries < 100 && document.querySelectorAll(".boss-vault-code-row").length < 3; tries++)
+                await new Promise((resolve) => setTimeout(resolve, 100))
+            return {rows, shown, expected: [before.code, expected.code, expected.next], onPage: document.body.innerText.includes(seed), kept: kept.includes(seed),
                 skew: (document.querySelector(".boss-vault-skew") || {}).innerText || "", tones, preview, open: screen.addCode.open,
                 after: Array.from(document.querySelectorAll(".boss-vault-code-row")).map((row) => row.innerText.replace(/\s+/g, " ")),
                 stored: JSON.stringify(store.items).includes(seed) || JSON.stringify(store.items).includes("Pasted Co")}
@@ -218,7 +224,7 @@ feature("Codes lists the module's codes of the open vaults' seeds, never a seed;
         rows[0].includes("ada@example.com")
         // the login's seed shows under its name and username
         rows[1].includes("Forge")
-        // both seeds are RFC 6238's key: the same code, made by the module now (or the next, at a step's edge)
+        // both seeds are RFC 6238's key: the same code, made by the module now (or its neighbour, at a step's edge)
         shown[0] == shown[1]
         expected.includes(shown[0])
         // no seed on the page, kept by it, or on the server
@@ -270,6 +276,17 @@ feature("a removal the server refuses leaves no key version behind; a manager's 
             await s.saveItem(vaultId, item, {v: 1, type: "login", name: "Shared login", fields: {username: "team", password: "p2"}})
             await s.loadItems(v)
             const body = await s.itemBody(vaultId, itemId)
+            // a member list behind the one this browser saw last does not open the vault, until the user says that the server was
+            // restored from a backup
+            const chainKey = Object.keys(localStorage).find((name) => name.includes(vaultId) && name.includes("chain"))
+            const seen = JSON.parse(localStorage.getItem(chainKey))
+            await s.lock()
+            await s.unlock("the first user's long pass phrase")
+            localStorage.setItem(chainKey, JSON.stringify(Object.assign({}, seen, {version: seen.version + 1})))
+            const restored = {}
+            try { await s.openVault(vaultId) } catch (err) { restored.offered = err.olderChain === "here" }
+            await s.forgetSeen(vaultId)
+            restored.open = (await s.openVault(vaultId)).open
             const removal = {keyVersion: v.keyVersion, name: v.name, members: v.memberList.map((member) => member.userId)}
             // A recovery entry is signed by the split key. Its maker is the person the member can compare.
             s.S.recoveryKeys = [{recoveryKeyId: "rk-team", record: {maker_user_id: "U2"}}]
@@ -281,17 +298,18 @@ feature("a removal the server refuses leaves no key version behind; a manager's 
             await s.storeCheck(changed, await s.fingerprintOf(changed.public))
             const checkedAfterComparison = s.checked("U2", changed.public)
             other.terminate()
-            return {checkedBeforeComparison, checkedAfterComparison, rewrapped, sent: store.membersSent, refused, signers, removal, password: body.fields.password,
+            return {checkedBeforeComparison, checkedAfterComparison, rewrapped, sent: store.membersSent, refused, signers, removal, restored, password: body.fields.password,
                 itemKeyVersion: store.items[itemId].itemKeyVersion}
         })
     },
-    then({checkedBeforeComparison, checkedAfterComparison, rewrapped, sent, refused, signers, removal, password, itemKeyVersion}) {
+    then({checkedBeforeComparison, checkedAfterComparison, rewrapped, sent, refused, signers, removal, restored, password, itemKeyVersion}) {
         checkedBeforeComparison == false
         checkedAfterComparison == true
         rewrapped == ["U1"]
         sent[sent.length - 1].rewraps == ["U1"]
         refused.includes("changed since")
         signers == ["U2"]
+        restored == {offered: true, open: true}
         removal.keyVersion == 2
         removal.members == ["U1"]
         // the header was sealed again under the new key version, and the item key made new at its first write after it
@@ -360,23 +378,34 @@ feature("leaving the vault for a screen other than the vault's and Contacts lock
             const s = window.BossVaultSession
             const vaultId = await s.makeVault("Home", "VlSingleSecret", "VsPassword", password)
             const itemId = await s.saveItem(vaultId, null, {v: 1, type: "login", name: "Mail", fields: {username: "ada"}})
-            store.items[itemId].revision = 3
-            await s.loadItems(s.vault(vaultId))
-            // the highest revision seen is in localStorage under the user and vault: a client of a page loaded anew tells an older one
+            const v = s.vault(vaultId)
+            await s.loadItems(v)
+            const first = Object.assign({}, store.items[itemId])
+            await s.saveItem(vaultId, v.items[0], {v: 1, type: "login", name: "Mail", fields: {username: "ada.l"}})
+            await s.loadItems(v)
+            // the highest revision opened is in localStorage under the user and vault: a client of a page loaded anew tells an older one
             const kept = JSON.parse(localStorage.getItem("moquiVault.revisions.U1." + vaultId) || "{}")[itemId]
             const fresh = new MoquiVaultClient({userId: "U1"})
-            const older = (await fresh.revisionsSeen({vault_id: vaultId, items: [{item_id: itemId, revision: 2}]})).older
+            const older = (await fresh.revisionsSeen({vault_id: vaultId, items: [{item_id: itemId, revision: 1}]})).older
+            // an older body under any revision of its row is told, until the user says that the server was restored from a backup
+            Object.assign(store.items[itemId], {bodyCipher: first.bodyCipher, wrappedItemKey: first.wrappedItemKey})
+            await s.loadItems(v)
+            const told = {warning: !!v.warning, offered: v.forgettable}
+            await s.forgetSeen(vaultId)
+            const taken = {warning: !!v.warning, username: v.items[0].shown.username}
             const openAfter = async (url) => { vm.setUrl(url); await new Promise((resolve) => setTimeout(resolve, 200)); return s.anyOpen() }
-            return {kept, older, itemId,
+            return {kept, older, itemId, told, taken,
                 contacts: await openAfter("/qapps/Commons/Contacts?letter=A"),
                 key: await openAfter("/qapps/Commons/Settings/VaultKey"),
                 recovery: await openAfter("/qapps/Admin/Security/RecoveryKeys"),
                 notes: await openAfter("/qapps/Commons/Notes")}
         }, PASSWORD)
     },
-    then({kept, older, itemId, contacts, key, recovery, notes}) {
-        kept == 3
+    then({kept, older, itemId, told, taken, contacts, key, recovery, notes}) {
+        kept == 2
         older == [itemId]
+        told == {warning: true, offered: true}
+        taken == {warning: false, username: "ada"}
         contacts == true
         key == true
         recovery == true

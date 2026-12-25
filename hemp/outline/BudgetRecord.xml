@@ -53,6 +53,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanBudgets#apo4m"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#approveBudget:post"/>
         </element>
+        <element id="ewr7d" kind="form" label="Revision waiting for approval">
+            <shows>a revision that raises the approved total: everyone who asked and why, the amounts now and asked for</shows>
+            <interaction>approve or refuse it, by who may approve budgets and wrote none of it; withdraw it, by who keeps the
+                budget</interaction>
+            <response>the budget keeps its amounts until it is approved</response>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#aofxe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#EndRevisionForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#RevisionRequestLines"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#decideRevision:post"/>
+        </element>
         <element id="es5nx" kind="form" label="Close budget, Cancel budget">
             <link type="designs" ref="mr-mantle:story/PlanBudgets#af7pi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#CloseBudgetForm"/>

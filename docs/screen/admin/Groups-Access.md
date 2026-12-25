@@ -20,6 +20,10 @@ bundles.
 
 ### A group's page
 
+A group is the same in every organization: it has one set of grants, so a change of them, also of a custom group's, reaches
+all of its members, those of organizations you do not administer among them. For access that only your own people should
+get, make a custom group of its own.
+
 The header shows the markers (registered bundle, custom, privileged, sealed grants, factor required, IP limited), the
 member count, and **Access review** and **Compare** (Capabilities for this group). When you may not change the group,
 the reason is shown under the header.
@@ -28,8 +32,9 @@ the reason is shown under the header.
   to sign in) and **Allowed IPs**, saved with a reason.
 - **Members**: **Add member** gives the group from a date, until a date or open; **End** ends a membership from a date
   and keeps it on record. Only members who work for your organizations are named; the others are counted. A member who
-  also works for an organization you do not administer is added or ended by an administrator of every
-  organization that person works for, one who is limited to no organization, or a holder of `ADMIN_IDENTITY_GLOBAL`.
+  also works, or starts later, for an organization you do not administer is added or ended by an administrator of every
+  organization that person works for (with all organizations chosen), one who is limited to no organization, or a holder
+  of `ADMIN_IDENTITY_GLOBAL`.
 - **Capabilities**: the permissions granted, each with its kind and whether it is sealed, and the app gates with their
   row rules. **Grant** chooses a registered bundle and the whole bundle, one of its permissions or one of its app gates;
   **Preview** shows the effect, and **Apply** makes the change with a reason. **End** ends a grant the same way.

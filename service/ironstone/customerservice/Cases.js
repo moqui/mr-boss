@@ -80,7 +80,8 @@ function assignedTo(partyId) {
 }
 function scopeCondition(userScope) {
     const conditions = []
-    if (userScope.queueIds.length) conditions.push(factory().makeCondition("requestCategoryId", "in", userScope.queueIds))
+    const queueIds = cs.caseQueueIds(userScope)
+    if (queueIds.length) conditions.push(factory().makeCondition("requestCategoryId", "in", queueIds))
     const mine = assignedTo(userScope.partyId)
     if (mine.length) conditions.push(factory().makeCondition("requestId", "in", mine))
     return conditions.length ? factory().makeCondition(conditions, "or") : factory().makeCondition("requestId", "equals", "_NA_")
@@ -191,7 +192,7 @@ function viewCondition(view, userScope) {
                 find(CASE_PARTY, {roleTypeId: "Assignee"})
                     .conditionDate("fromDate", "thruDate", null)
                     .condition("statusId", "in", openStatuses)
-                    .condition("requestCategoryId", "in", userScope.queueIds.length ? userScope.queueIds : ["_NA_"])
+                    .condition("requestCategoryId", "in", [...cs.caseQueueIds(userScope), "_NA_"])
                     .selectField("requestId")
                     .list()
             ).map(row => row.requestId)
@@ -430,15 +431,9 @@ function findCases(p) {
     const count = counted.count()
     const orderBy = custom?.orderBy.length ? [...custom.orderBy, "-requestDate"] : p.orderByField || "-requestDate"
     const found = lib.page(casesQuery(userScope, p).query.orderBy(orderBy), p, "cases", count)
-    // each row checked again: one out of scope (a restricted queue's case assigned elsewhere) is left out, not shown
-    const visible = found.rows.filter(row => {
-        try {
-            cs.recordOf(userScope, "case", row.requestId)
-            return true
-        } catch (error) {
-            return false
-        }
-    })
+    // the page checked again: a case out of scope (a restricted queue's case assigned elsewhere) is left out, not shown
+    const inScope = cs.casesInScope(userScope, found.rows.map(row => row.requestId))
+    const visible = found.rows.filter(row => inScope.has(row.requestId))
     // each row's canEdit by the rule of every case change (CustomerService.js caseEditable), for its Change status
     const cases = decorate(visible).map(row =>
         Object.assign(row, {canEdit: cs.caseEditable(userScope, {assigneePartyId: row.assigneePartyId || null})})

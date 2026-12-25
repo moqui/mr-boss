@@ -285,15 +285,18 @@ function orderContext(parameters) {
     const sources = policy.rows("mantle.shipment.ShipmentItemSource", {orderId})
     const receipts = policy.rows("mantle.product.receipt.AssetReceipt", {orderId})
     const sum = (list, field) => list.reduce((total, row) => total.add(row[field] ?? 0), toDecimal(0))
+    const lineUnits = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js")
     const lines = items.map(item => {
         const mine = row => row.orderItemSeqId === item.orderItemSeqId
+        // receipts are in the product's stock unit, shown in the line's as what is ordered and billed is
+        const units = lineUnits.of(item)
         return Object.assign(policy.display(item), {
             quantity: item.quantity ?? toDecimal(1),
             lineTotal: ec.l10n.roundCurrency(toDecimal(item.quantity ?? 1).multiply(item.unitAmount ?? 0), header.currencyUomId),
             currencyUomId: header.currencyUomId,
             billedQuantity: sum(billings.filter(mine), "quantity"),
-            acceptedQuantity: sum(receipts.filter(mine), "quantityAccepted"),
-            rejectedQuantity: sum(receipts.filter(mine), "quantityRejected")
+            acceptedQuantity: units.line(sum(receipts.filter(mine), "quantityAccepted")),
+            rejectedQuantity: units.line(sum(receipts.filter(mine), "quantityRejected"))
         })
     })
     const invoiceIds = billings.map(row => row.invoiceId)

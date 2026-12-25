@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- A supplier payment run (style-guide §3.3 Detail; design-accounting §5 PaymentRunDetail): the header with the run, its
     bank account (masked), pay date and status chip and the one action its status calls for (Send for approval or Approve
-    a proposed run, Execute an approved one), the More menu (Refresh selection, Download bank file, Import bank returns,
+    a proposed run, Execute an approved one), Release the payments left out where the bank file leaves some out, Write a new bank file where the first was cancelled, the More menu (Refresh selection, Download bank file, Import bank returns,
     Cancel run); its totals; the bills it pays, with due and discount dates (from each bill's due schedule), amounts and
     results, each one left out with Leave out; and the bills left out with the reason (a hold, no bank account, another
     run, the user). Every change is a mantle.account.PaymentRunServices service; a run the user may not see is "not
@@ -72,14 +72,25 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.account.PaymentRunServices.execute#Run" in-map="context" out-map="executed"/>
             <set field="executedText" from="(executed.complete ? 'executed: ' : 'not finished: ') + executed.paidCount
-                + ' bills paid and applied, ' + executed.waitingCount + ' paid and not yet applied, ' + executed.failedCount
-                + ' failed' + (executed.executionMessage ? '. ' + executed.executionMessage : '')"/>
-            <if condition="executed.complete">
+                + ' bills paid and applied, ' + (executed.waitingCount - executed.leftOutCount) + ' paid and not yet applied, '
+                + (executed.leftOutCount ? executed.leftOutCount + ' left out of the bank file, ' : '') + executed.failedCount
+                + ' failed' + (executed.executionMessage ? '. ' + executed.executionMessage : '')
+                + (executed.unsentText ? '. ' + executed.unsentText : '')"/>
+            <if condition="executed.complete &amp;&amp; !executed.unsentText">
                 <message type="success">Payment run ${paymentRunId} ${executedText}</message>
             </if>
-            <if condition="!executed.complete">
+            <if condition="!executed.complete || executed.unsentText">
                 <message type="warning">Payment run ${paymentRunId} ${executedText}</message>
             </if>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#e8wzk -->
+    <transition name="releaseLeftOut" method="post">
+        <actions>
+            <service-call name="mantle.account.PaymentRunServices.release#LeftOutPayments" in-map="context" out-map="released"/>
+            <message type="success">${released.releasedPaymentIds.length} payments cancelled. Resume the execution to finish the run, and propose another run for their bills</message>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -88,12 +99,24 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="downloadFile" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.generate#RunFile" in-map="context" out-map="runFile"/>
+            <if condition="runFile.cancelledText">
+                <return error="true" message="${runFile.cancelledText}. There is no file to download"/>
+            </if>
             <if condition="!runFile.fileText">
                 <return error="true" message="This run has no bank file"/>
             </if>
             <script>ec.web.sendTextResponse(runFile.fileText, 'text/plain', runFile.fileName)</script>
         </actions>
         <default-response type="none"/>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#eq4nf -->
+    <transition name="writeNewFile" method="post">
+        <actions>
+            <service-call name="mantle.account.PaymentRunServices.write#NewRunFile" in-map="context" out-map="written"/>
+            <message type="success">New bank file ${written.paymentMethodFileId} written with ${written.paymentCount} payments</message>
+        </actions>
+        <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRun#epdk7 -->
@@ -194,8 +217,20 @@ along with this software (see the LICENSE.md file). If not, see
                                     text="Approval voided: ${run.approvalVoidReason}"/>
                             <label type="p"
                                     style="text-caption text-warning"
+                                    condition="run.changedBankCount"
+                                    text="Suppliers whose bank account changed since they were last paid: ${run.changedBankCount}"/>
+                            <label type="p"
+                                    style="text-caption text-warning"
                                     condition="run.statusId == 'PrunApproved' &amp;&amp; run.executionMessage"
                                     text="Execution not finished: ${run.executionMessage}"/>
+                            <label type="p"
+                                    style="text-caption text-warning"
+                                    condition="run.fileCancelledText"
+                                    text="${run.fileCancelledText}. Someone who may both execute and approve payment runs can write a new one."/>
+                            <label type="p"
+                                    style="text-caption text-warning"
+                                    condition="run.unsentText"
+                                    text="${run.unsentText}"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
                             <link url="requestApproval"
@@ -234,6 +269,21 @@ along with this software (see the LICENSE.md file). If not, see
                                     confirmation="Finish payment run ${paymentRunId}? Suppliers already paid are not paid again."
                                     parameter-map="resumeParameters"
                                     recent-auth="true"/>
+                            <link url="writeNewFile"
+                                    text="Write a new bank file"
+                                    link-type="hidden-form"
+                                    icon="sym_o_note_add"
+                                    condition="runCapabilities.canWriteNewFile"
+                                    confirmation="Write a new bank file with ${run.newFileCount} payments for ${run.newFileTotalText}? The bank pays what it lists."
+                                    parameter-map="Object.assign({paymentCount:run.newFileCount, paymentTotal:run.newFileTotal}, runParameters)"
+                                    recent-auth="true"/>
+                            <link url="releaseLeftOut"
+                                    text="Release the payments left out"
+                                    link-type="hidden-form"
+                                    icon="sym_o_undo"
+                                    condition="runCapabilities.canReleaseLeftOut"
+                                    confirmation="Cancel the payments the bank file leaves out? Their ${run.leftOutCount} bills can then go in another run. A payment that waits for approval loses its request."
+                                    parameter-map="runParameters"/>
                             <button-menu text="More" icon="more_horiz">
                                 <link url="selectBills"
                                         text="Refresh selection"
@@ -252,7 +302,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         link-type="hidden-form"
                                         icon="sym_o_download"
                                         condition="runCapabilities.canReadFile"
-                                        recent-auth="${!run.paymentMethodFileId}"
+                                        recent-auth="${!run.paymentMethodFileId &amp;&amp; !run.fileCancelledText}"
                                         parameter-map="runParameters"/>
                                 <container-dialog id="RunBankReturns"
                                         button-text="Import bank returns"
@@ -354,6 +404,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <header-field title="Pays to"/>
                                 <default-field>
                                     <display/>
+                                    <label style="text-caption text-warning" condition="bankChanged"
+                                            text="Account changed since the payment of ${lastPaidDateText}"/>
                                 </default-field>
                             </field>
                             <field name="dueDateText">

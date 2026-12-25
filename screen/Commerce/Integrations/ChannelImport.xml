@@ -51,6 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="systemMessageId"/></error-response>
     </transition>
     <actions>
+        <set field="integrationsFound" from="null"/>
+        <set field="found" from="null"/>
         <if condition="systemMessageId"><then>
             <service-call name="mantle.product.StoreChannelServices.get#ChannelImport" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{systemMessageId:systemMessageId}"/>
@@ -59,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>{
                 const probed = ec.service.sync().name('mantle.product.StoreChannelServices.find#StoreIntegrations').requireNewTransaction(true)
                         .parameters({connectorId:'ChannelOrders'}).call()
-                if (probed != null) integrationsFound = Object.assign({}, integrationsFound || {}, probed)
+                if (probed != null) integrationsFound = Object.assign({}, probed)
             }</script>
         </else></if>
         <set field="failure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>

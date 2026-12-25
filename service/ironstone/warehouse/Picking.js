@@ -606,9 +606,10 @@ function outboundDetail(p) {
 // A line of an order as its Warehouse page shows it, its quantities in the line's unit: reservations, shipment sources, issuances
 // and receipts are in the product's stock unit
 function fulfillmentLine(item, {sources, products, financial, incomingOrder, currencyUomId}) {
-    const factor = number(lib.call("mantle.order.OrderServices.get#OrderItemStockFactor", {orderItem: item}).stockFactor) || 1
+    const units = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js").of(item)
     const key = {orderId: item.orderId, orderItemSeqId: item.orderItemSeqId}
-    const total = (list, field) => list.reduce((sum, row) => sum + number(row[field]), 0) / factor
+    const total = (list, field) =>
+        number(units.ordered(list.reduce((sum, row) => sum.add(toDecimal(row[field] ?? 0)), toDecimal(0))))
     const itemSources = sources.filter(row => row.orderItemSeqId === item.orderItemSeqId)
     const receipts = incomingOrder ? rows("mantle.product.receipt.AssetReceipt", key) : []
     const received = total(receipts, "quantityAccepted"),

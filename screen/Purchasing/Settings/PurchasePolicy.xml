@@ -53,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                 [group, traceRows.filter((row) =&gt; row.group === group)]))"/>
         <set field="formScope" from="{organizationPartyId:policy?.organizationPartyId, purchasePolicyId:policy?.purchasePolicyId,
                 expectedRevision:policy?.expectedRevision, scheduleRevision:policy?.scheduleRevision}"/>
+        <set field="settings" from="null"/>
         <if condition="policyAvailable">
             <service-call name="ironstone.purchasing.SettingsServices.get#PurchasingSettings" out-map="settings"
                     transaction="force-new" ignore-error="true" in-map="{organizationPartyId:policy.organizationPartyId}"/>

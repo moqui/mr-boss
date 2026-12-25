@@ -25,7 +25,8 @@ as you go, so **Back** loses nothing, and a hire left unfinished is resumed the 
    person's other relationships with the employer, and what to settle **Before hiring**: a person already employed
    there, a seat taken, a manager who is not an employee. A hire that cannot be made as it is says so. Add a **Note** and
    choose **Request an account** to have Admin invite the person to their work email with access to BOSS and their
-   self-service; leave it off for someone who only needs to be paid.
+   self-service; leave it off for someone who only needs to be paid. For a person already known, the address on their
+   record is shown: confirm under **Invitation** that it is theirs, or go back and give their work email.
 
 **Hire** makes it once, even if pressed twice, and opens the employee record. The employer's onboarding checklists start.
 
@@ -38,7 +39,9 @@ the date it applies from and a note; a transfer or a separation needs a **Why**.
 **Now** and **From the date**, **What else moves** (the seat left and the one taken; for a separation the reports left
 with no manager, the units left with no lead and the account) and **Who decides**.
 
-A manager change, a leave and a return are applied with **Apply**. A transfer and a separation **Ask for approval**:
+A manager change, a leave and a return are applied with **Apply**; your own manager is changed by another HR editor, here
+and on the org chart, and hiring yourself names none. Where you are the only HR editor, an administrator changes it, or gives
+a second person the right for a day; the same holds for your own pay rate and payroll. A transfer and a separation **Ask for approval**:
 the person's manager decides unless the employer's approval rules name someone else, and the last approval applies it.
 The record's **Employment changes** lists each with its state: **Waiting for approval**, **Applied**, **Refused**,
 **Superseded by a change** or **Withdrawn**. An approver may **Approve** or **Refuse** there (with a reason; the
@@ -60,13 +63,31 @@ only their access ends, and they are signed out.
 A person who already works for another of your organizations when the separation is recorded keeps the account and its access
 either way. One who moves, hired by another organization after the separation was recorded, keeps the account too, with the
 access the new hire asks for; other groups end on the separation's date, and the identity operators of the new organization
-are told which, to give what is still needed. When they are separated there too, the separation that takes effect last closes
+are told which, to give what is still needed. So does one whom the same employer has back from that date or later, as an employee
+or a contractor: the separation leaves that new relationship as it is. When they are separated there too, the separation that takes effect last closes
 the account, whichever was entered first. When the account of a person who works on was closed for another reason, it stays
-closed, and the identity operators there are told. An employment that ends on its own date, with no separation, closes no account.
+closed, and the identity operators there are told.
+
+A fixed term, an employment hired with an end date (**Ends** on the hire or the offer), needs no separation: on that date the
+person's account closes as it does with one. The last day with access is the day before **Ends**. The employer's HR officers and
+identity operators are told some days before (two weeks, unless your administrator set another time); for an employer with no HR
+officer of its own, those of the organization above it. To keep the person on, hire them again from the end date; to let the
+account go on for another reason, record a separation for that same date with **Close their account** unticked. While a
+separation of a fixed term waits for approval, the account stays open. Someone who then works for another of your organizations,
+or goes on as a contractor of this one, keeps the account.
+
+The account closes by itself only for a term set here, and only after that notice. An employment ended in Admin, or imported with
+an end date, closes nothing by itself: record a separation. When a term whose closing was set already is ended in Admin instead,
+the HR officers and identity operators are told once that the account stays open. An employment is separated once for a date:
+withdraw that separation to record another. A term entered when its end is already past, and the account of an
+administrator, wait for an identity operator, who is told.
 
 When whoever records or approves the separation may not disable accounts, the request waits for an identity operator, who is
 told; so they are when the account was restored before the date, or a step fails on it. Withdrawing a separation before its
-date gives the account back, unless another separation closes it. An account that has closed is opened by an administrator
+date gives the account back, unless another separation closes it. A person who has no account yet gets none by a link sent before:
+a separation, for a later date too, and the end of a fixed term end the invitations to your organization that are still open.
+Withdrawing the separation does not bring them back; an identity operator invites the person again from Admin's **Invitations**, as
+for one who still needs an account until the date. An account made during the notice period closes on the date like any other. An account that has closed is opened by an administrator
 (**Restore**), also when the person is hired again; keys and app passwords are made anew.
 
 ### Checklists

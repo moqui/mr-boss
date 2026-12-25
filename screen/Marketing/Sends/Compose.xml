@@ -43,12 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="recordFound" from="!!detail?.send"/>
         <set field="sampleError" from="null"/>
+        <set field="preview" from="null"/>
         <if condition="recordFound">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.marketing.CampaignSendServices.preview#Send').requireNewTransaction(true)
                         .parameters({campaignSendId:campaignSendId, samplePartyId:(samplePartyId || null)}).call()
-                if (probed != null) preview = Object.assign({}, preview || {}, probed)
+                if (probed != null) preview = Object.assign({}, probed)
             }</script>
             <if condition="ec.message.hasError()">
                 <set field="sampleError" from="ec.message.getErrorsString()"/>

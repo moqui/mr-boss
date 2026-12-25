@@ -3,7 +3,10 @@
 Purchasing asks for an approval before money is committed or a supplier is trusted:
 
 - a **purchase order** once it is placed, and an **agreement** when it is sent for approval (agreements take the
-  purchase order steps);
+  purchase order steps). An agreement goes back to its approvers when its amounts, dates, terms, text or signers
+  change after it was sent or approved, and takes no release until then; its description changes freely. Its amount is
+  what its releases may reach, the release tolerance included; one with an item that has no quantity and no value cap
+  takes the steps of the highest band;
 - a **purchase request** once it is submitted;
 - an **award** of supplier quotes, only where the approval policies have award steps;
 - a **supplier**, when the buying policy says new suppliers need approval or a buyer submits one.
@@ -30,7 +33,8 @@ band, and the band's steps are decided in order. A step names:
 - who approves: an **Approver**, an **Approver group**, or, with neither, any purchase approver of the organization;
 - **Approvers needed**: how many different people must approve the step;
 - **Separate from earlier steps**: someone who approved an earlier step may not approve this one;
-- **Self-approval**: whether the person who entered, submitted or changed the record may approve it. Empty takes the
+- **Self-approval**: whether someone who entered, submitted or changed the record since it was last approved may approve
+  it. Empty takes the
   buying policy's "Buyers approve their own orders", which is No unless set;
 - **Approval good for (days)**: how long an approval of the step counts while later steps wait; after that the step
   needs approving again.

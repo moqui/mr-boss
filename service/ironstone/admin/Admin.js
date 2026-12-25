@@ -471,6 +471,7 @@ function readUser(userId) {
     return {
         owners: found.owners,
         inScope: found.inScope,
+        shared: found.shared,
         label: account.userFullName || account.username || userId,
         detail: account.username || ""
     }
@@ -567,8 +568,9 @@ function recordOf(userScope, kind, recordId) {
         label: found.label,
         detail: [found.detail, scopeText].filter(Boolean).join(" · "),
         organizationPartyIds: inScope,
-        // works for an organization outside the user's scope too, so an account-wide change needs ADMIN_IDENTITY_GLOBAL (P4)
-        sharedBeyondScope: inScope.length < found.owners.length
+        // works, or starts later, for an organization outside the user's scope too, so an account-wide change needs
+        // ADMIN_IDENTITY_GLOBAL (P4)
+        sharedBeyondScope: found.shared ?? inScope.length < found.owners.length
     }
 }
 
@@ -578,8 +580,8 @@ const needsGlobal = record => record.sharedBeyondScope && !ec.user.hasPermission
 // check#Record: a record an Admin screen or mount was given, refused unless the user may administer it and, when a
 // capability is named, holds it.
 // With accountWide (P4: an account-wide change of an identity, such as revoking its sessions or credentials, or adding or ending
-// a group membership, which holds in every organization) or loginAs, an identity that also works for an organization the user does
-// not administer needs ADMIN_IDENTITY_GLOBAL (IDENTITY_GLOBAL; design §4.1).
+// a group membership, which holds in every organization) or loginAs, an identity that also works, or starts later, for an
+// organization the user does not administer needs ADMIN_IDENTITY_GLOBAL (IDENTITY_GLOBAL; design §4.1).
 function checkRecord(p) {
     const userScope = required()
     if (p.capability) {
@@ -593,7 +595,7 @@ function checkRecord(p) {
         denied(
             "IDENTITY_GLOBAL",
             record.label +
-                " also works for an organization you do not administer: " +
+                " also works, or starts later, for an organization you do not administer: " +
                 (p.loginAs ? "signing in as them needs " : "this account-wide change needs ") +
                 capabilityPermissions.identityGlobal
         )

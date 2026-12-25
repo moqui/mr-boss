@@ -334,7 +334,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     class="m-muted" @click="toggleDiff(entry)"></q-btn>
                             <div v-if="openDiffs[entry.key]" class="scroll-x" v-html="entry.diffHtml"></div>
                         </div>
-                        <div v-if="entry.bodyHtml && editingEntry !== entry.key" class="m-rich-text-content text-body2 m-chatter-body" :class="entry.changesHtml ? 'q-mt-sm' : ''" style="padding:0;cursor:auto" v-html="entry.bodyHtml"></div>
+                        <!-- a mail as Mail shows one: in a frame of its own, the images of other hosts only once the reader asks -->
+                        <m-html-view v-if="isMail(entry) && entry.bodyHtml" :html="entry.bodyHtml" :allow-remote="!!shownImages[entry.key]" :images-bar="remoteImages"
+                                :title="entry.title || t('Message')" class="m-chatter-body" @show-images="showImages(entry)"></m-html-view>
+                        <div v-else-if="entry.bodyHtml && editingEntry !== entry.key" class="m-rich-text-content text-body2 m-chatter-body" :class="entry.changesHtml ? 'q-mt-sm' : ''" style="padding:0;cursor:auto" v-html="entry.bodyHtml"></div>
                         <!-- edit a note in place: its author only (Mantle's update#RecordNote checks it) -->
                         <chatter-done v-if="editingEntry === entry.key" :key="'editEntry' + formKeys.editEntry" :done="afterEditEntry" class="q-mt-xs">
                             <m-form :action="action('editEntry')" :fields-initial="editEntryFields" v-slot="formProps">
@@ -350,7 +353,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <div v-if="entry.quotedHtml">
                             <q-btn flat dense size="sm" no-caps icon="sym_o_more_horiz" :label="openQuotes[entry.key] ? t('Hide quoted text') : t('Show quoted text')"
                                     class="m-muted" @click="toggleQuote(entry)"></q-btn>
-                            <div v-if="openQuotes[entry.key]" class="m-rich-text-content text-body2 m-muted" style="padding:0;cursor:auto" v-html="entry.quotedHtml"></div>
+                            <m-html-view v-if="openQuotes[entry.key] && isMail(entry)" :html="entry.quotedHtml" :allow-remote="!!shownImages[entry.key]" :images-bar="remoteImages"
+                                    :collapse-quotes="false" :title="t('Quoted text')" @show-images="showImages(entry)"></m-html-view>
+                            <div v-else-if="openQuotes[entry.key]" class="m-rich-text-content text-body2 m-muted" style="padding:0;cursor:auto" v-html="entry.quotedHtml"></div>
                         </div>
                         <div v-if="entry.attachments && entry.attachments.length" class="row q-gutter-xs q-mt-xs">
                             <q-chip v-for="item in entry.attachments" :key="item.id" dense clickable icon="sym_o_attach_file" @click="openAttachment(item)">
@@ -462,12 +467,14 @@ module.exports = {
             entries: [], hasMore: false, nextBeforeDate: null, nextSeenKeys: [], timelineFailed: [], loadingTimeline: false, filters: [], filter: 'all', filterPreferenceKey: null, search: '',
             reactionList: [], canLinkEntry: false, canAttach: false, attaching: false, entryKey: null, entryMessage: null,
             tab: null, composeOpen: false, formKeys: { message: 0, log: 0, activity: 0, kinds: 0, followers: 0, edit: 0, reply: 0, done: 0, editEntry: 0 },
-            replyTo: null, replyFields: {}, editing: null, editFields: {}, editOptions: [], openQuotes: {}, openDiffs: {}, editingEntry: null, editEntryFields: {},
+            replyTo: null, replyFields: {}, editing: null, editFields: {}, editOptions: [], openQuotes: {}, shownImages: {}, openDiffs: {}, editingEntry: null, editEntryFields: {},
             markDone: { open: false, activity: null, fields: {} }, preview: { open: false, src: '', name: '', download: '' },
             filesDialog: { open: false, url: null, panel: null }, emailDialog: { open: false, url: null, key: 0, title: '' }, busy: { follow: false }, loggedHidden: false, requestSeq: 0, panelWidth: 0
         };
     },
     computed: {
+        // the client apps show no image of another host (moqui.remoteImages false), so no Show images there
+        remoteImages() { return moqui.remoteImages !== false; },
         panel() { return unwrap(this.mRecordPanel) || {}; },
         // opens the panel in a window of its own; null where nothing floats, and in that window
         openWindow() { return unwrap(this.mRecordPanelFloat); },
@@ -763,6 +770,8 @@ module.exports = {
             this.replyTo = entry.key;
         },
         toggleDiff(entry) { this.openDiffs = Object.assign({}, this.openDiffs, { [entry.key]: !this.openDiffs[entry.key] }); },
+        isMail(entry) { return entry.communicationEventTypeId === 'Email'; },
+        showImages(entry) { this.shownImages = Object.assign({}, this.shownImages, { [entry.key]: true }); },
         toggleQuote(entry) { this.openQuotes = Object.assign({}, this.openQuotes, { [entry.key]: !this.openQuotes[entry.key] }); },
         // a note's text in its editor, in place of the text shown
         startEditEntry(entry) {

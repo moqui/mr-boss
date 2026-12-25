@@ -37,7 +37,9 @@ const check = (from, to) => {
     if (stored.status >= 400 || stored.errors) throw new Error("store#KeyCheck: " + JSON.stringify(stored))
 }
 const member = (user, role) => ({user_id: user.userId, role, key_id: user.keyId, public: user.public})
-const seal = (user, vaultId, keyVersion, itemId, body) => user.c.call("item_seal", {vault_id: vaultId, item_id: itemId, key_version: keyVersion, body: JSON.stringify(body)})
+// a new item, or the next revision of one opened at `opened`
+const seal = (user, vaultId, keyVersion, itemId, body, opened) => user.c.call("item_seal", Object.assign({vault_id: vaultId, item_id: itemId, key_version: keyVersion,
+    revision: (opened || 0) + 1, body: JSON.stringify(body)}, opened ? {opened_revision: opened} : {}))
 const store = (user, vaultId, keyVersion, itemId, body) => {
     const sealed = seal(user, vaultId, keyVersion, itemId, body)
     return api(user, "POST", `/vaults/${vaultId}/items`, {vaultItemId: itemId, keyVersion, wrappedItemKey: sealed.wrapped_item_key, bodyCipher: sealed.sealed_body})
@@ -216,7 +218,7 @@ feature("a removal: Cal joins, Ben is removed with the vault key rotated; Ben ge
             itemKeys: rotated.item_keys, memberWraps: rotated.member_wraps})
         const benVault = api(ben, "GET", `/vaults/${s.shared}`)
         const benItems = api(ben, "GET", `/vaults/${s.shared}/items`)
-        const old = seal(ana, s.shared, 1, s.item, LOGIN)
+        const old = seal(ana, s.shared, 1, s.item, LOGIN, 1)
         const row = api(ana, "GET", `/vaults/${s.shared}/items`).itemList.find((i) => i.vaultItemId === s.item)
         const oldWrite = api(ana, "PUT", `/items/${s.item}`, {expectedRevision: row.revision, keyVersion: 1, wrappedItemKey: old.wrapped_item_key, bodyCipher: old.sealed_body})
         const calAfter = openShared(cal, s.shared)

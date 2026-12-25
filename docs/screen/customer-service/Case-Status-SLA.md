@@ -65,11 +65,14 @@ of a case received at a given time. With no policy, cases have no clocks and Hom
 
 Settings › Status categories lists each status with what agents and customers see and its category (its **Edit** also
 sets whether it needs a reason and its order on the board), and the moves allowed between statuses, each needing a
-resolution, a reason or a manager. The administrator changes them from now; managers read them.
+resolution, a reason or a manager. All organizations share them, so where there are several an administrator of all of
+them changes them, from now and with all organizations chosen; other administrators and managers read them.
 
 ### Reports
 
 **Service level compliance** counts the clocks started in a period: the rate is the met over the met, missed, closed
 without it and open past due. Cancelled cases are shown apart and never in the rate; a merged case's clock is counted
 once, on the kept case. **Response times** gives the median, p90 and mean of first response or of each resolution
-clock, in business and elapsed time, with the clocks still open.
+clock, in business and elapsed time, with the clocks still open. **Satisfaction results** lists the
+customers' answers. These reports, and the service clocks in Insights, leave out the cases of a restricted queue for
+everybody but its team.

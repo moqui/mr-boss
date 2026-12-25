@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     anything (mantle.work.WorkItemImportServices.preview#WorkItems with the draft's project, mapping, value maps and options): the
     row, its original key, title, type, status, assignee, parent, sprint and release, what it will do (create, update, skip, or
     fail) and its problems (a row without a title fails) and warnings (a date or number not read, a person, parent or plan item not
-    found), with the counts over the whole file. confirmPreview notes the preview in the draft; the next step imports. -->
+    found), with the counts over the whole file and the custom fields that a column of their name fills. confirmPreview notes the preview in the draft; the next step imports. -->
 <!-- hemp: mr-boss:outline/WorkItemImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Preview" default-menu-index="4" server-static="qvt" menu-image="sym_o_visibility" menu-image-type="icon">
@@ -40,12 +40,14 @@ along with this software (see the LICENSE.md file). If not, see
         const current = ec.service.sync().name('ironstone.projects.WorkItemImportServices.get#ImportDraft').parameters({importId: importId}).call() || {}
         hasDraft = !!current.found
         previewRows = []
+        customText = ''
         if (!hasDraft) return
         const draft = current.draft
         const options = draft.options || {}
         const out = ec.service.sync().name('mantle.work.WorkItemImportServices.preview#WorkItems').parameters({fileLocation: current.fileLocation,
             presetId: draft.presetId, columnMapping: draft.columnMapping || null, valueMaps: draft.valueMaps || null, estimateUnit: draft.estimateUnit || null,
-            rootWorkEffortId: draft.rootWorkEffortId, createMissing: options.createMissing !== false, existingPolicy: options.existingPolicy || 'skip', maxRows: 50}).call()
+            rootWorkEffortId: draft.rootWorkEffortId, createMissing: options.createMissing !== false, existingPolicy: options.existingPolicy || 'skip', maxRows: 50,
+            customPlace: ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js').PROJECTS}).call()
         if (ec.message.hasError()) { previewError = ec.message.getErrorsString(); ec.message.clearErrors(); hasDraft = false; return }
         const actions = {create: L('Create'), update: L('Update'), skip: L('Skip'), fail: L('Fails')}
         const styles = {create: 'text-positive', update: 'text-primary', skip: 'm-muted', fail: 'text-negative'}
@@ -53,13 +55,15 @@ along with this software (see the LICENSE.md file). If not, see
         const statusLabel = (id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id) : ''
         const planText = (plan) => plan ? plan.name + (plan.make ? ' (' + L('new') + ')' : '') : ''
         previewRows = Array.from(out.previewList || []).map((row) => ({rowNumber: row.rowNumber, key: row.key || '', title: row.title || L('(no title)'),
-            typeText: enumLabel(row.purposeEnumId) + ' · ' + row.priority, statusText: statusLabel(row.statusId), assigneeText: row.assigneeName || '',
+            typeText: [enumLabel(row.purposeEnumId), row.priority].filter((part) => part).join(' · '), statusText: statusLabel(row.statusId), assigneeText: row.assigneeName || '',
             parentText: row.parentKey || '', planText: [planText(row.sprint), planText(row.release), planText(row.milestone)].filter((part) => part).join(', '),
             actionLabel: actions[row.action] || row.action, actionStyle: styles[row.action] || '',
             problemText: Array.from(row.problems || []).concat(Array.from(row.warnings || [])).join('; '), problemStyle: (row.problems || []).length ? 'text-negative' : 'text-warning'}))
         const counts = out.counts || {}
         summaryText = ec.resource.expand('${rows} rows: ${create} to create, ${update} to update, ${skip} to skip, ${fail} failing, ${warned} with warnings', '',
                 {rows: counts.rows || 0, create: counts.create || 0, update: counts.update || 0, skip: counts.skip || 0, fail: counts.fail || 0, warned: counts.warned || 0})
+        const customLabels = Array.from(out.customColumnList || [], ({label}) => label)
+        customText = customLabels.length ? ec.resource.expand('Custom fields filled by a column of their name: ${fields}', '', {fields: customLabels.join(', ')}) : ''
         moreRows = Number(counts.rows || 0) > previewRows.length
     ]]></script></actions>
     <widgets>
@@ -69,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="PreviewList" condition="hasDraft"><widgets>
             <container-box><box-header title="What will happen"/><box-body>
                 <label type="p" text="${summaryText}." style="text-body2"/>
+                <label type="p" text="${customText}" style="text-body2" condition="customText"/>
                 <label type="p" text="A row that fails is left out and named with its reason; the others are imported." style="text-caption m-muted"/>
                 <!-- hemp: mr-boss:outline/WorkItemImport#evsv8 -->
                 <form-single name="ImportPreviewConfirm" transition="confirmPreview">

@@ -86,10 +86,12 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Big-Reviews1 6.2 (Joins D-9): the approvals Mantle sends Accounting's people, declared so that an approver can
             choose email or the digest for them (Settings › Notifications lists a private topic only when an app declares it): a bill
             to approve and a bill hold to release (decided on the bill), a budget Stop to override (on the source document), a
-            payment run to approve (on the run), a single payment to approve (on the payment) and a payment to validate -->
+            budget revision to approve (on the budget), a payment run to approve (on the run), a single payment to approve (on the payment) and a payment to validate -->
         <notification-topic topic="BillApproval"/>
         <notification-topic topic="BillHoldRelease"/>
         <notification-topic topic="BudgetOverride"/>
+        <notification-topic topic="BudgetRevisionApproval"/>
+        <notification-topic topic="BudgetRevisionEnded"/>
         <notification-topic topic="PaymentRunApproval"/>
         <notification-topic topic="PaymentApproval"/>
         <notification-topic topic="PaymentValidation"/>

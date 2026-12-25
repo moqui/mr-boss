@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
-    <transition name="importRepository" method="post">
+    <transition name="importRepository" method="post" begin-transaction="false">
         <actions>
             <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators import into a repository'))</script>
             <if condition="!ec.message.hasError()">

@@ -277,7 +277,8 @@ along with this software (see the LICENSE.md file). If not, see
                     hours: row.hours, hoursText: hoursText(row.hours), amount: row.amount, amountText: money(row.amount, uom), currencyUomId: uom,
                     readyCount: row.readyCount, readyHoursText: hoursText(row.readyHours), readyAmountText: money(row.readyAmount, uom),
                     readyAmount: row.readyAmount,
-                    waitingText: [toDecimal(row.waitingHours).isZero() ? '' : hoursText(row.waitingHours) + ' h ' + L('submitted'), toDecimal(row.openHours).isZero() ? '' : hoursText(row.openHours) + ' h ' + L('open')]
+                    waitingText: [toDecimal(row.waitingHours).isZero() ? '' : hoursText(row.waitingHours) + ' h ' + L('submitted'), toDecimal(row.openHours).isZero() ? '' : hoursText(row.openHours) + ' h ' + L('open'),
+                        toDecimal(row.otherVendorHours).isZero() ? '' : hoursText(row.otherVendorHours) + ' h ' + L('of another vendor')]
                         .filter((part) => part).join(', '),
                     missingRateCount: row.missingRateCount, missingRateText: row.missingRateCount ? ec.resource.expand('${count} without a rate', '', {count: row.missingRateCount}) : '',
                     periodText: row.firstDate == null ? '' : (day(row.firstDate) + (row.lastDate != null && row.lastDate !== row.firstDate ? ' – ' + day(row.lastDate) : '')),
@@ -514,8 +515,13 @@ along with this software (see the LICENSE.md file). If not, see
             edit and remove a line (In-Process). Worker and expense invoices are read only here. For a client (get#InvoiceAccess
             clientView: its own sent invoice, impl-projects.md P10b) the detail is read only (no move, no address to send to, no order
             link), and its time is only that of the projects sharing their hours with it, each entry as its day, work item (a shared item
-            by name, any other as other work) and hours, never who, a rate, an amount or a comment; hoursText sums those.</description>
-        <in-parameters><parameter name="invoiceId" required="true"/></in-parameters>
+            by name, any other as other work) and hours, never who, a rate, an amount or a comment; hoursText sums those. The time of a work item the user does not see is other work,
+            but in the invoice as it is printed or sent (forPrint), which is the same whoever of those who issue it makes it (InvoiceWorkflowLib.js projectIssuer); for another
+            who sees the invoice it is as on the page.</description>
+        <in-parameters>
+            <parameter name="invoiceId" required="true"/>
+            <parameter name="forPrint" type="Boolean" default="false"/>
+        </in-parameters>
         <out-parameters><parameter name="detail" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             detail = null
@@ -540,7 +546,8 @@ along with this software (see the LICENSE.md file). If not, see
                     .invoiceCalendarDays([invoiceId])[invoiceId] || {}
                 // The confirmed invoice is the only input. The client's raw time rows stay hidden by its
                 // entity filter. Below, only shared hours are projected, never a worker's invoice detail.
-                const timeCall = ec.service.sync().name('mantle.account.InvoiceServices.get#InvoiceTimeDetail').parameters({invoiceId})
+                const timeCall = ec.service.sync().name('mantle.account.InvoiceServices.get#InvoiceTimeDetail').parameters({invoiceId, wholeWork: access.clientView ||
+                    (forPrint && ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js').projectIssuer(invoiceId))})
                 const time = (access.clientView ? timeCall.disableAuthz() : timeCall).call() || {}
                 const entries = access.clientView && time.workerInvoice ? [] : Array.from(time.entryList || [])
                 // a client (impl-projects.md P10b) sees the time of a line only on a project that shares its hours with it, as the day,
@@ -555,6 +562,8 @@ along with this software (see the LICENSE.md file). If not, see
                             .selectField('workEffortId').selectField('workEffortTypeEnumId').selectField('visibilityEnumId').list())
                         if (row.workEffortTypeEnumId === 'WetProject' || (row.workEffortTypeEnumId === 'WetTask' && ['WevAllUsers', 'WevGeneral'].includes(row.visibilityEnumId)))
                             sharedItems.add(row.workEffortId)
+                    const seen = ec.resource.script('component://mr-mantle/service/mantle/work/WorkAccess.js').seenByUser(itemIds)
+                    for (const id of itemIds) if (!seen.has(id)) sharedItems.delete(id)
                 }
                 const items = Array.from(ec.entity.find('mantle.account.invoice.InvoiceItem').condition('invoiceId', invoiceId).orderBy('invoiceItemSeqId').list())
                 const totalOf = (item) => toDecimal(item.quantity ?? 1).multiply(toDecimal(item.amount ?? 0)).setScale(2, 'HALF_UP')
@@ -598,7 +607,7 @@ along with this software (see the LICENSE.md file). If not, see
                         hoursText: hoursText(entry.hours)}
                 }) : entries.map((entry) => ({timeEntryId: entry.timeEntryId, invoiceItemSeqId: entry.invoiceItemSeqId || '', personName: entry.personName,
                     dayText: entry.fromDate == null ? '' : ec.l10n.format(new Date(entry.fromDate), 'EEE MMM d'),
-                    itemText: entry.workEffortId ? (entry.workEffortId === entry.rootWorkEffortId ? entry.workEffortName : entry.workEffortId + ' ' + entry.workEffortName) : '',
+                    itemText: entry.workEffortId ? (entry.workEffortId === entry.rootWorkEffortId ? entry.workEffortName : entry.workEffortId + ' ' + entry.workEffortName) : entry.workEffortName,
                     itemUrl: entry.workEffortId && entry.workEffortId !== entry.rootWorkEffortId ? '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId) : null,
                     hoursText: hoursText(entry.hours), rateText: entry.rate == null ? '' : money(entry.rate), amountText: entry.amount == null ? '' : money(entry.amount),
                     comments: entry.comments || ''}))
@@ -783,7 +792,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-            const detail = ec.service.sync().name('ironstone.projects.BillingServices.get#InvoiceDetail').parameters({invoiceId: invoiceId}).call()?.detail
+            const detail = ec.service.sync().name('ironstone.projects.BillingServices.get#InvoiceDetail').parameters({invoiceId: invoiceId, forPrint: true}).call()?.detail
             if (!detail) { printHtml = '<p>' + enc(ec.resource.expand('Invoice ${invoiceId} is not available', '', {invoiceId})) + '</p>'; summaryText = ''; fromName = ''; return }
             fromName = detail.fromName
             const addressOf = (partyId, purpose) => {
@@ -836,7 +845,7 @@ along with this software (see the LICENSE.md file). If not, see
             work type, from, thru, amount and currency, whether it is current, coming or ended; a labor costing rate only of the
             organizations the user reads, or shared (find#CostingRates). The worker pay rate of a person who
             is an employee is the employee's pay (mantle.humanres.EmploymentServices.get#PayRateAccess): its amount only with
-            PAYROLL_VIEW (else amountText says payroll sets it), and changed (canChange) only with PAYROLL_EDIT; a costing rate is
+            PAYROLL_VIEW (else amountText says payroll sets it), and changed (canChange) only with PAYROLL_EDIT, one's own by another; a costing rate is
             never changed here. A client or worker rate of no project is an organization's (SEC-BOS-101): listed only for a user of
             that organization, or shared by every organization (no organization), which an administrator of every project
             (allProjects) alone changes; an employee's pay rate stays payroll's. counts: the rows of each list the user reads.
@@ -968,7 +977,7 @@ along with this software (see the LICENSE.md file). If not, see
                     stateText: ended ? L('Ended') : coming ? L('From') + ' ' + ec.l10n.format(new Date(from), 'MMM d') : L('Current'), ended: ended, coming: coming,
                     // a no-charge rate on no project and no person is the seed that bills no-charge time at nothing: kept as it is
                     canChange: !ended && rate.ratePurposeEnumId !== 'RaprCost' && !(rate.rateTypeEnumId === 'RatpNoCharge' && !rate.workEffortId && !rate.partyId)
-                        && !pay.locked(rate) && !sharedLocked})
+                        && !pay.locked(rate) && !pay.own(rate) && !sharedLocked})
             }
         ]]></script></actions>
     </service>
@@ -1081,7 +1090,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="end" noun="Rate">
         <description>Rates' End: a rate ends now (thruDate), for one who manages money; the time already logged keeps it. A worker
             pay rate of a person who is an employee only with PAYROLL_EDIT (mantle.humanres.EmploymentServices.get#PayRateAccess), by
-            payroll without money too (check#RateAccess payOnly: an employee's pay rate alone). A costing rate is not ended here. A rate
+            payroll without money too (check#RateAccess payOnly: an employee's pay rate alone), and never the caller's own. A costing rate is not ended here. A rate
             of no project of another organization is not available, and a shared one is an administrator of every project's to end
             (SEC-BOS-101, as store#Rate).</description>
         <in-parameters><parameter name="rateAmountId" required="true"/></in-parameters>
@@ -1107,6 +1116,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.addError(L('A rate of no project shared by every organization is changed only by an administrator of every project')); return }
                 if (pay.locked(rate)) {
                     ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
+                if (pay.own(rate)) { ec.message.addError(L('Your own pay rate is set by another payroll editor')); return }
                 if (rate.thruDate != null && Number(String(rate.thruDate)) <= Number(String(ec.user.nowTimestamp))) { ec.message.addError(L('The rate has ended already')); return }
                 const now = ec.user.nowTimestamp
                 const from = rate.fromDate == null ? null : Number(String(rate.fromDate))
@@ -1347,6 +1357,7 @@ along with this software (see the LICENSE.md file). If not, see
                 profitText: cash(sm.profit), invoicedText: cash(sm.invoiced), paidText: cash(sm.paid), openText: cash(sm.openReceivable),
                 unbilledText: cash(sm.unbilledAmount), unbilledHoursText: hoursText(sm.unbilledHours), readyText: cash(sm.readyAmount), readyHoursText: hoursText(sm.readyHours),
                 waitingHoursText: unbilled ? hoursText(toDecimal(unbilled.waitingHours).add(toDecimal(unbilled.openHours))) : '0',
+                otherVendorHoursText: unbilled && !toDecimal(unbilled.otherVendorHours).isZero() ? hoursText(unbilled.otherVendorHours) + ' h' : '',
                 expensesUnbilledText: toDecimal(sm.unbilledExpenses).isZero() ? '' : cash(sm.unbilledExpenses),
                 sharesDueText: cash(sm.sharesDue), sharesBilledText: cash(sm.sharesBilled), contractedText: cash(sm.contracted), hasShares: shareRows.length > 0,
                 canInvoice: ready, cannotReason: unbilled ? (unbilled.cannotReason || '') : L('Nothing to invoice'),

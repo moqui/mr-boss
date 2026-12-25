@@ -123,8 +123,7 @@ function run(op, parameters) {
             const key = [row.productId, row.priceUomId, row.quantityUomId].join(" · ")
             ;(groups[key] || (groups[key] = [])).push(row)
         }
-        const json = value => JSON.stringify(value).replace(/'/g, "\\u0027").replace(/</g, "\\u003c"),
-            colors = ["primary", "secondary", "accent"]
+        const colors = ["primary", "secondary", "accent"]
         result.costCharts = Object.entries(groups).map(([title, facts]) => {
             const labels = [...new Set(facts.map(row => row.dateText))].sort(),
                 bases = [...new Set(facts.map(row => row.basis))],
@@ -138,8 +137,8 @@ function run(op, parameters) {
                 }))
             return {
                 title: title.split(" · ").slice(0, 2).concat(facts[0].unitText).join(" · "),
-                labelsJson: json(labels),
-                seriesJson: json(series)
+                labelsJson: JSON.stringify(labels),
+                seriesJson: JSON.stringify(series)
             }
         })
         return result

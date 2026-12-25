@@ -91,11 +91,12 @@ along with this software (see the LICENSE.md file). If not, see
             if (!draftProject) return
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: workEffortId}).call()?.settings || {}
             const num = (value) => value == null ? '' : String(Number(String(value)))
+            managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            // the client budget is for those who manage money; another manager sets the hours
             moneyValue = {workEffortId: workEffortId, billingBasis: settings.WstBillingBasis || 'TimeAndMaterials', totalTimeAllowed: num(draftProject.totalTimeAllowed),
-                totalClientCostAllowed: num(draftProject.totalClientCostAllowed)}
+                totalClientCostAllowed: managesMoney ? num(draftProject.totalClientCostAllowed) : ''}
             rateList = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectRates').parameters({workEffortId: workEffortId}).call()?.rateList || [])
             // the order line it fulfils (impl-projects.md P8b), for those who manage money
-            managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             orderLineRows = []
             hasClient = false
             if (managesMoney) {
@@ -127,7 +128,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <radio><option key="TimeAndMaterials" text="Time and materials"/><option key="FixedPrice" text="Fixed price"/>
                                     <option key="Milestones" text="By milestones"/><option key="NotBilled" text="Not billed"/></radio></default-field></field>
                             <field name="totalTimeAllowed"><default-field title="Hours budget"><text-line size="8" input-type="number"/></default-field></field>
-                            <field name="totalClientCostAllowed"><default-field title="Client budget"><text-line size="10" input-type="number"/></default-field></field>
+                            <field name="totalClientCostAllowed"><conditional-field condition="managesMoney" title="Client budget"><text-line size="10" input-type="number"/></conditional-field>
+                                <default-field><ignored/></default-field></field>
                         </form-single>
                     </box-body></container-box>
                     <section name="OrderLineBox" condition="managesMoney"><widgets>
@@ -188,7 +190,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="amountText" align="right"><default-field title="Rate"><display/></default-field></field>
                             <field name="fromText"><default-field title="From"><display/></default-field></field>
                             <field name="endLink"><default-field title="">
-                                <link url="endRate" link-type="hidden-form-link" text="End" parameter-map="{workEffortId:workEffortId, rateAmountId:rateAmountId}"/></default-field></field>
+                                <link url="endRate" link-type="hidden-form-link" text="End" parameter-map="{workEffortId:workEffortId, rateAmountId:rateAmountId}"
+                                        condition="canEnd"/></default-field></field>
                         </form-list>
                         <section name="NoRates" condition="!rateList.length"><widgets>
                             <label type="p" text="No rates of its own: the organization's and the people's rates apply." style="m-muted q-pa-sm q-mb-none"/>

@@ -10,6 +10,7 @@
 // request#ReturnLabel, Accounting's preview#ReturnSettlement and settle#Return.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
+const returnHeaders = () => ec.resource.script("component://mr-mantle/service/mantle/order/ReturnHeaders.js")
 const orders = () => ec.resource.script("component://mr-boss/service/ironstone/customerservice/Orders.js")
 const {one, rows, call, denied, ms} = lib
 // a return's status in Customer Service's words (mr-mantle StatusLabels.js return)
@@ -256,9 +257,8 @@ function itemRows(returnId, amounts) {
             const accepted = mine.reduce((sum, row) => sum.add(dec(row.quantityAccepted)), dec(0))
             const rejected = mine.reduce((sum, row) => sum.add(dec(row.quantityRejected)), dec(0))
             const settled = creditedOf(item).add(dec(item.replacedQuantity))
-            const waiting =
-                ["ReturnApproved", "ReturnShipped"].includes(item.statusId) &&
-                dec(item.receivedQuantity).compare(dec(item.returnQuantity)) < 0
+            const awaited = returnHeaders().awaitedOf(item)
+            const waiting = awaited.compare(0) > 0
             return {
                 returnItemSeqId: item.returnItemSeqId,
                 productName: product
@@ -272,12 +272,12 @@ function itemRows(returnId, amounts) {
                 returnResponseEnumId: item.returnResponseEnumId,
                 statusText: statusLabels.statusLabel(item.statusId, "return"),
                 statusId: item.statusId,
-                authorizedQuantity: qty(item.returnQuantity),
+                authorizedQuantity: qty(returnHeaders().receivableOf(item)),
                 receivedQuantity: qty(item.receivedQuantity),
                 acceptedQuantity: qty(accepted),
                 rejectedQuantity: qty(rejected),
                 settledQuantity: qty(settled),
-                remainderQuantity: waiting ? qty(dec(item.returnQuantity).subtract(dec(item.receivedQuantity))) : "",
+                remainderQuantity: waiting ? qty(awaited) : "",
                 waiting,
                 immediateText: item.responseImmediate === "Y" ? L("At authorization") : L("After receipt"),
                 priceText:
@@ -364,10 +364,7 @@ function returnDetail(p) {
             canAssign: enter && !["ReturnCancelled", "ReturnCompleted"].includes(header.statusId),
             canIssueLabel:
                 !!can.returnAuthorize && header.statusId === "ReturnApproved" && !!openShipment && !openShipment.hasLabel,
-            canCloseRemainder:
-                !!can.returnAuthorize &&
-                ["ReturnApproved", "ReturnShipped"].includes(header.statusId) &&
-                items.some(item => item.waiting),
+            canCloseRemainder: !!can.returnAuthorize && items.some(item => item.waiting),
             canCancel: !effects.length && (open ? enter : header.statusId === "ReturnApproved" && !!can.returnAuthorize),
             canReceive: !!can.receive && settlement.settlementRequired && !!openShipment,
             receiveNote:

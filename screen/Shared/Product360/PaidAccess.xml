@@ -46,23 +46,26 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <actions>
+        <set field="paid" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('mantle.product.ShopSubscriptionServices.get#ProductPaidAccess').requireNewTransaction(true)
                     .parameters({productId:productId}).call()
-            if (probed != null) paid = Object.assign({}, paid || {}, probed)
+            if (probed != null) paid = Object.assign({}, probed)
         }</script>
         <set field="paidFailure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
         <script>ec.message.clearErrors()</script>
         <set field="paidTerms" from="paid?.terms || []"/>
         <set field="paidEdit" from="appRoot == 'Commerce' &amp;&amp; !!paid?.canEdit"/>
         <set field="resourceOptions" from="paid?.resourceOptions || []"/>
+        <set field="usage" from="null"/>
+        <set field="usageFailure" from="null"/>
         <if condition="appRoot == 'Commerce'">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.product.ShopSubscriptionServices.find#StoreSubscriptions').requireNewTransaction(true)
                         .parameters({productId:productId, pageSize:20}).call()
-                if (probed != null) usage = Object.assign({}, usage || {}, probed)
+                if (probed != null) usage = Object.assign({}, probed)
             }</script>
             <set field="usageFailure" from="ec.message.hasError()"/>
             <script>ec.message.clearErrors()</script>

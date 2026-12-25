@@ -60,12 +60,15 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- an ignored error leaves no message: the answer's record says whether the work order is the user's -->
         <set field="recordFound" from="!!checked?.recordId"/>
         <script>ec.message.clearErrors()</script>
+        <set field="report" from="null"/>
+        <set field="reportError" from="null"/>
+        <set field="workOrderDetail" from="null"/>
         <if condition="recordFound">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.work.MaintenanceServices.get#InterventionReport').requireNewTransaction(true)
                         .parameters({workEffortId:workEffortId}).call()
-                if (probed != null) report = Object.assign({}, report || {}, probed)
+                if (probed != null) report = Object.assign({}, probed)
             }</script>
             <set field="reportError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^(Error: )?[A-Z_]+: /, '') : ''"/>
             <script>ec.message.clearErrors()</script>

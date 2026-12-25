@@ -93,10 +93,13 @@ function addressOf(contactMechId) {
         validateMessage: mech?.validateMessage || null
     }
 }
-// Where the shipment goes, with the door or gate code of the place for whoever delivers it: no other read answers it.
+// Where the shipment goes, with the door or gate code of the place for whoever delivers it ("not readable" for one that could not be
+// decrypted): no other read answers it.
 function destinationOf(contactMechId) {
     const address = addressOf(contactMechId)
-    return address && Object.assign(address, {accessCode: one("mantle.party.contact.PostalAddress", {contactMechId}).accessCode || null})
+    if (!address) return address
+    const {accessCode} = one("mantle.party.contact.PostalAddress", {contactMechId})
+    return Object.assign(address, {accessCode: lib.readableText(accessCode) || null})
 }
 const originPostalOf = (segment, facilityId) =>
     segment?.originPostalContactMechId ||
@@ -609,7 +612,9 @@ function printerIndex(p) {
     }
     return {
         bindingRows: bindings,
-        printerOptions: printers.map(row => ({value: row.networkPrinterId, label: printerTexts.get(row.networkPrinterId)})),
+        printerOptions: printers
+            .filter(ec.resource.script("component://mr-mantle/service/mantle/facility/Printing.js").usable)
+            .map(row => ({value: row.networkPrinterId, label: printerTexts.get(row.networkPrinterId)})),
         purposeOptions: purposes
             .map(row => ({value: row.enumId, label: row.description}))
             .sort((a, b) => a.label.localeCompare(b.label)),

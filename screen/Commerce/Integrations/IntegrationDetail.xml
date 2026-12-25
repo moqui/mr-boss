@@ -72,11 +72,12 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="systemMessageRemoteId"/></error-response>
     </transition>
     <actions>
+        <set field="found" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('mantle.product.StoreChannelServices.get#StoreIntegration').requireNewTransaction(true)
                     .parameters({systemMessageRemoteId:systemMessageRemoteId}).call()
-            if (probed != null) found = Object.assign({}, found || {}, probed)
+            if (probed != null) found = Object.assign({}, probed)
         }</script>
         <set field="failure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
         <script>ec.message.clearErrors()</script>
@@ -87,13 +88,15 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="ediInterchanges" from="found?.ediInterchanges || []"/>
         <set field="managed" from="!!integration?.managed"/>
         <set field="takesCustomer" from="parameterFields.some((field) =&gt; field.name == 'customerPartyId')"/>
+        <set field="messagesFound" from="null"/>
+        <set field="messagesFailure" from="null"/>
         <if condition="integration">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.product.StoreChannelServices.find#StoreMessages').requireNewTransaction(true)
                         .parameters({systemMessageRemoteId:systemMessageRemoteId, state:(state || null), term:(term || null),
                         pageIndex:pageIndex, pageSize:pageSize}).call()
-                if (probed != null) messagesFound = Object.assign({}, messagesFound || {}, probed)
+                if (probed != null) messagesFound = Object.assign({}, probed)
             }</script>
             <set field="messagesFailure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
             <script>ec.message.clearErrors()</script>
@@ -107,23 +110,26 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="messagesPageRangeHigh" from="messagesFound?.messagesPageRangeHigh || 0"/>
         <set field="retryable" from="messages.filter((row) =&gt; row.retryable)"/>
         <set field="retryableDocuments" from="ediDocuments.filter((row) =&gt; row.retryable)"/>
+        <set field="unacknowledged" from="null"/>
         <if condition="integration &amp;&amp; managed">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.edi.EdiServices.find#OverdueAcknowledgments').requireNewTransaction(true)
                         .parameters({systemMessageRemoteId:systemMessageRemoteId}).call()
-                if (probed != null) unacknowledged = Object.assign({}, unacknowledged || {}, probed)
+                if (probed != null) unacknowledged = Object.assign({}, probed)
             }</script>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="overdueDocuments" from="unacknowledged?.overdueList || []"/>
         <set field="stuckDocuments" from="unacknowledged?.stuckList || []"/>
+        <set field="detail" from="null"/>
+        <set field="detailFailure" from="null"/>
         <if condition="integration &amp;&amp; systemMessageId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.product.StoreChannelServices.get#StoreMessage').requireNewTransaction(true)
                         .parameters({systemMessageId:systemMessageId}).call()
-                if (probed != null) detail = Object.assign({}, detail || {}, probed)
+                if (probed != null) detail = Object.assign({}, probed)
             }</script>
             <set field="detailFailure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
             <script>ec.message.clearErrors()</script>

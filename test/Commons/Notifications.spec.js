@@ -412,7 +412,7 @@ const apps = [
 ]
 // the topics this pass declared, each under the app that sends it
 const declaredUnder = {
-    Accounting: ["BillApproval", "BillHoldRelease", "BudgetOverride", "PaymentApproval", "PaymentRunApproval", "PaymentValidation", "PeriodClose"],
+    Accounting: ["BillApproval", "BillHoldRelease", "BudgetOverride", "BudgetRevisionApproval", "BudgetRevisionEnded", "PaymentApproval", "PaymentRunApproval", "PaymentValidation", "PeriodClose"],
     Purchasing: ["PurchaseOrderApproval", "PurchaseRequestApproval", "PurchaseAwardApproval", "PurchaseSupplierApproval"],
     Projects: ["MilestoneApproval", "MilestoneDecision"],
     Marketing: ["MarketingPageReview"],
@@ -435,6 +435,7 @@ const digestTopics = [
     "BillHoldRelease",
     "PaymentRunApproval",
     "BudgetOverride",
+    "BudgetRevisionApproval",
     "BomRelease",
     "RoutingRelease",
     "CreditHoldRelease",
@@ -454,6 +455,7 @@ const emailTopics = [
     "BillHoldRelease",
     "BomRelease",
     "BudgetOverride",
+    "BudgetRevisionApproval",
     "CreditHoldRelease",
     "DuplicateScan",
     "IdentityOperatorRequest",

@@ -237,6 +237,19 @@ feature("the template choice leaves out payroll-origin invoices, and the bills f
         make("BOSS_ACCT_TPL_PAYROLL", {invoiceTypeEnumId: "InvoicePayroll", fromPartyId: org, toPartyId: "ORG_ACME",
             description: "Template check payroll", payrollOrigin: "Y"})
         make("BOSS_ACCT_TPL_BILL", {invoiceTypeEnumId: "InvoiceSales", fromPartyId: "ORG_ACME", toPartyId: org, description: "Template check bill"})
+        // a supplier bill's schedule, and the open invoices of a customer
+        ec.artifactExecution.disableAuthz()
+        try {
+            lib().call("create#mantle.account.invoice.InvoiceSchedule", {invoiceScheduleId: "BOSS_ACCT_TPL_SCHED", organizationPartyId: org,
+                partyId: "ORG_ACME", templateInvoiceId: "BOSS_ACCT_TPL_BILL", description: "Template check bill", intervalUomId: "TF_mon",
+                intervalQuantity: 1, startDate: "2020-01-01", nextDate: "2020-01-01", statusId: "IschPaused"})
+        } finally {
+            ec.artifactExecution.enableAuthz()
+        }
+        const billSchedules = username =>
+            lib().asUser(username, () => Array.from(lib().call("ironstone.accounting.RecurringServices.find#Schedules",
+                {organizationPartyId: org, statusId: "IschPaused", pageSize: 100}).scheduleRows)
+                .filter(row => row.invoiceScheduleId == "BOSS_ACCT_TPL_SCHED").length)
         const choose = (username, parameters) =>
             lib().asUser(username, () =>
                 Array.from(
@@ -247,10 +260,16 @@ feature("the template choice leaves out payroll-origin invoices, and the bills f
         return {
             ar: choose("finance.ar", {term: "Template check"}),
             arSelected: choose("finance.ar", {term: "", selected: "BOSS_ACCT_TPL_PAYROLL"}),
-            admin: choose("finance.admin", {term: "Template check"})
+            admin: choose("finance.admin", {term: "Template check"}),
+            schedules: [billSchedules("finance.ar"), billSchedules("finance.admin")],
+            openInvoices: ["finance.ar", "finance.ap"].map(username =>
+                choose(username, {choice: "collectionInvoices", partyId: "BOSS_ACCT_COLLECT"}).length > 0)
         }
     },
-    then({ar, arSelected, admin}) {
+    then({ar, arSelected, admin, schedules, openInvoices}) {
+        schedules == [0, 1]
+        // a customer's open invoices are a receivables reader's choice
+        openInvoices == [true, false]
         ar == []
         !arSelected.includes("BOSS_ACCT_TPL_PAYROLL")
         admin.includes("BOSS_ACCT_TPL_BILL")

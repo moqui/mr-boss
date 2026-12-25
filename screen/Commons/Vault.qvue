@@ -36,8 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
     names, types, websites, tags and the fields that are not masked. Masked values are opened from the worker one item at a
     time when asked for. Commons › Contacts reads the session's open contact items (Contacts/VaultContacts.qvue). Lock, the
     idle time (boss/vault@idle-minutes, any use of this page counts) and closing the tab drop every key and all of it.
-    Inputs are plain q-inputs: no draft of a value is kept. The client keeps the highest revision it saw of each item
-    (revisionsSeen; the desktop and mobile apps across runs, and they refuse to open an older one).
+    Inputs are plain q-inputs: no draft of a value is kept. The client keeps the highest revision it opened of each item, as the
+    item's body holds it (VaultClient.js opened, revisionsSeen; the desktop and mobile apps refuse to open an older one).
 
     In the desktop and mobile apps VaultClient.js calls the app's native vault, and the app may remember the open key on the
     device (V5): "Remember on this device for…" once the key is open, "Open from this device", "Forget on this device", each
@@ -65,7 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
             <q-btn unelevated no-caps color="primary" icon="sym_o_add" :label="t('New recovery key')" :disable="!S.config.recoveryHolder || !S.personal.hasKey" @click="openMakeKey">
                 <q-tooltip v-if="!S.config.recoveryHolder">{{t('Making a recovery key needs the vault recovery permission, which an administrator grants through a group.')}}</q-tooltip></q-btn>
         </div>
-        <div class="text-body2 m-muted q-mb-md">{{t('The organization\'s recovery keys give a member of a shared vault with recovery on their vault back after they lost both their key passphrase and their recovery code. Each key is split among its holders: a recovery takes as many of them as the key needs, each in their own browser. A key used for a recovery was rebuilt whole in one browser, so it is replaced.')}}</div>
+        <div class="text-body2 m-muted q-mb-md">{{t('The organization\'s recovery keys give a member of a shared vault with recovery on their vault back after they lost both their key passphrase and their recovery code. Each key is split among its holders: a recovery takes as many of them as the key needs, each in their own browser. A key used for a recovery can be rebuilt whole in one browser, so it is replaced once the recovery ends; until then it still recovers the vaults that list it.')}}</div>
+        <div v-if="!S.config.recoveryHolder" class="text-body2 m-muted q-mb-md">{{t('You see the keys of your own vaults and those you can turn recovery on with. All of them show with the vault recovery permission.')}}</div>
         <div v-if="!S.recoveryKeys.length" class="text-body2 m-muted q-pa-md">{{t('No recovery keys yet.')}}</div>
         <q-list v-else bordered separator class="rounded-borders boss-vault-recovery-keys">
             <q-item v-for="key in S.recoveryKeys" :key="key.recoveryKeyId" :data-key="key.recoveryKeyId">
@@ -76,11 +77,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-chip v-else dense square class="m-tonal text-positive q-my-none">{{t('Active')}}</q-chip>
                     </q-item-label>
                     <q-item-label caption>{{keptFor(key)}} · {{fill(t('Made by {name}'), {name: nameOf(key.record.maker_user_id)})}}<span v-if="key.usedDate"> · {{t('Used')}} {{dateText(key.usedDate)}}</span></q-item-label>
-                    <q-item-label caption>{{t('Holders')}}: <span v-for="(holder, i) in key.holders" :key="holder.userId">{{i ? ', ' : ''}}{{nameOf(holder.userId)}}<span v-if="!holder.keyActive" class="text-warning"> ({{t('key replaced: their share no longer opens')}})</span></span></q-item-label>
+                    <q-item-label v-if="key.holders.length" caption>{{t('Holders')}}: <span v-for="(holder, i) in key.holders" :key="holder.userId">{{i ? ', ' : ''}}{{nameOf(holder.userId)}}<span v-if="!holder.keyActive" class="text-warning"> ({{t('key replaced: their share no longer opens')}})</span><span v-if="holder.accountClosed" class="text-warning"> ({{t('account closed')}})</span></span></q-item-label>
                     <q-item-label caption class="m-muted">{{key.recoveryKeyId}}</q-item-label>
                 </q-item-section>
                 <q-item-section side>
-                    <q-btn flat dense no-caps size="sm" color="primary" :label="t('Start a recovery')" :disable="key.used || !holdsShare(key)" @click="openStartRecovery(key)"></q-btn>
+                    <q-btn flat dense no-caps size="sm" color="primary" :label="t('Start a recovery')" :disable="!holdsShare(key)" @click="openStartRecovery(key)"></q-btn>
                 </q-item-section>
             </q-item>
         </q-list>
@@ -322,6 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <q-input :key="'pass-' + current.vaultId" v-model="unlockForm.passphrase" outlined dense type="password" autocomplete="off" :label="t('Your vault key passphrase')" @keyup.enter="openCurrent"></q-input>
                         </template>
                         <div v-if="unlockForm.error" class="text-negative text-body2 q-mt-xs">{{unlockForm.error}}</div>
+                        <q-btn v-if="unlockForm.older" flat no-caps color="primary" :label="t('The server was restored from a backup')" @click="confirmForgetSeen"></q-btn>
                         <div v-if="unlockForm.check.length" class="q-mt-sm">
                             <div class="text-body2">{{t('This vault\'s member list is signed by people whose key you have not compared yet. Compare one of them:')}}</div>
                             <q-btn v-for="userId in unlockForm.check" :key="userId" flat no-caps color="primary" :label="fill(t('Compare {name}\'s key'), {name: nameOf(userId)})" @click="openCheck(userId, openCurrent)"></q-btn>
@@ -399,10 +401,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-btn flat dense round icon="more_horiz" :aria-label="t('More')"><q-menu auto-close><q-list dense style="min-width:220px">
                             <q-item clickable :disable="!manages(current)" @click="openRename"><q-item-section avatar><q-icon name="sym_o_edit"></q-icon></q-item-section><q-item-section>{{t('Rename')}}</q-item-section></q-item>
                             <q-separator></q-separator>
+                            <q-item v-if="current.lockEnumId === SHARED" clickable @click="confirmLeaveVault"><q-item-section avatar><q-icon name="sym_o_logout"></q-icon></q-item-section><q-item-section>{{t('Leave the vault')}}</q-item-section></q-item>
                             <q-item clickable :disable="!manages(current)" class="text-negative" @click="confirmDeleteVault"><q-item-section avatar><q-icon name="sym_o_delete" color="negative"></q-icon></q-item-section><q-item-section>{{t('Delete the vault')}}</q-item-section></q-item>
                         </q-list></q-menu></q-btn>
                     </div>
-                    <q-banner v-if="current.warning" dense rounded class="m-tonal text-warning q-mb-sm">{{current.warning}}</q-banner>
+                    <q-banner v-if="current.warning" dense rounded class="m-tonal text-warning q-mb-sm">{{current.warning}}
+                        <template v-if="current.forgettable" #action><q-btn flat dense no-caps :label="t('The server was restored from a backup')" @click="confirmForgetSeen"></q-btn></template></q-banner>
                     <div v-if="current.items.length" class="row q-gutter-xs q-mb-sm">
                         <q-chip dense square clickable :class="!typeFilter ? 'm-tonal text-primary' : ''" @click="typeFilter = ''">{{t('All')}} · {{current.items.length}}</q-chip>
                         <q-chip v-for="entry in typeCounts" :key="entry.id" dense square clickable :icon="iconOf(entry.id)" :class="typeFilter === entry.id ? 'm-tonal text-primary' : ''"
@@ -564,12 +568,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <q-item-section>
                         <q-item-label>{{nameOf(member.userId)}}<span v-if="member.me" class="m-muted"> ({{t('you')}})</span></q-item-label>
                         <q-item-label caption class="boss-vault-words">{{member.words || '…'}}</q-item-label>
+                        <q-item-label v-if="member.left" caption class="text-warning">{{t('Left the vault: remove them, which gives it a new key, and change what they knew at its source')}}</q-item-label>
+                        <q-item-label v-if="member.closed" caption class="text-warning">{{t('Their account is closed: remove them')}}</q-item-label>
                         <q-item-label v-if="member.changed" caption class="text-warning">{{t('Their vault key changed: compare the new one, then give it access')}}</q-item-label>
                     </q-item-section>
                     <q-item-section side><div class="row items-center no-wrap q-gutter-x-xs">
                         <q-chip dense square class="m-tonal">{{roleText(member.roleEnumId)}}</q-chip>
                         <q-chip v-if="!member.me && member.checked" dense square icon="sym_o_verified" class="m-tonal text-positive">{{t('Compared')}}</q-chip>
-                        <q-btn v-else-if="!member.me" flat dense no-caps size="sm" color="primary" :label="t('Compare')" @click="openCheck(member.userId, loadMemberKeys)"></q-btn>
+                        <q-btn v-else-if="!member.me && !member.left" flat dense no-caps size="sm" color="primary" :label="t('Compare')" @click="openCheck(member.userId, loadMemberKeys)"></q-btn>
                         <q-btn v-if="member.changed && manages(current)" flat dense no-caps size="sm" color="primary" :label="t('Give access')" @click="regrant(member)"></q-btn>
                         <q-btn v-if="!member.me && manages(current)" flat dense round size="sm" icon="sym_o_person_remove" color="negative" :aria-label="t('Remove')" @click="members.remove = member"></q-btn>
                     </div></q-item-section>
@@ -627,6 +633,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-item-section side><div class="row no-wrap q-gutter-x-xs">
                             <q-btn flat dense no-caps size="sm" color="primary" :label="t('Compare their key')" @click="openCheck(d.delivery.sender_id, null)"></q-btn>
                             <q-btn unelevated dense no-caps size="sm" color="primary" :label="t('File')" :loading="deliveries.busy === d.deliveryId" :disable="!deliveries.vaultId" @click="submitFile(d)"></q-btn>
+                            <q-btn flat dense no-caps size="sm" color="negative" :label="t('Remove')" @click="confirmRemoveDelivery(d)"></q-btn>
                         </div></q-item-section>
                     </q-item>
                 </q-list>
@@ -951,7 +958,8 @@ const messageOf = (err) => (err && err.reasonCode === 'cancelled' ? t('Not confi
     : plainMessage(err && err.message ? err.message : (err && err.errors) || String(err)));
 const local = {
     get(key) { try { return JSON.parse(window.localStorage.getItem(key) || 'null'); } catch (err) { return null; } },
-    set(key, value) { try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* a private window keeps nothing */ } }
+    set(key, value) { try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* a private window keeps nothing */ } },
+    remove(key) { try { window.localStorage.removeItem(key); } catch (err) { /* nothing was kept */ } }
 };
 const isRecoveryMember = (userId) => String(userId || '').startsWith(RECOVERY_PREFIX);
 
@@ -967,7 +975,8 @@ function generatePassword(length) {
     while (out.length < length) for (const b of randomBytes(length * 2)) { if (b < limit && out.length < length) out.push(alphabet[b % alphabet.length]); }
     return out.join('');
 }
-/** What is wrong with a password or passphrase, in the user's words; empty when it passes (§3.5, §3.11: length and common words). */
+/** What is wrong with a password or passphrase, in the user's words; empty when it passes (§3.5, §3.11: length and common words).
+ * The same rule as moqui-vault's passphrase_problem, which `moqui vault` asks: change both. */
 function passwordProblem(value, username) {
     const text = String(value || '');
     if (!text) return t('Enter one');
@@ -1139,7 +1148,7 @@ function makeSession() {
     const keyOf = (kind, vaultId) => 'bossVault.' + kind + '.' + ((S.personal && S.personal.userId) || '') + '.' + vaultId;
     const vault = (vaultId) => S.vaults.find((v) => v.vaultId === vaultId) || null;
     const enc = encodeURIComponent;
-    const blank = () => ({ open: false, name: '', items: [], entries: [], memberList: [], info: null, warning: '' });
+    const blank = () => ({ open: false, name: '', items: [], entries: [], memberList: [], leftUserIds: [], info: null, warning: '', forgettable: false });
 
     /** Everything shown of the vaults is dropped: on Lock, on the idle time, a hidden tab, a lost sign-in, or a worker that failed. */
     function forget(idle) {
@@ -1405,10 +1414,10 @@ function makeSession() {
         for (const entry of entries || []) for (const m of entry.members || []) if (isRecoveryMember(m.user_id)) ids.add(m.user_id.slice(RECOVERY_PREFIX.length));
         return S.recoveryKeys.filter((row) => ids.has(row.recoveryKeyId)).map((row) => ({ record: row.record, maker_public: row.makerPublic }));
     }
-    // an item's current row names its revision, which the apps refuse when it is older than one they saw (rollback memory); an
-    // earlier version from the history does not
+    // an item's body holds its revision, and an older one than was opened before is refused by the apps and told in a browser
+    // (rollback memory); an earlier version from the history says it is not the current row
     const openArgs = (vaultId, row, current) => Object.assign({ vault_id: vaultId, item_id: row.vaultItemId, key_version: row.keyVersion,
-        wrapped_item_key: row.wrappedItemKey, sealed_body: row.bodyCipher }, current === false || row.revision == null ? {} : { revision: row.revision });
+        wrapped_item_key: row.wrappedItemKey, sealed_body: row.bodyCipher }, current === false ? { current: false } : { row_revision: row.revision });
     const openRow = (vaultId, row, current) => client.itemOpen(openArgs(vaultId, row, current)).then((out) => out.body);
     function parseBody(text) {
         const body = JSON.parse(text);
@@ -1451,7 +1460,7 @@ function makeSession() {
         const got = await api('GET', '/vaults/' + enc(vaultId));
         Object.assign(v, { keyVersion: got.vault.keyVersion, revision: got.vault.revision, roleEnumId: got.vault.roleEnumId, itemCount: got.vault.itemCount,
             headerCipher: got.vault.headerCipher || '', recoveryOn: got.vault.recoveryOn, entries: (got.entries || []).map((entry) => Vue.markRaw(entry)),
-            memberList: got.memberList || [] });
+            memberList: got.memberList || [], leftUserIds: got.leftUserIds || [] });
         if (v.lockEnumId === SINGLE) {
             if (!opened.has(slot(vaultId, 1))) {
                 if (!secret) throw new Error(v.secretKindEnumId === 'VsGenerated' ? t('Enter the vault key') : t('Enter the vault password'));
@@ -1467,7 +1476,12 @@ function makeSession() {
             for (const wrap of wraps) {
                 if (opened.has(slot(vaultId, wrap.key_version))) continue;
                 // only through the member list's chain, back to a signer whose key this user compared
-                const out = await c.vaultKeyOpen({ entries: got.entries, key_checks: S.keyChecks, recovery_keys: recoveryKeys, wrap, remembered: remembered(vaultId) });
+                const out = await c.vaultKeyOpen({ entries: got.entries, key_checks: S.keyChecks, recovery_keys: recoveryKeys, wrap, remembered: remembered(vaultId) }).catch((err) => {
+                    // the member list does not hold the entry seen last (the vault crate's OLDER_CHAIN and OTHER_CHAIN): this browser's
+                    // memory of it is forgotten here, an app's with its account
+                    if (!c.native && /older key version than one already seen|does not continue the one already seen/.test(messageOf(err))) err.olderChain = 'here';
+                    throw err;
+                });
                 opened.add(slot(vaultId, wrap.key_version));
                 remember(vaultId, out.remembered);
             }
@@ -1475,7 +1489,7 @@ function makeSession() {
         }
         await loadItems(v);
         v.open = true;
-        await names(v.memberList.map((m) => m.userId).concat(v.entries.map((entry) => entry.signer_user_id)));
+        await names(v.memberList.map((m) => m.userId).concat(v.leftUserIds, v.entries.map((entry) => entry.signer_user_id)));
         return v;
     }
     /** A single-secret vault's key: a generated key by HKDF, a password by Argon2id. A wrap the open raised to the Argon2id target,
@@ -1502,9 +1516,24 @@ function makeSession() {
         const out = await c.vaultKeyPasswordOpen({ vault_id: vaultId, key_version: 1, wrap, password: secret });
         if (out.rewrapped) await store(out.rewrapped, null);
     }
+    /** A vault's items, the bodies one answer leaves out (bodyLeftOut) asked for by id until all are here. */
+    async function allItems(vaultId) {
+        const path = '/vaults/' + enc(vaultId) + '/items';
+        const out = await api('GET', path);
+        const rows = out.itemList || [];
+        for (;;) {
+            const left = rows.filter((row) => row.bodyLeftOut).slice(0, 50).map((row) => row.vaultItemId);
+            if (!left.length) break;
+            const given = new Map(((await api('GET', path, { itemIds: left.join(',') })).itemList || []).filter((row) => !row.bodyLeftOut).map((row) => [row.vaultItemId, row]));
+            // none came: they were deleted meanwhile, and do not open here
+            if (!given.size) break;
+            rows.forEach((row, i) => { if (given.has(row.vaultItemId)) rows[i] = given.get(row.vaultItemId); });
+        }
+        return { itemList: rows, keyVersion: out.keyVersion };
+    }
     async function loadItems(v) {
         const c = await ensureClient();
-        const out = await api('GET', '/vaults/' + enc(v.vaultId) + '/items');
+        const out = await allItems(v.vaultId);
         if (out.keyVersion) v.keyVersion = out.keyVersion;
         // the vault's name, from its header (sealed under the current key version)
         if (v.headerCipher) {
@@ -1518,11 +1547,11 @@ function makeSession() {
                 console.warn('Vault: the header does not open: ' + messageOf(err));
             }
         }
-        // the highest revision seen of each item, kept by the client (the apps across runs, a browser for this page only): an older one
-        // coming back is told (§3.12), and the apps refuse to open it
+        // the highest revision opened of each item, kept by the client (the apps across runs, a browser in localStorage): an older one
+        // coming back is told (§3.12), by its row or by its body, and the apps refuse to open it
         const rows = out.itemList || [];
         const seen = await c.revisionsSeen({ vault_id: v.vaultId, items: rows.map((row) => ({ item_id: row.vaultItemId, revision: row.revision || 0 })) });
-        const older = ((seen && seen.older) || []).length > 0;
+        let older = ((seen && seen.older) || []).length > 0;
         const items = [];
         v.info = null;
         for (const row of rows) {
@@ -1531,6 +1560,9 @@ function makeSession() {
                 // the masked names of every type: the summary leaves them out whatever the item's type says it is
                 const masked = ((S.config && S.config.itemTypes) || []).flatMap((type) => type.fields.filter((field) => field.masked).map((field) => field.name));
                 const summary = await c.itemSummary(Object.assign(openArgs(v.vaultId, row), { masked: Array.from(new Set(masked)), otp_fields: otpFields() }));
+                if (summary.older) older = true;
+                // the revision sealed in the body opened here, which the next write is above
+                raw.openedRevision = summary.revision || 0;
                 if (summary.type === INFO_TYPE) {
                     v.info = raw;
                     if (!v.headerCipher) v.name = String(summary.name || '');
@@ -1538,6 +1570,7 @@ function makeSession() {
                 }
                 items.push(headerOf(raw, summary));
             } catch (err) {
+                if (/older copy of the item/.test(messageOf(err))) older = true;
                 items.push({ id: row.vaultItemId, row: raw, type: '', name: t('An item that does not open'), uris: [], websites: [], tags: [], shown: {}, changed: null, broken: messageOf(err) });
             }
         }
@@ -1545,6 +1578,16 @@ function makeSession() {
         v.items = items;
         v.itemCount = rows.length;
         v.warning = older ? t('The server gave an older copy of an item than this browser saw before. Someone may have put back old data.') : '';
+        // an app takes the older copy only once its account is added again, which its refusal on the item says
+        v.forgettable = older && !c.native;
+    }
+    /** On the user's word that the server was restored from a backup: the browser forgets what it kept of a vault, the revisions of
+     * its items and the member list, and an open vault's items are read again. */
+    async function forgetSeen(vaultId) {
+        await (await ensureClient()).forgetSeen({ vault_id: vaultId });
+        local.remove(keyOf('chain', vaultId));
+        const v = vault(vaultId);
+        if (v && v.open) await loadItems(v);
     }
     async function itemBody(vaultId, itemId) {
         const v = vault(vaultId);
@@ -1553,8 +1596,8 @@ function makeSession() {
         return parseBody(await openRow(vaultId, item.row));
     }
     /**
-     * An item sealed in the worker and stored. Its item key is used again only when it was made at the current key version
-     * (itemKeyVersion): the first write after a rotation makes a new one, which the update says (decision (c)); fresh makes a
+     * An item sealed in the worker and stored. Its item key is used again only when it was made at the current key version,
+     * which its wrap says: the first write after a rotation makes a new one, which the update says (decision (c)); fresh makes a
      * new one in any case.
      */
     async function saveItem(vaultId, item, body, fresh) {
@@ -1562,8 +1605,9 @@ function makeSession() {
         const c = await ensureClient();
         const row = item ? item.row : null;
         const id = row ? row.vaultItemId : randomId('vi');
-        const args = { vault_id: vaultId, item_id: id, key_version: v.keyVersion, body: JSON.stringify(body) };
-        if (row && !fresh) Object.assign(args, { wrapped_item_key: row.wrappedItemKey, wrapped_key_version: row.keyVersion, item_key_version: row.itemKeyVersion });
+        const args = { vault_id: vaultId, item_id: id, key_version: v.keyVersion, revision: row ? row.revision + 1 : 1, body: JSON.stringify(body) };
+        if (row) args.opened_revision = row.openedRevision || 0;
+        if (row && !fresh) Object.assign(args, { wrapped_item_key: row.wrappedItemKey, wrapped_key_version: row.keyVersion });
         const sealed = await c.itemSeal(args);
         const stored = { keyVersion: v.keyVersion, wrappedItemKey: sealed.wrapped_item_key, bodyCipher: sealed.sealed_body };
         if (row) await api('PUT', '/items/' + enc(id), Object.assign({ expectedRevision: row.revision, newItemKey: !!sealed.new_item_key }, stored));
@@ -1571,8 +1615,9 @@ function makeSession() {
         return id;
     }
     async function deleteItem(vaultId, itemId) {
-        await api('DELETE', '/items/' + enc(itemId));
+        const out = await api('DELETE', '/items/' + enc(itemId));
         await loadItems(vault(vaultId));
+        return out.rotateItems || [];
     }
     /** A generated key for a new single-secret vault, made in the module with the vault key: shown once, wrapped by HKDF. */
     async function prepareGenerated() {
@@ -1631,7 +1676,22 @@ function makeSession() {
         return id;
     }
     async function deleteVault(vaultId) {
-        await api('DELETE', '/vaults/' + enc(vaultId));
+        const out = await api('DELETE', '/vaults/' + enc(vaultId));
+        await refreshVaults();
+        return out.rotateItems || [];
+    }
+    /** The user's access given up (leave#Vault): this browser forgets the vault's keys and what it kept of it, too. */
+    async function leaveVault(vaultId) {
+        await api('POST', '/vaults/' + enc(vaultId) + '/leave', {});
+        const c = await ensureClient();
+        const v = vault(vaultId);
+        for (let version = 1; v && version <= v.keyVersion; version++) {
+            if (!opened.has(slot(vaultId, version))) continue;
+            await c.vaultKeyForget({ vault_id: vaultId, key_version: version }).catch(() => {});
+            opened.delete(slot(vaultId, version));
+        }
+        await c.forgetSeen({ vault_id: vaultId }).catch(() => {});
+        local.remove(keyOf('chain', vaultId));
         await refreshVaults();
     }
     /** A new name: the header sealed again under the vault's current key version, stored from the revision read just before
@@ -1656,8 +1716,8 @@ function makeSession() {
         remember(vaultId, await client.chainVerify({ entries: got.entries, key_checks: S.keyChecks, recovery_keys: recoveryKeysFor(got.entries),
             remembered: remembered(vaultId) }));
         Object.assign(v, { keyVersion: got.vault.keyVersion, revision: got.vault.revision, recoveryOn: got.vault.recoveryOn, headerCipher: got.vault.headerCipher || '',
-            entries: (got.entries || []).map((entry) => Vue.markRaw(entry)), memberList: got.memberList || [] });
-        await names(v.memberList.map((m) => m.userId));
+            entries: (got.entries || []).map((entry) => Vue.markRaw(entry)), memberList: got.memberList || [], leftUserIds: got.leftUserIds || [] });
+        await names(v.memberList.map((m) => m.userId).concat(v.leftUserIds));
     }
     /**
      * The next member list at the same key version, with `member` (a person's key or a recovery key) in it at `role`, and the vault
@@ -1716,7 +1776,9 @@ function makeSession() {
         const listed = (await api('GET', '/vaults/' + enc(vaultId) + '/items')).itemList || [];
         const latest = got.entries[got.entries.length - 1];
         const keys = recoveryKeysFor(got.entries).concat(recoveryKeys || []);
-        const members = latest.members.filter((m) => m.user_id !== dropUserId).concat(add ? [add] : []);
+        // who left the vault goes with any rotation: the server refuses a new list that names them
+        const gone = new Set([dropUserId].concat(got.leftUserIds || []));
+        const members = latest.members.filter((m) => !gone.has(m.user_id)).concat(add ? [add] : []);
         const rotated = await c.vaultRotate({ entries: got.entries, key_checks: S.keyChecks, recovery_keys: keys, members,
             items: listed.map((row) => ({ item_id: row.vaultItemId, wrapped_item_key: row.wrappedItemKey })), header_cipher: got.vault.headerCipher || null,
             remembered: remembered(vaultId) });
@@ -1732,15 +1794,21 @@ function makeSession() {
         await afterMembers(vaultId);
         await loadItems(v);
     }
-    /** A member removed: the vault key rotated; with reencrypt, every item sealed again under a new item key now (decision (c)). */
+    /**
+     * A member removed: the vault key rotated; with reencrypt, every item sealed again under a new item key now (decision (c)).
+     * Answers how many items do not open here and so keep the item key they had.
+     */
     async function removeMember(vaultId, userId, reencrypt) {
         await rotate(vaultId, userId, null, null);
+        let kept = 0;
         if (reencrypt) {
             const v = vault(vaultId);
+            kept = v.items.filter((item) => item.broken).length;
             const rows = v.items.filter((item) => !item.broken).concat(v.info ? [{ row: v.info }] : []);
             for (const item of rows) await saveItem(vaultId, item, parseBody(await openRow(vaultId, item.row)), true);
             await loadItems(v);
         }
+        return kept;
     }
     /** A used recovery key replaced by another in one rotation, so the vault key the recovering browser saw is replaced too. */
     async function replaceRecovery(vaultId, oldMemberId, keyRow) {
@@ -1764,6 +1832,11 @@ function makeSession() {
         await loadItems(vault(vaultId));
         await refreshDeliveries();
     }
+    /** A delivery taken off the list without filing it, which one whose sender's key is not compared needs no key for. */
+    async function removeDelivery(delivery) {
+        await api('POST', '/deliveries/' + enc(delivery.deliveryId) + '/file', { removed: true });
+        await refreshDeliveries();
+    }
     async function sendItem(vaultId, itemId, key) {
         requireUnlocked();
         const c = await ensureClient();
@@ -1774,6 +1847,7 @@ function makeSession() {
     }
 
     // ----- export and import -----
+    /** An export's text, and how many of the vault's items do not open here and so are not in it. */
     async function exportVault(vaultId, password) {
         const c = await ensureClient();
         const v = vault(vaultId);
@@ -1785,10 +1859,11 @@ function makeSession() {
             const items = [];
             for (const row of rows) {
                 const itemId = exportId + '-' + (items.length + 1);
-                const sealed = await c.itemSeal({ vault_id: exportId, item_id: itemId, key_version: 1, body: await openRow(vaultId, row) });
+                const sealed = await c.itemSeal({ vault_id: exportId, item_id: itemId, key_version: 1, revision: 1, body: await openRow(vaultId, row) });
                 items.push({ item_id: itemId, wrapped_item_key: sealed.wrapped_item_key, sealed_body: sealed.sealed_body });
             }
-            return JSON.stringify({ format: 'moqui-vault-export', v: 1, export_id: exportId, key_version: 1, created: Date.now(), wrap, items });
+            return { text: JSON.stringify({ format: 'moqui-vault-export', v: 2, export_id: exportId, key_version: 1, created: Date.now(), wrap, items }),
+                leftOut: v.items.filter((item) => item.broken).length };
         } finally {
             await c.vaultKeyForget({ vault_id: exportId, key_version: 1 }).catch(() => {});
         }
@@ -1798,7 +1873,8 @@ function makeSession() {
     async function readExport(json, password) {
         const c = await ensureClient();
         const exportId = String(json.export_id || '');
-        if (!EXPORT_ID.test(exportId) || vault(exportId) || opened.has(slot(exportId, 1))) throw new Error(t('This file is not an export this page can read'));
+        if (json.v === 1 && EXPORT_ID.test(exportId)) throw new Error(t('This export was made by an earlier version of MR Moqui, which this page does not read'));
+        if (json.v !== 2 || !EXPORT_ID.test(exportId) || vault(exportId) || opened.has(slot(exportId, 1))) throw new Error(t('This file is not an export this page can read'));
         // a key of that id left open by anything before is dropped first, so only this password opens it
         await c.vaultKeyForget({ vault_id: exportId, key_version: 1 }).catch(() => {});
         try {
@@ -1806,7 +1882,7 @@ function makeSession() {
             const out = [];
             for (const row of json.items || []) {
                 const body = parseBody((await c.itemOpen({ vault_id: exportId, item_id: String(row.item_id), key_version: 1, wrapped_item_key: row.wrapped_item_key,
-                    sealed_body: row.sealed_body })).body);
+                    sealed_body: row.sealed_body, current: false })).body);
                 if (body.type !== INFO_TYPE) out.push(body);
             }
             return out;
@@ -1817,12 +1893,18 @@ function makeSession() {
     async function importItems(vaultId, items, progress) {
         let done = 0;
         let failed = 0;
+        let limit = '';
         for (const body of items) {
-            try { await saveItem(vaultId, null, body); done++; } catch (err) { failed++; console.warn('Vault import: an item was not stored: ' + messageOf(err)); }
+            try { await saveItem(vaultId, null, body); done++; } catch (err) {
+                failed++;
+                console.warn('Vault import: an item was not stored: ' + messageOf(err));
+                // how much a person may keep: each further item would be refused the same way
+                if (err && err.reasonCode === 'vaultLimit') { limit = messageOf(err); break; }
+            }
             if (progress) progress(done + failed);
         }
         await loadItems(vault(vaultId));
-        return { done, failed };
+        return { done, failed: items.length - done, limit };
     }
 
     // ----- organization recovery (§3.10; Admin › Security › Recovery keys) -----
@@ -1866,6 +1948,15 @@ function makeSession() {
         const c = await ensureClient();
         const sessionId = row.recoverySessionId;
         const open = await api('GET', '/recoveries/' + enc(sessionId));
+        // the server sends the recovery key's wrap once the shares that count are enough
+        if (!open.recoveryWrap) {
+            const without = open.notCounted || [];
+            await names(without);
+            const gone = without.map((id) => S.names[id] || id).join(', ');
+            const count = Math.max(0, (open.deliveries || []).length - without.length);
+            throw new Error(fill(t('{count} of the {needed} other holders\' shares this recovery needs are in. Ask another holder to seal theirs.'),
+                { count, needed: Math.max(1, Number(open.record.k) - 1) }) + (gone ? ' ' + fill(t('These no longer count, since their holder may not recover vaults now: {names}'), { names: gone }) : ''));
+        }
         const keys = recoveryKeysFor(open.entries);
         // a holder who is also a member may have that key version open: the module checks the recovery key's wrap opens the same
         // key and keeps it open after the rekey, so nothing is forgotten first
@@ -1958,8 +2049,8 @@ function makeSession() {
 
     return { S, api, init, refresh, refreshVaults, refreshDeliveries, refreshChecks, refreshRecoveryKeys, refreshRecoverySessions, names, unlock,
         changePassphrase, unlockWithCode, strongReady, makeKey, saveKey, discardKey, checked, publicKeyOf, fingerprintOf, storeCheck, signersToCompare, openVault, loadItems,
-        itemBody, saveItem, deleteItem, prepareGenerated, discardPrepared, makeVault, deleteVault, renameVault, setMember, recoveryOn, removeMember, replaceRecovery,
-        fileDelivery, sendItem, exportVault, readExport, importItems, makeRecoveryKey, startRecovery, deliverShare, finishRecovery, cancelRecovery, myHolder,
+        itemBody, saveItem, deleteItem, forgetSeen, prepareGenerated, discardPrepared, makeVault, deleteVault, leaveVault, renameVault, setMember, recoveryOn, removeMember, replaceRecovery,
+        fileDelivery, removeDelivery, sendItem, exportVault, readExport, importItems, makeRecoveryKey, startRecovery, deliverShare, finishRecovery, cancelRecovery, myHolder,
         lock, touch, copy, typeOf, vault, anyOpen, lastOpened, openRow, parseBody, refreshMemory, rememberKey, restoreKey, forgetMemory, watchLeave, keepsOpen, INFO_TYPE,
         itemCodes, otpParse };
 }
@@ -1986,7 +2077,7 @@ module.exports = {
     data() {
         return {
             S: session.S, SINGLE, SHARED, SINGLE_WARNING, search: '', typeFilter: '', revealed: {}, detail: null, myWords: '', checksWords: {},
-            unlockForm: { passphrase: '', secret: '', show: false, busy: false, error: '', check: [] },
+            unlockForm: { passphrase: '', secret: '', show: false, busy: false, error: '', older: false, check: [] },
             unlockDialog: { open: false, passphrase: '', busy: false, error: '', then: null },
             edit: { open: false, item: null, type: 'login', name: '', fields: {}, show: {}, uris: [], tags: '', notes: '', busy: false },
             make: blankMake(),
@@ -2100,12 +2191,15 @@ module.exports = {
             const v = this.current;
             if (!v) return [];
             const latest = v.entries.length ? v.entries[v.entries.length - 1] : { members: [] };
-            return v.memberList.map((m) => {
+            // who left stands in the signed list until a manager removes them, which gives the vault a new key
+            const roles = { manage: 'VrManage', write: 'VrWrite', read: 'VrRead', approve: 'VrApprove', reveal: 'VrReveal' };
+            const left = latest.members.filter((entry) => (v.leftUserIds || []).includes(entry.user_id)).map((entry) => ({ userId: entry.user_id, roleEnumId: roles[entry.role], left: true }));
+            return v.memberList.concat(left).map((m) => {
                 const listed = latest.members.find((entry) => entry.user_id === m.userId) || {};
                 const active = this.members.keys[m.userId];
-                return { userId: m.userId, roleEnumId: m.roleEnumId, me: m.userId === this.S.personal.userId, public: listed.public || '', recovery: isRecoveryMember(m.userId),
+                return { userId: m.userId, roleEnumId: m.roleEnumId, left: !!m.left, closed: !!m.accountClosed, me: m.userId === this.S.personal.userId, public: listed.public || '', recovery: isRecoveryMember(m.userId),
                     words: this.members.words[m.userId] || '', checked: !!listed.public && session.checked(m.userId, listed.public),
-                    changed: !!(active && active.hasKey && listed.public && active.public !== listed.public) };
+                    changed: !m.left && !!(active && active.hasKey && listed.public && active.public !== listed.public) };
             });
         },
         recoveryMember() {
@@ -2116,7 +2210,7 @@ module.exports = {
         },
         recoveryOptions() {
             const now = this.recoveryMember ? this.recoveryMember.slice(RECOVERY_PREFIX.length) : null;
-            return this.S.recoveryKeys.filter((key) => !key.used && key.recoveryKeyId !== now).map((key) => ({ value: key.recoveryKeyId,
+            return this.S.recoveryKeys.filter((key) => key.offered && key.recoveryKeyId !== now).map((key) => ({ value: key.recoveryKeyId,
                 label: this.keptFor(key) + ' · ' + fill(t('{k} of {n} holders'), { k: key.record.k, n: key.record.n }) + ' · ' + fill(t('made by {name}'), { name: this.nameOf(key.record.maker_user_id) }) }));
         },
         importSummary() {
@@ -2154,7 +2248,7 @@ module.exports = {
         manages(v) { return !!v && (v.lockEnumId === SINGLE || v.roleEnumId === 'VrManage'); },
         roleText(roleId) { return { VrManage: t('Manage'), VrWrite: t('Write'), VrRead: t('Read') }[roleId] || roleId || ''; },
         lockText(v) { return v.lockEnumId === SINGLE ? (v.secretKindEnumId === 'VsGenerated' ? t('Single secret, a generated key') : t('Single secret, a password')) : t('Shared key'); },
-        keptFor(key) { return key.userGroupId ? fill(t('For {group}'), { group: key.userGroupId }) : (key.instanceId ? fill(t('For instance {id}'), { id: key.instanceId }) : t('For the organization')); },
+        keptFor(key) { return key.userGroupId ? fill(t('For {group}'), { group: key.userGroupName || key.userGroupId }) : (key.instanceId ? fill(t('For instance {id}'), { id: key.instanceId }) : t('For the organization')); },
         recoveryKeyRow(memberId) { const id = String(memberId || '').slice(RECOVERY_PREFIX.length); return this.S.recoveryKeys.find((key) => key.recoveryKeyId === id) || null; },
         holdsShare(key) { const held = session.myHolder(key); return !!(held && held.held && held.keyActive); },
         itemsText(count) { return count === 1 ? t('1 item') : fill(t('{count} items'), { count }); },
@@ -2208,7 +2302,7 @@ module.exports = {
             this.members = blankMembers();
             this.send = { open: false, userId: null, key: null, words: '', checked: false, match: false, busy: false, error: '' };
             this.copyTo = { open: false, vaultId: null, busy: false };
-            this.unlockForm = { passphrase: '', secret: '', show: false, busy: false, error: '', check: [] };
+            this.unlockForm = { passphrase: '', secret: '', show: false, busy: false, error: '', older: false, check: [] };
             this.unlockDialog = { open: false, passphrase: '', busy: false, error: '', then: null };
             this.check = { open: false, userId: '', name: '', key: null, words: '', match: false, busy: false, error: '', then: null };
             this.setup = { open: false, mode: 'new', step: 'passphrase', passphrase: '', passphrase2: '', code: '', group: 0, typed: '', fingerprint: '', busy: false, error: '' };
@@ -2252,6 +2346,7 @@ module.exports = {
             if (!v || this.unlockForm.busy) return;
             this.unlockForm.busy = true;
             this.unlockForm.error = '';
+            this.unlockForm.older = false;
             this.unlockForm.check = [];
             try {
                 if (v.lockEnumId === SHARED && !this.S.unlocked) {
@@ -2264,6 +2359,11 @@ module.exports = {
             } catch (err) {
                 const message = messageOf(err);
                 this.unlockForm.error = /does not open/.test(message) ? (v.lockEnumId === SINGLE ? t('That does not open this vault') : t('That passphrase does not open your vault key')) : message;
+                // an app says itself how it forgets what it saw
+                if (err.olderChain === 'here') {
+                    this.unlockForm.error = t('The server gave an older or another member list of this vault than this browser saw before. Someone may have put back old data.');
+                    this.unlockForm.older = true;
+                }
                 if (/has been checked|has not been checked/.test(message)) {
                     this.unlockForm.check = session.signersToCompare(v.entries);
                     await session.names(this.unlockForm.check);
@@ -2583,7 +2683,13 @@ module.exports = {
             const item = this.currentItem;
             this.$q.dialog({ title: t('Delete the item'), message: fill(t('Delete {name}? Its history goes too.'), { name: item.name || t('Untitled') }),
                 ok: { label: t('Delete'), color: 'negative', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
-                .onOk(() => session.deleteItem(v.vaultId, item.id).then(() => { this.selectItem(v.vaultId, null); this.notify(t('Deleted')); }, (err) => this.fail(err)));
+                .onOk(() => session.deleteItem(v.vaultId, item.id).then((rotate) => { this.selectItem(v.vaultId, null); this.notify(t('Deleted')); this.tellRotate(rotate); }, (err) => this.fail(err)));
+        },
+        confirmForgetSeen() {
+            const v = this.current;
+            this.$q.dialog({ title: t('Take the older copy'), message: t('Do this only when you know from the people who run the server that it was restored from a backup. This browser then takes the vault as the server has it now.'),
+                ok: { label: t('Take it'), color: 'primary', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
+                .onOk(() => session.forgetSeen(v.vaultId).then(() => { if (!v.open) return this.openCurrent(); }).catch((err) => this.fail(err)));
         },
         async openHistory() {
             const item = this.currentItem;
@@ -2669,11 +2775,25 @@ module.exports = {
                 this.fail(err);
             } finally { r.busy = false; }
         },
+        /** What the server held a key of, by a lease or machine access, of the items deleted: shown until it is read. */
+        tellRotate(items) {
+            if (!items.length) return;
+            const names = items.map((item) => (item.itemName || item.vaultItemId) + (item.bindingKey ? ' (' + item.bindingKey + ')' : ''));
+            this.$q.dialog({ title: t('Change these at their source'), persistent: true,
+                message: t('The server opened these for an operation, so it may have kept them. Deleting them here does not end them: change each where it is used.') + ' ' + names.join(', '),
+                ok: { label: t('Close'), flat: true, noCaps: true } });
+        },
+        confirmLeaveVault() {
+            const v = this.current;
+            this.$q.dialog({ title: t('Leave the vault'), message: fill(t('Leave {name}? You can no longer open it, on any device. Its managers are told to remove you from its members and to change what you knew.'), { name: v.name || t('the vault') }),
+                ok: { label: t('Leave'), color: 'negative', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
+                .onOk(() => session.leaveVault(v.vaultId).then(() => { this.selectVault(null); this.notify(t('You left the vault')); }, (err) => this.fail(err)));
+        },
         confirmDeleteVault() {
             const v = this.current;
             this.$q.dialog({ title: t('Delete the vault'), message: fill(t('Delete {name} and its {count} items, for every member? This cannot be undone.'), { name: v.name || t('the vault'), count: v.items.length }),
                 ok: { label: t('Delete'), color: 'negative', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
-                .onOk(() => session.deleteVault(v.vaultId).then(() => { this.selectVault(null); this.notify(t('Deleted')); }, (err) => this.fail(err)));
+                .onOk(() => session.deleteVault(v.vaultId).then((rotate) => { this.selectVault(null); this.notify(t('Deleted')); this.tellRotate(rotate); }, (err) => this.fail(err)));
         },
         downloadKey(text, name) { moqui.saveBlob(name + '.txt', new Blob([text + '\n'], { type: 'text/plain' })); },
         printKey(text, title) {
@@ -2792,10 +2912,13 @@ module.exports = {
             this.members.busy = true;
             this.members.error = '';
             try {
-                await session.removeMember(this.current.vaultId, member.userId, this.members.reencrypt);
+                const kept = await session.removeMember(this.current.vaultId, member.userId, this.members.reencrypt);
                 this.members.remove = null;
                 await this.loadMemberKeys();
                 this.notify(fill(t('{name} is removed and the vault has a new key'), { name: this.nameOf(member.userId) }));
+                if (kept) this.$q.dialog({ title: t('Not every item was encrypted again'), persistent: true,
+                    message: fill(t('Items of this vault that do not open here: {count}. They keep the item key they had, which {name} may still hold: change what they hold at its source.'), { count: kept, name: this.nameOf(member.userId) }),
+                    ok: { label: t('Close'), flat: true, noCaps: true } });
             } catch (err) {
                 const message = messageOf(err);
                 this.members.error = /has not been checked/.test(message) ? t('Compare the key of every member who stays first') : message;
@@ -2807,6 +2930,11 @@ module.exports = {
             if (!(await this.needUnlocked(() => this.openDeliveries()))) return;
             this.deliveries = { open: true, vaultId: this.writableOpen.length ? (this.current && this.writable(this.current) && this.current.open ? this.current.vaultId : this.writableOpen[0].vaultId) : null, busy: '', error: '' };
             session.refreshDeliveries().catch((err) => { this.deliveries.error = messageOf(err); });
+        },
+        confirmRemoveDelivery(d) {
+            this.$q.dialog({ title: t('Remove what was sent to you'), message: fill(t('Remove what {name} sent you, without filing it? You cannot open it after that.'), { name: this.nameOf(d.delivery.sender_id) }),
+                ok: { label: t('Remove'), color: 'negative', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
+                .onOk(() => session.removeDelivery(d).then(() => this.notify(t('Removed')), (err) => this.fail(err)));
         },
         async submitFile(d) {
             this.deliveries.busy = d.deliveryId;
@@ -2876,6 +3004,7 @@ module.exports = {
                 im.progress = 0;
                 const out = await session.importItems(im.vaultId, items, (n) => { im.progress = n; });
                 im.result = fill(t('{done} imported'), { done: out.done }) + (out.failed ? ', ' + fill(t('{failed} not imported'), { failed: out.failed }) : '');
+                im.error = out.limit;
                 im.parsed = null;
                 im.password = '';
             } catch (err) {
@@ -2895,7 +3024,13 @@ module.exports = {
             ex.busy = true;
             ex.error = '';
             try {
-                const text = await session.exportVault(ex.vaultId, ex.password);
+                const { text, leftOut } = await session.exportVault(ex.vaultId, ex.password);
+                if (leftOut && !(await new Promise((resolve) => {
+                    this.$q.dialog({ title: t('Not every item is in this export'), persistent: true,
+                        message: fill(t('Items of this vault that do not open here: {count}. They are not in the file. Save it without them?'), { count: leftOut }),
+                        ok: { label: t('Save without them'), unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
+                        .onOk(() => resolve(true)).onDismiss(() => resolve(false));
+                }))) { ex.busy = false; return; }
                 const name = (session.vault(ex.vaultId).name || 'vault').replace(/[^\w.-]+/g, '-');
                 moqui.saveBlob(name + '-' + new Date().toLocaleDateString('en-CA') + '.moquivault.json', new Blob([text], { type: 'application/json' }));
                 this.exporter = { open: false, vaultId: null, password: '', password2: '', busy: false, error: '' };

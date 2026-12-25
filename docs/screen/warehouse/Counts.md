@@ -66,3 +66,6 @@ or skipped. **Posted adjustments** lists what was posted.
 The Counts area is for counters, count reviewers and adjusters. Counters plan, start, enter, submit and cancel counts;
 count reviewers review and resolve; adjusters post. Expected quantities of a blind count show only to reviewers and
 adjusters, after it is submitted. Values show only with financial read access.
+
+One person who holds the permissions of all three may review and post a count they entered themselves. Where a second person
+is wanted, give them to different people.

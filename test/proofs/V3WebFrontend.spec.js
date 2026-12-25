@@ -61,6 +61,8 @@ feature("v5.0.0-3.2.2: Chatter shows a summary as text and a note's markup witho
         // the image the cleaned body may keep has no file, nor has a person without a photo (the avatar shows initials)
         page.allowProblems(`boss-probe-${stamp}`)
         page.allowProblems(/userPhoto\?userId=/)
+        // the body of a mail or a note is in a frame that is sandboxed with no scripts, and Chromium reports each it blocks there
+        page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
         const recordPage = `/qapps/Commons/Requests/RequestDetail?requestId=${encodeURIComponent(REQUEST)}`
         page.goto(`/Login?returnTo=${encodeURIComponent(recordPage)}`)
         page.evaluate(({ username, password }) => {
@@ -109,6 +111,8 @@ feature("v5.0.0-3.4.3: a BOSS record page breaks none of the framework's page po
         const { username, password } = account()
         const page = browser.newPage({ user: username, password })
         page.allowProblems(/userPhoto\?userId=/)
+        // the body of a mail or a note is in a frame that is sandboxed with no scripts, and Chromium reports each it blocks there
+        page.allowProblems(/Blocked script execution in 'about:srcdoc'/)
         const res = page.goto(`/qapps/Commons/Requests/RequestDetail?requestId=${encodeURIComponent(REQUEST)}`)
         page.waitFor(() => !!document.querySelector(".q-page, .q-card"), { timeout: 20 })
         return { status: res.status, policy: res.headers["content-security-policy"] ?? "", problems: page.problems().map(String) }

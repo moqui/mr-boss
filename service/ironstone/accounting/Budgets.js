@@ -86,7 +86,7 @@ function totals(budgets) {
         const key = item.budgetId + ":" + item.glAccountId
         const entry = (byAccount[key] ??= {budgetId: item.budgetId, main: null, subs: toDecimal(0)})
         if (item.subTimePeriodId) entry.subs = entry.subs.add(item.amount)
-        else entry.main = toDecimal(item.amount)
+        else entry.main = (entry.main ?? toDecimal(0)).add(item.amount)
     }
     for (const entry of Object.values(byAccount))
         out[entry.budgetId] = (out[entry.budgetId] || toDecimal(0)).add(entry.main ?? entry.subs)
@@ -176,10 +176,14 @@ function budgetDetail(p) {
             amountMain: null,
             currencyUomId
         })
-        if (!item.subTimePeriodId) Object.assign(row, {amountMain: item.amount, itemLastUpdatedStamp: item.lastUpdatedStamp})
-        else {
+        // of a budget with several lines of an account and period, their sum
+        const add = field => (row[field] = row[field] == null ? item.amount : toDecimal(row[field]).add(toDecimal(item.amount ?? 0)))
+        if (!item.subTimePeriodId) {
+            add("amountMain")
+            row.itemLastUpdatedStamp ??= item.lastUpdatedStamp
+        } else {
             const index = subs.findIndex(sub => sub.timePeriodId === item.subTimePeriodId)
-            if (index >= 0) row["amountPer" + (index + 1)] = item.amount
+            if (index >= 0) add("amountPer" + (index + 1))
         }
     }
     for (const row of Object.values(accountRows)) {
@@ -279,6 +283,8 @@ function budgetDetail(p) {
         accountRows: Object.values(accountRows).sort((a, b) => a.accountText.localeCompare(b.accountText)),
         subPeriodRows: subs.map((sub, index) => ({position: index + 1, periodName: sub.periodName || sub.timePeriodId})),
         revisionRows,
+        // the revision that waits because it raises the approved total, or the last one refused
+        revisionRequest: amounts.revisionRequest || null,
         partyRows,
         commitmentRows,
         organizationPartyId: period.partyId

@@ -38,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             const moduleNames = {backlog: 'Backlog and sprints', requests: 'Requests', code: 'Code', docs: 'Docs', time: 'Time', money: 'Money', client: 'Client access'}
             const repos = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRepository').condition('workEffortId', workEffortId)
                     .conditionDate('fromDate', 'thruDate', null).list()).map((row) => row.repositoryId)
+            const managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             const bases = {TimeAndMaterials: 'Time and materials', FixedPrice: 'Fixed price', Milestones: 'By milestones', NotBilled: 'Not billed'}
             const hours = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.##')
             reviewList = [
@@ -53,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Repository', repos.join(', ') || L('None'), '../Modules'], ['Documentation', settings.docsWikiSpaceId || L('None'), '../Modules'],
                 ['Billing basis', L(bases[settings.WstBillingBasis] || 'Not set'), '../Money'],
                 ['Hours budget', draftProject.totalTimeAllowed != null ? hours(draftProject.totalTimeAllowed) + ' h' : L('None'), '../Money'],
-                ['Client budget', draftProject.totalClientCostAllowed != null ? ec.l10n.formatCurrency(draftProject.totalClientCostAllowed, draftProject.costUomId || 'USD') : L('None'), '../Money'],
+                ...(managesMoney ? [['Client budget', draftProject.totalClientCostAllowed != null ? ec.l10n.formatCurrency(draftProject.totalClientCostAllowed, draftProject.costUomId || 'USD') : L('None'), '../Money']] : []),
                 ['Rates', rates.map((rate) => rate.appliesText + ' ' + rate.amountText).join(', ') || L('None of its own'), '../Money']]
                     .map(([label, value, step]) => ({label: L(label), value: value || '—', step: step}))
         ]]></script>

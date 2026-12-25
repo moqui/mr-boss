@@ -15,7 +15,7 @@ function run(op, parameters) {
     }
     const lib = ec.resource.script("component://mr-boss/service/ironstone/products/ProductsLib.js"),
         {find, one, rows: list, map, ms} = lib
-    const {changedText} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
+    const {changedText, changedValue} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
     function withDates(row) {
         const data = map(row)
         for (const key of [
@@ -168,7 +168,13 @@ function run(op, parameters) {
         result.historyRows = Array.from(changes.list())
             .sort((a, b) => ms(b.changedDate) - ms(a.changedDate))
             .map(withDates)
-            .map(row => Object.assign(row, {changedFieldName: changedText(P + "Product", row.changedFieldName)}))
+            .map(row =>
+                Object.assign(row, {
+                    changedFieldName: changedText(P + "Product", row.changedFieldName),
+                    oldValueText: changedValue(P + "Product", row.changedFieldName, row.oldValueText),
+                    newValueText: changedValue(P + "Product", row.changedFieldName, row.newValueText)
+                })
+            )
         result.contentRows = list(P + "ProductContent", {productId: p.productId}).map(withDates)
         // Price/cost rows are deliberately not queried by this P2 projection.
         result.effectiveStatusId =
@@ -363,10 +369,9 @@ function run(op, parameters) {
         }
         if (p.copyContent === true || p.copyContent === "Y") {
             // a copied file goes in the new product's own content folder, content_<the new row's id>, where Shop reads a name or
-            // description and serves a download (mantle Content.js owned, SEC-PSS-82): the row is made first, then its file
+            // description and serves a download (mantle Content.js copyFile): the row is made first, then its file
             const content = ec.resource.script("component://mr-mantle/service/mantle/product/Content.js"),
                 contentConfig = content.config({}),
-                contentRoot = String(ec.factory.getConfValue("mantle@content-root") || "dbresource://mantle/content").replace(/\/+$/, ""),
                 legacyFolder = "dbresource://ironstone/products/" + p.baseProductId + "/"
             for (const row of list(P + "ProductContent", {productId: p.baseProductId}).filter(current)) {
                 const data = map(row)
@@ -383,18 +388,14 @@ function run(op, parameters) {
                     warnings.push("Content " + row.productContentId + " is outside its product's folder: add it to the copy separately")
                     continue
                 }
+                if (copied && !ec.resource.getLocationReference(location).exists) {
+                    warnings.push("The file of content " + row.productContentId + " is missing: add it to the copy separately")
+                    continue
+                }
                 if (copied) data.contentLocation = null
                 const newId = call("create#" + P + "ProductContent", data, true).productContentId
                 if (!copied) continue
-                const target =
-                    contentRoot + "/product/" + id + "/content_" + newId + "/" + content.safeName(location.split("/").pop())
-                if (!content.owned({productId: id}, contentConfig, target)) throw new Error(ec.l10n.localize("A copied file's place is not its product's folder"))
-                const stream = ec.resource.getLocationReference(location).openStream()
-                try {
-                    ec.resource.getLocationReference(target).putStream(stream)
-                } finally {
-                    if (stream) stream.close()
-                }
+                const target = content.copyFile(location, id, newId)
                 call("update#" + P + "ProductContent", {productContentId: newId, contentLocation: target}, true)
             }
         }
