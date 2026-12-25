@@ -39,11 +39,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="options" from="{productStoreId:productStoreId || null, interval:interval || 'M', periodDate:periodDate || null, currencyUomId:currencyUomId || null}"/>
     </always-actions>
     <actions>
+        <set field="found" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('ironstone.commerce.ReportingServices.get#CartRecovery').requireNewTransaction(true)
                     .parameters(Object.assign({}, options, {appRoot:appRoot})).call()
-            if (probed != null) found = Object.assign({}, found || {}, probed)
+            if (probed != null) found = Object.assign({}, probed)
         }</script>
         <set field="reportError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^[A-Z_]+: /, '') : null"/>
         <script>ec.message.clearErrors()</script>
