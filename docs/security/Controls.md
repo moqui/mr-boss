@@ -104,11 +104,37 @@ A field is read and changed with its record, by the permission for the record, b
 | Field | Rule |
 | --- | --- |
 | Pay, payslips and what tells of pay | `PAYROLL_VIEW` of the employer, and `PAYROLL_EDIT` for a change; a worker reads their own issued payslips |
-| Whole card, bank account and financial account numbers | `PAYMENT_NUMBER_VIEW`, or the owner; a card number is entered with `CARD_NUMBER_EDIT` |
+| Card, bank account and financial account numbers | Masked in every answer; whole [by a step of its own](#whole-numbers) to `PAYMENT_NUMBER_VIEW` and the owner. A new number on a stored card needs `CARD_NUMBER_EDIT` |
+| The number of an identity document or work permit (`PartyQualification.referenceNumber`) | Masked, to the person and HR (`PEOPLE_HR_VIEW`) of an employer of theirs; whole to them by a step of its own |
 | Identification numbers of a party (`PartyIdentification`) | Their last four characters, of one under eight characters none; a tax identification never |
 | The number of a tax registration (`TaxAuthorityParty.partyTaxId`) | Its last four characters, of one under eight characters none; whole in a dialog of its own to `TAX_STATEMENT_EDIT`, and to `ACCOUNTING_ADMIN` for the organization's own |
 | The door or gate code of an address (`PostalAddress.accessCode`) | Shown in Warehouse's Ship task, for where the shipment goes, to who ships; no other page or service answers it. Who may change the address may set, replace or remove it, and is told only that there is one; another street, unit, city, postal code, state or country removes it, and a code tried on an address is answered alike whether it is the right one or not |
 | The cost behind a price floor | Read on the server for the rule, and not answered |
+
+### Whole numbers
+
+A page, a list, a print, an export or a REST read answers these numbers masked, to those who may see the whole one too. The
+whole number of one record comes from a service of its own, asked for by itself:
+
+| Number | Service, where it is shown | For |
+| --- | --- | --- |
+| Card, bank account | `PaymentMethodServices.get#PaymentMethodNumber`; "Show number" on Marble's payment methods, REST `parties/{partyId}/paymentMethods/number` | `PAYMENT_NUMBER_VIEW`, the owner |
+| Financial account, such as a gift card | `FinancialAccountServices.get#FinancialAccountNumber`; "Show number" on Marble's account page | `PAYMENT_NUMBER_VIEW`, the first owner |
+| Identity document, work permit | `DevelopmentServices.get#QualificationNumber`; "Show number" in People › Qualifications | The person, HR of an employer of theirs |
+| Tax registration | `TaxServices.get#TaxRegistrationNumber`; "Show tax ID" in Accounting | `TAX_STATEMENT_EDIT`, `ACCOUNTING_ADMIN` for the organization's own |
+
+The first three ask for a sign-in of the last five minutes. The framework's `SecretAccessLog` has each read of an encrypted
+field, with the user, the record and the service: a line of one of these services is someone who asked for a whole number.
+The numbers of `PartyIdentification`, a security code and a PIN are answered whole to nobody by any page.
+
+A whole number still leaves in what cannot be done without it:
+
+| What | Why | Who |
+| --- | --- | --- |
+| A bank file: NACHA, positive pay (`NachaServices`, `PositivePayServices`) | The bank pays, or honours a check, by the account's number | `PAYMENT_RUN_APPROVE` or `PAYMENT_EDIT`; a payment run's asks for a recent sign-in as it is written |
+| The line at the foot of a check (`PaymentServices.get#PaymentDocumentInfo`, `PctCheckImage`) | The bank reads it | Treasury: `PAYMENT_VIEW` with `PAYMENT_EDIT` or `ACCOUNTING_ADMIN` |
+| W-2 and 1099 forms, their electronic files and a 1099's export | The tax authority matches a taxpayer by the number; BOSS's page of a 1099 has the last four digits | `PAYROLL_VIEW`, `TAX_STATEMENT_EDIT` |
+| The invoice of a garnishment that the older payroll makes (`PayrollServices.process#TimePeriodPay`, which no page of BOSS or Marble starts) | The court or agency matches the payment to a person by it | Who reads that invoice |
 
 ### Fields by the state of the record
 
