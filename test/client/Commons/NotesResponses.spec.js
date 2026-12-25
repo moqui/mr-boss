@@ -96,3 +96,120 @@ feature("a note opened while a save is on its way keeps the earlier note's later
         opened.savedAt == ""
     }
 })
+
+// what the note's screen has, a save of a text, the answer to it (with more typed before it comes), and what was sent
+const state = () =>
+    page.evaluate(() => {
+        const screen = vm.$refs.screen
+        return {text: screen.text, savedText: screen.savedText, baseVersion: screen.baseVersion, dirty: screen.dirty}
+    })
+const save = text =>
+    page.evaluate(async text => {
+        const screen = vm.$refs.screen
+        screen.text = text
+        screen.saveNow(null, false)
+        await settle()
+        return true
+    }, text)
+const answer = (json, typed) =>
+    page.evaluate(
+        async ({json, typed}) => {
+            if (typed) vm.$refs.screen.text = typed
+            await settle()
+            take("saveNote").resolve({json})
+            await settle()
+            return true
+        },
+        {json, typed: typed || null}
+    )
+const params = () => page.evaluate(() => pending.find(request => request.name === "saveNote").params)
+
+// Others' text that a save took in (KnowledgeServices.save#Page, mergedText): the text area takes it, or says with its next save what
+// it was made from.
+feature("a save that took in what others wrote is the note's text, and is not taken out by what was typed meanwhile", {
+    when() {
+        save("# Second\nmine")
+        const first = params()
+        answer({
+            currentVersionName: "n2-v1",
+            mergedText: "# Second\nmine\n\nTheirs.\n",
+            mergedVersionName: "n2-v2",
+            savedText: "now"
+        })
+        const taken = state()
+        save("# Second\nmine, more\n\nTheirs.\n")
+        answer(
+            {
+                currentVersionName: "n2-v2",
+                mergedText: "# Second\nmine, more\n\nTheirs.\n\nAgain.\n",
+                mergedVersionName: "n2-v3",
+                savedText: "now"
+            },
+            "# Second\nmine, more and more\n\nTheirs.\n"
+        )
+        const typed = state()
+        page.waitFor(() => pending.some(request => request.name === "saveNote"))
+        const second = params()
+        answer({
+            currentVersionName: "n2-v3",
+            mergedText: "# Second\nmine, more and more\n\nTheirs.\n\nAgain.\n",
+            mergedVersionName: "n2-v4",
+            savedText: "now"
+        })
+        return {first, taken, typed, second, last: state()}
+    },
+    then({first, taken, typed, second, last}) {
+        first.baseText === undefined
+        taken.text == "# Second\nmine\n\nTheirs.\n"
+        taken.savedText == taken.text
+        taken.baseVersion == "n2-v2"
+        taken.dirty == false
+        // what is typed stays, and the save after it says what it was made from
+        typed.text == "# Second\nmine, more and more\n\nTheirs.\n"
+        typed.dirty == true
+        second.baseVersionName == "n2-v3"
+        second.baseText == "# Second\nmine, more\n\nTheirs.\n"
+        last.text == "# Second\nmine, more and more\n\nTheirs.\n\nAgain.\n"
+        last.dirty == false
+    }
+})
+
+// Only what others wrote is a conflict (KnowledgeServices.save#Page): after any other error the text area tries again as before.
+feature("a save that failed is tried again with what its text was made from, and a conflict says what saving anyway takes out", {
+    when() {
+        const text = state().text
+        save(text + "More.\n")
+        answer(
+            {
+                currentVersionName: "n2-v4",
+                mergedText: text + "More.\n\nTheirs too.\n",
+                mergedVersionName: "n2-v5",
+                savedText: "now"
+            },
+            text + "More and more.\n"
+        )
+        page.waitFor(() => pending.some(request => request.name === "saveNote"))
+        const held = params()
+        const failed = page.evaluate(async () => {
+            take("saveNote").reject(new Error("deadlock"))
+            await settle()
+            const screen = vm.$refs.screen
+            return {conflict: screen.conflict, saveFailed: screen.saveFailed}
+        })
+        save(text + "More and more, again.\n")
+        const again = params()
+        answer({conflict: true, conflictText: "Someone changed the same part of this page"})
+        page.waitFor(() => !!document.querySelector(".q-banner"))
+        const banner = page.evaluate(() => document.querySelector(".q-banner").textContent)
+        return {text, held, failed, again, banner}
+    },
+    then({text, held, failed, again, banner}) {
+        held.baseText == text + "More.\n"
+        failed.conflict == null
+        failed.saveFailed == true
+        again.baseText == held.baseText
+        again.baseVersionName == "n2-v5"
+        banner.includes("Someone changed the same part of this page.")
+        banner.includes("takes out what others wrote since")
+    }
+})

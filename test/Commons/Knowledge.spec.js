@@ -191,7 +191,7 @@ feature("a whiteboard is made at the top of a space and opened in Comms' board e
         return { created, view, editor, refused, removed, tools, drawn, told }
     },
     then({ created, view, editor, refused, removed, tools, drawn, told }) {
-        tools.every((names) => names == "board_read,board_draw,board_change,board_create")
+        tools.every((names) => names == "board_read,board_draw,board_change,board_create,page_read,page_edit")
         drawn.shapes.join() == "draft,review" && told.includes("draft-to-review arrow: draft -> review")
         created.errors == "" && created.json.boardUrl == `/qapps/Comms/Boards/Board?wikiPageId=${created.json.wikiPageId}`
         view.wikiType == "excalidraw" && view.text == "" && view.boardUrl == created.json.boardUrl
