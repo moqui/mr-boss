@@ -10,6 +10,8 @@
 // AccessServices.check#Record. Amounts only with financial read; Warehouse never settles.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const L = text => ec.l10n.localize(text)
+// a return item's authorized quantity: also what came of it lowered
+const {receivableOf} = ec.resource.script("component://mr-mantle/service/mantle/order/ReturnHeaders.js")
 const warehouse = ec.resource.script("component://mr-boss/service/ironstone/warehouse/Warehouse.js")
 const {find, one, rows, denied, dateText} = lib
 const cf = () => ec.entity.conditionFactory
@@ -143,7 +145,7 @@ function progressOf(returnIds) {
     for (const item of items) {
         if (item.parentItemSeqId || !item.productId || item.statusId === "ReturnCancelled") continue
         const row = progress.get(item.returnId)
-        row.authorized += number(item.returnQuantity)
+        row.authorized += number(receivableOf(item))
         row.handled += number(item.receivedQuantity)
         row.settled += number(item.replacedQuantity) + number(creditedOf(item))
         if (item.orderId) row.orderIds.add(item.orderId)
@@ -420,7 +422,7 @@ function returnDetail(p) {
             reasonText: reasons.get(item.returnReasonEnumId) || "",
             responseText: reasons.get(item.returnResponseEnumId) || "",
             statusText: statuses.get(item.statusId) || item.statusId,
-            authorizedQuantity: number(item.returnQuantity),
+            authorizedQuantity: number(receivableOf(item)),
             handledQuantity: supplier ? sumOf(sent, "quantity") : number(item.receivedQuantity),
             acceptedQuantity: sumOf(mine, "quantityAccepted"),
             rejectedQuantity: sumOf(mine, "quantityRejected"),
@@ -699,7 +701,7 @@ function returnShipment(p) {
             productName: products.get(source.productId) || source.productId,
             itemText: "Return " + source.returnId + " item " + source.returnItemSeqId,
             statusText: statuses.get(item.statusId) || item.statusId || "",
-            authorizedQuantity: number(item.returnQuantity),
+            authorizedQuantity: number(receivableOf(item)),
             quantity: number(source.quantity),
             acceptedQuantity: sumOf(mine, "quantityAccepted"),
             rejectedQuantity: sumOf(mine, "quantityRejected"),

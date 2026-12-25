@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{requestId:requestId, claimRevision:(claimRevision || null), assetId:(assetId || null),
                         productId:(productId || null), quantity:(quantity || null), faultText:(faultText ?? null),
                         orderId:(orderId || null), invoiceId:(invoiceId || null), agreementId:(agreementId ?? null),
-                        operationKey:(operationKey || null)}"/>
+                        claimDate:(claimDate || null), claimDateReason:(claimDateReason || null), operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">The evidence of claim ${requestId} is recorded</message></if>
         </actions>
@@ -187,7 +187,8 @@ along with this software (see the LICENSE.md file). If not, see
                 : claim.state == 'assessment' &amp;&amp; can.decide ? 'decide' : can.decideException ? 'exception' : can.linkWork &amp;&amp; !repairList.some(row =&gt; row.open) ? 'repair' : null"/>
         <set field="evidenceValue" from="claim ? {requestId:requestId, claimRevision:claim.claimRevision, assetId:claim.assetId || '',
                 productId:claim.productId || '', quantity:claim.quantity ?? 1, faultText:claim.faultText || '', orderId:claim.orderId || '',
-                invoiceId:claim.invoiceId || '', agreementId:claim.agreementId || '', operationKey:'claim-' + ec.user.randomString(24)} : null"/>
+                invoiceId:claim.invoiceId || '', agreementId:claim.agreementId || '', claimDate:claim.claimDate || '',
+                claimDateReason:'', operationKey:'claim-' + ec.user.randomString(24)} : null"/>
         <set field="decideValue" from="claim ? {requestId:requestId, claimRevision:claim.claimRevision,
                 decisionEnumId:(coverage?.covered ? 'WdCovered' : 'WdRejected'), reason:'', termsText:coverage?.termText || '',
                 overrideCoverageEndDate:'', overrideReason:'', chargeEstimate:'', customerConsentRef:'', nextDueDate:'',
@@ -287,6 +288,10 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
+                                <field name="claimDate"><default-field title="Claimed"
+                                        tooltip="The coverage is read at this date; another needs its reason and a new decision">
+                                    <date-time type="date-time"/></default-field></field>
+                                <field name="claimDateReason"><default-field title="Reason for another date"><text-line size="60"/></default-field></field>
                                 <field name="submitButton"><default-field title="Record evidence"><submit/></default-field></field>
                                 <field-layout>
                                     <field-row><field-ref name="assetId"/><field-ref name="productId"/></field-row>
@@ -294,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-ref name="faultText"/>
                                     <field-row><field-ref name="orderId"/><field-ref name="invoiceId"/></field-row>
                                     <field-ref name="agreementId"/>
+                                    <field-row><field-ref name="claimDate"/><field-ref name="claimDateReason"/></field-row>
                                     <field-ref name="submitButton"/>
                                 </field-layout>
                             </form-single>
@@ -608,7 +614,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <radio>
                                                             <option key="AsMntInProcess" text="In process"/>
                                                             <option key="AsMntCompleted" text="Finished"/>
-                                                            <option key="AsMntCancelled" text="Cancelled (not started)"/>
+                                                            <option key="AsMntCancelled" text="Cancelled"/>
                                                         </radio>
                                                     </default-field>
                                                 </field>
