@@ -91,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="BillHoldRelease"/>
         <notification-topic topic="BudgetOverride"/>
         <notification-topic topic="BudgetRevisionApproval"/>
+        <notification-topic topic="BudgetRevisionEnded"/>
         <notification-topic topic="PaymentRunApproval"/>
         <notification-topic topic="PaymentApproval"/>
         <notification-topic topic="PaymentValidation"/>

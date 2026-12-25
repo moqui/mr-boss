@@ -25,7 +25,7 @@ report of budget, committed and actual by account.
 The budget shows each account's amount for the period and by sub period.
 
 - **Add account** adds an account with its amount for the period, spread over the sub periods; Change on the account's
-  row sets the sub periods. Each account's sub periods must add up to its total before approval.
+  row sets the sub periods. A budget has one line of an account for a period. Each account's sub periods must add up to its total before approval.
 - **Approve budget** is for a finance approver other than the person who drafted it (unless self approval is turned on).
   Approval is the first revision, and its PDF is stored.
 - **Revise** changes an approved budget's amounts with a reason, as the next revision. Each revision is listed with
@@ -34,7 +34,9 @@ The budget shows each account's amount for the period and by sub period.
   raise the other. Moving an amount from an income account to an expense raises what may be spent, so it counts as a raise.
 - **Revision waiting for approval** shows a revision that raises the approved total. Finance approvers are notified in
   Approvals, and one who wrote none of it chooses Approve revision, or Refuse with a reason. The budget keeps its amounts
-  until then. Further changes join the revision that waits, and it is asked again; a budget editor can Withdraw it. Where
+  until then. A further raise joins the revision that waits, and it is asked again with everyone's reasons. A change that
+  stays within the approved total takes effect at once and ends the waiting revision; who asked for it is told and may ask
+  again on the new amounts. A budget editor can Withdraw it. Where
   self approval is turned on, a person who may both edit and approve budgets revises at once.
 
 More holds the approved PDF, the budget variance, Add party, Close budget and Cancel budget, each closing or cancelling

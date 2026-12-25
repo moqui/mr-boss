@@ -655,6 +655,8 @@ along with this software (see the LICENSE.md file). If not, see
             linkTemplate="/qapps/Accounting/Budgets/BudgetControls?budgetCommitmentId=${budgetCommitmentId}"/>
     <moqui.security.user.NotificationTopic topic="BudgetRevisionApproval" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Budgets/BudgetDetail?budgetId=${budgetId}&amp;organizationPartyId=${organizationPartyId}"/>
+    <moqui.security.user.NotificationTopic topic="BudgetRevisionEnded"
+            linkTemplate="/qapps/Accounting/Budgets/BudgetDetail?budgetId=${budgetId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="PaymentRunApproval" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Payables/PaymentRunDetail?paymentRunId=${paymentRunId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="PaymentApproval" digestDefault="Y"

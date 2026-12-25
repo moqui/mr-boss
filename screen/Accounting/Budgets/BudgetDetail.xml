@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     other parties and its commitments (ironstone.accounting.BudgetServices.get#BudgetDetail). A draft's amounts change in
     place (mantle.other.BudgetServices.store#BudgetItemsSubPeriods) and an approver approves it (change#BudgetState); an
     approved budget changes only by a revision with its reason (revise#Budget), which keeps the old numbers readable; one
-    that raises the approved total waits here until an approver decides it (decide#BudgetRevision).
+    that raises the approved total waits here until an approver decides it (decide#BudgetRevision), or until a revision within
+    the total ends it, which the forms say before one is saved (revisionNote).
     A budget the user may not see is "not available". -->
 <!-- hemp: mr-boss:outline/BudgetRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -40,6 +41,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <message type="info">The revision raises the approved total of budget ${budgetId}: it waits for another person's approval, and the budget keeps its amounts until then</message>
                 </then><else>
                     <message type="success">Budget ${budgetId} revised (revision ${Number(revised.revisionSeqId)})</message>
+                    <if condition="revised.endedWaiting">
+                        <message type="info">The revision that waited for approval has ended; who asked for it is told and may ask again</message>
+                    </if>
                 </else></if>
             </then><else-if condition="detail.budget.canEdit &amp;&amp; detail.budget.subTimePeriodTypeId">
                 <service-call name="mantle.other.BudgetServices.store#BudgetItemsSubPeriods" in-map="context"/>
@@ -150,6 +154,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="revisionRows" from="detail?.revisionRows || []"/>
         <set field="revisionRequest" from="detail?.revisionRequest || null"/>
         <set field="requestRows" from="revisionRequest?.lines || []"/>
+        <!-- said before a revision is saved while another waits -->
+        <set field="revisionNote" from="budget.canRevise &amp;&amp; revisionRequest?.waiting ? ec.l10n.localize('A revision that raises the approved total waits for approval. A further raise joins it. A change within the approved total takes effect at once and ends the waiting one: who asked for it is told and may ask again.') : ''"/>
         <set field="partyRows" from="detail?.partyRows || []"/>
         <set field="commitmentRows" from="detail?.commitmentRows || []"/>
         <set field="canChangeAmounts" from="!!(budget.canEdit || budget.canRevise)"/>
@@ -222,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="The amount is spread over the periods; change them on the account's row."
                                         type="p"
                                         condition="budget.canEdit"/>
+                                <label text="${revisionNote}" type="p" condition="revisionNote"/>
                                 <!-- hemp: mr-boss:outline/BudgetRecord#e7kbx -->
                                 <form-single name="AddAccountForm" transition="saveAccount" map="newAccount">
                                     <field name="organizationPartyId">
@@ -481,8 +488,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body>
-                                <label text="${revisionRequest.requestedByName}, ${revisionRequest.requestedDateText}: ${revisionRequest.changeReason}"
-                                        type="p"/>
+                                <section-iterate name="RevisionReasons" list="revisionRequest.reasons" entry="asked">
+                                    <widgets>
+                                        <label text="${asked.requestedByName}, ${asked.requestedDateText}: ${asked.changeReason}"
+                                                type="p"/>
+                                    </widgets>
+                                </section-iterate>
                                 <label text="Total ${ec.l10n.formatCurrency(revisionRequest.currentTotal, revisionRequest.currencyUomId)}, with the revision ${ec.l10n.formatCurrency(revisionRequest.requestedTotal, revisionRequest.currencyUomId)}. The budget keeps its amounts until the revision is approved."
                                         type="p"
                                         condition="revisionRequest.waiting"/>
@@ -554,6 +565,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="${budget.canRevise ? 'Revise' : 'Change'} ${accountText}"
                                             width="760"
                                             condition="canChangeAmounts">
+                                        <label text="${revisionNote}" type="p" condition="revisionNote"/>
                                         <!-- hemp: mr-boss:outline/BudgetRecord#e7kbx -->
                                         <form-single name="AccountAmounts" transition="saveAccount">
                                             <field name="itemLastUpdatedStamp"><default-field><hidden/></default-field></field>
