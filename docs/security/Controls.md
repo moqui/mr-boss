@@ -110,6 +110,53 @@ A field is read and changed with its record, by the permission for the record, b
 | The door or gate code of an address (`PostalAddress.accessCode`) | Shown in Warehouse's Ship task, for where the shipment goes, to who ships; no other page or service answers it. Who may change the address may set, replace or remove it, and is told only that there is one; another street, unit, city, postal code, state or country removes it, and a code tried on an address is answered alike whether it is the right one or not |
 | The cost behind a price floor | Read on the server for the rule, and not answered |
 
+### Fields by the state of the record
+
+Who may change a record may change its fields in the states below and not in the others; reading is the same in every
+state. A record that is not named here has no such rule: its fields change in any state, by the permission for it, and
+only its status itself goes by the steps of its status flow.
+
+| Record | Its fields change | After that |
+| --- | --- | --- |
+| Sales order: lines, terms, addresses, payments | While it is placed, in processing or on hold | Once approved or sent, by a proposed change (`ORDER_APPROVED`, `mantle/order/SalesOrderEdits.js`, `ApprovedOrders.js`); with the approval setting on, so once it is in processing |
+| Purchase order | Until it is approved, where the buying policy's `approvalGateEnabled` is `Y` | By a revision or an order change, or taken back to placed |
+| Sales quote | While it is a draft (`QUOTE_NOT_DRAFT`) | The quote is revised, and drafted again |
+| Purchase agreement | While it is a draft or active | A change of one that was sent or approved counts a revision, which takes no release until it is approved |
+| Invoice and bill | While it is a draft (`INVOICE_NOT_DRAFT`) | A posted one is corrected by a linked credit; its issued document is not replaced |
+| Payment run | Until it is executed or cancelled (`RUN_CLOSED`) | Never |
+| Ledger entry | Until it is posted | Never; another entry corrects it |
+| Expense claim | While it is a draft, or returned (`CLAIM_LOCKED`) | It is withdrawn or returned first |
+| Time entry | Until its timesheet is submitted, unless the timesheet policy leaves it open | The timesheet is returned first |
+| Job offer: its terms and pay | Until it is issued (`OFFER_LOCKED`) | The offer keeps its terms |
+| A file kept as evidence: an issued invoice, an approved agreement, a report of an intervention | Never (`RECORD_CONTENT_IMMUTABLE`) | Never |
+
+## Acts that need a second person
+
+The acts of high value, and what decides whether another person must agree. In each, who drafted, changed or asked for it is
+not that other person unless the setting named, or a rule's `selfApprovalAllowed`, allows it, and an approval allowed that way is marked as one's own. Rules by
+amount, group, number of approvers and order of steps are rows of `ApprovalPolicy`, one kind for each act
+(`mantle/approval/Approvals.js`).
+
+| Act | A second person | As shipped |
+| --- | --- | --- |
+| Executing a payment run | Always; `PartyAcctgPreference.allowAccountingSelfApproval` lets its drafter approve | Needed |
+| Sending a single payment out | Above `AccountingPolicy.paymentApprovalAmount`, in the base currency; with 0, every one. Payments that are each within the amount are not added up, so only 0 leaves no way around it | Not set: not needed |
+| Issuing an invoice, approving a bill | `PartyAcctgPreference.invoiceApprovalRequired`, or an approval policy; `allowAccountingSelfApproval` lets its drafter approve | `N`: not needed |
+| A credit with no goods received | Refused to the one who settles it, unless `allowAccountingSelfApproval` | Needed |
+| Approving a pay run, a change of pay inputs or of a pay rule | Always | Needed |
+| Approving a budget | Always; `allowAccountingSelfApproval` as above | Needed |
+| Approving a product's cost | `allowCostSelfApproval` of the catalog policy lets its drafter do it; turning it on takes `PRODUCT_COST_SELF_APPROVAL` | Needed |
+| Approving a purchase order | The buying policy's `approvalGateEnabled`, with the bands of the approval policies; its `selfApprovalAllowed`, or a step's | `N`: not needed |
+| Buying from a new supplier | The buying policy's `supplierApprovalRequired` | `N`: not needed |
+| Approving a sales order | `SalesPolicy.orderApprovalRequired`; discounts and free lines of a quote by approval policies | Not needed |
+| A change of an approved order; an exception to the return or warranty policy | Always; `ServicePolicy.orderChangeSelfApproval`, `returnExceptionSelfApproval`, `warrantyExceptionSelfApproval` | Needed |
+
+An organization that wants a second person for each of them sets `paymentApprovalAmount` to 0, `invoiceApprovalRequired`,
+`approvalGateEnabled`, `supplierApprovalRequired` and `orderApprovalRequired` to `Y`, and leaves the settings for one's own
+approval off. Raising or removing the payment amount, and turning on self approval in accounting, take
+`ACCOUNTING_SELF_APPROVAL`, beside the right to administer accounting. An approval names the revision it is of, so a
+record changed since is approved again.
+
 ## What a decision looks at besides the user
 
 | Attribute | Where | What it changes |
@@ -117,6 +164,7 @@ A field is read and changed with its record, by the permission for the record, b
 | The device | The kiosk, check-in and wall displays | Only a registered device's display account may do the act |
 | Wrong tries, and the time since | The kiosk | A pause, a lock, a stop |
 | Requests in the last hour, and the email address given | The public request form: 30 a form unless set, 5 an address | Refused until later |
+| The time since the public request form was shown, signed by the server | The form, where `mantle@request-form-min-seconds` is set (0, off, as shipped) | One sent sooner makes nothing, and may be sent again |
 | The active organization | Every application | Narrows what is read and written |
 | The time since the sign-in | Actions that need a recent one ([Recent-Auth](https://github.com/moqui/mr-moqui/blob/master/docs/security/Recent-Auth.md)) | Asks for a sign-in again |
 
@@ -151,4 +199,5 @@ Besides the framework's [logs](https://github.com/moqui/mr-moqui/blob/master/doc
 ## What the deployer decides
 
 Which request forms take files and how large; whether the server has a malware scanner; how long
-records are kept.
+records are kept; which acts need a second person ([above](#acts-that-need-a-second-person)); the least time a public
+request form takes.
