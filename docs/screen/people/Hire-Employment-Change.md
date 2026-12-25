@@ -61,7 +61,8 @@ only their access ends, and they are signed out.
 A person who already works for another of your organizations when the separation is recorded keeps the account and its access
 either way. One who moves, hired by another organization after the separation was recorded, keeps the account too, with the
 access the new hire asks for; other groups end on the separation's date, and the identity operators of the new organization
-are told which, to give what is still needed. When they are separated there too, the separation that takes effect last closes
+are told which, to give what is still needed. So does one whom the same employer has back from that date or later, as an employee
+or a contractor: the separation leaves that new relationship as it is. When they are separated there too, the separation that takes effect last closes
 the account, whichever was entered first. When the account of a person who works on was closed for another reason, it stays
 closed, and the identity operators there are told.
 
