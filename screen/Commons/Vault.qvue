@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             <q-btn unelevated no-caps color="primary" icon="sym_o_add" :label="t('New recovery key')" :disable="!S.config.recoveryHolder || !S.personal.hasKey" @click="openMakeKey">
                 <q-tooltip v-if="!S.config.recoveryHolder">{{t('Making a recovery key needs the vault recovery permission, which an administrator grants through a group.')}}</q-tooltip></q-btn>
         </div>
-        <div class="text-body2 m-muted q-mb-md">{{t('The organization\'s recovery keys give a member of a shared vault with recovery on their vault back after they lost both their key passphrase and their recovery code. Each key is split among its holders: a recovery takes as many of them as the key needs, each in their own browser. A key used for a recovery was rebuilt whole in one browser, so it is replaced.')}}</div>
+        <div class="text-body2 m-muted q-mb-md">{{t('The organization\'s recovery keys give a member of a shared vault with recovery on their vault back after they lost both their key passphrase and their recovery code. Each key is split among its holders: a recovery takes as many of them as the key needs, each in their own browser. A key used for a recovery can be rebuilt whole in one browser, so it is replaced once the recovery ends; until then it still recovers the vaults that list it.')}}</div>
         <div v-if="!S.recoveryKeys.length" class="text-body2 m-muted q-pa-md">{{t('No recovery keys yet.')}}</div>
         <q-list v-else bordered separator class="rounded-borders boss-vault-recovery-keys">
             <q-item v-for="key in S.recoveryKeys" :key="key.recoveryKeyId" :data-key="key.recoveryKeyId">
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <q-item-label caption class="m-muted">{{key.recoveryKeyId}}</q-item-label>
                 </q-item-section>
                 <q-item-section side>
-                    <q-btn flat dense no-caps size="sm" color="primary" :label="t('Start a recovery')" :disable="key.used || !holdsShare(key)" @click="openStartRecovery(key)"></q-btn>
+                    <q-btn flat dense no-caps size="sm" color="primary" :label="t('Start a recovery')" :disable="!holdsShare(key)" @click="openStartRecovery(key)"></q-btn>
                 </q-item-section>
             </q-item>
         </q-list>
