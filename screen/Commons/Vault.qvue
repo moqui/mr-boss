@@ -1411,7 +1411,7 @@ function makeSession() {
     // an item's body holds its revision, and an older one than was opened before is refused by the apps and told in a browser
     // (rollback memory); an earlier version from the history says it is not the current row
     const openArgs = (vaultId, row, current) => Object.assign({ vault_id: vaultId, item_id: row.vaultItemId, key_version: row.keyVersion,
-        wrapped_item_key: row.wrappedItemKey, sealed_body: row.bodyCipher }, current === false ? { current: false } : {});
+        wrapped_item_key: row.wrappedItemKey, sealed_body: row.bodyCipher }, current === false ? { current: false } : { row_revision: row.revision });
     const openRow = (vaultId, row, current) => client.itemOpen(openArgs(vaultId, row, current)).then((out) => out.body);
     function parseBody(text) {
         const body = JSON.parse(text);
@@ -1535,6 +1535,8 @@ function makeSession() {
                 const masked = ((S.config && S.config.itemTypes) || []).flatMap((type) => type.fields.filter((field) => field.masked).map((field) => field.name));
                 const summary = await c.itemSummary(Object.assign(openArgs(v.vaultId, row), { masked: Array.from(new Set(masked)), otp_fields: otpFields() }));
                 if (summary.older) older = true;
+                // the revision sealed in the body opened here, which the next write is above
+                raw.openedRevision = summary.revision || 0;
                 if (summary.type === INFO_TYPE) {
                     v.info = raw;
                     if (!v.headerCipher) v.name = String(summary.name || '');
@@ -1575,6 +1577,7 @@ function makeSession() {
         const row = item ? item.row : null;
         const id = row ? row.vaultItemId : randomId('vi');
         const args = { vault_id: vaultId, item_id: id, key_version: v.keyVersion, revision: row ? row.revision + 1 : 1, body: JSON.stringify(body) };
+        if (row) args.opened_revision = row.openedRevision || 0;
         if (row && !fresh) Object.assign(args, { wrapped_item_key: row.wrappedItemKey, wrapped_key_version: row.keyVersion });
         const sealed = await c.itemSeal(args);
         const stored = { keyVersion: v.keyVersion, wrappedItemKey: sealed.wrapped_item_key, bodyCipher: sealed.sealed_body };
