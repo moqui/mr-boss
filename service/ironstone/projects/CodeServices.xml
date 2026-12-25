@@ -698,7 +698,8 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const rule of Array.from(rules.ruleList || [])) ruleList.push({branchRuleId: rule.branchRuleId, refPattern: rule.refPattern,
                     allowForcePush: yes(rule.allowForcePush) ? 'Y' : 'N', allowDelete: yes(rule.allowDelete) ? 'Y' : 'N',
                     requireMergeRequest: yes(rule.requireMergeRequest) ? 'Y' : 'N', requiredApprovals: rule.requiredApprovals ?? 0,
-                    dismissStaleApprovals: yes(rule.dismissStaleApprovals) ? 'Y' : 'N', requiredStatusContexts: rule.requiredStatusContexts || '',
+                    dismissStaleApprovals: yes(rule.dismissStaleApprovals) ? 'Y' : 'N',
+                    excludePusherApprovals: yes(rule.excludePusherApprovals) ? 'Y' : 'N', requiredStatusContexts: rule.requiredStatusContexts || '',
                     allowedMergeMethods: Array.isArray(rule.allowedMergeMethods) ? rule.allowedMergeMethods.join(',') : (rule.allowedMergeMethods || ''),
                     pushUserGroupId: rule.pushUserGroupId || ''})
             })
