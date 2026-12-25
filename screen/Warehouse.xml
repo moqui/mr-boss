@@ -35,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             (the theme values STRT_CHATTER_SCREEN and STRT_RECORD_FILES_SCREEN; impl-drawers-commons.md R5) -->
         <subscreens-item name="Chatter" location="component://mr-boss/screen/Shared/Chatter.xml" menu-include="false"/>
         <subscreens-item name="RecordFiles" location="component://mr-boss/screen/Shared/RecordFiles.xml" menu-include="false"/>
+        <subscreens-item name="BackgroundRun" location="component://mr-boss/screen/Shared/BackgroundRun.xml" menu-include="false"/>
         <!-- the local-map dialog of View map (design-crosscut §3.32), the framework's LocalMap by the thin-wrapper rule -->
         <subscreens-item name="LocalMap" location="component://mr-boss/screen/Shared/LocalMap.xml" menu-include="false"/>
         <!-- P8: the shared inspection, open to every Warehouse user (role app), at the root since the browser loads each
@@ -53,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <quick-create kind="warehouseNewReceipt" label="Receipt" screen="Warehouse/Receiving/NewReceipt" icon="sym_o_inbox"
                 sequence="60"/>
         <notification-topic topic="WarehouseReceiptException"/>
+        <notification-topic topic="BackgroundRun"/>
         <!-- P15: a transfer (NewTransfer, opened to the move group by its artifact group) and a stock request (every
             Warehouse user) -->
         <quick-create kind="warehouseNewTransfer" label="Transfer" screen="Warehouse/Transfers/NewTransfer"

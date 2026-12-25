@@ -66,6 +66,8 @@ feature("the review administrator adds a template asking for approval and starts
             reviewCycleId: state.cycleId,
             expectedRevision: found?.revision
         })
+        // done in the background
+        ec.factory.waitWorkerPoolEmpty(600)
         state.reviewId = system(() =>
             ec.entity.find(REVIEW).condition({reviewCycleId: state.cycleId, partyId: ids.employeePartyId}).one()
         )?.performanceReviewId

@@ -98,16 +98,20 @@ feature("ReviewCycles as the review administrator: the cycle, its preview and Te
         const forms = choose("reviewForms", state.formId)
         const colleagues = choose("reviewColleagues", ids.managerPartyId)
         // the reviews started, one per person of Store Operations (each on its own; Hannah reviews them)
-        const started = asUser(users.develop, () => system(() => invoke(R + "start#Cycle", {reviewCycleId: state.cycleId})))
+        const asked = asUser(users.develop, () => page("Performance/ReviewCycles/startCycle", {reviewCycleId: state.cycleId}))
+        ec.factory.waitWorkerPoolEmpty(600)
+        const run = asUser(users.develop, () =>
+            system(() => invoke("mantle.record.BackgroundRunServices.get#LatestRun", {runKind: "ReviewCycle", recordKey: state.cycleId}))
+        ).backgroundRun
         state.reviewId = system(() =>
             ec.entity
                 .find("mantle.humanres.ability.PerformanceReview")
                 .condition({reviewCycleId: state.cycleId, partyId: ids.employeePartyId})
                 .one()
         )?.performanceReviewId
-        return {rendered, forms, colleagues, started}
+        return {rendered, forms, colleagues, asked, run}
     },
-    then({rendered, forms, colleagues, started}) {
+    then({rendered, forms, colleagues, asked, run}) {
         rendered.status == 200 && rendered.errors.length == 0
         rendered.output.includes("Spec store year") && rendered.output.includes("Store Operations")
         rendered.output.includes("New cycle") &&
@@ -116,7 +120,8 @@ feature("ReviewCycles as the review administrator: the cycle, its preview and Te
         rendered.output.includes("Who Spec store year reviews") && rendered.output.includes("Tomas Lindqvist")
         rendered.output.includes("Hannah Okafor") && rendered.output.includes("Start reviews")
         forms == [state.formId] && colleagues.includes(ids.managerPartyId)
-        started.startedCount >= 3 && !!state.reviewId
+        asked.status == 302 && asked.errors.length == 0
+        !run.running && !run.failed && parseInt(run.resultMessage) >= 3 && !!state.reviewId
     }
 })
 

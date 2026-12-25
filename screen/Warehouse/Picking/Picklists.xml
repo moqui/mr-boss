@@ -39,9 +39,13 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="emptyText" from="filtered ? 'No picklist matches these filters.'
                 : 'No open picklist at your facilities. Create picklists for ready orders, or a manual picklist.'"/>
         <set field="newLoadFacilityId" from="facilityId || warehouse.facilityId"/>
+        <!-- the picklists the user asked for that are being made, or have just been (CreatePicklists) -->
+        <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                in-map="{runKind:'ShipmentLoads'}"/>
     </actions>
     <widgets>
         <context title="Picklists" selection-form="PicklistList"/>
+        <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
         <container style="row items-center q-gutter-sm q-mb-sm">
             <link url="${sharedLinks['Picking/CreatePicklists']}" text="Create picklists" link-type="anchor-button"
                     btn-type="primary" icon="sym_o_playlist_add" disable-condition="!warehouse.capabilities.loadEdit"

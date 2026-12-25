@@ -16,11 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>Beside or below every record in every app: what was said about it, who follows it, what is planned
         and which files it has. Both parts first look whether the user may see the record; if not, they show nothing.
-        Marble has them too on its records, for who also uses BOSS.</description>
+        Marble has them too on its records, for who also uses BOSS. A record that long work was asked for also shows how
+        far it is, and then what it did.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Chatter.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/ChatterTui.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/RecordFiles.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/RecordFilesTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/BackgroundRun.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/marble/Chatter.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/marble/RecordFiles.xml"/>
     <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/marble.xml"/>
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Catalog/Product/EditProduct.xml"/>
     <link type="code" file="template/marble/RecordPanels.js"/>
     <link type="code" file="template/FilePickerTransitions.xml"/>
+    <link type="code" file="template/BackgroundRun.xml"/>
     <section id="sapms" title="Conversation">
         <element id="eqh0k" kind="form" label="Send message, Log note">
             <interaction>a message to other users, or a note that only those who may see the record read, with files

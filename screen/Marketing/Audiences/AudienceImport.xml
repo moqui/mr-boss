@@ -46,10 +46,15 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <script>ec.message.clearErrors()</script>
         <set field="importFound" from="!!detail?.audienceImport"/>
+        <if condition="importFound">
+            <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                    in-map="{runKind:'AudienceImport', recordKey:audienceImportId}"/>
+        </if>
         <set field="imported" from="detail?.audienceImport || {}"/>
         <set field="counts" from="detail?.counts || {}"/>
         <set field="proposed" from="detail?.proposed || {}"/>
-        <set field="importCan" from="detail?.capabilities || {}"/>
+        <!-- nothing more is asked of an import while it is applied -->
+        <set field="importCan" from="backgroundRun?.running ? {} : (detail?.capabilities || {})"/>
         <set field="itemList" from="detail?.itemList || []"/>
         <set field="itemListCount" from="detail?.itemListCount"/>
         <set field="itemListPageIndex" from="detail?.itemListPageIndex"/>
@@ -244,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
 
+                <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
                 <!-- 2. the mapping and the evidence again, while it is previewed -->
                 <section name="ImportMappingBox" condition="importCan.canPreview"><widgets>
                 <container-box>

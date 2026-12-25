@@ -16,8 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     facility, the orders, or a carrier and method of the approved orders there, orders per picklist), LoadPreview
     (mantle.work.ShipmentWorkServices.preview#ShipmentLoadsForOrders, read only: the groups with their staging bins, and the
     excluded orders with their reason and shortfall) and LoadCreate (create#ShipmentLoadsForOrders with the page's operation
-    key and the previewed groups; each group is checked again under its locks and answers its own result, a failed group
-    named and the others created). Short of stock (shortOfStock=Y, Home's picking backorder link), for anyone in Picking:
+    key and the previewed groups, in the background, which Picklists follows; each group is checked again under its locks and
+    answers its own result, a failed group named and the others created). Short of stock (shortOfStock=Y, Home's picking backorder link), for anyone in Picking:
     the facility's approved order parts with reservations not available, by line and product reserved with what is still
     reserved and what is short (ironstone.warehouse.PickingServices.get#ShortOfStock; its refusal or error shown in place
     of the list, and a note when there are more lines than are read). -->

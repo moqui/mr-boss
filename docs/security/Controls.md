@@ -80,22 +80,36 @@ own machine relies on that machine's protection.
 | --- | --- | --- |
 | Supply planning | When a person starts it, or by `run_ScheduledSupplyPlans` each 15 minutes | 500 products a plan; past it the plan says so |
 | Calculating a pay run | In a request, each employment in a transaction of its own | A call takes 100 employments (500 at most) and stops after a minute; the rest wait for the next call. 10,000 employees a pay group |
-| Exchanging a pay run with a provider, repairing cost data, making shipment loads | In a request, at most 10 minutes | - |
+| Exchanging a pay run with a provider, repairing cost data, making shipment loads | [In the background](#work-in-the-background), at most 10 minutes | One at a time for the exchange, the organization or the facility |
 | Closing a period or a year | In the background as the user who asks, each period at most 30 minutes; the page follows it, and a notification tells how it ended. A close ends with its server, and its user is told | The permission to close; one close of a period at a time, and none beside its year's |
 | Importing contacts or work items | More than 100 rows as a job that tells its progress, fewer in the request; at most an hour | - |
 | Finding duplicate parties | Nightly, a job that is paused until someone turns it on; or in the background when someone asks, at most an hour, with a notification at its end | One scan at a time that a person started, by a lease of ten minutes that it renews as it goes |
-| Applying an audience import, merging lists, starting a review cycle | In a request, at most 30 minutes | 1000 rows an audience import |
+| Applying an audience import, merging lists, starting a review cycle | [In the background](#work-in-the-background), at most 30 minutes | One at a time for the import, the list merged into or the cycle; 1000 rows an audience import |
 | Leave accruals, assignments, reminders, invitations to give feedback, scheduled publications, purges; mailing overdue invoices, which is paused until someone turns it on | Jobs, at most 30 minutes, the mailing an hour | The pool of job workers |
 | Recalculating account summaries | An hourly job | One at a time for an organization (a semaphore); 30 minutes |
 | Product feeds | An hourly job | The pool of job workers |
-| Committing a store channel's import | In a request, at most 30 minutes | 500 orders of 200 lines |
+| Committing a store channel's import | [In the background](#work-in-the-background), at most 30 minutes | One commit of a batch at a time; 500 orders of 200 lines |
 | Searches of Insights and dashboards | In requests | `search-facade@query-timeout-seconds`, 10, for a search with no budget of its own |
 
-A request is answered 504 after `web-protection/requests@request-timeout`, 300 seconds, though the work of a
-channel's or audience's import, a list merge, a review cycle, a payroll exchange, a cost repair or shipment loads is
-allowed longer. Nothing keeps the caller of these from waiting, or moves them to a job: whether one
-that took longer was done is seen on the record. How many requests run at once, and what a full server answers, is in
+A request is answered 504 after `web-protection/requests@request-timeout`, 300 seconds. How many requests run at once, and
+what a full server answers, is in
 [External-Systems](https://github.com/moqui/mr-moqui/blob/master/docs/security/External-Systems.md#the-servers-own-pools).
+
+### Work in the background
+
+No page keeps a person waiting for the work of the table that is allowed longer than a request. The page asks
+`mantle.record.BackgroundRunServices.start#Run` (Mantle's `record/BackgroundRuns.js`), which refuses at once what cannot be
+done, keeps a `BackgroundRun`, and answers.
+
+- **As who asked.** The run is that person's, by their own grant of the service that does it, which checks everything again.
+- **One at a time.** While one runs for a record, another is refused, `RUN_UNDER_WAY`; the same request sent twice is one run.
+- **How it ends.** The record's page follows it and shows what it did, or why not, to who asked, for an hour; others see
+  that it runs and who asked. A notification says that it has ended.
+- **A server that stops.** Its run is marked failed by `end_LostRuns` (each five minutes) or by the next start, and who asked
+  is told. What was done row by row is kept, and asking again does the rest; a cost repair is done whole or not at all.
+
+A period's close keeps to the same rules, with a run of its own (`AccountingCloseRun`). Jobs, other services and Marble's Bulk
+Picklist call the services themselves and wait for them.
 
 ## Fields with a rule of their own
 
