@@ -7,6 +7,8 @@ const {find, rows, one} = policy
 const taxIds = ec.resource.script("component://mr-mantle/service/mantle/other/TaxIds.js")
 const salesTaxForm = "LocalSalesTaxReturn"
 const vendorForm = "UsaIrs1099Misc"
+// the forms the screens show; an employee's wage statement is payroll's
+const shownForms = [salesTaxForm, vendorForm]
 // The taxpayer numbers of a 1099's payer and recipient show only their last four digits, a short one none; the export has them in
 // full.
 const taxpayerNumberFields = ["1099m_b", "1099m_c"]
@@ -195,7 +197,7 @@ function statements(p) {
     const query = () => {
         let query = find("mantle.other.tax.TaxStatementPeriodAuthority")
             .condition("organizationPartyId", "in", organizations.length ? organizations : ["_DENIED_"])
-            .condition("formId", "in", [salesTaxForm, vendorForm])
+            .condition("formId", "in", shownForms)
         if (p.formId) query = query.condition("formId", p.formId)
         if (p.timePeriodId) query = query.condition("timePeriodId", p.timePeriodId)
         return query
@@ -206,7 +208,7 @@ function statements(p) {
 }
 
 // A statement for TaxStatementDetail: its header, its sales tax lines (find#SalesTaxLines) or its 1099 form fields.
-// A statement the user may not see is recordFound false.
+// A statement the user may not see, and one of a form that is not shown here, is recordFound false.
 function statementDetail(p) {
     const scope = access(p)
     const empty = {recordFound: false, statement: {}, lines: [], formFields: []}
@@ -214,7 +216,8 @@ function statementDetail(p) {
     const timePeriod = statement?.timePeriodId
         ? one("mantle.party.time.TimePeriod", {timePeriodId: statement.timePeriodId})
         : null
-    if (!statement?.organizationPartyId || statement.organizationPartyId !== timePeriod?.partyId || !scope.allowedOrganizationPartyIds.includes(statement.organizationPartyId)) return empty
+    if (!shownForms.includes(statement?.formId)) return empty
+    if (!statement.organizationPartyId || statement.organizationPartyId !== timePeriod?.partyId || !scope.allowedOrganizationPartyIds.includes(statement.organizationPartyId)) return empty
     const header = statementRows([statement])[0]
     const currencyUomId = policy.preference(timePeriod.partyId).baseCurrencyUomId
     header.currencyUomId = currencyUomId
@@ -238,7 +241,7 @@ function statementDetail(p) {
             return {title: field.title, value: taxpayerNumberFields.includes(field.fieldName) ? masked(value) : value}
         })
     }
-    header.canExport = !!scope.capabilities.taxEdit && [salesTaxForm, vendorForm].includes(statement.formId)
+    header.canExport = !!scope.capabilities.taxEdit
     header.canDelete = !!scope.capabilities.taxEdit && !statement.exportedDate
     return {recordFound: true, statement: header, lines, formFields, organizationPartyId: timePeriod.partyId}
 }

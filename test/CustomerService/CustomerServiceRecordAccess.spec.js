@@ -89,6 +89,18 @@ feature("a case is its queue's team's and its assignee's; another organization's
         } finally {
             system(() => call("update#mantle.request.support.ServiceQueue", {serviceQueueId: ended.serviceQueueId, thruDate: null}))
         }
+        // a page of cases is checked together by the same rule: each as check#Record answers for it
+        const pageIds = [ids.thermostatCaseId, ids.filtersCaseId, ids.privacyCaseId, ids.otherCaseId]
+        for (const [user, inQueue] of [[users.agent, true], [users.admin, true], [users.services, false]]) {
+            const page = asUser(user, () => {
+                const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
+                const userScope = cs.scope()
+                return system(() => Array.from(cs.casesInScope(userScope, pageIds)))
+            })
+            const single = pageIds.filter(recordId => !check(user, recordId, null))
+            if (page.slice().sort().join() !== single.slice().sort().join() || page.includes(ids.thermostatCaseId) !== inQueue)
+                problems.push(`${user} on a page of cases: ${page}, and one at a time ${single}`)
+        }
         const link = user =>
             asUser(
                 user,

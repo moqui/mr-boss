@@ -140,13 +140,18 @@ function findRoutes(p) {
     const accounts = Array.from(
         find("moqui.basic.email.EmailAccount").condition("statusId", "not-equals", "EasRemoved").limit(100).list()
     )
-    // the organization's own sites, and those its routes have already
+    // the sites a queue of the organization may take in (its own, and those of a parent the user operates), and those its routes
+    // have already
     const sites = Array.from(
         find("mantle.public.PublicSite")
             .condition(
                 ec.entity.conditionFactory.makeCondition(
                     [
-                        ec.entity.conditionFactory.makeCondition("ownerPartyId", "equals", organizationPartyId),
+                        ec.entity.conditionFactory.makeCondition(
+                            "ownerPartyId",
+                            "in",
+                            mantleChannels.siteOrganizations(organizationPartyId)
+                        ),
                         ec.entity.conditionFactory.makeCondition(
                             "siteId",
                             "in",

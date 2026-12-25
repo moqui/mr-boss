@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Store-filter test fixture (test/Commerce/CommerceAccess.spec.js, impl-commerce F50): as the Commerce root does, the user's
-    organizations and a store-limited staff member's stores into the user context, then a raw ProductStore find under the
+    organizations and a store-limited staff member's stores into the user context, then raw finds of stores and of the parties of store groups under the
     fixture's authorization, which carries MANTLE_USER_ORG and COMMERCE_STORE. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="rows" method="get" read-only="true">
@@ -10,7 +10,11 @@
             <entity-find entity-name="mantle.product.store.ProductStore" list="stores">
                 <econdition field-name="productStoreId" operator="in" value="POPC_DEFAULT,BOSS_COM_DIGITAL"/>
                 <order-by field-name="productStoreId"/></entity-find>
+            <entity-find entity-name="mantle.product.store.ProductStoreGroupParty" list="groups">
+                <econdition field-name="productStoreGroupId" operator="in" value="COMMERCE_GROUP_NOW,COMMERCE_GROUP_PAST"/>
+                <order-by field-name="productStoreGroupId"/></entity-find>
             <script>ec.web.sendJsonResponse({stores: Array.from(stores, row => row.productStoreId),
+                groups: Array.from(groups, row => row.productStoreGroupId),
                 filters: Array.from(ec.artifactExecution.getFindFiltersForUser('mantle.product.store.ProductStore') || [], row => row.entityFilterSetId)})</script>
         </actions>
         <default-response type="none"/>

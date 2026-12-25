@@ -85,8 +85,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="StatementDetail" allow-remote="false">
         <description>A tax statement for TaxStatementDetail: its header (kind, period, party, authority, amounts, export,
             what the user may do), its sales tax lines (mantle.other.TaxServices.find#SalesTaxLines) with whether they
-            changed since it was made, and its form fields. A statement that does not exist or is not in the user's
-            organizations has recordFound false. Refuses a user without the tax capability.</description>
+            changed since it was made, and its form fields. A statement that does not exist, is not in the user's
+            organizations or is of another form than sales tax and 1099 (a wage statement) has recordFound false. Refuses a user without the tax capability.</description>
         <implements service="ironstone.accounting.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="taxStatementId" type="String"/>
