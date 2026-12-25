@@ -1794,15 +1794,21 @@ function makeSession() {
         await afterMembers(vaultId);
         await loadItems(v);
     }
-    /** A member removed: the vault key rotated; with reencrypt, every item sealed again under a new item key now (decision (c)). */
+    /**
+     * A member removed: the vault key rotated; with reencrypt, every item sealed again under a new item key now (decision (c)).
+     * Answers how many items do not open here and so keep the item key they had.
+     */
     async function removeMember(vaultId, userId, reencrypt) {
         await rotate(vaultId, userId, null, null);
+        let kept = 0;
         if (reencrypt) {
             const v = vault(vaultId);
+            kept = v.items.filter((item) => item.broken).length;
             const rows = v.items.filter((item) => !item.broken).concat(v.info ? [{ row: v.info }] : []);
             for (const item of rows) await saveItem(vaultId, item, parseBody(await openRow(vaultId, item.row)), true);
             await loadItems(v);
         }
+        return kept;
     }
     /** A used recovery key replaced by another in one rotation, so the vault key the recovering browser saw is replaced too. */
     async function replaceRecovery(vaultId, oldMemberId, keyRow) {
@@ -1841,6 +1847,7 @@ function makeSession() {
     }
 
     // ----- export and import -----
+    /** An export's text, and how many of the vault's items do not open here and so are not in it. */
     async function exportVault(vaultId, password) {
         const c = await ensureClient();
         const v = vault(vaultId);
@@ -1855,7 +1862,8 @@ function makeSession() {
                 const sealed = await c.itemSeal({ vault_id: exportId, item_id: itemId, key_version: 1, revision: 1, body: await openRow(vaultId, row) });
                 items.push({ item_id: itemId, wrapped_item_key: sealed.wrapped_item_key, sealed_body: sealed.sealed_body });
             }
-            return JSON.stringify({ format: 'moqui-vault-export', v: 2, export_id: exportId, key_version: 1, created: Date.now(), wrap, items });
+            return { text: JSON.stringify({ format: 'moqui-vault-export', v: 2, export_id: exportId, key_version: 1, created: Date.now(), wrap, items }),
+                leftOut: v.items.filter((item) => item.broken).length };
         } finally {
             await c.vaultKeyForget({ vault_id: exportId, key_version: 1 }).catch(() => {});
         }
@@ -2904,10 +2912,13 @@ module.exports = {
             this.members.busy = true;
             this.members.error = '';
             try {
-                await session.removeMember(this.current.vaultId, member.userId, this.members.reencrypt);
+                const kept = await session.removeMember(this.current.vaultId, member.userId, this.members.reencrypt);
                 this.members.remove = null;
                 await this.loadMemberKeys();
                 this.notify(fill(t('{name} is removed and the vault has a new key'), { name: this.nameOf(member.userId) }));
+                if (kept) this.$q.dialog({ title: t('Not every item was encrypted again'), persistent: true,
+                    message: fill(t('Items of this vault that do not open here: {count}. They keep the item key they had, which {name} may still hold: change what they hold at its source.'), { count: kept, name: this.nameOf(member.userId) }),
+                    ok: { label: t('Close'), flat: true, noCaps: true } });
             } catch (err) {
                 const message = messageOf(err);
                 this.members.error = /has not been checked/.test(message) ? t('Compare the key of every member who stays first') : message;
@@ -3013,7 +3024,13 @@ module.exports = {
             ex.busy = true;
             ex.error = '';
             try {
-                const text = await session.exportVault(ex.vaultId, ex.password);
+                const { text, leftOut } = await session.exportVault(ex.vaultId, ex.password);
+                if (leftOut && !(await new Promise((resolve) => {
+                    this.$q.dialog({ title: t('Not every item is in this export'), persistent: true,
+                        message: fill(t('Items of this vault that do not open here: {count}. They are not in the file. Save it without them?'), { count: leftOut }),
+                        ok: { label: t('Save without them'), unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
+                        .onOk(() => resolve(true)).onDismiss(() => resolve(false));
+                }))) { ex.busy = false; return; }
                 const name = (session.vault(ex.vaultId).name || 'vault').replace(/[^\w.-]+/g, '-');
                 moqui.saveBlob(name + '-' + new Date().toLocaleDateString('en-CA') + '.moquivault.json', new Blob([text], { type: 'application/json' }));
                 this.exporter = { open: false, vaultId: null, password: '', password2: '', busy: false, error: '' };
