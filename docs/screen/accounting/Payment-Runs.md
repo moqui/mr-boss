@@ -66,8 +66,9 @@ Download bank file gives none, and the execution is not resumed. **Write a new b
 writes it. It takes someone who may both execute and approve payment runs, such as an accounting administrator, and a sign-in of the last
 five minutes. Then resume an execution that did not finish. A payment whose supplier changed the account meanwhile is not in that file:
 give it the current account, and make a file from the bank account's page. One given a date after the run's pay date meanwhile goes in
-a file from that page too. A file made from that page, also a Positive Pay file, leaves
-out the payments that wait for the run's new file and names the run.
+a file from that page too, once its date has come. An approver of payment runs makes that file: a scheduled job sends no payment of a run
+whose file was cancelled. A file made from that page, also a Positive Pay file, leaves out the payments that wait for the run's new file
+and names the run.
 
 Cancel a bank file only when the bank does not have it. Its payments go in the next file, so a file that was uploaded would be paid twice.
 One that the bank has answered is not cancelled.
