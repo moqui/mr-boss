@@ -455,9 +455,9 @@ feature("ProjectCode: IRON's repositories, open merge request, recent commits an
     },
 })
 
-// SEC-BOS-90 (Projects' mirror settings, an administrator's): a new server needs the access token again, else the stored one is
+// Projects' mirror settings, an administrator's: a new server needs the access token again, else the stored one is
 // cleared (the connections' endpoint-change rule), and a URL with a user and password in it is refused
-feature("a mirror's new server clears its stored token unless given again, and a URL with a password in it is refused (SEC-BOS-90)", {
+feature("a mirror's new server clears its stored token unless given again, and a URL with a password in it is refused", {
     allowMessageErrors: true,
     when() {
         sys(() => call("store#moqui.resource.GitRepository", { repositoryId: "bt-mirror", description: "Spec mirror", branch: "main", repositoryKind: "remote",
