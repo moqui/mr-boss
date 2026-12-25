@@ -515,8 +515,12 @@ along with this software (see the LICENSE.md file). If not, see
             edit and remove a line (In-Process). Worker and expense invoices are read only here. For a client (get#InvoiceAccess
             clientView: its own sent invoice, impl-projects.md P10b) the detail is read only (no move, no address to send to, no order
             link), and its time is only that of the projects sharing their hours with it, each entry as its day, work item (a shared item
-            by name, any other as other work) and hours, never who, a rate, an amount or a comment; hoursText sums those.</description>
-        <in-parameters><parameter name="invoiceId" required="true"/></in-parameters>
+            by name, any other as other work) and hours, never who, a rate, an amount or a comment; hoursText sums those. The time of a work item the user does not see is other work,
+            but in the invoice as it is printed or sent (forPrint), which is the same whoever of those who issue it makes it.</description>
+        <in-parameters>
+            <parameter name="invoiceId" required="true"/>
+            <parameter name="forPrint" type="Boolean" default="false"/>
+        </in-parameters>
         <out-parameters><parameter name="detail" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             detail = null
@@ -541,7 +545,8 @@ along with this software (see the LICENSE.md file). If not, see
                     .invoiceCalendarDays([invoiceId])[invoiceId] || {}
                 // The confirmed invoice is the only input. The client's raw time rows stay hidden by its
                 // entity filter. Below, only shared hours are projected, never a worker's invoice detail.
-                const timeCall = ec.service.sync().name('mantle.account.InvoiceServices.get#InvoiceTimeDetail').parameters({invoiceId})
+                const timeCall = ec.service.sync().name('mantle.account.InvoiceServices.get#InvoiceTimeDetail').parameters({invoiceId, wholeWork: access.clientView ||
+                    (forPrint && ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js').projectEditor({invoiceId}))})
                 const time = (access.clientView ? timeCall.disableAuthz() : timeCall).call() || {}
                 const entries = access.clientView && time.workerInvoice ? [] : Array.from(time.entryList || [])
                 // a client (impl-projects.md P10b) sees the time of a line only on a project that shares its hours with it, as the day,
@@ -556,6 +561,8 @@ along with this software (see the LICENSE.md file). If not, see
                             .selectField('workEffortId').selectField('workEffortTypeEnumId').selectField('visibilityEnumId').list())
                         if (row.workEffortTypeEnumId === 'WetProject' || (row.workEffortTypeEnumId === 'WetTask' && ['WevAllUsers', 'WevGeneral'].includes(row.visibilityEnumId)))
                             sharedItems.add(row.workEffortId)
+                    const seen = ec.resource.script('component://mr-mantle/service/mantle/work/WorkAccess.js').seenByUser(itemIds)
+                    for (const id of itemIds) if (!seen.has(id)) sharedItems.delete(id)
                 }
                 const items = Array.from(ec.entity.find('mantle.account.invoice.InvoiceItem').condition('invoiceId', invoiceId).orderBy('invoiceItemSeqId').list())
                 const totalOf = (item) => toDecimal(item.quantity ?? 1).multiply(toDecimal(item.amount ?? 0)).setScale(2, 'HALF_UP')
@@ -784,7 +791,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-            const detail = ec.service.sync().name('ironstone.projects.BillingServices.get#InvoiceDetail').parameters({invoiceId: invoiceId}).call()?.detail
+            const detail = ec.service.sync().name('ironstone.projects.BillingServices.get#InvoiceDetail').parameters({invoiceId: invoiceId, forPrint: true}).call()?.detail
             if (!detail) { printHtml = '<p>' + enc(ec.resource.expand('Invoice ${invoiceId} is not available', '', {invoiceId})) + '</p>'; summaryText = ''; fromName = ''; return }
             fromName = detail.fromName
             const addressOf = (partyId, purpose) => {
