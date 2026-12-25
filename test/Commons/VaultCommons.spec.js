@@ -143,8 +143,8 @@ feature("a private contact in the user's vault never reaches their address book 
 })
 
 // Who holds a recovery key, and which groups may keep one, are told only to a holder of VAULT_RECOVERY (who alone makes a
-// recovery key) or, for a key's holders, to a member of a vault that lists that key; a recovery key's maker, whose key a
-// manager checks to turn recovery on, is named while the key lasts. Ana holds no VAULT_RECOVERY and is in no such vault.
+// recovery key), to the key's own holders and to its maker; its maker, whose key a manager checks to turn recovery on, to
+// whom the server shows the key. Ana holds no VAULT_RECOVERY, and no recovery key is shown to them.
 feature("a recovery key's holders and the recovery groups are not told to a user without VAULT_RECOVERY", {
     when() {
         const PEOPLE = "ironstone.commons.VaultPeopleServices."
@@ -174,7 +174,7 @@ feature("a recovery key's holders and the recovery groups are not told to a user
     then({hasRecovery, names, holders, groups, maker, holder}) {
         hasRecovery == false
         names[holder] == null
-        names[maker] != null
+        names[maker] == null
         holders.length == 0
         groups.length == 0
     }

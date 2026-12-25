@@ -2142,7 +2142,7 @@ module.exports = {
         },
         recoveryOptions() {
             const now = this.recoveryMember ? this.recoveryMember.slice(RECOVERY_PREFIX.length) : null;
-            return this.S.recoveryKeys.filter((key) => !key.used && key.recoveryKeyId !== now).map((key) => ({ value: key.recoveryKeyId,
+            return this.S.recoveryKeys.filter((key) => key.offered && key.recoveryKeyId !== now).map((key) => ({ value: key.recoveryKeyId,
                 label: this.keptFor(key) + ' · ' + fill(t('{k} of {n} holders'), { k: key.record.k, n: key.record.n }) + ' · ' + fill(t('made by {name}'), { name: this.nameOf(key.record.maker_user_id) }) }));
         },
         importSummary() {
@@ -2180,7 +2180,7 @@ module.exports = {
         manages(v) { return !!v && (v.lockEnumId === SINGLE || v.roleEnumId === 'VrManage'); },
         roleText(roleId) { return { VrManage: t('Manage'), VrWrite: t('Write'), VrRead: t('Read') }[roleId] || roleId || ''; },
         lockText(v) { return v.lockEnumId === SINGLE ? (v.secretKindEnumId === 'VsGenerated' ? t('Single secret, a generated key') : t('Single secret, a password')) : t('Shared key'); },
-        keptFor(key) { return key.userGroupId ? fill(t('For {group}'), { group: key.userGroupId }) : (key.instanceId ? fill(t('For instance {id}'), { id: key.instanceId }) : t('For the organization')); },
+        keptFor(key) { return key.userGroupId ? fill(t('For {group}'), { group: key.userGroupName || key.userGroupId }) : (key.instanceId ? fill(t('For instance {id}'), { id: key.instanceId }) : t('For the organization')); },
         recoveryKeyRow(memberId) { const id = String(memberId || '').slice(RECOVERY_PREFIX.length); return this.S.recoveryKeys.find((key) => key.recoveryKeyId === id) || null; },
         holdsShare(key) { const held = session.myHolder(key); return !!(held && held.held && held.keyActive); },
         itemsText(count) { return count === 1 ? t('1 item') : fill(t('{count} items'), { count }); },
