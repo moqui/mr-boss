@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
     public shell (WebrootPublic.qvt.js): a visitor who is not signed in, at /s/<token>. What the route's token check answered is
     $root.context (the item's name, folder or file, permission, whether a password is needed, the sharer's name, the note and
     the expiry); the transitions are under $root.basePath. The page opens the link first (open: the password when it has one,
-    and the opening is counted), keeps the grant it gets for this tab, then shows the shared file (preview, download) or the
+    and the opening is counted; the server keeps the grant in a cookie of the link, which no script reads), notes for this tab
+    that it is open, then shows the shared file (preview, download) or the
     folder (breadcrumbs, its files with picture previews, a file or a folder as a zip) and, for a link that takes files, the
     file drop with the visitor's name. A grant that ran out asks for the password again; an error is said in a sentence.
     Brand color names and Quasar classes only (style-guide §4.8, §5). -->
@@ -142,7 +143,7 @@ const t = (text) => moqui.t(text);
 module.exports = {
     name: 'BossPublicShare',
     data() {
-        return { state: 'loading', error: null, password: '', passwordError: null, opening: false, grant: null, shareInfo: null, files: [], uploadOnly: false,
+        return { state: 'loading', error: null, password: '', passwordError: null, opening: false, shareInfo: null, files: [], uploadOnly: false,
             path: '', loadingFiles: false, textPreview: null, uploaderName: '', dragOver: false, picked: null, uploading: false, uploadLoaded: 0, uploadTotal: 0, sent: [],
             viewer: { open: false, file: null } };
     },
@@ -150,7 +151,7 @@ module.exports = {
         base() { return this.$root.basePath || ''; },
         share() { return Object.assign({}, this.$root.context || {}, this.shareInfo || {}); },
         canUpload() { return this.share.isDirectory && (this.share.permissionEnumId === 'RspUpload' || this.share.permissionEnumId === 'RspEdit'); },
-        grantKey() { return 'ironstone.share.grant.' + String(this.base).split('/').pop().slice(0, 12); },
+        openKey() { return 'ironstone.share.open.' + String(this.base).split('/').pop().slice(0, 12); },
         crumbs() {
             const list = [{ name: this.share.name || t('Shared files'), path: '' }];
             let at = '';
@@ -164,9 +165,9 @@ module.exports = {
         start() {
             this.state = 'loading';
             this.error = null;
-            let kept = null;
-            try { kept = sessionStorage.getItem(this.grantKey); } catch (err) { kept = null; }
-            if (kept && this.share.needsPassword) { this.grant = kept; this.loadFiles(''); return; }
+            let open = null;
+            try { open = sessionStorage.getItem(this.openKey); } catch (err) { open = null; }
+            if (open && this.share.needsPassword) { this.loadFiles(''); return; }
             if (this.share.needsPassword) { this.state = 'password'; this.$nextTick(() => this.focusPassword()); return; }
             this.openLink();
         },
@@ -185,10 +186,9 @@ module.exports = {
                     this.focusPassword();
                     return;
                 }
-                this.grant = json.grant || null;
                 this.shareInfo = json.share || null;
                 this.password = '';
-                try { if (this.grant && this.share.needsPassword) sessionStorage.setItem(this.grantKey, this.grant); } catch (err) { /* no storage */ }
+                try { if (this.share.needsPassword) sessionStorage.setItem(this.openKey, 'true'); } catch (err) { /* no storage */ }
                 this.loadFiles('');
             }, (err) => {
                 this.opening = false;
@@ -201,10 +201,9 @@ module.exports = {
             this.state = 'error';
             this.error = text && !/^\s*</.test(text) ? text : t('This link cannot be opened now. It may have expired or been revoked; ask the person who shared it.');
         },
-        params(extra) { return Object.assign(this.grant ? { grantToken: this.grant } : {}, extra || {}); },
         loadFiles(path) {
             this.loadingFiles = true;
-            moqui.request(this.url('files'), { params: this.params({ path: path || '' }) }).then((result) => {
+            moqui.request(this.url('files'), { params: { path: path || '' } }).then((result) => {
                 const json = result.json || {};
                 this.files = json.fileList || [];
                 this.uploadOnly = !!json.uploadOnly;
@@ -222,8 +221,7 @@ module.exports = {
                 const text = (err && err.json && err.json.errors) || '';
                 // the grant ran out (an hour): the password again
                 if (this.share.needsPassword && /password/i.test(text)) {
-                    try { sessionStorage.removeItem(this.grantKey); } catch (error) { /* no storage */ }
-                    this.grant = null;
+                    try { sessionStorage.removeItem(this.openKey); } catch (error) { /* no storage */ }
                     this.state = 'password';
                     return;
                 }
@@ -237,7 +235,7 @@ module.exports = {
             if (this.isPdf(file)) { window.open(this.fileUrl(file, true), '_blank', 'noopener'); return; }
             this.download(file);
         },
-        fileUrl(file, inline) { return this.url('download') + '?' + moqui.objToSearch(this.params({ path: file.path || '', inline: inline ? 'true' : 'false' })); },
+        fileUrl(file, inline) { return this.url('download') + '?' + moqui.objToSearch({ path: file.path || '', inline: inline ? 'true' : 'false' }); },
         download(file) {
             const link = document.createElement('a');
             link.href = this.fileUrl(file, false);
@@ -277,7 +275,6 @@ module.exports = {
         send(files) {
             if (this.uploading) return;
             const form = new FormData();
-            if (this.grant) form.append('grantToken', this.grant);
             if (!this.uploadOnly && this.path) form.append('path', this.path);
             if (this.uploaderName) form.append('uploaderName', this.uploaderName);
             files.forEach((file) => form.append('contentFile', file, file.name));
