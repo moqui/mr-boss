@@ -119,7 +119,7 @@ feature("the Retail operator signs a Retail user out, and is refused the shared 
     }
 })
 
-feature("Login as answers with an address the browser loads, so the page is the other user's", {
+feature("Login as is on the account's audit log, and answers with an address the browser loads, so the page is the other user's", {
     when() {
         login("john.doe")
         const target = system(() => ec.entity.find("moqui.security.UserAccount").condition("userId", ids.retailUserId).one()).username
@@ -130,11 +130,14 @@ feature("Login as answers with an address the browser loads, so the page is the 
             .render("Users/UserDetail/loginAs", {userId: ids.retailUserId}, "post")
         const now = ec.user.username
         login("john.doe")
-        return {target, now, errors: (out.errorMessages || []).join("; "), answer: JSON.parse(String(out.output || "{}"))}
+        const audit = system(() => ec.entity.find("moqui.entity.EntityAuditLog").condition({changedEntityName: "moqui.security.UserAccount",
+            changedFieldName: "loginAs", pkPrimaryValue: ids.retailUserId}).orderBy("-changedDate").list()[0])
+        return {target, now, by: audit?.changedByUserId, said: audit?.newValueText, errors: (out.errorMessages || []).join("; "), answer: JSON.parse(String(out.output || "{}"))}
     },
-    then({target, now, errors, answer}) {
+    then({target, now, by, said, errors, answer}) {
         errors == ""
         now == target
+        by == "EX_JOHN_DOE" && said == "Login as by john.doe"
         answer.redirectUrl.endsWith("/")
         answer.screenUrl == null
     }

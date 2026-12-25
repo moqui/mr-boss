@@ -283,8 +283,15 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="org.moqui.sso.RecentAuthServices.require#RecentAuth" out-map="recentAuthOut"/></if>
             <if condition="!ec.message.hasError() &amp;&amp; recentAuthOut.recent">
                 <set field="target" from="ec.entity.find('moqui.security.UserAccount').condition('userId', userId).disableAuthz().one()"/>
-                <log level="warn" message="Login as ${target.username} by ${ec.user.username}"/>
-                <script>ec.user.internalLoginUser(target.username)</script>
+                <!-- on the account's audit log before the sign-in: a row that cannot be written stops it -->
+                <script>
+                    ec.resource.script('component://framework/service/org/moqui/admin/ConfigurationLib.js').auditRow('moqui.security.UserAccount',
+                        'loginAs', target.userId, null, null, 'Login as by ' + ec.user.username, null)
+                    if (!ec.message.hasError()) {
+                        ec.logger.warn('Login as ' + target.username + ' by ' + ec.user.username + ' in visit ' + (ec.user.visitId || ''))
+                        ec.user.internalLoginUser(target.username)
+                    }
+                </script>
             </if>
         </actions>
         <!-- another user's page: loaded, not shown in this one (url-type plain) -->
