@@ -94,6 +94,11 @@ along with this software (see the LICENSE.md file). If not, see
         <script>ec.message.clearErrors()</script>
         <set field="found" from="!!rfq"/>
         <set field="canAward" from="found &amp;&amp; !!purchasing.capabilities.buy"/>
+        <set field="closePreview" from="null"/>
+        <set field="preview" from="null"/>
+        <set field="previewError" from="null"/>
+        <set field="closeResult" from="null"/>
+        <set field="closeError" from="null"/>
         <if condition="canAward">
             <set field="stepName" from="step == 'close' ? 'close' : resultKey ? 'result' : allocationsText ? 'preview' : 'start'"/>
             <!-- AwardCommit's result, as the operation stored it -->
@@ -110,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const probed = ec.service.sync().name('mantle.order.SourcingServices.preview#Award').requireNewTransaction(true)
                             .parameters({requestId:requestId, allocationsText:allocationsText, sourceRevision:(sourceRevision || null),
                             quoteRevisions:(quoteRevisions || null)}).call()
-                    if (probed != null) preview = Object.assign({}, preview || {}, probed)
+                    if (probed != null) preview = Object.assign({}, probed)
                 }</script>
                 <set field="previewError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
                 <script>ec.message.clearErrors()</script>
@@ -129,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <script>{
                         const probed = ec.service.sync().name('mantle.order.SourcingServices.close#QuoteRequest').requireNewTransaction(true)
                                 .parameters({requestId:requestId, preview:true}).call()
-                        if (probed != null) closePreview = Object.assign({}, closePreview || {}, probed)
+                        if (probed != null) closePreview = Object.assign({}, probed)
                     }</script>
                     <set field="closeError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
                     <set field="closeValue" from="{requestId:requestId, sendRegret:'Y', regretMessage:closePreview?.regretMessage || '',

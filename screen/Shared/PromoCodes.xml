@@ -94,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="can" from="sharedMountContext.capabilities"/>
+        <set field="found" from="null"/>
         <if condition="sharedMountContext.available">
             <service-call name="mantle.product.StorePromotionServices.find#PromoCodes" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{storePromotionId:(storePromotionId || null), term:term, state:(state || null), requireParty:(requireParty || null),
@@ -113,6 +114,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="generateValues" from="{genPromotionId:(genPromotionId || storePromotionId || null), genCount:(genCount || 10), genPrefix:genPrefix,
                 genNumbered:genNumbered, genSuffixLength:(genSuffixLength || 8), genStartNumber:genStartNumber, genFromDate:genFromDate,
                 genThruDate:genThruDate, genUseLimitPerCode:genUseLimitPerCode, genUseLimitPerCustomer:genUseLimitPerCustomer, genRequireParty:genRequireParty}"/>
+        <set field="preview" from="null"/>
+        <set field="previewError" from="null"/>
+        <set field="previewText" from="null"/>
         <if condition="generatePreview == 'Y' &amp;&amp; can.promotionEdit &amp;&amp; genPromotionId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
@@ -121,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                         suffixLength:(genSuffixLength || null), startNumber:(genStartNumber || null), fromDate:(genFromDate || null),
                         thruDate:(genThruDate || null), useLimitPerCode:(genUseLimitPerCode ?? ''), useLimitPerCustomer:(genUseLimitPerCustomer ?? ''),
                         requireParty:(genRequireParty == 'Y' ? 'Y' : 'N'), preview:true}).call()
-                if (probed != null) preview = Object.assign({}, preview || {}, probed)
+                if (probed != null) preview = Object.assign({}, probed)
             }</script>
             <set field="previewError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^(Error: )?[A-Z][A-Z0-9_]+: /, '') : null"/>
             <script>ec.message.clearErrors()</script>

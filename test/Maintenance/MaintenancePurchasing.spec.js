@@ -23,7 +23,8 @@ spec({
 feature("the work order's Purchasing tab shows its request and order line; OrderDetail under Maintenance shows the work's line", {
     when() {
         const tab = asUser(users.supervisor, () =>
-            page("WorkOrders/WorkOrderDetail/Purchasing", {workEffortId: ids.heldOrderId, lastStandalone: "true"})
+            // alone, the tab reads the work order itself, whatever a link sends under the name it keeps it in
+            page("WorkOrders/WorkOrderDetail/Purchasing", {workEffortId: ids.heldOrderId, lastStandalone: "true", workOrderDetail: "x"})
         )
         const order = asUser(users.planner, () => page("WorkOrders/OrderDetail", {orderId: ids.rewindOrderId}))
         const otherOrder = asUser(users.planner, () => page("WorkOrders/OrderDetail", {orderId: "BOSS_PUR_PO_SVC"}))

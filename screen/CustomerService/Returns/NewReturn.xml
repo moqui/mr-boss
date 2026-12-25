@@ -89,11 +89,12 @@ along with this software (see the LICENSE.md file). If not, see
         </error-response>
     </transition>
     <actions>
+        <set field="prepareOut" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('ironstone.customerservice.ReturnServices.prepare#Return').requireNewTransaction(true)
                     .parameters({appRoot:appRoot, customerPartyId:customerPartyId, orderId:orderId, requestId:requestId}).call()
-            if (probed != null) prepareOut = Object.assign({}, prepareOut || {}, probed)
+            if (probed != null) prepareOut = Object.assign({}, probed)
         }</script>
         <set field="prepareError" from="ec.message.hasError() ? ec.message.getErrorsString() : ''"/>
         <script>ec.message.clearErrors()</script>

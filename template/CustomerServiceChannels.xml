@@ -58,12 +58,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>ec.message.clearErrors()</script>
                 <set field="forumTopic" from="forumOut?.topic || null"/>
                 <set field="forumPreview" from="null"/>
+                <set field="previewOut" from="null"/>
+                <set field="forumPreviewError" from="null"/>
                 <if condition="forumTopic &amp;&amp; forumReplyBody">
                     <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
                     <script>{
                         const probed = ec.service.sync().name('mantle.forum.ForumServices.preview#CaseReply').requireNewTransaction(true)
                                 .parameters({input:{siteId:forumTopic.siteId, rootCommEventId:forumTopic.rootCommEventId, requestId:requestId, body:forumReplyBody}}).call()
-                        if (probed != null) previewOut = Object.assign({}, previewOut || {}, probed)
+                        if (probed != null) previewOut = Object.assign({}, probed)
                     }</script>
                     <set field="forumPreviewError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
                     <script>ec.message.clearErrors()</script>

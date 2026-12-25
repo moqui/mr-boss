@@ -172,6 +172,10 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
             <set field="recordFound" from="!!settings?.store"/>
         </if>
+        <set field="simOut" from="null"/>
+        <set field="taxOut" from="null"/>
+        <set field="simError" from="null"/>
+        <set field="taxError" from="null"/>
         <if condition="recordFound">
             <service-call name="mantle.product.StoreAdminServices.check#StoreReadiness" out-map="readyOut" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
@@ -227,7 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const probed = ec.service.sync().name('mantle.product.StoreAdminServices.simulate#StoreShipping').requireNewTransaction(true)
                             .parameters({productStoreId:productStoreId, countryGeoId:simCountryGeoId,
                             stateProvinceGeoId:(simStateGeoId || null), amount:(simAmount || '50'), weight:(simWeight || '2'), weightUomId:'WT_lb'}).call()
-                    if (probed != null) simOut = Object.assign({}, simOut || {}, probed)
+                    if (probed != null) simOut = Object.assign({}, probed)
                 }</script>
                 <set field="simError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^.*?[A-Z_]+: /, '') : ''"/>
                 <script>ec.message.clearErrors()</script>
@@ -241,7 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const probed = ec.service.sync().name('mantle.product.StoreAdminServices.preview#StoreTax').requireNewTransaction(true)
                             .parameters({productStoreId:productStoreId, destinationGeoId:taxGeoId, amount:(taxAmount || '100'),
                             shippingAmount:(taxShipping || null)}).call()
-                    if (probed != null) taxOut = Object.assign({}, taxOut || {}, probed)
+                    if (probed != null) taxOut = Object.assign({}, probed)
                 }</script>
                 <set field="taxError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^.*?[A-Z_]+: /, '') : ''"/>
                 <script>ec.message.clearErrors()</script>

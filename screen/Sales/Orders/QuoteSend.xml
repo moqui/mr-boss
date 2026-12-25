@@ -49,12 +49,13 @@ along with this software (see the LICENSE.md file). If not, see
                 transaction="force-new" ignore-error="true"/>
         <script>ec.message.clearErrors()</script>
         <set field="canSend" from="!!issuesOut?.quoteFound &amp;&amp; !!issuesOut.canSend"/>
+        <set field="preview" from="null"/>
         <if condition="canSend">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.order.SalesQuoteIssueServices.send#Quote').requireNewTransaction(true)
                         .parameters({orderId:orderId, orderRevision:issuesOut.orderRevision, previewOnly:'Y'}).call()
-                if (probed != null) preview = Object.assign({}, preview || {}, probed)
+                if (probed != null) preview = Object.assign({}, probed)
             }</script>
         </if>
         <script><![CDATA[

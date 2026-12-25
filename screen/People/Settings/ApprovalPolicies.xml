@@ -50,6 +50,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="can" from="people.capabilities"/>
+        <set field="resolved" from="null"/>
+        <set field="found" from="null"/>
+        <set field="previewError" from="null"/>
         <if condition="can.configure">
             <service-call name="mantle.humanres.PeopleApprovalServices.find#Policies" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null), approvalKindEnumId:(approvalKindEnumId || null),
@@ -62,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                             .parameters({organizationPartyId:organizationPartyId, approvalKindEnumId:(approvalKindEnumId || 'PakPosition'),
                             departmentPartyId:(departmentPartyId || null), subjectPartyId:(subjectPartyId || null),
                             requesterPartyId:(requesterPartyId || null)}).call()
-                    if (probed != null) resolved = Object.assign({}, resolved || {}, probed)
+                    if (probed != null) resolved = Object.assign({}, probed)
                 }</script>
                 <set field="previewError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^(Error: )+/, '').replace(/^[A-Z_]+: /, '') : null"/>
                 <script>ec.message.clearErrors()</script>

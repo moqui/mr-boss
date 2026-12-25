@@ -112,13 +112,15 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="component" from="found?.component || null"/>
         <set field="recordFound" from="!!component"/>
         <set field="openTerm" from="component ? Array.from(found.terms || []).find(row => row.payrollComponentTermId === component.openTermId) || null : null"/>
+        <set field="preview" from="null"/>
+        <set field="sampleError" from="null"/>
         <if condition="openTerm">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.humanres.PayrollSetupServices.preview#Component').requireNewTransaction(true)
                         .parameters({payrollComponentId:payrollComponentId, payrollComponentTermId:openTerm.payrollComponentTermId,
                         inputValues:(sampleValues || null)}).call()
-                if (probed != null) preview = Object.assign({}, preview || {}, probed)
+                if (probed != null) preview = Object.assign({}, probed)
             }</script>
             <script>sampleError = ec.message.errorsString; ec.message.clearErrors()</script>
         </if>

@@ -55,6 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="canReverse" from="!!manufacturing.capabilities.supervise"/>
         <set field="operationKey" from="operationKey || ('kit-reverse-' + ec.user.randomString(24))"/>
+        <set field="previewOut" from="null"/>
+        <set field="previewError" from="null"/>
         <if condition="assetId &amp;&amp; canReverse">
             <service-call name="ironstone.manufacturing.AccessServices.check#Record" out-map="kitCheck" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'asset', recordId:assetId}"/>
@@ -63,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>{
                     const probed = ec.service.sync().name('mantle.work.ProductionServices.preview#SupportedAssemblyReversal').requireNewTransaction(true)
                             .parameters({assetId:assetId, quantity:quantity || null}).call()
-                    if (probed != null) previewOut = Object.assign({}, previewOut || {}, probed)
+                    if (probed != null) previewOut = Object.assign({}, probed)
                 }</script>
                 <set field="previewError" from="ec.message.getErrorsString() || ''"/>
                 <script>ec.message.clearErrors()</script>
