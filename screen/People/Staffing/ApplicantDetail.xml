@@ -287,7 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="fromDate"><default-field title="Starts"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                                     <field name="thruDate">
-                                        <default-field title="Ends" tooltip="Empty for an open-ended employment"><date-time type="date" format="yyyy-MM-dd"/></default-field>
+                                        <default-field title="Ends" tooltip="Empty for an open-ended employment. The employment and the person's access end as this day starts: the last day with access is the day before"><date-time type="date" format="yyyy-MM-dd"/></default-field>
                                     </field>
                                     <field name="expireDate">
                                         <default-field title="Open until" tooltip="The candidate answers by then"><date-time type="date" format="yyyy-MM-dd"/></default-field>

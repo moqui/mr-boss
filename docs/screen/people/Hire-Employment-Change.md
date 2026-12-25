@@ -65,11 +65,17 @@ are told which, to give what is still needed. When they are separated there too,
 the account, whichever was entered first. When the account of a person who works on was closed for another reason, it stays
 closed, and the identity operators there are told.
 
-An employment with an end date (**Ends** on the hire) needs no separation: on that date the person's account closes as it does
-with one. The employer's HR officers and identity operators are told some days before (two weeks, unless your administrator set
-another time). To keep the person on, hire them again from the end date; to let the account go on for another reason, record a
-separation for that date with **Close their account** unticked. Someone who then works for another of your organizations, or goes
-on as a contractor of this one, keeps the account.
+A fixed term, an employment hired with an end date (**Ends** on the hire or the offer), needs no separation: on that date the
+person's account closes as it does with one. The last day with access is the day before **Ends**. The employer's HR officers and
+identity operators are told some days before (two weeks, unless your administrator set another time); for an employer with no HR
+officer of its own, those of the organization above it. To keep the person on, hire them again from the end date; to let the
+account go on for another reason, record a separation for that same date with **Close their account** unticked. While a
+separation of a fixed term waits for approval, the account stays open. Someone who then works for another of your organizations,
+or goes on as a contractor of this one, keeps the account.
+
+The account closes by itself only for a term set here, and only after that notice. An employment ended in Admin, or imported with
+an end date, closes nothing by itself: record a separation. A term entered when its end is already past, and the account of an
+administrator, wait for an identity operator, who is told.
 
 When whoever records or approves the separation may not disable accounts, the request waits for an identity operator, who is
 told; so they are when the account was restored before the date, or a step fails on it. Withdrawing a separation before its

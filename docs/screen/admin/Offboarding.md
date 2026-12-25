@@ -47,8 +47,9 @@ organization), when it takes effect, who asked and when, source (Admin, or Peopl
 progress and what waits. A hire in People that asked for an account adds a **Provisioning** operation; if the person has an
 account that closed when they left before, **Restore** it, then **Retry** the invitation step. A separation in People adds
 an **Organization removal**, which also closes the account unless HR unticked that: for a later date the account's end date
-is set at once, and its keys and phones end on the date, by the daily job. An employment with an end date and no separation adds
-one some days before it ends, whose steps close the account on the date unless the person is hired on. Find by
+is set at once, and its keys and phones end on the date, by the daily job. A fixed term that HR set, with no separation, adds
+one some days before it ends, whose steps close the account on the date unless the person is hired on. Those steps wait for you
+when the term had ended before anybody was told, and for someone who may act on the account when it is an administrator's. Find by
 **Organization**, **Kind** (Disable, Organization removal, Restore or Provisioning), **State** and the requested
 dates. States:
 
@@ -57,7 +58,7 @@ dates. States:
   day by the daily job, until it is done or you run it.
 - **Completed**: its date has come and no step failed or waits.
 - **Withdrawn**: HR withdrew the separation before its date, or a fixed term was extended or ended by a separation, and the
-  steps not done are skipped.
+  steps not done are skipped. When the account had closed before the term was extended, you are told: **Restore** it.
 
 ### An operation
 
@@ -84,5 +85,5 @@ also works, or starts later, for another organization, those of them who may giv
 A separation tells those who may act
 on the leaver's account: for an administrator's account, or an organization without an identity operator, the members of
 `ADMIN` too. The HR officer reads on the employee's page, beside the separation, that access is still open and whom it waits
-for. No other notice is sent when an operation completes or needs attention: check the
+for. When an organization has no identity operator, the members of `ADMIN` are told in their place. No other notice is sent when an operation completes or needs attention: check the
 Lifecycle tab.
