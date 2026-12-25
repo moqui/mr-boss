@@ -94,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="can" from="sharedMountContext.capabilities"/>
+        <set field="found" from="null"/>
         <if condition="sharedMountContext.available">
             <service-call name="mantle.product.StorePromotionServices.find#PromoCodes" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{storePromotionId:(storePromotionId || null), term:term, state:(state || null), requireParty:(requireParty || null),
@@ -114,6 +115,8 @@ along with this software (see the LICENSE.md file). If not, see
                 genNumbered:genNumbered, genSuffixLength:(genSuffixLength || 8), genStartNumber:genStartNumber, genFromDate:genFromDate,
                 genThruDate:genThruDate, genUseLimitPerCode:genUseLimitPerCode, genUseLimitPerCustomer:genUseLimitPerCustomer, genRequireParty:genRequireParty}"/>
         <set field="preview" from="null"/>
+        <set field="previewError" from="null"/>
+        <set field="previewText" from="null"/>
         <if condition="generatePreview == 'Y' &amp;&amp; can.promotionEdit &amp;&amp; genPromotionId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{

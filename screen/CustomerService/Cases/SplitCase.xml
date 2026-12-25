@@ -79,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
             splitChosen.communicationEventIds = listOf(communicationEventIds); splitChosen.recordKeys = listOf(recordKeys)
             splitChosen.workEffortIds = listOf(workEffortIds); splitChosen.requestContentIds = listOf(requestContentIds)
         ]]></script>
+        <set field="sourceOut" from="null"/>
         <if condition="can.caseEdit">
             <service-call name="ironstone.customerservice.CaseServices.get#CaseDetail" out-map="sourceOut" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, requestId:requestId}"/>

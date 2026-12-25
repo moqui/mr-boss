@@ -51,6 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="can" from="people.capabilities"/>
         <set field="resolved" from="null"/>
+        <set field="found" from="null"/>
+        <set field="previewError" from="null"/>
         <if condition="can.configure">
             <service-call name="mantle.humanres.PeopleApprovalServices.find#Policies" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null), approvalKindEnumId:(approvalKindEnumId || null),

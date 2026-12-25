@@ -96,6 +96,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canAward" from="found &amp;&amp; !!purchasing.capabilities.buy"/>
         <set field="closePreview" from="null"/>
         <set field="preview" from="null"/>
+        <set field="previewError" from="null"/>
+        <set field="closeResult" from="null"/>
+        <set field="closeError" from="null"/>
         <if condition="canAward">
             <set field="stepName" from="step == 'close' ? 'close' : resultKey ? 'result' : allocationsText ? 'preview' : 'start'"/>
             <!-- AwardCommit's result, as the operation stored it -->

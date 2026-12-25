@@ -51,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- a move asked for (the Move dialog reloads the tab with the destination): its effect, before the move is made -->
         <set field="moveEffect" from="null"/>
         <set field="movePreview" from="null"/>
+        <set field="moveRefusal" from="null"/>
         <if condition="found?.canMove &amp;&amp; moveToFacilityId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{

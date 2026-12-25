@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="returnFound" from="!ec.message.hasError() &amp;&amp; !!checked?.recordId"/>
         <script>ec.message.clearErrors()</script>
         <set field="printed" from="null"/>
+        <set field="printError" from="null"/>
         <if condition="returnFound">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{

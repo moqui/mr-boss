@@ -148,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                         pageNoLimit:(pageNoLimit || null)}"/>
         </if>
         <set field="opened" from="null"/>
+        <set field="openError" from="null"/>
         <if condition="attendanceDayId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{

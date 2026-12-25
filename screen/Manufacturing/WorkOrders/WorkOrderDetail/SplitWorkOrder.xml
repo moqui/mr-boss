@@ -89,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="warning">Give the quantity and the reason first.</message>
         </if>
         <set field="previewOut" from="null"/>
+        <set field="previewError" from="null"/>
         <if condition="recordFound &amp;&amp; step != 'allocation' &amp;&amp; canPlan">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{

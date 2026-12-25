@@ -69,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <set field="replyBlockId" from="replyBlockId || null"/>
                 <set field="replyOut" from="null"/>
+                <set field="replyProblem" from="null"/>
                 <if condition="replyBlockId">
                     <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
                     <script>{

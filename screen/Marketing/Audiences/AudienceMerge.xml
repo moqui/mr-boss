@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canEdit" from="!!can.audienceEdit"/>
         <set field="sourceListIdList" from="sourceListIds ? (sourceListIds instanceof Array ? sourceListIds : String(sourceListIds).split(',')).map(id =&gt; String(id).trim()).filter(Boolean) : []"/>
         <set field="preview" from="null"/>
+        <set field="previewFailure" from="null"/>
         <if condition="canEdit &amp;&amp; contactListId &amp;&amp; sourceListIdList.length">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{

@@ -57,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="matrixError" from="ec.message.hasError() ? ec.message.getErrorsString() : ''"/>
         <script>ec.message.clearErrors()</script>
         <set field="available" from="null"/>
+        <set field="availableError" from="null"/>
         <if condition="availableFromDate &amp;&amp; availableThruDate &amp;&amp; availableHours">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{

@@ -104,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Maintenance: what moving it under another facility changes, before Edit facility's store#Facility makes the move -->
         <set field="moveEffect" from="null"/>
         <set field="movePreview" from="null"/>
+        <set field="moveRefusal" from="null"/>
         <if condition="appRoot == 'Maintenance' &amp;&amp; recordFound &amp;&amp; detail.canEdit &amp;&amp; moveToParentId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{

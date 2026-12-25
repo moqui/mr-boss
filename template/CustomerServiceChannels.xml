@@ -59,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="forumTopic" from="forumOut?.topic || null"/>
                 <set field="forumPreview" from="null"/>
                 <set field="previewOut" from="null"/>
+                <set field="forumPreviewError" from="null"/>
                 <if condition="forumTopic &amp;&amp; forumReplyBody">
                     <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
                     <script>{

@@ -49,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="searchInputs" from="Object.fromEntries([['carrierPartyId', carrierPartyId],
                 ['shipmentMethodEnumId', shipmentMethodEnumId]].filter(pair =&gt; pair[1]))"/>
         <set field="previewed" from="null"/>
+        <set field="previewError" from="null"/>
         <if condition="preview &amp;&amp; waveFacilityId &amp;&amp; warehouse.capabilities.loadEdit">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
@@ -70,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the list's count and pages, until get#ShortOfStock answers them -->
         <script>ec.context.putAll({shortRowsCount: 0, shortRowsPageIndex: 0, shortRowsPageSize: 20, shortRowsPageMaxIndex: 0,
             shortRowsPageRangeLow: 0, shortRowsPageRangeHigh: 0, shortRowsTruncated: false, shortPartCount: 0})</script>
+        <set field="shortError" from="null"/>
         <if condition="shortOfStock == 'Y' &amp;&amp; waveFacilityId">
             <!-- as the preview: in a transaction of its own, its refusal or error shown on the list, never as an empty one -->
             <script>{
