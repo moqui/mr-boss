@@ -279,6 +279,8 @@ function budgetDetail(p) {
         accountRows: Object.values(accountRows).sort((a, b) => a.accountText.localeCompare(b.accountText)),
         subPeriodRows: subs.map((sub, index) => ({position: index + 1, periodName: sub.periodName || sub.timePeriodId})),
         revisionRows,
+        // the revision that waits because it raises the approved total, or the last one refused
+        revisionRequest: amounts.revisionRequest || null,
         partyRows,
         commitmentRows,
         organizationPartyId: period.partyId
