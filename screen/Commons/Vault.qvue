@@ -1894,6 +1894,15 @@ function makeSession() {
         const c = await ensureClient();
         const sessionId = row.recoverySessionId;
         const open = await api('GET', '/recoveries/' + enc(sessionId));
+        // the server sends the recovery key's wrap once the shares that count are enough
+        if (!open.recoveryWrap) {
+            const without = open.notCounted || [];
+            await names(without);
+            const gone = without.map((id) => S.names[id] || id).join(', ');
+            const count = Math.max(0, (open.deliveries || []).length - without.length);
+            throw new Error(fill(t('{count} of the {needed} other holders\' shares this recovery needs are in. Ask another holder to seal theirs.'),
+                { count, needed: Math.max(1, Number(open.record.k) - 1) }) + (gone ? ' ' + fill(t('These no longer count, since their holder may not recover vaults now: {names}'), { names: gone }) : ''));
+        }
         const keys = recoveryKeysFor(open.entries);
         // a holder who is also a member may have that key version open: the module checks the recovery key's wrap opens the same
         // key and keeps it open after the rekey, so nothing is forgotten first
