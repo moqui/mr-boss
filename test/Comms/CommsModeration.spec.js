@@ -185,6 +185,12 @@ feature(
     'an internal list moderator sees the item in Comms and approves it through the forum',
     {
         when() {
+            // a report on Ivy's own post is another's to decide
+            const ivys = as('boss.mod.ivy', () =>
+                run(F + 'publish#Post', {siteId, contactListId: categoryId, title: 'From the moderator', body: '<p>Hello</p>', operationId: op()}))
+            sys(() => ec.entity.find('mantle.forum.ForumPostState').condition('communicationEventId', ivys.postId).updateAll({statusId: 'FpsApproved'}))
+            as('boss.mod.pat', () =>
+                run('mantle.forum.ModerationServices.flag#Post', {siteId, postId: ivys.postId, reason: 'Rude', operationId: op()}))
             const scopes = as('boss.mod.ivy', () => boss('find#Scopes'))
             const menu = as('boss.mod.ivy', commsMenu)
             const scope = scopes.scopeList[0]?.key
@@ -237,9 +243,9 @@ feature(
                         .list(),
                 ),
             )
-            return { scopes, menu, scope, queue, page, detail, review, dates, state, audit }
+            return { ivys, scopes, menu, scope, queue, page, detail, review, dates, state, audit }
         },
-        then({ scopes, menu, scope, queue, page, detail, review, dates, state, audit }) {
+        then({ ivys, scopes, menu, scope, queue, page, detail, review, dates, state, audit }) {
             scopes.internal
             menu.includes('Moderation')
             scope === siteId + '|' + categoryId
@@ -248,6 +254,8 @@ feature(
                     r.targetId === rootId && r.title === 'First question here',
             )
             !page.broken && page.output.includes('First question here')
+            queue.some((r) => r.targetId === ivys.postId && r.ownPost && r.stateText.includes('decides on it'))
+            page.output.includes('This is your own post')
             page.output.includes(dates.queued)
             queue.find(row => row.reviewId === reviewId).createdAtText === dates.queued
             Number.isFinite(Number(queue.find(row => row.reviewId === reviewId).createdDate))
