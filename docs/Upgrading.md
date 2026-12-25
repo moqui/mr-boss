@@ -55,6 +55,11 @@ and details are (the owner's decision of December 2026): only while it has no us
 has no role but a customer's or a supplier's. Its ID numbers, relationships and files stay a contact administrator's. Nothing is to
 load.
 
+## The payments a run's bank file left out (December 2026)
+
+**Release the payments left out** and **Write a new bank file** on a payment run need the grants of their services: with the server stopped, load
+`data/BossAccountingSetupData.xml` as shown under A project's Requirements tab. A new database needs nothing.
+
 ## A project's purchase requests (December 2026)
 
 In Projects, an organization's purchase request is given its assignee, or none, by its requester or a buyer (`PURCHASE_ORDER_EDIT`),
@@ -215,3 +220,15 @@ moqui load location=runtime/components/addon/mr-boss/data/BossSetupData06Commerc
 ```
 
 They write those sets and their groups as shipped, so redo a deployment's own changes to them afterwards.
+
+## Another person approves a raise of a budget (December 2026)
+
+A revision that raises an approved budget's total waits on the budget until a finance approver who wrote none of it approves it, and
+other decisions ask for a second person too (mr-mantle `docs/Upgrading.md`, What waits for another person now). With the server
+stopped, load the grants and the links of the notices, after Mantle's file:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupData.xml
+```
+
+It writes Accounting's groups and topics as shipped, so redo a deployment's own changes to them afterwards.

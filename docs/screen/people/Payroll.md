@@ -10,7 +10,8 @@ built. A real deployment needs a localization for its country first.
 
 Under People > Payroll, **Pay components** are the earnings, deductions and employer contributions with their
 calculations; **Pay structures** group components; **Pay groups** set the pay frequency, periods and pay dates; and
-**Pay assignments** put each employee on a structure and a group. **Rates** holds employees' pay rates. Components and
+**Pay assignments** put each employee on a structure and a group. **Rates** holds employees' pay rates; your own is set and ended by
+another payroll editor. Components and
 structures take effect when a payroll approver approves them.
 
 ### Pay runs

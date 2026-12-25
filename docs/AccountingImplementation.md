@@ -414,7 +414,8 @@ are in `Accounting.js`.
   What the user sees is in [screen/accounting/Budgets.md](screen/accounting/Budgets.md).
 - **BudgetDetail**: the record header with Approve budget (`BUDGET_APPROVE`, another user than the creator), the amounts
   of each account for the period and by sub period, Add account and Change on a draft
-  (`store#BudgetItemsSubPeriods`), Revise with a reason once approved (`revise#Budget`, matrix form), the revisions with
+  (`store#BudgetItemsSubPeriods`), Revise with a reason once approved (`revise#Budget`, matrix form), the revision that
+  waits because it raises the approved total (`decide#BudgetRevision`; topic `BudgetRevisionApproval`), the revisions with
   their stored PDFs and a link to read the budget as of each, the parties (`store#BudgetParty`) and the commitments;
   More holds the PDF, the variance report, Add party, Close and Cancel.
 - **BudgetControls**: the policy rows (Add policy, New version and End for the finance administrator,

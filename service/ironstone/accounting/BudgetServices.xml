@@ -36,7 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="BudgetDetail" allow-remote="false">
         <description>A budget for BudgetDetail as of a revision (mantle.other.BudgetServices.get#BudgetAmounts; the last by
             default): its header with what the user may do, one row per account with its whole-period and sub period
-            amounts, its revisions with their stored PDFs, its parties and its latest commitments. A budget that does not
+            amounts, the revision that waits for approval or was refused, its revisions with their stored PDFs, its
+            parties and its latest commitments. A budget that does not
             exist or is not in the user's organizations has recordFound false. Refuses a user without a finance
             read.</description>
         <implements service="ironstone.accounting.AccessServices.define#Parameters"/>
@@ -50,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="accountRows" type="List"/>
             <parameter name="subPeriodRows" type="List"/>
             <parameter name="revisionRows" type="List"/>
+            <parameter name="revisionRequest" type="Map"/>
             <parameter name="partyRows" type="List"/>
             <parameter name="commitmentRows" type="List"/>
             <parameter name="organizationPartyId" type="String"/>
