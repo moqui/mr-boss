@@ -1483,7 +1483,11 @@ const choiceSources = {
     promotionProducts: (userScope, term, selected) => {
         if (!userScope.capabilities.promotionEdit) return []
         let query = find("mantle.product.Product")
-            .condition("ownerPartyId", "in", ["_NA_"].concat(organizationIds(userScope)))
+            .condition(
+                ec.resource
+                    .script("component://mr-mantle/service/mantle/product/ProductReads.js")
+                    .ofOwners(organizationIds(userScope))
+            )
             .orderBy("^productName")
             .limit(choiceLimit)
         if (term) query = query.condition(textCondition(["productId", "pseudoId", "productName"], term))
@@ -1494,7 +1498,7 @@ const choiceSources = {
             selected,
             id => {
                 const product = one("mantle.product.Product", {productId: id})
-                return !!product && (product.ownerPartyId === "_NA_" || covers(userScope, product.ownerPartyId))
+                return !!product && ((product.ownerPartyId || "_NA_") === "_NA_" || covers(userScope, product.ownerPartyId))
             },
             id => label(one("mantle.product.Product", {productId: id}))
         )

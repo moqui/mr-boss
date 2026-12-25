@@ -656,7 +656,11 @@ function choices(p) {
                 .orderBy("productName")
                 .limit(choiceLimit)
             if (!userScope.unrestricted)
-                query = query.condition("ownerPartyId", "in", userScope.organizationPartyIds.concat(["_NA_"]))
+                query = query.condition(
+                    ec.resource
+                        .script("component://mr-mantle/service/mantle/product/ProductReads.js")
+                        .ofOwners(userScope.organizationPartyIds)
+                )
             if (term) query = query.condition(anyOf([like("productId", term), like("pseudoId", term), like("productName", term)]))
             const label = row => (row.productName || row.productId) + (row.pseudoId ? " (" + row.pseudoId + ")" : "")
             return withSelected(

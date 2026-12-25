@@ -946,7 +946,10 @@ const choiceSources = {
             .selectField("pseudoId")
             .orderBy("productName")
             .limit(choiceLimit)
-        if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.ownerIds))
+        if (userScope.ownerIds)
+            query = query.condition(
+                ec.resource.script("component://mr-mantle/service/mantle/product/ProductReads.js").ofOwners(userScope.ownerIds)
+            )
         if (term)
             query = query.condition(
                 factory.makeCondition(
