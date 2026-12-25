@@ -1533,7 +1533,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // an approval of one who may not push (F132: left from before, or the right since lost) does not count, nor by
                 // the branch rules that of who pushed commits before another person approves them
                 const notCounted = reviewer.statusId === 'GmrrApproved' && !stale && reviewer.approvalCounts === false
-                return Object.assign({}, reviewer, {stateLabel: state[0] + (stale ? ' (' + L('an earlier push') + ')' : notCounted ? ' (' + (reviewer.pushedUncovered ? L('not counted: pushed commits nobody else approved') : L('not counted: may not push')) + ')' : ''),
+                return Object.assign({}, reviewer, {stateLabel: state[0] + (stale ? ' (' + L('an earlier push') + ')' : notCounted ? ' (' + (reviewer.pushedUncovered ? L('not counted: pushed commits that no counted approval covers') : L('not counted: may not push')) + ')' : ''),
                     stateColor: stale || notCounted ? 'grey-7' : state[1],
                     stateIcon: state[2], whenText: fmt(reviewer.reviewedDate || reviewer.requestedDate, 'MMM d, h:mm a'), isMe: reviewer.userId === me,
                     atText: reviewer.reviewedCommitId ? String(reviewer.reviewedCommitId).substring(0, 10) : '', canRemove: false})
