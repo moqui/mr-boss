@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-chip v-else dense square class="m-tonal text-positive q-my-none">{{t('Active')}}</q-chip>
                     </q-item-label>
                     <q-item-label caption>{{keptFor(key)}} · {{fill(t('Made by {name}'), {name: nameOf(key.record.maker_user_id)})}}<span v-if="key.usedDate"> · {{t('Used')}} {{dateText(key.usedDate)}}</span></q-item-label>
-                    <q-item-label v-if="key.holders.length" caption>{{t('Holders')}}: <span v-for="(holder, i) in key.holders" :key="holder.userId">{{i ? ', ' : ''}}{{nameOf(holder.userId)}}<span v-if="!holder.keyActive" class="text-warning"> ({{t('key replaced: their share no longer opens')}})</span></span></q-item-label>
+                    <q-item-label v-if="key.holders.length" caption>{{t('Holders')}}: <span v-for="(holder, i) in key.holders" :key="holder.userId">{{i ? ', ' : ''}}{{nameOf(holder.userId)}}<span v-if="!holder.keyActive" class="text-warning"> ({{t('key replaced: their share no longer opens')}})</span><span v-if="holder.accountClosed" class="text-warning"> ({{t('account closed')}})</span></span></q-item-label>
                     <q-item-label caption class="m-muted">{{key.recoveryKeyId}}</q-item-label>
                 </q-item-section>
                 <q-item-section side>
@@ -569,6 +569,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-item-label>{{nameOf(member.userId)}}<span v-if="member.me" class="m-muted"> ({{t('you')}})</span></q-item-label>
                         <q-item-label caption class="boss-vault-words">{{member.words || '…'}}</q-item-label>
                         <q-item-label v-if="member.left" caption class="text-warning">{{t('Left the vault: remove them, which gives it a new key, and change what they knew at its source')}}</q-item-label>
+                        <q-item-label v-if="member.closed" caption class="text-warning">{{t('Their account is closed: remove them')}}</q-item-label>
                         <q-item-label v-if="member.changed" caption class="text-warning">{{t('Their vault key changed: compare the new one, then give it access')}}</q-item-label>
                     </q-item-section>
                     <q-item-section side><div class="row items-center no-wrap q-gutter-x-xs">
@@ -2173,7 +2174,7 @@ module.exports = {
             return v.memberList.concat(left).map((m) => {
                 const listed = latest.members.find((entry) => entry.user_id === m.userId) || {};
                 const active = this.members.keys[m.userId];
-                return { userId: m.userId, roleEnumId: m.roleEnumId, left: !!m.left, me: m.userId === this.S.personal.userId, public: listed.public || '', recovery: isRecoveryMember(m.userId),
+                return { userId: m.userId, roleEnumId: m.roleEnumId, left: !!m.left, closed: !!m.accountClosed, me: m.userId === this.S.personal.userId, public: listed.public || '', recovery: isRecoveryMember(m.userId),
                     words: this.members.words[m.userId] || '', checked: !!listed.public && session.checked(m.userId, listed.public),
                     changed: !m.left && !!(active && active.hasKey && listed.public && active.public !== listed.public) };
             });
