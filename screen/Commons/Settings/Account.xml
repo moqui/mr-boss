@@ -363,7 +363,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="thruDate"><default-field title="Valid until (empty: no end)"><date-time/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
-                    <container-dialog id="AddEmailFactorDialog" button-text="Email" icon="sym_o_mail" width="480" title="Add an email factor">
+                    <container-dialog id="AddEmailFactorDialog" button-text="Email" icon="sym_o_mail" width="480" title="Add an email factor" condition="ec.user.loginRules.emailCodes">
                         <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorEmail" transition="createUserAuthcFactorEmail">
                             <field name="thruDate"><default-field title="Valid until (empty: no end)"><date-time/></default-field></field>
@@ -397,7 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="row no-wrap items-center q-gutter-xs">
                                 <dynamic-dialog id="VerifyTotpDialog" button-text="Verify" transition="VerifyTotp" condition="needsValidation == 'Y' &amp;&amp; factorTypeEnumId == 'UafTotp'"
                                         parameter-map="{userId:userId, factorId:factorId, verify:true}"/>
-                                <dynamic-dialog id="VerifyEmailDialog" button-text="Verify" transition="VerifyEmail" condition="needsValidation == 'Y' &amp;&amp; factorTypeEnumId == 'UafEmail'"
+                                <dynamic-dialog id="VerifyEmailDialog" button-text="Verify" transition="VerifyEmail" condition="needsValidation == 'Y' &amp;&amp; factorTypeEnumId == 'UafEmail' &amp;&amp; ec.user.loginRules.emailCodes"
                                         parameter-map="{userId:userId, factorId:factorId}"/>
                                 <dynamic-dialog id="VerifySmsDialog" button-text="Verify" transition="VerifySms" condition="needsValidation == 'Y' &amp;&amp; factorTypeEnumId == 'UafSms'"
                                         parameter-map="{userId:userId, factorId:factorId}"/>
