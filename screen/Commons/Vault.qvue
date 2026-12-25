@@ -1563,8 +1563,8 @@ function makeSession() {
         return parseBody(await openRow(vaultId, item.row));
     }
     /**
-     * An item sealed in the worker and stored. Its item key is used again only when it was made at the current key version
-     * (itemKeyVersion): the first write after a rotation makes a new one, which the update says (decision (c)); fresh makes a
+     * An item sealed in the worker and stored. Its item key is used again only when it was made at the current key version,
+     * which its wrap says: the first write after a rotation makes a new one, which the update says (decision (c)); fresh makes a
      * new one in any case.
      */
     async function saveItem(vaultId, item, body, fresh) {
@@ -1573,7 +1573,7 @@ function makeSession() {
         const row = item ? item.row : null;
         const id = row ? row.vaultItemId : randomId('vi');
         const args = { vault_id: vaultId, item_id: id, key_version: v.keyVersion, revision: row ? row.revision + 1 : 1, body: JSON.stringify(body) };
-        if (row && !fresh) Object.assign(args, { wrapped_item_key: row.wrappedItemKey, wrapped_key_version: row.keyVersion, item_key_version: row.itemKeyVersion });
+        if (row && !fresh) Object.assign(args, { wrapped_item_key: row.wrappedItemKey, wrapped_key_version: row.keyVersion });
         const sealed = await c.itemSeal(args);
         const stored = { keyVersion: v.keyVersion, wrappedItemKey: sealed.wrapped_item_key, bodyCipher: sealed.sealed_body };
         if (row) await api('PUT', '/items/' + enc(id), Object.assign({ expectedRevision: row.revision, newItemKey: !!sealed.new_item_key }, stored));
