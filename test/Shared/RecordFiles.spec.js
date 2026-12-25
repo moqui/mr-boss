@@ -267,15 +267,21 @@ feature("a pre-snapshot deletion allows file-only recovery for a drive manager o
             driveId:"BOSS_RECORDS", userId:ec.user.userId, permissionEnumId:"RdpManage", fromDate:new Date(0)}).create())
         let managerOffered
         try { managerOffered = row() } finally { sys(() => membership.delete()) }
+        // the share is made by another who may edit the drive, as it works while its maker may
+        const userId = ec.user.userId
+        const maker = sys(() => ec.entity.makeValue("moqui.resource.ResourceDriveMember").setAll({resourceDriveMemberId:"BOSS_TEST_TRASH_MAKER",
+            driveId:"BOSS_RECORDS", userId:"ORG_ZIZI_JD", permissionEnumId:"RdpEdit", fromDate:new Date(0)}).create())
+        login("joe.developer")
         const share = sys(() => ec.entity.makeValue("moqui.resource.ResourceShare").setAll({resourceShareId:"BOSS_TEST_TRASH_PATH_EDIT",
-            driveId:"BOSS_RECORDS", userId:ec.user.userId, permissionEnumId:"RspEdit", path:file.drivePath + ".other"}).create())
+            driveId:"BOSS_RECORDS", userId, permissionEnumId:"RspEdit", path:file.drivePath + ".other"}).create())
+        login("john.doe")
         try {
             const otherShareSees = !!row()
             sys(() => { share.path = file.drivePath; share.update() })
             const scopedOffered = row(), restored = restore()
             return {readerSees, denied, managerOffered, otherShareSees, scopedOffered, restored, filePresent:!!fileNamed(call_("filesData", request), "room-rules.txt"),
                 bytes:sys(() => ec.resource.getLocationReference("dbresource://mantle/content/" + file.drivePath).getText())}
-        } finally { sys(() => share.delete()) }
+        } finally { sys(() => { share.delete(); maker.delete() }) }
     },
     then({readerSees, denied, managerOffered, otherShareSees, scopedOffered, restored, filePresent, bytes}) {
         !readerSees && denied.errors != "" && !otherShareSees
