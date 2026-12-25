@@ -60,7 +60,11 @@ function facilityChoices(userScope, term, selected) {
 function productChoices(userScope, term, selected) {
     const factory = ec.entity.conditionFactory
     let query = find("mantle.product.Product")
-        .condition("ownerPartyId", "in", ["_NA_"].concat(organizationIds(userScope)))
+        .condition(
+            ec.resource
+                .script("component://mr-mantle/service/mantle/product/ProductReads.js")
+                .ofOwners(organizationIds(userScope))
+        )
         .condition("productTypeEnumId", "in", ["PtAsset", "PtDigitalAsset", "PtAssetUse", "PtPickAssembly"])
         .orderBy("pseudoId")
         .limit(choiceLimit)
@@ -77,7 +81,7 @@ function productChoices(userScope, term, selected) {
     const options = Array.from(query.list()).map(row => ({value: row.productId, label: label(row)}))
     if (selected && !options.some(option => option.value === selected)) {
         const product = one("mantle.product.Product", {productId: selected})
-        if (product && ["_NA_"].concat(organizationIds(userScope)).includes(product.ownerPartyId))
+        if (product && ["_NA_"].concat(organizationIds(userScope)).includes(product.ownerPartyId || "_NA_"))
             options.push({value: selected, label: label(product)})
     }
     return options

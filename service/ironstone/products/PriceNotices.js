@@ -67,7 +67,7 @@ function recipients(r) {
                 })
             )
                 continue
-            if (!admin && product.ownerPartyId !== "_NA_" && product.ownerPartyId !== org) continue
+            if (!admin && ![org, "_NA_"].includes(product.ownerPartyId || "_NA_")) continue
             out.push(userId)
         }
     }

@@ -238,6 +238,20 @@ feature("the drop-downs and palette follow organization membership and the admin
         for (const user of [users.read, users.services])
             if (!choices(user, "customers", {term: "Another"}).includes(ids.sharedCustomerId))
                 problems.push(`${user} is not offered the shared customer`)
+        // the products of the reader's organization, and those with no owner
+        const product = (productId, ownerPartyId) =>
+            system(() =>
+                call("create#mantle.product.Product", {
+                    productId,
+                    productName: "Zchoice " + productId,
+                    productTypeEnumId: "PtAsset",
+                    ownerPartyId
+                })
+            )
+        product("BOSS_CS_SPEC_NONE")
+        product("BOSS_CS_SPEC_OTHER", ids.otherOrganizationId)
+        const products = choices(users.read, "products", {term: "Zchoice"}).join()
+        if (products !== "BOSS_CS_SPEC_NONE") problems.push(`the reader's products: ${products}`)
         // a selected value outside the page: Retail's customer for its user, not for the other organization's
         const selected = user => choices(user, "customers", {term: "zzz-none", selected: ids.customerId})
         if (!selected(users.read).includes(ids.customerId)) problems.push("the reader's selected customer is left out")

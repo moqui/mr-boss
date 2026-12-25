@@ -59,6 +59,17 @@ feature("a replenishment facility is the organization's; plan and buy on it need
         const facilities = asUser(users.planner, () => values(invoke(access + "get#Choices", {choice: "planFacilities"})))
         if (!facilities.includes(ids.facilityId) || facilities.includes("BOSS_PRD_WH"))
             problems.push(`the planner's planning facilities: ${facilities}`)
+        // a product with no owner is every organization's
+        const productId = "BOSS_PUR_SPEC_NONE"
+        system(() =>
+            call("create#mantle.product.Product", {productId, productName: "Zchoice unowned", productTypeEnumId: "PtAsset"})
+        )
+        for (const extra of [{term: "Zchoice"}, {term: "zzz-none", selected: productId}]) {
+            const products = asUser(users.planner, () =>
+                values(invoke(access + "get#Choices", {choice: "planProducts", ...extra}))
+            )
+            if (!products.includes(productId)) problems.push(`the planner's products: ${products}`)
+        }
         const requester = asUser(users.requester, () =>
             refusal("ironstone.purchasing.ReplenishmentServices.find#ReorderRules", {})
         )
