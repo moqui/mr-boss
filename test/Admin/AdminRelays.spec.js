@@ -15,6 +15,8 @@ const BINDING = "mantle.account.method.PaymentGatewayOrganization"
 const relayId = "SpecAdmRelay"
 const ownedId = "SpecAdmOwned"
 const gatewayId = "AuthorizeNetDemo"
+const PRINTER = "moqui.basic.print.NetworkPrinter"
+const printerId = "SpecAdmPrinter"
 const secret = "spec-relays-secret-5t"
 const find = (entityName, conditions) => ec.entity.find(entityName).condition(conditions).disableAuthz()
 const server = emailServerId => system(() => find(SERVER, {emailServerId}).one()?.getMap() || null)
@@ -50,6 +52,7 @@ spec({
                 mailUsername: "owner",
                 mailPassword: secret
             })
+            make(PRINTER, {networkPrinterId: printerId, serverHost: "127.0.0.1", serverPort: 1})
             make("moqui.basic.email.EmailAccount", {emailAccountId: ownedId, emailServerId: ownedId, ownsEmailServer: "Y"})
         })
     },
@@ -61,6 +64,7 @@ spec({
         ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", ownedId).deleteAll()
         ec.entity.find(SERVER).condition("emailServerId", "in", [relayId, ownedId]).deleteAll()
         ec.entity.find(BINDING).condition("paymentGatewayConfigId", gatewayId).deleteAll()
+        ec.entity.find(PRINTER).condition("networkPrinterId", printerId).deleteAll()
         ec.artifactExecution.enableAuthz()
     }
 })
@@ -141,6 +145,15 @@ feature(
                 organizationPartyId: ids.accountingOrganizationId,
                 isEnabled: "true"
             })
+            // and a printer likewise
+            const givePrinter = organizationPartyId => {
+                const row = () => system(() => find(PRINTER, {networkPrinterId: printerId}).one())
+                post(users.integrations, "Integrations/ConnectionDetail/storePrinterOrganization", {adapterKey: "printer",
+                    connectionKey: printerId, organizationPartyId, printerRevision: String(Number(row().lastUpdatedStamp))})
+                return row().ownerPartyId
+            }
+            out.printerOther = givePrinter(ids.otherOrganizationId)
+            out.printerOwn = givePrinter(ids.organizationId)
             out.own = binding(ids.organizationId)
             out.other = binding(ids.otherOrganizationId)
             out.readers = binding(ids.accountingOrganizationId)
@@ -157,6 +170,8 @@ feature(
             out.own != null && out.own.disabled == "N" && out.own.thruDate == null
             out.other == null
             out.readers == null
+            out.printerOther == null
+            out.printerOwn == ids.organizationId
         }
     }
 )

@@ -63,7 +63,9 @@ rates of a packed shipment from one gateway.
 **Locations > Printers** lists the printer bound for each purpose at each of your facilities: package labels, packing,
 picking and shipment documents, and lot, location, container and count labels and documents. It shows the copies, the
 dates in effect and what the printer takes. **Print a test page** prints a marked sample. A facility's bindings are
-edited on its **Printers** tab (**Bind printer**, **End**). A facility that binds no printer prints its labels and
+edited on its **Printers** tab (**Bind printer**, **End**). A printer is shared by every organization unless an integration
+administrator gives it to one, on its page under **Admin > Integrations > Connections**; then only that organization's
+facilities bind it and only its people choose it for labels. A facility that binds no printer prints its labels and
 documents from the browser.
 
 ### Who may do what
