@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- A supplier payment run (style-guide §3.3 Detail; design-accounting §5 PaymentRunDetail): the header with the run, its
     bank account (masked), pay date and status chip and the one action its status calls for (Send for approval or Approve
-    a proposed run, Execute an approved one), the More menu (Refresh selection, Download bank file, Import bank returns,
+    a proposed run, Execute an approved one), Release the payments left out where the bank file leaves some out, the More menu (Refresh selection, Download bank file, Import bank returns,
     Cancel run); its totals; the bills it pays, with due and discount dates (from each bill's due schedule), amounts and
     results, each one left out with Leave out; and the bills left out with the reason (a hold, no bank account, another
     run, the user). Every change is a mantle.account.PaymentRunServices service; a run the user may not see is "not
@@ -72,7 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.account.PaymentRunServices.execute#Run" in-map="context" out-map="executed"/>
             <set field="executedText" from="(executed.complete ? 'executed: ' : 'not finished: ') + executed.paidCount
-                + ' bills paid and applied, ' + executed.waitingCount + ' paid and not yet applied, ' + executed.failedCount
+                + ' bills paid and applied, ' + (executed.waitingCount - executed.leftOutCount) + ' paid and not yet applied, '
+                + (executed.leftOutCount ? executed.leftOutCount + ' left out of the bank file, ' : '') + executed.failedCount
                 + ' failed' + (executed.executionMessage ? '. ' + executed.executionMessage : '')"/>
             <if condition="executed.complete">
                 <message type="success">Payment run ${paymentRunId} ${executedText}</message>
@@ -80,6 +81,15 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!executed.complete">
                 <message type="warning">Payment run ${paymentRunId} ${executedText}</message>
             </if>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#e8wzk -->
+    <transition name="releaseLeftOut" method="post">
+        <actions>
+            <service-call name="mantle.account.PaymentRunServices.release#LeftOutPayments" in-map="context" out-map="released"/>
+            <message type="success">${released.releasedPaymentIds.length} payments cancelled. Resume the execution to finish the run, and propose another run for their bills</message>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -238,6 +248,13 @@ along with this software (see the LICENSE.md file). If not, see
                                     confirmation="Finish payment run ${paymentRunId}? Suppliers already paid are not paid again."
                                     parameter-map="resumeParameters"
                                     recent-auth="true"/>
+                            <link url="releaseLeftOut"
+                                    text="Release the payments left out"
+                                    link-type="hidden-form"
+                                    icon="sym_o_undo"
+                                    condition="runCapabilities.canReleaseLeftOut"
+                                    confirmation="Cancel the payments the bank file leaves out? Their ${run.leftOutCount} bills can then go in another run."
+                                    parameter-map="runParameters"/>
                             <button-menu text="More" icon="more_horiz">
                                 <link url="selectBills"
                                         text="Refresh selection"

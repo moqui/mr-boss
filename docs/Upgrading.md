@@ -55,6 +55,11 @@ and details are (the owner's decision of December 2026): only while it has no us
 has no role but a customer's or a supplier's. Its ID numbers, relationships and files stay a contact administrator's. Nothing is to
 load.
 
+## The payments a run's bank file left out (December 2026)
+
+**Release the payments left out** on a payment run needs the grant of its service: with the server stopped, load
+`data/BossAccountingSetupData.xml` as shown under A project's Requirements tab. A new database needs nothing.
+
 ## A project's purchase requests (December 2026)
 
 In Projects, an organization's purchase request is given its assignee, or none, by its requester or a buyer (`PURCHASE_ORDER_EDIT`),

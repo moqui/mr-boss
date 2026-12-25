@@ -67,6 +67,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepAccounts#akgod"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#executeRun:post"/>
         </element>
+        <element id="e8wzk" kind="button" label="Release the payments left out">
+            <interaction>shown while the bank file leaves a payment out, as its supplier's bank account is no more the one
+                approved</interaction>
+            <response>those payments are cancelled and their bills are free for another run; resuming finishes this one</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#am20v"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#releaseLeftOut:post"/>
+        </element>
         <element id="e590p" kind="button" label="Download bank file">
             <link type="designs" ref="mr-mantle:story/PayBills#a9fqb"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#downloadFile:post"/>

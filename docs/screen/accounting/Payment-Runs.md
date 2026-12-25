@@ -32,6 +32,7 @@ calls for:
 - **Execute run**: for treasury, pays each supplier in the approved run. A pay date in the past is refused.
 - **Resume execution**: shown when an execution did not finish, with the reason in the header. Suppliers already paid
   are not paid again.
+- **Release the payments left out**: shown to treasury when the bank file leaves a payment out (see Execution and returns).
 
 Approve run, Execute run, Resume execution and the first download of the bank file ask for your password when you signed in
 more than five minutes ago.
@@ -54,8 +55,8 @@ Each supplier is paid on its own: holds, approval, open amounts, discounts and b
 supplier that fails has the reason on its bills and the others keep their payments. A discount taken is applied to the
 bill as a prompt-payment credit before the payment. A check is numbered; an ACH run's bank file holds only the run's
 payments, each to the bank account the run was approved with. When a supplier's account changed after the payment was made and
-before the file, the payment is left out and its bills say so: cancel that payment, choose Resume execution, and propose another
-run for the bills.
+before the file, the payment is left out and its bills say so: choose **Release the payments left out**, which cancels those
+payments, then Resume execution, and propose another run for the bills.
 
 Import bank returns takes the bank's NACHA return file, or its pasted contents. A returned payment is declined, its
 posting reversed, its bills marked Returned with the bank's reason and the discount credits on them cancelled.
