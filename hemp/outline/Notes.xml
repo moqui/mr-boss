@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <screen-outline title="Notes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
-    <description>Only the user reads their notes. In a terminal they can be read, and new ones written.</description>
+    <description>Only the user reads their notes. In a terminal they can be read and written.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Notes.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/NotesTui.xml"/>
     <section id="st4xc" title="Notes">
@@ -36,6 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#deleteNote:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/NotesTui.xml#NotesTuiNew"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/NotesTui.xml#createNote:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/NotesTui.xml#NotesTuiEditNote"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/NotesTui.xml#saveNote:post"/>
         </element>
         <element id="ewqd3" kind="table" label="History, Save a named version">
             <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>

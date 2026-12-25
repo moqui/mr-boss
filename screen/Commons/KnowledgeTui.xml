@@ -16,7 +16,10 @@ along with this software (see the LICENSE.md file). If not, see
     spaces the user may view, then the page open (wikiPageId, or wikiSpaceId and pagePath as the browser has them; a space's
     home page when no page is named) with its breadcrumbs, its text and the pages under it. The same services as
     Knowledge.qvue (KnowledgeServices get#KnowledgeSetup, get#PageView, get#PageChildren), which ask the wiki's own access
-    rule first: a page the user may not view is not found. Editing, history, reviews and the rest are the browser's.
+    rule first: a page the user may not view is not found. While others edit the page its text is theirs as they write it, and the
+    screen follows them (get#PageLive, markdown-view's live). Who may change the page edits it, or a section of it, as Markdown in a
+    dialog of this screen (edit, section), saved with rewrite#Page. History, reviews, files, formatted editing, and where others are
+    in the text are the browser's.
     The project mode (impl-projects.md P11): ProjectDetail mounts this screen as its hidden KnowledgeTui beside its Docs tab
     (Knowledge.xml), so its always-actions put the project in projectTabId and inProjectDetail. Then the space is the project's
     documentation space only (ironstone.projects.ProjectServices.get#ProjectDocs), with the pages of other spaces linked to the project;
@@ -30,7 +33,23 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="wikiSpaceId"/>
     <parameter name="pagePath"/>
     <parameter name="wikiPageId"/>
+    <!-- in place of the page: page for its text, or that of section, to edit; sections for its sections to choose from -->
+    <parameter name="edit"/>
+    <parameter name="section"/>
 
+    <!-- the text the user made of the one the editor came with (pageText_base): merged with what others wrote meanwhile, and where that
+        is of the same lines it stays in the editor, with who and what is there now -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#ecn11 -->
+    <transition name="savePage" method="post">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.rewrite#Page').parameters({wikiPageId: wikiPageId || null,
+                wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', section: section || null, fromText: ec.context.get('pageText_base') ?? '', toText: pageText ?? '', mine: String(mine || '').includes('Y'),
+                versionNote: versionNote || null, versionName: versionName || null}).call() || {}
+            if (!ec.message.hasError() && out.conflict) ec.message.addError([out.conflictText, out.theirText ? ec.l10n.localize('It is now:') + ' "' + out.theirText + '".' : '',
+                ec.l10n.localize('Your text is kept here.')].filter((part) => part).join(' '))
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
     <!-- the project mode's Set up documentation, in the database (the Docs tab's setupProjectDocs) -->
     <transition name="setupProjectDocs" method="post">
         <actions><script><![CDATA[
@@ -44,6 +63,20 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions><script><![CDATA[
+        editing = null; editSectionList = []
+        // the dialogs of this screen are this screen, where it is mounted; a project's stays that project's
+        ownUrl = '../KnowledgeTui'
+        editAt = {wikiPageId: wikiPageId || null, wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || null,
+            workEffortId: ec.context.get('inProjectDetail') ? ec.context.get('projectTabId') || null : null}
+        if (edit) {
+            const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageEdit').parameters({wikiPageId: wikiPageId || null,
+                wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', section: section || null}).call() || {}
+            if (!ec.message.hasError()) {
+                editing = out.editing
+                editSectionList = Array.from(out.sectionList || []).map((one) => ({sectionName: one.section, sectionText: '#'.repeat(Math.max(one.level, 1)) + ' ' + one.section}))
+            }
+            return
+        }
         // in a project's Docs tab: its documentation space only, and the links stay in the tab
         projectMode = !!ec.context.get('inProjectDetail')
         knowledgeUrl = projectMode ? '../Docs' : '//Commons/Knowledge'
@@ -79,11 +112,17 @@ along with this software (see the LICENSE.md file). If not, see
         crumbList = []
         childList = []
         changeText = ''
+        editedText = ''
         if (!ec.message.hasError() && (wikiPageId || openSpaceId)) {
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageView').parameters(wikiPageId ? {wikiPageId: wikiPageId}
                     : {wikiSpaceId: openSpaceId, pagePath: pagePath || ''}).call()
             if (!ec.message.hasError() && out.page) {
                 page = out.page
+                editAt.wikiPageId = page.wikiPageId; editAt.wikiSpaceId = page.wikiSpaceId; editAt.pagePath = page.pagePath
+                if (page.exists && page.wikiType === 'md') {
+                    const live = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageLive').parameters({wikiPageId: page.wikiPageId}).call() || {}
+                    if (live.text != null) { page.text = live.text; editedText = live.editedText }
+                }
                 crumbList = [{label: page.spaceDescription || page.wikiSpaceId, crumbPath: ''}].concat(Array.from(page.breadcrumbs || [])
                         .map((crumb) => ({label: crumb.label, crumbPath: crumb.pagePath})))
                 if (page.isRoot) crumbList = []
@@ -135,6 +174,29 @@ along with this software (see the LICENSE.md file). If not, see
         }
     ]]></script></actions>
     <widgets>
+        <section name="KnowledgeTuiEdit" condition="edit"><widgets>
+            <section name="KnowledgeTuiEditSections" condition="editing &amp;&amp; edit === 'sections'"><widgets>
+                <section-iterate name="KnowledgeTuiSections" list="editSectionList" entry="part"><widgets>
+                    <container><dynamic-dialog id="KnowledgeTuiSectionDialog" button-text="${part.sectionText}" transition="${ownUrl}" width="900" title="${part.sectionName}"
+                            parameter-map="Object.assign({}, editAt, {edit:'page', section:part.sectionName})"/></container>
+                </widgets></section-iterate>
+                <label type="p" style="m-muted" condition="editSectionList.length == 0" text="This page has no headings: edit all of it."/>
+            </widgets></section>
+            <section name="KnowledgeTuiEditText" condition="editing &amp;&amp; edit === 'page'"><widgets>
+                <!-- hemp: mr-boss:outline/KnowledgePages#ecn11 -->
+                <form-single name="KnowledgeTuiEditPage" transition="savePage" map="editing" background-reload-id="KnowledgeTui" background-hide-id="KnowledgeTuiSectionsDialog">
+                    <field name="wikiPageId"><default-field><hidden/></default-field></field>
+                    <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
+                    <field name="pagePath"><default-field><hidden/></default-field></field>
+                    <field name="section"><default-field><hidden/></default-field></field>
+                    <field name="versionName"><default-field><hidden/></default-field></field>
+                    <field name="pageText"><default-field title="Text (markdown)"><text-area rows="12" cols="80" editor-type="md" merge="true"/></default-field></field>
+                    <field name="versionNote"><default-field title="What changed (optional)"><text-line size="60"/></default-field></field>
+                    <field name="mine"><default-field title=""><check><option key="Y" text="Keep mine where someone changed the same lines"/></check></default-field></field>
+                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                </form-single>
+            </widgets></section>
+        </widgets><fail-widgets>
         <section name="KnowledgeTuiProject" condition="projectMode"><widgets>
             <label type="p" text="${projectNote}" style="m-muted" condition="projectNote"/>
             <section name="KnowledgeTuiSetup" condition="canSetupDocs"><widgets>
@@ -176,8 +238,15 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <label type="h5" text="${page.title || page.pageName || page.spaceDescription}"/>
             <label type="p" style="text-caption m-muted" condition="changeText" text="Changed ${changeText}"/>
+            <container style="row q-gutter-sm" condition="page.exists &amp;&amp; page.canUpdate &amp;&amp; page.wikiType === 'md'">
+                <dynamic-dialog id="KnowledgeTuiEditDialog" button-text="Edit" icon="sym_o_edit" transition="${ownUrl}" width="900" title="Edit"
+                        parameter-map="Object.assign({}, editAt, {edit:'page'})"/>
+                <dynamic-dialog id="KnowledgeTuiSectionsDialog" button-text="Edit a section" icon="sym_o_toc" transition="${ownUrl}" width="700" title="Edit a section"
+                        parameter-map="Object.assign({}, editAt, {edit:'sections'})" condition="page.wikiPageId"/>
+            </container>
+            <label type="p" style="text-caption" condition="editedText" text="${editedText}"/>
             <section name="KnowledgeTuiText" condition="page.exists"><widgets>
-                <markdown-view text="${pageText}"/>
+                <markdown-view text="${pageText}" live="true"/>
             </widgets><fail-widgets>
                 <label type="p" style="m-muted" text="This page is not written yet."/>
             </fail-widgets></section>
@@ -191,7 +260,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
             </box-body-nopad></container-box>
             </widgets></section>
-            <label type="p" style="text-caption m-muted q-mt-sm" text="Edit, history, reviews and files are in the browser."/>
+            <label type="p" style="text-caption m-muted q-mt-sm" text="History, reviews, files and formatted editing are in the browser."/>
         </widgets></section>
+        </fail-widgets></section>
     </widgets>
 </screen>

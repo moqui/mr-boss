@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <screen-outline title="Knowledge" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>Pages that people write together. A project shows the pages of its own as its documentation, and
-        customer service answers with them. In a terminal they can be read.</description>
+        customer service answers with them. In a terminal they can be read, as others write them, and written as
+        Markdown.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Knowledge.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/KnowledgeTui.xml"/>
     <section id="swkhx" title="Find">
@@ -47,6 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
             <link type="designs" ref="framework:story/FilesAndPages#aqdjx"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#savePage:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/KnowledgeTui.xml#savePage:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiEditPage"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#uploadAttachment:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#deleteAttachment:post"/>
         </element>
