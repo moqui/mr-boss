@@ -33,6 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="sourceServiceNames" type="List"><description>The today-source providers: maps of service and
                 label, or names</description></parameter>
+            <parameter name="itemLimit" type="Integer"><description>Answer only the first items, in the order of the groups:
+                each item's links take reads of its own. The counts are of all. Default every item</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="dayLabel"/>
@@ -140,17 +142,25 @@ along with this software (see the LICENSE.md file). If not, see
                     canSnooze: !!item.workEffortId, dueDateText: due != null ? fmt(due, 'yyyy-MM-dd') : today, source: item.source || null,
                     canStopTimer: kind === 'timer' && !!item.timeEntryId, timeEntryId: item.timeEntryId || null}
             }
+            let room = itemLimit == null ? Infinity : Number(itemLimit)
+            const shown = (all, groupOf) => {
+                const items = all.slice(0, room).map((item) => decorate(item, groupOf(item)))
+                room -= items.length
+                return items
+            }
             const builtIn = [['overdue', 'Overdue', true], ['dueToday', 'Due today', false], ['laterToday', 'Later today', false]]
             for (const [key, label, warning] of builtIn) {
-                const items = Array.from(out[key] || []).map((item) => decorate(item, key))
-                counts[key] = items.length
-                counts.eventsToday += key === 'overdue' ? 0 : items.filter((item) => item.isEvent).length
+                const all = Array.from(out[key] || [])
+                const items = shown(all, () => key)
+                counts[key] = all.length
+                counts.eventsToday += key === 'overdue' ? 0 : all.filter((item) => item.kind === 'event' || item.kind === 'meeting').length
                 groups.push({key: key, label: L(label), warning: warning, isSource: false, items: items})
             }
             let index = 0
             for (const source of Array.from(out.sourceGroups || [])) {
-                const items = Array.from(source.items || []).map((item) => decorate(item, item.overdue ? 'overdue' : 'source'))
-                counts.sourceItems += items.length
+                const all = Array.from(source.items || [])
+                const items = shown(all, (item) => item.overdue ? 'overdue' : 'source')
+                counts.sourceItems += all.length
                 groups.push({key: 'source' + (index++), label: source.label || source.service, warning: false, isSource: true, items: items})
             }
             for (const failure of Array.from(out.failedSources || [])) {
