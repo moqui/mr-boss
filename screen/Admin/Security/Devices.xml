@@ -71,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <!-- hemp: mr-boss:outline/AdminDevices#ec5ar -->
     <transition name="revokeDevice" method="post">
         <actions>
@@ -132,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="findValues" from="{text:text, routeGroupId:routeGroupId, facilityId:facilityId, state:state, seenSinceDays:seenSinceDays}"/>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col">
                 <label text="Devices" type="h5"/>
@@ -145,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="No display account is available to you yet. A device runs as a display account, which an identity operator makes in Users (New display account)."/>
                         <label type="p" style="m-muted" condition="!routeGroupOptions.length" text="No app has registered a route group for devices."/>
                         <!-- hemp: mr-boss:outline/AdminDevices#e7l4e -->
-                        <form-single name="RegisterDevice" transition="registerDevice" map="registerValues">
+                        <form-single name="RegisterDevice" transition="registerDevice" map="registerValues" recent-auth="true">
                             <field name="operationKey"><default-field><hidden/></default-field></field>
                             <field name="deviceName"><default-field title="Name" tooltip="Where the device is, such as Plant floor east wall"><text-line size="40"/></default-field></field>
                             <field name="newRouteGroupId">
