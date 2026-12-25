@@ -1516,9 +1516,24 @@ function makeSession() {
         const out = await c.vaultKeyPasswordOpen({ vault_id: vaultId, key_version: 1, wrap, password: secret });
         if (out.rewrapped) await store(out.rewrapped, null);
     }
+    /** A vault's items, the bodies one answer leaves out (bodyLeftOut) asked for by id until all are here. */
+    async function allItems(vaultId) {
+        const path = '/vaults/' + enc(vaultId) + '/items';
+        const out = await api('GET', path);
+        const rows = out.itemList || [];
+        for (;;) {
+            const left = rows.filter((row) => row.bodyLeftOut).slice(0, 50).map((row) => row.vaultItemId);
+            if (!left.length) break;
+            const given = new Map(((await api('GET', path, { itemIds: left.join(',') })).itemList || []).filter((row) => !row.bodyLeftOut).map((row) => [row.vaultItemId, row]));
+            // none came: they were deleted meanwhile, and do not open here
+            if (!given.size) break;
+            rows.forEach((row, i) => { if (given.has(row.vaultItemId)) rows[i] = given.get(row.vaultItemId); });
+        }
+        return { itemList: rows, keyVersion: out.keyVersion };
+    }
     async function loadItems(v) {
         const c = await ensureClient();
-        const out = await api('GET', '/vaults/' + enc(v.vaultId) + '/items');
+        const out = await allItems(v.vaultId);
         if (out.keyVersion) v.keyVersion = out.keyVersion;
         // the vault's name, from its header (sealed under the current key version)
         if (v.headerCipher) {
