@@ -35,10 +35,10 @@ alone: other workers clock on, the worker's account still signs in, and HR and t
 
 | Where | Types | Size | A file that is refused |
 | --- | --- | --- | --- |
-| The public request form (`/r`) | png, jpg, gif, webp, bmp, pdf, txt, log, csv, md, json, xml, office documents, rtf, zip, gz, eml, by the name | 10 MB unless the form sets up to 50; 5 files unless it sets up to 10 | The whole request, naming the file |
+| The public request form (`/r`) | png, jpg, gif, webp, bmp, pdf, txt, log, csv, md, json, xml, office documents, rtf, zip, gz, eml, by the name and the first bytes | 10 MB unless the form sets up to 50; 5 files unless it sets up to 10 | The whole request, naming the file |
 | A client's request in a project | The same, by the name | 10 MB a file, 5 files | The same |
-| Expense receipts | png, jpg, gif, webp, heic, heif, pdf, txt by the name, and an image, PDF or text by the declared type; never SVG or HTML | 10 MB | The receipt |
-| Photos of people and contacts | PNG, JPEG, GIF, WebP, by the name and the declared type | 5 MB | The photo |
+| Expense receipts | png, jpg, gif, webp, heic, heif, pdf, txt by the name and the first bytes, and an image, PDF or text by the declared type; never SVG or HTML | 10 MB | The receipt |
+| Photos of people and contacts | PNG, JPEG, GIF, WebP, by the name, the declared type and the first bytes | 5 MB | The photo |
 | Bank statements; NACHA returns | Text: OFX, BAI2, CSV; NACHA | 10 MB, a statement 5000 lines | The file, with the reason |
 | Catalog and shared data imports; exchange rates, opening balances and open items | CSV; the first two a spreadsheet as well | 2 MiB, 5000 rows | The import, with the reason |
 | A store channel's orders | CSV or JSON | 2 MiB, 500 orders of 200 lines | The same |
@@ -48,7 +48,16 @@ alone: other workers clock on, the worker's account still signs in, and HR and t
 | Contacts, work items, time sheets, a calendar's `.ics` | CSV, vCard, iCalendar | 10 MB, 5000 rows, cards or events | The import, with the limit |
 | A store theme | `.tar.gz` of theme files; its images and fonts png, jpg, gif, webp, woff2, by their first bytes | 8 MiB unpacked, 300 files, 512 KiB a file, 384 KiB an image or a font | The package, naming the file |
 | Attachments of mail; of chat | Any | 25 MB; `chat@attachment-max-bytes`, 25 MiB | The file |
-| Bills and invoices, quotes, agreements, resumes, signed letters, files of records, Knowledge pages, problem reports, drives and their shared upload links | Any | The framework's `web-protection/requests@max-upload`, 2 GiB; a drive's quota | - |
+| Bills and invoices, quotes, agreements, resumes, signed letters, documents of products and other files of records | Any; one of a kind that can be told holds what its name says, by the first bytes | The framework's `web-protection/requests@max-upload`, 2 GiB | The file, naming the kind |
+| Knowledge pages, problem reports, drives and their shared upload links | Any | The same; a drive's quota | - |
+
+**By the first bytes.** A file kept for a record is refused when its name says a kind that its content is not
+(`FILE_KIND_MISMATCH`, `mr-mantle/service/mantle/record/FileKinds.js`): pdf, png, jpg, gif, webp, bmp, tif, woff2,
+rtf, gz, zip, and the Office and OpenDocument kinds, which are zip files (an Office file with a password is an older
+container, and is taken). It holds for a new version of the file and for one copied from a drive too. Any other
+extension is taken as it is: a `.txt`, `.csv`, `.doc` or `.xls` may hold anything. A name decides what a browser or a
+program opens a file as, so this keeps a page or a program from being kept as a document; it does not say that the
+document is sound. Files in drives, on Knowledge pages, in mail and in chat are not held to their names.
 
 **Unpacked.** A spreadsheet is at most 64 MiB when it is expanded, and 500,000 cells in a request; the old `.xls` is refused. A
 picture that the server decodes is at most 64 megapixels. A zip among the files is not unpacked, so what is inside it

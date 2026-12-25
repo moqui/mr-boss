@@ -101,7 +101,7 @@ feature("generic remove and version writes cannot delete or overwrite main or su
             const refusals = paths.map(drivePath => ({
                 upload: refuse("upload#RecordFileVersion", {
                     drivePath,
-                    contentFile: uploadedFile("Tampered.pdf", "Tampered bytes")
+                    contentFile: uploadedFile("Tampered.pdf", "%PDF-1.7 Tampered bytes")
                 }),
                 restore: refuse("restore#RecordFileVersion", {drivePath, versionName: "1111111111111111111111111111111111111111"})
             }))

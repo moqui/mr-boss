@@ -269,68 +269,129 @@ feature("Account changes the signed-in user only, whatever user the request name
     },
 })
 
-feature("Account photo: john.doe's own face image, whatever party the request names; replaced by a new one, an SVG named as a PNG refused, removed; shown in Chatter", {
-    when() {
-        const png = "\u0089PNG fake image bytes for the spec"
-        const joeBefore = faces("ORG_ZIZI_JD").length
-        const first = post("Settings/Account/uploadPhoto", { partyId: "ORG_ZIZI_JD", contentFile: uploadedFile("john.png", png, "image/png") })
-        const firstRows = faces("EX_JOHN_DOE")
-        const second = post("Settings/Account/uploadPhoto", { contentFile: uploadedFile("john2.jpg", png, "image/jpeg") })
-        const secondRows = faces("EX_JOHN_DOE")
-        const disguised = post("Settings/Account/uploadPhoto", { contentFile: uploadedFile("page.png", "<svg/>", "image/svg+xml") })
-        const page = render("Settings/Account")
-        const photo = get("Settings/Account/myPhoto")
-        const byUser = get("Settings/Account/userPhoto", { userId: "EX_JOHN_DOE" })
-        const noUser = get("Settings/Account/userPhoto", { userId: "no-such-user" })
-        // another user's id is that user's photo, not the viewer's: Joe Developer has none
-        const joeId = sys(() => ec.entity.find("moqui.security.UserAccount").condition("username", "joe.developer").one()).userId
-        const otherUser = get("Settings/Account/userPhoto", { userId: joeId })
-        // Chatter: a note by john.doe has his face image, which the panel's avatar transition serves
-        const request = { recordEntity: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST" }
-        const noteId = post("Chatter/logNote", Object.assign({ body: "<p>With my photo.</p>" }, request)).json.communicationEventId
-        const entry = (get("Chatter/timeline", request).json.entryList || []).find((item) => item.key === `ce-${noteId}`) || {}
-        const avatar = get("Chatter/avatar", { partyId: "EX_JOHN_DOE" })
-        // Joe Developer removes his photo, not john.doe's
-        const joeRemove = as("joe.developer", () => post("Settings/Account/removePhoto", { partyId: "EX_JOHN_DOE" }))
-        const afterJoe = faces("EX_JOHN_DOE").length
-        const removed = post("Settings/Account/removePhoto", {})
-        const noPhoto = get("Settings/Account/myPhoto")
-        const noByUser = get("Settings/Account/userPhoto", { userId: "EX_JOHN_DOE" })
-        const pageAfter = render("Settings/Account")
-        sys(() => call("ironstone.shared.ChatterServices.delete#Entry", Object.assign({ communicationEventId: noteId, recordEntityName: request.recordEntity }, request)))
-        return { joeBefore, first, firstRows, second, secondRows, disguised, page, photo, byUser, noUser, otherUser, entry, avatar, joeRemove, afterJoe, removed, noPhoto, noByUser, pageAfter,
-            joeAfter: faces("ORG_ZIZI_JD").length, johnAfter: faces("EX_JOHN_DOE").length }
-    },
-    then({ joeBefore, first, firstRows, second, secondRows, disguised, page, photo, byUser, noUser, otherUser, entry, avatar, joeRemove, afterJoe, removed, noPhoto, noByUser, pageAfter, joeAfter, johnAfter }) {
-        first.errors == ""
-        firstRows.length == 1
-        firstRows[0].description == "john.png"
-        second.errors == ""
-        secondRows.length == 1
-        secondRows[0].description == "john2.jpg"
-        disguised.errors.includes("Choose an image file")
-        page.status == 200
-        !page.broken
-        page.output.includes("Change photo")
-        page.output.includes("myPhoto?v=" + secondRows[0].partyContentId)
-        page.output.includes("Remove photo")
-        photo.status == 200
-        byUser.status == 200
-        noUser.status == 404
-        otherUser.status == 404
-        entry.authorImage
-        avatar.status == 200
-        joeRemove.errors == ""
-        afterJoe == 1
-        removed.errors == ""
-        noPhoto.status == 404
-        noByUser.status == 404
-        pageAfter.output.includes("Add a photo")
-        !pageAfter.output.includes("Remove photo")
-        joeAfter == joeBefore
-        johnAfter == 0
-    },
-})
+feature(
+    "Account photo: john.doe's own face image, whatever party the request names; replaced by a new one, an SVG named as a PNG refused, removed; shown in Chatter",
+    {
+        when() {
+            const png = "\u0089PNG\r\n\u001a\n fake image bytes for the spec"
+            const joeBefore = faces("ORG_ZIZI_JD").length
+            const first = post("Settings/Account/uploadPhoto", {
+                partyId: "ORG_ZIZI_JD",
+                contentFile: uploadedFile("john.png", png, "image/png", true)
+            })
+            const firstRows = faces("EX_JOHN_DOE")
+            const second = post("Settings/Account/uploadPhoto", {
+                contentFile: uploadedFile("john2.jpg", "\u00ff\u00d8\u00ff fake image bytes for the spec", "image/jpeg", true)
+            })
+            const secondRows = faces("EX_JOHN_DOE")
+            const disguised = post("Settings/Account/uploadPhoto", {
+                contentFile: uploadedFile("page.png", "<svg/>", "image/svg+xml")
+            })
+            const page = render("Settings/Account")
+            const photo = get("Settings/Account/myPhoto")
+            const byUser = get("Settings/Account/userPhoto", {userId: "EX_JOHN_DOE"})
+            const noUser = get("Settings/Account/userPhoto", {userId: "no-such-user"})
+            // another user's id is that user's photo, not the viewer's: Joe Developer has none
+            const joeId = sys(() =>
+                ec.entity.find("moqui.security.UserAccount").condition("username", "joe.developer").one()
+            ).userId
+            const otherUser = get("Settings/Account/userPhoto", {userId: joeId})
+            // Chatter: a note by john.doe has his face image, which the panel's avatar transition serves
+            const request = {recordEntity: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST"}
+            const noteId = post("Chatter/logNote", Object.assign({body: "<p>With my photo.</p>"}, request)).json
+                .communicationEventId
+            const entry = (get("Chatter/timeline", request).json.entryList || []).find(item => item.key === `ce-${noteId}`) || {}
+            const avatar = get("Chatter/avatar", {partyId: "EX_JOHN_DOE"})
+            // Joe Developer removes his photo, not john.doe's
+            const joeRemove = as("joe.developer", () => post("Settings/Account/removePhoto", {partyId: "EX_JOHN_DOE"}))
+            const afterJoe = faces("EX_JOHN_DOE").length
+            const removed = post("Settings/Account/removePhoto", {})
+            const noPhoto = get("Settings/Account/myPhoto")
+            const noByUser = get("Settings/Account/userPhoto", {userId: "EX_JOHN_DOE"})
+            const pageAfter = render("Settings/Account")
+            sys(() =>
+                call(
+                    "ironstone.shared.ChatterServices.delete#Entry",
+                    Object.assign({communicationEventId: noteId, recordEntityName: request.recordEntity}, request)
+                )
+            )
+            return {
+                joeBefore,
+                first,
+                firstRows,
+                second,
+                secondRows,
+                disguised,
+                page,
+                photo,
+                byUser,
+                noUser,
+                otherUser,
+                entry,
+                avatar,
+                joeRemove,
+                afterJoe,
+                removed,
+                noPhoto,
+                noByUser,
+                pageAfter,
+                joeAfter: faces("ORG_ZIZI_JD").length,
+                johnAfter: faces("EX_JOHN_DOE").length
+            }
+        },
+        then({
+            joeBefore,
+            first,
+            firstRows,
+            second,
+            secondRows,
+            disguised,
+            page,
+            photo,
+            byUser,
+            noUser,
+            otherUser,
+            entry,
+            avatar,
+            joeRemove,
+            afterJoe,
+            removed,
+            noPhoto,
+            noByUser,
+            pageAfter,
+            joeAfter,
+            johnAfter
+        }) {
+            first.errors == ""
+            firstRows.length == 1
+            firstRows[0].description == "john.png"
+            second.errors == ""
+            secondRows.length == 1
+            secondRows[0].description == "john2.jpg"
+            disguised.errors.includes("Choose an image file")
+            page.status == 200
+            !page.broken
+            page.output.includes("Change photo")
+            page.output.includes("myPhoto?v=" + secondRows[0].partyContentId)
+            page.output.includes("Remove photo")
+            photo.status == 200
+            byUser.status == 200
+            noUser.status == 404
+            otherUser.status == 404
+            entry.authorImage
+            avatar.status == 200
+            joeRemove.errors == ""
+            afterJoe == 1
+            removed.errors == ""
+            noPhoto.status == 404
+            noByUser.status == 404
+            pageAfter.output.includes("Add a photo")
+            !pageAfter.output.includes("Remove photo")
+            joeAfter == joeBefore
+            johnAfter == 0
+        }
+    }
+)
 
 feature("the settings index links every settings page", {
     when() { return render("Settings") },

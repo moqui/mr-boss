@@ -453,6 +453,44 @@ feature("the public form: the route's token check, a request sent with no sessio
 // (mantle/request/RequestFormTime.js, mantle@request-form-min-seconds; off as shipped, so no client proof can see it).
 // The controls: with no setting a request with no time is taken (the feature before), and one sent after the time is taken.
 // Does not prove: that a script does not wait; the hourly limits hold one that does.
+feature("v5.0.0-5.2.2: the public form takes no file that is not what its name says", {
+    when() {
+        logout()
+        const given = (fileName, content) => {
+            try {
+                const out = call("mantle.request.RequestServices.create#IntakeRequest", {
+                    token: TOKEN,
+                    firstName: "Tess",
+                    lastName: "Tester",
+                    emailAddress: "tess.file@example.org",
+                    requestTypeEnumId: "RqtBugFix",
+                    requestName: "BOSS_TEST a file",
+                    description: "With a file.",
+                    fileList: [uploadedFile(fileName, content)],
+                    checkOnly: true
+                })
+                return {wouldMake: out?.wouldMake === true, said: ""}
+            } catch (error) {
+                return {wouldMake: false, said: String(error.message)}
+            } finally {
+                ec.message.clearErrors()
+            }
+        }
+        try {
+            return {disguised: given("scan.pdf", "<html></html>"), real: given("scan.pdf", "%PDF-1.7 a spec's file")}
+        } finally {
+            login("john.doe")
+        }
+    },
+    then({disguised, real}) {
+        !disguised.wouldMake
+        disguised.said.includes("What scan.pdf holds is not a .pdf file")
+        // the control: the same request with a PDF's bytes
+        real.said == ""
+        real.wouldMake
+    }
+})
+
 feature("v5.0.0-2.4.2: a public request sent sooner than a person fills one in makes nothing, and may be sent again", {
     when() {
         logout()
