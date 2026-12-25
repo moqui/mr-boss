@@ -33,7 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
             resourceValue="Commons/QuickCreate"/>
     <moqui.screen.ScreenThemeResource screenThemeId="DEFAULT_QUASAR" sequenceNum="304" resourceTypeEnumId="STRT_MAIL_SCREEN"
             resourceValue="Comms/Inbox"/>
-    <!-- the Messages count opens the Inbox on the Internal account (design-drawers-commons.md §1.2, §12) -->
+    <!-- the Inbox on the Internal account: where the header's one button for mail and messages goes for a user who may not open
+        the mail screen (design-drawers-commons.md §1.2, §12) -->
     <moqui.screen.ScreenThemeResource screenThemeId="DEFAULT_QUASAR" sequenceNum="308" resourceTypeEnumId="STRT_MESSAGES_SCREEN"
             resourceValue="Comms/Inbox?view=internal"/>
     <!-- the missed calls count (Mantle's calls) opens Calls on its Missed tab -->
