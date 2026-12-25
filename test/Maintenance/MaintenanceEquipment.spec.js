@@ -64,7 +64,7 @@ feature("EquipmentDetail under Maintenance shows the resource administrator its 
         // on its own)
         const header = asUser(users.resources, () => page("Equipment/EquipmentDetail", {assetId: ids.compressorId}))
         const rendered = asUser(users.resources, () =>
-            page("Equipment/EquipmentDetail/Identity", {assetId: ids.compressorId, lastStandalone: "true"})
+            page("Equipment/EquipmentDetail/Identity", {assetId: ids.compressorId, lastStandalone: "true", maintenanceEquipment: "x"})
         )
         const resourcesBook = asUser(users.resources, () => invoke("ironstone.maintenance.EquipmentServices.get#Equipment", {assetId: ids.compressorId}).book)
         const finance = asUser(users.reader, () => invoke("ironstone.maintenance.EquipmentServices.get#Equipment", {assetId: ids.compressorId}))
@@ -149,7 +149,7 @@ feature("the facility tree names no ancestor outside the scope; Facilities and F
             .join(",")
         const mapErrors = JSON.stringify(Array.from(mapConfig.layerErrors || []))
         const rooms = asUser(users.resources, () =>
-            page("Facilities/FacilityDetail/Rooms", {facilityId: ids.floorId, lastStandalone: "true"})
+            page("Facilities/FacilityDetail/Rooms", {facilityId: ids.floorId, lastStandalone: "true", detail: "x"})
         )
         // the record (its header, Move asked for under the other floor, its tab bar), rendered once
         const detail = asUser(users.resources, () =>

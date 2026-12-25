@@ -50,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <actions>
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
+        <set field="found" from="null"/>
         <if condition="organizationPartyId">
             <service-call name="mantle.order.SalesApprovalServices.find#SalesApprovalPolicies" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded == 'Y' ? 'Y' : null)}"/>

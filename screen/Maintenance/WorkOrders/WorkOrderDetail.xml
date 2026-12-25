@@ -43,6 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
         <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!workOrderCheck?.recordId"/>
+        <!-- a tab loaded alone reads the work order itself: it finds none here -->
+        <set field="workOrderDetail" from="null"/>
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <transition-include name="lifecycleAction" location="component://mr-boss/template/MaintenanceWorkOrderParts.xml"/>

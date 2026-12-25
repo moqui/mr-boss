@@ -55,12 +55,13 @@ along with this software (see the LICENSE.md file). If not, see
             findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
             sessionRange = findDates.dateRange('sessionDate', ec.l10n.localize('When'))
         </script>
+        <set field="found" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('ironstone.customerservice.ChannelServices.find#ChannelSessions').requireNewTransaction(true)
                     .parameters({appRoot:appRoot, customerPartyId:(customerPartyId || null), channel:(channel || null), agentPartyId:(agentPartyId || null),
                     fromDate:sessionRange.from, thruDate:sessionRange.thru, linked:(linked || null)}).call()
-            if (probed != null) found = Object.assign({}, found || {}, probed)
+            if (probed != null) found = Object.assign({}, probed)
         }</script>
         <set field="findError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
         <script>ec.message.clearErrors()</script>

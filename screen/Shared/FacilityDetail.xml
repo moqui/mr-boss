@@ -39,7 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Maintenance (impl-maintenance P2): the parent a move under another facility would give it, whose effect is shown first -->
     <parameter name="moveToParentId"/>
     <!-- Insights (impl-insights P6): the record its InsightsRecord subscreen shows -->
-    <always-actions><if condition="appRoot == 'Insights'"><set field="insightsRecordType" value="FacilityDetail"/><set field="insightsRecordId" from="facilityId"/></if></always-actions>
+    <!-- a tab loaded alone reads the facility itself: it finds none here -->
+    <always-actions><set field="detail" from="null"/><if condition="appRoot == 'Insights'"><set field="insightsRecordType" value="FacilityDetail"/><set field="insightsRecordId" from="facilityId"/></if></always-actions>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <!-- Maintenance's drop-downs (the parent, owner, type and time zone of Edit facility under Maintenance) -->
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
@@ -102,12 +103,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="recordFound" from="!!detail?.facility"/>
         <!-- Maintenance: what moving it under another facility changes, before Edit facility's store#Facility makes the move -->
         <set field="moveEffect" from="null"/>
+        <set field="movePreview" from="null"/>
+        <set field="moveRefusal" from="null"/>
         <if condition="appRoot == 'Maintenance' &amp;&amp; recordFound &amp;&amp; detail.canEdit &amp;&amp; moveToParentId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.product.MaintenanceResourceServices.preview#MaintenanceFacilityChange').requireNewTransaction(true)
                         .parameters({facilityId:facilityId, parentFacilityId:moveToParentId}).call()
-                if (probed != null) movePreview = Object.assign({}, movePreview || {}, probed)
+                if (probed != null) movePreview = Object.assign({}, probed)
             }</script>
             <set field="moveRefusal" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
             <script>ec.message.clearErrors()</script>
