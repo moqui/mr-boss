@@ -18,7 +18,8 @@ be a positive number. There are three ways to add rates:
   the server cannot reach the provider, paste the provider's daily file into Provider's file. The source of a pasted rate
   says who pasted it, on the accepted rate too; compare it with the provider's own before you accept it. A fetched rate
   takes the place of a pasted one still proposed; one you accepted stays, and a message names it when the provider's rate
-  is another: enter the right rate with Add rate if yours was wrong.
+  is another: if yours was wrong, enter the right rate with **Add exchange rate**, effective from a later time on that day
+  (a second rate with the same start is refused).
 
 Fetched rates are proposals until accepted. Proposed rates lists them; select rows and choose Accept selected (with a
 reason) to make them active, or Reject selected. A proposal that is refused is named in a message. An accepted rate
