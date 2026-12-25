@@ -53,7 +53,8 @@ one some days before it ends, whose steps close the account on the date unless t
 dates. States:
 
 - **Scheduled**: the date has not come yet.
-- **Needs attention**: a step failed or a resource waits for a new owner.
+- **Needs attention**: a step failed or a resource waits for a new owner. A step that failed on its date is tried again each
+  day by the daily job, until it is done or you run it.
 - **Completed**: its date has come and no step failed or waits.
 - **Withdrawn**: HR withdrew the separation before its date, or a fixed term was extended or ended by a separation, and the
   steps not done are skipped.
