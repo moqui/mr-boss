@@ -70,3 +70,31 @@ feature("the walk's Retail staff identity, its open purchasing membership and a 
         session != null
     }
 })
+
+// test/client/Admin/InvitationFactor: an invitation to a bundle that needs a second factor, sent again for each run, with a
+// token the client spec knows (the row keeps its hash alone)
+feature("an invitation to a bundle that needs a second factor waits for the client spec", {
+    when() {
+        const userGroupId = "ADM_WALK_FACTOR"
+        if (!find("moqui.security.UserGroup", {userGroupId}).one()) {
+            make("moqui.security.UserGroup", {userGroupId, description: "Walk factor", requireAuthcFactor: "Y"})
+            make("moqui.security.CapabilityBundle", {userGroupId, appName: "Spec", description: "Walk factor"})
+        }
+        signedInAgo(0)
+        const invited = call("mantle.party.IdentityServices.invite#User", {
+            firstName: "Walk",
+            lastName: "Invited",
+            emailAddress: `admin.walk.${Date.now()}@example.com`,
+            organizationPartyId: "ORG_ZIZI_RETAIL",
+            bundleGroupIdList: [userGroupId]
+        })
+        const tokenHash = ec.user.singleUseCodeHash("admin-walk-invitation-token")
+        const rows = conditions => find("mantle.party.UserInvitation", conditions)
+        rows({tokenHash}).deleteAll()
+        rows({userInvitationId: invited.invitationId}).updateAll({tokenHash})
+        return {count: rows({tokenHash}).count()}
+    },
+    then({count}) {
+        count == 1
+    }
+})
