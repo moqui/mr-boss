@@ -431,15 +431,9 @@ function findCases(p) {
     const count = counted.count()
     const orderBy = custom?.orderBy.length ? [...custom.orderBy, "-requestDate"] : p.orderByField || "-requestDate"
     const found = lib.page(casesQuery(userScope, p).query.orderBy(orderBy), p, "cases", count)
-    // each row checked again: one out of scope (a restricted queue's case assigned elsewhere) is left out, not shown
-    const visible = found.rows.filter(row => {
-        try {
-            cs.recordOf(userScope, "case", row.requestId)
-            return true
-        } catch (error) {
-            return false
-        }
-    })
+    // the page checked again: a case out of scope (a restricted queue's case assigned elsewhere) is left out, not shown
+    const inScope = cs.casesInScope(userScope, found.rows.map(row => row.requestId))
+    const visible = found.rows.filter(row => inScope.has(row.requestId))
     // each row's canEdit by the rule of every case change (CustomerService.js caseEditable), for its Change status
     const cases = decorate(visible).map(row =>
         Object.assign(row, {canEdit: cs.caseEditable(userScope, {assigneePartyId: row.assigneePartyId || null})})

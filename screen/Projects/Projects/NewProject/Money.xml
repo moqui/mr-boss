@@ -190,7 +190,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="amountText" align="right"><default-field title="Rate"><display/></default-field></field>
                             <field name="fromText"><default-field title="From"><display/></default-field></field>
                             <field name="endLink"><default-field title="">
-                                <link url="endRate" link-type="hidden-form-link" text="End" parameter-map="{workEffortId:workEffortId, rateAmountId:rateAmountId}"/></default-field></field>
+                                <link url="endRate" link-type="hidden-form-link" text="End" parameter-map="{workEffortId:workEffortId, rateAmountId:rateAmountId}"
+                                        condition="canEnd"/></default-field></field>
                         </form-list>
                         <section name="NoRates" condition="!rateList.length"><widgets>
                             <label type="p" text="No rates of its own: the organization's and the people's rates apply." style="m-muted q-pa-sm q-mb-none"/>

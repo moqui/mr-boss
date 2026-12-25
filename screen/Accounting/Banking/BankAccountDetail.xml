@@ -644,7 +644,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     link-type="hidden-form"
                                                     btn-type="danger"
                                                     condition="canCancel"
-                                                    confirmation="Cancel file ${paymentMethodFileId}? Its payments go back to be paid in another file."
+                                                    confirmation="Cancel file ${paymentMethodFileId}? Cancel only a file that the bank does not have: its payments go in the next file, so if this one was uploaded they are paid twice."
                                                     parameter-map="{paymentMethodId:paymentMethodId,
                                                         paymentMethodFileId:paymentMethodFileId}"/>
                                         </default-field>

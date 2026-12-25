@@ -190,6 +190,8 @@ feature("Codes lists the module's codes of the open vaults' seeds, never a seed;
             const screen = vm.$refs.screen
             const now = screen.codeTime()
             const expected = (await s.otpParse(seed, now)).entries[0]
+            // the page draws a code on its own second: at a step's edge it may still show the step before
+            const before = (await s.otpParse(seed, now - 30000)).entries[0]
             const rows = Array.from(document.querySelectorAll(".boss-vault-code-row")).map((row) => row.innerText.replace(/\s+/g, " "))
             const shown = Array.from(document.querySelectorAll(".boss-vault-code-row .boss-vault-code")).map((el) => el.innerText.replace(/\s/g, ""))
             const kept = JSON.stringify(s.S.vaults.map((v) => v.items)) + JSON.stringify(screen.codes)
@@ -205,8 +207,10 @@ feature("Codes lists the module's codes of the open vaults' seeds, never a seed;
             const preview = screen.addCode.entries.map((entry) => entry.code.length)
             screen.addCode.issuer = "Pasted Co"
             await screen.saveCodes()
-            await new Promise((resolve) => setTimeout(resolve, 1500))
-            return {rows, shown, expected: [expected.code, expected.next], onPage: document.body.innerText.includes(seed), kept: kept.includes(seed),
+            // sealing and loading the item takes as long as the machine is busy
+            for (let tries = 0; tries < 100 && document.querySelectorAll(".boss-vault-code-row").length < 3; tries++)
+                await new Promise((resolve) => setTimeout(resolve, 100))
+            return {rows, shown, expected: [before.code, expected.code, expected.next], onPage: document.body.innerText.includes(seed), kept: kept.includes(seed),
                 skew: (document.querySelector(".boss-vault-skew") || {}).innerText || "", tones, preview, open: screen.addCode.open,
                 after: Array.from(document.querySelectorAll(".boss-vault-code-row")).map((row) => row.innerText.replace(/\s+/g, " ")),
                 stored: JSON.stringify(store.items).includes(seed) || JSON.stringify(store.items).includes("Pasted Co")}
@@ -218,7 +222,7 @@ feature("Codes lists the module's codes of the open vaults' seeds, never a seed;
         rows[0].includes("ada@example.com")
         // the login's seed shows under its name and username
         rows[1].includes("Forge")
-        // both seeds are RFC 6238's key: the same code, made by the module now (or the next, at a step's edge)
+        // both seeds are RFC 6238's key: the same code, made by the module now (or its neighbour, at a step's edge)
         shown[0] == shown[1]
         expected.includes(shown[0])
         // no seed on the page, kept by it, or on the server

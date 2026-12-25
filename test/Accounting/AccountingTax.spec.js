@@ -164,13 +164,31 @@ feature("the 1099 run names the vendor without a taxpayer number and makes the o
                 timePeriodId: year
             })
             const made = run.created.find(row => row.partyId == "BOSS_ACCT_1099_VENDOR")
+            // an employee's wage statement of the same year is payroll's
+            const disabled = ec.artifactExecution.disableAuthz()
+            let wageId
+            try {
+                const formResponseId = call("org.moqui.impl.ScreenServices.create#FormResponse",
+                    {formId: "UsaIrsW2", responseMap: {w2_01: "61,234.00"}}).formResponseId
+                wageId = call("create#mantle.other.tax.TaxStatement",
+                    {timePeriodId: year, partyId: "BOSS_ACCT_1099_VENDOR", taxAuthorityId: "UsaIrs", formId: "UsaIrsW2", formResponseId}).taxStatementId
+            } finally {
+                if (!disabled) ec.artifactExecution.enableAuthz()
+            }
+            const found = taxStatementId => helper().call("ironstone.accounting.TaxServices.get#StatementDetail", {organizationPartyId: "BOSS_ACCT_ORG", taxStatementId})
+            const wage = found(wageId)
             return {
                 run,
+                payroll: ec.user.hasPermission("PAYROLL_VIEW"),
+                recordsFound: [statementId, made?.taxStatementId, wageId].map(id => found(id).recordFound),
+                wageFields: wage.formFields.length,
                 detail: made ? helper().page("Tax/TaxStatementDetail", {taxStatementId: made.taxStatementId}, "html") : null
             }
         })
     },
-    then({run, detail}) {
+    then({run, payroll, recordsFound, wageFields, detail}) {
+        payroll == false
+        recordsFound == [true, true, false] && wageFields == 0
         run.created.some(row => row.partyId == "BOSS_ACCT_1099_VENDOR")
         run.failures.some(row => row.partyId == "BOSS_ACCT_1099_NOTIN" && row.reasonCode == "TIN_MISSING")
         detail.errors == []

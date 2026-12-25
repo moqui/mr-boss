@@ -46,7 +46,8 @@ is no longer valid".
 
 An invitation goes with the employment. When the person is separated, or their employment there ends, their open invitations to
 that organization are revoked, and a link still held says to ask the organization for a new one; so does a hire's link when the
-person's address on record has changed since. **Resend** refuses such an invitation. Invite the person again when they are hired
+person's address on record has changed since. **Resend** refuses such an invitation. One for an **Agent** or **Member** ends with
+that work in the same way. When a term ended and the person is employed there again, an invitation not revoked by then stays good. Invite the person again when they are hired
 again, or still need an account before they leave.
 
 ### A user's page

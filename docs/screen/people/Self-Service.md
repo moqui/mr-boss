@@ -56,6 +56,7 @@ If you are on an interview panel, **My interviews** lists your coming and recent
 submit. An interview shows when and where, **Join the video call** when there is one, the panel, the applicant's name,
 the opening and the files the recruiter shared with the panel. **Your scorecard** is read only by you and the
 opening's recruiters, not the rest of the panel; **Submit scorecard** sends it once and it is not changed after.
+An interview that is cancelled before you answered leaves the list.
 
 ### Assist
 

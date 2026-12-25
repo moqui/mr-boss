@@ -28,7 +28,8 @@ The request's approvers are notified. A purchase approver chooses **Approve**, w
 a reason. The request shows its approval state: waiting for a step, refused at this revision, or approved, with each
 decision.
 
-A submitted request may still be changed: a changed line is a new revision, and is sent to the approvers again. Lines
+A submitted request may still be changed: a changed line is a new revision, and is sent to the approvers again; who
+changed it does not approve it, unless the buying policy allows self-approval. Lines
 are removed only from a draft. Once approved, a line keeps its product, quantity, unit, date and most to pay; what must
 differ is cancelled and requested again. A buyer may still **Choose supplier** on an approved line, which sets its
 supplier and cost centre.

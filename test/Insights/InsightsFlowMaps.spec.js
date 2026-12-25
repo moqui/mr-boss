@@ -406,6 +406,8 @@ feature(
     "a step's procedure is a Knowledge page its viewer reads; ProcessStory serves Knowledge only to one whose own grants open it",
     {
         when() {
+            // the page is in the search once the feed of what this database loaded is delivered, which a worker does in its time
+            system(() => invoke("org.moqui.EntityServices.process#DataFeedPending", {}))
             const pages = asUser(users.flow, () => invoke(F + "find#MapPages", {term: "Returns policy"})).pages
             const pageId = pages.length ? pages[0].value : null
             const linked = asUser(users.flow, () =>

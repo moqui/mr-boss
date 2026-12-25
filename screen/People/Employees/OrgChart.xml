@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="ChangeManager_${organizationPartyId}_${partyId}" button-text="Change manager"
                                                     icon="sym_o_swap_horiz" type="default" width="560" title="Change ${personName}'s manager at ${organizationName}"
-                                                    condition="canEdit">
+                                                    condition="canEdit &amp;&amp; canChangeManager">
                                                 <label type="p" text="The line to ${managerName || 'no manager'} ends on the date given and the new one starts then; the line before is kept. Leave the manager empty to end the line."/>
                                                 <!-- hemp: mr-boss:outline/OrganizationUnits#ewufu -->
                                                 <form-single name="ChangeManager" transition="changeManager"

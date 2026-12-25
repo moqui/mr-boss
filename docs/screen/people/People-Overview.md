@@ -13,6 +13,7 @@ they work with; a screen or a column they may not read is left out rather than s
   schedules and shifts.
 - **Payroll operators** prepare pay; **payroll approvers** approve it, never a run they prepared themselves.
 - **Recruiters** work their openings and applicants; an interviewer sees only the interviews of their panels.
+  A recruiter's own application is handled by another recruiter.
 - **Learning and review administrators** keep skills, training and review cycles.
 - **Case handlers** handle the confidential concerns assigned to them.
 - **The People administrator** keeps Settings: the approval rules, the lookups and the readiness checks. All organizations

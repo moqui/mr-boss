@@ -20,7 +20,8 @@ step and goes on.
 3. **Open items**: the customer invoices and supplier bills still open on the opening day, imported from a CSV file or
    pasted rows (Download the template gives the columns). Check the rows only tests them without importing. Each row
    becomes a real invoice or bill with its own document and due dates, so the aging, dunning and payment runs work on it
-   at once. A refused row is listed with its reason and the others are kept; a row imported before is not made again.
+   at once. A bill arrives approved, marked as self-approved by whoever imports it, whatever the self approval setting is;
+   importing bills therefore needs the right to approve them (`INVOICE_APPROVE`). A refused row is listed with its reason and the others are kept; a row imported before is not made again.
 4. **Readiness**: every check activation needs, each with its state and a Fix link to the screen that fixes it. Ready
    needs nothing; Check is worth a look but does not stop activation; Blocks activation must be fixed first.
 5. **Activate**: the review of what activation posts. Activate accounting posts the opening balances once, on the
