@@ -79,6 +79,9 @@ its lineage names the new case and its queue without a link. Give the team what 
 names of the files you chose and not be able to open them. Such a queue assigns the case itself. A queue that does not take
 the case's type asks you for one of its own types.
 
+The lineage names the queue a related case is in now, to everybody who may open the first case. A team whose queue's name
+would say too much, such as one for complaints about staff, gives the queue a neutral name.
+
 ### Case summary
 
 **Case summary** shows the **Customer copy** or the **Internal summary** to print. The customer copy has only the

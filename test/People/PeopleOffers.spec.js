@@ -35,7 +35,8 @@ feature("OfferDetail's one render (qvt): the recruiter's draft with Submit, the 
                 const made = invoke(R + "create#Application", {
                     jobOpeningId: opening.jobOpeningId,
                     firstName: "Spec",
-                    lastName: "Offeree"
+                    lastName: "Offeree",
+                    emailAddress: "spec.offeree@example.com"
                 })
                 // interviewed (the interview is Recruiting's)
                 for (const statusId of ["EaScreening", "EaInterview"])
@@ -114,6 +115,8 @@ feature(
             rendered.errors.length == 0
             rendered.output.includes("Spec Offeree")
             rendered.output.includes("From the accepted offer")
+            // the address on record, to confirm for an invitation
+            rendered.output.includes("is their own address: send the invitation there")
             rendered.output.includes("Hire")
             !rendered.output.includes("41,000")
         }

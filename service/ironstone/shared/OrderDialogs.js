@@ -1092,7 +1092,7 @@ const saves = {
             ]
                 .filter(Boolean)
                 .join(" · "),
-            out.trustLevelEnumId === "CmtlInvalid" || out.correction ? "warning" : "success"
+            ["CmtlValid", "CmtlVerified"].includes(out.trustLevelEnumId) && !out.correction ? "success" : "warning"
         ]),
     confirmAddress: p =>
         act(

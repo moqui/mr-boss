@@ -855,7 +855,7 @@ along with this software (see the LICENSE.md file). If not, see
             const pay = row && money ? (ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess').parameters({entryList: [{key: row.timeEntryId,
                     partyId: row.partyId, date: row.fromDate ?? row.thruDate}]}).disableAuthz().call() || {}) : {}
             const workerRateShown = !!row && money && row.vendorRateShown !== false && !Array.from(pay.hiddenKeys || []).includes(row.timeEntryId)
-            const workerRateEditable = workerRateShown && !Array.from(pay.lockedKeys || []).includes(row.timeEntryId)
+            const workerRateEditable = workerRateShown && ![pay.lockedKeys, pay.ownKeys].some((keys) => Array.from(keys || []).includes(row.timeEntryId))
             edit = {timeEntryId: timeEntryId || null, isNew: !row, partyId: person, workEffortId: itemId || '', day: row ? row.dayText : ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'),
                 fromTime: row ? fmt(row.fromDate, 'HH:mm') : '', thruTime: row && !row.running ? fmt(row.thruDate, 'HH:mm') : '', hours: row ? n(row.hours) : '',
                 breakHours: row?.breakHours ? n(row.breakHours) : '', billable: row ? (row.billable ? 'Y' : 'N') : 'Y', workTypeEnumId: row?.workTypeEnumId || '',
@@ -872,8 +872,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>An entry's client and vendor hour rates set by hand (hasModifiedRates Y), or found again from the rates
             (reset), for those who manage money; a locked week's entry too (the lock leaves rates changeable), never an invoiced
             one. The vendor rate of an employee's time (employed on the entry's date or now) is the employee's pay
-            (mantle.humanres.EmploymentServices.get#PayRateAccess): without PAYROLL_EDIT it stays as it is, and one given that
-            differs from it is refused.</description>
+            (mantle.humanres.EmploymentServices.get#PayRateAccess): without PAYROLL_EDIT, and on the caller's own time, it stays as
+            it is, and one given that differs from it is refused.</description>
         <in-parameters>
             <parameter name="timeEntryId" required="true"/>
             <parameter name="clientHourRate"/>
@@ -901,9 +901,11 @@ along with this software (see the LICENSE.md file). If not, see
             const stored = ec.entity.find('mantle.work.time.TimeEntry').condition('timeEntryId', timeEntryId).disableAuthz().one()
             const pay = ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess').parameters({entryList: [{key: timeEntryId,
                 partyId: stored?.partyId ?? row.partyId, date: stored?.fromDate ?? stored?.thruDate ?? row.fromDate}]}).disableAuthz().call() || {}
-            if (Array.from(pay.lockedKeys || []).includes(timeEntryId)) {
+            const locked = Array.from(pay.lockedKeys || []).includes(timeEntryId)
+            if (locked || Array.from(pay.ownKeys || []).includes(timeEntryId)) {
                 if (vendor != null && (stored?.vendorHourRate == null || toDecimal(vendor).compare(stored.vendorHourRate) !== 0)) {
-                    ec.message.addError(L('The worker rate of an employee\'s time is their pay: only payroll sets it')); return }
+                    ec.message.addError(locked ? L('The worker rate of an employee\'s time is their pay: only payroll sets it')
+                            : L('Your own pay rate is set by another payroll editor')); return }
                 delete changes.vendorHourRate
             }
             // past the user's filters: managesMoney and find#TimeEntryRows above have answered for the entry

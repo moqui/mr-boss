@@ -289,6 +289,10 @@ function serviceSettings(p) {
             })),
         mappings,
         transitions,
+        // all organizations share the statuses and moves (Mantle's SupportCases.js)
+        canChangeWorkflows: ec.resource
+            .script("component://mr-mantle/service/mantle/request/SupportCases.js")
+            .changesWorkflows(),
         readiness,
         // the case workflows: the StatusFlows of the Request statuses, not the system's Default flow (M9)
         workflows: rows("moqui.basic.StatusFlow", {statusTypeId: "Request"})

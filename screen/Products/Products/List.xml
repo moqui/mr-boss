@@ -73,7 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (['csv', 'xlsx'].includes(sri.getRenderMode())) ec.web.sendJsonResponse({})
                 return
             }
-            ec.context.putAll(found)
+            // what the find leaves out is empty, not what a link sent under its name
+            ec.context.putAll(Object.assign({productList: [], productListCount: 0, searchUnavailable: false, searchMessage: null}, found))
         ]]></script>
         <set field="productListPageIndex" from="pageIndex"/>
         <set field="productListPageSize" from="pageSize"/>

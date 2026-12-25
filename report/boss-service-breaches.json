@@ -6,7 +6,7 @@
     "documentType": "BossServiceClock",
     "timeField": "breachedDate",
     "signal": "business",
-    "rowFilterService": "mantle.party.PartyServices.get#OrganizationRowFilter",
+    "rowFilterService": "mantle.request.SlaServices.get#ClockRowFilter",
     "rowFilterParameters": {
       "organizationField": "organizationPartyId"
     },

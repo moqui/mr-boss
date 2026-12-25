@@ -8,7 +8,8 @@ readers see them.
 ### States
 
 - **Draft**: amounts change in place.
-- **Approved**: amounts change only by a revision with a reason; the earlier numbers stay readable.
+- **Approved**: amounts change only by a revision with a reason; the earlier numbers stay readable. A revision that raises
+  the approved total needs a second person's approval.
 - **Closed**: an approved budget that is no longer revised.
 - **Cancelled**: a draft that was cancelled.
 
@@ -24,12 +25,20 @@ report of budget, committed and actual by account.
 The budget shows each account's amount for the period and by sub period.
 
 - **Add account** adds an account with its amount for the period, spread over the sub periods; Change on the account's
-  row sets the sub periods. Each account's sub periods must add up to its total before approval.
+  row sets the sub periods. A budget has one line of an account for a period. Each account's sub periods must add up to its total before approval.
 - **Approve budget** is for a finance approver other than the person who drafted it (unless self approval is turned on).
   Approval is the first revision, and its PDF is stored.
 - **Revise** changes an approved budget's amounts with a reason, as the next revision. Each revision is listed with
   when, by whom, why and its stored PDF, and a link to read the budget as it was then; Show the current amounts goes
-  back.
+  back. A budget editor moves amounts between accounts and periods within the total last approved: lower one first, then
+  raise the other. Moving an amount from an income account to an expense raises what may be spent, so it counts as a raise.
+- **Revision waiting for approval** shows a revision that raises the approved total. Finance approvers are notified in
+  Approvals, and one who wrote none of it chooses Approve revision, or Refuse with a reason. The budget keeps its amounts
+  until then. A further raise joins the revision that waits, and it is asked again with everyone's reasons. A change that
+  stays within the approved total takes effect at once and ends the waiting revision; who asked for it is told and may ask
+  again on the new amounts. A change that takes back so much of the waiting revision that the rest is within the approved total
+  takes effect with that rest and everyone's reasons, and who asked is told so. A budget editor can Withdraw it. Where
+  self approval is turned on, a person who may both edit and approve budgets revises at once.
 
 More holds the approved PDF, the budget variance, Add party, Close budget and Cancel budget, each closing or cancelling
 with a reason. Commitments lists the spending held against the budget.

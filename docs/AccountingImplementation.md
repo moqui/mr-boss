@@ -320,7 +320,8 @@ What the user sees is in [screen/accounting/Fixed-Assets.md](screen/accounting/F
 account and current rates; rate versions with their state; statements; a statement's detail with its lines over
 `find#SalesTaxLines`) after the tax capability (`taxEdit` or `admin`). Writes go to Mantle's TaxServices; Tax's delete
 checks the capability and the statement's organization before `delete#TaxStatement`; Export is a posted, confirmed
-action, and the detail shows a 1099's taxpayer numbers by their last four digits only. AccountingPreferences sets the
+action, and the detail shows a 1099's taxpayer numbers by their last four digits only. The list, the detail and Tax's delete are of
+sales tax and 1099 statements; an employee's wage statement is not found there. AccountingPreferences sets the
 organization's sales tax gateway. The choices `taxGeos`, `stores`,
 `taxPeriods` (the organization's fiscal periods that have begun, latest first) and `enum:TaxAuthorityType` are in
 `Accounting.js`. The Tax area authorizes BOSS_ACCOUNTING_TAX and BOSS_ACCOUNTING_ADMIN only. The demo
@@ -413,7 +414,8 @@ are in `Accounting.js`.
   What the user sees is in [screen/accounting/Budgets.md](screen/accounting/Budgets.md).
 - **BudgetDetail**: the record header with Approve budget (`BUDGET_APPROVE`, another user than the creator), the amounts
   of each account for the period and by sub period, Add account and Change on a draft
-  (`store#BudgetItemsSubPeriods`), Revise with a reason once approved (`revise#Budget`, matrix form), the revisions with
+  (`store#BudgetItemsSubPeriods`), Revise with a reason once approved (`revise#Budget`, matrix form), the revision that
+  waits because it raises the approved total (`decide#BudgetRevision`; topic `BudgetRevisionApproval`), the revisions with
   their stored PDFs and a link to read the budget as of each, the parties (`store#BudgetParty`) and the commitments;
   More holds the PDF, the variance report, Add party, Close and Cancel.
 - **BudgetControls**: the policy rows (Add policy, New version and End for the finance administrator,

@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentRunServices\.(approve#Run|execute#Run|cancel#Run|get#Run)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle\.account\.PaymentRunServices\.(generate#RunFile|get#RunFile|import#RunReturn)"
+        <artifacts artifactName="mantle\.account\.PaymentRunServices\.(generate#RunFile|get#RunFile|import#RunReturn|release#LeftOutPayments|write#NewRunFile)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.InvoiceServices\.get#InvoiceDueSchedule" artifactTypeEnumId="AT_SERVICE"
                 inheritAuthz="Y"/>
@@ -177,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.account\.ReconciliationServices\.(review#StatementImport|get#StatementImport|commit#StatementImport|create#Reconciliation|get#Reconciliation|store#Reconciliation|finish#Reconciliation|store#Rule|test#Rule|apply#Rules)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.other\.BudgetServices\.(get#BudgetAmounts|create#Budget|store#BudgetItem)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle\.other\.BudgetServices\.(store#BudgetItemsSubPeriods|change#BudgetState|revise#Budget)"
+        <artifacts artifactName="mantle\.other\.BudgetServices\.(store#BudgetItemsSubPeriods|change#BudgetState|revise#Budget|decide#BudgetRevision)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.other\.BudgetServices\.(store#BudgetParty|store#Policy|check#Budget)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
@@ -653,6 +653,10 @@ along with this software (see the LICENSE.md file). If not, see
             linkTemplate="/qapps/Accounting/Payables/BillDetail/Holds?recordId=${invoiceId}"/>
     <moqui.security.user.NotificationTopic topic="BudgetOverride" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Budgets/BudgetControls?budgetCommitmentId=${budgetCommitmentId}"/>
+    <moqui.security.user.NotificationTopic topic="BudgetRevisionApproval" digestDefault="Y"
+            linkTemplate="/qapps/Accounting/Budgets/BudgetDetail?budgetId=${budgetId}&amp;organizationPartyId=${organizationPartyId}"/>
+    <moqui.security.user.NotificationTopic topic="BudgetRevisionEnded"
+            linkTemplate="/qapps/Accounting/Budgets/BudgetDetail?budgetId=${budgetId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="PaymentRunApproval" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Payables/PaymentRunDetail?paymentRunId=${paymentRunId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="PaymentApproval" digestDefault="Y"

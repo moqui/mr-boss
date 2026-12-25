@@ -400,7 +400,8 @@ near expiry within `nearExpiryDays`). With it on, `reserve#AssetForOrderItem` sk
 pick and other locations, and the single-lot and newer-inventory lot queries) and names the shortfall
 (`EXPIRED_SHORTFALL` warning; out-parameters `expiredShortfall`, `expiredSkipped`); `issue#AssetReservation`,
 `issue#AssetToWorkEffort` and `issue#Asset` with a named asset refuse an expired asset with its date
-(`check#AssetExpiryGate`, `ASSET_EXPIRED`), and `issue#Asset` skips expired stock it chooses. `check#AssetExpiryGate` reads
+(`check#AssetExpiryGate`, `ASSET_EXPIRED`), and `issue#Asset` skips expired stock it chooses. A person's own `issue#Asset`
+issues as a pack does: `SHIPMENT_PACK`, a shipment still packed, a line of it and stock its seller may take. `check#AssetExpiryGate` reads
 the cached facility and policy from the asset the caller holds and stops there when the policy does not block, so an
 issuance with no policy reads nothing more. Quarantine, returns (a purchase-return shipment ships expired stock: the gate
 is off for it), disposal and moves are unchanged; a move warns with the date. With no policy row Mantle reserves and issues as before.
@@ -433,7 +434,7 @@ What the user sees is in [screen/warehouse/Adjustments.md](screen/warehouse/Adju
 
 The entry points of `mantle.shipment.WarehouseTaskServices` for P6, written on StockPosting.js's steps; the bucket, lot and
 pack rules are `service/mantle/shipment/StockAdjustments.js` (`bucketOf`, `assetsOf`, `plan`, `previewOf`,
-`postingOrganizations`, `lotScope`, `repackPlan`).
+`postingOrganizations`, `lotScope`, `requireRepack`, `repackPlan`).
 
 | Entry point | Type, permission | What it does |
 | --- | --- | --- |
@@ -441,8 +442,8 @@ pack rules are `service/mantle/shipment/StockAdjustments.js` (`bucketOf`, `asset
 | `adjust#Stock` | StockAdjust, `STOCK_ADJUST` | As previewed (`previewFingerprint`; `PREVIEW_CHANGED`), stock only (`NOT_STOCK`), with a variance reason that is not a scrap reason (`REASON_REQUIRED`, `REASON_INVALID`: Scrap's) and the period step on the date: a PhysicalInventory of its own (F157), then the locked plan's change through `record#PhysicalInventoryChange` with the plan's assets in the preview's order (oldest received first, F165) and the bucket's fields for a new asset; `NO_CHANGE` posts nothing. `result`: `physicalInventoryId`, `quantityBefore`, `quantityChange`, `quantityAfter`, `assetIds` |
 | `scrap#Asset` | StockScrap, `STOCK_ADJUST` | Free stock (not quarantined, `HELD_STOCK`; not reserved, `RESERVED_STOCK`) with a scrap reason (enumCode scrap, or InVrDamaged; `REASON_INVALID`), optionally moved first to a morgue location (`LOCATION_NOT_MORGUE`), out of stock through `record#PhysicalInventoryChange` on one PhysicalInventory per operation with `isScrap` Y; posts by its reason (the organization's VarianceReasonGlAccount, then `scrapGlAccountId`). `result`: `scrappedAssetId`, `physicalInventoryId`, `locationSeqId`, `statusId`, `warnings` (expiry) |
 | `correct#LotMetadata` | LotCorrect, `STOCK_ADJUST` or `LOT_EXPIRY_EXTEND` | Only the fields given (`clearExpirationDate` removes the expiry), each audit-logged with `changeReason` (`REASON_REQUIRED`); an extension needs `LOT_EXPIRY_EXTEND`, any other change `STOCK_ADJUST`; a lot whose stock is also another organization's is `LOT_SHARED`; `NO_CHANGE`, `LOT_EXISTS`; assets whose expected end of life was the old expiry follow (F158); no quarantine released. `result`: `changes` (field, oldValue, newValue), `expiryExtended`, `assetIds` |
-| `preview#Repack` | read (the asset not locked), `STOCK_MOVE` | The conversion by Products' packaging (`resolve#ScannedProduct`, F161): `direction` unpack (the source is a pack of the target; an empty target is its contents) or repack (whole packs, `QUANTITY_NOT_WHOLE_PACKS`), `targetQuantity`, `factor`, the lot; with `ACCOUNTING_VIEW` `costAvailable` and the unit costs (none when the source has no cost); `PACK_UNDEFINED`. `StockAdjustments.js` `repackTargets(asset)` lists what an asset can become by the same resolver (the unpack target, and packs of every level) |
-| `repack#Asset` | StockRepack, `STOCK_MOVE` | Available or on-hold stock (`HELD_STOCK`, F167) with an owner (`OWNER_REQUIRED`) that is free to issue (`RESERVED_STOCK`), the destination (the source's location by default) and status by the guard, the period step; a WetTask/WepAssembling work effort of the stock's owner; `issue#AssetToWorkEffort` and `receive#Asset` with the lot, expiry, pool and the issued cost ÷ target quantity at four decimals (the last unit received apart at the remainder's cost, so the receipts carry the issued value exactly, F166), netting to zero through AssetIssuanceGlPost and AssetReceiptGlPost; the receipt's `sourceAssetIssuanceId`, `enteredQuantity` and `appliedConversionFactor`. `result`: `toAssetId`, `receipts` (one, or two with the remainder), `workEffortId`, `assetIssuanceId`, `assetReceiptId` |
+| `preview#Repack` | read (the asset not locked), `STOCK_MOVE` | The conversion by Products' packaging (`resolve#ScannedProduct`, F161): `direction` unpack (the source is a pack of the target; an empty target is its contents) or repack (whole packs, `QUANTITY_NOT_WHOLE_PACKS`), `targetQuantity`, `factor`, the lot; with `ACCOUNTING_VIEW` `costAvailable` and the unit costs (none when the source has no cost); `PACK_UNDEFINED`. Refuses the stock `repack#Asset` refuses (`requireRepack`). `StockAdjustments.js` `repackTargets(asset)` lists what an asset can become by the same resolver (the unpack target, and packs of every level) |
+| `repack#Asset` | StockRepack, `STOCK_MOVE` | Available or on-hold stock (`HELD_STOCK`, F167) that the facility's organization may handle (`OTHER_OWNER`), with an owner (`OWNER_REQUIRED`), that is free to issue (`RESERVED_STOCK`), the destination (the source's location by default) and status by the guard, the period step; a WetTask/WepAssembling work effort of the stock's owner; `issue#AssetToWorkEffort` and `receive#Asset` with the lot, expiry, pool and the issued cost ÷ target quantity at four decimals (the last unit received apart at the remainder's cost, so the receipts carry the issued value exactly, F166), netting to zero through AssetIssuanceGlPost and AssetReceiptGlPost; the receipt's `sourceAssetIssuanceId`, `enteredQuantity` and `appliedConversionFactor`. `result`: `toAssetId`, `receipts` (one, or two with the remainder), `workEffortId`, `assetIssuanceId`, `assetReceiptId` |
 
 Entity changes (`entity/WarehouseTaskEntities.xml`): `PhysicalInventory.isScrap`, `AssetReceipt.sourceAssetIssuanceId`
 (CX-PRODUCTION, relationship `sourceAssetIssuance`). `Lot.manufacturedDate` and `Asset.expectedEndOfLife` are audit-logged on
@@ -802,7 +803,8 @@ through `print#ScreenDocument`) to the printer the facility binds for the purpos
 each print in its own transaction, never undoing what was posted; a shipment's labels are its first segment's, refunded ones
 skipped, each printed in turn with its own result (`results`: a failure is named and the others still print); it answers
 `printed`, or the reason (PRINTER_NOT_BOUND,
-PRINTING_UNAVAILABLE when this build has no print client, PRINT_FAILED, NO_LABEL) with the kept print job for a reprint
+PRINTER_UNAVAILABLE for another organization's printer, PRINTING_UNAVAILABLE when this build has no print client,
+PRINT_FAILED, NO_LABEL) with the kept print job for a reprint
 (`printJobId`: `send#PrintJob`). `get#PrinterCapabilities` (PDF yes, ZPL no; the last job's availability), `store#FacilityPrinter`
 (`FACILITY_EDIT`; copies 1 to 20, `fromDate`, `thruDate`, `endNow`). FacilityPrinter gains `copies`, `fromDate`, `thruDate`
 (not in its key: one binding per purpose and facility), and the purposes PtpLotLabel, PtpLocationLabel, PtpCountDocuments.

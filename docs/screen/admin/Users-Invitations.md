@@ -3,7 +3,8 @@
 Users holds the staff accounts of the organizations you administer. Its tabs are **Users**, **Invitations**,
 **Sessions** and **Lifecycle** (disabling and restoring accounts, in its own help). An account that also works for an
 organization you do not administer shows only your organizations, the others counted and never named; a change to the
-whole account (its email, username, sign-in or credentials) then needs instance-wide identity authority.
+whole account (its email, username, sign-in or credentials) then needs instance-wide identity authority, also for a person
+who starts there on a later date.
 
 ### Users
 
@@ -42,6 +43,12 @@ invitation** when signed in with the invited address, **Sign in** when an accoun
 when signed in as someone else, or **Create account and accept** with the invited address. When the access needs a
 second factor, they set up an authenticator app next. A used, revoked, expired or replaced link shows "This invitation
 is no longer valid".
+
+An invitation goes with the employment. When the person is separated, or their employment there ends, their open invitations to
+that organization are revoked, and a link still held says to ask the organization for a new one; so does a hire's link when the
+person's address on record has changed since. **Resend** refuses such an invitation. One for an **Agent** or **Member** ends with
+that work in the same way. When a term ended and the person is employed there again, an invitation not revoked by then stays good. Invite the person again when they are hired
+again, or still need an account before they leave.
 
 ### A user's page
 
@@ -93,5 +100,5 @@ Users is for identity operators and the Admin administrator; inviting and changi
 access. Adding or ending group access needs access management. **Login as** shows only for an instance administrator
 given that right, which no Admin role includes; it needs a sign-in in the last few minutes and asks for confirmation. It
 is refused for an account in a privileged group you are not in, or holding a sealed permission you do not hold. For a
-person who also works for an organization you do not administer, both are for an administrator of every
+person who also works, or starts later, for an organization you do not administer, both are for an administrator of every
 organization that person works for, one who is limited to no organization, or a holder of `ADMIN_IDENTITY_GLOBAL`.

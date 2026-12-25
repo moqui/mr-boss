@@ -40,15 +40,19 @@ along with this software (see the LICENSE.md file). If not, see
             reportFrom = reportRange.from
             reportThru = reportRange.thru == null ? null : new Date(ec.user.timestampMillis(reportRange.thru) - 1)
         ]]></script>
+        <set field="catalogue" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('ironstone.maintenance.ReportServices.get#ReportCatalogue').requireNewTransaction(true)
                     .parameters({appRoot:'Maintenance'}).call()
-            if (probed != null) catalogue = Object.assign({}, catalogue || {}, probed)
+            if (probed != null) catalogue = Object.assign({}, probed)
         }</script>
         <set field="reportError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^[A-Z][A-Z0-9_]+: /, '') : null"/>
         <script>ec.message.clearErrors()</script>
         <set field="readable" from="(catalogue?.reports || []).map(row =&gt; row.entryId)"/>
+        <set field="compliance" from="null"/>
+        <set field="home" from="null"/>
+        <set field="figureError" from="null"/>
         <if condition="readable.length">
             <service-call name="mantle.work.MaintenanceReportServices.get#MaintenanceHome" out-map="home" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:options.organizationPartyId, facilityId:options.facilityId}"/>
@@ -57,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const probed = ec.service.sync().name('mantle.work.MaintenanceReportServices.get#MaintenanceCompliance').requireNewTransaction(true)
                         .parameters({organizationPartyId:options.organizationPartyId, facilityId:options.facilityId,
                         fromDate:reportFrom, thruDate:reportThru, pageSize:1}).call()
-                if (probed != null) compliance = Object.assign({}, compliance || {}, probed)
+                if (probed != null) compliance = Object.assign({}, probed)
             }</script>
             <set field="figureError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^[A-Z][A-Z0-9_]+: /, '') : null"/>
             <script>ec.message.clearErrors()</script>

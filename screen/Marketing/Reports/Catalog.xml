@@ -21,11 +21,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <actions>
         <set field="organizationPartyId" from="organizationPartyId || marketing.activeOrganizationPartyId || null"/>
+        <set field="catalog" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('mantle.marketing.MarketingReportServices.get#ReportCatalog').requireNewTransaction(true)
                     .parameters({appRoot:'Marketing'}).call()
-            if (probed != null) catalog = Object.assign({}, catalog || {}, probed)
+            if (probed != null) catalog = Object.assign({}, probed)
         }</script>
         <set field="catalogRefused" from="ec.message.hasError()"/>
         <script>ec.message.clearErrors()</script>

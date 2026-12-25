@@ -119,6 +119,27 @@ feature("the Retail operator signs a Retail user out, and is refused the shared 
     }
 })
 
+feature("Login as answers with an address the browser loads, so the page is the other user's", {
+    when() {
+        login("john.doe")
+        const target = system(() => ec.entity.find("moqui.security.UserAccount").condition("userId", ids.retailUserId).one()).username
+        // the administrator confirmed who they are, which the login asks for
+        system(() => invoke("org.moqui.sso.RecentAuthServices.reauthenticate#User", {password: "moqui"}))
+        // as the shell asks
+        const out = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").header("Accept", "application/json")
+            .render("Users/UserDetail/loginAs", {userId: ids.retailUserId}, "post")
+        const now = ec.user.username
+        login("john.doe")
+        return {target, now, errors: (out.errorMessages || []).join("; "), answer: JSON.parse(String(out.output || "{}"))}
+    },
+    then({target, now, errors, answer}) {
+        errors == ""
+        now == target
+        answer.redirectUrl.endsWith("/")
+        answer.screenUrl == null
+    }
+})
+
 feature("the Retail operator ends a public file link a Retail user made", {
     when() {
         const open = link()

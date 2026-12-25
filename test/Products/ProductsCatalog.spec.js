@@ -448,10 +448,11 @@ feature("clone preserves scoped IDs and independently copied document bytes, met
                 intervalProductMeterId: meter.productMeterId
             })
             // rows of the base written with an outside location (SEC-BAP-138): a conf file is left out of the copy, with a warning;
-            // a component's image, which a staff screen streams where it is, is named as it is
+            // a component's image, which a staff screen streams where it is, is named as it is; one whose file is gone is left out
             for (const [productContentId, contentLocation] of [
                 ["PRD_P2_CONF", "component://mr-mantle/MoquiConf.xml"],
-                ["PRD_P2_IMAGE", "component://mr-marble/screen/ssstatic/images/Sales.png"]
+                ["PRD_P2_IMAGE", "component://mr-marble/screen/ssstatic/images/Sales.png"],
+                ["PRD_P2_GONE", "dbresource://mantle/content/product/" + created.productId + "/content_PRD_P2_GONE/gone.txt"]
             ])
                 ec.entity
                     .makeValue("mantle.product.ProductContent")
@@ -491,7 +492,7 @@ feature("clone preserves scoped IDs and independently copied document bytes, met
         })
     },
     then({created, scoped, content, meter, maintenance, cloned, detail, original, copiedLocations, warned, text, folder}) {
-        warned.includes("Content PRD_P2_CONF is outside")
+        warned.includes("Content PRD_P2_CONF is outside") && warned.includes("content PRD_P2_GONE is missing")
         !copiedLocations.includes("component://mr-mantle/MoquiConf.xml")
         copiedLocations.includes("component://mr-marble/screen/ssstatic/images/Sales.png")
         ;[created, scoped, content, meter, maintenance, cloned].every(out => out.error == "")

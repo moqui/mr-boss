@@ -208,7 +208,8 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     if (revoked.leftList?.length) {
                         const leftKinds = {gitMirror: ec.l10n.localize('Repository mirror'), gitWebhook: ec.l10n.localize('Repository webhook'),
-                            chatBridge: ec.l10n.localize('Chat bridge'), sharedDevice: ec.l10n.localize('Shared device')}
+                            chatBridge: ec.l10n.localize('Chat bridge'), sharedDevice: ec.l10n.localize('Shared device'),
+                            scopedKey: ec.l10n.localize('Key for one service')}
                         const shown = Array.from(revoked.leftList).slice(0, 10).map(row => (leftKinds[row.kind] || row.kind) + ' ' + row.name + (row.where ? ' (' + row.where + ')' : ''))
                         ec.message.addMessage(ec.resource.expand('Set by this account and still working, for you to decide (${count}): ${names}', '',
                             {count: revoked.leftList.length, names: shown.join(', ') + (revoked.leftList.length > shown.length ? ', …' : '')}), 'warning')
@@ -286,7 +287,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>ec.user.internalLoginUser(target.username)</script>
             </if>
         </actions>
-        <default-response url="/"/>
+        <!-- another user's page: loaded, not shown in this one (url-type plain) -->
+        <default-response url="/" url-type="plain"/>
         <error-response url="."/>
     </transition>
     <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
@@ -307,6 +309,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
         </if>
         <!-- a lifecycle operation's review (P6): what it would do, and what the account owns that waits for a new owner -->
+        <set field="preview" from="null"/>
+        <set field="previewFailure" from="null"/>
         <if condition="account &amp;&amp; previewKind">
             <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.party.IdentityServices.preview#Lifecycle', {userId:userId, kind:previewKind, organizationPartyId:(previewOrganizationPartyId || null),
                         effectiveDate:(previewEffectiveDate || null)}, ec.l10n.localize('The change could not be reviewed.'))"/>

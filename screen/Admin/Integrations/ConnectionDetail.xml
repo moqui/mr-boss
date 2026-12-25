@@ -18,7 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     Integrations connection screen: OrganizationAvailability, which for a payment gateway permits its use by an internal
     organization the administrator administers, dated and enabled, through Mantle's store#PaymentGatewayOrganization (never
     deleted: one in use is ended from now on); Accounting and Commerce choose among the permitted gateways and change
-    neither this nor a credential. The rest is the framework's parts (mr-moqui tools template/ConnectionParts.xml): the
+    neither this nor a credential. For a network printer it is PrinterOrganization: the organization the printer is for, or
+    none, shared by all of them, through Mantle's store#PrinterOrganization. The rest is the framework's parts (mr-moqui tools template/ConnectionParts.xml): the
     record from org.moqui.admin.ConfigurationServices.get#Connection, NativeConnection (the kind's own form, changed through
     store#Connection at the revision read; a change of an endpoint setting disables the connection until a test of it
     passes), ConnectionChecks and Consumers, with storeConnection, testConnection and setEnabled taken in. The System
@@ -52,6 +53,19 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <script>ec.message.addMessage(stored.applied ? (stored.reason || (stored.active ? ec.l10n.localize('The organization may use the gateway') : ec.l10n.localize('Saved: the organization may not use the gateway now'))) : stored.reason,
                     !stored.applied || stored.reason ? 'warning' : 'success')</script>
+            </if>
+        </actions>
+        <default-response url="."><parameter name="adapterKey"/><parameter name="connectionKey"/></default-response>
+        <error-response url="."><parameter name="adapterKey"/><parameter name="connectionKey"/></error-response>
+    </transition>
+    <!-- the organization a network printer is for, or none: shared -->
+    <transition name="storePrinterOrganization" method="post">
+        <actions>
+            <service-call name="mantle.account.GatewayConnectionServices.store#PrinterOrganization" out-map="stored"
+                    in-map="{networkPrinterId:connectionKey, organizationPartyId:(organizationPartyId || null),
+                        expectedRevision:(printerRevision || null), reason:(reason || null)}"/>
+            <if condition="!ec.message.hasError()">
+                <script>ec.message.addMessage(stored.applied ? ec.l10n.localize('Saved') : stored.reason, stored.applied ? 'success' : 'warning')</script>
             </if>
         </actions>
         <default-response url="."><parameter name="adapterKey"/><parameter name="connectionKey"/></default-response>
@@ -135,6 +149,43 @@ along with this software (see the LICENSE.md file). If not, see
                                 <column><field-ref name="useText"/><field-ref name="change"/></column>
                             </columns>
                         </form-list>
+                    </box-body>
+                </container-box>
+            </widgets>
+        </section>
+        <section name="PrinterOrganizationBox" condition="recordFound &amp;&amp; adapterKey === 'printer'">
+            <actions>
+                <!-- ignore-error clears a refusal's message: a printer of an organization the reader does not administer says so below -->
+                <service-call name="mantle.account.GatewayConnectionServices.get#PrinterOrganization" out-map="printerUse" transaction="force-new"
+                        ignore-error="true" in-map="{networkPrinterId:connectionKey}"/>
+                <set field="printerKnown" from="!!printerUse?.networkPrinterId"/>
+                <set field="printerValues" from="{adapterKey: adapterKey, connectionKey: connectionKey, organizationPartyId: printerUse?.organizationPartyId,
+                        printerRevision: printerUse?.revision}"/>
+            </actions>
+            <widgets>
+                <container-box>
+                    <box-header title="Organization"/>
+                    <box-body>
+                        <label type="p" style="m-muted" condition="!printerKnown" text="This printer is another organization's: its administrator changes whom it is for."/>
+                        <label type="p" condition="printerKnown &amp;&amp; printerUse.organizationPartyId" text="${printerUse?.organizationName} only: its facilities bind the printer and its people print on it."/>
+                        <label type="p" condition="printerKnown &amp;&amp; !printerUse.organizationPartyId" text="Shared by every organization."/>
+                        <label type="p" style="m-muted" condition="canManage &amp;&amp; printerKnown &amp;&amp; !printerUse.canChange" text="An administrator of all organizations gives it to one, with all organizations chosen."/>
+                        <section name="PrinterOrganizationForm" condition="canManage &amp;&amp; printerKnown &amp;&amp; printerUse.canChange">
+                            <widgets>
+                                <form-single name="PrinterOrganization" transition="storePrinterOrganization" map="printerValues">
+                                    <field name="adapterKey"><default-field><hidden/></default-field></field>
+                                    <field name="connectionKey"><default-field><hidden/></default-field></field>
+                                    <field name="printerRevision"><default-field><hidden/></default-field></field>
+                                    <field name="organizationPartyId">
+                                        <default-field title="Organization" tooltip="Empty shares the printer with every organization">
+                                            <drop-down allow-empty="true"><list-options list="printerUse.organizationOptions || []" key="${value}" text="${label}"/></drop-down>
+                                        </default-field>
+                                    </field>
+                                    <field name="reason"><default-field title="Reason" tooltip="Kept in the audit log beside the change"><text-line size="50"/></default-field></field>
+                                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                </form-single>
+                            </widgets>
+                        </section>
                     </box-body>
                 </container-box>
             </widgets>

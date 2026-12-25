@@ -414,6 +414,22 @@ feature("a message is linked to a record and taken off it, a task starts from a 
     },
 })
 
+feature("another's message is taken off a record by one who may change the record, not by each who reads both", {
+    when() {
+        const filed = { communicationEventId: "BOSS_DEMO_MAIL_IM4", recordEntityName: "mantle.order.OrderHeader", recordId: "BOSS_DEMO_ACME_SO" }
+        const linked = post("linkRecord", filed)
+        ec.user.internalLoginUser("joe.developer")
+        let reader
+        try { reader = post("unlinkRecord", filed) } finally { login("john.doe") }
+        return { linked, reader, manager: post("unlinkRecord", filed) }
+    },
+    then({ linked, reader, manager }) {
+        linked.json.link.recordId == "BOSS_DEMO_ACME_SO"
+        reader.errors.includes("You may not take this message off")
+        manager.json.unlinked == true
+    },
+})
+
 // another organization's person with an address: the card names them to no one outside it, by partyId or by address
 const CARDORG = "BOSS_TEST_INBOX_CARDORG"
 const CARDOTHER = "BOSS_TEST_INBOX_CARDOTHER"

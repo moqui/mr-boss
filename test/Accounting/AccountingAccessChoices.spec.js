@@ -290,6 +290,37 @@ function choicesFeature() {
 
 // mr-pass impl-shop P5 (X4, F15): the payment operator (treasury) releases a Payment hold; AR does not hold the permission
 
+feature("the organizations chosen from are the shared directory's, the user's own organizations' and every company of the instance", {
+    when() {
+        const parties = [
+            ["SHARED", "_NA_"],
+            ["NONE", null],
+            ["OWN", org],
+            ["SISTER", "ACC_CHOICE_SISTER"],
+            // a customer of the other organization
+            ["FOREIGN", ids.foreignOrganizationPartyId]
+        ]
+        for (const [key, ownerPartyId] of parties) {
+            invoke("create#mantle.party.Party", {partyId: "ACC_CHOICE_" + key, partyTypeEnumId: "PtyOrganization", ownerPartyId})
+            invoke("create#mantle.party.Organization", {partyId: "ACC_CHOICE_" + key, organizationName: "Zzchoice " + key})
+        }
+        invoke("create#mantle.party.PartyRole", {partyId: "ACC_CHOICE_SISTER", roleTypeId: "OrgInternal"})
+        invoke("create#mantle.party.PartyRole", {partyId: "ACC_CHOICE_FOREIGN", roleTypeId: "Customer"})
+        const offered = (user, p) =>
+            as(user, () =>
+                (lib.call("ironstone.accounting.AccessServices.get#Choices", {organizationPartyId: org, choice: "parties", ...p}).options || [])
+                    .map(row => row.value)
+                    .filter(value => value.startsWith("ACC_CHOICE_"))
+                    .sort()
+            )
+        return {ar: offered("finance.ar", {term: "Zzchoice"}), selected: offered("finance.ar", {term: "zzz-none", selected: "ACC_CHOICE_FOREIGN"})}
+    },
+    then({ar, selected}) {
+        ar == ["ACC_CHOICE_NONE", "ACC_CHOICE_OWN", "ACC_CHOICE_SHARED", "ACC_CHOICE_SISTER"]
+        selected == []
+    }
+})
+
 // SEC-BOS-94: Chart of accounts' Existing chart account offers only what assign#GlAccountOrganization takes: a standard-chart
 // account the organization has not taken, never an account only another organization has (one offered was refused on Assign)
 feature("the chart's existing-account choice offers a standard-chart account, never another organization's own account", {

@@ -61,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             // the status chips with their counts, and the donut over them (the brand colors, grey for the waiting ones)
             statusChipsHtml = statusCountList.map((row) => '<m-link href="' + enc(row.url) + '"><q-chip dense square clickable class="q-ml-none m-tonal text-' + enc(row.color)
                     + '" data-status="' + enc(row.statusId) + '">' + enc(row.label) + ' · ' + row.count + '</q-chip></m-link>').join('')
-            // for a single-quoted attribute, as Costs.js json does
-            donutLabels = JSON.stringify(statusCountList.map((row) => row.label)).replace(/'/g, '\\u0027').replace(/</g, '\\u003c')
+            // JSON, encoded where the qvt text puts it in its attribute
+            donutLabels = JSON.stringify(statusCountList.map((row) => row.label))
             donutCounts = JSON.stringify(statusCountList.map((row) => row.count))
             donutColors = JSON.stringify(statusCountList.map((row) => String(row.color).startsWith('grey') ? '' : row.color))
             latestUpdateHtml = latestUpdate ? '<div class="row items-center q-gutter-x-sm q-mb-xs"><q-chip dense square class="q-ma-none m-tonal text-' + enc(latestUpdate.healthColor) + '">'
@@ -118,8 +118,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <section name="WorkCounts" condition="statusCountList.length"><widgets>
                                 <render-mode><text type="qvt"><![CDATA[<div class="row items-center q-col-gutter-sm"><div class="col-12 col-sm-7 row q-gutter-xs">${statusChipsHtml}</div>
                                     <div class="col-12 col-sm-5"><m-chart height="140px" :config='((cv, tc) => ({type: "doughnut",
-                                        data: {labels: ${donutLabels}, datasets: [{data: ${donutCounts}, borderWidth: 0,
-                                            backgroundColor: (c) => { const name = ${donutColors}[c.dataIndex]; return name ? cv(name)(c) : tc(c).replace(/^rgba?\((\d+,\s*\d+,\s*\d+)[^)]*\)$/, "rgba($1, 0.3)") }}]},
+                                        data: {labels: ${WebUtilities.encodeHtml(donutLabels)}, datasets: [{data: ${WebUtilities.encodeHtml(donutCounts)}, borderWidth: 0,
+                                            backgroundColor: (c) => { const name = ${WebUtilities.encodeHtml(donutColors)}[c.dataIndex]; return name ? cv(name)(c) : tc(c).replace(/^rgba?\((\d+,\s*\d+,\s*\d+)[^)]*\)$/, "rgba($1, 0.3)") }}]},
                                         options: {maintainAspectRatio: false, animation: false, cutout: "62%", plugins: {legend: {display: false}}}}))(
                                         (name) => (c) => c.chart.canvas.ownerDocument.defaultView.getComputedStyle(c.chart.canvas).getPropertyValue("--q-" + name).trim(),
                                         (c) => c.chart.canvas.ownerDocument.defaultView.getComputedStyle(c.chart.canvas).color)'></m-chart></div></div>]]></text>

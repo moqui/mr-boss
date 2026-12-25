@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     P11): the serials and lots the user's organizations delivered to the customer (mantle.request.WarrantyServices
     find#DeliveredItems, over AssetIssuance and the orders' parts; a shared customer's other organizations' left out, F74),
     newest first, each with its product, order, ship date, the warranty end and its source, opening OrderDetail, and its open
-    claim or New claim (NewCase with the warranty claim type, the serial and its order). For the agent and the manager. -->
+    claim (only that there is one, for a user who may not open it) or New claim (NewCase with the warranty claim type, the
+    serial and its order). For the agent and the manager. -->
 <!-- hemp: mr-boss:outline/CustomerCare -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Delivered items" default-menu-index="5">
@@ -62,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="${sharedLinks['Returns/WarrantyAssessment']}" text="Claim ${claimRequestId}" link-type="anchor"
                                     parameter-map="{requestId:claimRequestId}"/>
                         </conditional-field>
+                        <conditional-field title="Claim" condition="claimOpen"><display text="Claim open"/></conditional-field>
                         <default-field title="Claim">
                             <link url="${sharedLinks['Cases/NewCase']}" text="New claim" link-type="anchor" icon="sym_o_add"
                                     condition="can.caseEdit"

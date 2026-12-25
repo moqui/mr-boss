@@ -64,6 +64,43 @@ feature("a case is its queue's team's and its assignee's; another organization's
         }
         const own = editable(users.agent, ids.thermostatCaseId)
         if (own) problems.push("the agent could not work their own case: " + own)
+        // a case left in a queue that has ended is its organization's service managers', not another agent's; the list finds it too
+        const ended = system(() => {
+            const requestId = ids.thermostatCaseId
+            const find = name => ec.entity.find(name)
+            const request = find("mantle.request.Request").condition({requestId}).one()
+            const queue = Array.from(
+                find("mantle.request.support.ServiceQueue").condition({requestCategoryId: request.requestCategoryId}).conditionDate("fromDate", "thruDate", null).list()
+            )[0]
+            call("update#mantle.request.support.ServiceQueue", {serviceQueueId: queue.serviceQueueId, thruDate: ec.user.nowTimestamp})
+            return {requestId, serviceQueueId: queue.serviceQueueId}
+        })
+        try {
+            const manager = check(users.manager, ended.requestId, null)
+            if (manager) problems.push("the manager on a case of an ended queue: " + manager)
+            const other = check(users.services, ended.requestId, null)
+            if (!other.includes("RECORD_UNAVAILABLE")) problems.push("another agent on a case of an ended queue: " + (other || "accepted"))
+            const listed = asUser(users.manager, () => {
+                const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
+                const condition = ec.resource.script("component://mr-boss/service/ironstone/customerservice/Cases.js").scopeCondition(cs.scope())
+                return system(() => ec.entity.find("mantle.request.Request").condition(condition).condition("requestId", ended.requestId).count())
+            })
+            if (Number(listed) !== 1) problems.push("the manager's list leaves out the case of an ended queue")
+        } finally {
+            system(() => call("update#mantle.request.support.ServiceQueue", {serviceQueueId: ended.serviceQueueId, thruDate: null}))
+        }
+        // a page of cases is checked together by the same rule: each as check#Record answers for it
+        const pageIds = [ids.thermostatCaseId, ids.filtersCaseId, ids.privacyCaseId, ids.otherCaseId]
+        for (const [user, inQueue] of [[users.agent, true], [users.admin, true], [users.services, false]]) {
+            const page = asUser(user, () => {
+                const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
+                const userScope = cs.scope()
+                return system(() => Array.from(cs.casesInScope(userScope, pageIds)))
+            })
+            const single = pageIds.filter(recordId => !check(user, recordId, null))
+            if (page.slice().sort().join() !== single.slice().sort().join() || page.includes(ids.thermostatCaseId) !== inQueue)
+                problems.push(`${user} on a page of cases: ${page}, and one at a time ${single}`)
+        }
         const link = user =>
             asUser(
                 user,

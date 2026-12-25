@@ -417,7 +417,7 @@ feature("a task linked to a request that its owner does not find is kept, and th
             links: sys(() => all("mantle.request.RequestWorkEffort", {requestId})).length}
     },
     then({deleted, kept, links}) {
-        deleted.errors.includes("has requests, so it is not deleted")
+        deleted.errors.includes("has a record that you may not see, so it is not deleted")
         kept
         links == 1
     },

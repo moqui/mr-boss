@@ -13,6 +13,22 @@ const calendarDay = value => (value == null || value === "" ? "" : policy.calend
 const inIds = (entity, field, ids, conditions = {}) =>
     ids.length ? array(policy.find(entity, conditions).condition(field, "in", ids).list()) : []
 const readsReceivables = scope => ["arRead", "reportRead", "admin", "systemAdmin"].some(name => scope.capabilities[name])
+const readsPayables = scope => ["apRead", "reportRead", "admin", "systemAdmin"].some(name => scope.capabilities[name])
+// the side of schedules, by id (RecurringInvoices.js billsCustomer): true for a customer's, false for a supplier's bill
+function customerSchedules(scheduleRows) {
+    const {billsCustomer} = ec.resource.script("component://mr-mantle/service/mantle/account/RecurringInvoices.js")
+    const templateIds = [...new Set(scheduleRows.map(row => row.templateInvoiceId).filter(Boolean))]
+    const templates = new Map(inIds("mantle.account.invoice.Invoice", "invoiceId", templateIds).map(row => [row.invoiceId, row]))
+    return Object.fromEntries(
+        scheduleRows.map(row => [row.invoiceScheduleId, billsCustomer(row, templates.get(row.templateInvoiceId))])
+    )
+}
+// the organizations' schedules that are a supplier's bill, which are left out for a reader who has no payables
+function hiddenScheduleIds(scope, organizationPartyIds) {
+    if (readsPayables(scope)) return []
+    const sides = customerSchedules(inIds("mantle.account.invoice.InvoiceSchedule", "organizationPartyId", organizationPartyIds))
+    return Object.keys(sides).filter(invoiceScheduleId => !sides[invoiceScheduleId])
+}
 const bucketLabels = {
     current: ec.l10n.localize("Not yet due"),
     d30: ec.l10n.localize("1–30 days"),
@@ -159,14 +175,16 @@ function policies(parameters) {
     }
 }
 
-// The organization's invoice schedules with their next day, last invoice and failure; the recurring sales orders with
-// their last copy and invoice; and the last run of the create_RecurringOrders job.
+// The organization's invoice schedules with their next day, last invoice and failure (a supplier bill's for a payables reader
+// only); the recurring sales orders with their last copy and invoice; and the last run of the create_RecurringOrders job.
 function schedules(parameters) {
     const scope = receivableScope(parameters)
     const org = scope.organizationPartyId
+    const hiddenIds = hiddenScheduleIds(scope, [org])
     const query = () => {
         let found = policy.find("mantle.account.invoice.InvoiceSchedule", {organizationPartyId: org})
         if (parameters.statusId) found = found.condition("statusId", parameters.statusId)
+        if (hiddenIds.length) found = found.condition("invoiceScheduleId", "not-in", hiddenIds)
         return found
     }
     const page = policy.lib.page(query().orderBy("nextDate,invoiceScheduleId"), parameters, "schedules", query().count())
@@ -182,6 +200,7 @@ function schedules(parameters) {
             {organizationPartyId: org}
         ).map(row => [row.invoiceId, row])
     )
+    const sides = customerSchedules(list)
     const intervals = {TF_wk: ["week", "weeks"], TF_mon: ["month", "months"], TF_yr: ["year", "years"]}
     const colors = {IschActive: "positive", IschPaused: "warning", IschEnded: "grey-7"}
     const scheduleRows = list.map(row => {
@@ -191,7 +210,7 @@ function schedules(parameters) {
         const last = own.find(item => item.statusId === "IsoGenerated")
         const failed = own.find(item => item.statusId === "IsoFailed")
         const template = templates[row.templateInvoiceId]
-        const receivable = template?.direction === "receivable"
+        const receivable = sides[row.invoiceScheduleId]
         const quantity = Number(row.intervalQuantity || 1)
         const unit = intervals[row.intervalUomId] || [row.intervalUomId, row.intervalUomId]
         return Object.assign(policy.display(row), {
@@ -206,7 +225,8 @@ function schedules(parameters) {
             failureText: failed ? calendarDay(failed.occurrenceDate) + ": " + (failed.errorMessage || "") : "",
             statusText: lib.statusText(row.statusId),
             statusColor: colors[row.statusId] || "grey-7",
-            amountText: template ? money(template.invoiceTotal, template.currencyUomId) : "",
+            // the amount of a template that is still of the schedule's side
+            amountText: template && (template.direction === "receivable") === receivable ? money(template.invoiceTotal, template.currencyUomId) : "",
             canPause: row.statusId === "IschActive",
             canResume: row.statusId === "IschPaused",
             dialogKey: row.invoiceScheduleId
@@ -363,9 +383,10 @@ function todayItems() {
         }
     }
     if (scope.capabilities.arEdit || scope.capabilities.admin) {
+        const hiddenIds = hiddenScheduleIds(scope, Array.from(orgs))
         const schedules = array(
             policy.find("mantle.account.invoice.InvoiceSchedule").condition("organizationPartyId", "in", orgs).limit(500).list()
-        )
+        ).filter(row => !hiddenIds.includes(row.invoiceScheduleId))
         const failed = inIds(
             "mantle.account.invoice.InvoiceScheduleOccurrence",
             "invoiceScheduleId",
@@ -393,12 +414,13 @@ function todayItems() {
     return {items, label: "Accounting"}
 }
 
-// The drop-downs of these screens: a customer's open invoices, the organization's invoices that can be templates, the
+// The drop-downs of these screens: a customer's open invoices (for a receivables reader), the organization's invoices that can be templates, the
 // people who can be collectors, and the email templates.
 const sources = {
     collectionInvoices: parameters => {
-        const org = policy.organization(parameters).organizationPartyId
-        if (!parameters.partyId) return []
+        const scope = policy.organization(parameters)
+        const org = scope.organizationPartyId
+        if (!parameters.partyId || !readsReceivables(scope)) return []
         let query = policy
             .find("mantle.account.invoice.InvoiceAndOrganization", {organizationPartyId: org, direction: "receivable", toPartyId: parameters.partyId})
             .condition("statusId", "in", OPEN_INVOICE_STATUSES)

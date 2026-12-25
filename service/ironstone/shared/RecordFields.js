@@ -52,8 +52,7 @@ const checkRecord = (service, appRoot, recordType) => partyId => asked(service, 
 // Its name and contact information stay with that rule alone.
 const customerEdit = (partyId, inSave, values) => {
     const isOwn = partyId === ec.user.userAccount?.partyId
-    const {has} = ec.resource.script("component://mr-mantle/service/mantle/Access.js")
-    if (!isOwn && has("RECEIVABLE_EDIT") && customerOrganization(partyId, values?.organizationPartyId, "RECEIVABLE_EDIT")) return
+    if (!isOwn && holds("RECEIVABLE_EDIT") && customerOrganization(partyId, values?.organizationPartyId, "RECEIVABLE_EDIT")) return
     partyEdit((id, posted) => {
         if (!customerOrganization(id, posted?.organizationPartyId)) denied("RECORD_UNAVAILABLE", "This customer is not available")
     })(partyId, inSave, values)

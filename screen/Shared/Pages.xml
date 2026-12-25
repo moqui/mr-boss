@@ -63,13 +63,14 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <!-- the locale choices are read here, not in the widget (server-static: a widget sees only part of ec) -->
         <set field="localeOptions" from="ec.l10n.getAvailableLocales()"/>
+        <set field="found" from="null"/>
         <if condition="pagesContext.app">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.public.ThemeServices.find#SitePages').requireNewTransaction(true)
                         .parameters({app:pagesContext.pageApp, siteId:(siteId || null), term:(term || null), locale:(locale || null),
                         pageRole:(pageRole || null), state:(state || null), pageIndex:pageIndex, pageSize:pageSize}).call()
-                if (probed != null) found = Object.assign({}, found || {}, probed)
+                if (probed != null) found = Object.assign({}, probed)
             }</script>
         </if>
         <set field="foundError" from="ec.message.hasError()"/>

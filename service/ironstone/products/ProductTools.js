@@ -104,6 +104,7 @@ function scopeFor(parameters) {
             out.templateOptions = ec.resource.script("component://mr-mantle/service/mantle/product/Labels.js").templates
             out.printerOptions = policy()
                 .rows("moqui.basic.print.NetworkPrinter")
+                .filter(ec.resource.script("component://mr-mantle/service/mantle/facility/Printing.js").usable)
                 .map(r => ({value: r.networkPrinterId, label: r.description || r.printerName || r.networkPrinterId}))
             out.canPriceLabels = ["PRICE_VIEW", "PRICE_EDIT"].some(n =>
                 ec.resource.script("component://mr-mantle/service/mantle/product/ProductAccess.js").has(n)

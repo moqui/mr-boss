@@ -172,8 +172,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>Projects as Projects, its board and Home's projects show them: the link, the client and the manager (the
             first ProjectManager, else Manager), the status and the health (label and color), the work items (open, overdue,
             done of total, as a percent), the next open milestone, the hours (actual of the hours budget, else of the
-            estimate), with withMoney the client budget used (get#ProjectStats), a warning when the hours pass the budget or
-            the numbers warn (hoursOver for the hours alone), the count of sub-projects, the last change. A client contact gets
+            estimate), with withMoney, for those who manage money (check#Money), the client budget used (get#ProjectStats), a
+            warning when the hours pass the budget or, with the money, the numbers warn (hoursOver for the hours alone), the count of sub-projects, the last change. A client contact gets
             the hours, and a warning from them, only of a project that shares its hours. With sumSubProjects a program's items and hours sum
             those of its sub-projects in the list.</description>
         <in-parameters>
@@ -186,6 +186,8 @@ along with this software (see the LICENSE.md file). If not, see
             rowList = []
             const projects = Array.from(projectList || [])
             if (!projects.length) return
+            // the client budget, the cost and the profit are for those who manage money, whoever manages the project
+            const money = !!withMoney && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const cf = ec.entity.conditionFactory
             const L = (text) => ec.l10n.localize(text)
             const nowMillis = Number(String(ec.user.nowTimestamp))
@@ -242,7 +244,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const budget = num(project.totalTimeAllowed)
                 let budgetUsedText = ''
                 let warning = false
-                if (withMoney) {
+                if (money) {
                     const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectStats').parameters({workEffort: project}).call() || {}
                     if (num(project.totalClientCostAllowed) > 0) budgetUsedText = ec.l10n.format(Math.round(num(out.clientBudgetUsedPercent)), '#,##0') + '%'
                     warning = !!(out.projectWarning || out.projectDanger)
@@ -377,7 +379,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="ProjectHeader">
         <description>ProjectDetail's title row and numbers (design-projects.md §4 ProjectDetail): the project, its status
             stages, the health with the date of the latest update, the client and the manager, the number cards (open items,
-            overdue, the next milestone, the hours of the budget or estimate; for managers the client budget used), the
+            overdue, the next milestone, the hours of the budget or estimate; for a manager who manages money the client budget used), the
             primary action by status (Approve, Begin, Post update, Resume, Close, Re-open), the unbilled amount for a manager who
             manages money (impl-projects.md P8a), and the other moves of the flow for
             the secondary menu, the modules on, and whether it is a template or closed. visible false for a
@@ -436,7 +438,7 @@ along with this software (see the LICENSE.md file). If not, see
             the StatusBox, the rest its short list), the next three open milestones and releases with their items done of
             total, the work items by status (get#ProjectStats taskCountByStatusMap, each with its color and the Work items tab's
             link), the top-level items with their subtrees' roll-ups (get#WorkItemTree), the time and budget for those who
-            manage (get#ProjectStats), the members, the linked repositories the user may view (org.moqui.git.GitServices
+            manage (get#ProjectStats), its client budget and profit when they manage money too, the members, the linked repositories the user may view (org.moqui.git.GitServices
             find#GitRepositories with their clone URLs; none when the git hosting is not in the build) and the recent activity
             (get#ProjectActivity). Each box is read on its own: one that fails is logged and left empty.</description>
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
@@ -538,17 +540,21 @@ along with this software (see the LICENSE.md file). If not, see
                     sums.estimated += num(item.estimatedWorkTime); sums.actual += num(item.actualWorkTime); sums.remaining += num(item.remainingWorkTime)
                 }
                 const budget = num(project.totalTimeAllowed)
-                const clientBudget = num(project.totalClientCostAllowed)
+                // a manager who does not manage money sees the hours only
+                const money = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
+                const clientBudget = money ? num(project.totalClientCostAllowed) : 0
                 const st = stats || ec.service.sync().name('mantle.work.ProjectServices.get#ProjectStats').parameters({workEffort: project}).call() || {}
                 const over = budget > 0 && sums.actual + sums.remaining > budget
+                const danger = money ? st.projectDanger : st.actualPlusRemainingOverEstimated
+                const warning = money && st.projectWarning
                 overview.timeBudget = {estimatedText: hours(sums.estimated) + ' h', actualText: hours(sums.actual) + ' h', remainingText: hours(sums.remaining) + ' h',
                     budgetText: budget ? hours(budget) + ' h' : L('No hours budget'), hoursPercent: budget ? Math.min(100, Math.round(sums.actual * 100 / budget)) : 0,
                     forecastPercent: budget ? Math.min(100, Math.round((sums.actual + sums.remaining) * 100 / budget)) : 0, hasBudget: budget > 0,
                     clientBudgetText: clientBudget ? ec.l10n.formatCurrency(clientBudget, project.costUomId || 'USD') : '',
                     clientUsedText: clientBudget ? ec.l10n.format(Math.round(num(st.clientBudgetUsedPercent)), '#,##0') + '%' : '',
-                    profitText: num(project.actualClientCost) || num(project.actualCost) ? ec.l10n.formatCurrency(num(st.actualProfit), project.costUomId || 'USD') : '',
-                    flag: over || st.projectDanger ? 'danger' : st.projectWarning ? 'warning' : '',
-                    flagText: over ? L('The hours pass the budget') : st.projectDanger ? L('Over the estimate or the client budget') : st.projectWarning ? L('Spending ahead of the work done') : ''}
+                    profitText: money && (num(project.actualClientCost) || num(project.actualCost)) ? ec.l10n.formatCurrency(num(st.actualProfit), project.costUomId || 'USD') : '',
+                    flag: over || danger ? 'danger' : warning ? 'warning' : '',
+                    flagText: over ? L('The hours pass the budget') : danger ? (money ? L('Over the estimate or the client budget') : L('Over the estimate')) : warning ? L('Spending ahead of the work done') : ''}
             })
             // a client contact (impl-projects.md P10b): no internal members, and the hours of the breakdown only when the project shares them
             if (access.isClient) {
@@ -1135,7 +1141,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="save" noun="ProjectMoney">
         <description>NewProject's Money step (design-projects.md §4 ProjectMoneyStep): the billing basis (WstBillingBasis:
             TimeAndMaterials, FixedPrice, Milestones or NotBilled), the hours budget (totalTimeAllowed) and the client budget
-            (totalClientCostAllowed, in costUomId), by one who manages the project. An empty budget clears it.</description>
+            (totalClientCostAllowed, in costUomId), by one who manages the project; the client budget by those who manage money
+            only (check#Money), and kept when another saves. An empty budget clears it.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="billingBasis"/>
@@ -1156,9 +1163,12 @@ along with this software (see the LICENSE.md file). If not, see
             const hours = amount(totalTimeAllowed, ec.l10n.localize('The hours budget'))
             const client = amount(totalClientCostAllowed, ec.l10n.localize('The client budget'))
             if (ec.message.hasError()) return
+            const money = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
+            if (!money && client != null) { ec.message.addError(ec.l10n.localize('Only those who manage money set the client budget')); return }
             if (billingBasis && !['TimeAndMaterials', 'FixedPrice', 'Milestones', 'NotBilled'].includes(billingBasis)) {
                 ec.message.addError(ec.resource.expand('${billingBasis} is not a billing basis', '', {billingBasis})); return }
-            const fields = {workEffortId: workEffortId, totalTimeAllowed: hours, totalClientCostAllowed: client, timeUomId: access.project.timeUomId || 'TF_hr'}
+            const fields = {workEffortId: workEffortId, totalTimeAllowed: hours, timeUomId: access.project.timeUomId || 'TF_hr'}
+            if (money) fields.totalClientCostAllowed = client
             if (client != null) fields.costUomId = costUomId || access.project.costUomId || ec.user.getPreference('CurrencyDefault') || 'USD'
             ec.service.sync().name('update#mantle.work.effort.WorkEffort').parameters(fields).call()
             if (billingBasis) ec.service.sync().name('mantle.work.ProjectServices.store#ProjectSetting').parameters({workEffortId: workEffortId,
@@ -1169,7 +1179,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="ProjectRates">
         <description>The rates scoped to a project (RateAmount with its workEffortId, current and coming), for those who manage
             it: purpose, the person, work type or position class, the amount and the dates. The worker pay rate of a person who is
-            an employee is the employee's pay: its amount only with PAYROLL_VIEW (mantle.humanres.EmploymentServices.get#PayRateAccess).</description>
+            an employee is the employee's pay: its amount only with PAYROLL_VIEW (mantle.humanres.EmploymentServices.get#PayRateAccess),
+            and ended (canEnd) as end#ProjectRate says.</description>
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="rateList" type="List"/></out-parameters>
         <actions><script><![CDATA[
@@ -1185,7 +1196,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (const row of rows) {
                 const party = row.partyId ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', row.partyId).one() : null
                 const position = row.emplPositionClassId ? ec.entity.find('mantle.humanres.position.EmplPositionClass').condition('emplPositionClassId', row.emplPositionClassId).one() : null
-                rateList.push({rateAmountId: row.rateAmountId, purposeText: enumText(row.ratePurposeEnumId),
+                rateList.push({rateAmountId: row.rateAmountId, canEnd: !pay.locked(row) && !pay.own(row), purposeText: enumText(row.ratePurposeEnumId),
                     appliesText: [party ? (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ')) : '', enumText(row.workTypeEnumId),
                         position?.title || ''].filter((part) => part).join(' · ') || ec.l10n.localize('Everyone'),
                     amountText: pay.hidden(row) ? ec.l10n.localize('Set by payroll')
@@ -1227,7 +1238,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="end" noun="ProjectRate">
         <description>Ends a project's rate now (thruDate), by one who manages the project; a worker pay rate of a person who is an
-            employee only with PAYROLL_EDIT (mantle.humanres.EmploymentServices.get#PayRateAccess).</description>
+            employee only with PAYROLL_EDIT (mantle.humanres.EmploymentServices.get#PayRateAccess), and never the caller's own.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="rateAmountId" required="true"/>
@@ -1239,8 +1250,9 @@ along with this software (see the LICENSE.md file). If not, see
             // read and ended past the entity filters: get#ProjectAccess above has answered for the project
             const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).disableAuthz().one()
             if (rate == null || rate.workEffortId !== workEffortId) { ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not one of this project', '', {rateAmountId})); return }
-            if (ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates([rate]).locked(rate)) {
-                ec.message.addError(ec.l10n.localize('The worker pay rate of an employee is their pay: only payroll sets it')); return }
+            const pay = ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payRates([rate])
+            if (pay.locked(rate)) { ec.message.addError(ec.l10n.localize('The worker pay rate of an employee is their pay: only payroll sets it')); return }
+            if (pay.own(rate)) { ec.message.addError(ec.l10n.localize('Your own pay rate is set by another payroll editor')); return }
             ec.service.sync().name('update#mantle.humanres.rate.RateAmount').parameters({rateAmountId: rateAmountId, thruDate: ec.user.nowTimestamp}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Rate ended')
         ]]></script></actions>

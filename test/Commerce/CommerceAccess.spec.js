@@ -42,6 +42,14 @@ spec({
             })
             for (const entityFilterSetId of ["MANTLE_USER_ORG", "MANTLE_PRIVATE_CONTACT", "COMMERCE_STORE"])
                 create("moqui.security.ArtifactAuthzFilter", {artifactAuthzId: "COMMERCE_STORE_TEST", entityFilterSetId})
+            // a group the staff member's store is in, and one it has left
+            const store = ec.entity.find("mantle.product.store.ProductStore").condition("productStoreId", ids.storeId).disableAuthz().one()
+            const G = "mantle.product.store.ProductStoreGroup"
+            for (const [productStoreGroupId, thruDate] of [["COMMERCE_GROUP_NOW", null], ["COMMERCE_GROUP_PAST", Date.now() - 86400000]]) {
+                create(G, {productStoreGroupId, description: productStoreGroupId})
+                create(G + "Party", {productStoreGroupId, partyId: store.organizationPartyId, roleTypeId: "OrgInternal", fromDate: 0})
+                create(G + "Member", {productStoreGroupId, productStoreId: ids.storeId, fromDate: 0, thruDate})
+            }
         })
     },
     cleanupSpec() {
@@ -346,6 +354,7 @@ feature(
                 const rows = filtered(user)
                 if (wrong(rows.stores, own, other, limited))
                     problems.push(`${user}'s filtered stores: ${rows.stores}`)
+                if (limited && rows.groups.join() !== "COMMERCE_GROUP_NOW") problems.push(`${user}'s store groups: ${rows.groups}`)
                 if (rows.filters.includes("COMMERCE_STORE") !== limited)
                     problems.push(`${user}'s store filter applies: ${rows.filters}`)
             }

@@ -1580,11 +1580,19 @@ function budgets(currency) {
         asDemoUser("finance.approve", () =>
             policy.call("mantle.other.BudgetServices.change#BudgetState", {budgetId, action: "approve"})
         )
-        asDemoUser("finance.gl", () =>
+        const raised = asDemoUser("finance.gl", () =>
             policy.call("mantle.other.BudgetServices.revise#Budget", {
                 budgetId,
                 lines: [{glAccountId: expense, amount: 3200}],
                 changeReason: "Added trade show travel"
+            })
+        )
+        // it raises the approved total, so the approver decides it
+        asDemoUser("finance.approve", () =>
+            policy.call("mantle.other.BudgetServices.decide#BudgetRevision", {
+                budgetId,
+                approvalId: raised.approvalId,
+                decision: "approve"
             })
         )
         createOnce("mantle.other.budget.BudgetParty", {budgetId, partyId: supplierPartyId, roleTypeId: "Supplier"}, {})

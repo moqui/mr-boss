@@ -68,13 +68,15 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="CaseReplyAction">
             <actions>
                 <set field="replyBlockId" from="replyBlockId || null"/>
+                <set field="replyOut" from="null"/>
+                <set field="replyProblem" from="null"/>
                 <if condition="replyBlockId">
                     <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
                     <script>{
                         const probed = ec.service.sync().name('mantle.request.SupportCaseServices.preview#SavedReply').requireNewTransaction(true)
                                 .parameters({requestId:requestId, emailTextBlockId:replyBlockId, bodyHtml:(replyBody || null),
                                 subject:(replySubject || null)}).call()
-                        if (probed != null) replyOut = Object.assign({}, replyOut || {}, probed)
+                        if (probed != null) replyOut = Object.assign({}, probed)
                     }</script>
                     <set field="replyProblem" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/\n[\s\S]*$/, '') : ''"/>
                     <script>ec.message.clearErrors()</script>

@@ -76,6 +76,10 @@ feature("InvoiceDetail shows a held bill's holds and match exceptions; the buyer
         matcher.paymentsVisible == true
         reader.totalText == "Withheld"
         reader.holdRows[0].canRequestRelease == false
+        // the exception by its name; the texts that name prices to those who see the amounts and to the match operator
+        matcher.exceptionRows[0].detail.length > 0 && matcher.holdRows[0].comment.length > 0
+        reader.exceptionRows[0].exceptionText == matcher.exceptionRows[0].exceptionText
+        reader.exceptionRows[0].detail == "" && reader.holdRows[0].comment == "" && reader.matchDetail == "Exception"
     }
 })
 
@@ -99,6 +103,9 @@ feature("match exceptions list held bills and received lines not billed; the re-
                 cancelQuantity: 1
             })
         )
+        const reader = asUser(users.read, () =>
+            invoke(B + "find#MatchExceptions", {appRoot: "Purchasing", view: "held", orderId: state.held.orderId})
+        ).billRows[0]
         const unbilled = find({view: "receivedNotBilled"})
         // the line as one bought by the box of seven: the seven pieces received are one box
         const line = {orderId: state.open.orderId, orderItemSeqId: state.open.orderItemSeqId}
@@ -115,9 +122,9 @@ feature("match exceptions list held bills and received lines not billed; the re-
         const render = asUser(users.buyMatch, () =>
             page("Bills/MatchExceptions", {view: "held", orderId: state.held.orderId, legacyPreview: "Y"}, "html")
         )
-        return {held: held.billRows, unbilled: unbilled.lineRows, boxed: boxed.lineRows, evaluated, render}
+        return {held: held.billRows, reader, unbilled: unbilled.lineRows, boxed: boxed.lineRows, evaluated, render}
     },
-    then({held, unbilled, boxed, evaluated, render}) {
+    then({held, reader, unbilled, boxed, evaluated, render}) {
         render.status == 200
         render.errors == []
         render.output.includes(state.held.invoiceId)
@@ -126,7 +133,8 @@ feature("match exceptions list held bills and received lines not billed; the re-
         held.length == 1
         held[0].invoiceId == state.held.invoiceId
         held[0].canRequestRelease == true
-        held[0].exceptionText.length > 0
+        held[0].exceptionText.includes("(")
+        reader.exceptionText.startsWith("Line ") && !reader.exceptionText.includes("(") && reader.holdComment == ""
         unbilled.length == 1
         unbilled[0].orderedText == "9"
         unbilled[0].acceptedText == "7"

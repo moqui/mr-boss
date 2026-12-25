@@ -294,6 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="METHOD_RESOURCES" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="PRODUCTION_POLICY_EDIT" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING_READ" appName="Manufacturing" description="Production reader" scopeDependency="organization, plant" sequenceNum="600"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_READ" userPermissionId="METHOD_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_READ" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>
@@ -307,6 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="METHOD_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="METHOD_APPROVE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING_ADMIN" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Manufacturing" description="Manufacturing administrator" scopeDependency="organization, plant" sequenceNum="630"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_EDIT" capabilityKindEnumId="CpkEdit"/>
@@ -365,16 +367,20 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="METHOD_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="QUALITY_INSPECT" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" appName="Manufacturing" description="Production quality verifier" scopeDependency="organization, plant" sequenceNum="710"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="METHOD_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="QUALITY_VERIFY" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="QUALITY_DISPOSE" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" appName="Manufacturing" description="Production quality administrator" scopeDependency="organization, plant" sequenceNum="720"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="METHOD_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="QUALITY_TEMPLATE_EDIT" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING_DISPLAY" appName="Manufacturing" description="Plant display" scopeDependency="organization, plant" sequenceNum="730"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_DISPLAY" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>
     <!-- Every-organization access follows the protected application root grant. -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_ADMIN" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Accounting" description="Accounting administrator" scopeDependency="organization" sequenceNum="740"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_VIEW" capabilityKindEnumId="CpkView"/>
@@ -521,6 +527,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_ADMIN_IDENTITY" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Admin" description="Identity operator" scopeDependency="organization" sequenceNum="960"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="ADMIN_IDENTITY_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="ADMIN_IDENTITY_MANAGE" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="PEOPLE_APPROVAL_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_ADMIN_ACCESS" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Admin" description="Access administrator" scopeDependency="organization" sequenceNum="970"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ACCESS" userPermissionId="ADMIN_ACCESS_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ACCESS" userPermissionId="ADMIN_ACCESS_MANAGE" capabilityKindEnumId="CpkEdit"/>
@@ -559,6 +566,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_AUDIT_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_BACKUP_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_BACKUP_RUN" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="PEOPLE_APPROVAL_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <!-- Admin P4 (impl-admin P4; design-admin §4, §1.2): the Users area (Users, UserDetail, Sessions) for the identity operator and
         the administrator, denying the root user group as the other areas do; Mantle's IdentityServices and the framework's
         IdentityServices check ADMIN_IDENTITY_VIEW, ADMIN_IDENTITY_MANAGE and ADMIN_IDENTITY_GLOBAL and the organization scope

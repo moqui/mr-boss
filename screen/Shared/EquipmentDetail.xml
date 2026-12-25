@@ -42,7 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="assetId" required="true"/>
     <parameter name="organizationPartyId"/>
     <!-- Insights (impl-insights P6): the record its InsightsRecord subscreen shows -->
-    <always-actions><if condition="appRoot == 'Insights'"><set field="insightsRecordType" value="EquipmentDetail"/><set field="insightsRecordId" from="assetId"/></if></always-actions>
+    <!-- a tab loaded alone reads the equipment itself: it finds none here -->
+    <always-actions><set field="maintenanceEquipment" from="null"/><if condition="appRoot == 'Insights'"><set field="insightsRecordType" value="EquipmentDetail"/><set field="insightsRecordId" from="assetId"/></if></always-actions>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- Manufacturing (impl-manufacturing P11): report a stop of the equipment and request its maintenance -->
     <transition-include name="downtimeChoices" location="component://mr-boss/template/ManufacturingDowntime.xml"/>

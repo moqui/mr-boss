@@ -50,6 +50,12 @@ function caseLink(userScope, requestId) {
     }
 }
 
+// Whether a case is in a restricted queue and the user may not open it: what customers answer about it is its team's. The queues
+// are read once for a list.
+const closedQueues = () => ec.resource.script("component://mr-mantle/service/mantle/request/QueueAccess.js").closedToUser()
+const closedCase = (userScope, closed, request) =>
+    closed.includes(request?.requestCategoryId) && !caseLink(userScope, request.requestId)
+
 // ===== the forms (the survey builder's Customer Service list) =====
 // A form's published periods: each date a field or option of it started, oldest first, with the date the next one started.
 function periodsOf(formId) {
@@ -206,7 +212,7 @@ const textFieldsOf = (formId, asOf) =>
         .map(field => field.fieldName)
 // find#CaseResponses: the invitations of one feedback form of the user's organizations in one of its effective periods (the
 // current one by default), so a changed scale or question is never compared with the earlier one, filtered by queue, team,
-// customer, score and state; at most 200 listed, the counts over at most 5000.
+// customer, score and state; at most 200 listed, the counts over at most 5000. A restricted queue's cases are their team's.
 function findCaseResponses(p) {
     const userScope = cs.required()
     requireManager(userScope)
@@ -251,8 +257,10 @@ function findCaseResponses(p) {
               .currentQueues()
               .filter(row => row.responsibleTeamPartyId === p.teamPartyId)
               .map(row => row.requestCategoryId)
+    const closed = closedQueues()
     const kept = scanned.filter(row => {
         const request = requestOf(row.recordId)
+        if (closedCase(userScope, closed, request)) return false
         if (!blank(p.requestCategoryId) && request?.requestCategoryId !== p.requestCategoryId) return false
         if (teamQueues && !teamQueues.includes(request?.requestCategoryId)) return false
         return true
@@ -337,7 +345,7 @@ function episodeText(invitation) {
 // get#CaseResponse: one invited response of the user's organizations: the form as of its date with each answer (a choice
 // as its label), the score, the case (a link when the user may open it), the episode, the invitation's dates and the
 // follow-up. A service manager reads it all; an agent of the follow-up team reads it without its text answers unless the
-// customer agreed to be contacted.
+// customer agreed to be contacted. A case of a restricted queue the manager may not open answers as a missing response.
 function getCaseResponse(p) {
     const userScope = cs.required()
     const invitation = blank(p.formResponseId) ? null : one(INVITATION, {formResponseId: p.formResponseId})
@@ -350,6 +358,7 @@ function getCaseResponse(p) {
     const manager = !!userScope.capabilities.caseManage
     const teamMember = !!followUp?.teamPartyId && !!userScope.partyId && (userScope.teamIds || []).includes(followUp.teamPartyId)
     if (!manager && !teamMember) unavailable()
+    if (!teamMember && closedCase(userScope, closedQueues(), one(REQUEST, {requestId: invitation.recordId}))) unavailable()
     const response = lib.call("org.moqui.impl.ScreenServices.get#FormResponse", {formResponseId: p.formResponseId})
     const asOf = response.responseDate
     const fields = feedback.formFields(invitation.formId, asOf)

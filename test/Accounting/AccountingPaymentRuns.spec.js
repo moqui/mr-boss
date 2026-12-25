@@ -109,12 +109,13 @@ feature("AP sends the run for approval; an approver approves it and treasury exe
             lib().call("mantle.account.PaymentRunServices.get#RunFile", {organizationPartyId: org, paymentRunId: runId}),
             lib().call("mantle.account.PaymentRunServices.generate#RunFile", {organizationPartyId: org, paymentRunId: runId})
         ])
+        const release = post("finance.treasury", 6, "releaseLeftOut", {paymentRunId: runId})
         const apFile = lib().asUser("finance.ap", () =>
             lib().refusal("mantle.account.PaymentRunServices.get#RunFile", {organizationPartyId: org, paymentRunId: runId})
         )
-        return {ap, approverPage, unconfirmed, confirmed, treasuryPage, executed, files, apFile}
+        return {ap, approverPage, unconfirmed, confirmed, treasuryPage, executed, files, release, apFile}
     },
-    then({ap, approverPage, unconfirmed, confirmed, treasuryPage, executed, files, apFile}) {
+    then({ap, approverPage, unconfirmed, confirmed, treasuryPage, executed, files, release, apFile}) {
         !ap.output.includes("Approve run")
         approverPage.output.includes("Approve run")
         unconfirmed[0].includes("Confirm it is you") && unconfirmed[1] == "PrunDraft"
@@ -125,6 +126,7 @@ feature("AP sends the run for approval; an approver approves it and treasury exe
         executed.failedCount == 0
         files[0].fileText.length > 0
         files[1].fileText == files[0].fileText
+        !treasuryPage.output.includes("Release the payments left out") && release.includes("NOTHING_LEFT_OUT")
         apFile.includes("PERMISSION_DENIED")
     }
 })
