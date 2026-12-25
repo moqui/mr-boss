@@ -547,7 +547,8 @@ function casesInScope(userScope, requestIds) {
     if (!requestIds.length) return new Set()
     const cases = Array.from(checkedFind("mantle.request.support.CaseRequest").condition("requestId", "in", requestIds).list())
     const parties = Array.from(
-        find("mantle.request.RequestParty").condition("requestId", "in", requestIds).condition("roleTypeId", "in", ["Customer", "Assignee"]).list()
+        find("mantle.request.RequestParty").condition("requestId", "in", requestIds).condition("roleTypeId", "in", ["Customer", "Assignee"])
+            .orderBy("requestPartyId").list()
     ).filter(row => lib.active(row))
     const roleOf = (requestId, roleTypeId) =>
         parties.find(row => row.requestId === requestId && row.roleTypeId === roleTypeId)?.partyId || null
@@ -983,22 +984,17 @@ const choiceSources = {
             .filter(row => lib.active(row))
             .map(row => row.requestId)
         if (!requestIds.length) return []
-        const options = []
-        for (const row of checkedFind("mantle.request.support.CaseRequest")
+        const cases = Array.from(checkedFind("mantle.request.support.CaseRequest")
             .condition("requestId", "in", requestIds)
             .condition("statusId", "in", ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"])
             .condition(termCondition(term, ["requestId", "requestName"]))
             .orderBy("-requestDate")
             .limit(choiceLimit)
-            .list()) {
-            try {
-                recordOf(userScope, "case", row.requestId)
-            } catch (error) {
-                continue
-            }
-            options.push({value: row.requestId, label: row.requestId + " · " + (row.requestName || "")})
-        }
-        return options
+            .list())
+        const inScope = casesInScope(userScope, cases.map(row => row.requestId))
+        return cases
+            .filter(row => inScope.has(row.requestId))
+            .map(row => ({value: row.requestId, label: row.requestId + " · " + (row.requestName || "")}))
     },
     // the user's service organizations (internal organizations they belong to, or every one for the administrator)
     organizations: (userScope, term, selected) => {
