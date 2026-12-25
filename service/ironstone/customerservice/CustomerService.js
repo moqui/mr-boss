@@ -519,14 +519,7 @@ function recordOf(userScope, kind, recordId) {
     if (!recordId || !definition) unavailable()
     const found = kind === "shipment" ? readShipment(recordId, userScope) : definition.read(recordId)
     if (!found) unavailable()
-    const owners = found.owners.filter(owner => owner !== undefined)
-    const allowed =
-        (owners.length > 0 || found.shared || !userScope.ownerIds) &&
-        owners.every(owner => owner && owns(userScope, owner)) &&
-        found.customers.every(partyId => !!customerOf(userScope, partyId))
-    if (!allowed) unavailable()
-    // a case: in one of the user's queues, or assigned to them
-    if (found.queueId !== undefined && !caseVisible(userScope, found)) unavailable()
+    if (!inScope(userScope, found, partyId => !!customerOf(userScope, partyId))) unavailable()
     return {
         recordType: kind,
         recordId,
@@ -535,6 +528,54 @@ function recordOf(userScope, kind, recordId) {
         detail: found.detail,
         assigneePartyId: found.assigneePartyId ?? null
     }
+}
+
+// The rule of recordOf for a record as read; serves: whether the user serves a customer.
+function inScope(userScope, found, serves) {
+    const owners = found.owners.filter(owner => owner !== undefined)
+    return (
+        (owners.length > 0 || found.shared || !userScope.ownerIds) &&
+        owners.every(owner => owner && owns(userScope, owner)) &&
+        found.customers.every(serves) &&
+        // a case: in one of the user's queues, or assigned to them
+        (found.queueId === undefined || caseVisible(userScope, found))
+    )
+}
+// The cases of a page the user may work with, by the rule of recordOf, read together: one checked find of the cases, their
+// parties, and one checked find of their customers.
+function casesInScope(userScope, requestIds) {
+    if (!requestIds.length) return new Set()
+    const cases = Array.from(checkedFind("mantle.request.support.CaseRequest").condition("requestId", "in", requestIds).list())
+    const parties = Array.from(
+        find("mantle.request.RequestParty").condition("requestId", "in", requestIds).condition("roleTypeId", "in", ["Customer", "Assignee"]).list()
+    ).filter(row => lib.active(row))
+    const roleOf = (requestId, roleTypeId) =>
+        parties.find(row => row.requestId === requestId && row.roleTypeId === roleTypeId)?.partyId || null
+    const customerIds = Array.from(new Set(cases.map(row => roleOf(row.requestId, "Customer")).filter(Boolean)))
+    const served = new Set()
+    if (customerIds.length) {
+        for (const row of customerFind(userScope).condition("partyId", "in", customerIds).selectField("partyId").list()) served.add(row.partyId)
+        // an internal organization is no customer
+        for (const row of find("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).condition("partyId", "in", customerIds).list())
+            served.delete(row.partyId)
+    }
+    return new Set(
+        cases
+            .filter(row => {
+                const customerPartyId = roleOf(row.requestId, "Customer")
+                return inScope(
+                    userScope,
+                    {
+                        owners: [row.organizationPartyId],
+                        customers: customerPartyId ? [customerPartyId] : [],
+                        queueId: row.requestCategoryId || null,
+                        assigneePartyId: roleOf(row.requestId, "Assignee")
+                    },
+                    partyId => served.has(partyId)
+                )
+            })
+            .map(row => row.requestId)
+    )
 }
 
 // Whether the user may change a case they may see: an agent (caseEdit) the cases assigned to them or to no one, a service
@@ -1318,6 +1359,7 @@ const operations = {sharedContext, checkRecord, search, choices, caseAccess}
     recordUrl,
     // P2: the reads the case and settings modules share
     caseVisible,
+    casesInScope,
     caseQueueIds,
     currentQueues,
     partyName,
