@@ -161,7 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-center q-mt-sm q-mb-xs">
                     <label type="span" text="${group.label}" style="${group.warning ? 'text-subtitle2 text-warning' : 'text-subtitle2'}"/>
                     <section name="GroupCount" condition="group.items &amp;&amp; group.items.length &gt; 0"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="${group.warning ? 'warning' : 'primary'}"${group.warning ? ' text-color="dark"' : ''}>${group.count}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(group.items.length))}}]]></text></render-mode>
+                        <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="${group.warning ? 'warning' : 'primary'}"${group.warning ? ' text-color="dark"' : ''}>${WebUtilities.encodeHtml(String(group.count))}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(group.count))}}]]></text></render-mode>
                     </widgets></section>
                 </container>
                 <!-- in the terminal a list: a row an item, its title opening it (Enter), its actions on F10 -->

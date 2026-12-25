@@ -121,9 +121,10 @@ feature("the find narrows a list: text, type, status, priority band", {
 })
 
 feature("the list renders in qvt with the chips and counts, the find, the status chips and New request; a bad find date is named", {
+    // the demo's requests by their id, as a list has the 25 last changed and other specs make requests too
     // the closed list's find has a Raised day that is not a date: the page names it, as a search form does (B22); the closed
     // list's rows are the first feature's
-    when() { return { shown: render("apps/Commons/Requests", {}), closed: render("apps/Commons/Requests", { list: "closed", requestDate_from: "zz" }) } },
+    when() { return { shown: render("apps/Commons/Requests", { text: "BOSS_DEMO_REQ" }), closed: render("apps/Commons/Requests", { list: "closed", requestDate_from: "zz" }) } },
     then({ shown, closed }) {
         shown.status == 200
         shown.errors == ""
