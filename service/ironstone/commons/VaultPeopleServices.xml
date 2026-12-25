@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="VaultUserNames" allow-remote="false">
         <description>The names of the users the caller's own vault records name (userIds, at most 200): the members of the
-            vaults they are a member of, the signers of those vaults' member lists, the senders of their deliveries, the users
+            vaults they are a member of, those who left them, the signers of those vaults' member lists, the senders of their deliveries, the users
             whose keys they checked; the makers of the recovery keys the caller is shown (list#VaultRecoveryKeys), whose keys a
             manager checks to turn recovery on, and their holders where that names them (to a holder of VAULT_RECOVERY, the
             key's holders and its maker); and to a holder of VAULT_RECOVERY the people of the recoveries. Any other id, and a
@@ -79,6 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
                     .concat(Array.from(find('Vault').condition('ownerUserId', me).list()).map((row) => row.vaultId))))
                 if (vaultIds.length) {
                     for (const row of Array.from(find('VaultMember').condition('vaultId', 'in', vaultIds).list())) known.add(row.userId)
+                    // who left one and is still in its member list
+                    for (const row of Array.from(find('VaultEvent').condition('vaultId', 'in', vaultIds).condition('eventTypeEnumId', 'VeMemberLeft').list())) known.add(row.subjectUserId)
                     for (const row of Array.from(find('VaultKeyVersion').condition('vaultId', 'in', vaultIds).list())) known.add(row.signerUserId)
                 }
                 for (const row of Array.from(find('VaultDelivery').condition('recipientUserId', me).list())) known.add(row.senderId)
