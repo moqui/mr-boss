@@ -736,7 +736,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <dynamic-dialog id="RowSubItem_${workEffortId}" button-text="Add sub-item" icon="sym_o_account_tree" title="New item under ${workEffortId}" width="900"
                                 condition="isOpen &amp;&amp; addProjectIds.has(rootWorkEffortId)" transition="//Projects/WorkItems/NewItem"
                                 parameter-map="{rootWorkEffortId:rootWorkEffortId, parent:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
-                        <link url="rowTimer" link-type="hidden-form" text="${timedIds.has(workEffortId) ? 'Stop timer' : 'Start timer'}" icon="sym_o_timer" condition="isOpen"
+                        <link url="rowTimer" link-type="hidden-form" text="${timedIds.has(workEffortId) ? ec.l10n.localize('Stop timer') : ec.l10n.localize('Start timer')}" icon="sym_o_timer" condition="isOpen"
                                 parameter-map="{timedId:workEffortId, timer:(timedIds.has(workEffortId) ? 'stop' : 'start'), keep:keepJson}"/>
                         <dynamic-dialog id="RowCopy_${workEffortId}" button-text="Copy" icon="sym_o_content_copy" title="Copy ${workEffortId}" width="560" transition="//Projects/WorkItems/WorkItemDetail/Copy"
                                 parameter-map="{workEffortId:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>

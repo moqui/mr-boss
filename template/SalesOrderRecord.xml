@@ -318,8 +318,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <dynamic-dialog id="SalesOrderAlertDelivery" button-text="Add address" icon="sym_o_add_location" transition="Delivery" width="900"
                                                                     title="Delivery of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:alert.part.orderPartSeqId}"
                                                                     condition="alert.action == 'delivery'"/>
-                                                            <dynamic-dialog id="SalesOrderAlertPayment" button-text="${alert.action == 'addPayment' ? 'Add payment' : 'Change payment'}"
-                                                                    icon="sym_o_payments" transition="Payment" width="600" title="${alert.action == 'addPayment' ? 'Add a payment' : 'Change the payment'}"
+                                                            <dynamic-dialog id="SalesOrderAlertPayment" button-text="${alert.action == 'addPayment' ? ec.l10n.localize('Add payment') : ec.l10n.localize('Change payment')}"
+                                                                    icon="sym_o_payments" transition="Payment" width="600" title="${alert.action == 'addPayment' ? ec.l10n.localize('Add a payment') : ec.l10n.localize('Change the payment')}"
                                                                     parameter-map="{orderId:orderId, orderPartSeqId:(alert.orderPartSeqId || null), paymentId:(alert.action == 'addPayment' ? null : alert.payment?.paymentId)}"
                                                                     condition="['addPayment', 'changePayment'].includes(alert.action)"/>
                                                             <link url="salesAuthorizePayment" link-type="hidden-form" text="Authorize" icon="sym_o_credit_score"
@@ -327,8 +327,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     parameter-map="{orderId:orderId, orderRevision:so.orderRevision, paymentId:alert.payment?.paymentId, lastUpdated:alert.payment?.lastUpdated, operationKey:'authorize-' + tryKey}"
                                                                     confirmation="Authorize ${alert.payment?.amountText} by ${alert.payment?.methodText || alert.payment?.instrumentText}?"/>
                                                             <link url="${alert.url}" url-type="plain" link-type="anchor-button" icon="sym_o_open_in_new" condition="alert.url"
-                                                                    text="${alert.action == 'createShipment' ? 'Ship it in Warehouse' : alert.action == 'lookup' ? 'Ask the gateway'
-                                                                            : alert.action == 'openChange' ? 'Open the change' : 'Record the outcome'}"/>
+                                                                    text="${alert.action == 'createShipment' ? ec.l10n.localize('Ship it in Warehouse') : alert.action == 'lookup' ? ec.l10n.localize('Ask the gateway')
+                                                                            : alert.action == 'openChange' ? ec.l10n.localize('Open the change') : ec.l10n.localize('Record the outcome')}"/>
                                                         </widgets>
                                                     </section>
                                                 </container>
@@ -421,7 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         </widgets>
                                                     </section-iterate>
                                                     <label type="p" style="m-muted q-pa-sm q-mb-none" condition="!lineView[lineView.filter]"
-                                                            text="${lineView.filter == 'all' ? 'No items yet.' : lineView.filter == 'open' ? 'Nothing is open.' : 'Nothing is short.'}"/>
+                                                            text="${lineView.filter == 'all' ? ec.l10n.localize('No items yet.') : lineView.filter == 'open' ? ec.l10n.localize('Nothing is open.') : ec.l10n.localize('Nothing is short.')}"/>
                                                     <container style="row justify-end q-pa-sm">
                                                         <container style="col-12 col-sm-6 col-md-4">
                                                             <section-iterate name="OrderTotals" list="orderPage.totalRows" entry="total">

@@ -92,8 +92,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{requestId:requestId, sourceRevision:(sourceRevision || null), decision:decision, reason:(reason || null),
                         operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${decision == 'refuse' ? 'Order change ' + requestId + ' is refused' : decided.complete ?
-                        'Order change ' + requestId + ' is approved' : 'Your approval of order change ' + requestId + ' is kept; another approver decides the rest'}</message></if>
+                <message type="success">${decision == 'refuse' ? ec.resource.expand('Order change $' + '{requestId} is refused', '', {requestId: requestId})
+                        : decided.complete ? ec.resource.expand('Order change $' + '{requestId} is approved', '', {requestId: requestId})
+                        : ec.resource.expand('Your approval of order change $' + '{requestId} is kept; another approver decides the rest', '', {requestId: requestId})}</message></if>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>

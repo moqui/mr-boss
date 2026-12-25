@@ -86,14 +86,14 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-header title="On hold"/>
                                     <box-body>
                                         <label type="p" condition="order.direction == 'out'"
-                                                text="${order.holdText || 'This order is on hold.'} It gets no new shipment; its reservations stay."/>
-                                        <label type="p" condition="order.direction == 'in'" text="${order.holdText || 'This order is on hold.'}"/>
+                                                text="${order.holdText || ec.l10n.localize('This order is on hold.')} It gets no new shipment; its reservations stay."/>
+                                        <label type="p" condition="order.direction == 'in'" text="${order.holdText || ec.l10n.localize('This order is on hold.')}"/>
                                     </box-body>
                                 </container-box>
                             </widgets>
                         </section>
                         <container-box>
-                            <box-header title="${order.direction == 'in' ? 'Receiving' : 'Fulfillment'}"/>
+                            <box-header title="${order.direction == 'in' ? ec.l10n.localize('Receiving') : ec.l10n.localize('Fulfillment')}"/>
                             <box-body-nopad>
                                 <form-list name="WarehouseOrderItems" list="itemRows" skip-form="true" paginate="false">
                                     <field name="orderItemSeqId">
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="onShipments" align="right">
-                                        <default-field title="${order.direction == 'in' ? 'On receipts' : 'On shipments'}">
+                                        <default-field title="${order.direction == 'in' ? ec.l10n.localize('On receipts') : ec.l10n.localize('On shipments')}">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <form-list name="WarehouseOrderShipments" list="shipmentRows" skip-form="true" paginate="false">
                                     <field name="shipmentId">
-                                        <default-field title="${order.direction == 'in' ? 'Receipt' : 'Shipment'}">
+                                        <default-field title="${order.direction == 'in' ? ec.l10n.localize('Receipt##Inventory') : ec.l10n.localize('Shipment')}">
                                             <link url="${sharedLinks[order.direction == 'in' ? 'Receiving/ReceiptDetail' : 'Shipping/ShipmentDetail']}" text="${shipmentId}"
                                                     link-type="anchor" parameter-map="{shipmentId:shipmentId}"/>
                                         </default-field>
@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                 </form-list>
                                 <label type="p" style="m-muted q-pa-sm" condition="!shipmentRows.length"
-                                        text="${order.direction == 'in' ? 'No receipt yet.' : 'No shipment yet.'}"/>
+                                        text="${order.direction == 'in' ? ec.l10n.localize('No receipt yet.') : ec.l10n.localize('No shipment yet.')}"/>
                             </box-body-nopad>
                         </container-box>
                     </widgets>

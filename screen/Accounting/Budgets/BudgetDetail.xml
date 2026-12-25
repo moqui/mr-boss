@@ -449,7 +449,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="RevisionRequest" condition="revisionRequest">
                     <widgets>
                         <container-box type="${revisionRequest.waiting ? 'info' : 'warning'}">
-                            <box-header title="${revisionRequest.waiting ? 'Revision waiting for approval' : 'Revision refused'}"/>
+                            <box-header title="${revisionRequest.waiting ? ec.l10n.localize('Revision waiting for approval') : ec.l10n.localize('Revision refused')}"/>
                             <box-toolbar>
                                 <link url="decideRevision"
                                         text="Approve revision"
@@ -461,8 +461,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="{organizationPartyId:organizationPartyId, budgetId:budgetId,
                                             approvalId:revisionRequest.approvalId, decision:'approve'}"/>
                                 <container-dialog id="EndRevision" type="default"
-                                        button-text="${revisionRequest.canDecide ? 'Refuse' : 'Withdraw'}"
-                                        title="${revisionRequest.canDecide ? 'Refuse the revision' : 'Withdraw the revision'}"
+                                        button-text="${revisionRequest.canDecide ? ec.l10n.localize('Refuse') : ec.l10n.localize('Withdraw##Request')}"
+                                        title="${revisionRequest.canDecide ? ec.l10n.localize('Refuse the revision') : ec.l10n.localize('Withdraw the revision')}"
                                         width="560"
                                         icon="sym_o_cancel"
                                         condition="revisionRequest.canDecide || revisionRequest.canWithdraw">
@@ -483,7 +483,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="submit">
                                             <default-field title="">
-                                                <submit text="${revisionRequest.canDecide ? 'Refuse revision' : 'Withdraw revision'}"
+                                                <submit text="${revisionRequest.canDecide ? ec.l10n.localize('Refuse revision') : ec.l10n.localize('Withdraw revision')}"
                                                         type="danger"/>
                                             </default-field>
                                         </field>

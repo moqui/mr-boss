@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <form-single name="OpenGatewayOperation" map="financePayment.openOperation">
                                     <field name="paymentOperationEnumId">
-                                        <default-field title="${financePayment.openOperation.authorized ? 'Not made' : 'Sent, not answered'}">
+                                        <default-field title="${financePayment.openOperation.authorized ? ec.l10n.localize('Not made') : ec.l10n.localize('Sent, not answered')}">
                                             <display-entity entity-name="moqui.basic.Enumeration"/>
                                         </default-field>
                                     </field>

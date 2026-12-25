@@ -180,8 +180,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="submit">
                                                     <default-field title="">
                                                         <submit text="${orderDetail.payable ? 'Create bill' : 'Create invoice'}"
-                                                                confirmation="Create the ${orderDetail.payable
-                                                                    ? 'bill' : 'invoice'} of order ${orderId}?"/>
+                                                                confirmation="${orderDetail.payable
+                                                                    ? ec.resource.expand('Create the bill of order $' + '{orderId}?', '', {orderId: orderId})
+                                                                    : ec.resource.expand('Create the invoice of order $' + '{orderId}?', '', {orderId: orderId})}"/>
                                                     </default-field>
                                                 </field>
                                             </form-single>

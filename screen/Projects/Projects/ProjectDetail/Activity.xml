@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="EntryItem" condition="itemUrl"><widgets>
                         <link url="${itemUrl}" url-type="plain" text="${itemText}" link-type="anchor" style="q-mr-xs"/>
                     </widgets><fail-widgets>
-                        <label text="${itemText || 'Project'}" type="span" style="m-muted q-mr-xs"/>
+                        <label text="${itemText || ec.l10n.localize('Project')}" type="span" style="m-muted q-mr-xs"/>
                     </fail-widgets></section>
                     <label text="${title}" type="span"/>
                     <label text="${text}" type="div" style="text-caption m-muted" condition="text"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <render-mode><text type="qvt"><![CDATA[</div></div>]]></text><text type="tui" template="false">[]</text></render-mode>
                 </default-field></field>
             </form-list>
-            <label type="p" text="${activity.filtered || activity.isOlder ? 'Nothing matches' : 'Nothing has changed yet'}" style="m-muted q-pa-sm q-mb-none" condition="!activity.entryList.length"/>
+            <label type="p" text="${activity.filtered || activity.isOlder ? ec.l10n.localize('Nothing matches') : ec.l10n.localize('Nothing has changed yet')}" style="m-muted q-pa-sm q-mb-none" condition="!activity.entryList.length"/>
             <container style="q-gutter-sm">
                 <link url="." text="Newest" icon="sym_o_first_page" condition="activity.isOlder" parameter-map="{workEffortId, ...find}"/>
                 <link url="." text="Load older" icon="sym_o_history" condition="activity.olderBefore" parameter-map="{workEffortId, ...find, before:activity.olderBefore}"/>

@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                         </form-single>
                     </container-dialog>
-                    <container-dialog id="TypeTemplateDialog" button-text="${template ? 'Template' : 'Add template'}" icon="sym_o_article" width="720" title="What the description of a new ${label} starts with">
+                    <container-dialog id="TypeTemplateDialog" button-text="${template ? ec.l10n.localize('Template') : ec.l10n.localize('Add template')}" icon="sym_o_article" width="720" title="What the description of a new ${label} starts with">
                         <!-- hemp: mr-boss:outline/WorkItemSettings#ey4kt -->
                         <form-single name="TypeTemplate" transition="saveTemplate">
                             <field name="enumId"><default-field><hidden/></default-field></field>

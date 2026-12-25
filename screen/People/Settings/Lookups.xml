@@ -159,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets>
                         </section>
                         <label type="p" style="q-pa-md m-muted" condition="lookupFound &amp;&amp; !values.length"
-                                text="${canEditLookups ? 'No value yet. Add the first with Add value.' : 'No value yet.'}"/>
+                                text="${canEditLookups ? ec.l10n.localize('No value yet. Add the first with Add value.') : ec.l10n.localize('No value yet.')}"/>
                         <label type="p" style="q-pa-md text-negative" condition="!lookupFound"
                                 text="This vocabulary is not available just now."/>
                     </box-body-nopad>
