@@ -45,7 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 // the package is staged under the runtime's temporary files for the import to read, then removed
                 staged = null
-                if (packageFile && Number(packageFile.size) > 0) {
+                if (!commerce.capabilities.themeEdit) ec.message.addError(ec.l10n.localize('Importing a theme needs the theme designer\'s permission (COMMERCE_THEME_EDIT)'))
+                else if (packageFile && Number(packageFile.size) > 0) {
                     if (!/\.(tar\.gz|tgz)$/i.test(String(packageFile.name || ''))) ec.message.addError(ec.l10n.localize('Upload the theme as a .tar.gz package'))
                     else {
                         staged = 'runtime://tmp/theme-upload/' + ec.user.randomString(24) + '.tar.gz'
@@ -84,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row q-gutter-sm">
                 <container-dialog id="ImportTheme" button-text="Import theme" icon="sym_o_upload" width="600" title="Import a theme package"
                         condition="can.themeEdit">
-                    <label type="p" style="text-caption" text="A .tar.gz of a js-fancy theme: theme.json, layouts, templates, sections, snippets, settings, locales and assets. It becomes a draft; nothing is published. Liquid themes and scripts are refused."/>
+                    <label type="p" style="text-caption" text="A .tar.gz of a js-fancy theme: theme.json, layouts, templates, sections, snippets, settings, locales and assets. It becomes a draft; nothing is published. Liquid themes and scripts are refused, and a package with source of its own (not a release's export) is a theme developer's to import."/>
                     <!-- hemp: mr-boss:outline/WebsiteThemes#emy63 -->
                     <form-single name="ImportThemeForm" transition="importTheme" map="newValues">
                         <field name="productStoreId">
