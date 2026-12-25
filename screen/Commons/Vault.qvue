@@ -323,6 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <q-input :key="'pass-' + current.vaultId" v-model="unlockForm.passphrase" outlined dense type="password" autocomplete="off" :label="t('Your vault key passphrase')" @keyup.enter="openCurrent"></q-input>
                         </template>
                         <div v-if="unlockForm.error" class="text-negative text-body2 q-mt-xs">{{unlockForm.error}}</div>
+                        <q-btn v-if="unlockForm.older" flat no-caps color="primary" :label="t('The server was restored from a backup')" @click="confirmForgetSeen"></q-btn>
                         <div v-if="unlockForm.check.length" class="q-mt-sm">
                             <div class="text-body2">{{t('This vault\'s member list is signed by people whose key you have not compared yet. Compare one of them:')}}</div>
                             <q-btn v-for="userId in unlockForm.check" :key="userId" flat no-caps color="primary" :label="fill(t('Compare {name}\'s key'), {name: nameOf(userId)})" @click="openCheck(userId, openCurrent)"></q-btn>
@@ -953,7 +954,8 @@ const messageOf = (err) => (err && err.reasonCode === 'cancelled' ? t('Not confi
     : plainMessage(err && err.message ? err.message : (err && err.errors) || String(err)));
 const local = {
     get(key) { try { return JSON.parse(window.localStorage.getItem(key) || 'null'); } catch (err) { return null; } },
-    set(key, value) { try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* a private window keeps nothing */ } }
+    set(key, value) { try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* a private window keeps nothing */ } },
+    remove(key) { try { window.localStorage.removeItem(key); } catch (err) { /* nothing was kept */ } }
 };
 const isRecoveryMember = (userId) => String(userId || '').startsWith(RECOVERY_PREFIX);
 
@@ -1470,7 +1472,12 @@ function makeSession() {
             for (const wrap of wraps) {
                 if (opened.has(slot(vaultId, wrap.key_version))) continue;
                 // only through the member list's chain, back to a signer whose key this user compared
-                const out = await c.vaultKeyOpen({ entries: got.entries, key_checks: S.keyChecks, recovery_keys: recoveryKeys, wrap, remembered: remembered(vaultId) });
+                const out = await c.vaultKeyOpen({ entries: got.entries, key_checks: S.keyChecks, recovery_keys: recoveryKeys, wrap, remembered: remembered(vaultId) }).catch((err) => {
+                    // the member list does not hold the entry seen last (the vault crate's OLDER_CHAIN and OTHER_CHAIN): this browser's
+                    // memory of it is forgotten here, an app's with its account
+                    if (!c.native && /older key version than one already seen|does not continue the one already seen/.test(messageOf(err))) err.olderChain = 'here';
+                    throw err;
+                });
                 opened.add(slot(vaultId, wrap.key_version));
                 remember(vaultId, out.remembered);
             }
@@ -1555,10 +1562,13 @@ function makeSession() {
         // an app takes the older copy only once its account is added again, which its refusal on the item says
         v.forgettable = older && !c.native;
     }
-    /** On the user's word that the server was restored from a backup: the browser forgets the revisions it kept of a vault's items. */
+    /** On the user's word that the server was restored from a backup: the browser forgets what it kept of a vault, the revisions of
+     * its items and the member list, and an open vault's items are read again. */
     async function forgetSeen(vaultId) {
         await (await ensureClient()).forgetSeen({ vault_id: vaultId });
-        await loadItems(vault(vaultId));
+        local.remove(keyOf('chain', vaultId));
+        const v = vault(vaultId);
+        if (v && v.open) await loadItems(v);
     }
     async function itemBody(vaultId, itemId) {
         const v = vault(vaultId);
@@ -1813,6 +1823,7 @@ function makeSession() {
     async function readExport(json, password) {
         const c = await ensureClient();
         const exportId = String(json.export_id || '');
+        if (json.v === 1 && EXPORT_ID.test(exportId)) throw new Error(t('This export was made by an earlier version of MR Moqui, which this page does not read'));
         if (json.v !== 2 || !EXPORT_ID.test(exportId) || vault(exportId) || opened.has(slot(exportId, 1))) throw new Error(t('This file is not an export this page can read'));
         // a key of that id left open by anything before is dropped first, so only this password opens it
         await c.vaultKeyForget({ vault_id: exportId, key_version: 1 }).catch(() => {});
@@ -2001,7 +2012,7 @@ module.exports = {
     data() {
         return {
             S: session.S, SINGLE, SHARED, SINGLE_WARNING, search: '', typeFilter: '', revealed: {}, detail: null, myWords: '', checksWords: {},
-            unlockForm: { passphrase: '', secret: '', show: false, busy: false, error: '', check: [] },
+            unlockForm: { passphrase: '', secret: '', show: false, busy: false, error: '', older: false, check: [] },
             unlockDialog: { open: false, passphrase: '', busy: false, error: '', then: null },
             edit: { open: false, item: null, type: 'login', name: '', fields: {}, show: {}, uris: [], tags: '', notes: '', busy: false },
             make: blankMake(),
@@ -2223,7 +2234,7 @@ module.exports = {
             this.members = blankMembers();
             this.send = { open: false, userId: null, key: null, words: '', checked: false, match: false, busy: false, error: '' };
             this.copyTo = { open: false, vaultId: null, busy: false };
-            this.unlockForm = { passphrase: '', secret: '', show: false, busy: false, error: '', check: [] };
+            this.unlockForm = { passphrase: '', secret: '', show: false, busy: false, error: '', older: false, check: [] };
             this.unlockDialog = { open: false, passphrase: '', busy: false, error: '', then: null };
             this.check = { open: false, userId: '', name: '', key: null, words: '', match: false, busy: false, error: '', then: null };
             this.setup = { open: false, mode: 'new', step: 'passphrase', passphrase: '', passphrase2: '', code: '', group: 0, typed: '', fingerprint: '', busy: false, error: '' };
@@ -2267,6 +2278,7 @@ module.exports = {
             if (!v || this.unlockForm.busy) return;
             this.unlockForm.busy = true;
             this.unlockForm.error = '';
+            this.unlockForm.older = false;
             this.unlockForm.check = [];
             try {
                 if (v.lockEnumId === SHARED && !this.S.unlocked) {
@@ -2279,6 +2291,11 @@ module.exports = {
             } catch (err) {
                 const message = messageOf(err);
                 this.unlockForm.error = /does not open/.test(message) ? (v.lockEnumId === SINGLE ? t('That does not open this vault') : t('That passphrase does not open your vault key')) : message;
+                // an app says itself how it forgets what it saw
+                if (err.olderChain === 'here') {
+                    this.unlockForm.error = t('The server gave an older or another member list of this vault than this browser saw before. Someone may have put back old data.');
+                    this.unlockForm.older = true;
+                }
                 if (/has been checked|has not been checked/.test(message)) {
                     this.unlockForm.check = session.signersToCompare(v.entries);
                     await session.names(this.unlockForm.check);
@@ -2602,9 +2619,9 @@ module.exports = {
         },
         confirmForgetSeen() {
             const v = this.current;
-            this.$q.dialog({ title: t('Take the older copy'), message: t('Do this only when you know from the people who run the server that it was restored from a backup. This browser then takes the items as the server has them now.'),
+            this.$q.dialog({ title: t('Take the older copy'), message: t('Do this only when you know from the people who run the server that it was restored from a backup. This browser then takes the vault as the server has it now.'),
                 ok: { label: t('Take it'), color: 'primary', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
-                .onOk(() => session.forgetSeen(v.vaultId).catch((err) => this.fail(err)));
+                .onOk(() => session.forgetSeen(v.vaultId).then(() => { if (!v.open) return this.openCurrent(); }).catch((err) => this.fail(err)));
         },
         async openHistory() {
             const item = this.currentItem;

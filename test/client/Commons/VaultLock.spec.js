@@ -270,6 +270,17 @@ feature("a removal the server refuses leaves no key version behind; a manager's 
             await s.saveItem(vaultId, item, {v: 1, type: "login", name: "Shared login", fields: {username: "team", password: "p2"}})
             await s.loadItems(v)
             const body = await s.itemBody(vaultId, itemId)
+            // a member list behind the one this browser saw last does not open the vault, until the user says that the server was
+            // restored from a backup
+            const chainKey = Object.keys(localStorage).find((name) => name.includes(vaultId) && name.includes("chain"))
+            const seen = JSON.parse(localStorage.getItem(chainKey))
+            await s.lock()
+            await s.unlock("the first user's long pass phrase")
+            localStorage.setItem(chainKey, JSON.stringify(Object.assign({}, seen, {key_version: seen.key_version + 1})))
+            const restored = {}
+            try { await s.openVault(vaultId) } catch (err) { restored.offered = err.olderChain === "here" }
+            await s.forgetSeen(vaultId)
+            restored.open = (await s.openVault(vaultId)).open
             const removal = {keyVersion: v.keyVersion, name: v.name, members: v.memberList.map((member) => member.userId)}
             // A recovery entry is signed by the split key. Its maker is the person the member can compare.
             s.S.recoveryKeys = [{recoveryKeyId: "rk-team", record: {maker_user_id: "U2"}}]
@@ -281,17 +292,18 @@ feature("a removal the server refuses leaves no key version behind; a manager's 
             await s.storeCheck(changed, await s.fingerprintOf(changed.public))
             const checkedAfterComparison = s.checked("U2", changed.public)
             other.terminate()
-            return {checkedBeforeComparison, checkedAfterComparison, rewrapped, sent: store.membersSent, refused, signers, removal, password: body.fields.password,
+            return {checkedBeforeComparison, checkedAfterComparison, rewrapped, sent: store.membersSent, refused, signers, removal, restored, password: body.fields.password,
                 itemKeyVersion: store.items[itemId].itemKeyVersion}
         })
     },
-    then({checkedBeforeComparison, checkedAfterComparison, rewrapped, sent, refused, signers, removal, password, itemKeyVersion}) {
+    then({checkedBeforeComparison, checkedAfterComparison, rewrapped, sent, refused, signers, removal, restored, password, itemKeyVersion}) {
         checkedBeforeComparison == false
         checkedAfterComparison == true
         rewrapped == ["U1"]
         sent[sent.length - 1].rewraps == ["U1"]
         refused.includes("changed since")
         signers == ["U2"]
+        restored == {offered: true, open: true}
         removal.keyVersion == 2
         removal.members == ["U1"]
         // the header was sealed again under the new key version, and the item key made new at its first write after it
