@@ -50,6 +50,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.other.BudgetServices.store#BudgetItem"
                         in-map="{budgetId:budgetId, budgetItemSeqId:mainItems[0]?.budgetItemSeqId, glAccountId:glAccountId,
                             amount:amountMain, lastUpdatedStamp:(mainItems[0] ? itemLastUpdatedStamp : null) || null}"/>
+                <!-- the amount given is the account's: other lines of it, from data, go -->
+                <iterate list="Array.from(mainItems).slice(1)" entry="otherItem">
+                    <service-call name="mantle.other.BudgetServices.store#BudgetItem"
+                            in-map="{budgetId:budgetId, budgetItemSeqId:otherItem.budgetItemSeqId}"/>
+                </iterate>
             </else-if><else>
                 <return error="true" message="This budget's amounts cannot be changed"/>
             </else></if>
