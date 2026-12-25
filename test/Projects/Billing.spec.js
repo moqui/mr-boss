@@ -447,6 +447,58 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
     }
 })
 
+feature("an employee's own pay rate is ended, and their own time's worker rate set, by another payroll editor (SEC-BOS-114)", {
+    when() {
+        const password = "Lantern-quartz-41!"
+        const RATE = "mantle.humanres.rate.RateAmount"
+        const rita = sys(() => {
+            const partyId = call("mantle.party.PartyServices.create#Person", { firstName: "Rita", lastName: "Payroll" }).partyId
+            call("create#mantle.party.PartyRelationship", { relationshipTypeEnumId: "PrtEmployee", fromPartyId: partyId, fromRoleTypeId: "Employee",
+                toPartyId: "ORG_ZIZI_SERVICES", toRoleTypeId: "OrgEmployer", fromDate: "2020-01-01 00:00:00" })
+            const userId = call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, emailAddress: "rita.payroll@example.com",
+                username: "rita.payroll", newPassword: password, newPasswordVerify: password, timeZone: "America/Chicago" }).userId
+            call("create#moqui.security.UserGroupMember", { userGroupId: "ADMIN", userId, fromDate: "2020-01-01 00:00:00" })
+            const rate = (workEffortId) => call("create#" + RATE, { ratePurposeEnumId: "RaprVendor", rateTypeEnumId: "RatpStandard", partyId, workEffortId,
+                timePeriodUomId: "TF_hr", rateCurrencyUomId: "USD", rateAmount: 50, fromDate: "2020-01-01 00:00:00" }).rateAmountId
+            const timeEntryId = call("create#mantle.work.time.TimeEntry", { partyId, workEffortId: PROJECT, hours: 1, fromDate: at(13, 9), thruDate: at(13, 10),
+                rateTypeEnumId: "RatpStandard", vendorHourRate: 50, comments: "Rita's hour" }).timeEntryId
+            return { userId, project: rate(PROJECT), general: rate(null), timeEntryId }
+        })
+        const attempt = () => sys(() => ({
+            project: errorOf("ironstone.projects.ProjectServices.end#ProjectRate", { workEffortId: PROJECT, rateAmountId: rita.project }),
+            general: errorOf("ironstone.projects.BillingServices.end#Rate", { rateAmountId: rita.general }),
+            time: errorOf("ironstone.projects.TimeServices.store#TimeEntryRates", { timeEntryId: rita.timeEntryId, vendorHourRate: "55" }),
+            client: errorOf("ironstone.projects.TimeServices.store#TimeEntryRates", { timeEntryId: rita.timeEntryId, clientHourRate: "110", vendorHourRate: "50" }),
+        }))
+        const changes = () => sys(() => Array.from(call("ironstone.projects.BillingServices.find#RateRows", { ratePurposeEnumId: "RaprVendor" }).rowList || []))
+            .find((row) => row.rateAmountId === rita.general)?.canChange
+        const canEnd = () => sys(() => Array.from(call("ironstone.projects.ProjectServices.get#ProjectRates", { workEffortId: PROJECT }).rateList || []))
+            .find((row) => row.rateAmountId === rita.project)?.canEnd
+        login("rita.payroll", password)
+        ec.user.setEffectiveTime(NOW)
+        let own
+        try { own = { ...attempt(), offered: [changes(), canEnd()] } } finally { login("john.doe"); ec.user.setEffectiveTime(NOW) }
+        const kept = [rita.project, rita.general].map((rateAmountId) => one(RATE, { rateAmountId }).thruDate)
+        const other = { offered: [changes(), canEnd()], ...attempt() }
+        const out = { own, kept, other, ended: [rita.project, rita.general].map((rateAmountId) => one(RATE, { rateAmountId }).thruDate != null),
+            time: one("mantle.work.time.TimeEntry", { timeEntryId: rita.timeEntryId }) }
+        sys(() => {
+            call("delete#mantle.work.time.TimeEntry", { timeEntryId: rita.timeEntryId })
+            ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "ADMIN", userId: rita.userId }).deleteAll()
+        })
+        return out
+    },
+    then({ own, kept, other, ended, time }) {
+        [own.project, own.general, own.time].every((error) => error.includes("another payroll editor"))
+        own.client == "" && dec(time.clientHourRate) == "110.00"
+        own.offered == [false, false]
+        kept == [null, null]
+        other.project == "" && other.general == "" && other.time == ""
+        other.offered == [true, true]
+        ended == [true, true]
+    },
+})
+
 // SEC-BOS-101: a rate of no project is an organization's, or shared by every organization; a Projects manager of one organization
 // (joe.developer, of Biziwork Services, made one for the moment) lists only those of their own and the shared ones, adds one for their
 // own organization, and neither changes a shared one nor ends another organization's
