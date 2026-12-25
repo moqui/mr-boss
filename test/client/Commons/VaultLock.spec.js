@@ -81,10 +81,11 @@ feature("an encrypted export opens with its password, and a file naming a vault'
     when() {
         return page.evaluate(async () => {
             const s = window.BossVaultSession
-            const text = await s.exportVault(homeId, "Export pass phrase 77!")
+            const {text, leftOut} = await s.exportVault(homeId, "Export pass phrase 77!")
             const json = JSON.parse(text)
             const tryRead = async (file) => { try { return (await s.readExport(file, "Export pass phrase 77!")).map((body) => body.name) } catch (err) { return "refused: " + err.message } }
             return {
+                leftOut,
                 clear: text.includes("Quillon") || text.includes("Home"),
                 asVault: await tryRead(Object.assign({}, json, {export_id: homeId})),
                 noId: await tryRead(Object.assign({}, json, {export_id: "export-zz"})),
@@ -93,7 +94,8 @@ feature("an encrypted export opens with its password, and a file naming a vault'
             }
         })
     },
-    then({clear, asVault, noId, read, again}) {
+    then({leftOut, clear, asVault, noId, read, again}) {
+        leftOut == 0
         clear == false
         asVault.startsWith("refused")
         noId.startsWith("refused")
