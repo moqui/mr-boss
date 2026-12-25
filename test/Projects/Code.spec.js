@@ -455,9 +455,9 @@ feature("ProjectCode: IRON's repositories, open merge request, recent commits an
     },
 })
 
-// SEC-BOS-90 (Projects' mirror settings, an administrator's): a new URL needs the access token again, else the stored one is
+// SEC-BOS-90 (Projects' mirror settings, an administrator's): a new server needs the access token again, else the stored one is
 // cleared (the connections' endpoint-change rule), and a URL with a user and password in it is refused
-feature("a mirror's new URL clears its stored token unless given again, and a URL with a password in it is refused (SEC-BOS-90)", {
+feature("a mirror's new server clears its stored token unless given again, and a URL with a password in it is refused (SEC-BOS-90)", {
     allowMessageErrors: true,
     when() {
         sys(() => call("store#moqui.resource.GitRepository", { repositoryId: "bt-mirror", description: "Spec mirror", branch: "main", repositoryKind: "remote",
@@ -466,6 +466,8 @@ feature("a mirror's new URL clears its stored token unless given again, and a UR
         const withPassword = post("Code/RepositoryDetail/Settings/saveMirror", { repositoryId: "bt-mirror", remoteUrl: "https://bot:pw@git.example.org/docs.git", username: "bot" })
         const same = post("Code/RepositoryDetail/Settings/saveMirror", { repositoryId: "bt-mirror", remoteUrl: "https://git.example.com/team/docs.git", username: "bot",
             fetchIntervalMinutes: "30" })
+        // renamed on its own server
+        post("Code/RepositoryDetail/Settings/saveMirror", { repositoryId: "bt-mirror", remoteUrl: "https://git.example.com/team/handbook.git", username: "bot" })
         const kept = repo().accessToken
         const moved = post("Code/RepositoryDetail/Settings/saveMirror", { repositoryId: "bt-mirror", remoteUrl: "https://git.example.org/docs.git", username: "bot" })
         const after = repo()
