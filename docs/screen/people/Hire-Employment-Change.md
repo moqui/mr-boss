@@ -25,7 +25,8 @@ as you go, so **Back** loses nothing, and a hire left unfinished is resumed the 
    person's other relationships with the employer, and what to settle **Before hiring**: a person already employed
    there, a seat taken, a manager who is not an employee. A hire that cannot be made as it is says so. Add a **Note** and
    choose **Request an account** to have Admin invite the person to their work email with access to BOSS and their
-   self-service; leave it off for someone who only needs to be paid.
+   self-service; leave it off for someone who only needs to be paid. For a person already known, the address on their
+   record is shown: confirm under **Invitation** that it is theirs, or go back and give their work email.
 
 **Hire** makes it once, even if pressed twice, and opens the employee record. The employer's onboarding checklists start.
 
