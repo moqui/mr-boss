@@ -157,7 +157,13 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!members.length" text="No members in the organizations you administer."/>
                         <label type="p" style="q-px-md q-pb-md m-muted" condition="outsideCount" text="${outsideCount} more current member(s) work for organizations you do not administer."/>
-                        <label type="p" style="q-px-md q-pb-md m-muted" condition="needGlobalIds.length" text="${needGlobalIds.length} member(s) here also work for an organization you do not administer: changing their access needs ADMIN_IDENTITY_GLOBAL."/>
+                        <section name="NeedGlobalSection" condition="canManage &amp;&amp; needGlobalIds.length">
+                            <widgets>
+                                <!-- an administrator of both who has chosen one organization reaches them with all chosen -->
+                                <label type="p" style="q-px-md q-pb-md m-muted" condition="ec.user.context.activeOrgId" text="${needGlobalIds.length} member(s) here also work, or start later, for an organization you do not administer or have not chosen: choose all organizations, or ask a holder of ADMIN_IDENTITY_GLOBAL to change their access."/>
+                                <label type="p" style="q-px-md q-pb-md m-muted" condition="!ec.user.context.activeOrgId" text="${needGlobalIds.length} member(s) here also work, or start later, for an organization you do not administer: changing their access needs ADMIN_IDENTITY_GLOBAL."/>
+                            </widgets>
+                        </section>
                     </box-body-nopad>
                 </container-box>
             </widgets>
