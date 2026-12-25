@@ -65,8 +65,11 @@ picking and shipment documents, and lot, location, container and count labels an
 dates in effect and what the printer takes. **Print a test page** prints a marked sample. A facility's bindings are
 edited on its **Printers** tab (**Bind printer**, **End**). A printer is shared by every organization unless an integration
 administrator gives it to one, on its page under **Admin > Integrations > Connections**; then only that organization's
-facilities bind it and only its people choose it for labels. A facility that binds no printer prints its labels and
-documents from the browser.
+facilities bind it and only its people choose it for labels. A facility prints on its own organization's printers and the
+shared ones: a printer that a parent organization has for itself is not offered at a subsidiary's facility, so share it, or
+give the subsidiary one of its own. A shared printer is changed, tested and given to an organization by an administrator of
+all organizations; a printer that an administrator of one organization adds is that organization's. A facility that binds no
+printer prints its labels and documents from the browser.
 
 ### Who may do what
 

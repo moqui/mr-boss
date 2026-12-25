@@ -17,6 +17,7 @@ const ownedId = "SpecAdmOwned"
 const gatewayId = "AuthorizeNetDemo"
 const PRINTER = "moqui.basic.print.NetworkPrinter"
 const printerId = "SpecAdmPrinter"
+const newPrinterId = "SpecAdmNewPrinter"
 const secret = "spec-relays-secret-5t"
 const find = (entityName, conditions) => ec.entity.find(entityName).condition(conditions).disableAuthz()
 const server = emailServerId => system(() => find(SERVER, {emailServerId}).one()?.getMap() || null)
@@ -60,11 +61,11 @@ spec({
         ec.message.clearErrors()
         login("john.doe")
         ec.artifactExecution.disableAuthz()
-        ec.entity.find("moqui.server.ConnectionCheck").condition("connectionKey", "in", [relayId, ownedId, gatewayId]).deleteAll()
+        ec.entity.find("moqui.server.ConnectionCheck").condition("connectionKey", "in", [relayId, ownedId, gatewayId, newPrinterId]).deleteAll()
         ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", ownedId).deleteAll()
         ec.entity.find(SERVER).condition("emailServerId", "in", [relayId, ownedId]).deleteAll()
         ec.entity.find(BINDING).condition("paymentGatewayConfigId", gatewayId).deleteAll()
-        ec.entity.find(PRINTER).condition("networkPrinterId", printerId).deleteAll()
+        ec.entity.find(PRINTER).condition("networkPrinterId", "in", [printerId, newPrinterId]).deleteAll()
         ec.artifactExecution.enableAuthz()
     }
 })
@@ -145,15 +146,29 @@ feature(
                 organizationPartyId: ids.accountingOrganizationId,
                 isEnabled: "true"
             })
-            // and a printer likewise
-            const givePrinter = organizationPartyId => {
-                const row = () => system(() => find(PRINTER, {networkPrinterId: printerId}).one())
+            // a printer they add is their organization's; one that all organizations share is theirs neither to take nor to change
+            const printerRow = networkPrinterId => system(() => find(PRINTER, {networkPrinterId}).one())
+            const revisionOf = connectionKey =>
+                system(() => invoke(C + "get#Connection", {adapterKey: "printer", connectionKey}).connection?.revision)
+            const describePrinter = (connectionKey, description) => {
+                post(users.integrations, "Integrations/ConnectionDetail/storeConnection", Object.assign(
+                    {adapterKey: "printer", connectionKey, expectedRevision: revisionOf(connectionKey)}, rows({description})))
+                return printerRow(connectionKey)?.description
+            }
+            post(users.integrations, "Integrations/Connections/createConnection",
+                {newKind: "printer", newConnectionId: newPrinterId, newDescription: "Spec desk"})
+            out.addedOwner = printerRow(newPrinterId)?.ownerPartyId
+            out.addedDescription = describePrinter(newPrinterId, "Spec front desk")
+            out.sharedDescription = describePrinter(printerId, "Spec moved")
+            const givePrinter = (networkPrinterId, organizationPartyId) => {
+                const row = () => printerRow(networkPrinterId)
                 post(users.integrations, "Integrations/ConnectionDetail/storePrinterOrganization", {adapterKey: "printer",
-                    connectionKey: printerId, organizationPartyId, printerRevision: String(Number(row().lastUpdatedStamp))})
+                    connectionKey: networkPrinterId, organizationPartyId, printerRevision: String(Number(row().lastUpdatedStamp))})
                 return row().ownerPartyId
             }
-            out.printerOther = givePrinter(ids.otherOrganizationId)
-            out.printerOwn = givePrinter(ids.organizationId)
+            out.printerShared = givePrinter(printerId, ids.organizationId)
+            out.printerOther = givePrinter(newPrinterId, ids.otherOrganizationId)
+            out.printerGiven = givePrinter(newPrinterId, "")
             out.own = binding(ids.organizationId)
             out.other = binding(ids.otherOrganizationId)
             out.readers = binding(ids.accountingOrganizationId)
@@ -170,8 +185,12 @@ feature(
             out.own != null && out.own.disabled == "N" && out.own.thruDate == null
             out.other == null
             out.readers == null
-            out.printerOther == null
-            out.printerOwn == ids.organizationId
+            out.addedOwner == ids.organizationId
+            out.addedDescription == "Spec front desk"
+            out.sharedDescription == null
+            out.printerShared == null
+            out.printerOther == ids.organizationId
+            out.printerGiven == null
         }
     }
 )

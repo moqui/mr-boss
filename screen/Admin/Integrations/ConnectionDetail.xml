@@ -169,7 +169,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="m-muted" condition="!printerKnown" text="This printer is another organization's: its administrator changes whom it is for."/>
                         <label type="p" condition="printerKnown &amp;&amp; printerUse.organizationPartyId" text="${printerUse?.organizationName} only: its facilities bind the printer and its people print on it."/>
                         <label type="p" condition="printerKnown &amp;&amp; !printerUse.organizationPartyId" text="Shared by every organization."/>
-                        <section name="PrinterOrganizationForm" condition="canManage &amp;&amp; printerKnown">
+                        <label type="p" style="m-muted" condition="canManage &amp;&amp; printerKnown &amp;&amp; !printerUse.canChange" text="An administrator of all organizations gives it to one, with all organizations chosen."/>
+                        <section name="PrinterOrganizationForm" condition="canManage &amp;&amp; printerKnown &amp;&amp; printerUse.canChange">
                             <widgets>
                                 <form-single name="PrinterOrganization" transition="storePrinterOrganization" map="printerValues">
                                     <field name="adapterKey"><default-field><hidden/></default-field></field>
