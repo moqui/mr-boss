@@ -36,8 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
     names, types, websites, tags and the fields that are not masked. Masked values are opened from the worker one item at a
     time when asked for. Commons › Contacts reads the session's open contact items (Contacts/VaultContacts.qvue). Lock, the
     idle time (boss/vault@idle-minutes, any use of this page counts) and closing the tab drop every key and all of it.
-    Inputs are plain q-inputs: no draft of a value is kept. The client keeps the highest revision it saw of each item
-    (revisionsSeen; the desktop and mobile apps across runs, and they refuse to open an older one).
+    Inputs are plain q-inputs: no draft of a value is kept. The client keeps the highest revision it opened of each item, as the
+    item's body holds it (VaultClient.js opened, revisionsSeen; the desktop and mobile apps refuse to open an older one).
 
     In the desktop and mobile apps VaultClient.js calls the app's native vault, and the app may remember the open key on the
     device (V5): "Remember on this device for…" once the key is open, "Open from this device", "Forget on this device", each
@@ -402,7 +402,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <q-item clickable :disable="!manages(current)" class="text-negative" @click="confirmDeleteVault"><q-item-section avatar><q-icon name="sym_o_delete" color="negative"></q-icon></q-item-section><q-item-section>{{t('Delete the vault')}}</q-item-section></q-item>
                         </q-list></q-menu></q-btn>
                     </div>
-                    <q-banner v-if="current.warning" dense rounded class="m-tonal text-warning q-mb-sm">{{current.warning}}</q-banner>
+                    <q-banner v-if="current.warning" dense rounded class="m-tonal text-warning q-mb-sm">{{current.warning}}
+                        <template v-if="current.forgettable" #action><q-btn flat dense no-caps :label="t('The server was restored from a backup')" @click="confirmForgetSeen"></q-btn></template></q-banner>
                     <div v-if="current.items.length" class="row q-gutter-xs q-mb-sm">
                         <q-chip dense square clickable :class="!typeFilter ? 'm-tonal text-primary' : ''" @click="typeFilter = ''">{{t('All')}} · {{current.items.length}}</q-chip>
                         <q-chip v-for="entry in typeCounts" :key="entry.id" dense square clickable :icon="iconOf(entry.id)" :class="typeFilter === entry.id ? 'm-tonal text-primary' : ''"
@@ -1139,7 +1140,7 @@ function makeSession() {
     const keyOf = (kind, vaultId) => 'bossVault.' + kind + '.' + ((S.personal && S.personal.userId) || '') + '.' + vaultId;
     const vault = (vaultId) => S.vaults.find((v) => v.vaultId === vaultId) || null;
     const enc = encodeURIComponent;
-    const blank = () => ({ open: false, name: '', items: [], entries: [], memberList: [], info: null, warning: '' });
+    const blank = () => ({ open: false, name: '', items: [], entries: [], memberList: [], info: null, warning: '', forgettable: false });
 
     /** Everything shown of the vaults is dropped: on Lock, on the idle time, a hidden tab, a lost sign-in, or a worker that failed. */
     function forget(idle) {
@@ -1405,10 +1406,10 @@ function makeSession() {
         for (const entry of entries || []) for (const m of entry.members || []) if (isRecoveryMember(m.user_id)) ids.add(m.user_id.slice(RECOVERY_PREFIX.length));
         return S.recoveryKeys.filter((row) => ids.has(row.recoveryKeyId)).map((row) => ({ record: row.record, maker_public: row.makerPublic }));
     }
-    // an item's current row names its revision, which the apps refuse when it is older than one they saw (rollback memory); an
-    // earlier version from the history does not
+    // an item's body holds its revision, and an older one than was opened before is refused by the apps and told in a browser
+    // (rollback memory); an earlier version from the history says it is not the current row
     const openArgs = (vaultId, row, current) => Object.assign({ vault_id: vaultId, item_id: row.vaultItemId, key_version: row.keyVersion,
-        wrapped_item_key: row.wrappedItemKey, sealed_body: row.bodyCipher }, current === false || row.revision == null ? {} : { revision: row.revision });
+        wrapped_item_key: row.wrappedItemKey, sealed_body: row.bodyCipher }, current === false ? { current: false } : {});
     const openRow = (vaultId, row, current) => client.itemOpen(openArgs(vaultId, row, current)).then((out) => out.body);
     function parseBody(text) {
         const body = JSON.parse(text);
@@ -1518,11 +1519,11 @@ function makeSession() {
                 console.warn('Vault: the header does not open: ' + messageOf(err));
             }
         }
-        // the highest revision seen of each item, kept by the client (the apps across runs, a browser for this page only): an older one
-        // coming back is told (§3.12), and the apps refuse to open it
+        // the highest revision opened of each item, kept by the client (the apps across runs, a browser in localStorage): an older one
+        // coming back is told (§3.12), by its row or by its body, and the apps refuse to open it
         const rows = out.itemList || [];
         const seen = await c.revisionsSeen({ vault_id: v.vaultId, items: rows.map((row) => ({ item_id: row.vaultItemId, revision: row.revision || 0 })) });
-        const older = ((seen && seen.older) || []).length > 0;
+        let older = ((seen && seen.older) || []).length > 0;
         const items = [];
         v.info = null;
         for (const row of rows) {
@@ -1531,6 +1532,7 @@ function makeSession() {
                 // the masked names of every type: the summary leaves them out whatever the item's type says it is
                 const masked = ((S.config && S.config.itemTypes) || []).flatMap((type) => type.fields.filter((field) => field.masked).map((field) => field.name));
                 const summary = await c.itemSummary(Object.assign(openArgs(v.vaultId, row), { masked: Array.from(new Set(masked)), otp_fields: otpFields() }));
+                if (summary.older) older = true;
                 if (summary.type === INFO_TYPE) {
                     v.info = raw;
                     if (!v.headerCipher) v.name = String(summary.name || '');
@@ -1538,6 +1540,7 @@ function makeSession() {
                 }
                 items.push(headerOf(raw, summary));
             } catch (err) {
+                if (/older copy of the item/.test(messageOf(err))) older = true;
                 items.push({ id: row.vaultItemId, row: raw, type: '', name: t('An item that does not open'), uris: [], websites: [], tags: [], shown: {}, changed: null, broken: messageOf(err) });
             }
         }
@@ -1545,6 +1548,13 @@ function makeSession() {
         v.items = items;
         v.itemCount = rows.length;
         v.warning = older ? t('The server gave an older copy of an item than this browser saw before. Someone may have put back old data.') : '';
+        // an app takes the older copy only once its account is added again, which its refusal on the item says
+        v.forgettable = older && !c.native;
+    }
+    /** On the user's word that the server was restored from a backup: the browser forgets the revisions it kept of a vault's items. */
+    async function forgetSeen(vaultId) {
+        await (await ensureClient()).forgetSeen({ vault_id: vaultId });
+        await loadItems(vault(vaultId));
     }
     async function itemBody(vaultId, itemId) {
         const v = vault(vaultId);
@@ -1562,7 +1572,7 @@ function makeSession() {
         const c = await ensureClient();
         const row = item ? item.row : null;
         const id = row ? row.vaultItemId : randomId('vi');
-        const args = { vault_id: vaultId, item_id: id, key_version: v.keyVersion, body: JSON.stringify(body) };
+        const args = { vault_id: vaultId, item_id: id, key_version: v.keyVersion, revision: row ? row.revision + 1 : 1, body: JSON.stringify(body) };
         if (row && !fresh) Object.assign(args, { wrapped_item_key: row.wrappedItemKey, wrapped_key_version: row.keyVersion, item_key_version: row.itemKeyVersion });
         const sealed = await c.itemSeal(args);
         const stored = { keyVersion: v.keyVersion, wrappedItemKey: sealed.wrapped_item_key, bodyCipher: sealed.sealed_body };
@@ -1785,10 +1795,10 @@ function makeSession() {
             const items = [];
             for (const row of rows) {
                 const itemId = exportId + '-' + (items.length + 1);
-                const sealed = await c.itemSeal({ vault_id: exportId, item_id: itemId, key_version: 1, body: await openRow(vaultId, row) });
+                const sealed = await c.itemSeal({ vault_id: exportId, item_id: itemId, key_version: 1, revision: 1, body: await openRow(vaultId, row) });
                 items.push({ item_id: itemId, wrapped_item_key: sealed.wrapped_item_key, sealed_body: sealed.sealed_body });
             }
-            return JSON.stringify({ format: 'moqui-vault-export', v: 1, export_id: exportId, key_version: 1, created: Date.now(), wrap, items });
+            return JSON.stringify({ format: 'moqui-vault-export', v: 2, export_id: exportId, key_version: 1, created: Date.now(), wrap, items });
         } finally {
             await c.vaultKeyForget({ vault_id: exportId, key_version: 1 }).catch(() => {});
         }
@@ -1798,7 +1808,7 @@ function makeSession() {
     async function readExport(json, password) {
         const c = await ensureClient();
         const exportId = String(json.export_id || '');
-        if (!EXPORT_ID.test(exportId) || vault(exportId) || opened.has(slot(exportId, 1))) throw new Error(t('This file is not an export this page can read'));
+        if (json.v !== 2 || !EXPORT_ID.test(exportId) || vault(exportId) || opened.has(slot(exportId, 1))) throw new Error(t('This file is not an export this page can read'));
         // a key of that id left open by anything before is dropped first, so only this password opens it
         await c.vaultKeyForget({ vault_id: exportId, key_version: 1 }).catch(() => {});
         try {
@@ -1806,7 +1816,7 @@ function makeSession() {
             const out = [];
             for (const row of json.items || []) {
                 const body = parseBody((await c.itemOpen({ vault_id: exportId, item_id: String(row.item_id), key_version: 1, wrapped_item_key: row.wrapped_item_key,
-                    sealed_body: row.sealed_body })).body);
+                    sealed_body: row.sealed_body, current: false })).body);
                 if (body.type !== INFO_TYPE) out.push(body);
             }
             return out;
@@ -1958,7 +1968,7 @@ function makeSession() {
 
     return { S, api, init, refresh, refreshVaults, refreshDeliveries, refreshChecks, refreshRecoveryKeys, refreshRecoverySessions, names, unlock,
         changePassphrase, unlockWithCode, strongReady, makeKey, saveKey, discardKey, checked, publicKeyOf, fingerprintOf, storeCheck, signersToCompare, openVault, loadItems,
-        itemBody, saveItem, deleteItem, prepareGenerated, discardPrepared, makeVault, deleteVault, renameVault, setMember, recoveryOn, removeMember, replaceRecovery,
+        itemBody, saveItem, deleteItem, forgetSeen, prepareGenerated, discardPrepared, makeVault, deleteVault, renameVault, setMember, recoveryOn, removeMember, replaceRecovery,
         fileDelivery, sendItem, exportVault, readExport, importItems, makeRecoveryKey, startRecovery, deliverShare, finishRecovery, cancelRecovery, myHolder,
         lock, touch, copy, typeOf, vault, anyOpen, lastOpened, openRow, parseBody, refreshMemory, rememberKey, restoreKey, forgetMemory, watchLeave, keepsOpen, INFO_TYPE,
         itemCodes, otpParse };
@@ -2584,6 +2594,12 @@ module.exports = {
             this.$q.dialog({ title: t('Delete the item'), message: fill(t('Delete {name}? Its history goes too.'), { name: item.name || t('Untitled') }),
                 ok: { label: t('Delete'), color: 'negative', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
                 .onOk(() => session.deleteItem(v.vaultId, item.id).then(() => { this.selectItem(v.vaultId, null); this.notify(t('Deleted')); }, (err) => this.fail(err)));
+        },
+        confirmForgetSeen() {
+            const v = this.current;
+            this.$q.dialog({ title: t('Take the older copy'), message: t('Do this only when you know from the people who run the server that it was restored from a backup. This browser then takes the items as the server has them now.'),
+                ok: { label: t('Take it'), color: 'primary', unelevated: true, noCaps: true }, cancel: { label: t('Cancel'), flat: true, noCaps: true } })
+                .onOk(() => session.forgetSeen(v.vaultId).catch((err) => this.fail(err)));
         },
         async openHistory() {
             const item = this.currentItem;

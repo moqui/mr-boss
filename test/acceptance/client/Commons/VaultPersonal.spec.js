@@ -37,7 +37,7 @@ const check = (from, to) => {
     if (stored.status >= 400 || stored.errors) throw new Error("store#KeyCheck: " + JSON.stringify(stored))
 }
 const member = (user, role) => ({user_id: user.userId, role, key_id: user.keyId, public: user.public})
-const seal = (user, vaultId, keyVersion, itemId, body) => user.c.call("item_seal", {vault_id: vaultId, item_id: itemId, key_version: keyVersion, body: JSON.stringify(body)})
+const seal = (user, vaultId, keyVersion, itemId, body) => user.c.call("item_seal", {vault_id: vaultId, item_id: itemId, key_version: keyVersion, revision: 1, body: JSON.stringify(body)})
 const store = (user, vaultId, keyVersion, itemId, body) => {
     const sealed = seal(user, vaultId, keyVersion, itemId, body)
     return api(user, "POST", `/vaults/${vaultId}/items`, {vaultItemId: itemId, keyVersion, wrappedItemKey: sealed.wrapped_item_key, bodyCipher: sealed.sealed_body})
