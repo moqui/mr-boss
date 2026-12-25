@@ -1,5 +1,5 @@
 // The pages of Knowledge and the notes in a terminal (screen/Commons/KnowledgeTui.xml and NotesTui.xml, service/ironstone/commons/
-// KnowledgeServices.xml get#PageLive, get#PageEdit, rewrite#Page): a page someone writes is read as they write it, with who they are;
+// KnowledgeServices.xml get#PageLive, get#PageEdit, save#PageText): a page someone writes is read as they write it, with who they are;
 // who may change it saves their own text of it, or of a section, with what others wrote meanwhile in it; where both changed the same
 // lines nothing is written until they say so. Bob Developer, who may only read the handbook, is told what the browser tells him.
 // Run: ./moq test mr-boss --spec PagesTui
@@ -106,34 +106,97 @@ feature("a page that someone writes is read as they write it, and written togeth
     },
 })
 
-feature("a page that is a file with no document is saved when nobody else changed the file", {
+feature("a page that is not edited together is saved whole, while its text is the one it was made of", {
     when() {
-        const dir = `spec-pages-tui-${RUN}`
-        const file = () => ec.resource.getLocationReference(`runtime://tmp/${dir}/README.md`)
-        sys(() => {
-            file().putText("# Folder home\n")
-            ec.entity.makeValue("moqui.resource.wiki.WikiSpace").setAll({ wikiSpaceId: `SPKT${RUN}`, description: "Spec terminal folder",
-                rootPageLocation: `runtime://tmp/${dir}` }).create()
+        // a file, and one whose storage has versions: the version it was read at tells nothing, as the editor may have come again since
+        const results = ["runtime://tmp", "dbresource:/"].map((root, index) => {
+            const [dir, wikiSpaceId] = [`spec-pages-tui-${RUN}`, `SPKT${index}${RUN}`]
+            const file = (name) => ec.resource.getLocationReference(`${root}/${dir}/${name}.md`)
+            const text = (name) => sys(() => file(name).getText())
+            sys(() => {
+                file("README").putText("# Folder home\n")
+                file("Phones").putText("# Phones\n\nCall \u202A+1 555\u202C.\n")
+                ec.entity.makeValue("moqui.resource.wiki.WikiSpace").setAll({ wikiSpaceId, description: "Spec terminal folder",
+                    rootPageLocation: `${root}/${dir}` }).create()
+            })
+            try {
+                const save = (parameters) => call_("KnowledgeTui/savePage", { wikiSpaceId, ...parameters }, "post").errors
+                const at = { wikiSpaceId, pagePath: "" }
+                const opened = editing(at)
+                sys(() => file("README").putText("# Folder home\n\nBy hand.\n"))
+                const mine = { pagePath: "", pageText_base: opened.editing.pageText, pageText: "# Folder home\n\nMine.\n" }
+                const clash = save({ ...mine, versionName: editing(at).editing.versionName })
+                const kept = text("README")
+                const over = save({ ...mine, mine: "Y" })
+                // a terminal is not given the marks of the direction of a text: they stay, and are no change
+                const phones = "# Phones\n\nCall +1 555.\n"
+                const marked = save({ pagePath: "Phones", pageText_base: phones, pageText: phones + "\nMine.\n" })
+                return { opened, clash, kept, over, last: text("README"), marked, phones: text("Phones") }
+            } finally { if (index == 0) sys(() => ec.resource.makeChangeSet(root).delete(dir).commit(null)) }
         })
-        try {
-            const at = { wikiSpaceId: `SPKT${RUN}`, pagePath: "" }
-            const opened = editing(at)
-            sys(() => file().putText("# Folder home\n\nBy hand.\n"))
-            const mine = { ...at, pageText_base: opened.editing.pageText, pageText: "# Folder home\n\nMine.\n" }
-            const clash = call_("KnowledgeTui/savePage", mine, "post")
-            const kept = sys(() => file().getText())
-            const again = call_("KnowledgeTui/savePage", { ...mine, pageText_base: kept, pageText: kept + "\nMine too.\n" }, "post")
-            return { opened, clash, kept, again, last: sys(() => file().getText()) }
-        } finally { sys(() => ec.resource.makeChangeSet("runtime://tmp").delete(dir).commit(null)) }
+        return { file: results[0], versioned: results[1] }
     },
-    then({ opened, clash, kept, again, last }) {
-        opened.errors == ""
-        opened.editing.pageText == "# Folder home\n"
-        clash.errors.includes("Someone saved this page since you opened it. Your text is kept here.")
-        kept.includes("By hand.")
-        again.errors == ""
-        last.includes("By hand.")
-        last.includes("Mine too.")
+    then({ file, versioned }) {
+        [file, versioned].map(({ opened }) => [opened.errors, opened.editing.together, !!opened.editing.versionName])
+            == [["", false, false], ["", false, true]]
+        file.clash == "Someone saved this page since you opened it. Your text is kept here."
+        versioned.clash == file.clash
+        [file, versioned].map(({ kept }) => kept) == ["# Folder home\n\nBy hand.\n", "# Folder home\n\nBy hand.\n"]
+        [file, versioned].map(({ over }) => over) == ["", ""]
+        [file, versioned].map(({ last }) => last) == ["# Folder home\n\nMine.\n", "# Folder home\n\nMine.\n"]
+        [file, versioned].map(({ marked }) => marked) == ["", ""]
+        file.phones == "# Phones\n\nCall \u202A+1 555\u202C.\n\nMine.\n"
+        versioned.phones == file.phones
+    },
+})
+
+feature("a text is taken only with the one it was made of, which may be empty", {
+    when() {
+        const { wikiPageId } = service(pages + "save#Page", { wikiSpaceId: "BOSSKB", pagePath: `No base ${RUN}`, pageText: TEXT })
+        const noteId = service(pages + "create#Note", { title: `No base ${RUN}` }).wikiPageId
+        const page = call_("KnowledgeTui/savePage", { wikiPageId, pageText: "Mine\n" }, "post").errors
+        const note = call_("NotesTui/saveNote", { wikiPageId: noteId, pageText: "Mine\n" }, "post").errors
+        const kept = fileText(wikiPageId)
+        service(pages + "save#Page", { wikiPageId, pageText: "" })
+        const empty = call_("KnowledgeTui/savePage", { wikiPageId, pageText_base: "", pageText: "Mine\n" }, "post").errors
+        return { page, note, kept, empty, last: fileText(wikiPageId) }
+    },
+    then({ page, note, kept, empty, last }) {
+        page == "Read the page again, then edit it."
+        note == "Read the page again, then edit it."
+        kept == TEXT
+        empty == ""
+        last == "Mine\n"
+    },
+})
+
+feature("the terminal offers to edit a page where its text can be had, and a section by its name", {
+    when() {
+        const text = TEXT + "\n## When x < 5\n\nLess.\n"
+        const { wikiPageId } = service(pages + "save#Page", { wikiSpaceId: "BOSSKB", pagePath: `Offered ${RUN}`, pageText: text })
+        const board = service("org.moqui.resource.WikiServices.create#WikiBoard", { wikiSpaceId: "BOSSKB", pageName: `Offered board ${RUN}` })
+        const offered = (parameters) => ({ offered: service(pages + "get#PageView", parameters).page.canEditText, refused: editing(parameters).errors !== "" })
+        const offers = [offered({ wikiPageId }), as("bob.developer", () => offered({ wikiPageId })), offered({ wikiPageId: board.wikiPageId }),
+            offered({ wikiSpaceId: "BOSSKB", pagePath: `Not written ${RUN}` })]
+        const part = editing({ wikiPageId, section: "When x < 5" })
+        const saved = call_("KnowledgeTui/savePage", { wikiPageId, section: "When x < 5", pageText_base: part.editing.pageText,
+            pageText: part.editing.pageText + "\nMuch less.\n" }, "post").errors
+        const ids = () => Object.fromEntries(editing({ wikiPageId }).sectionList.map((one) => [one.section, one.sectionId]))
+        const before = ids()
+        const now = fileText(wikiPageId)
+        write("joe.developer", wikiPageId, now, now.replace("## Tasks", "## Before\n\nJoe's.\n\n## Tasks"))
+        return { offers, part, saved, now, before, after: ids() }
+    },
+    then({ offers, part, saved, now, before, after }) {
+        offers.map((one) => one.offered) == [true, false, false, false]
+        offers.map((one) => one.refused) == [false, true, true, true]
+        part.editing.pageText == "## When x < 5\n\nLess.\n"
+        saved == ""
+        now.includes("Less.\n\nMuch less.\n")
+        /^[A-Za-z0-9]+_[0-9a-f]{8}$/.test(before["When x < 5"])
+        new Set(Object.values(after)).size == 5
+        // one that is put in before them changes the ids of none
+        Object.keys(before).every((name) => after[name] === before[name])
     },
 })
 

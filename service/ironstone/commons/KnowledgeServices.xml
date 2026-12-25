@@ -203,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
             current and published versions, the last change and who made it, its tags and pin, its links and backlinks
             (get#WikiPageLinks, get#WikiPageBacklinks), attachments, the reviews open on it, the tasks, events and requests
             it is linked to (the ones the user may see), and whether the user follows it. A page that has no file yet (a link
-            to a page not made) answers exists false. Opening a page (not an old version) adds it to the user's recent pages
+            to a page not made) answers exists false; canEditText is whether get#PageEdit gives its text. Opening a page (not an old version) adds it to the user's recent pages
             (the KNOWLEDGE_RECENT preference) and its space as the one to open next.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
@@ -271,7 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
                 spaceRestrictView: space.restrictView === 'Y', spaceRestrictUpdate: space.restrictUpdate === 'Y',
                 publishedVersionName: row?.publishedVersionName || null, publishedShort: short(row?.publishedVersionName), breadcrumbs: crumbs,
                 text: '', title: ref.pageName, tags: [], pinned: false, links: [], backlinks: [], attachments: [], reviews: [], records: [],
-                following: false, versionCount: 0}
+                following: false, versionCount: 0, canEditText: false}
             page.restricted = page.restrictView || page.spaceRestrictView
             if (!ref.exists) return
             const pageRef = ref.pageReference
@@ -285,6 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
             // a whiteboard (an .excalidraw page) is opened in Comms' board editor, never as markdown: its scene is not sent
             // as the text, so no editor here can write markdown over it
             page.wikiType = /\.excalidraw$/i.test(String(pageRef.location || '')) ? 'excalidraw' : 'md'
+            page.canEditText = page.canUpdate && page.wikiType === 'md'
             if (page.wikiType === 'excalidraw') {
                 const board = (ec.factory.getConfValue('comms@app-root') || '/qapps/BasicComms').replace(/\/+$/, '') + '/Boards/Board'
                 page.boardUrl = board + '?wikiPageId=' + encodeURIComponent(ref.wikiPageId || '')
@@ -408,19 +409,20 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="PageEdit" allow-remote="false">
         <description>A page, or one section of it, for an editor of its own (the terminal's): the text as it is now, with what others
-            are writing in it, for a user who may change it, refused with the words of save#Page. rewrite#Page takes what the user
+            are writing in it, for a user who may change it, refused with the words of save#Page. save#PageText takes what the user
             made of it.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
             <parameter name="pagePath"/>
-            <parameter name="section"><description>As sectionList names it</description></parameter>
+            <parameter name="section" allow-html="any"><description>As sectionList names it</description></parameter>
             <parameter name="notesOnly" type="Boolean" default="false"><description>Only a note of the user's own</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="editing" type="Map"><description>wikiPageId, wikiSpaceId, pagePath, section, pageText, versionName and
                 together: whether the page is one that is edited together</description></parameter>
-            <parameter name="sectionList" type="List"><description>The headings of the page: section and level</description></parameter>
+            <parameter name="sectionList" type="List"><description>The headings of the page: section, level, and sectionId, letters and
+                digits that are of its name wherever it is in the page</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
@@ -439,7 +441,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const together = !!(live?.canEdit && live.markdown)
             let text = together ? live.text : ref.pageReference.getText() ?? ''
-            if (together) sectionList = Array.from(live.sectionList || []).filter((one) => one.section).map((one) => ({section: one.section, level: one.level}))
+            if (together) sectionList = Array.from(live.sectionList || []).filter((one) => one.section).map((one) => ({section: one.section, level: one.level,
+                sectionId: one.section.replace(/[^A-Za-z0-9]/g, '').substring(0, 20) + '_' + ec.resource.digestText(one.section).substring(0, 8)}))
             if (section) {
                 const part = together ? Array.from(live.sectionList || []).find((one) => one.section === section) : null
                 if (!part) { ec.message.addError(L('Someone took this section out of the page, or gave it another heading.')); return }
@@ -449,22 +452,21 @@ along with this software (see the LICENSE.md file). If not, see
                 versionName: ref.pageReference.supportsVersion() ? ref.pageReference.getCurrentVersion()?.versionName ?? null : null, together: together}
         ]]></script></actions>
     </service>
-    <service verb="rewrite" noun="Page" allow-remote="false">
+    <service verb="save" noun="PageText" allow-remote="false">
         <description>Saves what the user made of the text get#PageEdit gave, as a new version. It is put into the page as it is now,
             so what others wrote meanwhile stays, those who have the page open see it at once, and the version has what they
             wrote too. Where someone changed the same lines nothing is written, but for mine: conflict is true, conflictText says
-            who, and theirText has these lines as they are now. A page that is not edited together is saved as save#Page does it,
-            and with mine over a version of someone else's.</description>
+            who, and theirText has these lines as they are now. A page that is not edited together is saved whole: when its text is
+            not fromText any more that is a conflict, and with mine toText takes its place.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
             <parameter name="pagePath"/>
-            <parameter name="section"/>
-            <parameter name="fromText" allow-html="any"/>
+            <parameter name="section" allow-html="any"/>
+            <parameter name="fromText" allow-html="any"><description>The text toText was made of, needed: empty for an empty page</description></parameter>
             <parameter name="toText" allow-html="any"/>
             <parameter name="mine" type="Boolean" default="false"/>
             <parameter name="versionNote"/>
-            <parameter name="versionName"><description>The version the text was read at</description></parameter>
             <parameter name="notesOnly" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters>
@@ -474,25 +476,30 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="theirText"/>
         </out-parameters>
         <actions><script><![CDATA[
-            const opened = versionName || null
             versionName = null
             conflict = false
             // the same refusals as when the editor was opened
             const now = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageEdit').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', notesOnly: notesOnly}).call()?.editing
             if (ec.message.hasError() || !now) return
+            // a section of a page that is not edited together any more would be all of it
+            if (fromText == null || section && !now.together) { ec.message.addError(ec.l10n.localize('Read the page again, then edit it.')); return }
             const at = {wikiPageId: now.wikiPageId, wikiSpaceId: now.wikiSpaceId, pagePath: now.pagePath}
             const save = (parameters) => ec.service.sync().name('ironstone.commons.KnowledgeServices.save#Page').parameters({...at, ...parameters,
                 versionNote: versionNote || null}).call() || {}
             if (!now.together) {
-                // a file with no versions, and no document either: its text tells whether someone else changed it
-                const plain = (text) => String(text ?? '').replace(/\r\n/g, '\n').trim()
-                if (!opened && !mine && plain(now.pageText) !== plain(fromText)) {
+                // its text tells whether someone else changed it, not its version: the editor may have come again since, with the text
+                // the user goes on with. A terminal is not given the marks of the direction of a text.
+                const plain = (text) => String(text ?? '').replace(/\r\n/g, '\n')
+                const bare = (text) => plain(text).replace(/[\u202A-\u202E\u2066-\u2069]/g, '')
+                if (!mine && bare(now.pageText).trim() !== bare(fromText).trim()) {
                     conflict = true
                     conflictText = ec.resource.expand('${name} saved this page since you opened it', '', {name: ec.l10n.localize('Someone')}) + '.'
                     return
                 }
-                const saved = save({pageText: toText ?? '', baseVersionName: opened, force: mine})
+                const marked = new Map(plain(now.pageText).split('\n').filter((line) => bare(line) !== line).map((line) => [bare(line), line]))
+                const saved = save({pageText: plain(toText).split('\n').map((line) => marked.get(line) ?? line).join('\n'),
+                    baseVersionName: now.versionName, force: mine})
                 versionName = saved.versionName || null
                 conflict = !!saved.conflict
                 conflictText = saved.conflictText ? saved.conflictText + '.' : null
@@ -500,7 +507,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // kept whatever becomes of the version, as those who have the page open have it from then on
             const out = ec.service.sync().name('org.moqui.resource.CollabServices.edit#CollabPage').parameters({documentKey: 'WikiPage:' + now.wikiPageId,
-                rewrite: {from: fromText ?? '', to: toText ?? '', section: section || null, mine: mine}}).disableAuthz().requireNewTransaction(true).call() || {}
+                rewrite: {from: fromText, to: toText ?? '', section: section || null, mine: mine}}).disableAuthz().requireNewTransaction(true).call() || {}
             if (ec.message.hasError()) return
             const moved = Array.from(out.movedList || [])
             if (moved.length) {
