@@ -101,7 +101,7 @@ feature("an equipment model of another organization is a choice for who finds it
         const before = choice("planner", selected)
         make("asset.Asset", {
             productId,
-            assetTypeEnumId: "AstTpEquipment",
+            assetTypeEnumId: "AstTpRental",
             assetName: "Spec loan",
             ownerPartyId: ids.organizationId
         })

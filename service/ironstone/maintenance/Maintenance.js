@@ -1060,7 +1060,8 @@ function chargeOptions(userScope, term, selected, p, kind) {
 // Whether a record of the user's scope is of a model, which its page then names though the user finds no such product: a piece of
 // equipment, its organization its owner or its facility's (MaintenanceAccess.js assetOrganization), and a procedure
 function equipmentHasModel(userScope, productId) {
-    const equipment = () => find("mantle.product.asset.Asset", {productId, assetTypeEnumId: "AstTpEquipment"})
+    const {stockTypes} = ec.resource.script("component://mr-mantle/service/mantle/product/MaintenanceResources.js")
+    const equipment = () => find("mantle.product.asset.Asset", {productId}).condition("assetTypeEnumId", "not-in", stockTypes)
     const organizations = organizationIds(userScope)
     if (!organizations.length) return false
     if (equipment().condition("ownerPartyId", "in", organizations).count()) return true
