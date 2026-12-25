@@ -15,7 +15,8 @@ they work with; a screen or a column they may not read is left out rather than s
 - **Recruiters** work their openings and applicants; an interviewer sees only the interviews of their panels.
 - **Learning and review administrators** keep skills, training and review cycles.
 - **Case handlers** handle the confidential concerns assigned to them.
-- **The People administrator** keeps Settings: the approval rules, the lookups and the readiness checks.
+- **The People administrator** keeps Settings: the approval rules, the lookups and the readiness checks. All organizations
+  share the lookups' values, so where there are several an administrator of all of them changes them.
 - **Every employee** with self-service sees their own employment, requests, leave, payslips and tasks, from Commons
   or from People, without the rest of the app.
 

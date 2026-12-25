@@ -133,6 +133,26 @@ feature("delegating a BOSS binding preserves its source action, row filters and 
     }
 })
 
+// The capability registry describes a group and grants nothing: what it lists for a group is what the group holds.
+feature("the capability registry lists the permissions each registered BOSS group holds, no more and no fewer", {
+    when() {
+        const rows = name => Array.from(ec.entity.find(name).condition("userGroupId", "like", "BOSS_%").disableAuthz().list())
+        const registered = new Set(rows("moqui.security.CapabilityBundle").map(row => row.userGroupId))
+        const pairs = name => new Set(rows(name).filter(row => registered.has(row.userGroupId))
+            .map(row => row.userGroupId + " " + row.userPermissionId))
+        const held = pairs("moqui.security.UserGroupPermission")
+        const listed = pairs("moqui.security.CapabilityBundlePermission")
+        return {
+            unlisted: [...held].filter(pair => !listed.has(pair)).sort(),
+            notHeld: [...listed].filter(pair => !held.has(pair)).sort()
+        }
+    },
+    then({unlisted, notHeld}) {
+        unlisted.join("\n") == ""
+        notHeld.join("\n") == ""
+    }
+})
+
 // A check of a permission asks Mantle's Access.js has(), by which an administrator holds every one: ec.user.hasPermission
 // alone shuts the administrator out of what no group of theirs lists, with a page that only leaves the thing out.
 feature("no screen or service asks hasPermission for a permission that shuts the administrator out", {

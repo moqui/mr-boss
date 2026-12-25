@@ -47,14 +47,19 @@ organization), when it takes effect, who asked and when, source (Admin, or Peopl
 progress and what waits. A hire in People that asked for an account adds a **Provisioning** operation; if the person has an
 account that closed when they left before, **Restore** it, then **Retry** the invitation step. A separation in People adds
 an **Organization removal**, which also closes the account unless HR unticked that: for a later date the account's end date
-is set at once, and its keys and phones end on the date, by the daily job. Find by
+is set at once, and its keys and phones end on the date, by the daily job. A fixed term that HR set, with no separation, adds
+one some days before it ends, whose steps close the account on the date unless the person is hired on. Those steps wait for you
+when the term had ended before anybody was told, and for someone who may act on the account when it is an administrator's. Find by
 **Organization**, **Kind** (Disable, Organization removal, Restore or Provisioning), **State** and the requested
 dates. States:
 
 - **Scheduled**: the date has not come yet.
-- **Needs attention**: a step failed or a resource waits for a new owner.
+- **Needs attention**: a step failed or a resource waits for a new owner. A step that failed on its date is tried again each
+  day by the daily job, for two weeks; then it waits for you, and you are told.
 - **Completed**: its date has come and no step failed or waits.
-- **Withdrawn**: HR withdrew the separation before its date, and the steps not done are skipped.
+- **Withdrawn**: HR withdrew the separation before its date, or a fixed term was extended or ended by a separation, and the
+  steps not done are skipped. When the account had closed before the term was extended, you are told: **Restore** it. When the
+  employment was ended in Admin instead, you are told that the account stays open: disable it if nobody is to use it.
 
 ### An operation
 
@@ -76,8 +81,10 @@ operator** on a People request, **On the date**, **Failed**, **Skipped**), attem
 
 Lifecycle operations are for identity operators and the Admin administrator, for the staff of the organizations they
 administer. Disabling or restoring an account that also works elsewhere needs instance-wide identity authority. The
-identity operators of the organization are notified when a People hire waits for them. A separation tells those who may act
+identity operators of the organization are notified when a People hire waits for them; when the person has an account and
+also works, or starts later, for another organization, those of them who may give it access, else the members of `ADMIN`.
+A separation tells those who may act
 on the leaver's account: for an administrator's account, or an organization without an identity operator, the members of
 `ADMIN` too. The HR officer reads on the employee's page, beside the separation, that access is still open and whom it waits
-for. No other notice is sent when an operation completes or needs attention: check the
+for. When an organization has no identity operator, the members of `ADMIN` are told in their place. No other notice is sent when an operation completes or needs attention: check the
 Lifecycle tab.

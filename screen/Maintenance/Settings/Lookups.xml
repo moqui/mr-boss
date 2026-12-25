@@ -58,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="lookupFound" from="!!found?.families"/>
+        <set field="canEditLookups" from="!!found?.canEdit"/>
         <set field="familyList" from="found?.families || []"/>
         <set field="values" from="(found?.values || []).map(row =&gt; Object.assign(row, {
                 currentApplicability: (row.applicability || []).filter(applies =&gt; applies.current)}))"/>
@@ -91,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="col-auto">
                         <container-dialog id="AddValueDialog" button-text="Add value" icon="sym_o_add" type="primary" width="560"
-                                title="Add a value to ${family.title || ''}" condition="lookupFound &amp;&amp; !familyFixed">
+                                title="Add a value to ${family.title || ''}" condition="lookupFound &amp;&amp; canEditLookups &amp;&amp; !familyFixed">
                             <!-- hemp: mr-boss:outline/MaintenanceTeams#em4mv -->
                             <form-single name="AddValue" transition="storeLookup" map="newValue">
                                 <field name="enumTypeId"><default-field><hidden/></default-field></field>
@@ -103,6 +104,9 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </container>
                 </container>
+
+                <label type="p" style="m-muted" condition="lookupFound &amp;&amp; !canEditLookups"
+                        text="All organizations share these values. A Maintenance administrator of all of them changes them, with all organizations chosen."/>
 
                 <!-- hemp: mr-boss:outline/MaintenanceTeams#em4mv -->
                 <form-single name="FindLookups" transition="." map="findValues">
@@ -212,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets>
                         </section>
                         <label type="p" style="q-pa-md m-muted" condition="lookupFound &amp;&amp; !values.length"
-                                text="No value yet. Add the first with Add value."/>
+                                text="${canEditLookups &amp;&amp; !familyFixed ? 'No value yet. Add the first with Add value.' : 'No value yet.'}"/>
                         <label type="p" style="q-pa-md text-negative" condition="!lookupFound"
                                 text="These lookups are not available just now."/>
                     </box-body-nopad>

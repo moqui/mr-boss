@@ -612,7 +612,9 @@ function printerIndex(p) {
     }
     return {
         bindingRows: bindings,
-        printerOptions: printers.map(row => ({value: row.networkPrinterId, label: printerTexts.get(row.networkPrinterId)})),
+        printerOptions: printers
+            .filter(ec.resource.script("component://mr-mantle/service/mantle/facility/Printing.js").usable)
+            .map(row => ({value: row.networkPrinterId, label: printerTexts.get(row.networkPrinterId)})),
         purposeOptions: purposes
             .map(row => ({value: row.enumId, label: row.description}))
             .sort((a, b) => a.label.localeCompare(b.label)),

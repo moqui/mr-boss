@@ -97,6 +97,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="createdAtText"><header-field title="When"/><default-field><display/></default-field></field>
                 </form-list>
             </box-body-nopad></container-box>
+            <label type="p" text="${review.ownPostReason}" style="text-warning" condition="review.ownPost"/>
+            <section name="ReviewDecision" condition="!review.ownPost"><widgets>
             <container style="row q-gutter-sm q-mt-sm">
                 <!-- hemp: mr-boss:outline/ForumModeration#ej3kc -->
                 <form-single name="ClaimReview" transition="claimReview">
@@ -119,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="submitButton"><default-field title="Decide"><submit/></default-field></field>
                 <field-layout><field-row-big><field-ref name="decision"/><field-ref name="reason"/><field-ref name="submitButton"/></field-row-big></field-layout>
             </form-single>
+            </widgets></section>
             <!-- hemp: mr-boss:outline/ForumModeration#e027t -->
             <form-single name="AddReviewNote" transition="addReviewNote">
                 <field name="siteId"><default-field><hidden/></default-field></field>

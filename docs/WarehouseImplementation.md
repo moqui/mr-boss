@@ -803,7 +803,8 @@ through `print#ScreenDocument`) to the printer the facility binds for the purpos
 each print in its own transaction, never undoing what was posted; a shipment's labels are its first segment's, refunded ones
 skipped, each printed in turn with its own result (`results`: a failure is named and the others still print); it answers
 `printed`, or the reason (PRINTER_NOT_BOUND,
-PRINTING_UNAVAILABLE when this build has no print client, PRINT_FAILED, NO_LABEL) with the kept print job for a reprint
+PRINTER_UNAVAILABLE for another organization's printer, PRINTING_UNAVAILABLE when this build has no print client,
+PRINT_FAILED, NO_LABEL) with the kept print job for a reprint
 (`printJobId`: `send#PrintJob`). `get#PrinterCapabilities` (PDF yes, ZPL no; the last job's availability), `store#FacilityPrinter`
 (`FACILITY_EDIT`; copies 1 to 20, `fromDate`, `thruDate`, `endNow`). FacilityPrinter gains `copies`, `fromDate`, `thruDate`
 (not in its key: one binding per purpose and facility), and the purposes PtpLotLabel, PtpLocationLabel, PtpCountDocuments.

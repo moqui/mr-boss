@@ -21,7 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
     lifecycle is asked, after the hire commits, for an invitation with BOSS_USERS and BOSS_PEOPLE_SELF; nobody gets a login merely to
     be paid, the user's call). P17: a hire from an accepted offer consumes it, once (its finding says so; a second hire from it is
     refused), and takes the offer's working schedule; the offer asks for no account. P23 review: the offer's approved pay becomes the
-    employment's first salary (Mantle records it; the finding names no amount). -->
+    employment's first salary (Mantle records it; the finding names no amount). The address the invitation goes to is shown, and
+    confirmed when it is the one on the person's record. -->
 <!-- hemp: mr-boss:outline/HireEmployee -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Confirm" default-menu-index="3" menu-image="sym_o_task_alt" menu-image-type="icon">
@@ -41,7 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
                     confirmNewPerson: draft.confirmNewPerson === 'Y', fromDate: draft.fromDate, thruDate: draft.thruDate,
                     departmentPartyId: draft.departmentPartyId, emplPositionId: draft.emplPositionId,
                     managerPartyId: draft.managerPartyId, facilityId: draft.facilityId, reason: String(reason ?? '').trim() || null,
-                    requestAccount: requestAccount === 'Y' || requestAccount === true, operationKey: hireOperationKey,
+                    requestAccount: requestAccount === 'Y' || requestAccount === true,
+                    accountEmail: confirmAccountEmail || null, operationKey: hireOperationKey,
                     employmentOfferId: draft.employmentOfferId || null}).call()
                 if (ec.message.hasError()) return
                 // the draft is done with
@@ -87,13 +89,15 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Position', terms.positionName],
                 ['Manager', terms.managerName],
                 ['Work location', terms.facilityName],
-                ['Work email', hireDraft.workEmail],
+                ['Work email', hireDraft.workEmail || found.accountAddress?.emailAddress],
                 ['Work phone', hireDraft.workPhone]
             ].filter(([, value]) => value).map(([label, value]) => ({label, value}))
             const severityTexts = {error: ec.l10n.localize('Cannot hire'), warning: 'Check', info: 'Note'}
             findingRows = Array.from(found.findings || []).map(row => Object.assign({}, row, {severityText: severityTexts[row.severity] || ''}))
             relationshipRows = Array.from(found.relationships || [])
             canHire = !!found.canHire
+            // the address on record, which HR confirms for the invitation
+            recordedAddress = found.accountAddress?.onRecord ? found.accountAddress.emailAddress : null
             severityColors = {error: 'negative', warning: 'warning', info: 'grey-8'}
         ]]></script>
     </actions>
@@ -157,6 +161,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="Account" tooltip="Admin invites the person to their work email with access to BOSS and their self-service; leave it off for someone who only needs to be paid">
                                     <check><option key="Y" text="Request an account"/></check>
                                 </default-field>
+                            </field>
+                            <field name="confirmAccountEmail">
+                                <conditional-field condition="recordedAddress" title="Invitation" tooltip="The address on the person's record. When it is not theirs, go back and give their work email">
+                                    <check><option key="${recordedAddress}" text="${recordedAddress} is their own address: send the invitation there"/></check>
+                                </conditional-field>
+                                <default-field title=""><hidden/></default-field>
                             </field>
                         </form-single>
                         <label type="p" style="text-negative" condition="!canHire"

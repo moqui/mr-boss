@@ -19,7 +19,8 @@ procedures give the work its checklist. Each person sees only what their role an
 - **Resource approvers** decide booking requests for the rooms and equipment they approve; **resource
   administrators** keep the equipment, facilities, booking policies and blackouts.
 - **Cost readers** see what the work cost: parts, labor at costing rates and outside service, never a person's pay.
-- **Administrators** set the work policy, teams and lookups under Settings.
+- **Administrators** set the work policy, teams and lookups under Settings. All organizations share the lookups' values, so
+  where there are several an administrator of all of them changes them.
 
 Issuing stock, buying and accounting stay with Warehouse, Purchasing and Accounting: a technician who issues parts also
 needs the stock access of that facility.

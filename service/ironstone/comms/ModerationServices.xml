@@ -85,7 +85,8 @@ along with this software (see the LICENSE.md file). If not, see
                     const detail = call('get#Review', {siteId, reviewId: r.reviewId})
                     title = detail.post?.title || 'Post'
                 }
-                return {...r, siteId, title, scope,
+                // a review of the reader's own post says who decides it
+                return {...r, siteId, title, scope, stateText: r.ownPostReason || r.state,
                     createdAtText: r.createdDate == null ? '' : ec.l10n.format(new Date(Number(r.createdDate)), 'yyyy-MM-dd HH:mm')}
             })
         ]]></script></actions>
