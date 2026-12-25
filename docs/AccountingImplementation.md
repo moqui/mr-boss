@@ -320,7 +320,8 @@ What the user sees is in [screen/accounting/Fixed-Assets.md](screen/accounting/F
 account and current rates; rate versions with their state; statements; a statement's detail with its lines over
 `find#SalesTaxLines`) after the tax capability (`taxEdit` or `admin`). Writes go to Mantle's TaxServices; Tax's delete
 checks the capability and the statement's organization before `delete#TaxStatement`; Export is a posted, confirmed
-action, and the detail shows a 1099's taxpayer numbers by their last four digits only. AccountingPreferences sets the
+action, and the detail shows a 1099's taxpayer numbers by their last four digits only. The list, the detail and Tax's delete are of
+sales tax and 1099 statements; an employee's wage statement is not found there. AccountingPreferences sets the
 organization's sales tax gateway. The choices `taxGeos`, `stores`,
 `taxPeriods` (the organization's fiscal periods that have begun, latest first) and `enum:TaxAuthorityType` are in
 `Accounting.js`. The Tax area authorizes BOSS_ACCOUNTING_TAX and BOSS_ACCOUNTING_ADMIN only. The demo
