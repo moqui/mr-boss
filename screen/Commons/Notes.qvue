@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <q-banner v-if="conflict" dense rounded class="q-mb-sm" :class="dark ? 'bg-grey-9' : 'bg-orange-1'">
                     <template v-slot:avatar><q-icon name="sym_o_warning" color="warning"></q-icon></template>
-                    {{conflict}}. {{t('Your text is kept here and not saved.')}}
+                    {{conflict}}. {{t('Your text is kept here and not saved.')}} {{t('Saving yours anyway takes out what others wrote since.')}}
                     <template v-slot:action>
                         <q-btn flat dense no-caps color="primary" :label="t('Load the saved text')" @click="reloadNote(true)"></q-btn>
                         <q-btn flat dense no-caps color="negative" :label="t('Save mine anyway')" @click="saveNow(null, true)"></q-btn>

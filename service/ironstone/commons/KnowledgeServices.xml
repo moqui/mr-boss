@@ -595,33 +595,33 @@ along with this software (see the LICENSE.md file). If not, see
                 pageText = versionName ? ec.resource.getLocationReference(pageRef.location).getText() : null
             } else {
                 const current = ref.exists && pageRef.supportsVersion() ? (pageRef.getCurrentVersion()?.versionName ?? null) : null
-                if (baseVersionName && !force && current && current !== baseVersionName) {
-                    const change = ec.resource.getLastChange(pageRef.location)
-                    const account = change?.userId ? ec.entity.find('moqui.security.UserAccount').condition('userId', change.userId).useCache(true).disableAuthz().one() : null
+                const opened = force ? null : baseVersionName || null
+                // the text stays with the editor, which asks what to do, as of a version of someone else's
+                const refuse = (text) => {
                     conflict = true
-                    currentVersionName = current
-                    conflictText = ec.resource.expand('${name} saved this page since you opened it', '', {name: account ? (account.userFullName || account.username) : L('Someone')})
-                    wikiPageId = ref.wikiPageId
-                    wikiSpaceId = ref.wikiSpaceId
-                    pagePath = ref.pagePath
-                    return
-                }
-                // in a transaction of its own with a baseText, whose refusal is answered as a conflict: it would undo the caller's
-                const saved = ec.service.sync().name('org.moqui.resource.WikiServices.update#WikiPage').parameters({wikiSpaceId: ref.wikiSpaceId,
-                    wikiPageId: ref.wikiPageId || null, pagePath: path || null, pageName: name,
-                    parentPath: path.includes('/') ? path.substring(0, path.lastIndexOf('/')) : null, pageText: pageText ?? '', versionNote: note,
-                    baseText: baseText ?? null}).requireNewTransaction(baseText != null).call()
-                if (ec.message.hasError()) {
-                    if (baseText == null) return
-                    // the lines someone else changed too: the editor asks what to do, as of a version of theirs
-                    conflict = true
-                    conflictText = ec.message.getErrorsString()
-                    ec.message.clearErrors()
+                    conflictText = text
                     currentVersionName = current
                     wikiPageId = ref.wikiPageId
                     wikiSpaceId = ref.wikiSpaceId
                     pagePath = path
-                    return
+                }
+                if (opened && current && current !== opened) {
+                    const change = ec.resource.getLastChange(pageRef.location)
+                    const account = change?.userId ? ec.entity.find('moqui.security.UserAccount').condition('userId', change.userId).useCache(true).disableAuthz().one() : null
+                    return refuse(ec.resource.expand('${name} saved this page since you opened it', '', {name: account ? (account.userFullName || account.username) : L('Someone')}))
+                }
+                // in a transaction of its own, as a refusal that is answered as a conflict would undo the caller's
+                const saved = ec.service.sync().name('org.moqui.resource.WikiServices.update#WikiPage').parameters({wikiSpaceId: ref.wikiSpaceId,
+                    wikiPageId: ref.wikiPageId || null, pagePath: path || null, pageName: name,
+                    parentPath: path.includes('/') ? path.substring(0, path.lastIndexOf('/')) : null, pageText: pageText ?? '', versionNote: note,
+                    baseText: baseText ?? null, baseVersionName: opened}).requireNewTransaction(!!ref.wikiPageId).call()
+                if (ec.message.hasError()) {
+                    // any other error is one: the editor keeps its text and what that was made from, and tries again
+                    if (!saved?.conflict) return
+                    // without its period, as the editor's words come after it
+                    const text = String(ec.message.getErrorsString()).trim().replace(/\.$/, '')
+                    ec.message.clearErrors()
+                    return refuse(text)
                 }
                 wikiPageId = saved.wikiPageId || ref.wikiPageId
                 wikiSpaceId = ref.wikiSpaceId

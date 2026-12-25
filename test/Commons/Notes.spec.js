@@ -158,6 +158,26 @@ feature("a note saved while others' text is in no version yet has that too, and 
     },
 })
 
+// A conflict stops the text area's saves and asks its user: any other error is one, and the text area tries again.
+feature("a note's save that fails for anything but another's change is an error and no conflict", {
+    when() {
+        const wikiPageId = post("createNote", { title: `Spec failed note ${RUN}` }).json.wikiPageId
+        const write = bytes => sys(() => {
+            const info = ec.service.sync().name("org.moqui.resource.WikiServices.get#WikiPageInfoById").parameters({ wikiPageId }).call()
+            ec.resource.getLocationReference(info.pageLocation).putBytes(new Uint8Array(bytes))
+        })
+        // a file that is there and cannot be read as text
+        write([0xff, 0xfe, 0x41])
+        const failed = post("saveNote", { wikiPageId, pageText: "Mine\n", baseText: "Before\n" })
+        write([0x41])
+        return { failed }
+    },
+    then({ failed }) {
+        failed.errors.includes("not read")
+        !failed.json?.conflict
+    },
+})
+
 feature("pin, tags and a linked request on a note; the list follows", {
     when() {
         const pinned = post("setPinned", { wikiPageId: made.noteId, pinned: "true" })
