@@ -26,7 +26,8 @@ other areas open by role:
   the orders of their stores, with amounts and payments, and the carts, returns, customers and cases that go with them, and
   change none of the orders.
 - A **merchandiser** keeps the assortment, categories, reviews and the sites' navigation; a **designer** edits themes
-  and pages; a **theme developer** also edits template source; a **publisher** publishes the assortment, pages and
+  and pages; a **theme developer** also edits template source, and imports the first time a theme that comes with source
+  of its own (another instance's export, a copy of the starter); a **publisher** publishes the assortment, pages and
   themes. Editing never includes publishing.
 - A **store operator** works the orders and carts and sends cart recovery reminders; a **subscription operator** works
   orders and subscriptions; a **channel operator** works integrations and feeds. The manager and these operators open
