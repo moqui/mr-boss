@@ -8,10 +8,10 @@ see the project or are on the request.
 
 ### The list
 
-The views are My requests, Awaiting sourcing (approved with something left to source), Due and, for everyone but a
-requester, All. Each row shows the requester, organization, facility, due date, status, approval, the number of
-lines, what is sourced of what was approved, and what is left to source. Buyers select rows and choose **Source** to
-source them together.
+The views are My requests, My open requests (those not completed or cancelled), Awaiting sourcing (approved with
+something left to source), Due and, for everyone but a requester, All. Each row shows the requester, organization,
+facility, due date, status, approval, the number of lines, what is sourced of what was approved, and what is left to
+source. Buyers select rows and choose **Source** to source them together.
 
 ### Filing a request
 

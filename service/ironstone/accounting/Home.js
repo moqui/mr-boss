@@ -98,31 +98,32 @@ function moneyCards(scope, counts, findings) {
         })
 }
 
-// MyFinanceWork: each source the user works on, with its count and the list that resolves it. A source that fails is
-// listed as unavailable; one with nothing waiting is left out. The close is a link to the last ended open month's
-// checklist, without a count, since the checklist runs every close check. Production runs awaiting their cost close are
-// Manufacturing's queue (ironstone.accounting.ProductionCostServices.find#CostCloseQueue, impl-manufacturing P15).
+// MyFinanceWork: each source the user works on, by its key, with its state (ok, zero or failed), its count and the list
+// that resolves it. Home lists those that are not zero, and one that failed as unavailable. The close is a link to the last
+// ended open month's checklist, without a count, since the checklist runs every close check. Production runs awaiting their
+// cost close are Manufacturing's queue (ironstone.accounting.ProductionCostServices.find#CostCloseQueue, impl-manufacturing P15).
 const LIMIT = 2000
 const openStatus = () => {
     const cf = ec.entity.conditionFactory
     return cf.makeCondition([cf.makeCondition("isPosted", "is-null", null), cf.makeCondition("isPosted", "equals", "N")], "or")
 }
-function work(scope) {
+function work(scope, openMonth) {
     const org = scope.organizationPartyId
     const c = scope.capabilities
     const links = scope.sharedLinks
     const rows = []
     // read answers {count} (a number, or null for a link without one), or nothing when the source has nothing waiting
-    const source = (title, path, parameters, read) => {
+    const source = (key, title, path, parameters, read) => {
         let found
         try {
-            found = read()
-            if (!found || found.count === 0) return
+            found = read() || {count: 0}
         } catch (error) {
             ec.logger.error("Accounting Home work " + title + ": " + error.message)
             found = {count: undefined, unavailable: true}
         }
         rows.push({
+            key,
+            state: found.unavailable ? "failed" : found.count === 0 ? "zero" : "ok",
             title: found.title || ec.l10n.localize(title),
             count: found.count ?? null,
             // a count from a read that could not check everything is marked as at least that many
@@ -140,16 +141,30 @@ function work(scope) {
         return {count: found.recordsCount, incomplete: !!found.incomplete}
     }
     if (c.approve)
-        source("Bills awaiting approval", links["Payables/Bills"], {organizationPartyId: org, queue: "review"}, () => bills("review"))
+        source(
+            "billsReview",
+            "Bills awaiting approval",
+            links["Payables/Bills"],
+            {organizationPartyId: org, queue: "review"},
+            () => bills("review")
+        )
     if (c.apRead || c.holdRelease)
-        source("Bills on hold", links["Payables/Bills"], {organizationPartyId: org, queue: "held"}, () => bills("held"))
+        source("billsHeld", "Bills on hold", links["Payables/Bills"], {organizationPartyId: org, queue: "held"}, () =>
+            bills("held")
+        )
     if (c.glPost)
-        source("Journal batches with entries that did not post", links["GeneralLedger/JournalBatches"], {organizationPartyId: org}, () => ({
-            count: failedBatches(org)
-        }))
+        source(
+            "journalBatchesFailed",
+            "Journal batches with entries that did not post",
+            links["GeneralLedger/JournalBatches"],
+            {organizationPartyId: org},
+            () => ({
+                count: failedBatches(org)
+            })
+        )
     if (c.fiscalClose)
-        source("Close the last month", links["PeriodClose/PeriodCloseDetail"], {organizationPartyId: org}, () => {
-            const period = lastOpenMonth(org)
+        source("closeMonth", "Close the last month", links["PeriodClose/PeriodCloseDetail"], {organizationPartyId: org}, () => {
+            const period = openMonth()
             if (!period) return null
             return {
                 title: ec.resource.expand(ec.l10n.localize("Close ${periodTitle}"), "", {
@@ -160,13 +175,26 @@ function work(scope) {
             }
         })
     if (c.glPost || policy.lib.access.has("PRODUCTION_COST_POST"))
-        source("Production runs awaiting cost close", links["Inventory/ProductionCostClose"], {organizationPartyId: org}, () => ({
-            count: probe("ironstone.accounting.ProductionCostServices.find#CostCloseQueue", {organizationPartyId: org}).queueCount
-        }))
+        source(
+            "costClose",
+            "Production runs awaiting cost close",
+            links["Inventory/ProductionCostClose"],
+            {organizationPartyId: org},
+            () => ({
+                count: probe("ironstone.accounting.ProductionCostServices.find#CostCloseQueue", {organizationPartyId: org})
+                    .queueCount
+            })
+        )
     if (c.arRead || c.arEdit)
-        source("Collection follow-ups assigned to you", links["Receivables/Collections"], {organizationPartyId: org}, () => ({
-            count: followUps(org)
-        }))
+        source(
+            "collectionFollowUps",
+            "Collection follow-ups assigned to you",
+            links["Receivables/Collections"],
+            {organizationPartyId: org},
+            () => ({
+                count: followUps(org)
+            })
+        )
     return rows
 }
 // Open batches of the organization holding both posted entries and entries left unposted: a batch run that named failures.
@@ -206,7 +234,12 @@ function lastOpenMonth(org) {
         policy
             .find("mantle.party.time.TimePeriod", {partyId: org, timePeriodTypeId: "FiscalMonth"})
             .condition("thruDate", "less", lib.today())
-            .condition(cf.makeCondition([cf.makeCondition("isClosed", "is-null", null), cf.makeCondition("isClosed", "equals", "N")], "or"))
+            .condition(
+                cf.makeCondition(
+                    [cf.makeCondition("isClosed", "is-null", null), cf.makeCondition("isClosed", "equals", "N")],
+                    "or"
+                )
+            )
             .orderBy("-fromDate")
             .limit(1)
             .list()[0] || null
@@ -261,7 +294,8 @@ function summary(parameters) {
         unmatched: null,
         unpostedDocuments: null,
         unpostedPeriodId: null,
-        currencyUomId: null
+        currencyUomId: null,
+        openMonth: null
     }
     const findings = []
     if (c.reportRead || c.glPost) ledgerCounts(scope, counts, findings)
@@ -278,7 +312,23 @@ function summary(parameters) {
     // in the session's zone, named: an account with no zone of its own reads in the server's, which need not be the
     // reader's (ACC-UI-002)
     counts.asOf = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd HH:mm") + (ec.user.timeZone ? " " + ec.user.timeZone : "")
-    return {summary: counts, findings, workRows: scope.organizationPartyId ? work(scope) : []}
+    // read once, for the summary and for the user's work
+    let month
+    const openMonth = () => (month === undefined ? (month = lastOpenMonth(scope.organizationPartyId)) : month)
+    if (scope.organizationPartyId && c.fiscalClose)
+        try {
+            const period = openMonth()
+            counts.openMonth = period && {
+                timePeriodId: period.timePeriodId,
+                periodName: period.periodName || null,
+                thruDate: period.thruDate
+            }
+        } catch (error) {
+            ec.logger.error("Accounting Home open month: " + error.message)
+            findings.push(ec.l10n.localize("The month to close is unavailable"))
+        }
+    const workSources = scope.organizationPartyId ? work(scope, openMonth) : []
+    return {summary: counts, findings, workSources, workRows: workSources.filter(row => row.state !== "zero")}
 }
 
 const operations = {summary}

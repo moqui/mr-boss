@@ -274,12 +274,13 @@ feature("Home shows the money cards and the work waiting for the user", {
     when() {
         return {
             admin: as("finance.admin", () => helper().call("ironstone.accounting.HomeServices.get#Summary", {organizationPartyId: org})),
+            clerk: as("finance.read", () => helper().call("ironstone.accounting.HomeServices.get#Summary", {organizationPartyId: org})),
             zone: as("finance.admin", () => String(ec.user.timeZone || "")),
             page: as("finance.admin", () => helper().page("Home", {}, "html")),
             reader: as("finance.read", () => helper().page("Home", {}, "html"))
         }
     },
-    then({admin, zone, page, reader}) {
+    then({admin, clerk, zone, page, reader}) {
         admin.summary.arDue != null
         admin.summary.apDue != null
         admin.summary.bankBalance != null
@@ -287,6 +288,17 @@ feature("Home shows the money cards and the work waiting for the user", {
         // the as-of time names its zone (ACC-UI-002)
         zone != "" && admin.summary.asOf.endsWith(" " + zone)
         admin.workRows.some(row => row.title == "Bills awaiting approval")
+        // each source by its key, which no language changes; Home lists those with something waiting, the sources keep the rest
+        const sources = Array.from(admin.workSources),
+            shown = Array.from(admin.workRows).map(row => row.key)
+        sources.map(row => row.key) == ["billsReview", "billsHeld", "journalBatchesFailed", "closeMonth", "costClose", "collectionFollowUps"]
+        sources.every(row => row.state == (row.count === 0 || (row.key == "closeMonth" && !admin.summary.openMonth) ? "zero" : "ok"))
+        shown == sources.filter(row => row.state != "zero").map(row => row.key)
+        shown.includes("billsReview") && shown.length < sources.length
+        // the month to close is the one its work row opens, and only for who closes
+        const close = sources.find(row => row.key == "closeMonth")
+        (admin.summary.openMonth?.timePeriodId ?? null) == (close.state == "ok" ? close.linkParameters.timePeriodId : null)
+        clerk.summary.openMonth == null
         page.errors == []
         page.output.includes("Receivables due")
         page.output.includes("Your work")

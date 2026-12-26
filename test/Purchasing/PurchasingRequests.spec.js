@@ -39,6 +39,12 @@ spec({
     setupSpec() {
         state.requesterRequestId = submittedRequest(users.requester, "Spec requester gloves")
         state.buyerRequestId = submittedRequest(users.buyer, "Spec buyer tape")
+        state.cancelledRequestId = submittedRequest(users.buyer, "Spec buyer cancelled")
+        asUser(
+            users.buyer,
+            () => invoke(R + "cancel#PurchaseRequest", {requestId: state.cancelledRequestId, reason: "Not needed"}),
+            false
+        )
     },
     cleanupSpec() {
         ec.message.clearErrors()
@@ -52,10 +58,11 @@ feature("Requests: a requester lists their own requests only, a buyer the organi
         const requester = asUser(users.requester, () => idsOf(invoke(S + "find#PurchaseRequests", {pageSize: 100})))
         const buyerAll = asUser(users.buyer, () => idsOf(invoke(S + "find#PurchaseRequests", {pageSize: 100})))
         const buyerMine = asUser(users.buyer, () => idsOf(invoke(S + "find#PurchaseRequests", {view: "mine", pageSize: 100})))
+        const buyerMineOpen = asUser(users.buyer, () => idsOf(invoke(S + "find#PurchaseRequests", {view: "mineOpen", pageSize: 100})))
         const sourcing = asUser(users.buyer, () => invoke(S + "find#PurchaseRequests", {view: "sourcing", pageSize: 100}))
         const demo = (sourcing.requestRows || []).find(row => row.requestId == ids.requestId) || {}
         const rendered = asUser(users.buyer, () => page("Requests/PurchaseRequests", {view: "sourcing"}, "html"))
-        return {requester, buyerAll, buyerMine, sourcing: idsOf(sourcing), demo, rendered}
+        return {requester, buyerAll, buyerMine, buyerMineOpen, sourcing: idsOf(sourcing), demo, rendered}
     },
     then(r) {
         r.requester.includes(state.requesterRequestId)
@@ -65,6 +72,10 @@ feature("Requests: a requester lists their own requests only, a buyer the organi
         r.buyerAll.includes(state.buyerRequestId)
         r.buyerMine.includes(state.buyerRequestId)
         !r.buyerMine.includes(state.requesterRequestId)
+        r.buyerMine.includes(state.cancelledRequestId)
+        r.buyerMineOpen.includes(state.buyerRequestId)
+        !r.buyerMineOpen.includes(state.cancelledRequestId)
+        !r.buyerMineOpen.includes(state.requesterRequestId)
         r.sourcing.includes(ids.requestId)
         !r.sourcing.includes(state.buyerRequestId)
         r.demo.remainingText == "12"

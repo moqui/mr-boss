@@ -295,6 +295,168 @@ function facilityLocations(p) {
     })
 }
 
+// ===== get#LocationMap =====
+const mapLimit = 3000
+// stock that is there and is held back from use and sale
+const heldStatuses = ["AstOnHold", "AstQuarantine", "AstMorgue", "AstDefective"]
+const endedCounts = ["PIComplete", "PICancelled"]
+
+// The rows of a list by the value of a field: a Map of lists; those without one are under "".
+function rowsBy(list, field) {
+    const groups = new Map()
+    for (const row of list) {
+        const key = row[field] || ""
+        if (!groups.has(key)) groups.set(key, [])
+        groups.get(key).push(row)
+    }
+    return groups
+}
+// The facility's stock on hand by location, product and status, in one query: the stock Inventory's Assets lists.
+const stockGroups = facilityId =>
+    Array.from(
+        find("mantle.product.asset.AssetSummaryView")
+            .condition("facilityId", facilityId)
+            .condition(
+                anyOf([
+                    factory().makeCondition("assetTypeEnumId", "in", stockAssetTypes),
+                    factory().makeCondition("assetTypeEnumId", "is-null", null)
+                ])
+            )
+            .havingCondition(factory().makeCondition("quantityOnHandTotal", "greater", 0))
+            .selectField("locationSeqId,productId,amountUomId,statusId,quantityOnHandTotal")
+            .list()
+    )
+// How many reservations not issued (open picks) each location has.
+function openPicks(facilityId) {
+    const picks = new Map()
+    for (const {locationSeqId} of find("mantle.product.issuance.AssetAndReservation")
+        .condition("facilityId", facilityId)
+        .condition("quantityNotIssued", "greater", 0)
+        .selectField("assetReservationId,locationSeqId")
+        .list())
+        picks.set(locationSeqId, (picks.get(locationSeqId) || 0) + 1)
+    return picks
+}
+// How many open counts a location is in: those with a line there, and those planned for it, its area or its type. A count
+// planned by product, or for the whole facility, says nothing of a location until it has lines.
+function openCounts(facilityId) {
+    const open = Array.from(
+        find("mantle.product.asset.PhysicalInventoryAndCount")
+            .condition("facilityId", facilityId)
+            .condition(
+                anyOf([
+                    factory().makeCondition("statusId", "is-null", null),
+                    factory().makeCondition("statusId", "not-in", endedCounts)
+                ])
+            )
+            .selectField("physicalInventoryId,scopeLocationSeqId,scopeAreaId,scopeLocationTypeEnumId")
+            .list()
+    )
+    const lines = open.length
+        ? find("mantle.product.asset.PhysicalInventoryCount")
+              .condition(
+                  "physicalInventoryId",
+                  "in",
+                  open.map(count => count.physicalInventoryId)
+              )
+              .condition("facilityId", facilityId)
+              .selectField("physicalInventoryId,locationSeqId")
+              .distinct(true)
+              .list()
+        : []
+    const lined = rowsBy(lines, "locationSeqId")
+    const planned = open.filter(count => count.scopeLocationSeqId || count.scopeAreaId || count.scopeLocationTypeEnumId)
+    const holds = (count, location) =>
+        [
+            [count.scopeLocationSeqId, location.locationSeqId],
+            [count.scopeAreaId, location.areaId],
+            [count.scopeLocationTypeEnumId, location.locationTypeEnumId]
+        ].every(([scope, value]) => !scope || scope === value)
+    return location =>
+        new Set(
+            (lined.get(location.locationSeqId) || [])
+                .concat(planned.filter(count => holds(count, location)))
+                .map(count => count.physicalInventoryId)
+        ).size
+}
+// How much of a location's capacity its stock takes, by Mantle's rule of measuring stock in the location's unit (get#Capacity
+// reads each location by itself, which a map of thousands cannot); null for stock with no measure in that unit.
+function capacityUse(productIds) {
+    const {measure, measureReads} = ec.resource.script("component://mr-mantle/service/mantle/facility/Putaway.js")
+    const reads = measureReads(productIds)
+    const each = new Map()
+    return (location, groups) => {
+        let used = toDecimal(0)
+        for (const {productId, amountUomId, quantityOnHandTotal} of groups) {
+            const key = productId + " " + location.capacityUomId
+            if (!each.has(key)) each.set(key, measure({productId, amountUomId}, 1, location.capacityUomId, reads).amount ?? null)
+            if (each.get(key) == null) return null
+            used = used.add(each.get(key).multiply(quantityOnHandTotal))
+        }
+        return used
+    }
+}
+const sumOf = (list, field) => list.reduce((sum, row) => sum.add(row[field] ?? 0), toDecimal(0))
+
+// get#LocationMap: every location of the facility at once, each with its address, what it holds and the open work there, in a few
+// queries whatever the number of locations, and one more for each thousand products whose weight or volume is measured. Picks and
+// counts are null for a user the Picking or the Counts area is closed to, so the map is no way around either.
+function locationMap(p) {
+    const {userScope, facility} = facilityOf(p)
+    const {facilityId} = facility
+    const build = () =>
+        p.includeClosed === true
+            ? find("mantle.facility.FacilityLocation").condition("facilityId", facilityId)
+            : openLocationsOf(facilityId)
+    const limit = Math.max(1, Math.min(mapLimit, Number(p.limit) || mapLimit))
+    const found = Array.from(
+        build()
+            .orderBy("areaId,aisleId,sectionId,levelId,positionId,locationSeqId")
+            .limit(limit + 1)
+            .list()
+    )
+    const canPick = warehouse.pickingAreaOpen(userScope)
+    const canCount = warehouse.countAreaOpen(userScope)
+    const stock = rowsBy(stockGroups(facilityId), "locationSeqId")
+    const picks = canPick ? openPicks(facilityId) : null
+    const countsAt = canCount ? openCounts(facilityId) : null
+    const measured = found.filter(location => location.capacity != null && stock.has(location.locationSeqId))
+    const usedAt = capacityUse(measured.flatMap(location => stock.get(location.locationSeqId).map(({productId}) => productId)))
+    return {
+        locations: found.slice(0, limit).map(location => {
+            const groups = stock.get(location.locationSeqId) || []
+            const closed = isClosed(location)
+            return {
+                locationSeqId: location.locationSeqId,
+                description: location.description || "",
+                locationTypeEnumId: location.locationTypeEnumId,
+                areaId: location.areaId,
+                aisleId: location.aisleId,
+                sectionId: location.sectionId,
+                levelId: location.levelId,
+                positionId: location.positionId,
+                closed,
+                products: new Set(groups.map(group => group.productId)).size,
+                onHand: sumOf(groups, "quantityOnHandTotal"),
+                held: sumOf(
+                    groups.filter(group => heldStatuses.includes(group.statusId)),
+                    "quantityOnHandTotal"
+                ),
+                picks: canPick ? picks.get(location.locationSeqId) || 0 : null,
+                counts: canCount ? countsAt(location) : null,
+                capacity: closed ? null : location.capacity,
+                capacityUomId: location.capacityUomId,
+                used: closed || location.capacity == null ? null : usedAt(location, groups)
+            }
+        }),
+        more: found.length > limit ? build().count() - limit : 0,
+        unplacedProducts: new Set((stock.get("") || []).map(group => group.productId)).size,
+        canPick,
+        canCount,
+        canEdit: capabilitiesOf(userScope, facility.ownerPartyId).canEdit
+    }
+}
+
 // get#FacilityProducts: the facility's product policies (ProductFacility, a page at a time, searched by product id or
 // name) and the product location policies (ProductFacilityLocation).
 function facilityProducts(p) {
@@ -484,7 +646,11 @@ function equipment(p) {
             .condition("supersededByUnavailabilityId", "is-null", null)
             .count() > 0
     const reading = Array.from(
-        find("mantle.product.maintenance.AssetMeter").condition("assetId", asset.assetId).orderBy("-readingDate,assetMeterId").limit(1).list()
+        find("mantle.product.maintenance.AssetMeter")
+            .condition("assetId", asset.assetId)
+            .orderBy("-readingDate,assetMeterId")
+            .limit(1)
+            .list()
     )[0]
     let bookRows = []
     if (!!userScope.capabilities.financialRead) {
@@ -678,7 +844,16 @@ function choices(p) {
     return {options: sources[p.choice]()}
 }
 
-const operations = {facilities, facilityDetail, facilityLocations, facilityProducts, facilitySchedule, equipment, choices}
+const operations = {
+    facilities,
+    facilityDetail,
+    facilityLocations,
+    locationMap,
+    facilityProducts,
+    facilitySchedule,
+    equipment,
+    choices
+}
 ;({
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown facility read " + op)

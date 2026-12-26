@@ -22,6 +22,7 @@ const dueDays = 7
 const dayMs = 24 * 60 * 60 * 1000
 const views = {
     mine: {label: "My requests"},
+    mineOpen: {label: "My open requests", statuses: openStatuses},
     sourcing: {label: "Awaiting sourcing", statuses: ["ReqInProgress"], sourcing: true},
     due: {label: "Due", statuses: openStatuses, due: true},
     all: {label: "All"}
@@ -143,7 +144,10 @@ function findRequests(p) {
     const definition = views[view]
     const found = requestsInScope(
         userScope,
-        Object.assign({}, p, {statuses: definition.statuses, mine: view === "mine" || !userScope.capabilities.listRead})
+        Object.assign({}, p, {
+            statuses: definition.statuses,
+            mine: ["mine", "mineOpen"].includes(view) || !userScope.capabilities.listRead
+        })
     )
     const truncated = found.length > readLimit
     let list = found.slice(0, readLimit)

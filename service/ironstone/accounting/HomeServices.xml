@@ -16,15 +16,20 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="Summary" allow-remote="false">
         <description>The Home of the active organization (design-accounting §3): the ledger counts, the money cards
             (receivables due and overdue and payables due as of today, the bank balance and open bank lines, unposted
-            documents of the fiscal year) and the setup findings the user may read, and the user's work (MyFinanceWork):
-            bills awaiting approval or on hold, journal batches with entries that did not post, the close of the last
-            ended open month (a link, without a count) and collection follow-ups. A figure that cannot be read is null and named in the findings,
-            never zero.</description>
+            documents of the fiscal year, and openMonth, the last ended month not closed, for a user who closes) and the
+            setup findings the user may read, and the user's work (MyFinanceWork): bills awaiting approval or on hold,
+            journal batches with entries that did not post, the close of the last ended open month (a link, without a count),
+            production runs awaiting their cost close and collection follow-ups. A figure that cannot be read is null and
+            named in the findings, never zero.</description>
         <implements service="ironstone.accounting.AccessServices.define#Parameters"/>
         <out-parameters>
             <parameter name="summary" type="Map"/>
             <parameter name="findings" type="List"/>
-            <parameter name="workRows" type="List"/>
+            <parameter name="workRows" type="List"><description>The work with something waiting or that could not be read, each
+                {key, state, title, count, countText, path, linkParameters}: key is stable where the title is translated, state
+                ok or failed</description></parameter>
+            <parameter name="workSources" type="List"><description>All of the user's work in the same shape, state zero where
+                nothing waits</description></parameter>
         </out-parameters>
         <actions>
             <set field="module" value="component://mr-boss/service/ironstone/accounting/Home.js"/>
@@ -32,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="summary" from="screenContext.summary"/>
             <set field="findings" from="screenContext.findings"/>
             <set field="workRows" from="screenContext.workRows"/>
+            <set field="workSources" from="screenContext.workSources"/>
         </actions>
     </service>
     <service verb="get" noun="TodayItems" allow-remote="false">

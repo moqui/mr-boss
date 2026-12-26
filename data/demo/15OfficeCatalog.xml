@@ -87,6 +87,23 @@
     <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_AF11" productStoreProductId="BOSS_PUB_ZIZI_AF11" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="6"/>
 
+    <!-- Sizes, each in the unit its maker gives: the terminal packed and unpacked, the tube kit packed with its length in feet, one
+        carrier of the set as a round thing, and the filter. -->
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_MX76_SW" productId="ZIZI_MX76" uomDimensionTypeId="ShippingWidth" value="22" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_MX76_SD" productId="ZIZI_MX76" uomDimensionTypeId="ShippingDepth" value="18" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_MX76_SH" productId="ZIZI_MX76" uomDimensionTypeId="ShippingHeight" value="20" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_MX76_W" productId="ZIZI_MX76" uomDimensionTypeId="Width" value="17" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_MX76_D" productId="ZIZI_MX76" uomDimensionTypeId="Depth" value="14" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_MX76_H" productId="ZIZI_MX76" uomDimensionTypeId="Height" value="15.5" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_RT12_SW" productId="ZIZI_RT12" uomDimensionTypeId="ShippingWidth" value="4.25" uomId="LEN_ft"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_RT12_SD" productId="ZIZI_RT12" uomDimensionTypeId="ShippingDepth" value="9" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_RT12_SH" productId="ZIZI_RT12" uomDimensionTypeId="ShippingHeight" value="9" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_MC03_A" productId="ZIZI_MC03" uomDimensionTypeId="Diameter" value="9" uomId="LEN_cm"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_MC03_H" productId="ZIZI_MC03" uomDimensionTypeId="Height" value="23" uomId="LEN_cm"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_AF11_W" productId="ZIZI_AF11" uomDimensionTypeId="Width" value="120" uomId="LEN_mm"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_AF11_D" productId="ZIZI_AF11" uomDimensionTypeId="Depth" value="40" uomId="LEN_mm"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="ZIZI_AF11_H" productId="ZIZI_AF11" uomDimensionTypeId="Height" value="95" uomId="LEN_mm"/>
+
     <!-- Store-specific art takes precedence over the shared demo thumbnails. -->
     <mantle.product.ProductContent productContentId="ZIZI_ART_MAIL" productId="ZIZI_MX76" productStoreId="POPC_DEFAULT"
             productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
