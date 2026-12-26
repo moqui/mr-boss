@@ -39,6 +39,10 @@ alerts are paused, at once or on the date the access ends, and wait for a new ow
 until its new owner resumes it.
 Personal drives, calendars, contact books and mail accounts are never handed on.
 
+The links by which anyone could read the person's calendars end with the account, whoever closes it: here, by an end date that
+comes, or anywhere else in Admin. A lock for a while after wrong passwords closes nothing. An account you restore has no links
+until the person makes new ones. A person who has another account that is open keeps them.
+
 A separation in People does the same for its operation, by itself: what the person owns is looked up when HR records it, and
 again on its date for what they got since. You can hand each thing on from then on, before the date or after it, also once
 the account is closed. Schedules and alerts pause once the date has come and the access is ended. What waits is looked at

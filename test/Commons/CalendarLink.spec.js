@@ -3,9 +3,9 @@
 // makes it, with what it shows, a password and a last day, changes it, gives it a new address and ends it, and a visitor reads
 // what it says; no message holds its address. Whose it is: another manager of a person's calendar sees that it is there and ends
 // it, and is refused its address and a change; who may only edit is refused all of it; whoever manages an organization's calendar
-// makes its link; a calendar handed to a new owner has no link until they make one. What the page and an agent's render of it hold is
-// CalendarSettings'; the public page PublishedCalendar's; the link's own rules Mantle's CalendarServices'. Standalone, with calendars
-// and accounts of its own.
+// makes its link; a calendar handed to a new owner has no link until they make one; and the links of a person end with their
+// account, closed for good, not while it is locked. What the page and an agent's render of it hold is CalendarSettings'; the public
+// page PublishedCalendar's; the link's own rules Mantle's CalendarServices'. Standalone, with calendars and accounts of its own.
 // Run: ./moq test mr-boss --spec CalendarLink
 const commons = "component://mr-boss/screen/Commons.xml"
 const C = "ironstone.commons.CalendarServices."
@@ -13,6 +13,7 @@ const run = String(Date.now()).slice(-7)
 const calendars = {}
 let organizationId
 let userIds
+let closers
 
 const sys = action => {
     const wasDisabled = ec.artifactExecution.disableAuthz()
@@ -118,6 +119,17 @@ spec({
                 toPartyId: organizationId,
                 fromDate: 0
             })
+            closers = {closing: account("Closing"), second: account("Second")}
+            calendar("closing", closers.closing.partyId, [])
+            calendar("closingClub", organizationId, [[closers.closing, "CalpManage"]])
+            as(closers.closing.username, () =>
+                call("mantle.work.EventServices.create#Event", {
+                    calendarId: calendars.closing,
+                    workEffortName: "Rehearsal",
+                    estimatedStartDate: Date.UTC(2031, 2, 13, 17),
+                    estimatedCompletionDate: Date.UTC(2031, 2, 13, 18)
+                })
+            )
             userIds = {manager: manager.userId, editor: editor.userId}
             calendars.manager = manager.username
             calendars.editor = editor.username
@@ -263,5 +275,63 @@ feature("a calendar handed to a new owner has no link in their Settings, and the
         own.to.link == null && own.to.may && own.to.made
         club.from.linked && club.from.transferred
         club.to.link == null && club.to.may && club.to.made
+    }
+})
+
+feature("the links of a person's calendars end when their account is closed for good, not while it is locked, and an account opened again makes new ones", {
+    when() {
+        const account = fields => sys(() => call("update#moqui.security.UserAccount", fields))
+        const asOwner = (who, action) => as(who.username, () => sys(action))
+        const linkOf = (who, calendarId) => {
+            asOwner(who, () => call(C + "store#CalendarLink", {calendarId, permissionEnumId: "CalpView"}))
+            return as(who.username, () => pathOf(calendarId))
+        }
+        const {closing, second} = closers
+        const calendarId = calendars.closing
+        const first = linkOf(closing, calendarId)
+        const club = linkOf(closing, calendars.closingClub)
+        const {userId} = closing
+        const out = {open: visit(first)}
+        // as failed sign-ins leave it
+        account({userId, disabled: "Y", disabledDateTime: ec.user.nowTimestamp})
+        out.locked = visit(first)
+        account({userId, disabled: "N", disabledDateTime: null})
+        // the person has another account, which stays open
+        account({userId: second.userId, partyId: closing.partyId})
+        sys(() => call("org.moqui.impl.UserServices.disable#UserAccount", {userId}))
+        out.otherOpen = visit(first)
+        sys(() => call("org.moqui.impl.UserServices.enable#UserAccount", {userId}))
+        account({userId: second.userId, partyId: second.partyId})
+
+        sys(() => call("org.moqui.impl.UserServices.disable#UserAccount", {userId}))
+        out.closed = visit(first)
+        out.club = visit(club)
+        sys(() => call("org.moqui.impl.UserServices.enable#UserAccount", {userId}))
+        out.again = [visit(first), as(closing.username, () => settingsOf(calendarId)).link].join("|")
+        const next = linkOf(closing, calendarId)
+        out.next = visit(next)
+        // an end date that came
+        account({userId, terminateDate: ec.user.nowTimestamp})
+        out.dated = visit(next)
+        account({userId, terminateDate: null})
+        out.undated = visit(next)
+        // and with a new account in place of the one whose end date came
+        const last = linkOf(closing, calendarId)
+        account({userId, terminateDate: ec.user.nowTimestamp})
+        const username = closing.username + ".new"
+        sys(() => call("create#moqui.security.UserAccount", {partyId: closing.partyId, username, disabled: "N"}))
+        out.renewed = visit(last)
+        return out
+    },
+    then(out) {
+        out.open === "Rehearsal"
+        out.locked === "Rehearsal"
+        out.otherOpen === "Rehearsal"
+        out.closed === "ended"
+        // an organization's calendar is the organization's
+        out.club === ""
+        out.again === "ended|"
+        out.next === "Rehearsal"
+        out.dated === "ended" && out.undated === "ended" && out.renewed === "ended"
     }
 })

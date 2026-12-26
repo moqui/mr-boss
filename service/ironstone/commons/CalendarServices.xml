@@ -1299,7 +1299,8 @@ along with this software (see the LICENSE.md file). If not, see
             and routeName before anything of the page runs). An unknown or malformed token, or a share that also names a
             user, group or party, is not valid, so the route answers its "link expired or not found" page. A publish link
             is valid: routeContext {expired: false, calendarName, color, needsPassword} while it is current, and
-            {expired: true} once it has ended (or not started), so the page can say so. Read only; the page's calls check
+            {expired: true} once it has ended (or not started, or its person's account is closed), so the page can say so. Read
+            only; the page's calls check
             the token again. The password is not checked here: a current link with a password still reaches the page.
         </description>
         <in-parameters>
@@ -1311,30 +1312,15 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="routeContext" type="Map"/>
         </out-parameters>
         <actions><script><![CDATA[
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
             valid = false
             routeContext = null
             const tokenText = token == null ? '' : String(token).trim()
             if (!/^[A-Za-z0-9_-]{16,128}$/.test(tokenText)) return
-            const share = ec.entity.find('mantle.work.calendar.CalendarShare').condition('publishToken', tokenText).disableAuthz().one()
-            if (share == null || share.userId || share.userGroupId || share.partyId) return
+            const link = ec.resource.script('component://mr-mantle/service/mantle/work/CalendarLinks.js').read(tokenText)
+            if (link == null) return
             valid = true
-            const now = toMillis(ec.user.nowTimestamp)
-            const from = toMillis(share.fromDate)
-            const thru = toMillis(share.thruDate)
-            if ((from != null && from > now) || (thru != null && thru <= now)) { routeContext = {expired: true}; return }
-            const calendar = ec.entity.find('mantle.work.calendar.Calendar').condition('calendarId', share.calendarId).disableAuthz().one()
-            if (calendar == null) { routeContext = {expired: true}; return }
-            routeContext = {expired: false, calendarName: calendar.calendarName ?? null, color: calendar.color ?? null,
-                needsPassword: !!share.passwordHash}
+            routeContext = link.ended ? {expired: true} : {expired: false, calendarName: link.calendar.calendarName ?? null,
+                color: link.calendar.color ?? null, needsPassword: !!link.share.passwordHash}
         ]]></script></actions>
     </service>
 
@@ -1370,11 +1356,9 @@ along with this software (see the LICENSE.md file). If not, see
             eventList = []
             const tokenText = token == null ? '' : String(token).trim()
             if (!/^[A-Za-z0-9_-]{16,128}$/.test(tokenText)) { ec.message.addError(L('This calendar link is not valid')); return }
-            const share = ec.entity.find('mantle.work.calendar.CalendarShare').condition('publishToken', tokenText)
-                    .condition(ec.entity.conditionFactory.makeConditionDate('fromDate', 'thruDate', null)).disableAuthz().one()
-            if (share == null || share.userId || share.userGroupId || share.partyId) {
-                ec.message.addError(L('This calendar link is not valid')); return }
-            const calendar = ec.entity.find('mantle.work.calendar.Calendar').condition('calendarId', share.calendarId).disableAuthz().one()
+            const link = ec.resource.script('component://mr-mantle/service/mantle/work/CalendarLinks.js').read(tokenText)
+            if (link == null || link.ended) { ec.message.addError(L('This calendar link is not valid')); return }
+            const {share, calendar} = link
             calendarName = calendar?.calendarName ?? null
             color = calendar?.color ?? null
             grant = grant ? String(grant) : null
