@@ -21,15 +21,15 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="swm4n" title="Attendees">
         <element id="ec4ev" kind="button" label="Cancel its registrations">
             <shows>only for a cancelled event, or cancelled dates of a recurring one: for each date how many
-                registrations are still open, what was paid for them, who was checked in, and what became of those
-                already cancelled with it</shows>
+                registrations are still open, what was paid for them, who was checked in to one that had begun, and what
+                became of those already cancelled with it</shows>
             <interaction>the reason, the date if several are cancelled, and the part that is paid back, which is all
                 of it unless they enter less. They choose the date themselves when it had begun by the time it was
                 cancelled, or may take place in another series</interaction>
             <response>each open registration is cancelled and paid back on its own, and its buyer is told that the
-                event does not take place. Who was checked in keeps theirs. One that fails is named and stays open;
-                the same step takes what is left. A refund that fails is named, and is Accounting's to
-                finish</response>
+                event does not take place. Who was checked in to a date that had begun keeps theirs. One that fails is
+                named and stays open; the same step takes what is left. A refund that fails is named, and is
+                Accounting's to finish</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#CancelEventRegistrations"/>
         </element>

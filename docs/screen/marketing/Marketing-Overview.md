@@ -60,8 +60,9 @@ second one.
 - **A date that had begun when it was cancelled** may have been held, as when you cancel a whole series in the middle of
   it, or an event of several days on its second. Home and Today do not ask for it, and the step takes it only when you
   choose it under **Date**. It goes by when the event was cancelled, not by when you run the step.
-- **Who was checked in** keeps their registration, whatever the date. The page says how many, and the list shows when. To
-  cancel one, select it in the list and use **Cancel** there.
+- **Who was checked in** to such a date keeps their registration, also when you choose the date. The page says how many,
+  and the list shows when. To cancel one, select it in the list and use **Cancel** there. Of a date cancelled before it
+  began, who was checked in early is cancelled, refunded and told like the others.
 - **A payment that arrives later**: one that was under way when the event was cancelled still confirms its place, as does
   an order that Sales approves later. The place then counts as open, and the step refunds it. When its place was
   cancelled by the step while the payment was out, it is refunded by itself. When its hold had ended before, the place is

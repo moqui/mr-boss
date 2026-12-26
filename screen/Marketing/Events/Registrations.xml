@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     opens RegistrationDetail. A cancelled event, or cancelled dates of a recurring one, say how many registrations they left open
     (find#CalledOffRegistrations), each with a link to its own, and the step that cancels and refunds them
     (cancel#EventRegistrations, in the background). A date that had begun when it was cancelled, or that may take place in another
-    series, is taken only when chosen; who was checked in only from the list, which shows it. -->
+    series, is taken only when chosen; who was checked in to one that had begun only from the list, which shows it. -->
 <!-- hemp: mr-boss:outline/EventRegistrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Registrations" default-menu-include="false">
@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     width="640" title="Cancel the registrations of the cancelled event">
                                 <label text="Every open registration is cancelled: held, paid, confirmed, on the waitlist or under review. What was paid is refunded, whatever the terms give someone who cancels. An event restored later does not bring them back."
                                         type="p"/>
-                                <label text="Who was checked in keeps their registration. To cancel one of these, select it in the list."
+                                <label text="Who was checked in to a date that had begun keeps their registration. To cancel one of these, select it in the list."
                                         type="p" condition="calledOffAttended"/>
                                 <!-- hemp: mr-boss:outline/EventRegistrations#ec4ev -->
                                 <form-single name="CancelEventRegistrations" transition="cancelEventRegistrations" map="calledOffValues">
