@@ -1693,6 +1693,8 @@ function portal() {
             description: "Hosted test gateway (demo)",
             authorizeServiceName: "mantle.account.PaymentTestServices.hostedPending#PaymentAuthorization",
             captureServiceName: "mantle.account.PaymentTestServices.alwaysApprove#PaymentCapture",
+            releaseServiceName: "mantle.account.PaymentTestServices.alwaysApprove#PaymentRelease",
+            refundServiceName: "mantle.account.PaymentTestServices.alwaysApprove#PaymentRefund",
             detailsServiceName: "mantle.account.PaymentTestServices.alwaysApprove#PaymentDetails"
         }
     )
