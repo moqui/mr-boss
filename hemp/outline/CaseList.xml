@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/Cases.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml"/>
     <link type="code" file="template/CustomerServiceParts.xml"/>
     <section id="suk33" title="Cases">
         <element id="egf62" kind="link" label="Assigned to me, New/unassigned, Waiting for customer, Needs response, SLA risk, Recently resolved">
@@ -43,6 +44,21 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#ChangeCaseStatus"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#changeCaseStatus:post"/>
+        </element>
+    </section>
+    <section id="s3hwk" title="Held for review">
+        <element id="e6tqh" kind="table" label="Held for review">
+            <shows>the messages in the user's queues from people who are not known as customers, with why each was held
+                and its text; how many there are shows beside the views of the cases</shows>
+            <interaction>made a case, for the sender or for a customer that is named; or dismissed with a
+                reason</interaction>
+            <response>only who may change cases has this list. What is held in a restricted queue is its team's
+                alone</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml#HeldList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml#AcceptHeldForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml#DismissHeldForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml#reviewHeld:any"/>
         </element>
     </section>
     <section id="sbdag" title="Many cases">

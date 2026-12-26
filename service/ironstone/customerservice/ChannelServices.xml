@@ -22,13 +22,32 @@ along with this software (see the LICENSE.md file). If not, see
         <description>ChannelRouting's IntakeRoutes: one of the user's settings organizations' queues with their routes in
             effect (mail, public form, forum, chat; each with its type, sender and automatic-mail rules, acknowledgement and
             last error), the Comms mail rules whose createRequest action names one of the queues, each queue's public form
-            token state, the requests held for review, and the options of RouteEdit and RouteTest. For the administrator
+            token state, the requests held for review (as find#HeldRequests; one in a restricted queue whose team the user is
+            not on says only that it waits, and for whom), and the options of RouteEdit and RouteTest. For the administrator
             and the service manager (PERMISSION_DENIED); another organization is refused (RECORD_UNAVAILABLE).</description>
         <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
         <in-parameters><parameter name="organizationPartyId"/></in-parameters>
         <out-parameters><parameter name="routing" type="Map"/></out-parameters>
         <actions>
             <set field="routing" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Channels.js').execute('findRoutes', context)"/>
+        </actions>
+    </service>
+    <service verb="find" noun="HeldRequests" allow-remote="false">
+        <description>The requests held for review in the queues the user works, newest first, at most 50, and how many there are:
+            those they may accept or dismiss by mantle.request.SupportCaseServices.review#HeldRequest. Each with its sender, why it
+            was held, its queue and what was sent, as text. Needs SUPPORT_CASE_EDIT (PERMISSION_DENIED).</description>
+        <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
+        <in-parameters>
+            <parameter name="countOnly" type="Boolean" default-value="false"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="held" type="List"/>
+            <parameter name="heldCount" type="Integer"/>
+        </out-parameters>
+        <actions>
+            <set field="out" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Channels.js').execute('findHeld', context)"/>
+            <set field="held" from="out.held"/>
+            <set field="heldCount" from="out.heldCount"/>
         </actions>
     </service>
     <service verb="find" noun="ChannelSessions" allow-remote="false">

@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     CaseDetail (the shared RequestDetail in the Customer Service context, crosscut §3.11) and WorkItemDetail (the shared
     WorkItemDetail, crosscut §3.12) hidden from the menu, with MergeCases and SplitCase (P8), opened from CaseDetail;
     ChannelSessions (P6) lists the
-    calls, chats and mail of the cases and customers. Every
+    calls, chats and mail of the cases and customers; HeldRequests the messages held for review, for who decides them
+    (SUPPORT_CASE_EDIT). Every
     Customer Service user, each list limited to the cases of their queues and those assigned to them. -->
 <!-- hemp: mr-boss:outline/CaseList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"

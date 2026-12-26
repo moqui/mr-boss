@@ -18,7 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     queue (set in Comms' rules), each queue's public form token, and the requests held for review. RouteEdit: Add route,
     Edit (a new row from now, the old one ended) and End over mantle.request.SupportCaseServices.save#ServiceRoute
     (SUPPORT_POLICY_EDIT); Turn on or rotate and Turn off the public form over create#IntakeToken and remove#IntakeToken; the
-    review's Accept and Dismiss over review#HeldRequest (SUPPORT_CASE_EDIT). RouteTest: a dry run of a message to a queue over
+    review's Accept and Dismiss over review#HeldRequest (SUPPORT_CASE_EDIT and a queue the user may work in; Cases has the same
+    list for the case workers, HeldRequests.xml). RouteTest: a dry run of a message to a queue over
     preview#ServiceRoute, writing nothing. No credentials here: accounts are Comms'. -->
 <!-- hemp: mr-boss:outline/ChannelRouting -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -385,8 +386,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="HeldRequests" list="routing.held" skip-form="true" paginate="false">
                             <field name="requestName">
                                 <default-field title="Request">
-                                    <label text="${requestName}" type="span"/>
-                                    <label text="${requestId} · ${channelText} · ${dateText}" type="div" style="text-caption m-muted"/>
+                                    <label text="${requestName}" type="span" condition="!waitText"/>
+                                    <!-- in a restricted queue whose team the user is not on: only that it waits, and for whom -->
+                                    <label text="${waitText}" type="span" style="m-muted" condition="waitText"/>
+                                    <label text="${[requestId, channelText, dateText].filter(Boolean).join(' · ')}" type="div" style="text-caption m-muted"/>
                                 </default-field>
                             </field>
                             <field name="fromText"><default-field title="From"><display/></default-field></field>
@@ -395,7 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="actions">
                                 <default-field title="">
                                     <container-dialog id="AcceptHeld_${requestId}" button-text="Accept" icon="sym_o_check" width="480"
-                                            title="Make request ${requestId} a case" condition="routing.canReview">
+                                            title="Make request ${requestId} a case" condition="canDecide">
                                         <!-- hemp: mr-boss:outline/ChannelRouting#ezg8w -->
                                         <form-single name="AcceptHeldForm" transition="reviewHeld" map="{requestId:requestId, decision:'accept', organizationPartyId:orgId}">
                                             <field name="requestId"><default-field><hidden/></default-field></field>
@@ -412,7 +415,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                     </container-dialog>
                                     <container-dialog id="DismissHeld_${requestId}" button-text="Dismiss" icon="sym_o_close" width="480"
-                                            title="Dismiss request ${requestId}" condition="routing.canReview">
+                                            title="Dismiss request ${requestId}" condition="canDecide">
                                         <!-- hemp: mr-boss:outline/ChannelRouting#ezg8w -->
                                         <form-single name="DismissHeldForm" transition="reviewHeld" map="{requestId:requestId, decision:'dismiss', organizationPartyId:orgId}">
                                             <field name="requestId"><default-field><hidden/></default-field></field>

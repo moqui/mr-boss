@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Held for review: the messages that came into the queues the user works from people who are no known customers, before they are
+    cases (ironstone.customerservice.ChannelServices.find#HeldRequests), for who holds SUPPORT_CASE_EDIT: each accepted as a case
+    or dismissed (mantle.request.SupportCaseServices.review#HeldRequest, which asks for the queue again). Channel routing in
+    Settings has the same list for the organization's queues. A message is a stranger's: it shows as text, with no picture or file of
+    it. -->
+<!-- hemp: mr-boss:outline/CaseList -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Held for review" default-menu-index="4">
+    <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/CaseList#e6tqh -->
+    <transition-include name="reviewHeld" location="component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml"/>
+    <!-- who may not decide has no such tab -->
+    <condition><expression>customerService?.capabilities?.caseEdit</expression></condition>
+    <actions>
+        <service-call name="ironstone.customerservice.ChannelServices.find#HeldRequests" out-map="heldOut" in-map="{appRoot:appRoot}"/>
+        <set field="held" from="heldOut?.held || []"/>
+        <set field="heldCount" from="heldOut?.heldCount || 0"/>
+    </actions>
+    <widgets>
+        <label text="Held for review" type="h5"/>
+        <label text="Messages from people who are not known as customers. Make one a case to answer it, or dismiss it." type="p"
+                style="text-caption m-muted q-mb-sm"/>
+        <container-box>
+            <box-body-nopad>
+                <!-- hemp: mr-boss:outline/CaseList#e6tqh -->
+                <form-list name="HeldList" list="held" skip-form="true" paginate="false">
+                    <field name="requestName">
+                        <default-field title="Request">
+                            <label text="${requestName}" type="div" style="text-weight-medium"/>
+                            <label text="${[requestId, channelText, dateText].filter(Boolean).join(' · ')}" type="div" style="text-caption m-muted"/>
+                        </default-field>
+                    </field>
+                    <field name="fromText"><default-field title="From"><display/></default-field></field>
+                    <field name="reasonText"><default-field title="Why"><display/></default-field></field>
+                    <field name="queueText"><default-field title="Queue"><display/></default-field></field>
+                    <field name="actions">
+                        <default-field title="">
+                            <container-dialog id="ReadHeld_${requestId}" button-text="Read" icon="sym_o_mail" width="640" title="${requestName}">
+                                <label text="From ${fromText} · ${dateText}" type="p" style="text-caption m-muted"/>
+                                <label text="${messageText}" type="div" style="m-pre-wrap text-body2" condition="messageText"/>
+                                <label text="It has no text." type="p" style="m-muted" condition="!messageText"/>
+                            </container-dialog>
+                            <container-dialog id="AcceptHeld_${requestId}" button-text="Accept" icon="sym_o_check" width="480"
+                                    title="Make request ${requestId} a case" condition="canDecide">
+                                <!-- hemp: mr-boss:outline/CaseList#e6tqh -->
+                                <form-single name="AcceptHeldForm" transition="reviewHeld" map="{requestId:requestId, decision:'accept'}">
+                                    <field name="requestId"><default-field><hidden/></default-field></field>
+                                    <field name="decision"><default-field><hidden/></default-field></field>
+                                    <field name="customerPartyId">
+                                        <default-field title="Customer" tooltip="Empty: the sender becomes the customer">
+                                            <drop-down allow-empty="true">
+                                                <dynamic-options transition="customerSearch" server-search="true" min-length="0"/>
+                                            </drop-down>
+                                        </default-field>
+                                    </field>
+                                    <field name="submitButton"><default-field title="Make it a case"><submit/></default-field></field>
+                                </form-single>
+                            </container-dialog>
+                            <container-dialog id="DismissHeld_${requestId}" button-text="Dismiss" icon="sym_o_close" width="480"
+                                    title="Dismiss request ${requestId}" condition="canDecide">
+                                <!-- hemp: mr-boss:outline/CaseList#e6tqh -->
+                                <form-single name="DismissHeldForm" transition="reviewHeld" map="{requestId:requestId, decision:'dismiss'}">
+                                    <field name="requestId"><default-field><hidden/></default-field></field>
+                                    <field name="decision"><default-field><hidden/></default-field></field>
+                                    <field name="reason"><default-field title="Why"><text-line size="40"/></default-field></field>
+                                    <field name="submitButton">
+                                        <default-field title="Dismiss">
+                                            <submit type="danger" confirmation="Dismiss request ${requestId}? It is cancelled and becomes no case."/>
+                                        </default-field>
+                                    </field>
+                                </form-single>
+                            </container-dialog>
+                        </default-field>
+                    </field>
+                    <columns type="mobile">
+                        <column><field-ref name="requestName"/><field-ref name="fromText"/></column>
+                        <column><field-ref name="reasonText"/><field-ref name="actions"/></column>
+                    </columns>
+                </form-list>
+                <label type="p" style="q-pa-md m-muted q-mb-none" condition="!held.length" text="Nothing waits for review in your queues."/>
+                <label type="p" style="q-pa-sm m-muted q-mb-none" condition="heldCount &gt; held.length"
+                        text="The newest ${held.length} of ${heldCount}. The others show as these are decided."/>
+            </box-body-nopad>
+        </container-box>
+    </widgets>
+</screen>
