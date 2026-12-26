@@ -76,6 +76,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- P8: an emergency contact added, changed or ended (the person and an HR editor of their employer; Mantle checks) -->
     <transition-include name="storeEmergencyContact" location="component://mr-boss/template/PeopleEmergencyContacts.xml"/>
+    <!-- the person's records kept past their days (template/RecordHold.xml) -->
+    <transition-include name="holdRecords" location="component://mr-boss/template/RecordHold.xml"/>
+    <transition-include name="endRecordHold" location="component://mr-boss/template/RecordHold.xml"/>
     <!-- the custom fields of the record (template/RecordFields.xml) -->
     <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
     <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
@@ -346,6 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
             canEdit = editable.length > 0
             // P8: the emergency contacts, in Personal information: changed by whom may change the personal information there
             contactOwnerPartyId = partyId
+            holdPartyId = partyId
             contactOwnerName = overview.personName
             contactOpenedEmploymentId = record.partyRelationshipId || null
             contactRows = Array.from(personal.emergencyContacts || [])
@@ -505,6 +509,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field-layout>
                                 </form-single>
                             </container-dialog>
+                            <section-include name="RecordHold" location="component://mr-boss/template/RecordHold.xml"/>
                         </container>
                     </container>
                 </container>

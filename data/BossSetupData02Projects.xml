@@ -314,6 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_EmploymentChange" entityName="mantle.humanres.employment.EmploymentChange" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_EmploymentDraft" entityName="mantle.humanres.employment.EmploymentDraft" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_EmploymentLetter" entityName="mantle.humanres.employment.EmploymentLetter" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PersonnelRecordHold" entityName="mantle.humanres.employment.PersonnelRecordHold" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_PayrollAdjCalcService" entityName="mantle.humanres.employment.PayrollAdjCalcService" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_PayrollAdjustment" entityName="mantle.humanres.employment.PayrollAdjustment" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_WorkTypeGlOverride" entityName="mantle.humanres.employment.WorkTypeGlOverride" filterMap="({organizationPartyId: '_NA_'})"/>

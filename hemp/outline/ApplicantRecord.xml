@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/InterviewsCalendar.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/InterviewsCalendarTui.xml"/>
+    <link type="code" file="template/RecordHold.xml"/>
     <section id="sqmaq" title="Application">
         <element id="et6vi" kind="form" label="Application, Edit">
             <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
@@ -43,6 +44,11 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#PanelFiles"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#sharePanelFiles:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#applicationFile:get"/>
+        </element>
+        <element id="ehk8w" kind="form" label="Keep records">
+            <interaction>why the records of the applicant are kept however old they are, such as for a claim; or the end of
+                that</interaction>
+            <response>nothing of theirs is removed until the hold ends</response>
         </element>
     </section>
     <section id="svels" title="Interviews">

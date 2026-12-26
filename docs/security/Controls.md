@@ -239,5 +239,6 @@ Besides the framework's [logs](https://github.com/moqui/mr-moqui/blob/master/doc
 ## What the deployer decides
 
 Which request forms take files and how large; whether the server has a malware scanner; how long
-records are kept; which acts need a second person ([above](#acts-that-need-a-second-person)); the least time a public
+records are kept, those of applicants and former employees among them (two jobs, off as shipped:
+[Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md#applicants-and-former-employees)); which acts need a second person ([above](#acts-that-need-a-second-person)); the least time a public
 request form takes.

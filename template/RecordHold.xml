@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Whether a person's records are kept past their days (mantle.humanres.RecordRetentionServices), on the page of a former employee
+    (Employee360) and of an applicant (ApplicantDetail): a button to keep them, with why, and one to end that. The page includes
+    its transitions by name and the section, with holdPartyId or employmentApplicationId in its context. Whoever may
+    not hold them sees nothing. -->
+<!-- hemp: mr-boss:outline/EmployeeRecord mr-boss:outline/ApplicantRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <transition name="holdRecords" method="post">
+        <actions>
+            <service-call name="mantle.humanres.RecordRetentionServices.hold#PersonnelRecords"
+                    in-map="{partyId:(partyId || null), employmentApplicationId:(employmentApplicationId || null), reason:(reason || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">The records are kept until the hold ends</message></if>
+        </actions>
+        <default-response url="."><parameter name="partyId"/><parameter name="employmentApplicationId"/></default-response>
+        <error-response url="."><parameter name="partyId"/><parameter name="employmentApplicationId"/></error-response>
+    </transition>
+    <transition name="endRecordHold" method="post">
+        <actions>
+            <service-call name="mantle.humanres.RecordRetentionServices.end#PersonnelRecordHold"
+                    in-map="{personnelRecordHoldId:(personnelRecordHoldId || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">The hold has ended</message></if>
+        </actions>
+        <default-response url="."><parameter name="partyId"/><parameter name="employmentApplicationId"/></default-response>
+        <error-response url="."><parameter name="partyId"/><parameter name="employmentApplicationId"/></error-response>
+    </transition>
+    <widgets>
+        <section name="RecordHold">
+            <actions>
+                <service-call name="mantle.humanres.RecordRetentionServices.get#PersonnelRecordHold" out-map="recordHold"
+                        in-map="{partyId:(holdPartyId || null), employmentApplicationId:(employmentApplicationId || null)}"/>
+            </actions>
+            <widgets>
+                <container-dialog id="HoldRecordsDialog" button-text="Keep records" icon="sym_o_lock_clock" type="default" width="560"
+                        title="Keep these records" condition="recordHold?.mayHold &amp;&amp; !recordHold.hold">
+                    <label type="p" style="m-muted"
+                            text="Such as for a claim. Everything kept of this person stays, however old, until you end the hold."/>
+                    <form-single name="HoldRecords" transition="holdRecords"
+                            map="{partyId:(holdPartyId || null), employmentApplicationId:(employmentApplicationId || null)}">
+                        <field name="partyId"><default-field><hidden/></default-field></field>
+                        <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
+                        <field name="reason" ai-opt-out="true"><default-field title="Why"><text-line size="50" maxlength="255"/></default-field></field>
+                        <field name="submitButton"><default-field title="Keep"><submit/></default-field></field>
+                    </form-single>
+                </container-dialog>
+                <container-dialog id="EndHoldDialog" button-text="Records kept" icon="sym_o_lock_clock" type="warning" width="560"
+                        title="These records are kept" condition="recordHold?.mayHold &amp;&amp; recordHold.hold">
+                    <label type="p" text="${recordHold.hold?.reason}"/>
+                    <label type="p" style="m-muted"
+                            text="Since ${ec.l10n.format(recordHold.hold?.fromDate, 'yyyy-MM-dd')}, by ${recordHold.hold?.heldByName} for ${recordHold.hold?.organizationName}"/>
+                    <form-single name="EndRecordHold" transition="endRecordHold"
+                            map="{partyId:(holdPartyId || null), employmentApplicationId:(employmentApplicationId || null), personnelRecordHoldId:recordHold.hold?.personnelRecordHoldId}">
+                        <field name="partyId"><default-field><hidden/></default-field></field>
+                        <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
+                        <field name="personnelRecordHoldId"><default-field><hidden/></default-field></field>
+                        <field name="submitButton"><default-field title="End the hold"><submit/></default-field></field>
+                    </form-single>
+                </container-dialog>
+            </widgets>
+        </section>
+    </widgets>
+</screen>
