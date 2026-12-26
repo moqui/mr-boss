@@ -25,9 +25,12 @@ const contracts = {
     pause: [["userId"], ["pausedCount"]]
 }
 const {text, refusal: refused} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-// the access each permission this file asks for gives, in words: a refusal never names the permission's id
-// the area an identity operator does a lifecycle's work in, whose grant opens the owners' services
+// the area an identity operator does a lifecycle's work in, whose grant opens the owners' services, and the app's root above it, where
+// ADMIN's grant is
 const USERS_AREA = "component://mr-boss/screen/Admin/Users.xml"
+const ADMIN_ROOT = "component://mr-boss/screen/Admin.xml"
+const FINDS_ASSIGNMENTS = "ironstone.admin.LifecycleServices.find#Assignments"
+// the access each permission this file asks for gives, in words: a refusal never names the permission's id
 const permissionWords = {
     ADMIN_IDENTITY_VIEW: "Needs access to view identities, which an administrator can grant.",
     ADMIN_IDENTITY_MANAGE: "Needs identity management access, which an administrator can grant."
@@ -175,10 +178,11 @@ function findOwnedResources(p) {
 }
 
 // ===== find#LeaverResources =====
-// What userId owns, for the steps of a separation, a fixed term's end or a hand-over. The owners answer the user or a holder of their permission, never nobody, so the
-// system asks in the login of one of askUserIds (the employer's identity operators, then ADMIN's members): each owner the first of
-// them who holds its permission, and the next when that one gets no answer. Only the lookups run there: nothing is written or told,
-// and the log says it was the system that asked. Refused for a user.
+// What userId owns, for the steps of a separation, a fixed term's end or a hand-over. The owners answer the user or a holder of their
+// permission, never nobody, so the system asks in the login of one of askUserIds (the organization's identity operators, then ADMIN's
+// members): each owner the first of them who holds its permission, and the next when that one gets no answer, as an operator who does
+// not administer whom the leaver works for gets none of the assignments. Only the lookups run there: nothing is written or told, and
+// the log says it was the system that asked. Refused for a user.
 function findLeaverResources(p) {
     if (ec.user.userId || !ec.artifactExecution.authzDisabled())
         denied("SYSTEM_ONLY", ec.l10n.localize("What a leaver owns is looked up by the system"))
@@ -195,7 +199,7 @@ function findLeaverResources(p) {
         try {
             lib.inLogin(
                 askUserId,
-                () => ec.artifactExecution.runAsUser(USERS_AREA, () => theirs.forEach(row => answer(row, askUserId))),
+                () => inUsersArea(() => theirs.forEach(row => answer(row, askUserId))),
                 () => null
             )
         } catch (error) {
@@ -239,6 +243,12 @@ function findLeaverResources(p) {
     }
     function answer(row, askUserId) {
         try {
+            // an operator who does not administer whom the leaver works for reads no assignments: one line, not a service's failure
+            const refusal = row.lookupService === FINDS_ASSIGNMENTS ? assignmentsRefusal(userId) : null
+            if (refusal) {
+                ec.logger.info(row.participantKey + " of " + userId + " not asked as " + askUserId + ": " + refusal)
+                return
+            }
             answers.set(row.participantKey, {row, resourceList: lookedUp(row, userId)})
         } catch (error) {
             ec.logger.warn(
@@ -253,6 +263,14 @@ function findLeaverResources(p) {
             )
         }
     }
+}
+
+// As on a page of Admin › Users, which the grant of the area opens or that of the app's root above it
+function inUsersArea(body) {
+    const inArea = () => ec.artifactExecution.runAsUser(USERS_AREA, body)
+    return ec.artifactExecution.isPermittedOwn(ADMIN_ROOT, "AT_XML_SCREEN", "AUTHZA_ALL")
+        ? ec.artifactExecution.runAsUser(ADMIN_ROOT, inArea)
+        : inArea()
 }
 
 // ===== transfer#OwnedResource =====
@@ -371,6 +389,16 @@ function assignmentParty(userId, permission, moving = null) {
     // one who has left the caller's organization is no identity in scope any more, and their work is still to be handed on
     const left = ec.resource.script("component://mr-mantle/service/mantle/party/Lifecycle.js").leaverPartyId(userId, moving)
     return left || identityLib.identity(userId).account.partyId || null
+}
+// Why the caller may not read userId's assignments, null when they may
+function assignmentsRefusal(userId) {
+    try {
+        assignmentParty(userId, "ADMIN_IDENTITY_VIEW")
+        return null
+    } catch (error) {
+        if (!error.moquiRefusal) throw error
+        return error.message
+    }
 }
 // The open assignments of partyId by kind: work effort ids (tasks, project work items) and request ids.
 function openAssignments(partyId) {

@@ -5,7 +5,9 @@
 // Maintenance's staff may move waits too, whoever is asked, until it is moved; HR reads the
 // kinds alone; the operator hands the drive and the tasks on though the person works nowhere any more. And whose assignments an
 // operator reads and moves then: for 90 days, and only the kind a step waits for. Of a fixed term that ended while the person works on
-// for Services, Retail's own things alone are handed on, and Retail's HR reads their kinds beside the employment. The rules of the steps
+// for Services, Retail's own things alone are handed on, and Retail's HR reads their kinds beside the employment. A third organization's
+// operator, who administers no other, hands on what is theirs, and then the hand-over is done; ADMIN answers for the assignments, and
+// for Services, which has no identity operator. The rules of the steps
 // (a date changed, withdrawn, a rehire, a second organization, a disable) are Mantle's EmploymentLeaverThings. Run: ./moq test mr-boss --spec PeopleLeaverThings
 const people = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
 const admin = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
@@ -25,6 +27,75 @@ const steps = operationId =>
         .sort()
 const step = (operationId, providerKey) =>
     rows("mantle.party.UserLifecycleOperationStep", {userLifecycleOperationId: operationId, providerKey, stepKind: "transfer"})[0]
+// a person with an account, employed since long ago by each of the organizations: {partyId, userId, employmentIds}
+const personAt = (firstName, organizationIds) =>
+    system(() => {
+        const username = "ppl." + firstName.toLowerCase() + "." + run
+        const {partyId} = invoke("mantle.party.PartyServices.create#Person", {firstName, lastName: "Things " + run})
+        const {userId} = invoke("mantle.party.PartyServices.create#PartyUserAccount", {
+            partyId,
+            username,
+            emailAddress: username + "@example.com"
+        })
+        make("moqui.security.UserGroupMember", {userGroupId: "BOSS_USERS", userId, fromDate: 0})
+        const employmentIds = organizationIds.map(
+            toPartyId =>
+                invoke("mantle.humanres.EmploymentServices.create#Employment", {
+                    fromPartyId: partyId,
+                    toPartyId,
+                    fromDate: Date.now() - 900 * day
+                }).partyRelationshipId
+        )
+        return {partyId, userId, username, employmentIds}
+    })
+// the first employment ended yesterday, as a fixed term's
+const endTerm = ({employmentIds}) =>
+    system(() =>
+        invoke("mantle.humanres.EmploymentServices.update#Employment", {
+            partyRelationshipId: employmentIds[0],
+            thruDate: Date.now() - day
+        })
+    )
+// or by a separation HR recorded for that day: the change
+const separate = ({partyId, employmentIds}, organizationPartyId) =>
+    system(() => {
+        const effectiveDate = Date.now() - day
+        invoke("update#mantle.party.PartyRelationship", {partyRelationshipId: employmentIds[0], thruDate: effectiveDate})
+        return make("mantle.humanres.employment.EmploymentChange", {
+            partyRelationshipId: employmentIds[0],
+            partyId,
+            organizationPartyId,
+            changeKindEnumId: "EckSeparation",
+            statusId: "EchApplied",
+            effectiveDate,
+            closeAccount: "Y",
+            requestedByUserId: one("moqui.security.UserAccount", {username: people.users.hr}).userId,
+            requestedDate: ec.user.nowTimestamp,
+            appliedDate: ec.user.nowTimestamp
+        }).employmentChangeId
+    })
+// a calendar of the organization that the person alone manages
+const managed = ({userId}, ownerPartyId, calendarName) =>
+    system(() => {
+        const {calendarId} = make("mantle.work.calendar.Calendar", {
+            calendarName: calendarName + " " + run,
+            calendarKindEnumId: "CalkShared",
+            ownerPartyId,
+            createdDate: ec.user.nowTimestamp
+        })
+        make("mantle.work.calendar.CalendarShare", {calendarId, userId, permissionEnumId: "CalpManage", fromDate: 0})
+        return calendarId
+    })
+const daily = who =>
+    system(() => invoke("mantle.humanres.PeopleServices.apply#DueAssignments", {partyRelationshipIds: who.employmentIds}))
+// each operation of the person's: its organization, kind, status and steps
+const operationsOf = ({userId}) =>
+    rows("mantle.party.UserLifecycleOperation", {userId}).map(row => ({
+        operationId: row.userLifecycleOperationId,
+        organizationPartyId: row.organizationPartyId,
+        text: [row.kindEnumId, row.statusId, steps(row.userLifecycleOperationId).join()].join("|")
+    }))
+const at = (who, organizationPartyId) => operationsOf(who).filter(row => row.organizationPartyId === organizationPartyId)
 let operatorId
 let custodyId
 let leaver
@@ -36,22 +107,9 @@ spec({
     setupSpec() {
         login("john.doe")
         operatorId = one("moqui.security.UserAccount", {username: users.identity}).userId
-        const hrId = one("moqui.security.UserAccount", {username: people.users.hr}).userId
-        const yesterday = Date.now() - day
+        leaver = personAt("Lea", [ids.organizationId])
+        const {partyId, userId} = leaver
         system(() => {
-            const {partyId} = invoke("mantle.party.PartyServices.create#Person", {firstName: "Lea", lastName: "Things " + run})
-            const {userId} = invoke("mantle.party.PartyServices.create#PartyUserAccount", {
-                partyId,
-                username: "ppl.things." + run,
-                emailAddress: "ppl.things." + run + "@example.com"
-            })
-            leaver = {partyId, userId}
-            leaver.employmentId = invoke("mantle.humanres.EmploymentServices.create#Employment", {
-                fromPartyId: partyId,
-                toPartyId: ids.organizationId,
-                fromDate: Date.now() - 900 * day
-            }).partyRelationshipId
-            make("moqui.security.UserGroupMember", {userGroupId: "BOSS_USERS", userId, fromDate: 0})
             make("moqui.resource.ResourceDrive", {
                 driveId: "PPL_THINGS_" + run,
                 driveName,
@@ -100,20 +158,8 @@ spec({
                 roleTypeId: "Custodian",
                 fromDate: ec.user.nowTimestamp
             }).assetPartyAssignmentId
-            invoke("update#mantle.party.PartyRelationship", {partyRelationshipId: leaver.employmentId, thruDate: yesterday})
-            changeId = make("mantle.humanres.employment.EmploymentChange", {
-                partyRelationshipId: leaver.employmentId,
-                partyId,
-                organizationPartyId: ids.organizationId,
-                changeKindEnumId: "EckSeparation",
-                statusId: "EchApplied",
-                effectiveDate: yesterday,
-                closeAccount: "Y",
-                requestedByUserId: hrId,
-                requestedDate: ec.user.nowTimestamp,
-                appliedDate: ec.user.nowTimestamp
-            }).employmentChangeId
         })
+        changeId = separate(leaver, ids.organizationId)
     },
     cleanupSpec() {
         ec.message.clearErrors()
@@ -187,9 +233,7 @@ feature(
         when() {
             const groupId = "PPL_THINGS_MNT_" + run
             const lookAgain = () => {
-                system(() =>
-                    invoke("mantle.humanres.PeopleServices.apply#DueAssignments", {partyRelationshipIds: [leaver.employmentId]})
-                )
+                daily(leaver)
                 const {resourceName, statusId, reasonCode} = step(operationId, "maintenance.assignments")
                 return [resourceName, statusId, reasonCode].join("|")
             }
@@ -286,55 +330,16 @@ feature(
     "a fixed term that ends while the person works on for Services hands on Retail's calendar alone, and Retail's HR reads its kind",
     {
         when() {
-            const {who, own, other} = system(() => {
-                const {partyId} = invoke("mantle.party.PartyServices.create#Person", {
-                    firstName: "Tess",
-                    lastName: "Things " + run
-                })
-                const {userId} = invoke("mantle.party.PartyServices.create#PartyUserAccount", {
-                    partyId,
-                    username: "ppl.term." + run,
-                    emailAddress: "ppl.term." + run + "@example.com"
-                })
-                const employ = toPartyId =>
-                    invoke("mantle.humanres.EmploymentServices.create#Employment", {
-                        fromPartyId: partyId,
-                        toPartyId,
-                        fromDate: Date.now() - 900 * day
-                    }).partyRelationshipId
-                const employmentId = employ(ids.organizationId)
-                employ(ids.otherOrganizationId)
-                invoke("mantle.humanres.EmploymentServices.update#Employment", {
-                    partyRelationshipId: employmentId,
-                    thruDate: Date.now() - day
-                })
-                make("moqui.security.UserGroupMember", {userGroupId: "BOSS_USERS", userId, fromDate: 0})
-                const managed = (ownerPartyId, calendarName) => {
-                    const {calendarId} = make("mantle.work.calendar.Calendar", {
-                        calendarName: calendarName + " " + run,
-                        calendarKindEnumId: "CalkShared",
-                        ownerPartyId,
-                        createdDate: ec.user.nowTimestamp
-                    })
-                    make("mantle.work.calendar.CalendarShare", {calendarId, userId, permissionEnumId: "CalpManage", fromDate: 0})
-                    return calendarId
-                }
-                return {
-                    who: {partyId, userId, employmentId},
-                    own: managed(ids.organizationId, "Shop events"),
-                    other: managed(ids.otherOrganizationId, "Service events")
-                }
-            })
-            const daily = () =>
-                system(() =>
-                    invoke("mantle.humanres.PeopleServices.apply#DueAssignments", {partyRelationshipIds: [who.employmentId]})
-                )
+            const who = personAt("Tess", [ids.organizationId, ids.otherOrganizationId])
+            endTerm(who)
+            const own = managed(who, ids.organizationId, "Shop events")
+            const other = managed(who, ids.otherOrganizationId, "Service events")
             const waitsText = username =>
                 asUser(username, () => invoke("mantle.humanres.PeopleServices.get#Employee360", {partyId: who.partyId}), false)
                     .overview.employments.map(row => row.resourcesWaitText || "")
                     .join("")
-            daily()
-            daily()
+            daily(who)
+            daily(who)
             const made = rows("mantle.party.UserLifecycleOperation", {userId: who.userId})
             const [{userLifecycleOperationId, kindEnumId, organizationPartyId}] = made
             const out = {made: [made.length, kindEnumId, organizationPartyId, steps(userLifecycleOperationId).join()].join("|")}
@@ -373,6 +378,92 @@ feature(
             out.hrAfter === ""
             out.others === ids.otherOrganizationId
             out.access === "false,false,1"
+        }
+    }
+)
+
+feature(
+    "a third organization's hand-over is done once its calendar is handed on; where no operator reads the assignments of a person who works for others too, ADMIN is asked",
+    {
+        when() {
+            const third = "PPLT" + run
+            const text = (who, organizationPartyId) =>
+                at(who, organizationPartyId)
+                    .map(row => row.text)
+                    .join(" + ")
+            // an organization with an operator of its own, who administers no other, and a colleague
+            system(() => {
+                make("mantle.party.Party", {partyId: third, partyTypeEnumId: "PtyOrganization", ownerPartyId: third})
+                make("mantle.party.Organization", {partyId: third, organizationName: "Riverside Trust " + run})
+                make("mantle.party.PartyRole", {partyId: third, roleTypeId: "OrgInternal"})
+            })
+            const operator = personAt("Orla", [third])
+            const colleague = personAt("Hugo", [third])
+            for (const userGroupId of ["BOSS_ADMIN", "BOSS_ADMIN_IDENTITY"])
+                make("moqui.security.UserGroupMember", {userGroupId, userId: operator.userId, fromDate: 0})
+            // the demo users' password, as asUser signs in with
+            system(() =>
+                invoke("update#moqui.security.UserAccount", {
+                    userId: operator.userId,
+                    currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394",
+                    passwordHashType: "SHA"
+                })
+            )
+            const separatedFrom = (who, organizationPartyId) => {
+                const employmentChangeId = separate(who, organizationPartyId)
+                system(() => invoke("mantle.party.IdentityServices.request#AccessEnd", {employmentChangeId}))
+                daily(who)
+            }
+            const out = {}
+
+            const una = personAt("Una", [ids.organizationId])
+            managed(una, third, "Open days")
+            separatedFrom(una, ids.organizationId)
+            out.third = text(una, third)
+            const [{operationId: thirdId}] = at(una, third)
+            asUser(operator.username, () =>
+                invoke(L + "transfer#OwnedResource", {
+                    operationId: thirdId,
+                    stepSeqId: step(thirdId, "commons.calendars").stepSeqId,
+                    toUserId: colleague.userId
+                })
+            )
+            daily(una)
+            out.handedOn = text(una, third)
+            out.told = rows("moqui.security.user.NotificationMessageUser", {userId: operator.userId})
+                .map(row => one("moqui.security.user.NotificationMessage", {notificationMessageId: row.notificationMessageId}))
+                .filter(row => row.topic === "IdentityOperatorRequest" && row.messageJson.includes(thirdId)).length
+
+            // a fixed term with nothing to hand on
+            const nils = personAt("Nils", [ids.organizationId, third])
+            endTerm(nils)
+            daily(nils)
+            const [partyRelationshipId] = nils.employmentIds
+            out.nothing = [
+                operationsOf(nils).length,
+                one("mantle.humanres.employment.Employment", {partyRelationshipId}).resourcesReadDate != null
+            ].join()
+
+            // a separation there of a person who works on for Retail
+            const wim = personAt("Wim", [third, ids.organizationId])
+            managed(wim, third, "Garden plan")
+            separatedFrom(wim, third)
+            out.worksOn = text(wim, third)
+
+            // and Services, which has no identity operator
+            const sol = personAt("Sol", [ids.otherOrganizationId])
+            managed(sol, ids.otherOrganizationId, "Van plan")
+            separatedFrom(sol, ids.otherOrganizationId)
+            out.noOperator = text(sol, ids.otherOrganizationId)
+            return out
+        },
+        then(out) {
+            out.third === "UlkHandOver|UlopAttention|transfer commons.calendars Waiting"
+            out.handedOn === "UlkHandOver|UlopCompleted|transfer commons.calendars Done"
+            out.told === 1
+            out.nothing === "0,true"
+            out.worksOn === "UlkOrgRemoval|UlopAttention|transfer commons.calendars Waiting"
+            out.noOperator === "UlkOrgRemoval|UlopAttention|transfer commons.calendars Waiting"
         }
     }
 )
