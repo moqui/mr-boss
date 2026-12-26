@@ -179,8 +179,9 @@ function openAssignments(partyId) {
     return found
 }
 // Who moves each kind (the user's call, Nov 12: offboarding stays with Maintenance's staff, no new permission): the services
-// below check these in the work's organization themselves. An identity operator without them sees the items, named with who
-// moves them, and gets no transfer step, so the offboarding hands them off and nothing fails for the operator.
+// below check these in the work's organization themselves. An identity operator without them sees the items in the review of a
+// disable, named with who moves them, and gets no transfer step, so the offboarding hands them off and nothing fails for the operator.
+// A separation has no review: there each such item (movedByStaff) is a waiting step under that name.
 const movers = {
     workOrders: {permissions: ["MAINTENANCE_PLAN", "MAINTENANCE_SUPERVISE"], who: "a Maintenance planner or supervisor"},
     custody: {permissions: ["MAINTENANCE_RESOURCE_EDIT"], who: "a Maintenance resource administrator"},
@@ -204,6 +205,7 @@ function findAssignments(p) {
                         : ec.resource.expand("${name} (${count}), moved in Maintenance by ${who}", "", {name, count, who}),
                     resourceKind: "assignment",
                     transferable: canMove,
+                    movedByStaff: !canMove,
                     note: canMove
                         ? ec.resource.expand("${count} open", "", {count})
                         : ec.resource.expand("${count} open; ${who} moves them in Maintenance", "", {count, who})

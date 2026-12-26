@@ -104,10 +104,13 @@ const lookedUp = (row, userId) =>
             resourceName: text(resource.resourceName) || text(resource.resourceId),
             resourceKind: text(resource.resourceKind) || row.resourceKind || "",
             transferable: resource.transferable !== false && !!row.transferService,
+            // not by this caller: whoever of the owner's own staff may moves it
+            movedByStaff: resource.movedByStaff === true && !!row.transferService,
             organizationPartyId: text(resource.organizationPartyId) || null,
             note: text(resource.note)
         }))
-// The steps start#Lifecycle and read#LeaverResources take for an owner: its pause, and a transfer for each thing that may move.
+// The steps start#Lifecycle and read#LeaverResources take for an owner: its pause, and a transfer for each thing that may move, by the
+// caller, or for a separation, which nobody reviews, by the owner's staff too.
 const pauseStep = row => ({
     providerKey: row.participantKey,
     ownerApp: row.ownerApp,
@@ -116,9 +119,9 @@ const pauseStep = row => ({
     actionService: row.pauseService,
     requiredPermission: row.requiredPermission || null
 })
-const transferSteps = (row, resourceList) =>
+const transferSteps = (row, resourceList, byStaffToo = false) =>
     resourceList
-        .filter(resource => resource.transferable)
+        .filter(resource => resource.transferable || (byStaffToo && resource.movedByStaff))
         .map(resource => ({
             providerKey: row.participantKey,
             ownerApp: row.ownerApp,
@@ -215,8 +218,12 @@ function findLeaverResources(p) {
     const answered = Array.from(answers.values()).filter(({resourceList}) => resourceList.length)
     return {
         participantSteps: answered.flatMap(({row, resourceList}) =>
-            (row.pauseService ? [pauseStep(row)] : []).concat(transferSteps(row, resourceList))
+            (row.pauseService ? [pauseStep(row)] : []).concat(transferSteps(row, resourceList, true))
         ),
+        answeredList: Array.from(answers.values()).map(({row, resourceList}) => ({
+            participantKey: row.participantKey,
+            resourceIdList: resourceList.map(resource => resource.resourceId)
+        })),
         unansweredList: open.map(row => ({participantKey: row.participantKey, title: row.title || row.participantKey}))
     }
     function answer(row, askUserId) {

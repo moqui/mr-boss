@@ -1,7 +1,8 @@
 // What a person who leaves owns, asked of BOSS's own owners for a separation in People (ironstone.admin.LifecycleServices
 // find#LeaverResources, which Mantle's read#LeaverResources calls as the system; impl-people P7, the owner's decision of 2026-12-26):
 // recorded for a day already past, by Retail's HR officer, it lists the leaver's shared drive, report schedule and task as waiting
-// steps, each owner asked in the login of an identity operator of Retail with nothing kept as that operator's own doing; HR reads the
+// steps, each owner asked in the login of an identity operator of Retail with nothing kept as that operator's own doing; what only
+// Maintenance's staff may move waits too, whoever is asked, until it is moved; HR reads the
 // kinds alone; the operator hands the drive and the tasks on though the person works nowhere any more. And whose assignments an
 // operator reads and moves then: for 90 days, and only the kind a step waits for. The rules of the steps (a date changed, withdrawn,
 // a rehire, a second organization, a disable) are Mantle's EmploymentLeaverThings. Run: ./moq test mr-boss --spec PeopleLeaverThings
@@ -24,6 +25,7 @@ const steps = operationId =>
 const step = (operationId, providerKey) =>
     rows("mantle.party.UserLifecycleOperationStep", {userLifecycleOperationId: operationId, providerKey, stepKind: "transfer"})[0]
 let operatorId
+let custodyId
 let leaver
 let operationId
 let changeId
@@ -85,6 +87,18 @@ spec({
                 statusId: "WeptAssigned",
                 fromDate: ec.user.nowTimestamp
             })
+            // a tool they hold, which Maintenance's staff alone may give to someone else
+            const {assetId} = make("mantle.product.asset.Asset", {
+                assetTypeEnumId: "AstTpEquipment",
+                assetName: "Leaver drill " + run,
+                ownerPartyId: ids.organizationId
+            })
+            custodyId = make("mantle.product.asset.AssetPartyAssignment", {
+                assetId,
+                partyId,
+                roleTypeId: "Custodian",
+                fromDate: ec.user.nowTimestamp
+            }).assetPartyAssignmentId
             invoke("update#mantle.party.PartyRelationship", {partyRelationshipId: leaver.employmentId, thruDate: yesterday})
             changeId = make("mantle.humanres.employment.EmploymentChange", {
                 partyRelationshipId: leaver.employmentId,
@@ -155,12 +169,61 @@ feature(
         },
         then({before, after, hr, all, found}) {
             found.join() ===
-                "pause insights.schedules Scheduled,transfer commons.drives Waiting,transfer insights.schedules Waiting,transfer projects.assignments Waiting"
+                "pause insights.schedules Scheduled,transfer commons.drives Waiting,transfer insights.schedules Waiting,transfer maintenance.assignments Waiting,transfer projects.assignments Waiting"
             after.logins === before.logins && after.visits === before.visits
             // the one notice that access waits for an operator
             after.told.slice(before.told.length).join() === "IdentityOperatorRequest"
-            hr.resourcesWaitText === "What they own waits for a new owner: Open assignments, Report schedules, Shared drives"
+            hr.resourcesWaitText ===
+                "What they own waits for a new owner: Maintenance work and equipment, Open assignments, Report schedules, Shared drives"
             !all.includes(driveName)
+        }
+    }
+)
+
+feature(
+    "equipment waits, named with who moves it, whether or not the operator who is asked may move it, until Maintenance has moved it",
+    {
+        when() {
+            const groupId = "PPL_THINGS_MNT_" + run
+            const lookAgain = () => {
+                system(() =>
+                    invoke("mantle.humanres.PeopleServices.apply#DueAssignments", {partyRelationshipIds: [leaver.employmentId]})
+                )
+                const {resourceName, statusId, reasonCode} = step(operationId, "maintenance.assignments")
+                return [resourceName, statusId, reasonCode].join("|")
+            }
+            const out = {recorded: step(operationId, "maintenance.assignments").resourceName}
+            // whoever may be asked gets the right, and loses it again
+            system(() => {
+                invoke("create#moqui.security.UserGroup", {userGroupId: groupId, description: "Spec " + groupId})
+                make("moqui.security.UserGroupPermission", {
+                    userGroupId: groupId,
+                    userPermissionId: "MAINTENANCE_RESOURCE_EDIT",
+                    fromDate: 0
+                })
+            })
+            const members = [operatorId, one("moqui.security.UserAccount", {username: users.admin}).userId].map(
+                userId => make("moqui.security.UserGroupMember", {userGroupId: groupId, userId, fromDate: 0}).userGroupMemberId
+            )
+            out.mayMove = lookAgain()
+            for (const userGroupMemberId of members)
+                system(() => invoke("update#moqui.security.UserGroupMember", {userGroupMemberId, thruDate: ec.user.nowTimestamp}))
+            out.mayNot = lookAgain()
+            system(() =>
+                invoke("update#mantle.product.asset.AssetPartyAssignment", {
+                    assetPartyAssignmentId: custodyId,
+                    thruDate: ec.user.nowTimestamp
+                })
+            )
+            out.moved = lookAgain()
+            return out
+        },
+        then({recorded, mayMove, mayNot, moved}) {
+            const named = "Equipment held (1), moved in Maintenance by a Maintenance resource administrator"
+            recorded === named
+            mayMove === "Equipment held (1)|UlstWaiting|"
+            mayNot === named + "|UlstWaiting|"
+            moved === named + "|UlstSkipped|NOT_THEIRS"
         }
     }
 )

@@ -41,7 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
             (mantle.party.IdentityServices.read#LeaverResources, by the conf's mantle@leaver-resources-service). The system's call
             alone (SYSTEM_ONLY otherwise): each owner is asked with the lookup find#OwnedResources makes, in the login of the
             first of askUserIds who holds its permission and gets an answer. participantSteps with requiredPermission and the
-            organization of a thing where its owner names it, a pause only for an owner with something; unansweredList, the
+            organization of a thing where its owner names it, a pause only for an owner with something, and a step too for a thing
+            that only the owner's staff may move (movedByStaff); answeredList, every thing each owner named; unansweredList, the
             participants nobody of askUserIds could ask. Only lookups run in that login: nothing is written, nobody is told,
             and the log names the system as who asked.</description>
         <implements service="mantle.party.IdentityServices.define#LeaverResources"/>
