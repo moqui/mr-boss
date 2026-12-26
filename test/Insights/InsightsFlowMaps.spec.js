@@ -457,8 +457,12 @@ feature(
 feature("a step moves to a lane and a place of the whole map, one version a move; an older version, a place that is none and a read only map are refused", {
     when() {
         const before = stored(copyId).version
-        const place = extra =>
-            asUser(users.flow, () => invoke(F + "store#MapStep", Object.assign({definitionId: copyId, stepId: "ship", move: "place"}, extra)))
+        // with the version as it is now, unless one is given
+        const change = extra => {
+            const step = Object.assign({definitionId: copyId, expectedVersion: stored(copyId).version}, extra)
+            return asUser(users.flow, () => invoke(F + "store#MapStep", step))
+        }
+        const place = extra => change(Object.assign({stepId: "ship", move: "place"}, extra))
         const order = () => stored(copyId).body.steps.map(step => step.stepId)
         const moved = place({expectedVersion: before, laneId: "money", previousStepId: "quote"})
         const afterMove = {order: order(), ship: stepOf(stored(copyId).body, "ship")}
@@ -479,10 +483,11 @@ feature("a step moves to a lane and a place of the whole map, one version a move
             noLane: place({laneId: "nowhere", previousStepId: ""}),
             noStep: place({laneId: "care", previousStepId: "nothing"}),
             up: asUser(users.flow, () => invoke(F + "store#MapStep", {definitionId: copyId, stepId: "find-us", move: "up"})),
-            added: asUser(users.flow, () =>
-                invoke(F + "store#MapStep", {definitionId: copyId, title: "Check stock", laneId: "fulfilment", move: "place", previousStepId: "order"})
-            ),
+            added: change({title: "Check stock", laneId: "fulfilment", move: "place", previousStepId: "order"}),
             afterAdd: order(),
+            // called without the page: a place needs the version read, and a step to go after needs the move
+            unread: place({expectedVersion: null, laneId: "care", previousStepId: ""}),
+            noMove: change({stepId: "ship", laneId: "care", title: "Ship", previousStepId: "order"}),
             template: place({definitionId: templates[0], laneId: "money", previousStepId: ""}),
             // another person's map, shared with a group of the editor
             other: place({definitionId: toolsMapId, stepId: "cases", previousStepId: ""}),
@@ -490,7 +495,9 @@ feature("a step moves to a lane and a place of the whole map, one version a move
             changes: asUser(users.flow, () => invoke(F + "get#MapEditor", {definitionId: copyId, diffVersion: before + 1})).changes
         }
     },
-    then({before, moved, afterMove, again, first, afterFirst, last, afterLast, stale, noLane, noStep, up, added, afterAdd, template, other, changes}) {
+    then(found) {
+        const {before, moved, afterMove, again, first, afterFirst, last, afterLast, stale, noLane, noStep, up} = found
+        const {added, afterAdd, unread, noMove, template, other, changes} = found
         moved.version == before + 1
         afterMove.order.slice(0, 5).join(",") == "find-us,quote,ship,shop,order"
         afterMove.ship.laneId == "money"
@@ -507,6 +514,8 @@ feature("a step moves to a lane and a place of the whole map, one version a move
         up.version == before + 3
         added.version == before + 4
         afterAdd[afterAdd.indexOf("order") + 1] == "check-stock"
+        unread.reasonCode == "VERSION_REQUIRED"
+        noMove.reasonCode == "MOVE_INVALID"
         template.reasonCode == "MAP_READ_ONLY"
         other.reasonCode == "MAP_NOT_OWNED"
         changes.map(row => row.path + " " + row.oldText + " > " + row.newText).join("; ") ==
@@ -516,7 +525,10 @@ feature("a step moves to a lane and a place of the whole map, one version a move
 
 feature("an arrow is one step more or less that a step leads to, and the drawn map shows the arrows there are", {
     when() {
-        const save = extra => asUser(users.flow, () => invoke(F + "store#MapStep", Object.assign({definitionId: copyId}, extra)))
+        const save = extra => {
+            const step = Object.assign({definitionId: copyId, expectedVersion: stored(copyId).version}, extra)
+            return asUser(users.flow, () => invoke(F + "store#MapStep", step))
+        }
         const arrow = (linkAction, stepId, nextStepId, extra) => save(Object.assign({stepId, linkAction, nextStepId}, extra))
         const next = stepId => stepOf(stored(copyId).body, stepId)
         const drawn = stepId =>
@@ -527,6 +539,8 @@ feature("an arrow is one step more or less that a step leads to, and the drawn m
         const both = next("pick").next
         const twice = arrow("add", "pick", "invoice")
         const stale = arrow("remove", "pick", "invoice", {expectedVersion: before})
+        const unread = arrow("add", "pick", "paid", {expectedVersion: null})
+        const noAction = save({stepId: "pick", laneId: "fulfilment", title: "Pick", nextStepId: "paid"})
         const removed = [arrow("remove", "pick", "invoice"), arrow("remove", "pick", lanesOrder)]
         const ended = {stored: next("pick"), drawn: drawn("pick")}
         const others = stored(copyId).body.steps.map(step => step.stepId).filter(stepId => stepId !== "pick")
@@ -543,6 +557,8 @@ feature("an arrow is one step more or less that a step leads to, and the drawn m
             both,
             twice,
             stale,
+            unread,
+            noAction,
             removed,
             ended,
             itself: arrow("add", "s1", "s1"),
@@ -553,13 +569,32 @@ feature("an arrow is one step more or less that a step leads to, and the drawn m
             over: save({title: "One more", laneId: "care", move: "place", previousStepId: "s4"})
         }
     },
-    then({before, lanesOrder, added, both, twice, stale, removed, ended, itself, full, tooMany, rendered, large, over}) {
+    then({
+        before,
+        lanesOrder,
+        added,
+        both,
+        twice,
+        stale,
+        unread,
+        noAction,
+        removed,
+        ended,
+        itself,
+        full,
+        tooMany,
+        rendered,
+        large,
+        over
+    }) {
         // with no arrow of its own a step leads to the next of its lane, and still does beside one added
         lanesOrder == "returned-goods"
         added.version == before + 1
         both.join(",") == "returned-goods,invoice"
         twice.version == before + 1
         stale.reasonCode == "MAP_CHANGED"
+        unread.reasonCode == "VERSION_REQUIRED"
+        noAction.reasonCode == "LINK_INVALID"
         removed.map(row => row.version).join(",") == before + 2 + "," + (before + 3)
         // the last arrow removed: the flow ends there, though a step follows in its lane
         ended.stored.next == null

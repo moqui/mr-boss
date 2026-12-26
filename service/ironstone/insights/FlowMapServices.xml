@@ -224,7 +224,9 @@ along with this software (see the LICENSE.md file). If not, see
             changes) or at a place, changed (its lane, name, description, registered worklist with its parameters as a map or as
             name=value&amp;name=value text, registered count, measure and report, Knowledge page and the steps it leads to),
             moved (move), given or relieved of one of the steps it leads to (linkAction), or removed. The same checks and
-            refusals as store#Map; a move or an arrow that leaves the map as it is makes no version.</description>
+            refusals as store#Map; a move or an arrow that leaves the map as it is makes no version. A place and an arrow need the
+            version read (VERSION_REQUIRED), and previousStepId without a move and nextStepId without a linkAction are refused
+            (MOVE_INVALID, LINK_INVALID).</description>
         <in-parameters>
             <parameter name="definitionId"/>
             <parameter name="expectedVersion" type="Integer"/>

@@ -965,10 +965,13 @@ function storeMapStep(p) {
             const last = steps.filter(other => other !== step && other.laneId === String(step.laneId)).pop()
             if (last) putAfter(steps, step, last.stepId)
         }
-        if (!blank(p.move) && !["up", "down", "place"].includes(p.move))
+        // a step to go after with no place asked for, or a step to lead to with no action, is refused, not left out
+        if (blank(p.move) ? !blank(p.previousStepId) : !["up", "down", "place"].includes(p.move))
             denied("MOVE_INVALID", ec.l10n.localize("Move a step up, down or to a place"))
-        if (!blank(p.linkAction) && !["add", "remove"].includes(p.linkAction))
+        if (blank(p.linkAction) ? !blank(p.nextStepId) : !["add", "remove"].includes(p.linkAction))
             denied("LINK_INVALID", ec.l10n.localize("Add or remove an arrow of the step"))
+        if (blank(p.expectedVersion) && (p.move === "place" || !blank(p.linkAction)))
+            denied("VERSION_REQUIRED", ec.l10n.localize("Read the map and give the version you read"))
         let note
         if (blank(p.stepId)) {
             const stepId = newId(p.title, new Set(steps.map(step => step.stepId)), "step")
