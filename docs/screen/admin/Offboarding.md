@@ -59,8 +59,8 @@ when the term had ended before anybody was told, and for someone who may act on 
 dates. States:
 
 - **Scheduled**: the date has not come yet.
-- **Needs attention**: a step failed or a resource waits for a new owner. A step that failed on its date is tried again each
-  day by the daily job, for two weeks; then it waits for you, and you are told.
+- **Needs attention**: a step failed or a resource waits for a new owner. You are told when a step fails on its date. It is
+  tried again each day by the daily job, for two weeks; then it waits for you, and you are told again.
 - **Completed**: its date has come and no step failed or waits.
 - **Withdrawn**: HR withdrew the separation before its date, or a fixed term was extended or ended by a separation, and the
   steps not done are skipped. When the account had closed before the term was extended, you are told: **Restore** it. When the
@@ -91,5 +91,7 @@ also works, or starts later, for another organization, those of them who may giv
 A separation tells those who may act
 on the leaver's account: for an administrator's account, or an organization without an identity operator, the members of
 `ADMIN` too. The HR officer reads on the employee's page, beside the separation, that access is still open and whom it waits
-for. When an organization has no identity operator, the members of `ADMIN` are told in their place. No other notice is sent when an operation completes or needs attention: check the
-Lifecycle tab.
+for. When an organization has no identity operator, the members of `ADMIN` are told in their place. Of an operation set for a
+later date, a pause of schedules or alerts included, those who may act on the account are told when a step of the date first
+fails and when it waits for an identity operator. No other notice is sent when an operation completes or needs attention:
+check the Lifecycle tab.
