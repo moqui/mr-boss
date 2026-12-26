@@ -441,6 +441,8 @@ function sweepRecords() {
         },
         "Performance/ReviewDetail": {performanceReviewId: reviewId},
         "Performance/ReviewRelease": {performanceReviewId: reviewId},
+        // the dialog of one number, for a document whose number is masked
+        "Development/QualificationNumber": {partyQualificationId: "BOSS_PPL_QL_RAFAEL_PERMIT"},
         "Settings/SettingsHome": org,
         "Settings/ApprovalPolicies": org,
         "Settings/Preferences": org,
