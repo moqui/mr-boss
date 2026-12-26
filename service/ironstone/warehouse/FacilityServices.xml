@@ -122,6 +122,42 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="financialRead" from="found.financialRead"/>
         </actions>
     </service>
+    <service verb="get" noun="LocationMap" allow-remote="false">
+        <description>Every open location of the facility at once (closed ones too with includeClosed), in the order of their
+            address, for a map or totals by aisle, where get#FacilityLocations gives a page: each with its address, the stock on
+            hand there by the products in it, what of that is held back, the open work, and how much of its capacity is in use. It
+            takes a few queries whatever the number of locations, and one more for each thousand products whose weight or
+            volume is measured. Refuses a facility outside the scope like a missing one (RECORD_UNAVAILABLE).</description>
+        <in-parameters>
+            <parameter name="facilityId" required="true"/>
+            <parameter name="includeClosed" type="Boolean" default="false"/>
+            <parameter name="limit" type="Integer" default="3000"><description>At most 3000.</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="locations" type="List"><description>locationSeqId, description, locationTypeEnumId, areaId, aisleId,
+                sectionId, levelId, positionId and closed; products, the number of products with stock on hand there; onHand
+                and held, sums that are quantities only where that is one product (held: on hold, in quarantine, damaged or
+                defective); picks, the reservations there not issued yet, and counts, the open counts it is in, each null for
+                a user the Picking or the Counts area is closed to; capacity and capacityUomId, and used, what the stock takes
+                of it in that unit, null with no capacity or when some of the stock has no measure in the unit.</description></parameter>
+            <parameter name="more" type="Integer"><description>The locations past the limit, which are left out.</description></parameter>
+            <parameter name="unplacedProducts" type="Integer"><description>The products with stock on hand at the facility that has no
+                location.</description></parameter>
+            <parameter name="canPick" type="Boolean"/>
+            <parameter name="canCount" type="Boolean"/>
+            <parameter name="canEdit" type="Boolean"/>
+        </out-parameters>
+        <actions>
+            <set field="module" value="component://mr-boss/service/ironstone/warehouse/Facilities.js"/>
+            <set field="found" from="ec.resource.script(module).execute('locationMap', context)"/>
+            <set field="locations" from="found.locations"/>
+            <set field="more" from="found.more"/>
+            <set field="unplacedProducts" from="found.unplacedProducts"/>
+            <set field="canPick" from="found.canPick"/>
+            <set field="canCount" from="found.canCount"/>
+            <set field="canEdit" from="found.canEdit"/>
+        </actions>
+    </service>
     <service verb="get" noun="FacilityProducts" allow-remote="false">
         <description>The Products tab: the facility's product policies (ProductFacility: minimum, maximum,
             reorder quantity, days to ship, replenishment method and ABC class), searched by product id or name a page at a

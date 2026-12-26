@@ -1,11 +1,11 @@
 // The Warehouse packing screens' reads (impl-warehouse P12, design-warehouse §10 Pack, §12 BoxTypes, §16 outputs and
-// crosscut §3.9 MaterialIssueReceipt): the Pack task (desk and Handheld/Pack), the shipments ready to pack, BoxTypes,
-// FacilityDetail's Box types tab, the packing slip with its package contents and inserts, MaterialIssueReceipt's shipment
-// assembly source and Home's packing queue. Every read is limited to the user's Warehouse facilities (a shipment by its first
-// route segment's origin, F55); the postings are Mantle's (WarehouseTaskServices pack#ShipmentStock, pack#ShipmentAssembly,
-// edit#ShipmentPackage, complete#Pack, reopen#ShipmentPackage; PackagingServices for box types), which the screens call after
-// AccessServices.check#Record. A kit's cost and a movement's value are read only with financial read; an invoice shows its
-// status only.
+// crosscut §3.9 MaterialIssueReceipt): the Pack task (desk and Handheld/Pack), the sizes a packing plan is made from, the
+// shipments ready to pack, BoxTypes, FacilityDetail's Box types tab, the packing slip with its package contents and inserts,
+// MaterialIssueReceipt's shipment assembly source and Home's packing queue. Every read is limited to the user's Warehouse
+// facilities (a shipment by its first route segment's origin, F55); the postings are Mantle's (WarehouseTaskServices
+// pack#ShipmentStock, pack#ShipmentAssembly, edit#ShipmentPackage, complete#Pack, reopen#ShipmentPackage; PackagingServices for
+// box types), which the screens call after AccessServices.check#Record. A kit's cost and a movement's value are read only with
+// financial read; an invoice shows its status only.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const L = text => ec.l10n.localize(text)
 const warehouse = ec.resource.script("component://mr-boss/service/ironstone/warehouse/Warehouse.js")
@@ -56,13 +56,14 @@ function outgoing(userScope, shipmentId) {
     return {shipment, facility, segment}
 }
 // The box types a package at the facility may take: the facility's own, else every type in use.
-function boxOptions(facilityId) {
+function boxesOf(facilityId) {
     const own = rows("mantle.facility.FacilityBoxType", {facilityId}).map(row => row.shipmentBoxTypeId)
-    const boxes = (own.length ? Array.from(find(BOX).condition("shipmentBoxTypeId", "in", own).list()) : rows(BOX, {}))
+    return (own.length ? Array.from(find(BOX).condition("shipmentBoxTypeId", "in", own).list()) : rows(BOX, {}))
         .filter(box => !retired(box))
         .sort((a, b) => String(a.description || a.shipmentBoxTypeId).localeCompare(String(b.description || b.shipmentBoxTypeId)))
-    return boxes.map(box => ({value: box.shipmentBoxTypeId, label: box.description || box.shipmentBoxTypeId}))
 }
+const boxOptions = facilityId =>
+    boxesOf(facilityId).map(box => ({value: box.shipmentBoxTypeId, label: box.description || box.shipmentBoxTypeId}))
 // Each package with its box, weight and contents.
 function packagesOf(shipmentId) {
     const packages = rows(PACKAGE, {shipmentId}).sort((a, b) =>
@@ -254,6 +255,108 @@ function shipmentsToPack(userScope, p) {
             scheduledText: row.estimatedShipDate ? warehouse.facilityDay(row.estimatedShipDate, row.originFacilityId) : "Not set"
         }))
     }
+}
+
+// ===== sizes to pack by =====
+// What a way to pack the shipment is reckoned from: the boxes its packages may take, and those they have, with their sizes and
+// weights as recorded; and each product's three sides, each in its own unit, with its weight. For the pack capability only, and
+// a shipment that leaves from the user's facilities, as the Pack task's own read.
+const DIMENSION = "mantle.product.ProductUomDimension"
+// a product's sides by where they come from: those of its shipping package, else its own, else a round one's
+const sideTypes = {
+    shipping: {depth: "ShippingDepth", width: "ShippingWidth", height: "ShippingHeight"},
+    product: {depth: "Depth", width: "Width", height: "Height"},
+    round: {depth: "Diameter", width: "Diameter", height: "Height"}
+}
+// the shipping weight, else the weight (mantle/product/ProductWeights.js)
+const weightTypes = ["ShippingWeight", "Weight"]
+// units of a quantity that is measured, so that it is no number of pieces
+const measuredTypes = ["UT_WEIGHT_MEASURE", "UT_LENGTH_MEASURE", "UT_AREA_MEASURE", "UT_VOLUME_DRY_MEAS", "UT_VOLUME_LIQ_MEAS"]
+function packSizes(p) {
+    const userScope = warehouse.required(warehouse.scope())
+    if (!userScope.capabilities.pack) denied("PERMISSION_DENIED", L("Packing needs the pack permission"))
+    const {shipment, facility} = outgoing(userScope, p.shipmentId)
+    const {shipmentId} = shipment
+    const offered = boxesOf(facility.facilityId)
+    const offeredIds = offered.map(box => box.shipmentBoxTypeId)
+    const others = unique(rows(PACKAGE, {shipmentId}).map(row => row.shipmentBoxTypeId)).filter(id => !offeredIds.includes(id))
+    const boxes = offered.concat(others.length ? Array.from(find(BOX).condition("shipmentBoxTypeId", "in", others).list()) : [])
+    const productIds = unique(
+        rows(SOURCE, {shipmentId})
+            .filter(row => row.statusId !== "SisCancelled")
+            .concat(rows(CONTENT, {shipmentId}))
+            .map(row => row.productId)
+    )
+    return {
+        boxes: boxes.map(box => ({
+            shipmentBoxTypeId: box.shipmentBoxTypeId,
+            description: box.description || box.shipmentBoxTypeId,
+            offered: offeredIds.includes(box.shipmentBoxTypeId),
+            length: box.boxLength,
+            width: box.boxWidth,
+            height: box.boxHeight,
+            dimensionUomId: box.dimensionUomId,
+            boxWeight: box.boxWeight,
+            maxWeight: box.maxWeight,
+            weightUomId: box.weightUomId
+        })),
+        products: productSizes(productIds)
+    }
+}
+function productSizes(productIds) {
+    if (!productIds.length) return []
+    const products = new Map(
+        Array.from(find("mantle.product.Product").condition("productId", "in", productIds).list()).map(row => [
+            row.productId,
+            row
+        ])
+    )
+    const measured = namesOf(
+        "moqui.basic.Uom",
+        "uomId",
+        "uomTypeEnumId",
+        [...products.values()].map(row => row.amountUomId)
+    )
+    const dimensions = Array.from(
+        find(DIMENSION)
+            .condition("productId", "in", productIds)
+            .condition(
+                "uomDimensionTypeId",
+                "in",
+                unique(Object.values(sideTypes).flatMap(types => Object.values(types))).concat(weightTypes)
+            )
+            .condition("marketSegmentId", "is-null", null)
+            .condition("value", "is-not-null", null)
+            .orderBy("productUomDimensionId")
+            .list()
+    )
+    return productIds.map(productId => {
+        const product = products.get(productId)
+        const recorded = type => dimensions.find(row => row.productId === productId && row.uomDimensionTypeId === type)
+        const usable = row => row && row.uomId && row.value.compare(0) > 0
+        // all three of one kind, and never a mix; without three, those of the kind with the most, so what is missing can be told
+        const kinds = Object.entries(sideTypes).map(([kind, types]) => {
+            const [depth, width, height] = [types.depth, types.width, types.height].map(recorded)
+            return {kind, depth, width, height, count: [depth, width, height].filter(usable).length}
+        })
+        const sides = kinds.reduce((best, one) => (one.count > best.count ? one : best))
+        const weight = weightTypes.map(recorded).find(Boolean)
+        return {
+            productId,
+            productName: product?.productName || productId,
+            sizeKind: sides.count === 3 ? sides.kind : null,
+            depth: sides.depth?.value ?? null,
+            depthUomId: sides.depth?.uomId || null,
+            width: sides.width?.value ?? null,
+            widthUomId: sides.width?.uomId || null,
+            height: sides.height?.value ?? null,
+            heightUomId: sides.height?.uomId || null,
+            weight: weight?.value ?? null,
+            weightUomId: weight?.uomId || null,
+            // a rope of ten feet is a piece, and rope by the foot is none
+            byPiece: product?.amountFixed != null || !measuredTypes.includes(measured.get(product?.amountUomId))
+        }
+    })
 }
 
 // ===== box types =====
@@ -517,7 +620,7 @@ function homeQueue(p) {
     }
 }
 
-const operations = {packContext, boxTypes, facilityBoxTypes, packingSlip, materialSource, materialAction, homeQueue}
+const operations = {packContext, packSizes, boxTypes, facilityBoxTypes, packingSlip, materialSource, materialAction, homeQueue}
 ;({
     execute(op, parameters) {
         if (!operations[op]) throw new Error("Unknown Warehouse packing operation " + op)

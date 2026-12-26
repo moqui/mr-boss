@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- The Warehouse packing screens' reads (impl-warehouse P12, design-warehouse §10 Pack, §12 BoxTypes, §16 and crosscut §3.9;
-    Packing.js): the Pack task, BoxTypes, FacilityDetail's Box types tab, the packing slip, MaterialIssueReceipt's shipment
+    Packing.js): the Pack task and its sizes, BoxTypes, FacilityDetail's Box types tab, the packing slip, MaterialIssueReceipt's shipment
     assembly source and Home's packing queue. The postings are Mantle's guarded entry points
     (mantle.shipment.WarehouseTaskServices, mantle.shipment.PackagingServices), which the screens call after
     ironstone.warehouse.AccessServices.check#Record with the capability. -->
@@ -55,6 +55,27 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/warehouse/Packing.js')
                 .execute('packContext', context))</script>
+        </actions>
+    </service>
+    <service verb="get" noun="PackSizes" allow-remote="false">
+        <description>The sizes and weights to work out from how an outgoing shipment of the user's facilities can be packed, for
+            the pack capability only (PERMISSION_DENIED): the boxes its packages may take and those they have, and the products
+            of its lines and packages. Values are as recorded, each with its unit. A product's sides are the three of its
+            shipping package, else its own three, else its diameter twice with its height, and never a mix; without three,
+            sizeKind is null and the sides are those there are. RECORD_UNAVAILABLE for a shipment outside the scope.</description>
+        <in-parameters>
+            <parameter name="shipmentId" required="true"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="boxes" type="List"><description>shipmentBoxTypeId, description, offered (whether a package may take
+                it), length, width, height, dimensionUomId, boxWeight, maxWeight, weightUomId</description></parameter>
+            <parameter name="products" type="List"><description>productId, productName, sizeKind (shipping, product, round or
+                null), depth, width and height, each with its UomId, weight and weightUomId (the shipping weight, else the
+                weight), byPiece (false where the quantity is a weight, a length or another measure)</description></parameter>
+        </out-parameters>
+        <actions>
+            <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/warehouse/Packing.js')
+                .execute('packSizes', context))</script>
         </actions>
     </service>
     <service verb="get" noun="BoxTypes" allow-remote="false">

@@ -17,7 +17,20 @@ function cleanupFixtures() {
             ec.entity.find("mantle.facility.Facility").condition("facilityName", "like", "P2 walk%").list()
         ).map(row => row.facilityId)
         for (const facilityId of created.concat(ownIds)) {
+            for (const {assetId} of ec.entity.find("mantle.product.asset.Asset").condition("facilityId", facilityId).list())
+                ec.entity.find("mantle.product.issuance.AssetReservation").condition("assetId", assetId).deleteAll()
+            for (const count of ec.entity
+                .find("mantle.product.asset.PhysicalInventory")
+                .condition("facilityId", facilityId)
+                .list())
+                ec.entity
+                    .find("mantle.product.asset.InventoryCount")
+                    .condition("physicalInventoryId", count.physicalInventoryId)
+                    .deleteAll()
             for (const entity of [
+                "mantle.product.asset.PhysicalInventoryCount",
+                "mantle.product.asset.PhysicalInventory",
+                "mantle.product.asset.Asset",
                 "mantle.facility.FacilityLocation",
                 "mantle.facility.FacilityLocationType",
                 "mantle.facility.FacilityContactMech"
@@ -217,6 +230,134 @@ feature("the Locations tab leaves out a closed location until asked, and shows e
         open.locationList.find(row => row.locationSeqId === "01020301").freeText ==
             ec.l10n.format(toDecimal(bin.remaining), "#,##0.###") + " " + bin.capacityUnitText
         open.locationList.find(row => row.locationSeqId === "0601").usedText == ""
+    }
+})
+
+feature("the map of locations has each one's address, stock, holds and share in use, and its open work only for who may read it", {
+    when() {
+        const map = (username, more = {}) =>
+            asUser(username, () => {
+                const {locations, ...rest} = invoke(facilities + "get#LocationMap", {facilityId: ids.facilityId, ...more})
+                return {...rest, at: Object.fromEntries(Array.from(locations).map(row => [row.locationSeqId, row]))}
+            })
+        return {
+            admin: map("warehouse.admin"),
+            reader: map("warehouse.read"),
+            all: map("warehouse.read", {includeClosed: true}),
+            few: map("warehouse.read", {limit: 2}),
+            // the fill as Mantle's get#Capacity measures it, bin by bin
+            bins: asUser(
+                "warehouse.admin",
+                () =>
+                    invoke("mantle.facility.PutawayServices.get#Capacity", {
+                        facilityId: ids.facilityId,
+                        locationSeqIds: ["01010101", "01020301", "0103020201"]
+                    }).capacityRows,
+                false
+            ),
+            refused: asUser("warehouse.facility", () =>
+                refusal(facilities + "get#LocationMap", {facilityId: ids.otherFacilityId})
+            )
+        }
+    },
+    then({admin, reader, all, few, bins, refused}) {
+        const held = admin.at["0103020201"]
+        assert.deepEqual([held.areaId, held.aisleId, held.sectionId, held.levelId, held.positionId], ["01", "03", "02", "02", "01"])
+        assert.deepEqual([held.products, ...["onHand", "held"].map(field => held[field].toNumber())], [1, 24, 24])
+        // what is in quarantine is held back as well
+        admin.at["0901"].held > 0
+        admin.at["0901"].held == admin.at["0901"].onHand
+        Array.from(bins).every(bin => toDecimal(admin.at[bin.locationSeqId].used).compare(bin.occupied) === 0)
+        // stock in kilograms where the capacity is a count: nothing is said of the share
+        admin.at["01010201"].capacity != null && admin.at["01010201"].used == null
+        admin.at["01020201"].picks > 0
+        admin.at["01020301"].counts > 0
+        admin.at["01020201"].counts == 0
+        assert.deepEqual([admin.canPick, admin.canCount, admin.canEdit], [true, true, true])
+        // one who may read neither picks nor counts is told nothing of them, not that there are none
+        assert.deepEqual([reader.canPick, reader.canCount, reader.canEdit], [false, false, false])
+        reader.at["01020201"].picks == null
+        reader.at["01020301"].counts == null
+        reader.at["0199"] == null
+        all.at["0199"].closed == true
+        Object.keys(few.at).length == 2
+        few.more > 30
+        refused.includes("RECORD_UNAVAILABLE")
+    }
+})
+
+feature("the map adds up the weight of several products in the unit of their place, and what is finished there is no open work", {
+    when() {
+        const facilityId = "BOSS_WH_P2_CHILD"
+        const at = {facilityId, locationSeqId: "P2W"}
+        const wasDisabled = ec.artifactExecution.disableAuthz()
+        try {
+            const make = (entity, fields) => ec.entity.makeValue(entity).setAll(fields).create()
+            make("mantle.facility.FacilityLocation", {...at, locationTypeEnumId: "FltPick", capacity: 10, capacityUomId: "WT_kg"})
+            const stock = (assetId, productId, quantity, more) =>
+                make("mantle.product.asset.Asset", {
+                    assetId,
+                    assetTypeEnumId: "AstTpInventory",
+                    classEnumId: "AsClsInventoryFin",
+                    statusId: "AstAvailable",
+                    productId,
+                    ownerPartyId: "ORG_ZIZI_RETAIL",
+                    hasQuantity: "Y",
+                    quantityOnHandTotal: quantity,
+                    availableToPromiseTotal: quantity,
+                    ...more
+                })
+            // of half a pound and of a pound each, and one that lies nowhere
+            stock("BOSS_WH_P2_A", "BOSS_WH_PACKED", 4, at)
+            stock("BOSS_WH_P2_B", "BOSS_WH_SHIPPED", 3, {...at, statusId: "AstOnHold"})
+            stock("BOSS_WH_P2_C", "BOSS_WH_SERIAL", 1, {facilityId})
+            const picked = (assetReservationId, quantityNotIssued) =>
+                make("mantle.product.issuance.AssetReservation", {
+                    assetReservationId,
+                    assetId: "BOSS_WH_P2_A",
+                    productId: "BOSS_WH_PACKED",
+                    quantity: 2,
+                    quantityNotIssued
+                })
+            picked("BOSS_WH_P2_OPEN", 2)
+            picked("BOSS_WH_P2_DONE", 0)
+            const counted = (physicalInventoryId, statusId) => {
+                const count = {physicalInventoryId, organizationPartyId: "ORG_ZIZI_RETAIL"}
+                make("mantle.product.asset.PhysicalInventory", {...count, statusId, facilityId})
+                make("mantle.product.asset.InventoryCount", {physicalInventoryId, countModeEnumId: "CntModeCycle"})
+                make("mantle.product.asset.PhysicalInventoryCount", {
+                    ...count,
+                    ...at,
+                    physicalInventoryCountId: physicalInventoryId,
+                    productId: "BOSS_WH_PACKED"
+                })
+            }
+            counted("BOSS_WH_P2_OPEN", "PIInProgress")
+            counted("BOSS_WH_P2_DONE", "PIComplete")
+        } finally {
+            if (!wasDisabled) ec.artifactExecution.enableAuthz()
+        }
+        return asUser("warehouse.admin", () => {
+            const map = invoke(facilities + "get#LocationMap", {facilityId})
+            const bins = {facilityId, locationSeqIds: ["P2W"]}
+            ec.artifactExecution.disableAuthz()
+            return {map, bin: invoke("mantle.facility.PutawayServices.get#Capacity", bins).capacityRows[0]}
+        })
+    },
+    then({map, bin}) {
+        const [place] = map.locations
+        map.locations.length == 1
+        place.products == 2
+        // 5 pounds, as Mantle's get#Capacity has it
+        assert.equal(place.used.setScale(3, "HALF_UP").toNumber(), 2.268)
+        toDecimal(place.used).compare(bin.occupied) == 0
+        assert.deepEqual(
+            [place.onHand, place.held].map(sum => sum.toNumber()),
+            [7, 3]
+        )
+        place.picks == 1
+        place.counts == 1
+        map.unplacedProducts == 1
     }
 })
 

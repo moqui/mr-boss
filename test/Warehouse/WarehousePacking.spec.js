@@ -4,8 +4,23 @@
 // components; the packing slip, contents and inserts print; Zizi's books cost kits from their components. The guarded
 // packs, completion, reopen and the kit's cost are mr-mantle's WarehousePacking spec; access is WarehouseAccess.
 const lib = ec.resource.script("component://mr-boss/test/Warehouse/WarehouseSpecLib.js")
-const {ids, asUser, invoke} = lib
+const {ids, asUser, invoke, refusal} = lib
 const packing = "ironstone.warehouse.PackingServices."
+const amount = value => (value == null ? null : value.toNumber())
+const DIMENSION = "mantle.product.ProductUomDimension"
+const LINE = "mantle.shipment.ShipmentItemSource"
+const PACKAGE = "mantle.shipment.ShipmentPackage"
+const ITEM = "mantle.shipment.ShipmentItem"
+const SHEET_LINE = {
+    shipmentItemSourceId: "BOSS_WH_T_SHEET",
+    shipmentId: "BOSS_WH_SHIP_SHEET_OUT",
+    productId: "BOSS_WH_SHEET",
+    stockOwnerPartyId: "ORG_ZIZI_RETAIL",
+    dispatchOrganizationPartyId: "ORG_ZIZI_RETAIL",
+    statusId: "SisPending",
+    quantity: "12",
+    quantityNotHandled: "0"
+}
 spec({
     setupSpec() {
         login("john.doe")
@@ -49,6 +64,109 @@ feature("the Pack task shows the picked shipment's lines and the facility's cart
         toPack.shipmentRows.some(row => row.shipmentId == "BOSS_WH_SHIP_PACK")
         queue.readyCount >= 1
         queue.waitingCount != null
+    }
+})
+
+feature("a packing plan's sizes: a product's shipping sides, else its own, never a mix; for the packer, of their shipments", {
+    when() {
+        const sizes = (shipmentId = "BOSS_WH_SHIP_PACK") => invoke(packing + "get#PackSizes", {shipmentId})
+        const hinge = () => sizes().products[0]
+        // what the packer may not write
+        const create = (entity, rows) => {
+            ec.artifactExecution.disableAuthz()
+            try {
+                rows.forEach(row => ec.entity.makeValue(entity).setAll(row).create())
+            } finally {
+                ec.artifactExecution.enableAuthz()
+            }
+        }
+        const side = (uomDimensionTypeId, value, more) => ({
+            productUomDimensionId: "BOSS_WH_T_" + uomDimensionTypeId,
+            productId: "BOSS_WH_PACKED",
+            uomDimensionTypeId,
+            value,
+            uomId: "LEN_cm",
+            ...more
+        })
+        const seen = asUser("warehouse.pack", () => {
+            const none = hinge()
+            create(DIMENSION, [side("Height", "2"), side("Diameter", "7")])
+            const round = hinge()
+            create(DIMENSION, [
+                side("Depth", "10"),
+                side("Width", "6"),
+                side("ShippingDepth", "12"),
+                side("ShippingWidth", "8"),
+                // a market segment's own does not make the shipping size whole
+                side("ShippingHeight", "9", {productUomDimensionId: "BOSS_WH_T_A", marketSegmentId: "BOSS_MKT_SEG_VIP"})
+            ])
+            const own = hinge()
+            create(DIMENSION, [side("ShippingHeight", "4")])
+            const shipping = hinge()
+            // a line of the gasket sheet, whose quantity is in kilograms, one that was cancelled, and a package in a box that the
+            // facility does not use
+            create(ITEM, [{shipmentId: SHEET_LINE.shipmentId, productId: "BOSS_WH_PACKED", quantity: "4"}])
+            create(LINE, [
+                SHEET_LINE,
+                {
+                    ...SHEET_LINE,
+                    shipmentItemSourceId: "BOSS_WH_T_CANCELLED",
+                    productId: "BOSS_WH_PACKED",
+                    statusId: "SisCancelled"
+                }
+            ])
+            create(PACKAGE, [{shipmentId: SHEET_LINE.shipmentId, shipmentPackageSeqId: "T1", shipmentBoxTypeId: "USPS_SmFlat"}])
+            return {
+                kinds: {none, round, own, shipping},
+                sheet: sizes(SHEET_LINE.shipmentId),
+                planned: sizes("BOSS_WH_SHIP_BOXES"),
+                foreign: refusal(packing + "get#PackSizes", {shipmentId: ids.otherShipmentId})
+            }
+        })
+        return {
+            ...seen,
+            reader: asUser("warehouse.read", () => refusal(packing + "get#PackSizes", {shipmentId: "BOSS_WH_SHIP_PACK"}))
+        }
+    },
+    then({kinds, planned, sheet, reader, foreign}) {
+        assert.deepEqual(
+            Object.values(kinds).map(row => [row.sizeKind, ...[row.depth, row.width, row.height].map(amount)]),
+            [
+                [null, null, null, null],
+                ["round", 7, 7, 2],
+                ["product", 10, 6, 2],
+                ["shipping", 12, 8, 4]
+            ]
+        )
+        ;[amount(kinds.none.weight), kinds.none.weightUomId, kinds.none.byPiece].join() == "0.5,WT_lb,true"
+        assert.deepEqual(
+            sheet.products.map(row => [row.productId, row.byPiece]),
+            [["BOSS_WH_SHEET", false]]
+        )
+        sheet.boxes.map(box => [box.shipmentBoxTypeId, box.offered].join()).join(";") ==
+            "BOSS_WH_BOX_M,true;BOSS_WH_BOX_S,true;USPS_SmFlat,false"
+        planned.products
+            .map(row => row.productName + ":" + row.depthUomId)
+            .sort()
+            .join() == "Box of label rolls:LEN_in,Cable kit:LEN_cm,Label printer:LEN_in,Scanner stand:LEN_in"
+        planned.boxes
+            .map(box => [box.description, amount(box.length), box.dimensionUomId, amount(box.maxWeight), box.offered].join())
+            .join(";") == "Medium carton,16,LEN_in,40,true;Small carton,12,LEN_in,20,true"
+        reader.includes("Packing needs the pack permission")
+        foreign.includes("RECORD_UNAVAILABLE")
+    },
+    cleanup() {
+        asUser(
+            "john.doe",
+            () => {
+                ec.entity.find(DIMENSION).condition("productUomDimensionId", "like", "BOSS_WH_T_%").deleteAll()
+                ec.entity.find(LINE).condition("shipmentItemSourceId", "like", "BOSS_WH_T_%").deleteAll()
+                const {shipmentId} = SHEET_LINE
+                ec.entity.find(ITEM).condition({shipmentId, productId: "BOSS_WH_PACKED"}).deleteAll()
+                ec.entity.find(PACKAGE).condition({shipmentId, shipmentPackageSeqId: "T1"}).deleteAll()
+            },
+            false
+        )
     }
 })
 
