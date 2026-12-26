@@ -109,6 +109,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="submitButton"><default-field title="Claim"><submit/></default-field></field>
                 </form-single>
             </container>
+            <label type="p" text="Approving the appeal shows the post again. Rejecting or dismissing it leaves the post as it is."
+                    condition="review.reasonFamily === 'appeal'"/>
             <!-- hemp: mr-boss:outline/ForumModeration#e25bl -->
             <form-single name="DecideReview" transition="decideReview">
                 <field name="siteId"><default-field><hidden/></default-field></field>

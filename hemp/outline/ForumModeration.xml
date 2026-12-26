@@ -28,7 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e8h4l" kind="form" label="Decide">
             <interaction>several approved, rejected or dismissed at once, with a reason</interaction>
-            <response>each is decided on its own, and the member is told</response>
+            <response>each is decided on its own, and the member is told; an appeal approved shows its post again; what could not
+                be decided is named with its reason</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Moderation/Queue.xml#BulkDecide"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Queue.xml#decideReviews:post"/>
@@ -46,7 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e25bl" kind="form" label="Decision">
             <interaction>approved, rejected or dismissed, with a reason</interaction>
-            <response>if another moderator changed it meanwhile, it is to be looked at again</response>
+            <response>an appeal approved shows its post again, or is refused with the reason it cannot; if another moderator changed
+                it meanwhile, it is to be looked at again</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Moderation/Review.xml#DecideReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Review.xml#decideReview:post"/>

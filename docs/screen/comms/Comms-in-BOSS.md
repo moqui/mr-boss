@@ -70,3 +70,6 @@ problem and Create lead.
   undo send, pictures in mail and the keyboard shortcuts.
 - **Consent** (for contact admins and Marketing consent editors) and **Moderation** (for internal forum moderators)
   are in the menu only for those who may use them; anyone else who opens them is told who may.
+- In Moderation, approving a member's appeal shows the post again. Where it cannot come back (its text was removed by
+  retention, or its author deleted it since), the approval is refused with that reason. **Decide selected** decides each item on
+  its own, and names each one it could not decide with the reason.
