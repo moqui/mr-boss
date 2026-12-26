@@ -1,6 +1,6 @@
 // OWASP ASVS 5.0.0 V15 Secure Coding and Architecture: BOSS's proofs, each feature filed under the requirement its name
-// starts with (docs/ASVS-Matrix.md, V15). They call BOSS's screen transitions as its pages do: the apps' drop-down
-// choices and Commons Notes.
+// starts with (docs/ASVS-Matrix.md, V15). They call Mantle's REST lookup and BOSS's screen transitions as its pages do: the
+// apps' drop-down choices and Commons Notes.
 
 // The account a proof signs in with: the run's (--param user=NAME, its password in MOQUI_TEST_PASSWORD), else in the
 // fixtures profile the demo's john.doe.
@@ -24,6 +24,31 @@ const isList = (res) => {
         return false
     }
 }
+
+// The REST lookup by an id (mantle.GeneralServices.lookup#RecordNames) answers of a record the fields that name it. The
+// demo's retail organization and a demo product stand for the kinds.
+// The controls: each is found, with its name.
+// Does not prove: every other answer of the REST API, whose fields the matrix row reads.
+feature('v5.0.0-15.3.1: the REST lookup by an id answers the fields that name a record, not its row', {
+    when() {
+        needsFixtures("the demo's organization and product")
+        const { username, password } = account()
+        const s = signIn(username, password)
+        const find = (lookupId) => s.get('/rest/s1/mantle/lookup', { params: { lookupId }, accept: 'json' })
+        return { party: find('ORG_ZIZI_RETAIL'), product: find('DEMO_1_1') }
+    },
+    then({ party, product }) {
+        party.status == 200 && product.status == 200
+        const organization = party.json().party,
+            item = product.json().product
+        organization.organizationName.length > 0 && item.productId == 'DEMO_1_1' && item.productName.length > 0
+        Object.keys(organization).every((name) =>
+            ['partyId', 'pseudoId', 'partyTypeEnumId', 'organizationName', 'firstName', 'lastName'].includes(name),
+        )
+        Object.keys(item).every((name) => ['productId', 'pseudoId', 'productName', 'productTypeEnumId'].includes(name))
+        product.json().productList.every((row) => Object.keys(row).length <= 4)
+    },
+})
 
 // Each app's drop-downs ask its Home screen's choices transition for a named list (ironstone.<app> get#Choices over the
 // app script's choiceSources), and the name is the request's. The script checks the name is an own key of its sources

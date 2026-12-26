@@ -57,13 +57,10 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollExchangeBatchId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PayrollExchange#eg927 -->
-    <transition name="executeBatch" method="post">
+    <transition name="executeBatch" method="post" begin-transaction="false">
         <actions>
-            <service-call name="mantle.humanres.PayrollExchangeServices.execute#Batch" out-map="executed"
-                    in-map="{payrollExchangeBatchId:payrollExchangeBatchId}"/>
-            <if condition="!ec.message.hasError()">
-                <script>ec.message.addMessage(ec.resource.expand('${done} done, ${skipped} recorded already or repeated, ${errors} not done', '', {done: executed.appliedCount, skipped: executed.skippedCount, errors: executed.errorCount}), executed.errorCount ? 'warning' : 'success')</script>
-            </if>
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'PayrollExchange', parameters:{payrollExchangeBatchId:payrollExchangeBatchId}}"/>
         </actions>
         <default-response url="."><parameter name="payrollExchangeBatchId"/></default-response>
         <error-response url="."><parameter name="payrollExchangeBatchId"/></error-response>
@@ -93,6 +90,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PayrollExchangeServices.get#Batch" out-map="opened" transaction="force-new" ignore-error="true"
                     in-map="{payrollExchangeBatchId:payrollExchangeBatchId, outcome:(outcome || null)}"/>
             <script>ec.message.clearErrors()</script>
+            <if condition="opened?.batch">
+                <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                        in-map="{runKind:'PayrollExchange', recordKey:payrollExchangeBatchId}"/>
+            </if>
         </if>
         <if condition="!payrollExchangeBatchId">
             <service-call name="mantle.humanres.PayrollExchangeServices.find#Batches" out-map="recent" transaction="force-new" ignore-error="true"
@@ -101,6 +102,8 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <script><![CDATA[
             batch = opened?.batch || null
+            // nothing more is asked of an exchange while it runs
+            if (batch && backgroundRun?.running) batch = {...batch, canReconcile: false, canExecute: false}
             reconciliation = opened?.reconciliation || null
             resultRows = Array.from(opened?.rows || [])
             recentRows = Array.from(recent?.batches || [])
@@ -333,6 +336,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <widgets><label text="${stepItem.text}" type="span" style="q-mr-md text-weight-medium"/></widgets>
                     </section-iterate>
                 </container>
+                <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
                 <dashboard min-width="140" style="q-mb-sm">
                     <number-card title="Rows" value="${batch.rowCount}" icon="sym_o_table_rows" size="sm"/>
                     <number-card title="${done ? 'Done' : 'Ready'}" value="${done ? batch.appliedCount : batch.readyCount}" icon="sym_o_check_circle" size="sm"/>

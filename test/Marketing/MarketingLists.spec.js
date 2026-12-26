@@ -18,7 +18,13 @@ feature(
     "ListDetail renders a list's header, policy, members by state with masked addresses, and Add members for its audience manager",
     {
         when() {
-            return {detail: asUser(users.audience, () => page("Audiences/ListDetail", {contactListId: ids.gardenListId}))}
+            // a merge into it that runs in the background, as the one who asked for it
+            const run = system(() => lib.waitingRun("ListMerge", ids.gardenListId, users.audience))
+            try {
+                return {detail: asUser(users.audience, () => page("Audiences/ListDetail", {contactListId: ids.gardenListId}))}
+            } finally {
+                system(() => run.delete())
+            }
         },
         then({detail}) {
             detail.status == 200 && detail.errors.length == 0
@@ -36,6 +42,7 @@ feature(
             detail.output.includes("m***@zizi-customers.example") &&
                 !detail.output.includes("maya.lindqvist@zizi-customers.example")
             detail.output.includes("Templates")
+            detail.output.includes("BackgroundRunProgress") && detail.output.includes("you are notified when it ends")
         }
     }
 )

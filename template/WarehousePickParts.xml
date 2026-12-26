@@ -143,24 +143,16 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="createWave" method="post">
+    <transition name="createWave" method="post" begin-transaction="false">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'loadEdit'}"/>
-            <service-call name="mantle.work.ShipmentWorkServices.create#ShipmentLoadsForOrders" out-map="wave"
-                    in-map="{operationKey:operationKey, facilityId:facilityId, workEffortName:workEffortName || 'Picklist',
-                        ordersPerPicklist:ordersPerPicklist || 10, groups:groupsJson, inputFieldsMap:{},
-                        excludeNotPickLoc:excludeNotPickLoc == 'N' ? 'false' : 'true',
-                        assigneePartyId:assigneePartyId || null}"/>
-            <iterate list="wave.groupResults || []" entry="group">
-                <if condition="group.ok"><then>
-                    <message type="success">Group ${group.groupKey}: picklist ${group.workEffortId} with
-                        ${group.added.length} orders${group.excluded.length ? '; left out ' +
-                        group.excluded.map(row =&gt; row.orderId + ' (' + row.reasonCode + ')').join(', ') : ''}</message>
-                </then><else>
-                    <message type="danger">Group ${group.groupKey} failed: ${group.message}</message>
-                </else></if>
-            </iterate>
+            <!-- in the background, which Picklists follows -->
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'ShipmentLoads', parameters:{operationKey:operationKey, facilityId:facilityId,
+                        workEffortName:workEffortName || 'Picklist', ordersPerPicklist:ordersPerPicklist || 10, groups:groupsJson,
+                        inputFieldsMap:{}, excludeNotPickLoc:excludeNotPickLoc == 'N' ? 'false' : 'true',
+                        assigneePartyId:assigneePartyId || null}}"/>
         </actions>
         <default-response url="${sharedLinks['Picking/Picklists']}"/>
         <error-response url="."/>

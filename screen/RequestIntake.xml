@@ -33,8 +33,13 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('mantle.request.RequestServices.create#IntakeRequest').parameters({token: token || '',
                 firstName: firstName || null, lastName: lastName || null, emailAddress: emailAddress || null, organizationName: organizationName || null,
                 requestTypeEnumId: requestTypeEnumId || null, requestName: requestName || null, description: description || null, website: website || null,
-                reCaptchaToken: reCaptchaToken || null, fileList: files}).call()
-            if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
+                shown: shown || null, reCaptchaToken: reCaptchaToken || null, fileList: files}).call()
+            if (ec.message.hasError()) {
+                // what the page keeps to send again when the form was sent too soon (mantle@request-form-min-seconds)
+                const formTime = ec.resource.script('component://mr-mantle/service/mantle/request/RequestFormTime.js')
+                ec.web.sendJsonResponse({shown: formTime.again(String(token || '').trim(), shown)})
+                return
+            }
             ec.web.sendJsonResponse({received: !!out.received, requestId: out.requestId ?? null})
         ]]></script></actions>
         <default-response type="none"/>

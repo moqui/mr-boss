@@ -206,6 +206,15 @@ function invoke(service, parameters = {}) {
 }
 // A Marketing screen as the shell fetches it (qvt, a fragment of the last standalone screen, with its lists' data), with a widget's
 // render error counted among the errors; root names another app's root for a shared screen's mount.
+// Work in the background (mr-mantle record/BackgroundRuns.js) as its page finds it while it runs; the caller deletes it
+function waitingRun(runKind, recordKey, username) {
+    const {userId} = ec.entity.find("moqui.security.UserAccount").condition({username}).one()
+    return ec.entity
+        .makeValue("mantle.record.BackgroundRun")
+        .setAll({runKind, recordKey, userId, statusId: "BgrRequested", requestedDate: ec.user.nowTimestamp, requestJson: "{}"})
+        .setSequencedIdPrimary()
+        .create()
+}
 function page(path, parameters = {}, mode = "qvt", root = "Marketing") {
     const renderer = ec.screen
         .makeTest()
@@ -453,6 +462,7 @@ function sweepExtras() {
 
 ;({
     ids,
+    waitingRun,
     users,
     asUser,
     system,

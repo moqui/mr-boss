@@ -689,7 +689,7 @@ function approvalPreview(orderId, can) {
 }
 
 // ===== bulk =====
-// bulk#PurchaseOrderActions: approve (decide#PurchaseApproval at each order's revision) or close the remainder
+// bulk#PurchaseOrderActions: approve (decide#PurchaseApproval at the revision of each order the list showed) or close the remainder
 // (close#PurchaseRemainders with the reason) of each selected order, each in its own transaction: a refusal is named with its
 // reason and the others go on.
 function bulk(p) {
@@ -714,7 +714,7 @@ function bulk(p) {
                 action === "approve"
                     ? {
                           orderId,
-                          orderRevision: p.orderRevisions?.[orderId] ?? one(ORDER, {orderId})?.orderRevision ?? null,
+                          orderRevision: p.orderRevisions?.[orderId] ?? null,
                           reason: p.reason || null
                       }
                     : {orderId, reason: String(p.reason)}

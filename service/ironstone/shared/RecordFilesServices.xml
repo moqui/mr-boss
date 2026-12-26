@@ -1072,6 +1072,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!file || typeof file !== 'object') { ec.message.addError(ec.l10n.localize('Choose the file of the new version')); return }
                 const slash = drivePath.lastIndexOf('/')
                 const name = drivePath.slice(slash + 1)
+                if (typeof file.getInputStream === 'function')
+                    ec.resource.script('component://mr-mantle/service/mantle/record/FileKinds.js').check(name, file)
                 const out = ec.service.sync().name('org.moqui.resource.FileServices.upload#Resource').parameters({driveId: pathOut.driveId,
                     path: drivePath.slice(0, slash), fileList: [file], relativePathList: [name], conflictPolicy: 'replace', versionNote: versionNote || null,
                     asInternal: true}).disableAuthz().call()
@@ -1197,6 +1199,8 @@ along with this software (see the LICENSE.md file). If not, see
                             createdList.push({fileName: info.resource.name, contentId: rowId, recordContentId: rowId})
                             continue
                         }
+                        ec.resource.script('component://mr-mantle/service/mantle/record/FileKinds.js')
+                                .check(info.resource.name, ec.resource.getLocationReference(info.resource.location))
                         const created = ec.service.sync().name('create#' + content.entityName).parameters({[content.keyField]: recordId,
                             [content.typeField]: contentTypeEnumId || null, description: description || null, contentDate: ec.user.nowTimestamp,
                             userId: ec.user.userId}).call()

@@ -77,6 +77,9 @@ along with this software (see the LICENSE.md file). If not, see
         addresses too, do not hold it: the adapter's reach (every party of the user's organizations) is wider than Sales' own. -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0428" userGroupId="BOSS_CONTACT_ADMIN" userPermissionId="PARTY_LOCATION_EDIT" fromDate="0"/>
     <ironstone.commons.ContactServices.migrate-NotDuplicateSettings/>
+    <!-- long work a person asked for that ran in the background (mr-mantle record/BackgroundRuns.js) opens its record's page -->
+    <moqui.security.user.NotificationTopic topic="BackgroundRun"
+            linkTemplate="/qapps/${({ChannelImport:'Commerce/Integrations/ChannelImport?systemMessageId=', AudienceImport:'Marketing/Audiences/AudienceImport?audienceImportId=', ListMerge:'Marketing/Audiences/ListDetail?contactListId=', ReviewCycle:'People/Performance/ReviewCycles?previewCycleId=', PayrollExchange:'People/Payroll/PayrollExchange?payrollExchangeBatchId=', CostRepair:'Accounting/Inventory/InventoryValuation?organizationPartyId=', ShipmentLoads:'Warehouse/Picking/Picklists?facilityId='})[runKind]}${recordKey}"/>
     <!-- the end of a duplicate scan, told to who started it (ironstone.commons.ContactServices.scan#Duplicates) -->
     <moqui.security.user.NotificationTopic topic="DuplicateScan" inboxEnumId="NinNotifications" description="Duplicate scan done"
             typeString="info" showAlert="Y" persistOnSend="Y" receiveNotifications="Y" isPrivate="Y" emailTemplateId="NOTIFICATION"

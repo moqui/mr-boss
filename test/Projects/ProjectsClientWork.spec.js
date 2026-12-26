@@ -229,7 +229,7 @@ feature("a client writes only its own: its request, file, message, reply and gat
                 const request = one("mantle.request.Request", { requestName: "ZQW walk: export the audit log" })
                 if (request) made.requestIds.push(request.requestId)
                 const more = request ? hit("Projects/RecordFiles/upload", { recordEntity: "mantle.request.Request", recordId: request.requestId,
-                    contentFile: uploadedFile("screenshot.png", "not really a png") }, "post") : null
+                    contentFile: uploadedFile("screenshot.png", "\u0089PNG\r\n\u001a\n not a picture", "image/png", true) }, "post") : null
                 const files = request ? hit("Projects/RecordFiles/filesData", { recordEntity: "mantle.request.Request", recordId: request.requestId }) : null
                 const sent = hit("Projects/Chatter/sendMessage", { recordEntity: "mantle.work.effort.WorkEffort", recordId: "ACME", body: "<p>ZQW-TEAM-ONLY</p>" }, "post")
                 const replied = hit("Projects/Chatter/reply", { recordEntity: "mantle.work.effort.WorkEffort", recordId: "ACME-1", parentCommEventId: "BOSS_DEMO_ACME_MSG1",

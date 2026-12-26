@@ -736,25 +736,25 @@ feature("Link to a directory party asks for a recent sign-in when the personal c
 
 feature("a photo for a contact: an image is its face image, shown as the avatar, a new one takes its place and Remove takes it away; another file and another user are refused", {
     when() {
-        const png = "\u0089PNG fake image bytes for the spec"
+        const png = "\u0089PNG\r\n\u001a\n fake image bytes for the spec"
         const faces = (partyId) => sys(() => Array.from(ec.entity.find("mantle.party.PartyContent").condition("partyId", partyId)
                 .condition("partyContentTypeEnumId", "PcntFaceImage").list()))
         const avatar = (partyId) => ec.screen.makeTest().rootScreen(commons).render("Contacts/ContactDetail/contactAvatar", { partyId }, null).status
         const before = detail(MARY).output
-        const uploaded = post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("robin.png", png, "image/png") })
+        const uploaded = post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("robin.png", png, "image/png", true) })
         const firstId = (faces(ROBIN)[0] || {}).partyContentId
-        const changed = post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("robin-new.jpg", png, "image/jpeg") })
+        const changed = post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("robin-new.jpg", "\u00ff\u00d8\u00ff fake image bytes for the spec", "image/jpeg", true) })
         const after = faces(ROBIN)
         // the file is served inline by its name: only an image's name and type
         const svg = post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("robin.svg", "<svg/>", "image/svg+xml") })
-        const page = post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("robin.html", png, "image/png") })
+        const page = post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("robin.html", png, "image/png", true) })
         const imageStatus = avatar(ROBIN), noImageStatus = avatar(MARY), hiddenStatus = avatar(SAM)
         ec.message.clearErrors()
         const shown = detail(ROBIN)
         const row = list({ scope: "mine" }).output
         // Joe Developer: john.doe's personal contact is not found, a directory party is not his to change, and no photo dialog for it
-        const joe = as("joe.developer", () => ({ robin: post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("x.png", png, "image/png") }),
-            bob: post("Contacts/ContactDetail/contactAvatarUpload", { partyId: "ORG_ACME_BA", contentFile: uploadedFile("x.png", png, "image/png") }), bobPage: detail("ORG_ACME_BA").output }))
+        const joe = as("joe.developer", () => ({ robin: post("Contacts/ContactDetail/contactAvatarUpload", { partyId: ROBIN, contentFile: uploadedFile("x.png", png, "image/png", true) }),
+            bob: post("Contacts/ContactDetail/contactAvatarUpload", { partyId: "ORG_ACME_BA", contentFile: uploadedFile("x.png", png, "image/png", true) }), bobPage: detail("ORG_ACME_BA").output }))
         const kept = faces(ROBIN).length
         const removed = post("Contacts/ContactDetail/contactAvatarRemove", { partyId: ROBIN })
         return { before, uploaded, firstId, changed, after, svg, page, imageStatus, noImageStatus, hiddenStatus, shown, row, joe, kept, removed,

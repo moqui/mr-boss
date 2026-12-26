@@ -94,6 +94,11 @@ along with this software (see the LICENSE.md file). If not, see
                     asOfDate:asOfDate}"/>
             <set field="repairKey" from="ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js')
                     .operationKey('repair')"/>
+            <!-- a cost repair of the organization that runs, or has just ended -->
+            <if condition="canRepair">
+                <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                        in-map="{runKind:'CostRepair', recordKey:organizationPartyId}"/>
+            </if>
             <set field="productDetailUrl" from="sharedLinks['Records/Product360']"/>
             <set field="journalDetailUrl" from="sharedLinks['GeneralLedger/JournalEntryDetail']"/>
         </if>

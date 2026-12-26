@@ -17,6 +17,17 @@ const R = "mantle.humanres.RecruitingServices."
 const purposes = ["DbfpInterviewScorecard", "DbfpReview", "DbfpTrainingAssessment", "DbfpExitInterview"]
 const state = {}
 
+// a transition posted as the current user, on an app's root
+const post = (root, path, parameters) => {
+    const result = ec.screen
+        .makeTest()
+        .rootScreen("component://mr-boss/screen/" + root + ".xml")
+        .render(path, parameters, "post")
+    const errors = Array.from(result.errorMessages || []).join(" | ")
+    ec.message.clearErrors()
+    return {status: result.status, errors}
+}
+
 spec({
     stepwise: true,
     cleanupSpec() {
@@ -185,15 +196,6 @@ feature(
     "the recruiter changes the interview from ApplicantDetail's row; Commons' EventDetail refuses its save and names People",
     {
         when() {
-            const post = (root, path, parameters) => {
-                const result = ec.screen
-                    .makeTest()
-                    .rootScreen("component://mr-boss/screen/" + root + ".xml")
-                    .render(path, parameters, "post")
-                const errors = Array.from(result.errorMessages || []).join(" | ")
-                ec.message.clearErrors()
-                return {status: result.status, errors}
-            }
             const event = () =>
                 system(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", state.interviewId).one())
             const before = event()
@@ -233,3 +235,39 @@ feature(
         }
     }
 )
+
+feature("a recruiter keeps an applicant's records past their days from the application, and ends that", {
+    when() {
+        const {applyingPartyId} = system(() =>
+            ec.entity
+                .find("mantle.humanres.employment.EmploymentApplication")
+                .condition("employmentApplicationId", state.applicationId)
+                .one()
+        )
+        const holds = () =>
+            system(() =>
+                Array.from(
+                    ec.entity
+                        .find("mantle.humanres.employment.PersonnelRecordHold")
+                        .condition("partyId", applyingPartyId)
+                        .useCache(false)
+                        .list()
+                ).map(row => [row.reason, !!row.thruDate, row.personnelRecordHoldId])
+            )
+        return asUser(users.recruiter, () => {
+            const employmentApplicationId = state.applicationId
+            const held = post("People", "Staffing/ApplicantDetail/holdRecords", {employmentApplicationId, reason: "A claim"})
+            const during = holds()
+            const ended = post("People", "Staffing/ApplicantDetail/endRecordHold", {
+                employmentApplicationId,
+                personnelRecordHoldId: during[0]?.[2]
+            })
+            return {errors: [held.errors, ended.errors], during, after: holds()}
+        })
+    },
+    then({errors, during, after}) {
+        errors == ["", ""]
+        during.map(row => row.slice(0, 2)) == [["A claim", false]]
+        after.map(row => row.slice(0, 2)) == [["A claim", true]]
+    }
+})

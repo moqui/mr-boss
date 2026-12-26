@@ -427,7 +427,13 @@ feature("the public form: the route's token check, a request sent with no sessio
         checked.valid
         checked.routeContext.projectName == "IronStone Projects"
         checked.routeContext.typeList.length >= 1
-        Object.keys(checked.routeContext).every((key) => ["projectName", "typeList", "defaultType", "filesAllowed", "maxFiles", "maxMb", "captchaSiteKey"].includes(key))
+        Object.keys(checked.routeContext).every(key =>
+            ["projectName", "typeList", "defaultType", "filesAllowed", "maxFiles", "maxMb", "captchaSiteKey", "shown"].includes(
+                key
+            )
+        )
+        // no time is asked as shipped
+        checked.routeContext.shown == null
         page.includes("module.exports")
         sent.errors == ""
         sent.json.received
@@ -441,4 +447,106 @@ feature("the public form: the route's token check, a request sent with no sessio
         wrong.errors.includes("This form is not available")
         byName("BOSS_TEST wrong") == null
     },
+})
+
+// The form belongs to no session, so the time it was shown goes with the page, signed by the server for the form's own token
+// (mantle/request/RequestFormTime.js, mantle@request-form-min-seconds; off as shipped, so no client proof can see it).
+// The controls: with no setting a request with no time is taken (the feature before), and one sent after the time is taken.
+// Does not prove: that a script does not wait; the hourly limits hold one that does.
+feature("v5.0.0-5.2.2: the public form takes no file that is not what its name says", {
+    when() {
+        logout()
+        const given = (fileName, content) => {
+            try {
+                const out = call("mantle.request.RequestServices.create#IntakeRequest", {
+                    token: TOKEN,
+                    firstName: "Tess",
+                    lastName: "Tester",
+                    emailAddress: "tess.file@example.org",
+                    requestTypeEnumId: "RqtBugFix",
+                    requestName: "BOSS_TEST a file",
+                    description: "With a file.",
+                    fileList: [uploadedFile(fileName, content)],
+                    checkOnly: true
+                })
+                return {wouldMake: out?.wouldMake === true, said: ""}
+            } catch (error) {
+                return {wouldMake: false, said: String(error.message)}
+            } finally {
+                ec.message.clearErrors()
+            }
+        }
+        try {
+            return {disguised: given("scan.pdf", "<html></html>"), real: given("scan.pdf", "%PDF-1.7 a spec's file")}
+        } finally {
+            login("john.doe")
+        }
+    },
+    then({disguised, real}) {
+        !disguised.wouldMake
+        disguised.said.includes("What scan.pdf holds is not a .pdf file")
+        // the control: the same request with a PDF's bytes
+        real.said == ""
+        real.wouldMake
+    }
+})
+
+feature("v5.0.0-2.4.2: a public request sent sooner than a person fills one in makes nothing, and may be sent again", {
+    when() {
+        logout()
+        const fields = (name, shown) => ({
+            token: TOKEN,
+            firstName: "Tess",
+            lastName: "Tester",
+            emailAddress: name + ".early@example.org",
+            requestTypeEnumId: "RqtBugFix",
+            requestName: "BOSS_TEST early " + name,
+            description: "Sent by the form.",
+            shown
+        })
+        const send = (name, shown) => visit("submit", fields(name, shown))
+        try {
+            return withConf("mantle@request-form-min-seconds", "1", () => {
+                const shown = call("mantle.request.RequestServices.check#IntakeToken", {token: TOKEN, routeName: "r"})
+                    .routeContext.shown
+                const soon = send("soon", shown)
+                const none = send("none", null)
+                // a time of the sender's own making, and one signed for another form
+                const made = send("made", Date.now() - 60000 + "." + shown.split(".").slice(1).join("."))
+                const other = send(
+                    "other",
+                    ec.resource
+                        .script("component://mr-mantle/service/mantle/request/RequestFormTime.js")
+                        .shown("AnotherFormsToken000")
+                )
+                // the honeypot is answered as received, whatever the time
+                const robot = visit("submit", {...fields("robot", null), website: "x"})
+                const until = Date.now() + 1100
+                while (Date.now() < until);
+                return {
+                    shown,
+                    soon,
+                    none,
+                    made,
+                    other,
+                    robot,
+                    waited: send("waited", shown),
+                    renewed: send("renewed", none.json.shown)
+                }
+            })
+        } finally {
+            login("john.doe")
+        }
+    },
+    then({shown, soon, none, made, other, robot, waited, renewed}) {
+        ;[soon, none, made, other].every(sent => sent.errors.includes("sooner than a form is filled in"))
+        // the page keeps its time while it holds, and is given one when it had none
+        soon.json.shown == shown
+        ;[none, made, other].every(sent => sent.json.shown && sent.json.shown != shown)
+        robot.json.received
+        // the controls
+        waited.json.received && renewed.json.received
+        ;["soon", "none", "made", "other", "robot"].every(name => byName("BOSS_TEST early " + name) == null)
+        byName("BOSS_TEST early waited") != null
+    }
 })

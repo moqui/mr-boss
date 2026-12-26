@@ -133,6 +133,8 @@ feature("a CSV of six contacts imports four pending by their evidence and names 
                 expectedRevision: Number(imported.lastUpdatedStamp)
             })
         )
+        // done in the background
+        ec.factory.waitWorkerPoolEmpty(600)
         const results = asUser(users.audience, () =>
             page("Audiences/AudienceImport", {audienceImportId: importId, outcome: "errors"})
         )
@@ -200,6 +202,8 @@ feature("two lists merge into a third with their histories kept", {
                 reasonText: "One workshop list"
             })
         )
+        // done in the background
+        ec.factory.waitWorkerPoolEmpty(600)
         return {preview, shown, merged}
     },
     then({preview, shown, merged}) {

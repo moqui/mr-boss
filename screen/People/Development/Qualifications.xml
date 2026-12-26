@@ -21,8 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
     editor's for someone; it waits for verification); a row has Verify, Reject and Revoke for a verifier who is not the person (an HR
     editor, or a development editor for a type that is not restricted; verify#Qualification at the revision read, a rejection or
     revocation with its reason), Change for one waiting or rejected, Renew for the person's verified one, and Files: the
-    qualification's content host (PartyQualification, PE-01), the person's and HR's alone, shown below the list. The number is opted
-    out of AI wherever it shows (ai-opt-out, PE-21). Every People user's and a self-service employee's (the area's own grant,
+    qualification's content host (PartyQualification, PE-01), the person's and HR's alone, shown below the list. An identity
+    document's or work permit's number shows masked, whole in a dialog of its own after a recent sign-in (QualificationNumber). The
+    number is opted out of AI wherever it shows (ai-opt-out, PE-21). Every People user's and a self-service employee's (the area's own grant,
     BOSS_PPL_DEVELOPMENT). -->
 <!-- hemp: mr-boss:outline/SkillsMatrix -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -226,6 +227,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="verifyQualification" link-type="hidden-form-link" text="Verify" icon="sym_o_verified" condition="canVerify &amp;&amp; verificationStatusId == 'QlVerPending'"
                                             confirmation="Verify ${personName}'s ${typeText.toLowerCase()}?"
                                             parameter-map="{partyQualificationId:partyQualificationId, decision:'verify', expectedRevision:revision}"/>
+                                    <dynamic-dialog id="ShowNumber_${partyQualificationId}" button-text="Show number" title="Number" width="480"
+                                            transition="../QualificationNumber" condition="canShowNumber"
+                                            parameter-map="{partyQualificationId:partyQualificationId}"/>
                                     <container-dialog id="Reject_${partyQualificationId}" button-text="Reject" icon="sym_o_block" type="default" width="520"
                                             title="Reject ${personName}'s ${typeText.toLowerCase()}" condition="canVerify &amp;&amp; verificationStatusId == 'QlVerPending'">
                                         <!-- hemp: mr-boss:outline/SkillsMatrix#e8tme -->
@@ -258,7 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w -->
                                         <form-single name="ChangeQualification" transition="storeQualification"
                                                 map="{partyQualificationId:partyQualificationId, expectedRevision:revision, qualificationTypeEnumId:qualificationTypeEnumId,
-                                                    title:title, issuerName:issuerName, referenceNumber:referenceNumber, fromDate:fromDateText, thruDate:thruDateText,
+                                                    title:title, issuerName:issuerName, referenceNumber:(restricted ? '' : referenceNumber), fromDate:fromDateText, thruDate:thruDateText,
                                                     comments:comments}">
                                             <field name="partyQualificationId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -267,7 +271,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="title"><default-field title="Name"><text-line size="40"/></default-field></field>
                                             <field name="issuerName"><default-field title="Issued by"><text-line size="40"/></default-field></field>
-                                            <field name="referenceNumber" ai-opt-out="true"><default-field title="Number"><text-line size="30"/></default-field></field>
+                                            <field name="referenceNumber" ai-opt-out="true">
+                                                <conditional-field condition="restricted" title="Number" tooltip="Leave empty to keep the stored number">
+                                                    <text-line size="30"/></conditional-field>
+                                                <default-field title="Number"><text-line size="30"/></default-field>
+                                            </field>
                                             <field name="fromDate"><default-field title="Issued"><date-time type="date"/></default-field></field>
                                             <field name="thruDate"><default-field title="Expires"><date-time type="date"/></default-field></field>
                                             <field name="comments"><default-field title="Comments"><text-area rows="2"/></default-field></field>

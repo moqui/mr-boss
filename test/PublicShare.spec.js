@@ -9,15 +9,23 @@ const page = "component://mr-boss/screen/PublicShare.xml"
 const FILES = "org.moqui.resource.FileServices"
 const PHOTOS = "BossDemoPhotosLink2026", DROP = "BossDemoQuoteDrop2026", PLAN = "BossDemoOfficePlan2026"
 
-// a transition of the page as the route calls it: the token is the route's
-function visit(name, token, parameters, method) {
-    const str = ec.screen.makeTest().rootScreen(page).render(name, Object.assign({ token }, parameters || {}), method || null)
+// a transition of the page as the route calls it: the token is the route's; cookie, what the visitor's browser sends of the link
+function visit(name, token, parameters, method, cookie) {
+    const test = ec.screen.makeTest()
+    if (cookie) test.header("Cookie", cookie)
+    const str = test.rootScreen(page).render(name, Object.assign({token}, parameters || {}), method || null)
     let json = null
     try { json = JSON.parse(str.output) } catch (err) { json = null }
     const errors = (json && !Array.isArray(json) && json.errors) || str.errorMessages.join(" | ")
     ec.message.clearErrors()
-    return { status: str.status, errors: errors || "", json: json || {}, output: String(str.output || ""),
-        disposition: String(str.header("Content-Disposition") || "") }
+    return {
+        status: str.status,
+        errors: errors || "",
+        json: json || {},
+        output: String(str.output || ""),
+        disposition: String(str.header("Content-Disposition") || ""),
+        setCookie: String(str.header("Set-Cookie") || "")
+    }
 }
 function sys(run) {
     const wasDisabled = ec.artifactExecution.disableAuthz()
@@ -53,47 +61,64 @@ feature("the route's token check: a good token tells the page what to show; a ba
     },
 })
 
-feature("a link with a password: nothing without the grant, a wrong password refused, the right one opens the folder", {
-    allowMessageErrors: true,
-    when() {
-        const before = sys(() => ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", "BOSS_DEMO_LINK_PHOTOS").one().openedCount)
-        const noGrant = visit("files", PHOTOS, {})
-        const noFile = visit("download", PHOTOS, { path: "beach.png" })
-        const wrong = visit("open", PHOTOS, { password: "not it" }, "post")
-        const opened = visit("open", PHOTOS, { password: "family" }, "post")
-        const grant = opened.json.grant
-        const files = visit("files", PHOTOS, { grantToken: grant })
-        const picture = visit("download", PHOTOS, { grantToken: grant, path: "beach.png", inline: "true" })
-        const zip = visit("download", PHOTOS, { grantToken: grant, path: "" })
-        const outside = visit("files", PHOTOS, { grantToken: grant, path: "../Documents" })
-        const forged = visit("files", PHOTOS, { grantToken: grant + "x" })
-        const after = sys(() => ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", "BOSS_DEMO_LINK_PHOTOS").one().openedCount)
-        return { before, noGrant, noFile, wrong, opened, files, picture, zip, outside, forged, after }
-    },
-    then({ before, noGrant, noFile, wrong, opened, files, picture, zip, outside, forged, after }) {
-        noGrant.status == 400
-        noGrant.errors.includes("Enter the password of the link")
-        noFile.status == 400
-        !noFile.output.startsWith("\u0089PNG")
-        wrong.status == 400
-        wrong.errors.includes("The password is not right")
-        opened.status == 200
-        opened.json.passwordOk
-        opened.json.grant.length > 10
-        opened.json.share.sharerName == "John Doe"
-        names(files) == ["beach.png", "floor-plan.png", "garden.png", "team-calendar.png"]
-        files.json.fileList[0].contentType == "image/png"
-        picture.status == 200
-        picture.disposition.startsWith("inline")
-        zip.status == 200
-        zip.output.startsWith("PK")
-        // download#PublicShare sends the folder under its own name
-        zip.disposition.includes("Pictures.zip")
-        outside.status == 400
-        forged.status == 400
-        after == before + 1
-    },
-})
+feature(
+    "v5.0.0-14.2.1: a link with a password: nothing without the grant, which only its own cookie carries, a wrong password refused, the right one opens the folder",
+    {
+        allowMessageErrors: true,
+        when() {
+            const before = sys(
+                () =>
+                    ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", "BOSS_DEMO_LINK_PHOTOS").one()
+                        .openedCount
+            )
+            const noGrant = visit("files", PHOTOS, {})
+            const noFile = visit("download", PHOTOS, {path: "beach.png"})
+            const wrong = visit("open", PHOTOS, {password: "not it"}, "post")
+            const opened = visit("open", PHOTOS, {password: "family"}, "post")
+            const cookie = opened.setCookie.split(";")[0]
+            const files = visit("files", PHOTOS, {}, null, cookie)
+            const picture = visit("download", PHOTOS, {path: "beach.png", inline: "true"}, null, cookie)
+            const zip = visit("download", PHOTOS, {path: ""}, null, cookie)
+            const outside = visit("files", PHOTOS, {path: "../Documents"}, null, cookie)
+            const forged = visit("files", PHOTOS, {}, null, cookie + "x")
+            // in the address it is no grant
+            const inAddress = visit("files", PHOTOS, {grantToken: cookie.split("=")[1], grant: cookie.split("=")[1]})
+            const after = sys(
+                () =>
+                    ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", "BOSS_DEMO_LINK_PHOTOS").one()
+                        .openedCount
+            )
+            return {before, noGrant, noFile, wrong, opened, files, picture, zip, outside, forged, inAddress, after}
+        },
+        then({before, noGrant, noFile, wrong, opened, files, picture, zip, outside, forged, inAddress, after}) {
+            noGrant.status == 400
+            noGrant.errors.includes("Enter the password of the link")
+            noFile.status == 400
+            !noFile.output.startsWith("\u0089PNG")
+            wrong.status == 400
+            wrong.errors.includes("The password is not right")
+            opened.status == 200
+            opened.json.passwordOk
+            opened.setCookie.startsWith("boss_share=") &&
+                opened.setCookie.endsWith("; Path=/s/BossDemoPhotosLink2026; Max-Age=3600; HttpOnly; SameSite=Strict")
+            !("grant" in opened.json)
+            !wrong.setCookie
+            opened.json.share.sharerName == "John Doe"
+            names(files) == ["beach.png", "floor-plan.png", "garden.png", "team-calendar.png"]
+            files.json.fileList[0].contentType == "image/png"
+            picture.status == 200
+            picture.disposition.startsWith("inline")
+            zip.status == 200
+            zip.output.startsWith("PK")
+            // download#PublicShare sends the folder under its own name
+            zip.disposition.includes("Pictures.zip")
+            outside.status == 400
+            forged.status == 400
+            inAddress.status == 400
+            after == before + 1
+        }
+    }
+)
 
 // SEC-BOS-83: a folder's zip is made once for the link while its files are unchanged (the same file, not made again), a
 // changed folder's zip replaces it, a zip made counts against the link and a download against the requester, and a folder
@@ -208,8 +233,12 @@ feature("a folder link's zip is kept and sent again, replaced when the folder ch
 feature("a link without a password to one file: open, list, download", {
     when() {
         const opened = visit("open", PLAN, {}, "post")
-        return { opened, files: visit("files", PLAN, { grantToken: opened.json.grant }), text: visit("download", PLAN, {}),
-            below: visit("files", PLAN, { path: "Checklist.txt" }) }
+        return {
+            opened,
+            files: visit("files", PLAN, {}),
+            text: visit("download", PLAN, {}),
+            below: visit("files", PLAN, {path: "Checklist.txt"})
+        }
     },
     allowMessageErrors: true,
     then({ opened, files, text, below }) {

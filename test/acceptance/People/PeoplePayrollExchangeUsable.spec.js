@@ -127,6 +127,8 @@ feature("people.payroll exports a period's approved inputs with its manifest", {
         state.exportId = latestBatch("PxkExport")?.payrollExchangeBatchId
         const reconciled = request(users.payroll, base + "reconcileBatch", {payrollExchangeBatchId: state.exportId}, "post")
         const executed = request(users.payroll, base + "executeBatch", {payrollExchangeBatchId: state.exportId}, "post")
+        // done in the background
+        ec.factory.waitWorkerPoolEmpty(600)
         const shown = asUser(users.payroll, () =>
             page("Payroll/PayrollExchange", {payrollExchangeBatchId: state.exportId}, "html")
         )
@@ -186,6 +188,8 @@ feature("people.payroll imports last year's history with one unknown worker name
         state.historyId = latestBatch("PxkHistory")?.payrollExchangeBatchId
         const reconciled = request(users.payroll, base + "reconcileBatch", {payrollExchangeBatchId: state.historyId}, "post")
         const executed = request(users.payroll, base + "executeBatch", {payrollExchangeBatchId: state.historyId}, "post")
+        // done in the background
+        ec.factory.waitWorkerPoolEmpty(600)
         const problems = asUser(users.payroll, () =>
             page("Payroll/PayrollExchange", {payrollExchangeBatchId: state.historyId, outcome: "problems"}, "html")
         )
