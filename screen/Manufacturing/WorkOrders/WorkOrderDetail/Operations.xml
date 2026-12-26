@@ -50,8 +50,10 @@ along with this software (see the LICENSE.md file). If not, see
                     moveStart: row.estimatedStartDate ? ec.l10n.format(row.estimatedStartDate, 'yyyy-MM-dd HH:mm') : null}}))"/>
         <set field="routed" from="!!operationsFound?.routed"/>
         <set field="draftOperations" from="!!operationsFound?.draft"/>
-        <!-- those of a routing, still to start, that neither its release nor a scheduler gave a work center -->
-        <set field="withoutCenter" from="operationRows.filter(row =&gt; row.routingOperationWorkEffortId
+        <!-- those of a routing, still to start, that neither its release nor a scheduler gave a work center; none of an order that
+            is over, whose cancelled operations leave its routing's here -->
+        <set field="withoutCenter" from="['WeComplete', 'WeClosed', 'WeCancelled'].includes(operationsFound?.statusId) ? ''
+                : operationRows.filter(row =&gt; row.routingOperationWorkEffortId
                 &amp;&amp; !row.workCenterFacilityId &amp;&amp; !row.actualStartDate
                 &amp;&amp; !['WeInProgress', 'WeComplete', 'WeClosed', 'WeCancelled'].includes(row.statusId))
                 .map(row =&gt; row.workEffortName).join(', ')"/>
