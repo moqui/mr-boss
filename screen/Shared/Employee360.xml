@@ -561,8 +561,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="resourcesWaitText" hide="!employmentRows.some(row =&gt; row.resourcesWaitText)">
                                         <default-field title="Waiting for"><display/></default-field></field>
                                     <columns type="mobile">
-                                        <column><field-ref name="organizationName"/><field-ref name="jobTitle"/></column>
-                                        <column><field-ref name="stateText"/><field-ref name="resourcesWaitText"/></column>
+                                        <column><field-ref name="organizationName"/><field-ref name="jobTitle"/><field-ref name="stateText"/>
+                                            <field-ref name="resourcesWaitText"/></column>
                                     </columns>
                                 </form-list>
                             </widgets>

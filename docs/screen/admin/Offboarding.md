@@ -55,8 +55,9 @@ again each day, up to 90 days after the date: a thing that somebody handed on in
   stays with them, and waits when they leave the last organization. After a fixed term that ends this way it waits in an
   operation of its own, a **Hand-over**, see below.
 - **Something belongs to a third organization**, for which the person no longer works: once the person has left every
-  organization, its own identity operators get a **Hand-over** with what is theirs, and one notice. They read that the person
-  leaves, not where the person worked or what else waits.
+  organization, its own identity operators get a **Hand-over** with what is theirs, and one notice. A person with two
+  accounts may have two. They read that the person leaves, not where the person worked or what else waits. When an app could
+  not be asked for it on that day, it is asked again each day.
 - **A Disable of the person already lists a thing**, or is started later: it waits in one operation only, the Disable's.
 - **Only an app's own staff may move it**, as maintenance work and equipment: it waits under a name that says who moves it.
 - **An app could not be asked**: the step **What they own** is **Failed** and names it. It is tried again each day for two
