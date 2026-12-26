@@ -52,7 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
                             in-map="{facilityId:row.facilityId, scopeLocationSeqId:row.locationSeqId || null,
                                 scopeProductId:row.productId || null, countModeEnumId:row.countModeEnumId,
                                 blindIndicator:row.blindIndicator || null, assigneePartyId:row.assigneePartyId || null,
-                                countScheduleId:row.countScheduleId || null, plannedDate:ec.user.nowTimestamp}"/>
+                                countScheduleId:row.countScheduleId || null, plannedDate:ec.user.nowTimestamp,
+                                unlessOpen:true}"/>
                 </if>
                 <if condition="created?.physicalInventoryId">
                     <then><message type="success">Count ${created.physicalInventoryId} planned for
