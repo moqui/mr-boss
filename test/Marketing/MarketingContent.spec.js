@@ -31,6 +31,46 @@ feature("BlogPostDetail shows a published post's header, body, category and camp
     }
 })
 
+feature("a campaign links a wiki page of a space the author reads, chosen by its path, as its content", {
+    when() {
+        const options = (user, term) =>
+            asUser(user, () =>
+                invoke("ironstone.marketing.ContextServices.get#Choices", {
+                    appRoot: "Marketing",
+                    choice: "contentSources",
+                    contentKindEnumId: "CckWikiPage",
+                    marketingCampaignId: ids.runningCampaignId,
+                    term
+                })
+            ).options
+        const offered = options(users.author, "")
+        const path = offered[0].label.split(" · ")[0]
+        const linked = asUser(users.author, () =>
+            system(() =>
+                invoke("mantle.marketing.MarketingContentServices.store#CampaignContent", {
+                    action: "add",
+                    marketingCampaignId: ids.runningCampaignId,
+                    contentKindEnumId: "CckWikiPage",
+                    sourceId: offered[0].value,
+                    useText: "Background"
+                })
+            )
+        )
+        const link = system(() =>
+            ec.entity
+                .find("mantle.marketing.campaign.CampaignContent")
+                .condition("campaignContentId", linked.campaignContentId)
+                .one()
+        )
+        return {offered, named: options(users.author, path), path, link}
+    },
+    then({offered, named, path, link}) {
+        offered.length > 0
+        named.length > 0 && named.every(option => option.label.toLowerCase().includes(path.toLowerCase()))
+        link.wikiPageId == offered[0].value
+    }
+})
+
 feature("the shared page screens' Marketing registration: its app, capabilities, sites and the demo landing page in scope", {
     when() {
         const registry = ec.resource.script("component://mr-boss/service/ironstone/shared/PageApps.js")

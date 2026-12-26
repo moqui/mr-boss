@@ -288,7 +288,6 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
 
                 <!-- P9: the delivery (design §5 SendDetail's Delivery): the release and the counts from the delivery ledger -->
-                <!-- follow-up 7: a section, as a container-box condition is not read (the box showed "Released undefined" before the release) -->
                 <section name="SendDelivery" condition="delivery.released"><widgets>
                     <container-box>
                         <box-header title="Delivery"/>

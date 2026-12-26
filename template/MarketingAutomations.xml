@@ -186,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <option key="AtrStaff" text="Staff enrollment with evidence"/>
                                 <option key="AtrOrderPlaced" text="Order placed"/>
                                 <option key="AtrCartAbandoned" text="Cart abandoned"/>
-                                <option key="AtrFormSubmitted" text="Form answered"/>
+                                <option key="AtrFormSubmitted" text="Form submitted"/>
                                 <option key="AtrRegistered" text="Registered for an event"/>
                                 <option key="AtrAttended" text="Attended an event"/>
                             </drop-down>
