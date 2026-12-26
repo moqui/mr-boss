@@ -18,6 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     - enterRegistration: StaffRegistration (reserve#Registration, then complete#Registration with the attendee named and the terms
       accepted on the buyer's behalf; a free place confirms, a paid one stays held for its payment);
     - applyRegistrations: RegistrationBatch (change#Registrations), cancel or notify the selected registrations;
+    - cancelEventRegistrations: the open registrations of a cancelled event (cancel#EventRegistrations), in the background while the
+      page follows it;
     - confirmRegistration, cancelRegistration, correctRegistration: RegistrationDetail's RegistrationChange; reissueRegistrationCode
       its new entry code (follow-up 1). -->
 <!-- hemp: mr-boss:outline/EventRegistrations -->
@@ -52,6 +54,15 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
+    </transition>
+    <transition name="cancelEventRegistrations" method="post" begin-transaction="false">
+        <actions>
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'EventCancellation', parameters:{workEffortId:workEffortId, eventRegistrationOfferId:(calledOffOfferId === 'all' ? null : calledOffOfferId || null),
+                        reason:(reason || null), refundPercent:(refundPercent === '' ? null : refundPercent)}}"/>
+        </actions>
+        <default-response url="."><parameter name="workEffortId"/></default-response>
+        <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <transition name="confirmRegistration" method="post">
         <actions>

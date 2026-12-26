@@ -19,7 +19,10 @@ along with this software (see the LICENSE.md file). If not, see
     end, payment received and awaiting the organizer, confirmed, waitlisted, under review, cancelled), payment and refund, by state,
     ticket and a name or address, a page at a time. New registration (StaffRegistration) holds or waitlists a place as a visitor's
     request would; the selected rows are cancelled with a reason or sent their notice again (RegistrationBatch), each on its own. A row
-    opens RegistrationDetail. -->
+    opens RegistrationDetail. A cancelled event, or cancelled dates of a recurring one, say how many registrations they left open
+    (find#CalledOffRegistrations), each with a link to its own, and the step that cancels and refunds them
+    (cancel#EventRegistrations, in the background). A date that had begun when it was cancelled, or that may take place in another
+    series, is taken only when chosen; who was checked in only from the list, which shows it. -->
 <!-- hemp: mr-boss:outline/EventRegistrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Registrations" default-menu-include="false">
@@ -32,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <transition-include name="enterRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="applyRegistrations" location="component://mr-boss/template/MarketingRegistrations.xml"/>
+    <transition-include name="cancelEventRegistrations" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <actions>
         <if condition="marketing.capabilities.registrationRead">
             <service-call name="mantle.work.EventRegistrationServices.find#Registrations" out-map="found" transaction="force-new" ignore-error="true"
@@ -41,7 +45,15 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.work.EventRegistrationServices.get#EventSetup" out-map="setup" transaction="force-new" ignore-error="true"
                         in-map="{workEffortId:workEffortId}"/>
             </if>
+            <if condition="workEffortId || eventRegistrationOfferId">
+                <service-call name="mantle.work.EventRegistrationServices.find#CalledOffRegistrations" out-map="calledOffFound" transaction="force-new"
+                        ignore-error="true" in-map="{workEffortId:(workEffortId || null), eventRegistrationOfferId:(eventRegistrationOfferId || null)}"/>
+            </if>
             <script>ec.message.clearErrors()</script>
+            <if condition="calledOffFound?.workEffortId">
+                <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                        in-map="{runKind:'EventCancellation', recordKey:calledOffFound.workEffortId}"/>
+            </if>
         </if>
         <set field="recordFound" from="!!found"/>
         <script><![CDATA[
@@ -63,6 +75,37 @@ along with this software (see the LICENSE.md file). If not, see
                 label: (offerList.length > 1 ? offer.occurrenceText + ' · ' : '') + ticket.ticketName + ' · ' + ticket.priceText,
                 eventRegistrationOfferId: offer.eventRegistrationOfferId})))
             filtered = !!(statusId || term)
+            // the cancelled dates with their registrations: what each left open, and what became of those cancelled with it
+            const words = (template, values) => ec.resource.expand(template, '', values)
+            const calledOff = Array.from(calledOffFound?.calledOffList || [])
+            calledOffOpen = calledOff.filter(row => row.openCount > 0)
+            calledOffLines = calledOff.filter(row => row.openCount > 0 || row.attendedCount > 0 || row.cancelledCount > 0).map(row => ({
+                eventRegistrationOfferId: row.eventRegistrationOfferId,
+                openCount: row.openCount,
+                attendedCount: row.attendedCount,
+                lineText: [row.occurrenceText, row.kindText].filter(Boolean).join(' · ') + ': ' + [
+                    row.openCount ? words(row.paidCount ? '${open} registrations are still open, ${paid} of them paid' : '${open} registrations are still open',
+                        {open: row.openCount, paid: row.paidCount}) + (row.paidText ? ' (' + row.paidText + ')' : '') : null,
+                    row.attendedCount ? words('${count} checked in', {count: row.attendedCount}) : null,
+                    row.cancelledCount ? words('${count} cancelled with it', {count: row.cancelledCount}) : null,
+                    row.refundedCount ? words('${count} refunded', {count: row.refundedCount}) : null,
+                    row.refundWaitingCount ? words('${count} refunds under way', {count: row.refundWaitingCount}) : null,
+                    row.refundFailedCount ? words('${count} refunds need Accounting', {count: row.refundFailedCount}) : null
+                ].filter(Boolean).join(', ')
+            }))
+            calledOffWarns = calledOffOpen.some(row => !row.began) || calledOff.some(row => row.refundFailedCount > 0)
+            calledOffAttended = calledOff.some(row => row.attendedCount > 0)
+            calledOffEnded = calledOffOpen.some(row => row.kind === 'ended')
+            calledOffBegan = calledOffOpen.some(row => row.began && row.kind !== 'ended')
+            const certainOpen = calledOffOpen.filter(row => row.certain)
+            // with no date that is certain a person chooses one; nothing is chosen for them
+            calledOffChoose = !certainOpen.length
+            calledOffOptions = (certainOpen.length > 1 ? [{offerId: 'all', label: ec.l10n.localize(certainOpen.length < calledOffOpen.length
+                    ? 'Every date cancelled before it began' : 'Every cancelled date')}] : [])
+                .concat(certainOpen, calledOffOpen.filter(row => !row.certain))
+                .map(row => row.offerId ? row : {offerId: row.eventRegistrationOfferId, label: row.occurrenceText + ' · ' + row.kindText})
+            calledOffValues = {workEffortId: calledOffFound?.workEffortId, refundPercent: 100,
+                calledOffOfferId: calledOffChoose ? null : calledOffOptions[0].offerId}
         ]]></script>
     </actions>
     <widgets>
@@ -73,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <section name="RegistrationsFound" condition="recordFound"><widgets>
             <container style="row items-center q-col-gutter-sm q-mb-sm">
-                <container style="col">
+                <container style="col-12 col-md">
                     <label text="${titleText}" type="h5"/>
                     <label type="p" style="text-caption m-muted q-mb-none"
                             text="Attendees and their places: held places end when their hold does, a paid place waits for the organizer where Sales approves orders."/>
@@ -103,6 +146,61 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </container>
             </container>
+            <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
+            <section name="CalledOff" condition="calledOffLines.length"><widgets>
+                <container-box type="${calledOffWarns ? 'warning' : 'info'}">
+                    <box-header title="Registrations of a cancelled event"/>
+                    <box-body>
+                        <section-iterate name="CalledOffLines" list="calledOffLines" entry="line">
+                            <widgets><container style="q-mb-xs">
+                                <label text="${line.lineText}" type="span"/>
+                                <link url="." text="Show the open registrations" link-type="anchor" style="q-ml-sm" condition="line.openCount || line.attendedCount"
+                                        parameter-map="{workEffortId:calledOffFound.workEffortId, eventRegistrationOfferId:line.eventRegistrationOfferId, statusId:'open'}"/>
+                            </container></widgets>
+                        </section-iterate>
+                        <section name="CalledOffStep" condition="calledOffOpen.length &amp;&amp; !backgroundRun?.running"><widgets>
+                            <label text="Cancelling the event in the calendar cancelled no registration and refunded nothing. This does both, and sends one message for each registration."
+                                    type="p" style="m-muted"/>
+                            <label text="A series that ends before a date may have had that date cancelled, or moved to a series of its own: look at the calendar first. Such a date is cancelled only when you choose it."
+                                    type="p" style="m-muted" condition="calledOffEnded"/>
+                            <label text="A date that had begun when it was cancelled may have been held. Its registrations are cancelled only when you choose it."
+                                    type="p" style="m-muted" condition="calledOffBegan"/>
+                            <container-dialog id="CancelEventRegistrationsDialog" button-text="Cancel its registrations" icon="sym_o_event_busy" type="danger"
+                                    width="640" title="Cancel the registrations of the cancelled event">
+                                <label text="Every open registration is cancelled: held, paid, confirmed, on the waitlist or under review. What was paid is refunded, whatever the terms give someone who cancels. An event restored later does not bring them back."
+                                        type="p"/>
+                                <label text="Who was checked in keeps their registration. To cancel one of these, select it in the list."
+                                        type="p" condition="calledOffAttended"/>
+                                <!-- hemp: mr-boss:outline/EventRegistrations#ec4ev -->
+                                <form-single name="CancelEventRegistrations" transition="cancelEventRegistrations" map="calledOffValues">
+                                    <field name="workEffortId"><default-field><hidden/></default-field></field>
+                                    <field name="calledOffOfferId">
+                                        <conditional-field title="Date" condition="calledOffChoose">
+                                            <drop-down allow-empty="true"><list-options list="calledOffOptions" key="${offerId}" text="${label}"/></drop-down>
+                                        </conditional-field>
+                                        <conditional-field title="Date" condition="calledOffOptions.length &gt; 1">
+                                            <drop-down allow-empty="false"><list-options list="calledOffOptions" key="${offerId}" text="${label}"/></drop-down>
+                                        </conditional-field>
+                                        <default-field><hidden/></default-field>
+                                    </field>
+                                    <field name="refundPercent">
+                                        <default-field title="Refund (%)" tooltip="Of each paid place's price and tax. A payment that was only authorized is released whole.">
+                                            <text-line size="6" input-type="number"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="reason"><default-field title="Reason"><text-line size="40" maxlength="200"/></default-field></field>
+                                    <field name="submitButton">
+                                        <default-field title="">
+                                            <submit text="Cancel its registrations" icon="sym_o_event_busy" type="danger"
+                                                    confirmation="Cancel the open registrations and refund what was paid?"/>
+                                        </default-field>
+                                    </field>
+                                </form-single>
+                            </container-dialog>
+                        </widgets></section>
+                    </box-body>
+                </container-box>
+            </widgets></section>
             <!-- hemp: mr-boss:outline/EventRegistrations#eg7e6 -->
             <form-single name="RegistrationFind" transition="." map="findValues">
                 <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -111,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="statusId">
                     <default-field title="State">
                         <drop-down allow-empty="true">
+                            <option key="open" text="Open"/>
                             <option key="EvrHeld" text="Held"/>
                             <option key="EvrPending" text="Payment received, awaiting confirmation"/>
                             <option key="EvrConfirmed" text="Confirmed"/>
@@ -172,12 +271,13 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field>
                         </field>
                         <field name="holdEndsText"><default-field title="Held until"><display/></default-field></field>
+                        <field name="checkInText"><default-field title="Checked in"><display/></default-field></field>
                         <field name="paymentText"><default-field title="Payment"><display/></default-field></field>
                         <field name="refundText"><default-field title="Refund"><display/></default-field></field>
                         <field name="createdText"><default-field title="Registered"><display/></default-field></field>
                         <columns type="mobile">
-                            <column><field-ref name="attendeeName"/><field-ref name="ticketName"/></column>
-                            <column><field-ref name="stateText"/><field-ref name="paymentText"/></column>
+                            <column><field-ref name="attendeeName"/><field-ref name="ticketName"/><field-ref name="occurrenceText"/></column>
+                            <column><field-ref name="stateText"/><field-ref name="checkInText"/><field-ref name="paymentText"/></column>
                         </columns>
                     </form-list>
                 </box-body-nopad>

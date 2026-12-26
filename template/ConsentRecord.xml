@@ -21,7 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     The parts: the addresses and numbers with whether each allows contact and the current state of each purpose, with Change
     (granted or withdrawn with its source and evidence; allowSolicitation follows a marketing purpose); the lists with the
-    status, Subscribe and Unsubscribe with a note of where the request came from, and Add to a list; the consent of the
+    status, Subscribe and Unsubscribe with a note of where the request came from, and Add to a list (neither Subscribe nor
+    Add for a list whose people confirm for themselves: a text says so in their place); the consent of the
     contact as a whole (data processing); Record consent; and the history. Everyone who may see the contact reads the state;
     the changes, the history and the export are for contact admins (ironstone.comms.ConsentServices). -->
 <!-- hemp: mr-boss:outline/ConsentRecord -->
@@ -204,8 +205,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <status-chip text="${statusText ?? ''}" color="${statusColor}" status-id="${statusId ?? ''}"/>
                                 </default-field></field>
                                 <field name="lastChangeText"><default-field title="Last change"><display style="text-caption"/></default-field></field>
-                                <field name="rowActions" align="right"><conditional-field condition="canSubscribe || canUnsubscribe" title="">
+                                <field name="rowActions" align="right"><conditional-field condition="canSubscribe || canUnsubscribe || confirmText" title="">
                                     <container style="row no-wrap justify-end items-center q-gutter-x-xs">
+                                        <label text="${confirmText}" type="span" style="text-caption m-muted" condition="confirmText"/>
                                         <container-dialog id="ConsentUnsubscribeDialog" button-text="Unsubscribe" icon="sym_o_unsubscribe" width="520" title="Unsubscribe from ${contactListName}"
                                                 condition="canUnsubscribe">
                                             <form-single name="ConsentUnsubscribeForm" transition="consentListSet">
@@ -236,6 +238,10 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-list>
                             <section name="NoConsentLists" condition="!consListList.length"><widgets>
                                 <label type="p" text="Not on any list" style="m-muted q-pa-sm q-mb-none"/>
+                            </widgets></section>
+                            <section name="ConsentListsConfirmed" condition="cons.listsConfirmed"><widgets>
+                                <label type="p" style="text-caption m-muted q-pa-sm q-mb-none"
+                                        text="On a list where the person confirms, staff subscribe nobody. Marketing adds someone to it, who then gets a message to confirm. Who left it before comes back only by signing up themselves."/>
                             </widgets></section>
                         </box-body-nopad>
                     </container-box>

@@ -19,6 +19,20 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml"/>
     <link type="code" file="template/MarketingRegistrations.xml"/>
     <section id="swm4n" title="Attendees">
+        <element id="ec4ev" kind="button" label="Cancel its registrations">
+            <shows>only for a cancelled event, or cancelled dates of a recurring one: for each date how many
+                registrations are still open, what was paid for them, who was checked in, and what became of those
+                already cancelled with it</shows>
+            <interaction>the reason, the date if several are cancelled, and the part that is paid back, which is all
+                of it unless they enter less. They choose the date themselves when it had begun by the time it was
+                cancelled, or may take place in another series</interaction>
+            <response>each open registration is cancelled and paid back on its own, and its buyer is told that the
+                event does not take place. Who was checked in keeps theirs. One that fails is named and stays open;
+                the same step takes what is left. A refund that fails is named, and is Accounting's to
+                finish</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#CancelEventRegistrations"/>
+        </element>
         <element id="eg7e6" kind="table" label="Attendees">
             <shows>each attendee with their ticket and state: held, paid, confirmed, on the waiting list, to be
                 reviewed, run out or cancelled</shows>
@@ -34,13 +48,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#StaffRegistration"/>
         </element>
         <element id="ea99w" kind="button" label="Cancel, Send again">
-            <interaction>several attendees selected, all of them if the event does not take place; to cancel, the
-                reason and the part of each paid place that is paid back</interaction>
+            <interaction>several attendees selected; to cancel, the reason and the part of each paid place that is
+                paid back</interaction>
             <response>each is dealt with on its own: cancelled, with a refund of the part entered, or with none
                 entered of what the terms allow on that day, which can be nothing; or sent their ticket or state once
                 more</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchCancel"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchNotify"/>
         </element>

@@ -166,6 +166,7 @@ spec({
                 contactMechTypeEnumId: "CmtEmailAddress",
                 ownerPartyId: ids.organizationId
             })
+            call("create#mantle.marketing.contact.ContactListPolicy", {contactListId: listId, confirmationRequired: "N", fromDate: 0})
             state.quinn = person("Quinn")
             state.ruth = person("Ruth")
             state.sam = person("Sam", {account: true})

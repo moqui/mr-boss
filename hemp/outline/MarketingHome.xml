@@ -45,8 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ea4m3" kind="table" label="Attention">
             <shows>what has to be put right, with the reason and for how long: approvals for who may approve,
-                deliveries for who releases messages, records without an organization for the administrator of
-                Marketing</shows>
+                deliveries for who releases messages, registrations a cancelled event left open for who manages
+                events, records without an organization for the administrator of Marketing</shows>
             <interaction>the place where it is put right</interaction>
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#Attention"/>

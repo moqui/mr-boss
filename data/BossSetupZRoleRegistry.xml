@@ -1110,6 +1110,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_CONFIGURE" description="Marketing configure" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_CONFIGURE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_CONFIGURE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_EVENT_MANAGE" description="Marketing event manage" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_EVENT_MANAGE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_EVENT_MANAGE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_SEND_EDIT" description="Marketing send edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_SEND_EDIT" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="BOSS_SVC_MARKETING_SEND_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -1191,6 +1194,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MARKETING_DISPATCH" artifactGroupId="BOSS_MKT_SENDS" description="Mkt sends" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_DISPATCH" artifactGroupId="BOSS_MKT_SENDS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_DISPATCH" artifactGroupId="BOSS_MKT_SENDS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MARKETING_EVENTS" artifactGroupId="BOSS_SVC_MARKETING_EVENT_MANAGE" description="Marketing event manage" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_EVENTS" artifactGroupId="BOSS_SVC_MARKETING_EVENT_MANAGE" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_EVENTS" artifactGroupId="BOSS_SVC_MARKETING_EVENT_MANAGE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MARKETING_READ" artifactGroupId="BOSS_MKT_ASSIST_TOOLS" description="Mkt assist tools" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_READ" artifactGroupId="BOSS_MKT_ASSIST_TOOLS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING_READ" artifactGroupId="BOSS_MKT_ASSIST_TOOLS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>

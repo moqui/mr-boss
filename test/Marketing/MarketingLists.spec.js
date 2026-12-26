@@ -20,13 +20,20 @@ feature(
         when() {
             // a merge into it that runs in the background, as the one who asked for it
             const run = system(() => lib.waitingRun("ListMerge", ids.gardenListId, users.audience))
+            const {asking} = asUser(users.audience, () =>
+                system(() => invoke("mantle.marketing.AudienceServices.get#List", {contactListId: ids.gardenListId}))
+            )
+            const says = asking.canAsk ? "gets the list's confirmation message" : "not asked to confirm. " + asking.reasonText
             try {
-                return {detail: asUser(users.audience, () => page("Audiences/ListDetail", {contactListId: ids.gardenListId}))}
+                return {
+                    says,
+                    detail: asUser(users.audience, () => page("Audiences/ListDetail", {contactListId: ids.gardenListId}))
+                }
             } finally {
                 system(() => run.delete())
             }
         },
-        then({detail}) {
+        then({detail, says}) {
             detail.status == 200 && detail.errors.length == 0
             detail.output.includes("Garden newsletter")
             detail.output.includes("Biziwork Retail")
@@ -42,6 +49,9 @@ feature(
             detail.output.includes("m***@zizi-customers.example") &&
                 !detail.output.includes("maya.lindqvist@zizi-customers.example")
             detail.output.includes("Templates")
+            // each person confirms: the page says what they get, or what keeps the list from asking, and staff cannot accept instead
+            detail.output.includes(says)
+            !detail.output.includes("Accept now")
             detail.output.includes("BackgroundRunProgress") && detail.output.includes("you are notified when it ends")
         }
     }
@@ -77,6 +87,7 @@ feature(
             filed.pendingCount == 1
             Array.from(filed.results)[0].partyId == ids.salesContactId
             Array.from(filed.results)[0].kind == "account"
+            filed.askedCount + filed.notAskedCount == 1
         }
     }
 )

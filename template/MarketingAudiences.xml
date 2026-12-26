@@ -100,7 +100,19 @@ along with this software (see the LICENSE.md file). If not, see
                         accept:(accept === 'Y')}"/>
             <if condition="!ec.message.hasError()">
                 <message type="info">${filed.pendingCount} pending, ${filed.acceptedCount} accepted, ${filed.existingCount} already on the list, ${filed.refusedCount} refused${filed.suppressedCount ? ', ' + filed.suppressedCount + ' with a suppressed address' : ''}${filed.refusedCount ? ': ' + filed.results.filter(r =&gt; r.outcome === 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') : ''}</message>
+                <if condition="filed.askedCount"><message type="success">${filed.askedCount} asked to confirm by email</message></if>
+                <if condition="filed.notAskedCount"><message type="warning">${filed.notAskedCount} not asked to confirm. ${filed.notAskedText}.</message></if>
             </if>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- MemberDetail: a pending member asked once more by the list's confirmation message -->
+    <!-- hemp: mr-boss:outline/ListMember#ek7qa -->
+    <transition name="askSubscription" method="post">
+        <actions>
+            <service-call name="mantle.marketing.AudienceServices.ask#Subscription" in-map="{contactListId:contactListId, partyId:partyId}"/>
+            <if condition="!ec.message.hasError()"><message type="success">Asked to confirm by email</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -125,7 +137,9 @@ along with this software (see the LICENSE.md file). If not, see
                         salesAccountPartyIdList:(selectedPartyIds ? selection : []), sourceEnumId:(sourceEnumId || null),
                         evidenceDate:(evidenceDate || null), evidenceText:(evidenceText || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="info">${filed.pendingCount} requests filed, pending confirmation; ${filed.existingCount} already on the list, ${filed.refusedCount} not filed${filed.refusedCount ? ': ' + filed.results.filter(r =&gt; r.outcome === 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') : ''}</message>
+                <message type="info">${filed.pendingCount} requests filed and pending; ${filed.existingCount} already on the list, ${filed.refusedCount} not filed${filed.refusedCount ? ': ' + filed.results.filter(r =&gt; r.outcome === 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') : ''}</message>
+                <if condition="filed.askedCount"><message type="success">${filed.askedCount} asked to confirm by email</message></if>
+                <if condition="filed.notAskedCount"><message type="warning">${filed.notAskedCount} not asked to confirm. ${filed.notAskedText}.</message></if>
             </if>
         </actions>
         <default-response url="."/>
@@ -265,7 +279,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-ref name="submitButton"/>
                     </field-layout>
                 </form-single>
-                <label text="A new list has no members: add them with their evidence, and each waits for the person's confirmation unless accepted with evidence."
+                <label text="A new list has no members, and each person whom you add confirms for themselves. Choose the message that asks them in its subscription policy, or let staff accept with evidence there."
                         type="p" style="text-caption m-muted"/>
             </widgets>
         </section>
