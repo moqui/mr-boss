@@ -84,7 +84,7 @@ own machine relies on that machine's protection.
 | Closing a period or a year | In the background as the user who asks, each period at most 30 minutes; the page follows it, and a notification tells how it ended. A close ends with its server, and its user is told | The permission to close; one close of a period at a time, and none beside its year's |
 | Importing contacts or work items | More than 100 rows as a job that tells its progress, fewer in the request; at most an hour | - |
 | Finding duplicate parties | Nightly, a job that is paused until someone turns it on; or in the background when someone asks, at most an hour, with a notification at its end | One scan at a time that a person started, by a lease of ten minutes that it renews as it goes |
-| Applying an audience import, merging lists, starting a review cycle | [In the background](#work-in-the-background), at most 30 minutes | One at a time for the import, the list merged into or the cycle; 1000 rows an audience import |
+| Applying an audience import, merging lists, cancelling a cancelled event's registrations, starting a review cycle | [In the background](#work-in-the-background), at most 30 minutes | One at a time for the import, the list merged into, the event or the cycle; 1000 rows an audience import |
 | Leave accruals, assignments, reminders, invitations to give feedback, scheduled publications, purges; mailing overdue invoices, which is paused until someone turns it on | Jobs, at most 30 minutes, the mailing an hour | The pool of job workers |
 | Recalculating account summaries | An hourly job | One at a time for an organization (a semaphore); 30 minutes |
 | Product feeds | An hourly job | The pool of job workers |

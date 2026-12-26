@@ -1,7 +1,8 @@
 // Marketing's registrations (impl-marketing P17; design-marketing §9 Registrations, RegistrationDetail): a staff registration of the
 // demo webinar's free place by its events manager confirms at once; RegistrationDetail's one qvt render shows it to the events manager
 // with all of its checks on that render (the header, its state, the terms it accepted with their cancellation rule, its history, the
-// actions by state, a new entry code among them), and the list's bulk cancel takes the refund; a reader
+// actions by state, a new entry code among them), and the list's bulk cancel takes the refund; the list of a cancelled event says what is
+// open and offers the step that cancels and refunds it, which its transition runs in the background; a reader
 // gets "Not available"; the record kind, the event's Registrations link and another organization's author refused through the
 // services. The rules are Mantle's (test/work/EventRegistrations); the scenario is the acceptance MarketingRegistrationScenario.
 // Run: ./moq test mr-boss --spec MarketingRegistrations
@@ -9,6 +10,15 @@ const lib = ec.resource.script("component://mr-boss/test/Marketing/MarketingSpec
 const {ids, users, asUser, invoke, page, system} = lib
 const E = "mantle.work.EventRegistrationServices."
 let entered = null
+
+const stateOf = eventRegistrationId =>
+    system(
+        () => ec.entity.find("mantle.work.registration.EventRegistration").condition({eventRegistrationId}).one().statusId
+    )
+const inCalendar = verb =>
+    asUser(users.events, () =>
+        system(() => invoke("mantle.work.EventServices." + verb + "#EventOccurrence", {workEffortId: ids.webinarEventId}))
+    )
 
 spec({
     setupSpec() {
@@ -31,18 +41,29 @@ spec({
                 return {reserved, completed}
             })
         )
+    },
+    cleanupSpec() {
+        // the demo webinar takes place again for the other specs
+        inCalendar("restore")
+        ec.message.clearErrors()
     }
 })
 
 feature("RegistrationDetail shows a confirmed staff registration, its terms and history to the events manager", {
     when() {
         const registrationId = entered.completed.registrationIds[0]
-        return {registrationId, detail: asUser(users.events, () => page("Events/RegistrationDetail", {registrationId})),
-            list: asUser(users.events, () => page("Events/Registrations", {workEffortId: ids.webinarEventId}))}
+        const detail = asUser(users.events, () => page("Events/RegistrationDetail", {registrationId}))
+        // the event cancelled in the calendar by its organizer, for the one render of the list
+        inCalendar("cancel")
+        const list = asUser(users.events, () => page("Events/Registrations", {workEffortId: ids.webinarEventId}))
+        return {registrationId, detail, list}
     },
     then({registrationId, detail, list}) {
         // the list cancels several at once, with the refund of each paid place as an answer of its own
-        list.status == 200 && list.output.includes("Spec Attendee") && list.output.includes("refundPercent")
+        list.status == 200 && list.output.includes("Spec Attendee") && list.output.includes("RegistrationBatchCancel")
+        // the cancelled event: what is open, and the step with a full refund filled in
+        list.output.includes("Registrations of a cancelled event") && list.output.includes("registrations are still open")
+        list.output.includes("CancelEventRegistrationsDialog") && list.output.includes("Every open registration is cancelled")
         entered.reserved.state == "held" && entered.completed.state == "confirmed"
         detail.status == 200 && detail.errors.length == 0
         detail.output.includes("Spec Attendee") &&
@@ -100,5 +121,31 @@ feature("a reader gets Not available; the record kind, the event's link and anot
         r.list.registrationList.some(row => row.registrationId == r.registrationId && row.attendeeName == "Spec Attendee")
         !!r.context.sharedLinks["Events/Registrations"] && !!r.context.sharedLinks["Events/RegistrationDetail"]
         r.context.capabilities.registrationRead
+    }
+})
+
+feature("the cancelled event's registrations are cancelled by its transition, in the background", {
+    when() {
+        const registrationId = entered.completed.registrationIds[0]
+        const parameters = {workEffortId: ids.webinarEventId, calledOffOfferId: "all", refundPercent: "", reason: "The speaker is ill"}
+        const step = user => asUser(user, () => page("Events/Registrations/cancelEventRegistrations", parameters))
+        const reader = step(users.reader)
+        const afterReader = stateOf(registrationId)
+        const asked = step(users.events)
+        ec.factory.waitWorkerPoolEmpty(600)
+        const {backgroundRun} = asUser(users.events, () =>
+            system(() =>
+                invoke("mantle.record.BackgroundRunServices.get#LatestRun", {runKind: "EventCancellation", recordKey: ids.webinarEventId})
+            )
+        )
+        return {registrationId, reader, afterReader, asked, backgroundRun}
+    },
+    then(r) {
+        r.reader.errors.join().includes("PERMISSION_DENIED") && r.afterReader == "EvrConfirmed"
+        r.asked.errors.length == 0
+        r.backgroundRun.failureMessage == null
+        r.backgroundRun.resultMessage == "1 registrations cancelled, 0 refunds handed to Accounting"
+        !r.backgroundRun.failed && !r.backgroundRun.hasProblems
+        stateOf(r.registrationId) == "EvrCancelled"
     }
 })

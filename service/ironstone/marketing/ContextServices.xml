@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="TodayItems" allow-remote="false" read-only="true">
         <description>The Marketing today-source (Marketing.xml shell-providers; Commons' get#UserTodayItems calls it): Mantle's
             sources (mantle.marketing.MarketingWorkspaceServices.get#TodayItems: the sends due, the approvals awaiting the approver, the
-            sends with failed or uncertain deliveries, the registrations to review) as Today's items, each opening its Marketing screen
+            sends with failed or uncertain deliveries, the registrations to review and those a cancelled event left open) as Today's items, each opening its Marketing screen
             and with no Mark done (canUpdate false); a source that could not be read is an item that says so by name, the others still
             shown. Another user's Today, and a user who reads nothing of Marketing, get none. No recipient, attendee, address or
             token.</description>
