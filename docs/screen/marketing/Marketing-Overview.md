@@ -59,7 +59,8 @@ second one.
   result and the page say how many need Accounting, which finishes them; the step does not ask for them again.
 - **A date that had begun when it was cancelled** may have been held, as when you cancel a whole series in the middle of
   it, or an event of several days on its second. Home and Today do not ask for it, and the step takes it only when you
-  choose it under **Date**. It goes by when the event was cancelled, not by when you run the step.
+  choose it under **Date**. When nothing else is left, the step asks you to choose. It goes by when the event was
+  cancelled, not by when you run the step.
 - **Who was checked in** to such a date keeps their registration, also when you choose the date. The page says how many,
   and the list shows when. To cancel one, select it in the list and use **Cancel** there. Of a date cancelled before it
   began, who was checked in early is cancelled, refunded and told like the others.
