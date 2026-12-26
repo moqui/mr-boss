@@ -14,7 +14,7 @@ it. Insights only reads; work is done in the app a link opens.
 - **Dataset stewards** keep the business datasets (create, check, admit, rebuild and retire them), and edit dashboards
   and analyses too.
 - **Distributors** schedule reports and digests for other people and groups, compose digests and set business alerts.
-- **Flow editors** copy and keep their organization's flow maps.
+- **Flow editors** copy flow maps or make them from process stories, and keep their organization's.
 - The **Insights administrator** keeps the organization's analytics settings. That role alone reads no business data.
 
 Sharing a dashboard or digest shares the definition, never the data: each person still sees only the rows they may read.

@@ -16,8 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     templates or organization maps, and text) over MapList, the flow maps the viewer reads
     (ironstone.insights.FlowMapServices.find#Maps: the suite templates, and the maps of the organizations they see that are
     theirs or shared with their groups), each with its organization, what it was copied from and its version. A flow editor
-    copies a map for one of their organizations (CopyMap; copy#Map records the source and its version), edits and retires
-    their own; anyone makes a map the one Business flows opens for them. A template is never changed. -->
+    copies a map for one of their organizations (CopyMap; copy#Map records the source and its version) or makes one from a
+    process story (NewFromStory), edits and retires their own; anyone makes a map the one Business flows opens for them. A template is never changed. -->
 <!-- hemp: mr-boss:outline/FlowMaps -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Maps" default-menu-index="2">
@@ -75,6 +75,9 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Flow maps" type="h5"/></container>
+            <container style="col-auto">
+                <link url="../NewFromStory" text="New from a process story" link-type="anchor-button" icon="sym_o_add" condition="found?.canCopy"/>
+            </container>
         </container>
         <label type="p" style="m-muted" text="A flow map explains a business flow step by step and links each step to its work. The suite's maps are templates${found?.canCopy ? '; copy one for your organization to make it yours' : ''}."/>
         <label text="Flow maps are shown to Insights readers." type="p" style="m-muted" condition="!insights.capabilities.view"/>

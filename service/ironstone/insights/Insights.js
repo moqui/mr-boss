@@ -218,6 +218,7 @@ const linkPaths = [
     // P9: business flow maps (design §9)
     "Flows/FlowMap",
     "Flows/FlowMaps",
+    "Flows/NewFromStory",
     "Flows/FlowMapEditor",
     "Flows/ProcessStory",
     // P10: Settings and data readiness (design §11)

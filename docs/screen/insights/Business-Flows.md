@@ -26,6 +26,25 @@ The maps of the suite are templates and are read only. **Copy for an organizatio
 your own from one: give it a name and an organization, and share it with a group if others are to read it. A copy does not
 follow later changes of its source.
 
+### Making a map from a process story
+
+The applications come with process stories: how people work with them, told step by step. A flow editor can start a map from
+one of them. In **Maps**, choose **New from a process story**.
+
+1. Find a story by its title, or by the component it belongs to. The list shows how many steps and lanes each one has.
+2. Choose it to see it as a map: a lane for each person or role who starts a step, in the order they come, and the steps with
+   their arrows. Nothing is made yet.
+3. Give the map a name and an organization, and share it with a group if others are to read it. Then choose **Make map**.
+
+Each step has a short name, and the whole sentence of the story as its description. Where another story tells a step in
+detail, the description names it. The map opens in **Edit map**, where you link its steps to the lists where the work waits.
+
+The map is a copy. It says which story it was made from, but it does not follow later changes of the story.
+
+A story marked **Too large for a map** has more than 12 lanes or 100 steps. Choose it to see its numbers and its detailed
+stories, and make a map from one of those. If the list says that this server has no process stories, they were left out when
+the server was packaged.
+
 ### Changing a map
 
 **Edit map** is for the map's owner. Another flow editor may read a shared map, not change it.

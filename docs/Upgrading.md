@@ -232,3 +232,18 @@ moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupDat
 ```
 
 It writes Accounting's groups and topics as shipped, so redo a deployment's own changes to them afterwards.
+
+## Flow maps from process stories (December 2026)
+
+Insights' flow editors make a flow map from a process story of the server's components. The new operation and the
+framework's permission to read those stories (`HEMP_STORY_VIEW`) are in the setup data: until it is loaded, a flow editor
+finds an empty list that says which permission is missing. With the server stopped, load the framework's permission first,
+then the flow editors' grants:
+
+```
+moqui load location=runtime/components/base/framework/data/SecurityTypeData.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData12DeliveryAlertsAndFlows.xml
+```
+
+They write their permissions and groups as shipped, so redo a deployment's own changes to them afterwards. No map that
+exists changes.

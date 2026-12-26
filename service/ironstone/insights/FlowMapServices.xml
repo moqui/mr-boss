@@ -12,7 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- Insights' business flow maps (design-insights §9, FlowMaps, FlowMap, FlowMapEditor, ProcessStory; impl-insights P9, INS-08;
+<!-- Insights' business flow maps (design-insights §9, FlowMaps, FlowMap, FlowMapEditor, NewFromStory, ProcessStory; impl-insights P9, INS-08;
     FlowMaps.js): clickable documentation of the suite's customer, internal and supplier flows, each a report engine
     definition of type report and kind flowmap (the shipped templates report/insights-flowmap-*.json, and an organization's
     copies), so listing, versions, diff and restore are the engine's own operations, called here as the viewer. A step names
@@ -150,6 +150,89 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="reason" from="found.reason"/>
             <set field="definitionId" from="found.definitionId"/>
             <set field="version" from="found.version"/>
+        </actions>
+    </service>
+    <service verb="find" noun="ProcessStories" allow-remote="false">
+        <description>The process stories of the server's components that a flow map may be made from, for a flow editor
+            (FLOW_EDIT_REQUIRED), a page of them by title: those of component, those with text in their title. Each with its counts of
+            steps and lanes, whether a map can be made of it (ready: a map's limits) and, when not, stateText. One whose file cannot
+            be read is among them, with why. emptyText says why there is none: no match, a server whose package has no stories, or
+            the permission to read them (HEMP_STORY_VIEW, asked by org.moqui.hemp.StoryServices) that the caller lacks.</description>
+        <in-parameters>
+            <parameter name="component"/>
+            <parameter name="text"/>
+            <parameter name="pageIndex" type="Integer"/>
+            <parameter name="pageSize" type="Integer"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="stories" type="List"/>
+            <parameter name="storiesCount" type="Integer"/>
+            <parameter name="storiesPageIndex" type="Integer"/>
+            <parameter name="storiesPageSize" type="Integer"/>
+            <parameter name="storiesPageMaxIndex" type="Integer"/>
+            <parameter name="storiesPageRangeLow" type="Integer"/>
+            <parameter name="storiesPageRangeHigh" type="Integer"/>
+            <parameter name="components" type="List"/>
+            <parameter name="emptyText"/>
+        </out-parameters>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/insights/FlowMaps.js').execute('findStories', context)"/>
+            <script>ec.context.putAll(found)</script>
+        </actions>
+    </service>
+    <service verb="get" noun="ProcessStory" allow-remote="false">
+        <description>A process story as the flow map it makes, for a flow editor (FLOW_EDIT_REQUIRED) to look at first: its lanes, its
+            steps with their arrows, and the organizations and groups a map may be for. The component and the story are named, as
+            find#ProcessStories gives them (STORY_UNAVAILABLE for any other name, STORY_UNREADABLE). A story over a map's limits, or with no
+            step, has no lanes and steps here but refusalText, with its counts, and its detailedStories.</description>
+        <in-parameters>
+            <parameter name="component" required="true"/>
+            <parameter name="story" required="true"/>
+            <parameter name="answerRefusal" type="Boolean" default="false"><description>For a screen: a refusal is answered as
+                refusalCode and refusal</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="refusalCode"/>
+            <parameter name="refusal"/>
+            <parameter name="story" type="Map"/>
+            <parameter name="lanes" type="List"/>
+            <parameter name="steps" type="List"/>
+            <parameter name="detailedStories" type="List"/>
+            <parameter name="organizations" type="List"/>
+            <parameter name="organizationPartyId"/>
+            <parameter name="groups" type="List"/>
+        </out-parameters>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/insights/FlowMaps.js').execute('getStory', context)"/>
+            <script>ec.context.putAll(found)</script>
+        </actions>
+    </service>
+    <service verb="create" noun="MapFromStory" allow-remote="false">
+        <description>A flow editor's own map made from a process story, for one of their organizations (ORGANIZATION_REQUIRED,
+            ORGANIZATION_UNAVAILABLE), under a name of its own, private or shared with one of their groups
+            (SHARE_GROUP_UNAVAILABLE): a lane for each actor who comes first in a step, a step for each activity in order, an arrow to
+            each that follows, and an alternate flow from its activity with its condition and back. Refused over a map's limits
+            (STORY_TOO_LARGE, with the counts), with no step (STORY_EMPTY), and when storyHash is given and the story reads otherwise
+            now (STORY_CHANGED). The map records the component, the story, its title and the hash of what was read, and is a copy
+            from then on: a later change of the story leaves it as it is.</description>
+        <in-parameters>
+            <parameter name="component"/>
+            <parameter name="story"/>
+            <parameter name="storyHash"/>
+            <parameter name="organizationPartyId"/>
+            <parameter name="title"/>
+            <parameter name="userGroupId"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="applied" type="Boolean"/>
+            <parameter name="reasonCode"/>
+            <parameter name="reason"/>
+            <parameter name="definitionId"/>
+            <parameter name="version" type="Integer"/>
+        </out-parameters>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/insights/FlowMaps.js').execute('createMapFromStory', context)"/>
+            <script>ec.context.putAll(found)</script>
         </actions>
     </service>
     <service verb="store" noun="Map" allow-remote="false">
