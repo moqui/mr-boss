@@ -76,7 +76,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#endAssignment:post"/>
         </element>
         <element id="e4dwo" kind="form" label="Payroll bank account">
-            <response>numbers are never shown again in full, and the employee is told of the change</response>
+            <response>numbers are never shown again in full, and the employee is told of the change. Nobody changes their
+                own: another payroll editor does</response>
             <link type="designs" ref="mr-mantle:story/PayEmployees#a01vj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#PaymentRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AddPayrollBank"/>

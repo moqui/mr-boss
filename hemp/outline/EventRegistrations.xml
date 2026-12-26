@@ -34,10 +34,11 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#StaffRegistration"/>
         </element>
         <element id="ea99w" kind="button" label="Cancel, Send again">
-            <interaction>several attendees selected, all of them if the event does not take place</interaction>
-            <response>each is dealt with on its own: cancelled, with a refund of what the terms allow on that day,
-                which can be nothing, or sent their ticket or state once more. If the organizer calls the event off and
-                wants to pay back more, each one is cancelled by itself, with the part and the reason</response>
+            <interaction>several attendees selected, all of them if the event does not take place; to cancel, the
+                reason and the part of each paid place that is paid back</interaction>
+            <response>each is dealt with on its own: cancelled, with a refund of the part entered, or with none
+                entered of what the terms allow on that day, which can be nothing; or sent their ticket or state once
+                more</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
             <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchCancel"/>
