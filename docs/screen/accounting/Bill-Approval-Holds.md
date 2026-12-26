@@ -65,4 +65,5 @@ for approval, holds whose release is asked for, payment runs to approve, spendin
 for credit. Opening a row opens its record, where the decision is made; the decision marks the row read.
 
 A customer invoice or credit that needs an approver has **Send for approval** on its page for an editor who may not
-approve it: the finance approvers are notified and the draft stays as it is until one of them approves it.
+approve it: the finance approvers who may open it are notified and the draft stays as it is until one of them approves it.
+When nobody who works for the organization may approve it, the page says that no one was told: ask someone who may.

@@ -379,7 +379,13 @@ feature("an invoice's header colors its status, links its print and leaves the w
         try {
             return helper.asUser("finance.ar", () => {
                 const finalized = helper.page("Receivables/InvoiceDetail", {recordId: ids.finalizedInvoiceId}, "qvt")
+                const invoice = ec.entity.find("mantle.account.invoice.Invoice").condition("invoiceId", ids.invoiceId).disableAuthz().one()
+                const asked = helper.page("Receivables/InvoiceDetail/requestApproval", {
+                    invoiceId: ids.invoiceId,
+                    lastUpdatedStamp: String(Number(invoice.lastUpdatedStamp))
+                })
                 return {
+                    asked: asked.errors.concat(Array.from(ec.message.messageInfos || []).map(info => info.message)),
                     draft: helper.page("Receivables/InvoiceDetail", {recordId: ids.invoiceId}, "qvt"),
                     finalized,
                     finalizedColored: /m-tonal text-(primary|info|positive)/.test(finalized.output),
@@ -390,13 +396,14 @@ feature("an invoice's header colors its status, links its print and leaves the w
             setApproval(preference.invoiceApprovalRequired ?? null)
         }
     },
-    then({draft, finalized, finalizedColored, customer}) {
+    then({draft, asked, finalized, finalizedColored, customer}) {
         draft.errors == []
         finalized.errors == []
         draft.output.includes("m-tonal text-grey-7")
         draft.output.includes("Approve invoice")
         draft.output.includes("A finance approver must approve this invoice")
         !draft.output.includes("Finalize invoice")
+        asked.join() == "Invoice " + ids.invoiceId + " sent for approval"
         draft.output.includes("Send for approval") && !finalized.output.includes("Send for approval")
         finalizedColored
         finalized.output.includes("/apps/Accounting/Receivables/InvoicePrint?invoiceId=" + ids.finalizedInvoiceId)

@@ -36,8 +36,13 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CustomerInvoice#ehsew -->
     <transition name="requestApproval" method="post">
         <actions>
-            <service-call name="mantle.account.InvoiceServices.request#InvoiceApproval" in-map="context"/>
-            <message type="success">Invoice ${invoiceId} sent for approval</message>
+            <service-call name="mantle.account.InvoiceServices.request#InvoiceApproval" in-map="context" out-map="approvalRequest"/>
+            <if condition="approvalRequest?.notifiedCount">
+                <message type="success">Invoice ${invoiceId} sent for approval</message>
+                <else>
+                    <message type="warning">No one was told: nobody who works for this organization may approve invoice ${invoiceId}. Ask someone who may.</message>
+                </else>
+            </if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
