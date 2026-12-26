@@ -78,7 +78,7 @@ feature("Settings/Calendars lists john.doe's calendars, the shared ones and the 
         page.output.includes("/dav/calendars/john.doe/")
         page.output.includes("/cal/" + publishToken)
         // an agent reads that the link is there and what it shows
-        agent.includes("Only when you are busy") && !agent.includes(publishToken)
+        agent.includes("only the busy times") && !agent.includes(publishToken)
         !JSON.stringify(settings).includes(publishToken)
         settings.mineList.map((calendar) => calendar.calendarId).includes("BOSS_DEMO_CAL_FAMILY")
         settings.subscriptionList[0].fetchStatus == "error"

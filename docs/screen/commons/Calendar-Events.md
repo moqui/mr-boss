@@ -76,8 +76,8 @@ person, to see only when you are busy, to read, to change its events or to manag
 **Link for anyone** opens a calendar to people without an account. Whoever has the link reads the calendar without signing in,
 and can pass the link on, so send it only to those who should read it. **Make a link** asks:
 
-- **It shows**: only when you are busy (the times, with no title, place or people), or all the details of the events. An
-  event that is private to the people on it shows as busy either way.
+- **It shows**: only the busy times, with no title, place or people, or all the details of the events. An event that is
+  private to the people on it shows as busy either way.
 - **Last day**: the link stops after it. Without one it goes on until you end it.
 - **Password**: asked of whoever opens the link. Send it another way than the link.
 

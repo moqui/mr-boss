@@ -7,7 +7,7 @@
 // address is in no message, log line or notification, and no agent's render of the page has it.
 const M = "mantle.work.CalendarServices."
 const L = text => ec.l10n.localize(text)
-const permissionTexts = {CalpFreeBusy: "Only when you are busy", CalpView: "All the details"}
+const permissionTexts = {CalpFreeBusy: "only the busy times", CalpView: "all the details"}
 const format = (millis, pattern) => ec.l10n.format(new Date(millis), pattern)
 const millisOf = value => (value == null ? null : Number(ec.user.timestampMillis(value)))
 

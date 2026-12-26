@@ -149,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
             const dot = (color) => '<span class="q-mr-sm" style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;background:'
                     + (/^#[0-9a-fA-F]{3,8}$/.test(String(color || '')) ? color : 'var(--q-primary)') + '"></span>'
             const shares = settings.shareList || []
-            // the address of a link, for the calendar's owner: the one the user has this server open at
+            // the address of a link, for the calendar's owner, at the address this server is set up with
             let siteRoot = ''
             try { siteRoot = String(ec.web.getWebappRootUrl(true, null) || '').replace(/\/+$/, '') } catch (err) { siteRoot = '' }
             const linkAddress = (calendar) => {
@@ -186,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ['#6d4c41', 'Brown'], ['#3949ab', 'Indigo'], ['#d81b60', 'Pink'], ['#757575', 'Grey']].map(([key, text]) => ({key: key, text: L(text)}))
             permissionOptions = [{key: 'CalpFreeBusy', text: L('See only when I am busy')}, {key: 'CalpView', text: L('See all the details')},
                 {key: 'CalpEdit', text: L('Make changes to events')}, {key: 'CalpManage', text: L('Make changes and share')}]
-            linkPermissionOptions = [{key: 'CalpFreeBusy', text: L('Only when you are busy: the times, with no title, place or people')},
+            linkPermissionOptions = [{key: 'CalpFreeBusy', text: L('Only the busy times, with no title, place or people')},
                 {key: 'CalpView', text: L('All the details of its events; one that is private to the people on it shows as busy')}]
         ]]></script>
     </actions>
@@ -316,14 +316,14 @@ along with this software (see the LICENSE.md file). If not, see
                             </render-mode></widgets></section>
                             <container style="row items-center q-gutter-xs">
                                 <container-dialog id="CalendarLinkDialog" button-text="${calendar.link ? 'Change the link' : 'Make a link'}" icon="sym_o_link" width="560"
-                                        title="Link to ${calendar.calendarName}" condition="calendar.mayPublish">
+                                        title="Link to the calendar ${calendar.calendarName}" condition="calendar.mayPublish">
                                     <label type="p" text="Anyone who has the link can read this calendar, without signing in, and can pass the link on. Send it only to those who should read it."/>
                                     <!-- hemp: mr-boss:outline/CalendarSettings#ek4wd -->
                                     <form-single name="CalendarLinkForm" transition="storeLink" map="calendar.linkValues">
                                         <field name="calendarId"><default-field><hidden/></default-field></field>
                                         <field name="permissionEnumId"><default-field title="It shows">
                                             <radio><list-options list="linkPermissionOptions" key="${key}" text="${text}"/></radio></default-field></field>
-                                        <field name="lastDay"><default-field title="Last day (none: no end)"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+                                        <field name="lastDay"><default-field title="Last day" tooltip="Empty: the link does not end by itself"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                                         <field name="linkPassword"><default-field title="${calendar.link?.hasPassword ? 'New password (empty: as it is)' : 'Password (optional)'}"><password size="30"/></default-field></field>
                                         <field name="removePassword"><conditional-field condition="calendar.link?.hasPassword" title=""><check><option key="Y" text="Remove the password"/></check></conditional-field>
                                             <default-field><ignored/></default-field></field>

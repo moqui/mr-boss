@@ -858,8 +858,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <columns type="mobile">
-                                        <column><field-ref name="changeText"/><field-ref name="effectiveDateText"/><field-ref name="termsText"/></column>
-                                        <column><field-ref name="statusText"/><field-ref name="actions"/></column>
+                                        <column><field-ref name="changeText"/><field-ref name="effectiveDateText"/><field-ref name="termsText"/>
+                                            <field-ref name="waitingText"/><field-ref name="statusText"/><field-ref name="actions"/></column>
                                     </columns>
                                 </form-list>
                             </box-body-nopad>
