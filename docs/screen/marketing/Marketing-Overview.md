@@ -55,8 +55,7 @@ second one.
 
 - **One that fails** is named and stays open, and the others go on. Run the step again for what is left: it refunds
   nothing twice.
-- **A refund that fails**, because Accounting or the payment provider refuses it, leaves its registration cancelled. The
-  result and the page say how many need Accounting, which finishes them; the step does not ask for them again.
+- **A refund that is not confirmed** leaves its registration cancelled. See below.
 - **A date that had begun when it was cancelled** may have been held, as when you cancel a whole series in the middle of
   it, or an event of several days on its second. Home and Today do not ask for it, and the step takes it only when you
   choose it under **Date**. When nothing else is left, the step asks you to choose. It goes by when the event was
@@ -73,6 +72,23 @@ second one.
   of its own. Look at the calendar first; the step takes such a date only when you choose it.
 - **An event restored** later gets no registration back, and no refund is undone; the restore says so. Its registration
   is open again if it was published.
+
+### A refund that was not confirmed
+
+A registration whose refund did not go through, or may not have, says so on its page, and the event's **Registrations**
+count them under **Refunds not confirmed**. Events managers can send them again, one by one with **Send the refund again**
+or together with **Send these refunds again**.
+
+- **Only a refund that was certainly not made is sent again**: the payment provider declined it, or it was never sent. The
+  registration's history says which, and why. A common reason is a part of a payment that the provider has not settled
+  yet: try again the next day.
+- **One whose outcome is not known**, for example because the provider did not answer, is not sent again. Accounting looks
+  the payment up. When it turns out that the refund was made, the button records it and sends nothing.
+- **Never more than is left.** What was refunded of the payment besides, also by Accounting, is taken off, and the page says
+  how much is sent now.
+- **Pressed twice, or by two people**, it is sent once. The history says who sent it again and what came of it. If it is
+  declined again, you can send it again.
+- **A payment that was only authorized** is released, not refunded. When its release fails, Accounting finishes it.
 
 ### The campaign calendar
 

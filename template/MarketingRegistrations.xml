@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     - applyRegistrations: RegistrationBatch (change#Registrations), cancel or notify the selected registrations;
     - cancelEventRegistrations: the open registrations of a cancelled event (cancel#EventRegistrations), in the background while the
       page follows it;
+    - sendRefundsAgain: the declined refund of a registration, or those of an event or an offer (send#RefundsAgain);
     - confirmRegistration, cancelRegistration, correctRegistration: RegistrationDetail's RegistrationChange; reissueRegistrationCode
       its new entry code (follow-up 1). -->
 <!-- hemp: mr-boss:outline/EventRegistrations -->
@@ -63,6 +64,27 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
+    </transition>
+    <transition name="sendRefundsAgain" method="post" begin-transaction="false">
+        <actions>
+            <service-call name="mantle.work.EventRegistrationServices.send#RefundsAgain" out-map="again"
+                    in-map="{registrationId:(registrationId || null), expectedRevision:(expectedRevision || null), workEffortId:(workEffortId || null),
+                        eventRegistrationOfferId:(eventRegistrationOfferId || null)}"/>
+            <if condition="!ec.message.hasError()"><script><![CDATA[
+                const told = (count, text) => count ? ec.resource.expand(text, '', {count, amount: again.sentText}) : null
+                ec.message.addMessage([
+                    told(again.sentCount, registrationId ? 'The refund of ${amount} is sent again: the history says what comes of it.'
+                        : '${count} refunds are sent again, ${amount} together.'),
+                    told(again.doneCount, registrationId ? 'It was refunded before: nothing is sent.' : '${count} were refunded before: nothing is sent for them.'),
+                    told(again.underWayCount, registrationId ? 'It is being sent already.' : '${count} are being sent already.'),
+                    told(again.keptCount, registrationId ? 'It is not sent again: Accounting finishes it.' : '${count} are not sent again: Accounting finishes them.'),
+                    told(again.errorCount, '${count} could not be sent again now; the server log says why.'),
+                    told(again.leftCount, '${count} are left: send again for them.')
+                ].filter(Boolean).join(' ') || ec.l10n.localize('No refund is to be sent again.'), again.keptCount || again.errorCount ? 'warning' : 'success')
+            ]]></script></if>
+        </actions>
+        <default-response url="."><parameter name="registrationId"/><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
+        <error-response url="."><parameter name="registrationId"/><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></error-response>
     </transition>
     <transition name="confirmRegistration" method="post">
         <actions>

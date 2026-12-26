@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="registrationId" required="true"/>
     <transition-include name="confirmRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="cancelRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
+    <transition-include name="sendRefundsAgain" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="correctRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="reissueRegistrationCode" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="applyRegistrations" location="component://mr-boss/template/MarketingRegistrations.xml"/>
@@ -51,6 +52,19 @@ along with this software (see the LICENSE.md file). If not, see
             // the refund the accepted terms give a cancellation now (follow-up 1); staff may name another with the reason
             termsRefundText = found.termsRefundPercent != null ? found.termsRefundPercent + '%' : ''
             cancelValues = {registrationId, expectedRevision: reg.revision, refundPercent: found.termsRefundPercent}
+            // a refund that failed: whether it may be sent again, and with how much
+            const refund = found.failedRefund
+            refundAgainText = {again: 'Send the refund again', done: 'Record the refund'}[refund?.state] || null
+            refundAgainAsk = refund?.state === 'done' ? 'Record it as refunded? Nothing is sent.' : 'Send ${amountText} back to the buyer again?'
+            refundText = !refund ? null : ec.resource.expand({
+                again: refund.refundedBeforeText
+                    ? 'The refund of ${decidedText} did not go through, and the history says why. ${refundedBeforeText} was refunded besides, so ${amountText} is sent now.'
+                    : 'The refund of ${amountText} did not go through, and the history says why. It can be sent again.',
+                done: '${amountText} was refunded after all. Record it here; nothing is sent.',
+                unknown: 'What became of the refund of ${decidedText} is not known yet, so it is not sent again. Accounting looks it up with the payment provider.',
+                accounting: 'The payment was only authorized, and its release was not confirmed. Accounting finishes it.'
+            }[refund.state], '', refund)
+            refundAgainAsk = ec.resource.expand(refundAgainAsk, '', refund || {})
             correctValues = {registrationId, expectedRevision: reg.revision, attendeeName: reg.attendeeName}
             batchValues = {registrationIds: registrationId, batch: 'notify'}
             listPath = sharedLinks['Events/Registrations']
@@ -166,6 +180,17 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <container style="row q-col-gutter-md">
                 <container style="col-12 col-md-6">
+                    <container-box type="warning" condition="refundText"><box-header title="The refund was not confirmed"/><box-body>
+                        <label text="${refundText}" type="p"/>
+                        <section name="RefundAgain" condition="refundAgainText"><widgets>
+                            <!-- hemp: mr-boss:outline/EventRegistrations#erf8d -->
+                            <form-single name="SendRefundAgain" transition="sendRefundsAgain" map="changeValues">
+                                <field name="registrationId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="submitButton"><default-field title=""><submit text="${refundAgainText}" icon="sym_o_undo" confirmation="${refundAgainAsk}"/></default-field></field>
+                            </form-single>
+                        </widgets></section>
+                    </box-body></container-box>
                     <container-box><box-header title="Registration"/><box-body>
                         <section-iterate name="RegistrationFacts" list="facts" entry="fact"><widgets>
                             <container style="row q-py-xs">
