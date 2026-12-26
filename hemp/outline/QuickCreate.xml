@@ -27,6 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s3dhw" title="Kinds">
         <element id="esh2v" kind="form" label="Task">
             <interaction>what is to be done, by when, by whom and how urgent it is</interaction>
+            <response>the task is made and the page stays; with More options the new task opens, for the rest of
+                it</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/QuickCreate.xml#QuickTask"/>
@@ -42,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ewgsc" kind="form" label="Event">
             <interaction>name, begin and end, the calendar and who is to come</interaction>
-            <response>the event is in the calendar, and those named are invited</response>
+            <response>the event is in the calendar, and those named are invited; More options opens it</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/QuickCreate.xml#QuickEvent"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createEvent:post"/>

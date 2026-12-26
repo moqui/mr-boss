@@ -54,8 +54,9 @@ The **+** button lists what you can create from anywhere, the current app's kind
 **Note**, **Contact** and **Request** from Commons, **Activity** while a record is open, and the kinds of the other apps
 you open (an email, a chat message, a call, Report a problem, Clock in, New claim). A record open on the screen is
 shown as **Linked to ...** and the new item is linked to it; **remove** drops the link. A note made while a record is
-open goes on that record's notes and messages; without one it is saved in your own notes. **More options** opens the
-full screen (for a task, its new-task form). Once the item is made, a message offers to open it.
+open goes on that record's notes and messages; without one it is saved in your own notes. **Create** makes the item, and
+a message offers to open it. **More options** makes it and opens it at once, for what the short form leaves out; for
+a request it opens the **New request** form of the Requests list instead.
 
 ### Keys
 

@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- QuickCreate (design-drawers-commons.md §4 QuickCreate, §1.5; style-guide §3.11 Dialog, §3.14 Panel): the screen of the
     Commons + menu kinds (the theme's STRT_QUICK_CREATE), one form by kind: task, activity (only on a record), event, note,
     contact and request, six fields or fewer, with the record of the screen context (recordEntity, recordId and recordTitle,
-    which the shell adds) as a chip, "remove" loading the form again without it, and "More options" to the full screen.
+    which the shell adds) as a chip, "remove" loading the form again without it. "More options" makes a task, event, note or
+    contact and opens it, where the rest of it is; for a request it opens the list's New request.
     Each form's transition creates the record through ironstone.commons.QuickCreateServices and answers JSON messages, so the shell's
     dialog closes (an m-form in it that answers without errors hides it) and the page under it stays. -->
 <!-- hemp: mr-boss:outline/QuickCreate -->
@@ -33,7 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageText"/>
     <parameter name="openAfter"><description>Y: a new contact opens in Contacts after it is made</description></parameter>
 
-    <!-- each kind's create: the service in the script, so its errors are answered too (a 500 the form shows) -->
+    <!-- each kind's create: the service in the script, so its errors are answered too (a 500 the form shows). More options
+        (moreOptions) answers the new record's screen as well, which the shell opens. -->
     <!-- hemp: mr-boss:outline/QuickCreate#esh2v -->
     <transition name="createTask" method="post">
         <actions><script><![CDATA[
@@ -41,7 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
                 estimatedCompletionDate: estimatedCompletionDate || null, assignToPartyId: assignToPartyId || null, priority: priority || null,
                 description: description || null, recordEntity: recordEntity || null, recordId: recordId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {workEffortId: out.workEffortId, url: out.url,
-                messageInfos: [{type: 'success', message: out.message, link: out.url}]})
+                messageInfos: [{type: 'success', message: out.message, link: out.url}],
+                screenUrl: moreOptions ? out.url : null})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -63,7 +66,8 @@ along with this software (see the LICENSE.md file). If not, see
                 estimatedStartDate: estimatedStartDate || null, estimatedCompletionDate: estimatedCompletionDate || null, allDay: allDay || null,
                 calendarId: calendarId || null, attendeePartyIds: attendeePartyIds || null, recordEntity: recordEntity || null, recordId: recordId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {workEffortId: out.workEffortId, url: out.url,
-                messageInfos: [{type: 'success', message: out.message, link: out.url}]})
+                messageInfos: [{type: 'success', message: out.message, link: out.url}],
+                screenUrl: moreOptions ? out.url : null})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -73,7 +77,8 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Note').parameters({title: title || null, noteText: noteText,
                 recordEntity: recordEntity || null, recordId: recordId || null, recordTitle: recordTitle || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId, wikiPageId: out.wikiPageId,
-                url: out.url, messageInfos: [{type: 'success', message: out.message, link: out.url}]})
+                url: out.url, messageInfos: [{type: 'success', message: out.message, link: out.url}],
+                screenUrl: moreOptions ? out.url : null})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -83,10 +88,10 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Contact').parameters({partyTypeEnumId: partyTypeEnumId || null,
                 contactName: contactName, emailAddress: emailAddress || null, phone: phone || null,
                 organizationPartyId: partyTypeEnumId === 'PtyOrganization' ? null : (organizationPartyId || null), contactBookId: contactBookId || null}).call()
-            // from Contacts' New contact (openAfter=Y) the new contact opens in the Contacts split
+            // from Contacts' New contact (openAfter=Y) and with More options the new contact opens in the Contacts split
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : Object.assign({partyId: out.partyId, contactBookId: out.contactBookId, url: out.url,
                 messageInfos: [{type: 'success', message: out.message, link: out.url}]},
-                openAfter === 'Y' ? {screenUrl: sri.buildUrl('../Contacts').path + '?partyId=' + encodeURIComponent(out.partyId)} : {}))
+                openAfter === 'Y' || moreOptions ? {screenUrl: sri.buildUrl('../Contacts').path + '?partyId=' + encodeURIComponent(out.partyId)} : {}))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -219,15 +224,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <option key="2" text="High"/><option key="5" text="Normal"/><option key="8" text="Low"/></radio></default-field></field>
                 <field name="description" from="pageNotes"><default-field title="Notes"><text-area rows="2" cols="40"/></default-field></field>
                 <field name="createButton"><default-field title="Create"><submit/></default-field></field>
+                <field name="moreOptions"><default-field title="More options"><submit type="default"/></default-field></field>
                 <field-layout>
                     <field-ref name="workEffortName"/>
                     <field-row><field-ref name="estimatedCompletionDate"/><field-ref name="assignToPartyId"/></field-row>
-                    <field-ref name="priority"/><field-ref name="description"/><field-ref name="createButton"/>
+                    <field-ref name="priority"/><field-ref name="description"/>
+                    <field-row><field-ref name="createButton"/><field-ref name="moreOptions"/></field-row>
                 </field-layout>
             </form-single>
-            <!-- Tasks has no fuller new-task form (its list's quick-add row takes a name and a due date); the dialog the link once
-                opened (NewTaskContainer) is not there, so it opens the list -->
-            <link url="../Tasks" link-type="anchor" text="More options"/>
         </widgets></section>
 
         <!-- activity: a call, email, to-do or meeting on the record -->
@@ -275,14 +279,15 @@ along with this software (see the LICENSE.md file). If not, see
                     <drop-down allow-multiple="true" allow-empty="true" current-description="${attendeeName || ''}"><dynamic-options transition="searchPeople" server-search="true" min-length="1"/></drop-down>
                 </default-field></field>
                 <field name="createButton"><default-field title="Create"><submit/></default-field></field>
+                <field name="moreOptions"><default-field title="More options"><submit type="default"/></default-field></field>
                 <field-layout>
                     <field-ref name="workEffortName"/>
                     <field-row><field-ref name="estimatedStartDate"/><field-ref name="estimatedCompletionDate"/></field-row>
                     <field-row><field-ref name="allDay"/><field-ref name="calendarId"/></field-row>
-                    <field-ref name="attendeePartyIds"/><field-ref name="createButton"/>
+                    <field-ref name="attendeePartyIds"/>
+                    <field-row><field-ref name="createButton"/><field-ref name="moreOptions"/></field-row>
                 </field-layout>
             </form-single>
-            <link url="../Calendar" link-type="anchor" text="More options"/>
         </widgets></section>
 
         <!-- note: on the record's Chatter, or in the user's notes -->
@@ -299,10 +304,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <text-area rows="5" editor-type="rich-light" mention-transition="searchPeople"/></conditional-field>
                     <default-field title="Note"><text-area rows="6" cols="50" editor-type="md"/></default-field></field>
                 <field name="createButton"><default-field title="Save"><submit/></default-field></field>
+                <field name="moreOptions" hide="hasRecord"><default-field title="More options"><submit type="default"/></default-field></field>
             </form-single>
-            <section name="NotesLink" condition="!hasRecord"><widgets>
-                <link url="../Notes" link-type="anchor" text="More options"/>
-            </widgets></section>
         </widgets></section>
 
         <!-- contact: personal by default, or in the directory -->
@@ -322,14 +325,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="contactBookId"><default-field title="Contact book">
                     <drop-down><list-options list="bookOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                 <field name="createButton"><default-field title="Create"><submit/></default-field></field>
+                <field name="moreOptions"><default-field title="More options"><submit type="default"/></default-field></field>
                 <field-layout>
                     <field-ref name="partyTypeEnumId"/><field-ref name="contactName"/>
                     <field-row><field-ref name="emailAddress"/><field-ref name="phone"/></field-row>
                     <field-row><field-ref name="organizationPartyId"/><field-ref name="contactBookId"/></field-row>
-                    <field-ref name="createButton"/>
+                    <field-row><field-ref name="createButton"/><field-ref name="moreOptions"/></field-row>
                 </field-layout>
             </form-single>
-            <link url="../Contacts" link-type="anchor" text="More options"/>
         </widgets></section>
 
         <!-- request -->
