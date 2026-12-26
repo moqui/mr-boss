@@ -35,9 +35,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ImportRows"/>
         </element>
         <element id="eurgx" kind="form" label="Apply">
-            <response>the people of the accepted rows are added. They get nothing until someone who may edit consent
-                accepts what was recorded about them, here for all or later for each; they are not written to. Who left
-                the list before or is blocked is not brought back</response>
+            <response>the people of the accepted rows are added. Where the list has each person confirm, its message
+                asks them, a part at a time after the import; else they get nothing until someone who may edit consent
+                accepts what was recorded about them, here for all or later for each. Who left the list before or is
+                blocked is not brought back and not asked</response>
             <link type="designs" ref="mr-mantle:story/KeepLists#aunlp"/>
             <link type="designs" ref="story/BringInRecords#aczdm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ApplyImport"/>

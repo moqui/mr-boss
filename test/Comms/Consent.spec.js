@@ -199,18 +199,25 @@ feature("a contact admin unsubscribes and subscribes a contact with the note of 
         const out = post(comms, "Consent/Contact/consentListSet", { partyId: CASEY, contactListId: LIST_NEWS, subscribe: "N", evidenceText: "Email to the shop" })
         const casey = statusOf(LIST_NEWS, CASEY)
         const note = consents(CASEY).find((row) => row.contactListId === LIST_NEWS)
-        const back = post(comms, "Consent/Contact/consentListSet", { partyId: CASEY, contactListId: LIST_NEWS, subscribe: "Y", evidenceText: "Asked again at the till" })
+        // staff subscribe a contact only to a list whose policy lets them; without one each person confirms
+        const again = { partyId: CASEY, contactListId: LIST_NEWS, subscribe: "Y", evidenceText: "Asked again at the till" }
+        const confirming = post(comms, "Consent/Contact/consentListSet", again)
+        const caseyStill = statusOf(LIST_NEWS, CASEY)
+        sys(() => ec.entity.find("mantle.marketing.contact.ContactListPolicy").condition({ contactListId: LIST_NEWS })
+            .updateAll({ confirmationRequired: "N" }))
+        const back = post(comms, "Consent/Contact/consentListSet", again)
         const caseyBack = statusOf(LIST_NEWS, CASEY)
         // Bob is off the events already (the demo's staff withdrawal), so only Jordan changes
         const bulk = post(comms, "Consent/List/unsubscribeParties", { selectedPartyIds: `${JORDAN},${BOB}`, bulkContactListId: LIST_EVENTS, evidenceText: "Suppression list 2026-10" })
-        return { out, casey, note, back, caseyBack, bulk, jordanEvents: statusOf(LIST_EVENTS, JORDAN), bobEvents: statusOf(LIST_EVENTS, BOB),
+        return { out, casey, note, confirming, caseyStill, back, caseyBack, bulk, jordanEvents: statusOf(LIST_EVENTS, JORDAN), bobEvents: statusOf(LIST_EVENTS, BOB),
             jordanNote: consents(JORDAN).find((row) => row.contactListId === LIST_EVENTS) }
     },
-    then({ out, casey, note, back, caseyBack, bulk, jordanEvents, bobEvents, jordanNote }) {
+    then({ out, casey, note, confirming, caseyStill, back, caseyBack, bulk, jordanEvents, bobEvents, jordanNote }) {
         out.errors == ""
         casey == "CLPT_UNSUBSCRIBED"
         note.statusId == "PconWithdrawn"
         note.evidenceText == "Email to the shop"
+        confirming.errors.includes("CONFIRMATION_REQUIRED") && caseyStill == "CLPT_UNSUBSCRIBED"
         back.errors == ""
         caseyBack == "CLPT_ACCEPTED"
         bulk.errors == ""

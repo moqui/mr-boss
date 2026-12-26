@@ -265,6 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.marketing.AudienceServices.store#SubscriptionPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.AudienceServices.store#ContactListEmail" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.AudienceServices.request#Subscriptions" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.marketing.AudienceServices.ask#Subscription" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.AudienceServices.preview#ListMerge" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.AudienceServices.merge#Lists" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.SegmentServices.store#Segment" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>

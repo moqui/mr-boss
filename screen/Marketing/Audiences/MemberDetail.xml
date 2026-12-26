@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Marketing › Audiences › MemberDetail (design-marketing §4 MemberDetail: Membership, SubscriptionAction, ConsentHistory; style-guide
     §3.3 Detail; impl-marketing P3): one party's membership of a list of the user's organizations (get#Member; else "Not available",
     linking back to the list). The header: the contact, the whole address and whether it is suppressed, the state chip; the primary
-    action by state (Confirm with evidence for a pending request, a consent editor's) and Withdraw in More. The boxes: the membership
+    action by state (for a pending request Ask to confirm, or Confirm with evidence, a consent editor's, where the list lets staff
+    accept) and Withdraw in More. The boxes: the membership
     rows, the subscription requests with their evidence and outcome, and the consent history of the list and of its organization's
     purposes. A staff member cannot undo a complaint or a hard bounce here: a suppression has its own review (Suppressions). -->
 <!-- hemp: mr-boss:outline/ListMember -->
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="contactListId" required="true"/>
     <parameter name="partyId" required="true"/>
     <transition-include name="requestSubscriptions" location="component://mr-boss/template/MarketingAudiences.xml"/>
+    <transition-include name="askSubscription" location="component://mr-boss/template/MarketingAudiences.xml"/>
     <transition-include name="withdrawSubscription" location="component://mr-boss/template/MarketingAudiences.xml"/>
     <actions>
         <service-call name="mantle.marketing.AudienceServices.get#Member" out-map="detail" transaction="force-new" ignore-error="true"
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="member" from="detail?.member || {}"/>
         <set field="list" from="detail?.list || {}"/>
         <set field="can" from="detail?.capabilities || {}"/>
+        <set field="asking" from="detail?.asking || {}"/>
         <set field="rowList" from="detail?.rows || []"/>
         <set field="requestList" from="detail?.requests || []"/>
         <set field="historyList" from="detail?.consentHistory || []"/>
@@ -64,6 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${captionText}" type="div" style="text-caption m-muted"/>
                             <label text="The address is suppressed (${member.suppressionText}): nothing is sent to it until a reviewer ends the suppression."
                                     type="div" style="text-caption text-negative" condition="member.suppressed"/>
+                            <label text="Waits for their confirmation, but this list asks nobody yet. ${asking.reasonText}." type="div" style="text-caption text-warning"
+                                    condition="member.statusId === 'CLPT_PENDING' &amp;&amp; asking.required &amp;&amp; !asking.canAsk"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
                             <status-chip text="${member.statusText}" color="${member.statusColor}" size="md"/>
@@ -89,6 +94,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="submitButton"><default-field title=""><submit text="Confirm" confirmation="Accept ${member.partyName} on ${list.contactListName} with this evidence?"/></default-field></field>
                                 </form-single>
                             </container-dialog>
+                            <link url="askSubscription" text="Ask to confirm" icon="sym_o_forward_to_inbox" link-type="hidden-form-link" btn-type="primary"
+                                    parameter-map="{contactListId:contactListId, partyId:partyId}" condition="can.canAsk"
+                                    confirmation="Send ${member.partyName} the confirmation message of ${list.contactListName}? Its link works for seven days."/>
                             <button-menu text="More" icon="more_horiz">
                                 <container-dialog id="WithdrawDialog" button-text="Withdraw" icon="sym_o_unsubscribe"
                                         title="Withdraw ${member.partyName} from ${list.contactListName}" width="560" condition="can.canWithdraw">
@@ -142,13 +150,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="reasonCode"><default-field title="Reason"><display/></default-field></field>
+                            <field name="askText"><default-field title="Confirmation"><display text="${askText}${askUntilText ? ', until ' + askUntilText : ''}"/></default-field></field>
                             <field name="sourceText"><default-field title="Evidence source"><display/></default-field></field>
                             <field name="evidenceDateText"><default-field title="Evidence of"><display/></default-field></field>
                             <field name="evidenceText"><default-field title="Evidence"><display/></default-field></field>
                             <field name="requestedBy"><default-field title="By"><display/></default-field></field>
                             <columns type="mobile">
                                 <column><field-ref name="requestedText"/><field-ref name="evidenceText"/></column>
-                                <column><field-ref name="statusText"/><field-ref name="reasonCode"/></column>
+                                <column><field-ref name="statusText"/><field-ref name="reasonCode"/><field-ref name="askText"/></column>
                             </columns>
                         </form-list>
                         <section name="NoRequests" condition="!requestList.length">

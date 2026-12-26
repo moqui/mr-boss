@@ -347,7 +347,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="set" noun="ListSubscription" allow-remote="false">
         <description>Subscribes a contact to a consent list or unsubscribes it, by a contact admin with the note of where the
             request came from (mantle.party.ConsentServices subscribe#ContactListParty, unsubscribe#ContactListParty with
-            confirmed: the admin records the contact's own request). Source PcsStaff.</description>
+            confirmed: the admin records the contact's own request). Source PcsStaff. A list whose policy has each person
+            confirm takes no subscription here (CONFIRMATION_REQUIRED).</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="contactListId" required="true"/>

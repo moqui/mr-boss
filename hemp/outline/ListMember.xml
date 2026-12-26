@@ -25,9 +25,15 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s1i00" title="On a list">
         <element id="ehvgg" kind="form" label="Confirm">
             <interaction>what shows that the person agreed</interaction>
-            <response>only by who may edit consent; the subscription begins</response>
+            <response>only by who may edit consent, and only where the list lets staff accept; the subscription
+                begins</response>
             <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#ConfirmMember"/>
+        </element>
+        <element id="ek7qa" kind="button" label="Ask to confirm">
+            <response>the person who still waits gets the list's confirmation message once more; not one who left
+                before or is blocked</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k"/>
         </element>
         <element id="etpvz" kind="form" label="Withdraw">
             <interaction>where the request came from</interaction>
@@ -51,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e0lb7" kind="form" label="Add to a list">
             <interaction>the list, and what the person agreed to</interaction>
-            <response>they get nothing until someone who may edit consent accepts it, or they sign up
-                themselves</response>
+            <response>where the list has each person confirm, its message asks them; else they get nothing until
+                someone who may edit consent accepts it</response>
             <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#AddContactToList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#addContactToList:post"/>

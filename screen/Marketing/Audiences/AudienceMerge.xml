@@ -46,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <script>ec.message.clearErrors()</script>
         <set field="previewed" from="!!preview?.previewKey"/>
+        <set field="asking" from="preview?.asking || {}"/>
         <set field="totals" from="preview?.totals || {}"/>
         <set field="memberList" from="preview?.memberList || []"/>
         <set field="memberListCount" from="preview?.memberListCount"/>
@@ -73,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="1. Lists"/>
                     <box-body>
-                        <label text="Members are linked to the target as their consent allows: an acceptance is carried only with its evidence and for the same purpose, anything else waits for the person's confirmation, and a withdrawal is never undone. No contact is merged, and the source lists keep their members."
+                        <label text="Members are linked to the target as their consent allows: an acceptance is carried only with its evidence and for the same purpose, and never into a list where each person confirms; anyone else waits for confirmation, and a withdrawal is never undone. No contact is merged, and the source lists keep their members."
                                 type="p" style="m-muted"/>
                         <!-- hemp: mr-boss:outline/ListMerge#ejucd -->
                         <form-single name="MergeSelection" transition="." map="selectionValues">
@@ -117,6 +118,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Merge into ${preview.targetName}" width="560" condition="preview.carriedCount &gt; 0 || preview.archiveSources">
                             <label text="${preview.carriedCount} members will be filed on ${preview.targetName}: ${totals.accepted} accepted with their evidence, ${totals.pending} pending confirmation. A withdrawal since this preview still wins."
                                     type="p"/>
+                            <label text="Who waits is asked by the confirmation message of ${preview.targetName}. The messages wait in the queue: up to 200 go out every two minutes, within the hourly limit and quiet hours of the sending profile."
+                                    type="p" style="m-muted" condition="asking.required &amp;&amp; asking.canAsk"/>
                             <!-- hemp: mr-boss:outline/ListMerge#ekh28 -->
                             <form-single name="ApplyMerge" transition="mergeLists" map="mergeValues">
                                 <field name="contactListId"><default-field><hidden/></default-field></field>
@@ -133,7 +136,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${preview.conflictCount} members are not carried: they withdrew from a source or from the target." type="p"
                                 style="text-caption text-warning" condition="preview.conflictCount"/>
                         <label text="Accepting members needs consent editing access, which an administrator can grant: without it every member is filed pending confirmation." type="p"
-                                style="text-caption m-muted" condition="!preview.canAccept"/>
+                                style="text-caption m-muted" condition="!preview.canAccept &amp;&amp; !asking.required"/>
+                        <label text="Each person confirms for ${preview.targetName}, so every member waits there, also one who is accepted on a merged list." type="p"
+                                style="text-caption m-muted" condition="asking.required"/>
+                        <label text="Nobody is asked to confirm yet. ${asking.reasonText}." type="p" style="text-warning" condition="asking.required &amp;&amp; !asking.canAsk"/>
                     </box-body>
                     <box-body-nopad>
                         <!-- hemp: mr-boss:outline/ListMerge#e6zfe -->

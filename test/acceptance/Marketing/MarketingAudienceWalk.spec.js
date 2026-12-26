@@ -142,6 +142,14 @@ feature("a complaint suppression stays after the contact resubscribes; a mailbox
                 evidenceText: "Marked the newsletter as spam"
             })
         )
+        // staff accept only on a list whose policy lets them
+        system(() =>
+            call("create#mantle.marketing.contact.ContactListPolicy", {
+                contactListId: listId,
+                confirmationRequired: "N",
+                fromDate: 0
+            })
+        )
         const resubscribed = asUser(users.audience, () =>
             post("Marketing", "Audiences/MemberDetail/requestSubscriptions", {
                 contactListId: listId,
