@@ -201,6 +201,9 @@ function serviceSettings(p) {
             }
         })
     const caseWorkflowId = p.caseWorkflowId || policy?.caseWorkflowId || "CwfDefault"
+    const mantleCases = ec.resource.script("component://mr-mantle/service/mantle/request/SupportCases.js")
+    const flows = rows("moqui.basic.StatusFlow", {statusTypeId: "Request"})
+    const isOtherFlow = !mantleCases.isWorkflow(flows.find(row => row.statusFlowId === caseWorkflowId))
     const mapped = lib.call("mantle.request.SupportCaseServices.get#CaseStatusMappings", {caseWorkflowId})
     const mappings = Array.from(mapped.mappingList || []).map(row =>
         Object.assign({}, row, {
@@ -289,14 +292,14 @@ function serviceSettings(p) {
             })),
         mappings,
         transitions,
+        // a setting from before may name a flow that is no case workflow (Mantle's SupportCases.js): it is read and not changed here
+        isOtherFlow,
         // all organizations share the statuses and moves (Mantle's SupportCases.js)
-        canChangeWorkflows: ec.resource
-            .script("component://mr-mantle/service/mantle/request/SupportCases.js")
-            .changesWorkflows(),
+        canChangeWorkflows: !isOtherFlow && mantleCases.changesWorkflows(),
         readiness,
-        // the case workflows: the StatusFlows of the Request statuses, not the system's Default flow (M9)
-        workflows: rows("moqui.basic.StatusFlow", {statusTypeId: "Request"})
-            .filter(row => row.statusFlowId !== "Default")
+        // the case workflows (M9), with the flow that the policy names now
+        workflows: flows
+            .filter(row => mantleCases.isWorkflow(row) || row.statusFlowId === policy?.caseWorkflowId)
             .map(row => ({
                 value: row.statusFlowId,
                 label: row.description || row.statusFlowId

@@ -82,7 +82,9 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="Status categories" type="h5"/>
                 <label text="${workflowName}" type="p" style="text-caption m-muted"/>
-                <label type="p" style="m-muted" condition="can.policyEdit &amp;&amp; !cfg.canChangeWorkflows"
+                <label type="p" condition="cfg.isOtherFlow"
+                        text="The flow that this organization's cases get is not a case workflow. The statuses and moves below are the default workflow's, and a case makes only the moves that its flow has too. Choose a case workflow in Service defaults."/>
+                <label type="p" style="m-muted" condition="can.policyEdit &amp;&amp; !cfg.canChangeWorkflows &amp;&amp; !cfg.isOtherFlow"
                         text="All organizations share these statuses and moves. A Customer Service administrator of all of them changes them, with all organizations chosen."/>
                 <section name="OrganizationPicker" condition="cfgOrganizations.length &gt; 1">
                     <widgets>
@@ -154,7 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="m-muted" text="An arrow is a move, with what it needs beside it."/>
                         <label type="p" style="m-muted" condition="cfg.canChangeWorkflows"
-                                text="A move drawn here needs nothing: Edit it under Moves to ask for a resolution, a reason or a manager."/>
+                                text="Only a move that the Default flow has for requests can be added. One drawn here needs nothing: Edit it under Moves to ask for a resolution, a reason or a manager."/>
                         <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
                         <form-list name="CaseFlow" list="flowStatuses" skip-form="true" paginate="false" views="lanes,list">
                             <hidden-parameters>

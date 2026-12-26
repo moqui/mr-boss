@@ -233,7 +233,7 @@ feature("AssignmentRules, SavedReplies, AgentTeams and BulkReply render (qvt)", 
     }
 })
 
-feature("StatusCategories draws the workflow's moves, and its arrows add and end one; a manager changes none", {
+feature("StatusCategories draws the workflow's moves, and its arrows add and end one; a manager changes none; a flow that is no case workflow is not offered", {
     when() {
         const TRANSITION = "mantle.request.support.CaseTransition"
         const {caseWorkflowId} = asUser(
@@ -257,6 +257,21 @@ feature("StatusCategories draws the workflow's moves, and its arrows add and end
                 ec.message.clearErrors()
                 return errors
             })
+        // a status flow of requests that is made in Tools
+        const otherId = "BOSS_TEST_FLOW"
+        const settings = () =>
+            asUser(
+                "john.doe",
+                () => {
+                    invoke("create#moqui.basic.StatusFlow", {statusFlowId: otherId, statusTypeId: "Request", description: "BOSS_TEST other"})
+                    const found = invoke("ironstone.customerservice.ConfigurationServices.get#ServiceSettings", {
+                        appRoot: "CustomerService",
+                        caseWorkflowId: otherId
+                    }).settings
+                    return {offered: found.workflows.map(row => row.value), isOther: found.isOtherFlow, canChange: found.canChangeWorkflows}
+                },
+                false
+            )
         const moves = () =>
             system(() =>
                 Array.from(ec.entity.find(TRANSITION).condition({caseWorkflowId, thruDate: null}).orderBy("toStatusId").list())
@@ -269,17 +284,21 @@ feature("StatusCategories draws the workflow's moves, and its arrows add and end
                 removed: link("john.doe", "remove", "ReqInProgress"),
                 afterRemove: moves(),
                 refused: link(users.manager, "add", "ReqReviewed"),
-                afterRefused: moves()
+                afterRefused: moves(),
+                other: settings()
             }
         } finally {
             system(() => {
                 ec.entity.find(TRANSITION).condition("caseWorkflowId", caseWorkflowId).deleteAll()
                 for (const entityName of ["StatusFlowTransition", "StatusFlowItem", "StatusFlow"])
-                    ec.entity.find("moqui.basic." + entityName).condition("statusFlowId", caseWorkflowId).deleteAll()
+                    ec.entity
+                        .find("moqui.basic." + entityName)
+                        .condition("statusFlowId", "in", [caseWorkflowId, otherId])
+                        .deleteAll()
             })
         }
     },
-    then({page, added, afterAdd, removed, afterRemove, refused, afterRefused}) {
+    then({page, added, afterAdd, removed, afterRemove, refused, afterRefused, other}) {
         page.status == 200
         page.errors == []
         page.output.includes("StatusCategories/linkMove")
@@ -289,6 +308,8 @@ feature("StatusCategories draws the workflow's moves, and its arrows add and end
         afterRemove == ["ReqOnHold N"]
         refused != ""
         afterRefused == afterRemove
+        other.offered.includes("CwfDefault") && !other.offered.includes("BOSS_TEST_FLOW")
+        other.isOther && !other.canChange
     }
 })
 
