@@ -678,4 +678,284 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.ProductPrice productPriceId="BOSS_MFG_COATING_BUY" productId="BOSS_WH_COATING" vendorPartyId="ZiddlemanInc"
             pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent" fromDate="2026-01-01 00:00:00" minQuantity="0"
             price="3" priceUomId="USD"/>
+
+    <!-- The packing plan (mr-three's section on Shipping > Pack): the shipment BOSS_WH_SHIP_BOXES of order BOSS_WH_SO_BOXES, picked
+        and ready to pack, of products with the sizes and weights of their shipping packages, each in a unit of its own. Its eight pieces
+        are more than the small carton holds and go in the medium one, about 60 % full. (BOSS_WH_SHIP_PACK's hinge has a weight and no size,
+        so nothing is arranged for it.) -->
+    <mantle.product.Product productId="BOSS_WH_PLAN_PRINTER" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
+            assetClassEnumId="AsClsInventoryFin" productName="Label printer" ownerPartyId="ORG_ZIZI_RETAIL"
+            amountUomId="OTH_ea"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_PRINTER_SD" productId="BOSS_WH_PLAN_PRINTER"
+            uomDimensionTypeId="ShippingDepth" value="8" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_PRINTER_SW" productId="BOSS_WH_PLAN_PRINTER"
+            uomDimensionTypeId="ShippingWidth" value="9" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_PRINTER_SH" productId="BOSS_WH_PLAN_PRINTER"
+            uomDimensionTypeId="ShippingHeight" value="6" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_PRINTER_WT" productId="BOSS_WH_PLAN_PRINTER"
+            uomDimensionTypeId="ShippingWeight" value="5" uomId="WT_lb"/>
+    <mantle.product.Product productId="BOSS_WH_PLAN_STAND" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
+            assetClassEnumId="AsClsInventoryFin" productName="Scanner stand" ownerPartyId="ORG_ZIZI_RETAIL"
+            amountUomId="OTH_ea"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_STAND_SD" productId="BOSS_WH_PLAN_STAND"
+            uomDimensionTypeId="ShippingDepth" value="4" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_STAND_SW" productId="BOSS_WH_PLAN_STAND"
+            uomDimensionTypeId="ShippingWidth" value="15" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_STAND_SH" productId="BOSS_WH_PLAN_STAND"
+            uomDimensionTypeId="ShippingHeight" value="3" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_STAND_WT" productId="BOSS_WH_PLAN_STAND"
+            uomDimensionTypeId="ShippingWeight" value="2" uomId="WT_lb"/>
+    <mantle.product.Product productId="BOSS_WH_PLAN_CABLES" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
+            assetClassEnumId="AsClsInventoryFin" productName="Cable kit" ownerPartyId="ORG_ZIZI_RETAIL"
+            amountUomId="OTH_ea"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_CABLES_SD" productId="BOSS_WH_PLAN_CABLES"
+            uomDimensionTypeId="ShippingDepth" value="18" uomId="LEN_cm"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_CABLES_SW" productId="BOSS_WH_PLAN_CABLES"
+            uomDimensionTypeId="ShippingWidth" value="25" uomId="LEN_cm"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_CABLES_SH" productId="BOSS_WH_PLAN_CABLES"
+            uomDimensionTypeId="ShippingHeight" value="5" uomId="LEN_cm"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_CABLES_WT" productId="BOSS_WH_PLAN_CABLES"
+            uomDimensionTypeId="ShippingWeight" value="0.9" uomId="WT_kg"/>
+    <mantle.product.Product productId="BOSS_WH_PLAN_ROLLS" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
+            assetClassEnumId="AsClsInventoryFin" productName="Box of label rolls" ownerPartyId="ORG_ZIZI_RETAIL"
+            amountUomId="OTH_ea"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_ROLLS_SD" productId="BOSS_WH_PLAN_ROLLS"
+            uomDimensionTypeId="ShippingDepth" value="4" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_ROLLS_SW" productId="BOSS_WH_PLAN_ROLLS"
+            uomDimensionTypeId="ShippingWidth" value="4" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_ROLLS_SH" productId="BOSS_WH_PLAN_ROLLS"
+            uomDimensionTypeId="ShippingHeight" value="4" uomId="LEN_in"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PLAN_ROLLS_WT" productId="BOSS_WH_PLAN_ROLLS"
+            uomDimensionTypeId="ShippingWeight" value="19" uomId="WT_oz"/>
+    <mantle.order.OrderHeader orderId="BOSS_WH_SO_BOXES" organizationPartyId="ORG_ZIZI_RETAIL" statusId="OrderApproved" entryDate="2026-10-25 00:00:00"
+            placedDate="2026-10-25 00:00:00" currencyUomId="USD" grandTotal="256"/>
+    <mantle.order.OrderPart orderId="BOSS_WH_SO_BOXES" organizationPartyId="ORG_ZIZI_RETAIL" orderPartSeqId="01" statusId="OrderApproved"
+            vendorPartyId="ORG_ZIZI_RETAIL" customerPartyId="CustJqp" facilityId="ZIRET_WH" partTotal="256"/>
+    <mantle.shipment.Shipment shipmentId="BOSS_WH_SHIP_BOXES" shipmentTypeEnumId="ShpTpSales" statusId="ShipPicked"
+            fromPartyId="ORG_ZIZI_RETAIL" toPartyId="CustJqp" estimatedShipDate="2026-10-27 00:00:00"/>
+    <mantle.shipment.ShipmentRouteSegment shipmentId="BOSS_WH_SHIP_BOXES" shipmentRouteSegmentSeqId="01"
+            originFacilityId="ZIRET_WH" destPostalContactMechId="CustJqpAddr"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_PLAN_PRINTER_ST" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_PLAN_PRINTER" facilityId="ZIRET_WH" locationSeqId="01020201"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="90" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PLAN_PRINTER_ST" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PLAN_PRINTER_ST"
+            productId="BOSS_WH_PLAN_PRINTER" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="1" availableToPromiseDiff="1"/>
+    <mantle.order.OrderItem orderId="BOSS_WH_SO_BOXES" organizationPartyId="ORG_ZIZI_RETAIL" orderItemSeqId="01" orderPartSeqId="01"
+            itemTypeEnumId="ItemProduct" productId="BOSS_WH_PLAN_PRINTER" itemDescription="Label printer" quantity="1" unitAmount="140"/>
+    <mantle.product.issuance.AssetReservation assetReservationId="BOSS_WH_PLAN_PRINTER_RS" assetId="BOSS_WH_PLAN_PRINTER_ST"
+            productId="BOSS_WH_PLAN_PRINTER" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="01" quantity="1" quantityNotIssued="1"
+            quantityNotAvailable="0" reservedDate="2026-10-25 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PLAN_PRINTER_RS" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PLAN_PRINTER_ST"
+            productId="BOSS_WH_PLAN_PRINTER" effectiveDate="2026-10-25 00:00:00" availableToPromiseDiff="-1"
+            assetReservationId="BOSS_WH_PLAN_PRINTER_RS" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="01"/>
+    <mantle.shipment.ShipmentItem shipmentId="BOSS_WH_SHIP_BOXES" productId="BOSS_WH_PLAN_PRINTER" quantity="1"/>
+    <mantle.shipment.ShipmentItemSource shipmentItemSourceId="BOSS_WH_PLAN_PRINTER_IS"
+            stockOwnerPartyId="ORG_ZIZI_RETAIL" vendorPartyId="ORG_ZIZI_RETAIL" orderPartSeqId="01" dispatchOrganizationPartyId="ORG_ZIZI_RETAIL"
+            shipmentId="BOSS_WH_SHIP_BOXES" productId="BOSS_WH_PLAN_PRINTER" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="01"
+            statusId="SisPending" quantity="1" quantityNotHandled="1" quantityPicked="1"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_PLAN_STAND_ST" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_PLAN_STAND" facilityId="ZIRET_WH" locationSeqId="01020201"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="18" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PLAN_STAND_ST" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PLAN_STAND_ST"
+            productId="BOSS_WH_PLAN_STAND" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="1" availableToPromiseDiff="1"/>
+    <mantle.order.OrderItem orderId="BOSS_WH_SO_BOXES" organizationPartyId="ORG_ZIZI_RETAIL" orderItemSeqId="02" orderPartSeqId="01"
+            itemTypeEnumId="ItemProduct" productId="BOSS_WH_PLAN_STAND" itemDescription="Scanner stand" quantity="1" unitAmount="32"/>
+    <mantle.product.issuance.AssetReservation assetReservationId="BOSS_WH_PLAN_STAND_RS" assetId="BOSS_WH_PLAN_STAND_ST"
+            productId="BOSS_WH_PLAN_STAND" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="02" quantity="1" quantityNotIssued="1"
+            quantityNotAvailable="0" reservedDate="2026-10-25 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PLAN_STAND_RS" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PLAN_STAND_ST"
+            productId="BOSS_WH_PLAN_STAND" effectiveDate="2026-10-25 00:00:00" availableToPromiseDiff="-1"
+            assetReservationId="BOSS_WH_PLAN_STAND_RS" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="02"/>
+    <mantle.shipment.ShipmentItem shipmentId="BOSS_WH_SHIP_BOXES" productId="BOSS_WH_PLAN_STAND" quantity="1"/>
+    <mantle.shipment.ShipmentItemSource shipmentItemSourceId="BOSS_WH_PLAN_STAND_IS"
+            stockOwnerPartyId="ORG_ZIZI_RETAIL" vendorPartyId="ORG_ZIZI_RETAIL" orderPartSeqId="01" dispatchOrganizationPartyId="ORG_ZIZI_RETAIL"
+            shipmentId="BOSS_WH_SHIP_BOXES" productId="BOSS_WH_PLAN_STAND" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="02"
+            statusId="SisPending" quantity="1" quantityNotHandled="1" quantityPicked="1"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_PLAN_CABLES_ST" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_PLAN_CABLES" facilityId="ZIRET_WH" locationSeqId="01020201"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="9" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PLAN_CABLES_ST" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PLAN_CABLES_ST"
+            productId="BOSS_WH_PLAN_CABLES" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="2" availableToPromiseDiff="2"/>
+    <mantle.order.OrderItem orderId="BOSS_WH_SO_BOXES" organizationPartyId="ORG_ZIZI_RETAIL" orderItemSeqId="03" orderPartSeqId="01"
+            itemTypeEnumId="ItemProduct" productId="BOSS_WH_PLAN_CABLES" itemDescription="Cable kit" quantity="2" unitAmount="18"/>
+    <mantle.product.issuance.AssetReservation assetReservationId="BOSS_WH_PLAN_CABLES_RS" assetId="BOSS_WH_PLAN_CABLES_ST"
+            productId="BOSS_WH_PLAN_CABLES" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="03" quantity="2" quantityNotIssued="2"
+            quantityNotAvailable="0" reservedDate="2026-10-25 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PLAN_CABLES_RS" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PLAN_CABLES_ST"
+            productId="BOSS_WH_PLAN_CABLES" effectiveDate="2026-10-25 00:00:00" availableToPromiseDiff="-2"
+            assetReservationId="BOSS_WH_PLAN_CABLES_RS" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="03"/>
+    <mantle.shipment.ShipmentItem shipmentId="BOSS_WH_SHIP_BOXES" productId="BOSS_WH_PLAN_CABLES" quantity="2"/>
+    <mantle.shipment.ShipmentItemSource shipmentItemSourceId="BOSS_WH_PLAN_CABLES_IS"
+            stockOwnerPartyId="ORG_ZIZI_RETAIL" vendorPartyId="ORG_ZIZI_RETAIL" orderPartSeqId="01" dispatchOrganizationPartyId="ORG_ZIZI_RETAIL"
+            shipmentId="BOSS_WH_SHIP_BOXES" productId="BOSS_WH_PLAN_CABLES" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="03"
+            statusId="SisPending" quantity="2" quantityNotHandled="2" quantityPicked="2"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_PLAN_ROLLS_ST" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_PLAN_ROLLS" facilityId="ZIRET_WH" locationSeqId="01020201"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="6" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PLAN_ROLLS_ST" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PLAN_ROLLS_ST"
+            productId="BOSS_WH_PLAN_ROLLS" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="4" availableToPromiseDiff="4"/>
+    <mantle.order.OrderItem orderId="BOSS_WH_SO_BOXES" organizationPartyId="ORG_ZIZI_RETAIL" orderItemSeqId="04" orderPartSeqId="01"
+            itemTypeEnumId="ItemProduct" productId="BOSS_WH_PLAN_ROLLS" itemDescription="Box of label rolls" quantity="4" unitAmount="12"/>
+    <mantle.product.issuance.AssetReservation assetReservationId="BOSS_WH_PLAN_ROLLS_RS" assetId="BOSS_WH_PLAN_ROLLS_ST"
+            productId="BOSS_WH_PLAN_ROLLS" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="04" quantity="4" quantityNotIssued="4"
+            quantityNotAvailable="0" reservedDate="2026-10-25 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PLAN_ROLLS_RS" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PLAN_ROLLS_ST"
+            productId="BOSS_WH_PLAN_ROLLS" effectiveDate="2026-10-25 00:00:00" availableToPromiseDiff="-4"
+            assetReservationId="BOSS_WH_PLAN_ROLLS_RS" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="04"/>
+    <mantle.shipment.ShipmentItem shipmentId="BOSS_WH_SHIP_BOXES" productId="BOSS_WH_PLAN_ROLLS" quantity="4"/>
+    <mantle.shipment.ShipmentItemSource shipmentItemSourceId="BOSS_WH_PLAN_ROLLS_IS"
+            stockOwnerPartyId="ORG_ZIZI_RETAIL" vendorPartyId="ORG_ZIZI_RETAIL" orderPartSeqId="01" dispatchOrganizationPartyId="ORG_ZIZI_RETAIL"
+            shipmentId="BOSS_WH_SHIP_BOXES" productId="BOSS_WH_PLAN_ROLLS" orderId="BOSS_WH_SO_BOXES" orderItemSeqId="04"
+            statusId="SisPending" quantity="4" quantityNotHandled="4" quantityPicked="4"/>
+
+    <!-- Warehouse's racks (get#LocationMap): what the bins of aisles 01 and 02 hold at most, and an aisle 03 with two positions on
+        each level, nearly full of a product of its own: one of its bins is empty and one is on hold after a leak. Aisle 02's
+        pick bin and bulk bay have theirs above -->
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010101" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010201" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010301" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010401" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010501" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010102" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010202" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010302" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010402" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01010502" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01020101" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01020201" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01020401" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01020501" capacity="400" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01020102" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01020202" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01020402" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="01020502" capacity="2000" capacityUomId="OTH_ea"/>
+    <mantle.product.Product productId="BOSS_WH_RACKED" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
+            assetClassEnumId="AsClsInventoryFin" productName="Rack demo carton" ownerPartyId="ORG_ZIZI_RETAIL"
+            amountUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103010101" locationTypeEnumId="FltPick"
+            areaId="01" aisleId="03" sectionId="01" levelId="01" positionId="01" sequenceNum="201" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_010101" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103010101"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_010101" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_010101"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103010102" locationTypeEnumId="FltPick"
+            areaId="01" aisleId="03" sectionId="01" levelId="01" positionId="02" sequenceNum="202" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_010102" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103010102"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_010102" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_010102"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103010201" locationTypeEnumId="FltBulk"
+            areaId="01" aisleId="03" sectionId="01" levelId="02" positionId="01" sequenceNum="203" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_010201" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103010201"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_010201" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_010201"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="23" availableToPromiseDiff="23"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103010202" locationTypeEnumId="FltBulk"
+            areaId="01" aisleId="03" sectionId="01" levelId="02" positionId="02" sequenceNum="204" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_010202" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103010202"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_010202" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_010202"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103020101" locationTypeEnumId="FltPick"
+            areaId="01" aisleId="03" sectionId="02" levelId="01" positionId="01" sequenceNum="205" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_020101" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103020101"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_020101" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_020101"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103020102" locationTypeEnumId="FltPick"
+            areaId="01" aisleId="03" sectionId="02" levelId="01" positionId="02" sequenceNum="206" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_020102" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103020102"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_020102" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_020102"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="22" availableToPromiseDiff="22"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103020201" locationTypeEnumId="FltBulk"
+            areaId="01" aisleId="03" sectionId="02" levelId="02" positionId="01" sequenceNum="207" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_020201" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstOnHold" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103020201"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_020201" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_020201"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103020202" locationTypeEnumId="FltBulk"
+            areaId="01" aisleId="03" sectionId="02" levelId="02" positionId="02" sequenceNum="208" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_020202" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103020202"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_020202" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_020202"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103030101" locationTypeEnumId="FltPick"
+            areaId="01" aisleId="03" sectionId="03" levelId="01" positionId="01" sequenceNum="209" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_030101" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103030101"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_030101" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_030101"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103030102" locationTypeEnumId="FltPick"
+            areaId="01" aisleId="03" sectionId="03" levelId="01" positionId="02" sequenceNum="210" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_030102" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103030102"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_030102" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_030102"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103030201" locationTypeEnumId="FltBulk"
+            areaId="01" aisleId="03" sectionId="03" levelId="02" positionId="01" sequenceNum="211" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103030202" locationTypeEnumId="FltBulk"
+            areaId="01" aisleId="03" sectionId="03" levelId="02" positionId="02" sequenceNum="212" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_030202" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103030202"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_030202" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_030202"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103040101" locationTypeEnumId="FltPick"
+            areaId="01" aisleId="03" sectionId="04" levelId="01" positionId="01" sequenceNum="213" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_040101" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103040101"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_040101" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_040101"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="21" availableToPromiseDiff="21"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103040102" locationTypeEnumId="FltPick"
+            areaId="01" aisleId="03" sectionId="04" levelId="01" positionId="02" sequenceNum="214" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_040102" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103040102"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_040102" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_040102"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103040201" locationTypeEnumId="FltBulk"
+            areaId="01" aisleId="03" sectionId="04" levelId="02" positionId="01" sequenceNum="215" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_040201" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103040201"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_040201" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_040201"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
+    <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0103040202" locationTypeEnumId="FltBulk"
+            areaId="01" aisleId="03" sectionId="04" levelId="02" positionId="02" sequenceNum="216" capacity="24" capacityUomId="OTH_ea"/>
+    <mantle.product.asset.Asset assetId="BOSS_WH_RACK_040202" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+            statusId="AstAvailable" productId="BOSS_WH_RACKED" facilityId="ZIRET_WH" locationSeqId="0103040202"
+            ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+            acquireCost="2" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00"/>
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RACK_040202" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RACK_040202"
+            productId="BOSS_WH_RACKED" effectiveDate="2026-09-01 00:00:00" quantityOnHandDiff="24" availableToPromiseDiff="24"/>
 </entity-facade-xml>

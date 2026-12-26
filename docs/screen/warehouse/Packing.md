@@ -28,6 +28,17 @@ component** packs one; once all components of a kit are in, the kit is made and 
 - **Move** a product's quantity to another package or a new one.
 - **Remove** an empty package.
 
+### How to pack
+
+With IronStone THREE installed, **How to pack** shows one way to arrange the pieces in the open package, or in the smallest box of the
+facility that holds everything left. Set the open box with a long side toward you, press **Start**, and go on with **Next**: each step
+says what goes in, where, and how it lies, and the list below has all steps. **Pack in** shows the plan for another package or
+box; it changes nothing. An empty package shows what is left to pack in it, and one with contents that is not the last shows those
+alone. **Full screen** shows the step and its picture large enough for a packing table.
+
+*No arrangement found* does not mean that it cannot fit: try by hand, or take a larger box. The plan needs the shipping size of each
+product (Product › **Dimensions & units**), and it does not know what must stay upright or what a carton can bear.
+
 ### Complete pack
 
 **Complete pack** finishes packing. It is refused while nothing is packed, something packed is in no package, a package

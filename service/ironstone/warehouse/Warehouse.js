@@ -690,13 +690,15 @@ const operations = {sharedContext, selectFacility, checkRecord, search, choices,
     recordLink,
     // the scope for a phase's own module and the shared mounts' Warehouse branch (SharedContext.js): the user's scope,
     // the same refusing a user without Warehouse, a facility's check, the ids of their facilities for a stock row find (null
-    // for every facility), a record's check and its Warehouse link
+    // for every facility), a record's check and its Warehouse link, and whether the Counts and Picking areas are open to them
     scope,
     required,
     inScope,
     facilityIds,
     recordOf,
     recordUrl,
+    countAreaOpen,
+    pickingAreaOpen,
     facilityDay,
     facilityToday,
     facilityDayStart,
