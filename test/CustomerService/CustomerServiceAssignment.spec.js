@@ -291,6 +291,7 @@ feature("StatusCategories draws the workflow's moves, and an arrow's dialog adds
                 afterRemove: moves(),
                 refused: save(users.manager, "ReqReviewed", {reasonRequired: "Y"}),
                 afterRefused: moves(),
+                noSuchMove: save("john.doe", "ReqReviewed", {statusId: "ReqDraft"}),
                 other: settings()
             }
         } finally {
@@ -304,7 +305,7 @@ feature("StatusCategories draws the workflow's moves, and an arrow's dialog adds
             })
         }
     },
-    then({page, edit, missing, readOnly, added, afterAdd, removed, afterRemove, refused, afterRefused, other}) {
+    then({page, edit, missing, readOnly, added, afterAdd, removed, afterRemove, refused, afterRefused, noSuchMove, other}) {
         page.status == 200
         page.errors == []
         page.output.includes("StatusCategories/Move")
@@ -319,6 +320,8 @@ feature("StatusCategories draws the workflow's moves, and an arrow's dialog adds
         afterRemove == ["ReqOnHold Y"]
         refused != ""
         afterRefused == afterRemove
+        // the reason in words, without its code
+        noSuchMove.startsWith("A request does not move from ")
         other.offered.includes("CwfDefault") && !other.offered.includes("BOSS_TEST_FLOW")
         other.isOther && !other.canChange
     }

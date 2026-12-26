@@ -29,9 +29,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CaseTypes#eyctc -->
     <transition name="saveMapping" method="post">
         <actions>
-            <service-call name="mantle.request.SupportCaseServices.save#CaseStatusMapping"
-                    in-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, agentLabel:agentLabel, customerLabel:customerLabel,
-                        statusCategoryEnumId:statusCategoryEnumId, reasonRequired:(reasonRequired || 'N'), sequenceNum:(sequenceNum || null)}"/>
+            <script>ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js')
+                .callInWords('mantle.request.SupportCaseServices.save#CaseStatusMapping', {caseWorkflowId, statusId, agentLabel, customerLabel,
+                    statusCategoryEnumId, reasonRequired:(reasonRequired || 'N'), sequenceNum:(sequenceNum || null)})</script>
+            <check-errors/>
             <message type="success">Saved the status ${agentLabel}</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -40,10 +41,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
     <transition name="saveMove" method="post">
         <actions>
-            <service-call name="mantle.request.SupportCaseServices.save#CaseWorkflow"
-                    in-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId,
-                        resolutionRequired:(resolutionRequired || 'N'), reasonRequired:(reasonRequired || 'N'),
-                        manageRequired:(manageRequired || 'N'), end:(end === 'Y')}"/>
+            <script>ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js')
+                .callInWords('mantle.request.SupportCaseServices.save#CaseWorkflow', {caseWorkflowId, statusId, toStatusId,
+                    resolutionRequired:(resolutionRequired || 'N'), reasonRequired:(reasonRequired || 'N'),
+                    manageRequired:(manageRequired || 'N'), end:(end === 'Y')})</script>
+            <check-errors/>
             <message type="success">Saved the move</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
