@@ -128,10 +128,27 @@ feature(
                     methodWorkCenterId: "_NONE_",
                     previousSiblingId: ""
                 })
-                return {cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, end: read()}
+                // the operation's form keeps the reason in use for the lanes
+                const saved = ec.screen
+                    .makeTest()
+                    .rootScreen("component://webroot/screen/webroot.xml")
+                    .renderMode("tui")
+                    .render(
+                        "apps/Manufacturing/Routings/RoutingDetail/saveOperation",
+                        {
+                            workEffortId,
+                            operationWorkEffortId: cut,
+                            description: "Cut to length",
+                            changeReason: "Instruction",
+                            laneReason: "Balance"
+                        },
+                        "post"
+                    )
+                const kept = JSON.parse(String(saved.output)).screenParameters.laneReason
+                return {cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, kept, end: read()}
             })
         },
-        then({cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, end}) {
+        then({cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, kept, end}) {
             drawn.mayPlace == true
             drawn.nextOperationRows.map(row => row.laneId).join() == "BOSS_MFG_LINE_A,_NONE_"
             drawn.nextLanes[0] == "BOSS_MFG_LINE_A"
@@ -154,6 +171,7 @@ feature(
             loop == "Pack would wait for itself; its predecessors make a loop"
             noReason.includes("change reason")
             none == ""
+            kept == "Balance"
             end.nextOperationRows[0].laneId == "_NONE_"
         }
     }

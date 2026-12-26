@@ -10,8 +10,9 @@ its date. Routings are changed in Manufacturing. Products and Purchasing show th
 none, the operations one below the other in their sequence. The buttons above change between the lanes and the table with
 every value. On a phone and in the terminal the operations are one list, each with its work center.
 
-- **A solid arrow** comes from an operation that must be done first. The operation it leads to waits for it, on the
-  schedule and on the shop floor.
+- **A solid arrow** comes from an operation that goes first. The schedule does not take the next one before it ends, unless a
+  supervisor overrides it. On the shop floor the next one can start once the first has started, and can be completed only
+  after the first is complete.
 - **A dotted arrow** is the sequence only. It is drawn when no operation of the routing names a predecessor. The schedule then
   holds none back for another, so give predecessors where the order matters.
 
@@ -25,7 +26,9 @@ operations** then shows the routing as the next release would have it, with **Dr
 below it a table of the drafts.
 
 To move operations on the lanes, give a **Change reason** and choose **Use this reason**. It is saved with each operation you
-change until you give another. Then:
+change there, until you give another. It stays when you save an operation, a requirement, copied operations or the routing
+draft, and after **Validate routing**. After a release, a request for one or a work center's settings it is asked for again.
+The forms ask for a reason of their own. Then:
 
 - **Drag an operation** to another work center or place. It gets a sequence number between its neighbors. The work center
   changes neither its times nor its equipment and skills; costs use the rates of the new work center.

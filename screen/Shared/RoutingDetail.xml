@@ -45,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productBomId" />
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
+            <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
         </default-response>
         <error-response url="." />
@@ -59,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productBomId" />
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
+            <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
         </default-response>
         <error-response url="." />
@@ -112,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productBomId" />
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
+            <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
         </default-response>
         <error-response url="." />
@@ -168,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productId" />
             <parameter name="productBomId" />
             <parameter name="workEffortId" />
+            <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
         </default-response>
         <error-response url="." />
@@ -184,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productBomId" />
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
+            <parameter name="laneReason" from="laneReason || null" />
             <parameter name="asOfDate" from="''" />
         </default-response>
         <error-response url="." />
@@ -379,6 +384,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Copies become draft operations of this routing, after its operations. The templates and the other routings stay as they are." type="p"/>
                                 <!-- hemp: mr-boss:outline/Routing#edl9r -->
                                 <form-single name="CopyOperations" transition="copyOperations">
+                                    <!-- kept for the lanes -->
+                                    <field name="laneReason" from="laneReason || null"><default-field><hidden/></default-field></field>
                                     <field name="productId" from="productId || null">
                                         <default-field>
                                             <hidden />
@@ -429,12 +436,14 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets>
                     </section>
                     <link url="validateRouting" link-type="hidden-form-link" text="Validate routing" icon="sym_o_rule" condition="!!workEffortId &amp;&amp; methodAccess.edit"
-                            parameter-map="{productId:productId,productBomId:productBomId,organizationPartyId:organizationPartyId,workEffortId:workEffortId,expectedRevision:routingExpectedRevision}"/>
+                            parameter-map="{productId:productId,productBomId:productBomId,organizationPartyId:organizationPartyId,workEffortId:workEffortId,laneReason:(laneReason || null),expectedRevision:routingExpectedRevision}"/>
                     <section name="EditRouting" condition="!!workEffortId &amp;&amp; methodAccess.edit">
                         <widgets>
                             <container-dialog id="RoutingHeaderDialog" button-text="Edit routing draft" icon="sym_o_edit" title="Routing draft" width="720">
                                 <!-- hemp: mr-boss:outline/Routing#eb8md -->
                                 <form-single name="RoutingHeader" transition="saveRouting" map="routing">
+                                    <!-- kept for the lanes -->
+                                    <field name="laneReason" from="laneReason || null"><default-field><hidden/></default-field></field>
                                     <field name="productId" from="productId || null">
                                         <default-field>
                                             <hidden />
@@ -695,7 +704,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="editOperation">
                                 <conditional-field condition="methodAccess.edit" title="">
-                                    <link url="." text="Stage standards" parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,selectedOperationId:workEffortId,_openDialog:'RoutingOperationDialog'}" />
+                                    <link url="." text="Stage standards" parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,laneReason:(laneReason || null),selectedOperationId:workEffortId,_openDialog:'RoutingOperationDialog'}" />
                                 </conditional-field>
                                 <!-- the terminal's card shows it as text; empty for a reader, whose card leaves that line out -->
                                 <default-field title="">
@@ -736,6 +745,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RoutingOperationDialog" button-text="Add operation" icon="sym_o_add" title="Operation draft" width="720">
                                     <!-- hemp: mr-boss:outline/Routing#e4s40 -->
                                     <form-single name="RoutingOperation" transition="saveOperation" map="operationEdit">
+                                        <!-- kept for the lanes -->
+                                        <field name="laneReason" from="laneReason || null"><default-field><hidden/></default-field></field>
                                         <field name="productId" from="productId || null">
                                             <default-field>
                                                 <hidden />
@@ -856,6 +867,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RoutingResourceDialog" button-text="Add requirement" icon="sym_o_handyman" title="Resource requirement" width="720">
                                     <!-- hemp: mr-boss:outline/Routing#e4s40 -->
                                     <form-single name="RoutingResource" transition="saveResource">
+                                        <!-- kept for the lanes -->
+                                        <field name="laneReason" from="laneReason || null"><default-field><hidden/></default-field></field>
                                         <field name="productId" from="productId || null">
                                             <default-field>
                                                 <hidden />
@@ -980,7 +993,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="editOperation">
                                     <conditional-field condition="methodAccess.edit" title="">
                                         <link url="." text="${methodDraft === 'Y' ? 'Edit standards' : 'Stage standards'}" link-type="anchor"
-                                                parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,laneReason:laneReason,selectedOperationId:operationWorkEffortId,_openDialog:'RoutingOperationDialog'}"/>
+                                                parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,laneReason:(laneReason || null),selectedOperationId:operationWorkEffortId,_openDialog:'RoutingOperationDialog'}"/>
                                     </conditional-field>
                                     <default-field title=""><display text="${!methodAccess.edit ? '' : methodDraft === 'Y' ? 'Edit standards' : 'Stage standards'}"/></default-field>
                                 </field>
@@ -1030,7 +1043,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="editOperation">
                                 <default-field title="">
-                                    <link url="." text="Edit standards" condition="methodAccess.edit" parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,selectedOperationId:workEffortId,_openDialog:'RoutingOperationDialog'}" />
+                                    <link url="." text="Edit standards" condition="methodAccess.edit" parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,laneReason:(laneReason || null),selectedOperationId:workEffortId,_openDialog:'RoutingOperationDialog'}" />
                                 </default-field>
                             </field>
                             <columns type="mobile">
