@@ -511,7 +511,8 @@ along with this software (see the LICENSE.md file). If not, see
             message, totals), the lines with the time behind each (mantle.account.InvoiceServices.get#InvoiceTimeDetail: who, when, work
             item, hours, rate, amount, comment), the projects, the payments applied, the email address to send it to (the client's
             billing email, else its billing contact's or its own primary one) and the moves the user may make: approve (In-Process to
-            Finalized), send (approves first), resume changes (Finalized to In-Process), cancel (In-Process or Finalized: frees its time),
+            Finalized), send (approves first), resume changes (Finalized to In-Process), cancel (In-Process or Finalized: frees its time; both
+            offered with moveRefusal, Mantle's reason, where they may not be done now, as of a posted invoice),
             edit and remove a line (In-Process). Worker and expense invoices are read only here. For a client (get#InvoiceAccess
             clientView: its own sent invoice, impl-projects.md P10b) the detail is read only (no move, no address to send to, no order
             link), and its time is only that of the projects sharing their hours with it, each entry as its day, work item (a shared item
@@ -636,6 +637,10 @@ along with this software (see the LICENSE.md file). If not, see
                 const term = inv.settlementTermId ? ec.entity.find('mantle.account.invoice.SettlementTerm').condition('settlementTermId', inv.settlementTermId).useCache(true).one() : null
                 const firstProject = projects[0]?.workEffortId
                 const timeDetail = firstProject ? (ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: firstProject}).call()?.settings?.WstTimeDetail !== 'N') : true
+                // back to a draft, or cancelled: Mantle's rule (a posted invoice, as every issued one with a total is, is corrected with a credit)
+                const mayResume = !clientView && isClient && status === 'InvoiceFinalized'
+                const mayCancel = !clientView && isClient && ['InvoiceInProcess', 'InvoiceFinalized'].includes(status)
+                const moveRefusal = mayCancel ? ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflow.js').execute('reopenRefusal', inv) : ''
                 detail = {invoiceId: invoiceId, kind: access.kind, kindText: L({client: 'Client invoice', worker: 'Worker invoice', expense: 'Expense invoice'}[access.kind] || 'Invoice'),
                     statusId: status, statusLabel: statusOf(status), isDraft: isDraft, isClient: isClient, overdue: overdue,
                     fromPartyId: inv.fromPartyId, fromName: nameOf(inv.fromPartyId), toPartyId: inv.toPartyId, toName: nameOf(inv.toPartyId),
@@ -649,8 +654,8 @@ along with this software (see the LICENSE.md file). If not, see
                     pdfUrl: '/fop/apps/Projects/Billing/InvoicePrint?invoiceId=' + encodeURIComponent(invoiceId) + '&filename=Invoice-' + encodeURIComponent(invoiceId) + '.pdf',
                     canApprove: !clientView && isClient && isDraft && items.length > 0,
                     canSend: !clientView && isClient && ['InvoiceInProcess', 'InvoiceFinalized', 'InvoiceSent', 'InvoiceAcked'].includes(status) && items.length > 0,
-                    sendAgain: ['InvoiceSent', 'InvoiceAcked'].includes(status), canResume: !clientView && isClient && status === 'InvoiceFinalized',
-                    canCancel: !clientView && isClient && ['InvoiceInProcess', 'InvoiceFinalized'].includes(status), canEdit: !clientView && isClient && isDraft,
+                    sendAgain: ['InvoiceSent', 'InvoiceAcked'].includes(status), canResume: mayResume && !moveRefusal, canCancel: mayCancel && !moveRefusal,
+                    moveRefusal: moveRefusal ? L(moveRefusal) : '', offersResume: mayResume, offersCancel: mayCancel, canEdit: !clientView && isClient && isDraft,
                     stageStatusIds: ['InvoiceInProcess', 'InvoiceFinalized', 'InvoiceSent', 'InvoicePmtRecvd']}
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
         ]]></script></actions>
