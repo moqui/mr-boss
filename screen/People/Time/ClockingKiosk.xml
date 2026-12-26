@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!coded) ec.logger.warn('Clocking kiosk punch failed: ' + refusal)
                 ec.message.addMessage(coded ? ec.l10n.localize(coded[2]) : ec.l10n.localize('Not recorded. Try again.'), 'danger')
             } else {
-                ec.message.addMessage(punched.personName + ': ' + ec.l10n.localize(punched.directionEnumId == 'AtdIn' ? 'clocked in at' : 'clocked out at') +
+                ec.message.addMessage(punched.personName + ': ' + ec.l10n.localize(punched.directionEnumId === 'AtdIn' ? 'clocked in at' : 'clocked out at') +
                     ' ' + punched.punchTimeText, 'success')
             }
         ]]></script></actions>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             onDevice = !!UserSecurityChecks.currentDevice()
             // the employer the device serves: its display account's organization (the People root's setup#UserOrganizationInfo)
             employerName = Array.from(ec.context.userOrgList || []).map(org => org.organizationName).filter(Boolean).join(', ')
-            if (sri.getRenderMode() == 'html') {
+            if (sri.getRenderMode() === 'html') {
                 // the html page: the theme's style sheets, the qvt client's files and this screen as an island (WebrootPublic.qvt.js)
                 const qvtLib = ec.resource.script('component://webroot/screen/includes/QvtConfig.js')
                 const localeTag = String(ec.user.locale || 'en_US').replace('_', '-')
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
-        <section name="KioskPage" condition="sri.getRenderMode() == 'html'">
+        <section name="KioskPage" condition="sri.getRenderMode() === 'html'">
             <widgets>
                 <render-mode>
                     <!-- the bare page: a minute without input empties a half-typed form (the island loads the screen again); half an hour
@@ -131,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </render-mode>
             </widgets>
         </section>
-        <section name="IdentifyAndClockPage" condition="sri.getRenderMode() != 'html'">
+        <section name="IdentifyAndClockPage" condition="sri.getRenderMode() !== 'html'">
             <widgets>
                 <label text="${employerName ? employerName : 'Clock in or out'}" type="h5"/>
                 <section name="NotADevice" condition="!onDevice">

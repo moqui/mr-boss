@@ -12,7 +12,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <#-- The four summary charts. The configs are built in the screen actions; output here is not escaped, so an
     attribute value goes through WebUtilities.encodeHtml. -->
-<#if sri.getRenderMode() == "qvt">
+<#if sri.getRenderMode() === "qvt">
 <div class="row"><#list summaryCharts as chart><div class="${statsChartColStyle}">
     <m-chart height="300px" :config="${WebUtilities.encodeHtml(chart.config)}"></m-chart>
 </div></#list></div>

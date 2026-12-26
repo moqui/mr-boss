@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="contactRelationshipAdd" method="post">
         <service-call name="ironstone.commons.ContactServices.add#ContactRelationship" in-map="{partyId:partyId, otherPartyId:otherPartyId,
-                relationshipTypeEnumId:relationshipTypeEnumId, relationshipName:relationshipName, reverse:(direction == 'from')}"/>
+                relationshipTypeEnumId:relationshipTypeEnumId, relationshipName:relationshipName, reverse:(direction === 'from')}"/>
         <default-response url="."/>
     </transition>
     <transition name="contactNote" method="post">
@@ -92,14 +92,14 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.ContactServices.check#ContactAccess" in-map="{partyId:partyId, need:'view'}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="mantle.party.ContactBookServices.set#ContactFavorite" in-map="{partyId:partyId, contactBookId:contactBookId,
-                        isFavorite:(isFavorite == 'Y' ? 'Y' : 'N')}"/>
+                        isFavorite:(isFavorite === 'Y' ? 'Y' : 'N')}"/>
             </if>
         </actions>
         <default-response url="."/>
     </transition>
     <transition name="contactBooks" method="post">
         <service-call name="ironstone.commons.ContactServices.set#ContactBooks" in-map="{partyId:partyId, contactBookId:contactBookId,
-                contactBookPartyId:contactBookPartyId, contactBookGroupIdList:contactBookGroupIdList, remove:(remove == 'Y')}"/>
+                contactBookPartyId:contactBookPartyId, contactBookGroupIdList:contactBookGroupIdList, remove:(remove === 'Y')}"/>
         <default-response url="."/>
     </transition>
     <transition name="contactLink" method="post">
@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="rec" from="{found: false}"/>
                 <if condition="recordPartyId">
                     <service-call name="ironstone.commons.ContactServices.get#ContactRecord" out-map="rec"
-                            in-map="{partyId:recordPartyId, showExpired:(showExpired == 'Y')}"/>
+                            in-map="{partyId:recordPartyId, showExpired:(showExpired === 'Y')}"/>
                 </if>
                 <!-- the kinds of relationship another app keeps and the user may not give (add#ContactRelationship refuses them) -->
                 <set field="withheldKinds" from="ec.resource.script('component://mr-mantle/service/mantle/party/Relationships.js').withheldKinds()"/>
@@ -282,8 +282,8 @@ along with this software (see the LICENSE.md file). If not, see
                     const composePath = appPath('//Comms/Inbox/Compose')
                     composeUrl = record.primaryEmail && composePath ? composePath + '?' + moqui_query({to: record.primaryEmail, recordEntity: 'mantle.party.Party', recordId: recordPartyId}) : null
                     function moqui_query(params) { return Object.keys(params).map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(params[key])).join('&') }
-                    showExpiredUrl = linkTo({partyId: recordPartyId, tab: 'overview', showExpired: showExpired == 'Y' ? null : 'Y'})
-                    expiredText = showExpired == 'Y' ? L('Hide expired') : ec.resource.expand('Show expired (${count})', '', {count: rec.expiredCount || 0})
+                    showExpiredUrl = linkTo({partyId: recordPartyId, tab: 'overview', showExpired: showExpired === 'Y' ? null : 'Y'})
+                    expiredText = showExpired === 'Y' ? L('Hide expired') : ec.resource.expand('Show expired (${count})', '', {count: rec.expiredCount || 0})
                     const anchor = (href, text, cls) => '<a href="' + enc(href) + '" class="m-link-text' + (cls ? ' ' + cls : '') + '">' + enc(text) + '</a>'
                     const mLink = (href, text, cls) => '<m-link href="' + enc(href) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + enc(text) + '</m-link>'
                     // each kind's primary one (Mantle's get#PartyContactInfo) first and in bold
@@ -459,7 +459,7 @@ along with this software (see the LICENSE.md file). If not, see
                             : {t: "link", text: tabLink.text, url: tabLink.url}))}]]></text></render-mode>
 
                     <!-- ===== Overview ===== -->
-                    <section name="OverviewTab" condition="tab == 'overview'"><widgets>
+                    <section name="OverviewTab" condition="tab === 'overview'"><widgets>
                         <container style="row q-col-gutter-sm">
                             <container style="${chatterColumn ? 'col-12 col-lg-8' : 'col-12'}">
                                 <container style="row q-col-gutter-sm">
@@ -520,8 +520,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             (ironstone.commons.ContactServices.get#ContactRecord over mantle.party.ContactServices.get#PartyContactInfo) -->
                                         <container-box><box-header title="Contact info"/>
                                             <box-toolbar>
-                                                <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(showExpiredUrl)}" class="q-mr-sm text-caption">${showExpired == 'Y' || rec.expiredCount ? WebUtilities.encodeHtml(expiredText) : ''}</m-link>]]></text>
-                                                    <text type="tui"><![CDATA[${JSON.stringify(showExpired == 'Y' || rec.expiredCount ? [{t: "link", text: expiredText, url: showExpiredUrl}] : [])}]]></text></render-mode>
+                                                <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(showExpiredUrl)}" class="q-mr-sm text-caption">${showExpired === 'Y' || rec.expiredCount ? WebUtilities.encodeHtml(expiredText) : ''}</m-link>]]></text>
+                                                    <text type="tui"><![CDATA[${JSON.stringify(showExpired === 'Y' || rec.expiredCount ? [{t: "link", text: expiredText, url: showExpiredUrl}] : [])}]]></text></render-mode>
                                                 <container-dialog id="ContactInfoAddDialog" button-text="Add" icon="add" width="520" title="Add contact info" condition="canEditIdentity">
                                                     <form-single name="ContactInfoAdd" transition="contactInfoStore" focus-field="emailAddress">
                                                         <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
@@ -569,11 +569,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     <field name="kind"><default-field><hidden/></default-field></field>
                                                                     <field name="partyContactMechId" from="currentPurpose?.partyContactMechId"><default-field><hidden/></default-field></field>
                                                                     <field name="contactMechPurposeId" from="currentPurpose?.contactMechPurposeId"><default-field><hidden/></default-field></field>
-                                                                    <field name="emailAddress" from="value"><conditional-field condition="kind == 'email'" title="Email"><text-line size="30"/></conditional-field>
+                                                                    <field name="emailAddress" from="value"><conditional-field condition="kind === 'email'" title="Email"><text-line size="30"/></conditional-field>
                                                                         <default-field><ignored/></default-field></field>
-                                                                    <field name="phone" from="value"><conditional-field condition="kind == 'phone'" title="Phone"><text-line size="20"/></conditional-field>
+                                                                    <field name="phone" from="value"><conditional-field condition="kind === 'phone'" title="Phone"><text-line size="20"/></conditional-field>
                                                                         <default-field><ignored/></default-field></field>
-                                                                    <field name="webAddress" from="value"><conditional-field condition="kind == 'web'" title="Website"><text-line size="30"/></conditional-field>
+                                                                    <field name="webAddress" from="value"><conditional-field condition="kind === 'web'" title="Website"><text-line size="30"/></conditional-field>
                                                                         <default-field><ignored/></default-field></field>
                                                                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                                                 </form-single>
@@ -586,7 +586,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                                                 parameter-map="{partyId:recordPartyId, contactMechId:contactMechId, partyContactMechId:purpose.partyContactMechId, contactMechPurposeId:purpose.contactMechPurposeId, remove:'true'}"/>
                                                                     </container>
                                                                 </widgets></section-iterate>
-                                                                <section name="NotOtherKind" condition="kind != 'other'"><widgets>
+                                                                <section name="NotOtherKind" condition="kind !== 'other'"><widgets>
                                                                     <form-single name="ContactInfoPurposeAdd" transition="contactInfoPurpose">
                                                                         <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
                                                                         <field name="contactMechId"><default-field><hidden/></default-field></field>
@@ -913,12 +913,12 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
 
                     <!-- ===== Activity: Chatter, opening on Send message (design §15 per-app defaults) ===== -->
-                    <section name="ActivityTab" condition="tab == 'activity'"><widgets>
+                    <section name="ActivityTab" condition="tab === 'activity'"><widgets>
                         <chatter id="ContactChatterTab" record-entity="mantle.party.Party" record-id="${recordPartyId}" default-tab="message"/>
                     </widgets></section>
 
                     <!-- ===== Calendar: the party's events ===== -->
-                    <section name="CalendarTab" condition="tab == 'calendar'"><widgets>
+                    <section name="CalendarTab" condition="tab === 'calendar'"><widgets>
                         <container-box><box-header title="Events from 30 days ago to 90 days ahead"/><box-body-nopad>
                             <form-list name="ContactEventList" list="eventList" skip-form="true" paginate="false">
                                 <field name="whenText"><default-field title="When"><display style="${upcoming ? 'text-weight-medium' : 'm-muted'}"/></default-field></field>
@@ -934,7 +934,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
 
                     <!-- ===== Tasks ===== -->
-                    <section name="TasksTab" condition="tab == 'tasks'"><widgets>
+                    <section name="TasksTab" condition="tab === 'tasks'"><widgets>
                         <container-box><box-header title="Tasks"/><box-body-nopad>
                             <form-list name="ContactTaskList" list="taskList" skip-form="true" paginate="false">
                                 <field name="workEffortName"><default-field title="Task">
@@ -951,7 +951,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
 
                     <!-- ===== Requests ===== -->
-                    <section name="RequestsTab" condition="tab == 'requests'"><widgets>
+                    <section name="RequestsTab" condition="tab === 'requests'"><widgets>
                         <container-box><box-header title="Requests"/><box-body-nopad>
                             <form-list name="ContactRequestList" list="requestList" skip-form="true" paginate="false">
                                 <field name="requestName"><default-field title="Request">
@@ -968,13 +968,13 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
 
                     <!-- ===== Files ===== -->
-                    <section name="FilesTab" condition="tab == 'files'"><widgets>
+                    <section name="FilesTab" condition="tab === 'files'"><widgets>
                         <record-files id="ContactFiles" record-entity="mantle.party.Party" record-id="${recordPartyId}"/>
                     </widgets></section>
 
                     <!-- ===== Consent: the state for anyone who may see the contact; the changes for contact admins, with the history
                         and the export in Comms Consent (template/ConsentRecord.xml) ===== -->
-                    <section name="ConsentTab" condition="tab == 'consent'"><actions>
+                    <section name="ConsentTab" condition="tab === 'consent'"><actions>
                         <set field="consentPartyId" from="recordPartyId"/>
                         <set field="consentFull" from="false"/>
                         <!-- another app's screens by the resolver, offered only where the user may open them (as a link is) -->

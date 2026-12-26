@@ -170,9 +170,9 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Policies"/>
             <box-toolbar>
                 <link url="."
-                        text="${state == 'all' ? 'Hide ended' : 'Show ended'}"
+                        text="${state === 'all' ? 'Hide ended' : 'Show ended'}"
                         link-type="anchor"
-                        parameter-map="{organizationPartyId:organizationPartyId, state:(state == 'all' ? '' : 'all')}"/>
+                        parameter-map="{organizationPartyId:organizationPartyId, state:(state === 'all' ? '' : 'all')}"/>
             </box-toolbar>
             <box-body>
                 <!-- hemp: mr-boss:outline/BudgetControls#es8s7 -->

@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="consentListSet" method="post">
         <actions>
             <service-call name="ironstone.comms.ConsentServices.set#ListSubscription" out-map="setOut"
-                    in-map="{partyId:partyId, contactListId:contactListId, subscribe:(subscribe == 'Y'), contactMechId:(contactMechId || null), evidenceText:evidenceText}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${subscribe == 'Y' ? 'Subscribed' : 'Unsubscribed'}${setOut.changed ? '' : ' (no change)'}</message></if>
+                    in-map="{partyId:partyId, contactListId:contactListId, subscribe:(subscribe === 'Y'), contactMechId:(contactMechId || null), evidenceText:evidenceText}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${subscribe === 'Y' ? 'Subscribed' : 'Unsubscribed'}${setOut.changed ? '' : ' (no change)'}</message></if>
         </actions>
         <default-response url="."/>
     </transition>
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="contactMechId"><default-field><hidden/></default-field></field>
                                             <field name="purposeEnumId"><default-field title="Purpose">
                                                 <drop-down><list-options list="purposeChoices" key="${key}" text="${text}"/></drop-down></default-field></field>
-                                            <field name="statusId" from="allowSolicitation == 'Y' ? 'PconWithdrawn' : 'PconGranted'"><default-field title="Consent">
+                                            <field name="statusId" from="allowSolicitation === 'Y' ? 'PconWithdrawn' : 'PconGranted'"><default-field title="Consent">
                                                 <radio><list-options list="consStatusOptions" key="${key}" text="${text}"/></radio></default-field></field>
                                             <field name="sourceEnumId"><default-field title="Source">
                                                 <drop-down no-current-selected-key="PcsStaff"><list-options list="consSourceOptions" key="${key}" text="${text}"/></drop-down></default-field></field>

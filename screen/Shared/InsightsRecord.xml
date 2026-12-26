@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/InsightsRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Record" default-menu-include="false">
-    <condition><expression>appRoot == 'Insights' &amp;&amp; !!insightsRecordType</expression></condition>
+    <condition><expression>appRoot === 'Insights' &amp;&amp; !!insightsRecordType</expression></condition>
     <widgets>
         <section-include name="InsightsRecord" location="component://mr-boss/template/InsightsRecord.xml"/>
     </widgets>

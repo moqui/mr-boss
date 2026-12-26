@@ -28,19 +28,19 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <transition-include name="createMaintenanceFacility" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- Warehouse's tab: the Manufacturing context has its own Work center tab -->
-    <condition><expression>appRoot != 'Manufacturing'</expression></condition>
+    <condition><expression>appRoot !== 'Manufacturing'</expression></condition>
     <actions>
         <!-- FacilityDetail's actions read the facility when it renders with the tab -->
         <if condition="detail == null">
             <set field="detail" from="null"/>
-            <if condition="appRoot == 'Warehouse'">
+            <if condition="appRoot === 'Warehouse'">
                 <service-call name="ironstone.warehouse.FacilityServices.get#FacilityDetail"
                         in-map="{facilityId:facilityId}"
                         out-map="detail"
                         transaction="force-new"
                         ignore-error="true"/>
             </if>
-            <if condition="appRoot == 'Maintenance'">
+            <if condition="appRoot === 'Maintenance'">
                 <service-call name="ironstone.maintenance.FacilityServices.get#FacilityDetail"
                         in-map="{facilityId:facilityId}"
                         out-map="detail"
@@ -52,9 +52,9 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="childList" from="detail?.childList || []"/>
         <!-- Warehouse's New facility (WarehouseFacilityParts); Maintenance has its own (MaintenanceParts) -->
-        <set field="canEdit" from="appRoot == 'Warehouse' &amp;&amp; !!detail?.canEdit"/>
-        <set field="childLink" from="sharedLinks?.[appRoot == 'Maintenance' ? 'Facilities/FacilityDetail' : 'Locations/FacilityDetail']"/>
-        <set field="newFacilityDefaults" from="appRoot == 'Maintenance' ? {ownerPartyId: detail?.facility?.organizationPartyId || null,
+        <set field="canEdit" from="appRoot === 'Warehouse' &amp;&amp; !!detail?.canEdit"/>
+        <set field="childLink" from="sharedLinks?.[appRoot === 'Maintenance' ? 'Facilities/FacilityDetail' : 'Locations/FacilityDetail']"/>
+        <set field="newFacilityDefaults" from="appRoot === 'Maintenance' ? {ownerPartyId: detail?.facility?.organizationPartyId || null,
                 facilityTypeEnumId: 'FcTpRoom'} : null"/>
         <!-- the new facility's parent and the dialog's words (WarehouseFacilityParts' NewFacility) -->
         <set field="parentFacilityId" from="facilityId"/>
@@ -69,13 +69,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Facilities inside"/>
                     <box-toolbar>
                         <!-- Warehouse's New facility, shown disabled to a Warehouse user without facility editing; no other app's -->
-                        <section name="NewWarehouseChild" condition="appRoot == 'Warehouse'">
+                        <section name="NewWarehouseChild" condition="appRoot === 'Warehouse'">
                             <widgets>
                                 <section-include name="NewFacility"
                                         location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
                             </widgets>
                         </section>
-                        <section name="NewMaintenanceChild" condition="appRoot == 'Maintenance'">
+                        <section name="NewMaintenanceChild" condition="appRoot === 'Maintenance'">
                             <widgets>
                                 <section-include name="NewMaintenanceFacility" location="component://mr-boss/template/MaintenanceParts.xml"/>
                             </widgets>

@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.ledger.SetupServices.store#PostingDefault"
                     in-map="{organizationPartyId:organizationPartyId, mappingKind:mappingKind,
-                        mapping:{productId:mappingKind == 'product' ? productId : null,
-                            productCategoryId:mappingKind == 'category' ? productCategoryId : null,
+                        mapping:{productId:mappingKind === 'product' ? productId : null,
+                            productCategoryId:mappingKind === 'category' ? productCategoryId : null,
                             glAccountTypeEnumId:glAccountTypeEnumId, glAccountId:glAccountId,
                             contraGlAccountId:contraGlAccountId},
                         changeReason:changeReason, lastUpdatedStamp:lastUpdatedStamp}"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="AccountingInventoryValuation" condition="appRoot == 'Accounting'">
+        <section name="AccountingInventoryValuation" condition="appRoot === 'Accounting'">
             <widgets>
                 <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
                 <container style="m-record-header">
@@ -267,7 +267,7 @@ along with this software (see the LICENSE.md file). If not, see
                             are a part of it. Narrow it by facility or product."
                                 type="p"
                                 style="text-warning"
-                                condition="complete == false"/>
+                                condition="complete === false"/>
                         <label text="Some stock is costed in another currency and is left out of the stock value."
                                 type="p"
                                 style="text-warning"
@@ -443,7 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-header title="Open WIP by run"/>
                                     <box-body-nopad>
                                         <label text="More runs hold WIP than are listed." type="p" style="q-pa-md text-warning"
-                                                condition="wipComplete == false"/>
+                                                condition="wipComplete === false"/>
                                         <form-list name="ValuationWip" list="wipRows" skip-form="true" paginate="false">
                                             <field name="workEffortName">
                                                 <default-field title="Run">
@@ -477,7 +477,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
             </widgets>
         </section>
-        <section name="AccountingProduct" condition="appRoot == 'Accounting'">
+        <section name="AccountingProduct" condition="appRoot === 'Accounting'">
             <widgets>
                 <section name="AccountingProductMissing" condition="!productFound">
                     <widgets>

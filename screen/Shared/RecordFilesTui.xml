@@ -79,9 +79,9 @@ along with this software (see the LICENSE.md file). If not, see
                             parameter-map="{recordEntity:recordEntity, recordId:recordId, contentKey:contentKey}"/>
                 </conditional-field><default-field title="File"><display/></default-field></field>
                 <field name="preview">
-                    <conditional-field condition="preview == 'thumb'" title="Preview"><link url="../thumb" link-type="anchor" text="Preview"
+                    <conditional-field condition="preview === 'thumb'" title="Preview"><link url="../thumb" link-type="anchor" text="Preview"
                             parameter-map="{recordEntity:recordEntity, recordId:recordId, drivePath:drivePath, size:'1200'}"/></conditional-field>
-                    <conditional-field condition="preview == 'inline'" title="Preview"><link url="../download" link-type="anchor" text="Preview"
+                    <conditional-field condition="preview === 'inline'" title="Preview"><link url="../download" link-type="anchor" text="Preview"
                             parameter-map="{recordEntity:recordEntity, recordId:recordId, contentKey:contentKey, inline:'true'}"/></conditional-field>
                     <default-field title="Preview"><display text=" "/></default-field></field>
                 <field name="typeLabel"><default-field title="Type"><display/></default-field></field>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="../downloadZip" link-type="anchor" text="Download all as a zip" condition="downloadableCount &gt; 1"
                     parameter-map="{recordEntity:recordEntity, recordId:recordId}"/>
             <label type="p" style="text-caption m-muted" condition="!hasContent" text="This kind of record has no files."/>
-            <label type="p" style="text-caption m-muted" condition="hasContent &amp;&amp; fileCount == 0" text="No files yet."/>
+            <label type="p" style="text-caption m-muted" condition="hasContent &amp;&amp; fileCount === 0" text="No files yet."/>
             <label type="p" style="text-caption m-muted" condition="fileCount &gt; listedCount" text="Only the newest ${listedCount} of ${fileCount} files are listed."/>
             <label type="p" style="text-caption m-muted q-mt-sm" text="Adding, removing and the versions of files are in the browser."/>
         </widgets><fail-widgets>

@@ -227,7 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'user', recordId:userId, capability:'identityManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.admin.IdentityServices.end#AccountFileLinks" out-map="linksEnded"
-                        in-map="{userId:userId, shareIdList:(shareId ? [shareId] : []), allLinks:allLinks == 'Y'}"/>
+                        in-map="{userId:userId, shareIdList:(shareId ? [shareId] : []), allLinks:allLinks === 'Y'}"/>
             </if>
             <if condition="!ec.message.hasError()">
                 <script>ec.message.addMessage(ec.resource.expand('${count} public file link(s) ended', '', {count: linksEnded.endedCount}), 'success')</script>
@@ -705,7 +705,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{userId:userId, resetKind:'password'}"/>
                         <link url="resetAuthentication" text="Release sign-in lock" link-type="hidden-form-link" icon="sym_o_lock_open" condition="canChangeAccount &amp;&amp; account.locked"
                                 confirmation="Release the failed sign-in lock of ${account.username}?" parameter-map="{userId:userId, resetKind:'lock'}"/>
-                        <link url="revokeAccess" text="Revoke all access" link-type="hidden-form-link" icon="sym_o_block" condition="canChangeAccount &amp;&amp; account.userId != ec.user.userId"
+                        <link url="revokeAccess" text="Revoke all access" link-type="hidden-form-link" icon="sym_o_block" condition="canChangeAccount &amp;&amp; account.userId !== ec.user.userId"
                                 confirmation="Sign ${account.username} out everywhere, revoke their keys, app passwords, SSH keys, phones, mesh radios and monitoring ingest keys (a server that reports with one goes silent), and end the file, invite and call links they made, and what was mailed to them and not used yet: a reset password, codes, open invitations? The account stays enabled."
                                 parameter-map="{userId:userId}"/>
                     </box-toolbar>
@@ -790,7 +790,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Sessions and history"/>
                     <box-toolbar>
                         <link url="revokeSession" text="Sign out everywhere" link-type="hidden-form-link" icon="sym_o_logout"
-                                condition="canChangeAccount &amp;&amp; hasActiveSession &amp;&amp; account.userId != ec.user.userId"
+                                condition="canChangeAccount &amp;&amp; hasActiveSession &amp;&amp; account.userId !== ec.user.userId"
                                 confirmation="Sign ${account.username} out of every session?" parameter-map="{userId:userId}"/>
                     </box-toolbar>
                     <box-body-nopad>

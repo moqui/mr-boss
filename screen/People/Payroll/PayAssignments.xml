@@ -44,17 +44,17 @@ along with this software (see the LICENSE.md file). If not, see
                         payrollStructureId:(payrollStructureId || null), payrollGroupId:(payrollGroupId || null), fromDate:(fromDate || null),
                         thruDate:(thruDate || null), isPrimary:(isPrimary || 'Y'), inputValues:(inputValues || null),
                         electedComponentIds:(electedComponentIds ? (Array.isArray(electedComponentIds) ? electedComponentIds.join(',') : String(electedComponentIds)) : null),
-                        replaceCurrent:(replaceCurrent == 'Y'), reason:(reason || null), preview:(preview == 'Y')}"/>
+                        replaceCurrent:(replaceCurrent === 'Y'), reason:(reason || null), preview:(preview === 'Y')}"/>
             <script><![CDATA[
                 if (!ec.message.hasError() && assigned) {
                     const assignedRows = Array.from(assigned.rows || [])
                     const refused = assignedRows.filter(row => row.outcome === 'refused')
-                    if (preview == 'Y') {
+                    if (preview === 'Y') {
                         const ready = assignedRows.filter(row => row.outcome === 'ready')
                         ec.message.addMessage(ready.length
                             ? ec.resource.expand('Preview, nothing assigned: ${names} would be assigned', '', {names: ready.map(row => row.personName + (row.message ? ' (' + row.message + ')' : '')).join('; ')})
                             : ec.l10n.localize('Preview, nothing assigned: nobody would be assigned'), 'info')
-                    } else ec.message.addMessage(ec.resource.expand("Pay assigned to ${count} employee${count == 1 ? '' : 's'}", '', {count: assigned.assignedCount}), 'success')
+                    } else ec.message.addMessage(ec.resource.expand("Pay assigned to ${count} employee${count === 1 ? '' : 's'}", '', {count: assigned.assignedCount}), 'success')
                     if (refused.length) ec.message.addMessage(ec.resource.expand('Not assigned: ${names}', '', {names: refused.map(row => row.personName + ' (' + row.message + ')').join('; ')}), 'warning')
                 }
             ]]></script>
@@ -112,8 +112,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PayrollSetupServices.store#PayrollProfile"
                     in-map="{partyRelationshipId:partyRelationshipId, benefitTypeId:benefitTypeId, fromDate:(fromDate || null),
                         thruDate:(thruDate || null), cost:(cost || null), employerPaidPercent:(employerPaidPercent || null),
-                        endBenefit:(endBenefit == 'true'), employmentBenefitId:(employmentBenefitId || null), expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endBenefit == 'true' ? 'Benefit ended' : 'Benefit added'}</message></if>
+                        endBenefit:(endBenefit === 'true'), employmentBenefitId:(employmentBenefitId || null), expectedRevision:(expectedRevision || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${endBenefit === 'true' ? 'Benefit ended' : 'Benefit added'}</message></if>
         </actions>
         <default-response url="."><parameter name="partyRelationshipId"/></default-response>
         <error-response url="."><parameter name="partyRelationshipId"/></error-response>
@@ -400,40 +400,40 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="name3"><default-field><hidden/></default-field></field>
                                         <field name="name4"><default-field><hidden/></default-field></field>
                                         <field name="value1">
-                                            <conditional-field condition="profileFields[0]?.fieldKindEnumId == 'PpfChoice'" title="${profileFields[0]?.fieldLabel}">
+                                            <conditional-field condition="profileFields[0]?.fieldKindEnumId === 'PpfChoice'" title="${profileFields[0]?.fieldLabel}">
                                                 <drop-down allow-empty="true"><list-options list="profileFields[0].options" key="${value}" text="${label}"/></drop-down>
                                             </conditional-field>
-                                            <conditional-field condition="profileFields[0]?.fieldKindEnumId == 'PpfIndicator'" title="${profileFields[0]?.fieldLabel}">
+                                            <conditional-field condition="profileFields[0]?.fieldKindEnumId === 'PpfIndicator'" title="${profileFields[0]?.fieldLabel}">
                                                 <drop-down allow-empty="true"><option key="Y" text="Yes"/><option key="N" text="No"/></drop-down>
                                             </conditional-field>
                                             <conditional-field condition="profileFields[0]" title="${profileFields[0]?.fieldLabel}"><text-line size="20"/></conditional-field>
                                             <default-field><ignored/></default-field>
                                         </field>
                                         <field name="value2">
-                                            <conditional-field condition="profileFields[1]?.fieldKindEnumId == 'PpfChoice'" title="${profileFields[1]?.fieldLabel}">
+                                            <conditional-field condition="profileFields[1]?.fieldKindEnumId === 'PpfChoice'" title="${profileFields[1]?.fieldLabel}">
                                                 <drop-down allow-empty="true"><list-options list="profileFields[1].options" key="${value}" text="${label}"/></drop-down>
                                             </conditional-field>
-                                            <conditional-field condition="profileFields[1]?.fieldKindEnumId == 'PpfIndicator'" title="${profileFields[1]?.fieldLabel}">
+                                            <conditional-field condition="profileFields[1]?.fieldKindEnumId === 'PpfIndicator'" title="${profileFields[1]?.fieldLabel}">
                                                 <drop-down allow-empty="true"><option key="Y" text="Yes"/><option key="N" text="No"/></drop-down>
                                             </conditional-field>
                                             <conditional-field condition="profileFields[1]" title="${profileFields[1]?.fieldLabel}"><text-line size="20"/></conditional-field>
                                             <default-field><ignored/></default-field>
                                         </field>
                                         <field name="value3">
-                                            <conditional-field condition="profileFields[2]?.fieldKindEnumId == 'PpfChoice'" title="${profileFields[2]?.fieldLabel}">
+                                            <conditional-field condition="profileFields[2]?.fieldKindEnumId === 'PpfChoice'" title="${profileFields[2]?.fieldLabel}">
                                                 <drop-down allow-empty="true"><list-options list="profileFields[2].options" key="${value}" text="${label}"/></drop-down>
                                             </conditional-field>
-                                            <conditional-field condition="profileFields[2]?.fieldKindEnumId == 'PpfIndicator'" title="${profileFields[2]?.fieldLabel}">
+                                            <conditional-field condition="profileFields[2]?.fieldKindEnumId === 'PpfIndicator'" title="${profileFields[2]?.fieldLabel}">
                                                 <drop-down allow-empty="true"><option key="Y" text="Yes"/><option key="N" text="No"/></drop-down>
                                             </conditional-field>
                                             <conditional-field condition="profileFields[2]" title="${profileFields[2]?.fieldLabel}"><text-line size="20"/></conditional-field>
                                             <default-field><ignored/></default-field>
                                         </field>
                                         <field name="value4">
-                                            <conditional-field condition="profileFields[3]?.fieldKindEnumId == 'PpfChoice'" title="${profileFields[3]?.fieldLabel}">
+                                            <conditional-field condition="profileFields[3]?.fieldKindEnumId === 'PpfChoice'" title="${profileFields[3]?.fieldLabel}">
                                                 <drop-down allow-empty="true"><list-options list="profileFields[3].options" key="${value}" text="${label}"/></drop-down>
                                             </conditional-field>
-                                            <conditional-field condition="profileFields[3]?.fieldKindEnumId == 'PpfIndicator'" title="${profileFields[3]?.fieldLabel}">
+                                            <conditional-field condition="profileFields[3]?.fieldKindEnumId === 'PpfIndicator'" title="${profileFields[3]?.fieldLabel}">
                                                 <drop-down allow-empty="true"><option key="Y" text="Yes"/><option key="N" text="No"/></drop-down>
                                             </conditional-field>
                                             <conditional-field condition="profileFields[3]" title="${profileFields[3]?.fieldLabel}"><text-line size="20"/></conditional-field>
@@ -521,7 +521,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="actions">
                                                 <default-field title="">
                                                     <container-dialog id="EndBenefit_${employmentBenefitId}" button-text="End" icon="sym_o_block" width="480"
-                                                            title="End ${benefitText}" condition="canEdit &amp;&amp; state != 'ended'">
+                                                            title="End ${benefitText}" condition="canEdit &amp;&amp; state !== 'ended'">
                                                         <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
                                                         <form-single name="EndBenefit" transition="storeBenefit"
                                                                 map="{partyRelationshipId:partyRelationshipId, benefitTypeId:benefitTypeId, employmentBenefitId:employmentBenefitId, endBenefit:'true', expectedRevision:benefitRevision}">

@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Orders" default-menu-index="3">
     <parameter name="customerPartyId"/>
-    <condition><expression>appRoot == 'Sales' &amp;&amp; !!sales?.capabilities?.teamRead</expression></condition>
+    <condition><expression>appRoot === 'Sales' &amp;&amp; !!sales?.capabilities?.teamRead</expression></condition>
     <actions>
         <set field="orderRows" from="customerDetail?.orders || []"/>
     </actions>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusText">
                         <default-field title="Status">
                             <status-chip text="${statusText}"
-                                color="${statusId == 'OrderHold' ? 'warning' : statusId == 'OrderCancelled' ? 'grey-7' : 'primary'}"/>
+                                color="${statusId === 'OrderHold' ? 'warning' : statusId === 'OrderCancelled' ? 'grey-7' : 'primary'}"/>
                         </default-field>
                     </field>
                     <field name="totalText" align="right">

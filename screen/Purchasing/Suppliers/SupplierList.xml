@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createSupplier" method="post">
         <actions>
             <set field="duplicateRows" from="[]"/>
-            <if condition="createAnyway != 'Y'">
+            <if condition="createAnyway !== 'Y'">
                 <service-call name="mantle.party.SupplierServices.find#SupplierDuplicates" out-map="duplicates"
                         in-map="{organizationName:organizationName, firstName:firstName, lastName:lastName,
                             externalId:externalId, emailAddress:emailAddress}"/>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:organizationPartyId, change:change, partyIds:selectedIds,
                         buyerPartyId:buyerPartyId, fromDate:fromDate, partyClassificationId:partyClassificationId}"/>
             <script>if (bulkOut?.summary) ec.message.addMessage(bulkOut.summary,
-                bulkOut.results.some((row) =&gt; row.resultCode == 'REFUSED') ? 'warning' : 'success')</script>
+                bulkOut.results.some((row) =&gt; row.resultCode === 'REFUSED') ? 'warning' : 'success')</script>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

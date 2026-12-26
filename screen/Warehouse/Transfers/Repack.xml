@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="selectScan" method="post">
         <actions>
             <set field="scanType" from="scanCode_type || ''"/>
-            <set field="assetId" from="scanType == 'asset' ? scanCode : null"/>
-            <set field="productId" from="scanType == 'product' ? scanCode : null"/>
+            <set field="assetId" from="scanType === 'asset' ? scanCode : null"/>
+            <set field="productId" from="scanType === 'product' ? scanCode : null"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                         targetProductId:targetProductId || null, toLocationSeqId:toLocationSeqId || null,
                         reason:reason || null}"/>
             <set field="result" from="repacked.result"/>
-            <set field="repackedText" from="(result.alreadyApplied ? 'Already ' : '') + (result.direction == 'unpack'
+            <set field="repackedText" from="(result.alreadyApplied ? 'Already ' : '') + (result.direction === 'unpack'
                     ? 'Unpacked ' : 'Repacked ') + result.quantity + ' of ' + result.assetId + ' into ' + result.targetQuantity +
                     ' of ' + result.targetProductId + ' as ' + result.toAssetId + ' at ' + result.locationSeqId"/>
             <message type="success">${repackedText}</message>
@@ -331,7 +331,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="submit">
                                 <default-field title="">
-                                    <submit text="${preview.direction == 'unpack' ? 'Unpack' : 'Repack'}"/>
+                                    <submit text="${preview.direction === 'unpack' ? 'Unpack' : 'Repack'}"/>
                                 </default-field>
                             </field>
                             <field-layout>

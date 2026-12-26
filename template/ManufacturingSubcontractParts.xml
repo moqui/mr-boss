@@ -44,12 +44,12 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:workEffortId}"/>
             <service-call name="mantle.work.ProductionServices.store#ProductionSubcontract"
                     in-map="{operationKey:operationKey, productionSubcontractId:productionSubcontractId,
-                        expectedRevision:expectedRevision, supplierPartyId:canEditAgreement == 'Y' ? supplierPartyId || null : null,
-                        quantity:canEditAgreement == 'Y' ? quantity || null : null,
-                        requiredByDate:canEditAgreement == 'Y' ? requiredByDate || null : null,
+                        expectedRevision:expectedRevision, supplierPartyId:canEditAgreement === 'Y' ? supplierPartyId || null : null,
+                        quantity:canEditAgreement === 'Y' ? quantity || null : null,
+                        requiredByDate:canEditAgreement === 'Y' ? requiredByDate || null : null,
                         leadTimeDays:manufacturing.capabilities.plan ? leadTimeDays || null : null,
                         vendorFacilityId:manufacturing.capabilities.plan ? vendorFacilityId || null : null,
-                        priceBasisNote:canEditPrice == 'Y' ? priceBasisNote ?? '' : null,
+                        priceBasisNote:canEditPrice === 'Y' ? priceBasisNote ?? '' : null,
                         changeReason:manufacturing.capabilities.plan ? changeReason || null : null}"/>
             <message type="success">Outside processing agreement saved</message>
         </actions>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="ManufacturingOrder" condition="appRoot == 'Manufacturing'">
+        <section name="ManufacturingOrder" condition="appRoot === 'Manufacturing'">
             <actions>
                 <set field="orderItems" from="(manufacturingOrder?.items || []).map((item) =&gt; Object.assign({}, item, {
                         linkOperationId: item.links[0]?.operationWorkEffortId || null, linkRunId: item.links[0]?.workEffortId || null}))"/>
@@ -147,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
             </widgets>
         </section>
-        <section name="ManufacturingShipment" condition="appRoot == 'Manufacturing'">
+        <section name="ManufacturingShipment" condition="appRoot === 'Manufacturing'">
             <actions>
                 <set field="shipmentLines" from="manufacturingShipment?.lines || []"/>
             </actions>

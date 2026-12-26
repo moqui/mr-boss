@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="CompletePackDialog" button-text="Complete pack" icon="sym_o_task_alt" type="primary"
                             title="Complete packing shipment ${shipment.shipmentId}" width="560"
                             condition="canPack &amp;&amp; packedCount &gt; 0">
-                        <label type="p" text="${packedCount} packed in ${packages.length} package${packages.length == 1 ? ''
+                        <label type="p" text="${packedCount} packed in ${packages.length} package${packages.length === 1 ? ''
                                 : 's'}${leftCount &gt; 0 ? '; ' + leftCount + ' not packed ships later on another shipment' : ''}.
                                 The shipment goes to shipping; no label is bought here."/>
                         <!-- hemp: mr-boss:outline/PackShipment#e3ru9 -->
@@ -199,7 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{shipmentId:shipment.shipmentId}"/>
                     </button-menu>
                 </container>
-                <label type="p" style="m-muted" condition="packCapability &amp;&amp; shipment.statusId == 'ShipPacked'"
+                <label type="p" style="m-muted" condition="packCapability &amp;&amp; shipment.statusId === 'ShipPacked'"
                         text="This shipment is packed and waits to ship; reopen a package to change it."/>
 
                 <!-- PackScan: into the active package -->

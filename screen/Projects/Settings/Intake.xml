@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-ref name="confirm"/><field-ref name="captcha"/><field-ref name="submitButton"/>
                         </field-layout>
                     </form-single>
-                    <label type="p" text="The CAPTCHA needs the reCAPTCHA keys (the reCAPTCHA.site.key and reCAPTCHA.secret.key preferences); none are set, so it is not asked." style="text-caption text-warning q-mb-xs" condition="formValue.captcha == 'Y' &amp;&amp; !captchaKeysGiven"/>
+                    <label type="p" text="The CAPTCHA needs the reCAPTCHA keys (the reCAPTCHA.site.key and reCAPTCHA.secret.key preferences); none are set, so it is not asked." style="text-caption text-warning q-mb-xs" condition="formValue.captcha === 'Y' &amp;&amp; !captchaKeysGiven"/>
                     <label type="p" text="Each project turns its form on and rotates its link in its Settings. Pictures, PDF, text, office documents and archives are taken; never web pages or scripts." style="text-caption m-muted q-mb-none"/>
                 </box-body></container-box>
             </row-col>
@@ -167,7 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="address"><default-field title="Address">
                             <label text="${address}" type="div" style="text-mono text-caption"/>
                             <label text="${accountName}" type="div" style="text-caption m-muted"/></default-field></field>
-                        <field name="makes"><default-field title="Makes"><label text="${makes == 'workItems' ? ec.l10n.localize('Work items') : ec.l10n.localize('Requests')}${ruleCount ? '' : ' · ' + ec.l10n.localize('no rule')}" type="span"/></default-field></field>
+                        <field name="makes"><default-field title="Makes"><label text="${makes === 'workItems' ? ec.l10n.localize('Work items') : ec.l10n.localize('Requests')}${ruleCount ? '' : ' · ' + ec.l10n.localize('no rule')}" type="span"/></default-field></field>
                         <field name="matchedCount" align="right"><default-field title="Mail"><display/></default-field></field>
                         <field name="remove"><default-field title="">
                             <link url="removeAddress" link-type="hidden-form-link" icon="sym_o_delete" text="" tooltip="Take the address off" style="m-btn-flat" condition="canManage"

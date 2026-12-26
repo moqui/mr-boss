@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true"/>
         <set field="recordFound" from="!!closeContext?.period"/>
         <set field="period" from="closeContext?.period || {}"/>
-        <set field="isClosed" from="period.isClosed == 'Y'"/>
+        <set field="isClosed" from="period.isClosed === 'Y'"/>
         <set field="periodTitle" from="period.periodName || period.timePeriodId || timePeriodId"/>
         <!-- the screen that resolves an item, by the kind of record it names -->
         <set field="itemRoutes" from="{invoices:['Receivables/InvoiceDetail', 'recordId'],
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                 items: Array.from(row.items).map((item) =&gt; Object.assign({}, item, {
                     linkUrl: itemRoutes[item.recordKind] ? sharedLinks[itemRoutes[item.recordKind][0]] : null,
                     linkField: itemRoutes[item.recordKind] ? itemRoutes[item.recordKind][1] : 'recordId'}))}))"/>
-        <set field="openRows" from="checkRows.filter((row) =&gt; row.status != 'clear')"/>
+        <set field="openRows" from="checkRows.filter((row) =&gt; row.status !== 'clear')"/>
         <set field="clearCount" from="checkRows.length - openRows.length"/>
         <set field="closeRuns" from="Array.from(closeContext?.closeRuns || [])"/>
         <set field="runningClose" from="isClosed ? null : closeRuns.find((run) =&gt; run.running)"/>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="reportParameters" from="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId}"/>
         <set field="closeKey" from="ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js')
                 .operationKey('close')"/>
-        <set field="yearCloseKey" from="period.timePeriodTypeId == 'FiscalYear' &amp;&amp; !isClosed
+        <set field="yearCloseKey" from="period.timePeriodTypeId === 'FiscalYear' &amp;&amp; !isClosed
                 ? ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js').operationKey('yearclose') : null"/>
         <!-- the printed record, its evidence (design-accounting §17): this screen in html-print -->
         <set field="printScreen" value="PeriodClose/PeriodCloseDetail"/>
@@ -194,7 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Close ${periodTitle} and its open periods"
                                     width="640"
                                     type="default"
-                                    condition="period.timePeriodTypeId == 'FiscalYear' &amp;&amp; !isClosed &amp;&amp; !runningClose"
+                                    condition="period.timePeriodTypeId === 'FiscalYear' &amp;&amp; !isClosed &amp;&amp; !runningClose"
                                     disable-condition="!accounting.capabilities.fiscalClose"
                                     disable-message="A year is closed by a holder of period close authority">
                                 <label text="Closes each open month and quarter of ${periodTitle} in order, then the year with its closing
@@ -323,7 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="text-negative"
                                 condition="closeContext.blockerCount &gt; 0"/>
                         <label text="Nothing keeps the period from closing." type="p" style="text-positive"
-                                condition="closeContext.blockerCount == 0"/>
+                                condition="closeContext.blockerCount === 0"/>
                         <section-iterate name="CheckRows" list="openRows" entry="checkRow">
                             <widgets>
                                 <container-box>

@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-list name="ChecklistItems" list="itemRows" skip-form="true" paginate="false">
                     <field name="characteristicName">
                         <default-field title="Characteristic">
-                            <display text="${characteristicName}${mandatory == 'N' ? ' (optional)' : ''}"/>
+                            <display text="${characteristicName}${mandatory === 'N' ? ' (optional)' : ''}"/>
                         </default-field>
                     </field>
                     <field name="limitsText">

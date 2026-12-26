@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             </entity-find-one>
             <!-- the switch is the organization's AccountingPolicy (R42) -->
             <if condition="preference == null || ec.resource.script('component://mr-mantle/service/mantle/ledger/OrganizationPolicies.js')
-                    .accounting('BOSS_WH_RETURNS').returnSettlementRequired == 'Y'"><return/></if>
+                    .accounting('BOSS_WH_RETURNS').returnSettlementRequired === 'Y'"><return/></if>
             <set field="loggedIn" from="!!ec.user.username"/>
             <if condition="!loggedIn"><script>ec.user.internalLoginUser("john.doe")</script></if>
             <service-call name="mantle.ledger.SetupServices.get#Preferences" disable-authz="true" out-map="current"

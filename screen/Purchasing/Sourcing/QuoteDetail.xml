@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'quote', recordId:orderId}"/>
             <entity-find-one entity-name="mantle.order.OrderContent" value-field="content" disable-authz="true"/>
-            <if condition="content?.orderId != orderId || !content?.contentLocation">
+            <if condition="(content?.orderId ?? null) !== orderId || !content?.contentLocation">
                 <return error="true" message="The file is not on quote ${orderId}"/></if>
             <!-- the supplier's quote shows its prices: only to a user who sees them (§2) -->
             <set field="can" from="purchasing.capabilities"/>
@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
             <set field="awards" from="awards?.awardState ? awards : {awardState:'open', awardText:'', awardRows:[]}"/>
             <set field="freightValue" from="{orderId:orderId, amount:(quote.lineRows.find((row) =&gt; !row.productId
-                    &amp;&amp; row.itemDescription == 'Freight estimate')?.unitAmount ?? null)}"/>
+                    &amp;&amp; row.itemDescription === 'Freight estimate')?.unitAmount ?? null)}"/>
         </if>
     </actions>
     <widgets>
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                     </container>
                     <container style="row items-center q-gutter-sm m-record-foot m-record-actions">
-                        <container-dialog id="QuoteAnswer" button-text="${primaryAction == 'answer' ? 'Record the answer' : 'Edit quote'}"
+                        <container-dialog id="QuoteAnswer" button-text="${primaryAction === 'answer' ? 'Record the answer' : 'Edit quote'}"
                                 icon="sym_o_edit_note" type="primary" width="720" title="Quote ${orderId} from ${quote.supplierName}"
                                 condition="primaryAction">
                             <!-- hemp: mr-boss:outline/SupplierQuote#eltsu -->
@@ -226,7 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-ref name="submitButton"/>
                                 </field-layout>
                             </form-single>
-                            <label type="p" style="text-caption m-muted" condition="primaryAction == 'answer'"
+                            <label type="p" style="text-caption m-muted" condition="primaryAction === 'answer'"
                                     text="Enter the prices on the lines; saving the answer marks the quote quoted by the supplier."/>
                         </container-dialog>
                     </container>

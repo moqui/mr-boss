@@ -79,8 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#Promotion"
                     in-map="{storePromotionId:storePromotionId, itemDescription:itemDescription, fromDate:(fromDate || null),
-                        thruDate:(thruDate || null), sequenceNum:(sequenceNum === '' ? null : sequenceNum), requireCode:(requireCode == 'Y' ? 'Y' : 'N'),
-                        freeGroundShipping:(freeGroundShipping == 'Y' ? 'Y' : 'N'), useLimitPerOrder:(useLimitPerOrder ?? ''),
+                        thruDate:(thruDate || null), sequenceNum:(sequenceNum === '' ? null : sequenceNum), requireCode:(requireCode === 'Y' ? 'Y' : 'N'),
+                        freeGroundShipping:(freeGroundShipping === 'Y' ? 'Y' : 'N'), useLimitPerOrder:(useLimitPerOrder ?? ''),
                         useLimitPerCustomer:(useLimitPerCustomer ?? ''), useLimitPerPromotion:(useLimitPerPromotion ?? ''),
                         changeReason:(changeReason || null), expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the promotion</message></if>
@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="addProducts" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromotionProducts"
-                    in-map="{storePromotionId:storePromotionId, productId:productId, excludeProduct:(excludeProduct == 'Y' ? 'Y' : 'N')}"/>
+                    in-map="{storePromotionId:storePromotionId, productId:productId, excludeProduct:(excludeProduct === 'Y' ? 'Y' : 'N')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the product</message></if>
         </actions>
         <default-response url="."><parameter name="storePromotionId"/></default-response>
@@ -145,7 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="usesPageMaxIndex" from="usesOut?.usesPageMaxIndex || 0"/>
             <set field="usesPageRangeLow" from="usesOut?.usesPageRangeLow || 0"/>
             <set field="usesPageRangeHigh" from="usesOut?.usesPageRangeHigh || 0"/>
-            <set field="captionText" from="[promotion.storeName, promotion.ruleText, promotion.requireCode == 'Y' ? ec.l10n.localize('Needs a code') : ec.l10n.localize('No code needed'),
+            <set field="captionText" from="[promotion.storeName, promotion.ruleText, promotion.requireCode === 'Y' ? ec.l10n.localize('Needs a code') : ec.l10n.localize('No code needed'),
                     [promotion.fromDateText, promotion.thruDateText].filter((part) =&gt; part).join(' to ')].filter((part) =&gt; part).join(' · ')"/>
             <set field="stateColor" from="promotion.current ? 'positive' : promotion.future ? 'info' : 'grey-7'"/>
             <set field="usesText" from="(usesOut?.useCount || 0) + ' uses on ' + (usesOut?.orderCount || 0) + ' orders'"/>
@@ -343,7 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="storePromotionId"><default-field><hidden/></default-field></field>
                                         <field name="parameterName"><default-field><hidden/></default-field></field>
                                         <field name="parameterValue">
-                                            <conditional-field condition="kind == 'boolean'" title="${parameterName}">
+                                            <conditional-field condition="kind === 'boolean'" title="${parameterName}">
                                                 <drop-down allow-empty="true"><option key="true" text="Yes"/><option key="false" text="No"/></drop-down>
                                             </conditional-field>
                                             <default-field title="${parameterName}" tooltip="${description}"><text-line size="20"/></default-field>

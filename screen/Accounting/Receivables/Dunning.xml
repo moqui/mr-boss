@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="resolveNotice" method="post">
         <actions>
             <service-call name="mantle.account.CollectionServices.resolve#DunningNotice" in-map="context" out-map="resolved"/>
-            <message type="success">Reminder settled as ${resolved.statusId == 'DntSent' ? 'sent' : 'failed'}</message>
+            <message type="success">Reminder settled as ${resolved.statusId === 'DntSent' ? 'sent' : 'failed'}</message>
         </actions>
         <default-response url=".">
             <parameter name="dunningRunId"/>
@@ -85,9 +85,9 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="runDetail"
                     transaction="force-new"
                     ignore-error="true"/>
-            <set field="runFound" from="!!runDetail?.run &amp;&amp; runDetail.run.organizationPartyId == organizationPartyId"/>
-            <set field="notices" from="runFound ? runDetail.notices.filter((row) =&gt; row.statusId != 'DntExcluded') : []"/>
-            <set field="leftOut" from="runFound ? runDetail.notices.filter((row) =&gt; row.statusId == 'DntExcluded') : []"/>
+            <set field="runFound" from="!!runDetail?.run &amp;&amp; runDetail.run.organizationPartyId === organizationPartyId"/>
+            <set field="notices" from="runFound ? runDetail.notices.filter((row) =&gt; row.statusId !== 'DntExcluded') : []"/>
+            <set field="leftOut" from="runFound ? runDetail.notices.filter((row) =&gt; row.statusId === 'DntExcluded') : []"/>
             <set field="waitingCount"
                     from="notices.filter((row) =&gt; ['DntPending', 'DntFailed'].includes(row.statusId)).length"/>
             <set field="sendOperationKey"
@@ -234,7 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="SettleNotice_${noticeSeqId}"
                                                     button-text="Settle"
-                                                    condition="runDetail.canSend &amp;&amp; statusId == 'DntSending'"
+                                                    condition="runDetail.canSend &amp;&amp; statusId === 'DntSending'"
                                                     title="Settle the reminder to ${customerName}"
                                                     width="480"
                                                     icon="sym_o_rule">

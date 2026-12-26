@@ -180,8 +180,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <dashboard min-width="140">
                             <number-card title="Rows" value="${batch.rowCount}" icon="sym_o_table_rows" size="sm"/>
-                            <number-card title="${batch.statusId == 'AisImported' ? 'Imported' : 'Ready'}"
-                                    value="${batch.statusId == 'AisImported' ? batch.importedCount : batch.readyCount}" icon="sym_o_check_circle" size="sm"/>
+                            <number-card title="${batch.statusId === 'AisImported' ? 'Imported' : 'Ready'}"
+                                    value="${batch.statusId === 'AisImported' ? batch.importedCount : batch.readyCount}" icon="sym_o_check_circle" size="sm"/>
                             <number-card title="Already recorded" value="${batch.skippedCount}" icon="sym_o_content_copy" size="sm"/>
                             <number-card title="Not imported" value="${batch.errorCount}" icon="sym_o_error" size="sm"/>
                         </dashboard>

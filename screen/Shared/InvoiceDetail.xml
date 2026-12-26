@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show template/InsightsRecord.xml: the record as the admitted datasets the viewer reads
         show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions><script><![CDATA[
         warehouseRoot = typeof appRoot !== 'undefined' && appRoot === 'Warehouse'
         purchasingRoot = typeof appRoot !== 'undefined' && appRoot === 'Purchasing'

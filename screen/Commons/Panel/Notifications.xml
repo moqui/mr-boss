@@ -101,8 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <set field="inboxEnumId" from="inboxEnumId == 'NinUpdates' ? 'NinUpdates' : 'NinNotifications'"/>
-        <set field="isUpdates" from="inboxEnumId == 'NinUpdates'"/>
+        <set field="inboxEnumId" from="inboxEnumId === 'NinUpdates' ? 'NinUpdates' : 'NinNotifications'"/>
+        <set field="isUpdates" from="inboxEnumId === 'NinUpdates'"/>
         <!-- a row's title posts openNotification (a left-aligned text link: the hidden-form-link button centers its text) -->
         <set field="openAction" from="sri.buildUrl('openNotification').path"/>
         <script><![CDATA[
@@ -179,7 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                             parameter-map="{inboxEnumId:inboxEnumId, reasonEnumId:'', appName:''}"/>
                 </widgets></section>
                 <section-iterate name="ReasonChips" list="reasonChips" entry="chip"><widgets>
-                    <section name="ReasonChipOn" condition="chip.id == reasonEnumId"><widgets>
+                    <section name="ReasonChipOn" condition="chip.id === reasonEnumId"><widgets>
                         <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label}${chip.count ? ' · ' + chip.count : ''}"
                                 dynamic-load-id="m-tray-notifications" parameter-map="{inboxEnumId:inboxEnumId, reasonEnumId:'', appName:appName}"/>
                     </widgets><fail-widgets>
@@ -188,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </fail-widgets></section>
                 </widgets></section-iterate>
                 <section-iterate name="AppChips" list="appChips" entry="chip"><widgets>
-                    <section name="AppChipOn" condition="chip.name == appName"><widgets>
+                    <section name="AppChipOn" condition="chip.name === appName"><widgets>
                         <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label}${chip.count ? ' · ' + chip.count : ''}"
                                 dynamic-load-id="m-tray-notifications" parameter-map="{inboxEnumId:inboxEnumId, reasonEnumId:reasonEnumId, appName:''}"/>
                     </widgets><fail-widgets>
@@ -280,7 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="NotificationGroup" condition="group.rows &amp;&amp; group.rows.length"><widgets>
                 <container style="row items-center q-mt-sm q-mb-xs">
                     <label type="span" text="${group.label}" style="text-subtitle2"/>
-                    <section name="UnreadCount" condition="group.key == 'unread'"><widgets>
+                    <section name="UnreadCount" condition="group.key === 'unread'"><widgets>
                         <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="primary">${group.rows.length}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(group.rows.length))}}]]></text></render-mode>
                     </widgets></section>
                 </container>
@@ -294,11 +294,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="caption"><default-field title="Summary"><display/></default-field></field>
                         <field name="reasonLabel"><default-field title="Reason"><display/></default-field></field>
                         <field name="actions"><default-field title="">
-                            <link url="snooze" link-type="hidden-form-link" text="Snooze 10 minutes" condition="unread &amp;&amp; topic == 'WorkEffortReminder'"
+                            <link url="snooze" link-type="hidden-form-link" text="Snooze 10 minutes" condition="unread &amp;&amp; topic === 'WorkEffortReminder'"
                                     parameter-map="{notificationMessageId:notificationMessageId, snoozeMinutes:10}"/>
-                            <link url="snooze" link-type="hidden-form-link" text="Snooze 1 hour" condition="unread &amp;&amp; topic == 'WorkEffortReminder'"
+                            <link url="snooze" link-type="hidden-form-link" text="Snooze 1 hour" condition="unread &amp;&amp; topic === 'WorkEffortReminder'"
                                     parameter-map="{notificationMessageId:notificationMessageId, snoozeMinutes:60}"/>
-                            <link url="snooze" link-type="hidden-form-link" text="Snooze to tomorrow" condition="unread &amp;&amp; topic == 'WorkEffortReminder'"
+                            <link url="snooze" link-type="hidden-form-link" text="Snooze to tomorrow" condition="unread &amp;&amp; topic === 'WorkEffortReminder'"
                                     parameter-map="{notificationMessageId:notificationMessageId, snoozeMinutes:1440}"/>
                             <link url="markRead" link-type="hidden-form-link" text="Mark read" condition="unread"
                                     parameter-map="{notificationMessageId:notificationMessageId}"/>
@@ -323,7 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="MarkReadAction" condition="row.unread"><widgets>
                             <render-mode><text type="qvt"><![CDATA[<q-item-section side class="q-pl-none"><q-badge rounded color="primary" class="q-mb-xs" style="padding: 4px;"></q-badge>]]></text><text type="tui" template="false">[]</text></render-mode>
                             <!-- a reminder snoozes from its row: 10 minutes, an hour, or to the same time tomorrow -->
-                            <section name="SnoozeAction" condition="row.topic == 'WorkEffortReminder'"><widgets>
+                            <section name="SnoozeAction" condition="row.topic === 'WorkEffortReminder'"><widgets>
                                 <button-menu text="" icon="sym_o_snooze" tooltip="Snooze">
                                     <link url="snooze" link-type="hidden-form-link" text="10 minutes" parameter-map="{notificationMessageId:row.notificationMessageId, snoozeMinutes:10}"/>
                                     <link url="snooze" link-type="hidden-form-link" text="1 hour" parameter-map="{notificationMessageId:row.notificationMessageId, snoozeMinutes:60}"/>

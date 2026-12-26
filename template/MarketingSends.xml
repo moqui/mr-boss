@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const asList = value =>
                     value == null || value === "" ? [] : Array.from(typeof value === "string" ? value.split(",") : value).filter(Boolean)
                 const given = ec.context
-                ec.context.putAll({audience: given.audienceForm == "Y" ? {listIds: asList(given.listIds), segmentIds: asList(given.segmentIds),
+                ec.context.putAll({audience: given.audienceForm === "Y" ? {listIds: asList(given.listIds), segmentIds: asList(given.segmentIds),
                     excludeListIds: asList(given.excludeListIds), excludeSegmentIds: asList(given.excludeSegmentIds)} : {}})
             ]]></script>
             <service-call name="mantle.marketing.CampaignSendServices.store#Send" out-map="stored"
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, action:(action || 'add'),
                         contentLocation:(contentLocation || null), assetLabel:(assetLabel || null),
                         campaignSendContentId:(campaignSendContentId || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${action == 'end' ? 'Attachment removed' : 'File attached'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${action === 'end' ? 'Attachment removed' : 'File attached'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.CampaignSendServices.test#Send" out-map="tested"
                     in-map="{campaignSendId:campaignSendId, toAddress:toAddress, note:(note || null),
                         campaignExperimentVariantId:(campaignExperimentVariantId || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="${tested?.statusId == 'MdsSent' ? 'success' : 'warning'}">Test to ${toAddress}: ${tested?.stateText}</message></if>
+            <if condition="!ec.message.hasError()"><message type="${tested?.statusId === 'MdsSent' ? 'success' : 'warning'}">Test to ${toAddress}: ${tested?.stateText}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -139,7 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.marketing.CampaignServices.decide#MarketingApproval" out-map="decided"
                     in-map="{targetKind:'send', targetId:campaignSendId, targetRevision:targetRevision, decision:decision, reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decision == 'approve' ? 'Approved' : 'Refused'}${decided?.selfApproval ? ' (self-approval)' : ''}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${decision === 'approve' ? 'Approved' : 'Refused'}${decided?.selfApproval ? ' (self-approval)' : ''}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -152,7 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.release#Send" out-map="released"
                     in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${released.resumed ? 'Resumed' : released.alreadyReleased ? 'Released already' : released.statusId == 'CsScheduled' ? 'Released for its schedule' : 'Released'}: ${released.recipientCount} recipients${released.selfDispatch ? ' (one-person team)' : ''}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${released.resumed ? 'Resumed' : released.alreadyReleased ? 'Released already' : released.statusId === 'CsScheduled' ? 'Released for its schedule' : 'Released'}: ${released.recipientCount} recipients${released.selfDispatch ? ' (one-person team)' : ''}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -192,7 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.CampaignSendServices.reconcile#Recipient" out-map="reconciled"
                     in-map="{campaignRecipientId:campaignRecipientId, outcome:outcome, providerReference:(providerReference || null),
                         evidenceText:(evidenceText || null), reason:(reason || null), expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Recorded: ${outcome == 'sent' ? 'sent' : outcome == 'failed' ? 'failed' : 'to be tried again'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">Recorded: ${outcome === 'sent' ? 'sent' : outcome === 'failed' ? 'failed' : 'to be tried again'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -206,7 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.CampaignSendServices.store#Experiment" out-map="stored"
                     in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, action:(action || 'store'),
                         samplePercent:(samplePercent || null), measureEnumId:(measureEnumId || null), observationHours:(observationHours || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${action == 'remove' ? 'Experiment removed' : 'Experiment saved'}${stored?.approvalEnded ? '; its approval ended: prepare and ask again' : ''}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${action === 'remove' ? 'Experiment removed' : 'Experiment saved'}${stored?.approvalEnded ? '; its approval ended: prepare and ask again' : ''}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

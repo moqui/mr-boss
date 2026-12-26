@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>
             <service-call name="mantle.facility.FacilityServices.store#FacilityLocation"
-                    in-map="{facilityId:facilityId, locationSeqId:locationSeqId, isNew:isNew == 'true',
+                    in-map="{facilityId:facilityId, locationSeqId:locationSeqId, isNew:isNew === 'true',
                         locationTypeEnumId:locationTypeEnumId, description:description, areaId:areaId, aisleId:aisleId,
                         sectionId:sectionId, levelId:levelId, positionId:positionId, capacity:capacity,
                         capacityUomId:capacityUomId, sequenceNum:sequenceNum, storageTypeEnumId:storageTypeEnumId,
@@ -88,14 +88,14 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Warehouse's tab: the Manufacturing context has its own Work center tab -->
-    <condition><expression>appRoot != 'Manufacturing'</expression></condition>
+    <condition><expression>appRoot !== 'Manufacturing'</expression></condition>
     <actions>
         <!-- the facility's locations and location types, read when the tab renders alone too -->
         <set field="recordFound" from="false"/>
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.FacilityServices.get#FacilityLocations"
                     in-map="{facilityId:facilityId, text:text, locationTypeEnumId:filterTypeEnumId,
-                        includeClosed:includeClosed == 'Y', pageIndex:pageIndex}"
+                        includeClosed:includeClosed === 'Y', pageIndex:pageIndex}"
                     out-map="context"
                     transaction="force-new"
                     ignore-error="true"/>

@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="moveDefaults" from="{moveOperationId: moveOperationId, moveFacilityId: moveFacilityId, moveStart: moveStart,
                 moveEnd: moveEnd}"/>
         <set field="decideDefaults" from="{decision: 'approve', operationKey: 'decide-' + ec.l10n.format(ec.user.nowTimestamp, 'yyyyMMddHHmmssSSS')}"/>
-        <set field="conflictLinkText" from="(showConflicts == 'Y' ? 'Hide conflicts' : 'Show conflicts') + ' (' + conflictRows.length + ')'"/>
+        <set field="conflictLinkText" from="(showConflicts === 'Y' ? 'Hide conflicts' : 'Show conflicts') + ' (' + conflictRows.length + ')'"/>
     </actions>
     <widgets>
         <section name="ScheduleTuiFound" condition="scheduleFound">
@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-single>
                     </container-dialog>
                     <link url="." text="${conflictLinkText}" link-type="anchor" icon="sym_o_warning"
-                            parameter-map="{plantId:plantId, fromDay:fromDay, days:days, showConflicts:showConflicts == 'Y' ? null : 'Y'}"/>
+                            parameter-map="{plantId:plantId, fromDay:fromDay, days:days, showConflicts:showConflicts === 'Y' ? null : 'Y'}"/>
                 </container>
                 <section-include name="MovePreview" location="component://mr-boss/template/ManufacturingSchedule.xml"/>
                 <section name="ScheduleTuiRequests" condition="requestRows.length">
@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <section name="ScheduleTuiConflicts" condition="showConflicts == 'Y'">
+                <section name="ScheduleTuiConflicts" condition="showConflicts === 'Y'">
                     <widgets>
                         <container-box>
                             <box-header title="Conflicts"/>

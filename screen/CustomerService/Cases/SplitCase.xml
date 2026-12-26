@@ -177,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="2. The new case"/>
                     <box-body>
                         <label type="p" style="text-caption m-muted"
-                                text="${splitPreview.startFrom == 'message' ? ec.resource.expand('Its clock starts $' + '{when}, when the earliest message chosen came in.', '', {when: splitPreview.startText})
+                                text="${splitPreview.startFrom === 'message' ? ec.resource.expand('Its clock starts $' + '{when}, when the earliest message chosen came in.', '', {when: splitPreview.startText})
                                     : ec.l10n.localize(can.caseManage ? 'No message is chosen: its clock starts when it is made, or at the start you give below with its reason.' : 'No message is chosen: its clock starts when it is made.')}"/>
                         <label type="p" style="text-caption m-muted" condition="splitPreview.chosenCount"
                                 text="${splitPreview.chosenCount} item(s) chosen."/>

@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="audienceListChoices" location="component://mr-boss/template/MarketingAudiences.xml"/>
     <actions>
         <set field="can" from="sales.capabilities"/>
-        <set field="statusFilter" from="statusId == 'all' ? null : (statusId || 'SalesOppOpen')"/>
+        <set field="statusFilter" from="statusId === 'all' ? null : (statusId || 'SalesOppOpen')"/>
         <if condition="can.anyRead">
             <service-call name="mantle.sales.OpportunityServices.find#Opportunities" out-map="found" transaction="force-new"
                     ignore-error="true"
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- impl-marketing P3: the bulk "Add to list (evidenced)" shown to a holder of MARKETING_AUDIENCE_EDIT (Mantle's request#Subscriptions
             checks it, the list's organization and each lead under the caller's Sales read) -->
         <set field="canRequestSubscriptions" from="!!ec.user.hasPermission('MARKETING_AUDIENCE_EDIT')"/>
-        <set field="filtered" from="!!(text || organizationPartyId || ownerPartyId || mine || teamPartyId || (statusId &amp;&amp; statusId != 'SalesOppOpen')
+        <set field="filtered" from="!!(text || organizationPartyId || ownerPartyId || mine || teamPartyId || (statusId &amp;&amp; statusId !== 'SalesOppOpen')
                 || dataSourceId || marketingCampaignId)"/>
         <set field="emptyText" from="filtered ? 'No lead matches these filters.' : 'No open leads' + (canEdit ? ' · Capture one with New lead.' : '.')"/>
         <!-- Sales follow-up 5: the list's own filters, posted with the batch, so the list keeps them after an assign -->
@@ -265,7 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions" align="right">
                                 <default-field title="">
                                     <container-dialog id="QualifyLead_${salesOpportunityId}" button-text="Qualify" icon="sym_o_verified"
-                                            title="Qualify ${opportunityName}" width="760" condition="canEdit &amp;&amp; statusId == 'SalesOppOpen'">
+                                            title="Qualify ${opportunityName}" width="760" condition="canEdit &amp;&amp; statusId === 'SalesOppOpen'">
                                         <section name="QualifyRow">
                                             <actions>
                                                 <set field="qualifyValues" from="{salesOpportunityId:salesOpportunityId, expectedRevision:revision,

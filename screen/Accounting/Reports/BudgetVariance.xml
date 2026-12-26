@@ -55,10 +55,10 @@ along with this software (see the LICENSE.md file). If not, see
                         text="Print"
                         icon="sym_o_print"
                         target-window="_blank"
-                        condition="budgetId &amp;&amp; !reportFailed &amp;&amp; sri.getRenderMode() != 'html-print'"/>
+                        condition="budgetId &amp;&amp; !reportFailed &amp;&amp; sri.getRenderMode() !== 'html-print'"/>
             </container>
         </container>
-        <section name="VarianceOptionsForm" condition="sri.getRenderMode() != 'html-print'">
+        <section name="VarianceOptionsForm" condition="sri.getRenderMode() !== 'html-print'">
             <widgets>
                 <!-- hemp: mr-boss:outline/BudgetControls#ewp7t -->
                 <form-single name="VarianceOptions" transition="." map="context">

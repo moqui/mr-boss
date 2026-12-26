@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="approveRun" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.approve#Run" in-map="context" out-map="approved"/>
-            <set field="approvedText" from="approved.isSelfApproved == 'Y' ? 'approved (self-approved)' : 'approved'"/>
+            <set field="approvedText" from="approved.isSelfApproved === 'Y' ? 'approved (self-approved)' : 'approved'"/>
             <message type="success">Payment run ${paymentRunId} ${approvedText}</message>
         </actions>
         <default-response url="."/>
@@ -210,10 +210,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     style="text-caption m-muted"
                                     condition="run.approvedByName"
                                     text="Approved by ${run.approvedByName}${
-                                        run.isSelfApproved == 'Y' ? ' (self-approved)' : ''}"/>
+                                        run.isSelfApproved === 'Y' ? ' (self-approved)' : ''}"/>
                             <label type="p"
                                     style="text-caption text-warning"
-                                    condition="run.statusId == 'PrunDraft' &amp;&amp; run.approvalVoidReason"
+                                    condition="run.statusId === 'PrunDraft' &amp;&amp; run.approvalVoidReason"
                                     text="Approval voided: ${run.approvalVoidReason}"/>
                             <label type="p"
                                     style="text-caption text-warning"
@@ -221,7 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     text="Suppliers whose bank account changed since they were last paid: ${run.changedBankCount}"/>
                             <label type="p"
                                     style="text-caption text-warning"
-                                    condition="run.statusId == 'PrunApproved' &amp;&amp; run.executionMessage"
+                                    condition="run.statusId === 'PrunApproved' &amp;&amp; run.executionMessage"
                                     text="Execution not finished: ${run.executionMessage}"/>
                             <label type="p"
                                     style="text-caption text-warning"
@@ -379,7 +379,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <number-card title="Left out" value="${run.excludedCount}"/>
                     <!-- People P27 (AC-23): payroll bills a reader without PAYROLL_VIEW sees as one amount, in the total to pay -->
                     <number-card title="Payroll" value="${run.payrollMaskedText}" condition="run.payrollMaskedText"/>
-                    <number-card title="Failed" value="${run.failedCount}" condition="run.statusId == 'PrunExecuted'"/>
+                    <number-card title="Failed" value="${run.failedCount}" condition="run.statusId === 'PrunExecuted'"/>
                 </dashboard>
                 <container-box>
                     <box-header title="Bills in the run"/>
@@ -569,7 +569,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     text="Put back"
                                                     link-type="hidden-form"
                                                     condition="runCapabilities.canSelect
-                                                        &amp;&amp; excludeReasonEnumId == 'PrxUser'"
+                                                        &amp;&amp; excludeReasonEnumId === 'PrxUser'"
                                                     parameter-map="Object.assign({paymentRunItemSeqId:paymentRunItemSeqId,
                                                         isSelected:'Y'}, runParameters)"/>
                                         </default-field>

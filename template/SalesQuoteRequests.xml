@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{requestId:requestId, requestRevision:requestRevision, requestItemSeqId:(requestItemSeqId || null),
                         productId:(productId || null), quantity:(quantity || null), description:(description ?? null),
                         requiredByDate:(requiredByDate || null), cancel:(cancel || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Line ${cancel == 'Y' ? 'removed' : 'saved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">Line ${cancel === 'Y' ? 'removed' : 'saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."><parameter name="requestId"/></error-response>

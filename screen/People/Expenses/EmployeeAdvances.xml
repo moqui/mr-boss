@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="hrEditor" from="!!caps.expenseManage"/>
         <set field="showing" from="['mine', 'decide', 'all'].includes(show) ? show : (canDecide ? 'decide' : (seesOthers ? 'all' : 'mine'))"/>
         <service-call name="mantle.humanres.ExpenseServices.find#Advances" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), stage:(stage || null), pageIndex:(pageIndex || 0)}"/>
+                in-map="{mine:(showing === 'mine'), toDecide:(showing === 'decide'), stage:(stage || null), pageIndex:(pageIndex || 0)}"/>
         <script>ec.message.clearErrors()</script>
         <service-call name="mantle.humanres.ExpenseServices.get#ClaimOptions" out-map="options" transaction="force-new" ignore-error="true"/>
         <script><![CDATA[
@@ -94,13 +94,13 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <container style="col-auto row q-gutter-sm">
                 <link url="." text="Request advance" icon="sym_o_add" link-type="anchor-button" btn-type="primary" parameter-map="{request:'Y'}"
-                        condition="request != 'Y' &amp;&amp; canRequest"/>
+                        condition="request !== 'Y' &amp;&amp; canRequest"/>
                 <link url="${claimsUrl}" text="Expense claims" icon="sym_o_receipt_long" link-type="anchor-button"
                         condition="claimsUrl"/>
             </container>
         </container>
 
-        <section name="RequestAdvance" condition="request == 'Y' &amp;&amp; canRequest">
+        <section name="RequestAdvance" condition="request === 'Y' &amp;&amp; canRequest">
             <widgets>
                 <container-box>
                     <box-header title="Request an advance"/>
@@ -254,8 +254,8 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </widgets>
                 </section>
-                <label type="p" style="q-pa-md m-muted" condition="!advances.length &amp;&amp; showing == 'decide'" text="No advance waits for your decision."/>
-                <label type="p" style="q-pa-md m-muted" condition="!advances.length &amp;&amp; showing != 'decide'"
+                <label type="p" style="q-pa-md m-muted" condition="!advances.length &amp;&amp; showing === 'decide'" text="No advance waits for your decision."/>
+                <label type="p" style="q-pa-md m-muted" condition="!advances.length &amp;&amp; showing !== 'decide'"
                         text="No advance yet: Request advance asks for cash ahead of your expenses."/>
             </box-body-nopad>
         </container-box>

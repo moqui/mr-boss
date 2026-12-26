@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="historyList" from="found?.history || []"/>
         <set field="policyValues" from="Object.assign({selfApprovalAllowed: 'N', managerRequired: 'Y', visitorKeys: 'N'}, policy || {},
                 {organizationPartyId: organizationPartyId, expectedPolicyId: policy?.marketingPolicyId || '', changeReason: null})"/>
-        <if condition="previewing == 'Y' &amp;&amp; organizationPartyId">
+        <if condition="previewing === 'Y' &amp;&amp; organizationPartyId">
             <service-call name="mantle.marketing.CampaignServices.preview#MarketingPolicy" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:organizationPartyId, selfApprovalAllowed:(ec.context.selfApprovalAllowed || null),
                         managerRequired:(ec.context.managerRequired || null), currencyUomId:(ec.context.currencyUomId || null)}"/>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="What a change would do"/>
                     <box-body>
                         <!-- hemp: mr-boss:outline/MarketingSettings#esnkz -->
-                        <form-single name="PolicyPreviewChoice" transition="." map="Object.assign({}, policyValues, ec.context.previewing == 'Y' ? {
+                        <form-single name="PolicyPreviewChoice" transition="." map="Object.assign({}, policyValues, ec.context.previewing === 'Y' ? {
                                 selfApprovalAllowed: ec.context.selfApprovalAllowed, managerRequired: ec.context.managerRequired,
                                 currencyUomId: ec.context.currencyUomId} : {})">
                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>

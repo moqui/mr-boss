@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.ReturnPolicyServices.submit#CustomerReturn" out-map="submitted"
                     in-map="{operationKey:operationKey, orderId:orderId, lineList:(linesText ? JSON.parse(linesText) : []),
                         customerReference:(customerReference || null), requestId:(requestId || null),
-                        exceptionReason:(exceptionReason || null), draft:(draft == 'Y'),
+                        exceptionReason:(exceptionReason || null), draft:(draft === 'Y'),
                         carrierPartyId:(carrierPartyId || null), shipmentMethodEnumId:(shipmentMethodEnumId || null)}"/>
             <set field="returnId" from="submitted.returnId"/>
             <message type="success">Return ${returnId}: ${submitted.outcomeText}</message>
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="asked" from="linesText ? JSON.parse(linesText) : []"/>
         <!-- each returnable line with what was asked of it -->
         <set field="lineValues" from="(prepared.lineRows || []).filter((row) =&gt; row.returnable).map((row) =&gt; {
-                const line = asked.find((entry) =&gt; entry.orderItemSeqId == row.orderItemSeqId) || {};
+                const line = asked.find((entry) =&gt; entry.orderItemSeqId === row.orderItemSeqId) || {};
                 return Object.assign({}, row, {quantity: line.quantity || '', returnReasonEnumId: line.returnReasonEnumId || 'RrsnDefective',
                     returnResponseEnumId: line.returnResponseEnumId || 'RrspCredit'}) })"/>
         <set field="closedLines" from="(prepared.lineRows || []).filter((row) =&gt; !row.returnable)"/>
@@ -247,7 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="requestedQuantity"/><field-ref name="exceptionText"/></column>
                                     </columns>
                                 </form-list>
-                                <section name="ReturnRequestShown" condition="preview.outcome != 'NotEligible'"><widgets>
+                                <section name="ReturnRequestShown" condition="preview.outcome !== 'NotEligible'"><widgets>
                                     <!-- hemp: mr-boss:outline/ServiceReturns#e8i2p -->
                                     <form-single name="ReturnRequest" transition="submitReturn" map="requestValues">
                                         <field name="customerPartyId"><default-field><hidden/></default-field></field>
@@ -284,7 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </drop-down>
                                             </default-field>
                                         </field>
-                                        <field name="exceptionReason" hide="preview.outcome != 'ExceptionRequired'">
+                                        <field name="exceptionReason" hide="preview.outcome !== 'ExceptionRequired'">
                                             <default-field title="Why an exception" tooltip="Sent to the return exception approvers">
                                                 <text-line size="50"/>
                                             </default-field>

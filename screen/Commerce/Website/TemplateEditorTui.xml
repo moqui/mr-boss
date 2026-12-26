@@ -39,9 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.public.ThemeServices.change#ThemeFile" out-map="changed"
                     in-map="{themeId:themeId, expectedRevision:expectedRevision, operation:operation, path:operationPath, toPath:(toPath || null),
-                        confirmDependents:(confirmDependents == 'Y'), changeReason:(changeReason || null)}"/>
+                        confirmDependents:(confirmDependents === 'Y'), changeReason:(changeReason || null)}"/>
             <if condition="!ec.message.hasError()">
-                <set field="path" from="operation == 'remove' ? null : operation == 'rename' ? toPath : operationPath"/>
+                <set field="path" from="operation === 'remove' ? null : operation === 'rename' ? toPath : operationPath"/>
                 <message type="success">Done: ${operation} ${operationPath}.</message>
             </if>
         </actions>

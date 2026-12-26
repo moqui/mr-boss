@@ -44,8 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.PurchaseServices.decide#SupplierApproval" out-map="decided"
                     in-map="{organizationPartyId:organizationPartyId, supplierPartyId:vendorPartyId,
                         sourceRevision:sourceRevision || null, decision:decision, reason:reason}"/>
-            <message type="success">${decided.approvalStatusId == 'SupaApproved' ? 'Approved'
-                    : decided.approvalStatusId == 'SupaRejected' ? 'Refused' : 'Approved; waiting for the next step'}</message>
+            <message type="success">${decided.approvalStatusId === 'SupaApproved' ? 'Approved'
+                    : decided.approvalStatusId === 'SupaRejected' ? 'Refused' : 'Approved; waiting for the next step'}</message>
         </actions>
         <default-response url=".">
             <parameter name="vendorPartyId"/>
@@ -70,13 +70,13 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="PurchasingSupplierApproval" condition="appRoot == 'Purchasing'">
+        <section name="PurchasingSupplierApproval" condition="appRoot === 'Purchasing'">
             <actions>
                 <set field="approvalStatusId" from="profile?.approvalStatusId || null"/>
-                <set field="canSubmit" from="!!purchasingCapabilities?.profileEdit &amp;&amp; approvalStatusId != 'SupaApproved'
-                        &amp;&amp; approvalStatusId != 'SupaPending'"/>
-                <set field="canSuspend" from="!!purchasingCapabilities?.profileEdit &amp;&amp; approvalStatusId != 'SupaSuspended'"/>
-                <set field="canDecide" from="!!purchasingCapabilities?.approve &amp;&amp; approvalStatusId == 'SupaPending'"/>
+                <set field="canSubmit" from="!!purchasingCapabilities?.profileEdit &amp;&amp; approvalStatusId !== 'SupaApproved'
+                        &amp;&amp; approvalStatusId !== 'SupaPending'"/>
+                <set field="canSuspend" from="!!purchasingCapabilities?.profileEdit &amp;&amp; approvalStatusId !== 'SupaSuspended'"/>
+                <set field="canDecide" from="!!purchasingCapabilities?.approve &amp;&amp; approvalStatusId === 'SupaPending'"/>
                 <set field="decideValue" from="{vendorPartyId:vendorPartyId, organizationPartyId:organizationPartyId,
                         sourceRevision:String((profileRows || []).length)}"/>
                 <set field="approvalScope" from="{vendorPartyId:vendorPartyId, organizationPartyId:organizationPartyId}"/>

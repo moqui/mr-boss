@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveChange" method="post">
         <actions>
             <!-- impl-sales P14: in Sales the change or the order is Sales' (check#Record); Mantle checks who may file it -->
-            <if condition="appRoot == 'Sales'"><then>
+            <if condition="appRoot === 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:(requestId ? 'orderChange' : 'order'), recordId:(requestId || orderId)}"/>
             </then><else-if condition="requestId">
@@ -60,9 +60,9 @@ along with this software (see the LICENSE.md file). If not, see
                 </if>
             </else></if>
             <!-- a line names an order line, or (impl-sales P14) a new line's product; a charge its type, amount and what it is for -->
-            <set field="lines" from="orderChangeKindEnumId == 'OckCharge' ? [{itemTypeEnumId:(itemTypeEnumId || null),
+            <set field="lines" from="orderChangeKindEnumId === 'OckCharge' ? [{itemTypeEnumId:(itemTypeEnumId || null),
                     itemDescription:(itemDescription || null), proposedUnitAmount:(proposedUnitAmount || null)}] :
-                    orderItemSeqId || (orderChangeKindEnumId == 'OckQuantity' &amp;&amp; productId) ? [{orderItemSeqId:(orderItemSeqId || null), productId:(productId || null),
+                    orderItemSeqId || (orderChangeKindEnumId === 'OckQuantity' &amp;&amp; productId) ? [{orderItemSeqId:(orderItemSeqId || null), productId:(productId || null),
                     quantity:(quantity || null), proposedUnitAmount:(proposedUnitAmount || null),
                     requiredByDate:(requiredByDate || null), pickExceptionId:(pickExceptionId || null)}] : []"/>
             <service-call name="mantle.order.OrderChangeServices.save#OrderChange" out-map="saved"
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/OrderChange#ecqie -->
     <transition name="decideChange" method="post">
         <actions>
-            <if condition="appRoot == 'Sales'"><then>
+            <if condition="appRoot === 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'orderChange', recordId:requestId}"/>
             </then><else>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{requestId:requestId, sourceRevision:(sourceRevision || null), decision:decision, reason:(reason || null),
                         operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${decision == 'refuse' ? ec.resource.expand('Order change $' + '{requestId} is refused', '', {requestId: requestId})
+                <message type="success">${decision === 'refuse' ? ec.resource.expand('Order change $' + '{requestId} is refused', '', {requestId: requestId})
                         : decided.complete ? ec.resource.expand('Order change $' + '{requestId} is approved', '', {requestId: requestId})
                         : ec.resource.expand('Your approval of order change $' + '{requestId} is kept; another approver decides the rest', '', {requestId: requestId})}</message></if>
         </actions>
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/OrderChange#eqjy7 -->
     <transition name="applyChange" method="post">
         <actions>
-            <if condition="appRoot == 'Sales'"><then>
+            <if condition="appRoot === 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'orderChange', recordId:requestId}"/>
             </then><else>
@@ -123,7 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/OrderChange#ewyy2 -->
     <transition name="withdrawChange" method="post">
         <actions>
-            <if condition="appRoot == 'Sales'"><then>
+            <if condition="appRoot === 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'orderChange', recordId:requestId}"/>
             </then><else>
@@ -139,7 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/OrderChange#ewxoa -->
     <transition name="sendChangeConfirmation" method="post">
         <actions>
-            <if condition="appRoot == 'Sales'"><then>
+            <if condition="appRoot === 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'orderChange', recordId:requestId}"/>
             </then><else>
@@ -159,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/OrderChange#ewxoa -->
     <transition name="appliedFile" read-only="true" method="get">
         <actions>
-            <if condition="appRoot == 'Sales'"><then>
+            <if condition="appRoot === 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'orderChange', recordId:requestId}"/>
             </then><else>
@@ -184,9 +184,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="impact" from="null"/>
         <set field="newOrder" from="null"/>
         <!-- impl-sales P14: Sales' context checks the change or the order with Sales' check#Record (Sales.js recordKinds) -->
-        <set field="recordCheck" from="appRoot == 'Sales' ? 'ironstone.sales.ContextServices.check#Record'
+        <set field="recordCheck" from="appRoot === 'Sales' ? 'ironstone.sales.ContextServices.check#Record'
                 : 'ironstone.customerservice.AccessServices.check#Record'"/>
-        <set field="contextRoot" from="appRoot == 'CustomerService' || appRoot == 'Sales'"/>
+        <set field="contextRoot" from="appRoot === 'CustomerService' || appRoot === 'Sales'"/>
         <if condition="contextRoot &amp;&amp; requestId"><then>
             <script>ec.message.pushErrors()
                 try { checked = ec.service.sync().name(recordCheck).parameters({appRoot: appRoot, recordType: 'orderChange', recordId: requestId})
@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
         </then><else-if condition="contextRoot &amp;&amp; orderId">
             <script>ec.message.pushErrors()
                 try { checked = ec.service.sync().name(recordCheck).parameters({appRoot: appRoot, recordType: 'order', recordId: orderId,
-                        capability: appRoot == 'Sales' ? null : 'orderChangeRequest'}).requireNewTransaction(true).call() } catch (error) { checked = null }
+                        capability: appRoot === 'Sales' ? null : 'orderChangeRequest'}).requireNewTransaction(true).call() } catch (error) { checked = null }
                 finally { ec.message.clearErrors(); ec.message.popErrors() }</script>
             <set field="newOrder" from="checked?.recordId ? checked : null"/>
         </else-if></if>
@@ -215,7 +215,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="stateColors" from="{requested: 'info', needsInfo: 'warning', approved: 'positive', applied: 'positive',
                 rejected: 'negative', cancelled: 'grey-7', stale: 'warning'}"/>
         <set field="orderLink" from="sharedLinks?.['Orders/OrderDetail']"/>
-        <set field="salesRoot" from="appRoot == 'Sales'"/>
+        <set field="salesRoot" from="appRoot === 'Sales'"/>
         <set field="changesLink" from="sharedLinks?.['Orders/OrderChanges']"/>
         <set field="caseLink" from="sharedLinks?.['Cases/CaseDetail']"/>
         <set field="proposeValue" from="newOrder ? {orderId:orderId, caseRequestId:caseRequestId || '', orderItemSeqId:orderItemSeqId || '',
@@ -389,7 +389,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-center q-gutter-xs m-record-actions">
                         <container-dialog id="OrderChangeDecide" button-text="Decide" icon="sym_o_approval" type="primary"
                                 title="Decide order change ${requestId}" width="560"
-                                condition="change.state == 'requested' &amp;&amp; change.actions.decide.allowed">
+                                condition="change.state === 'requested' &amp;&amp; change.actions.decide.allowed">
                             <!-- hemp: mr-boss:outline/OrderChange#ecqie -->
                             <form-single name="ChangeDecision" transition="decideChange" map="decideValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
@@ -410,7 +410,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="OrderChangeApply" button-text="Apply" icon="sym_o_published_with_changes" type="primary"
                                 title="Apply order change ${requestId}" width="560"
-                                condition="change.state == 'approved' &amp;&amp; change.actions.apply.allowed">
+                                condition="change.state === 'approved' &amp;&amp; change.actions.apply.allowed">
                             <!-- hemp: mr-boss:outline/OrderChange#eqjy7 -->
                             <form-single name="ApplyChange" transition="applyChange" map="applyValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
@@ -520,7 +520,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body>
                                 <label type="p" text="${change.reason || 'No reason was given.'}"/>
                                 <label type="p" style="text-caption m-muted" text="${['Revision of ' + change.revisionText,
-                                        'made against order revision ' + change.expectedOrderRevision + (change.orderRevision != change.expectedOrderRevision
+                                        'made against order revision ' + change.expectedOrderRevision + (change.orderRevision !== change.expectedOrderRevision
                                             ? ' (the order is at ' + change.orderRevision + ' now)' : ''),
                                         change.customerConsentRef ? 'customer consent: ' + change.customerConsentRef : '',
                                         change.appliedText ? 'applied ' + change.appliedText : ''].filter(Boolean).join(' · ')}"/>

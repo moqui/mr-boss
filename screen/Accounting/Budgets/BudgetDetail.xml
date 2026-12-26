@@ -89,9 +89,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.other.BudgetServices.decide#BudgetRevision"
                     in-map="{budgetId:budgetId, approvalId:approvalId, decision:decision, changeReason:changeReason}"
                     out-map="decided"/>
-            <if condition="decision == 'withdraw'"><then>
+            <if condition="decision === 'withdraw'"><then>
                 <message type="success">The revision of budget ${budgetId} is withdrawn</message>
-            </then><else-if condition="decision == 'refuse'">
+            </then><else-if condition="decision === 'refuse'">
                 <message type="success">The revision of budget ${budgetId} is refused</message>
             </else-if><else-if condition="decided.waiting">
                 <message type="info">Approved; the revision of budget ${budgetId} waits for another approver</message>
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storeParty" method="post">
         <actions>
             <service-call name="mantle.other.BudgetServices.store#BudgetParty"
-                    in-map="{budgetId:budgetId, partyId:partyId, roleTypeId:roleTypeId, remove:remove == 'true'}"/>
+                    in-map="{budgetId:budgetId, partyId:partyId, roleTypeId:roleTypeId, remove:remove === 'true'}"/>
         </actions>
         <default-response url=".">
             <parameter name="budgetId"/>
@@ -136,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:organizationPartyId, budgetId:budgetId}" out-map="detail"/>
             <set field="files" from="ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')"/>
             <set field="content" from="detail.recordFound ? files.one('mantle.other.budget.Budget',budgetId,budgetContentId) : null"/>
-            <if condition="content?.contentTypeEnumId != 'BctApprovedDocument' || content.isImmutable != 'Y'">
+            <if condition="content?.contentTypeEnumId !== 'BctApprovedDocument' || content.isImmutable !== 'Y'">
                 <return error="true" message="The budget's PDF is not available"/></if>
             <script>ec.web.sendBytesResponse(files.bytes('mantle.other.budget.Budget',budgetId,budgetContentId,'approved-budget'),
                 'application/pdf', false, 'Budget-' + budgetId + '-' + content.recordRevision + '.pdf')</script>
@@ -293,7 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Budget variance"
                                         icon="sym_o_query_stats"
                                         link-type="anchor"
-                                        condition="budget.statusId != 'BudgetDraft' &amp;&amp; budget.statusId"
+                                        condition="budget.statusId !== 'BudgetDraft' &amp;&amp; budget.statusId"
                                         parameter-map="budgetParameters"/>
                                 <container-dialog id="AddParty" type="default"
                                         button-text="Add party"

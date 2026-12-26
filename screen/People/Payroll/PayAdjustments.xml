@@ -37,10 +37,10 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.store#Adjustment" out-map="stored"
                     in-map="{partyRelationshipId:(partyRelationshipId || null), inputTypeEnumId:(inputTypeEnumId || null),
-                        payrollComponentId:(payrollComponentId || null), employeeAdvanceId:(inputTypeEnumId == 'PitAdvanceRecovery' ? employeeAdvanceId || null : null),
+                        payrollComponentId:(payrollComponentId || null), employeeAdvanceId:(inputTypeEnumId === 'PitAdvanceRecovery' ? employeeAdvanceId || null : null),
                         inputDate:(inputDate || null),
-                        amount:(correctionOfInputId ? (differenceOf == 'amount' ? difference || null : null) : amount || null),
-                        quantity:(correctionOfInputId ? (differenceOf == 'quantity' ? difference || null : null) : null), recurThruDate:(recurThruDate || null),
+                        amount:(correctionOfInputId ? (differenceOf === 'amount' ? difference || null : null) : amount || null),
+                        quantity:(correctionOfInputId ? (differenceOf === 'quantity' ? difference || null : null) : null), recurThruDate:(recurThruDate || null),
                         correctionOfInputId:(correctionOfInputId || null), reason:(reason || null), evidence:(evidence || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${stored.inputCount > 1 ? stored.inputCount + ' adjustments made' : 'Adjustment made'}; it waits for a payroll approver</message></if>
@@ -53,9 +53,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="changeAdjustment" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.store#Adjustment"
-                    in-map="{payrollInputId:payrollInputId, expectedRevision:(expectedRevision || null), void:(withdraw == 'true'),
+                    in-map="{payrollInputId:payrollInputId, expectedRevision:(expectedRevision || null), void:(withdraw === 'true'),
                         amount:(amount || null), quantity:(quantity || null), reason:(reason || null), evidence:(evidence || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${withdraw == 'true' ? 'Adjustment withdrawn' : 'Adjustment changed; it waits for approval again'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${withdraw === 'true' ? 'Adjustment withdrawn' : 'Adjustment changed; it waits for approval again'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.decide#Adjustment"
                     in-map="{payrollInputId:payrollInputId, decision:decision, reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decision == 'refuse' ? 'Adjustment refused' : 'Adjustment approved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${decision === 'refuse' ? 'Adjustment refused' : 'Adjustment approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="show"/></default-response>
         <error-response url="."><parameter name="show"/></error-response>
@@ -255,7 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                                 <form-list name="AdjustmentList" list="adjustmentRows" skip-form="true" paginate="true">
-                                    <row-selection id-field="payrollInputId" parameter="selectedIds" list-mode="true" condition="showing == 'decide'">
+                                    <row-selection id-field="payrollInputId" parameter="selectedIds" list-mode="true" condition="showing === 'decide'">
                                         <action><!-- hemp: mr-boss:outline/PayrollInputs#eegwp --><form-single name="ApproveSelected" transition="approveSelected" recent-auth="true">
                                             <field name="show" from="'decide'"><default-field><hidden/></default-field></field>
                                             <field name="submitButton"><default-field title="Approve selected"><submit icon="sym_o_done_all"
@@ -352,7 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets>
                         </section>
                         <label type="p" style="q-pa-md m-muted" condition="!adjustmentRows.length"
-                                text="${showing == 'decide' ? 'No adjustment waits for your decision.' : 'No adjustment matches.' + (canEdit ? ' New adjustment pays an earning or a deduction once or each period.' : '')}"/>
+                                text="${showing === 'decide' ? 'No adjustment waits for your decision.' : 'No adjustment matches.' + (canEdit ? ' New adjustment pays an earning or a deduction once or each period.' : '')}"/>
                     </box-body-nopad>
                 </container-box>
             </widgets>

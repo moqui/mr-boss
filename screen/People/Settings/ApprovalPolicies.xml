@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
                         subjectPartyId:(employeePartyId ?? null), sequenceNum:(sequenceNum ?? null),
                         approverRoleEnumId:(approverRoleEnumId || null), approverPartyId:(approverPartyId ?? null),
                         alternatePartyId:(alternatePartyId ?? null), description:(description ?? null), fromDate:(fromDate || null),
-                        thruDate:(thruDate || (endRule == 'Y' ? ec.user.nowTimestamp : null)), changeReason:(changeReason || null), expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endRule == 'Y' ? 'Rule ended' : 'Rule saved'}</message></if>
+                        thruDate:(thruDate || (endRule === 'Y' ? ec.user.nowTimestamp : null)), changeReason:(changeReason || null), expectedRevision:(expectedRevision || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${endRule === 'Y' ? 'Rule ended' : 'Rule saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.configure">
             <service-call name="mantle.humanres.PeopleApprovalServices.find#Policies" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null), approvalKindEnumId:(approvalKindEnumId || null),
-                        includeEnded:(includeEnded == 'Y'), pageIndex:(pageIndex || 0)}"/>
+                        includeEnded:(includeEnded === 'Y'), pageIndex:(pageIndex || 0)}"/>
             <script>ec.message.clearErrors()</script>
             <if condition="preview &amp;&amp; organizationPartyId">
                 <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->

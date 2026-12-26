@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                         assetId:(bookingAssetId || null), workEffortAssetAssignId:workEffortAssetAssignId, decision:decision, reason:reason, expectedStatusId:expectedStatusId,
                         expectedFromDate:expectedFromDate, expectedThruDate:expectedThruDate}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${decided.resourceName}: ${decision == 'approve' ? 'booking approved' : 'booking denied'}</message>
+                <message type="success">${decided.resourceName}: ${decision === 'approve' ? 'booking approved' : 'booking denied'}</message>
             </if>
         </actions>
         <default-response url="."/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <return error="true" message="Deciding a booking needs the booking approval permission"/>
             </if>
             <service-call name="mantle.work.ResourceBookingServices.decide#ResourceBookings" out-map="decided"
-                    in-map="{bookingList:(bookingKeys == null ? [] : (typeof bookingKeys == 'string' ? bookingKeys.split(',') : Array.from(bookingKeys))), decision:decision, reason:reason}"/>
+                    in-map="{bookingList:(bookingKeys == null ? [] : (typeof bookingKeys === 'string' ? bookingKeys.split(',') : Array.from(bookingKeys))), decision:decision, reason:reason}"/>
             <if condition="!ec.message.hasError()">
                 <message type="${decided.failedCount ? 'warning' : 'success'}">${decided.decidedCount} decided${decided.failedCount ? '; ' + decided.failedCount + ' not: ' + decided.resultList.filter(row => !row.ok).map(row => row.message).join('; ') : ''}</message>
             </if>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script>ec.message.clearErrors()</script>
         <set field="requestsAvailable" from="requestList != null"/>
         <set field="requestList" from="requestList || []"/>
-        <set field="waiting" from="!status || status == 'requested'"/>
+        <set field="waiting" from="!status || status === 'requested'"/>
         <set field="decidable" from="waiting &amp;&amp; requestList.some(row => row.canDecide)"/>
         <!-- last: a service is not run while the request has an error -->
         <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(bookingRange)</script>

@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="The history is not available for these choices." type="p" condition="!reportFound"/>
         <section name="HistoryReportSection" condition="reportFound">
             <widgets>
-                <label text="${report.dateBasis == 'document' ? 'Expected' : 'Received or shipped'} from ${report.fromDay}
+                <label text="${report.dateBasis === 'document' ? 'Expected' : 'Received or shipped'} from ${report.fromDay}
                     through ${report.thruDay}." type="p" style="text-caption m-muted"/>
                 <label text="More documents match than one report reads; the rows and totals shown are a part of them. Narrow
                     the period, facility or product." type="p" style="text-warning" condition="!report.complete"/>

@@ -36,8 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
                         productionRunLineId:productionRunLineId || null, productId:productId || null,
                         quantity:quantity || null, routingOperationWorkEffortId:routingOperationWorkEffortId || null,
                         sourceFacilityId:sourceFacilityId || null, instructionText:instructionText || null,
-                        remove:remove == 'true', clearEmpty:clearEmpty == 'true'}"/>
-            <script>if (!ec.message.hasError()) ec.message.addMessage(remove == 'true' ? ec.l10n.localize('Material line removed')
+                        remove:remove === 'true', clearEmpty:clearEmpty === 'true'}"/>
+            <script>if (!ec.message.hasError()) ec.message.addMessage(remove === 'true' ? ec.l10n.localize('Material line removed')
                     : productionRunLineId ? ec.l10n.localize('Material line saved') : ec.l10n.localize('Material line added'), 'success')</script>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>

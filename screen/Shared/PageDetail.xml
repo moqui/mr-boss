@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <script>ec.message.clearErrors()</script>
         <!-- a page of the registration's app only (Commerce's pages under Commerce, the landing pages under Marketing) -->
-        <set field="sitePage" from="pagesContext.app &amp;&amp; pageFound?.pages?.[0]?.app == pagesContext.pageApp ? pageFound.pages[0] : null"/>
+        <set field="sitePage" from="pagesContext.app &amp;&amp; (pageFound?.pages?.[0]?.app ?? null) === pagesContext.pageApp ? pageFound.pages[0] : null"/>
         <set field="recordFound" from="!!sitePage"/>
     </always-actions>
     <subscreens default-item="PageContent" always-use-full-path="true"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="pagesContext.review">
                 <script>ec.service.sync().name(pagesContext.review.decideService).parameters({targetKind:pagesContext.review.targetKind,
                     targetId:sitePageId, targetRevision:(targetRevision || null), decision:decision, reason:(reason || null)}).call()</script>
-                <if condition="!ec.message.hasError()"><message type="success">${decision == 'approve' ? 'Approved at this version' : 'Refused'}</message></if>
+                <if condition="!ec.message.hasError()"><message type="success">${decision === 'approve' ? 'Approved at this version' : 'Refused'}</message></if>
                 <else><message type="danger">This page has no review here</message></else>
             </if>
         </actions>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <set field="captionText" from="[sitePage.siteName, sitePage.locale, sitePage.roleText ? sitePage.roleText + ' policy' : null,
                     sitePage.templateKey ? 'template ' + sitePage.templateKey : null].filter((part) =&gt; part).join(' · ')"/>
-            <set field="publicationText" from="sitePage.state == 'published' ? 'Version ' + sitePage.versionShort + ' since ' + sitePage.fromDateText
+            <set field="publicationText" from="sitePage.state === 'published' ? 'Version ' + sitePage.versionShort + ' since ' + sitePage.fromDateText
                     + (sitePage.thruDateText ? ' until ' + sitePage.thruDateText : '') : ''"/>
         </if>
     </actions>
@@ -132,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions">
                         <link url="${sitePage.publicUrl}" url-type="plain" text="View the live page" icon="sym_o_open_in_new" link-type="anchor"
-                                target-window="_blank" condition="sitePage.state == 'published' &amp;&amp; sitePage.publicUrl"/>
+                                target-window="_blank" condition="sitePage.state === 'published' &amp;&amp; sitePage.publicUrl"/>
                         <container-dialog id="RequestReviewDialog" button-text="Request review" icon="sym_o_rate_review" width="520"
                                 title="Request a review of ${sitePage.title}" condition="pageReview &amp;&amp; reviewCan.canRequest">
                             <label type="p" style="text-caption m-muted" text="An approver of the organization is notified and may approve version ${pageReview.versionShort}. Publishing stays yours: it does not wait for the review."/>

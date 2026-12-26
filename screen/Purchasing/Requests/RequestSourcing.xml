@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="Object.assign({operationKey: operationKey}, convertIn)"/>
             <script><![CDATA[
                 if (converted?.results) {
-                    const failed = converted.results.filter((row) => row.resultStatus == 'FAILED')
-                    const made = converted.results.filter((row) => row.resultStatus == 'CREATED').map((row) => row.orderId)
+                    const failed = converted.results.filter((row) => row.resultStatus === 'FAILED')
+                    const made = converted.results.filter((row) => row.resultStatus === 'CREATED').map((row) => row.orderId)
                     ec.message.addMessage((made.length ? 'Made draft purchase order' + (made.length > 1 ? 's ' : ' ') + made.join(', ') : 'No new purchase order')
                         + (failed.length ? '; ' + failed.length + ' group' + (failed.length > 1 ? 's' : '') + ' failed: '
                             + failed.map((row) => (row.supplierName || 'no supplier') + ' (' + row.errorCode + ')').join(', ') : ''),
@@ -96,18 +96,18 @@ along with this software (see the LICENSE.md file). If not, see
                         operationKey:operationKey}" transaction="force-new" ignore-error="true"/>
         </if>
         <set field="demandRows" from="(sourcing?.demandRows || []).map((row) =&gt; Object.assign({}, row, {
-                stateColor: row.state == 'READY' ? 'primary' : row.state == 'EXISTING' ? 'positive' : 'negative',
-                stateText: row.state == 'READY' ? 'Ready' : row.state == 'EXISTING' ? 'Sourced' : row.state.replace(/_/g, ' ').toLowerCase()}))"/>
+                stateColor: row.state === 'READY' ? 'primary' : row.state === 'EXISTING' ? 'positive' : 'negative',
+                stateText: row.state === 'READY' ? 'Ready' : row.state === 'EXISTING' ? 'Sourced' : row.state.replace(/_/g, ' ').toLowerCase()}))"/>
         <set field="groupRows" from="(sourcing?.groupRows || []).map((row) =&gt; Object.assign({}, row, {
                 linesText: row.requestItemKeys.join(', '),
-                routeText: row.route == 'dropship' ? 'Drop-ship' : 'Purchase order',
-                resultColor: row.resultStatus == 'READY' ? 'primary' : row.resultStatus == 'FAILED' ? 'negative' : 'positive',
-                resultText: row.resultStatus == 'READY' ? 'Ready' : row.resultStatus == 'EXISTING' ? 'Made'
+                routeText: row.route === 'dropship' ? 'Drop-ship' : 'Purchase order',
+                resultColor: row.resultStatus === 'READY' ? 'primary' : row.resultStatus === 'FAILED' ? 'negative' : 'positive',
+                resultText: row.resultStatus === 'READY' ? 'Ready' : row.resultStatus === 'EXISTING' ? 'Made'
                     : (row.errorCode || 'Failed').replace(/_/g, ' ').toLowerCase()}))"/>
         <set field="convertKeys" from="demandRows.filter((row) =&gt; !['EXISTING', 'NOT_APPROVED', 'ALREADY_SOURCED'].includes(row.state))
                 .map((row) =&gt; row.requestItemKey).join(',')"/>
-        <set field="readyCount" from="groupRows.filter((row) =&gt; row.resultStatus == 'READY').length"/>
-        <set field="madeCount" from="groupRows.filter((row) =&gt; row.resultStatus == 'EXISTING').length"/>
+        <set field="readyCount" from="groupRows.filter((row) =&gt; row.resultStatus === 'READY').length"/>
+        <set field="madeCount" from="groupRows.filter((row) =&gt; row.resultStatus === 'EXISTING').length"/>
         <set field="convertText" from="madeCount ? 'Retry the failed groups' : 'Create purchase orders'"/>
     </actions>
     <widgets>
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="SourceSupplier_${requestId}_${requestItemSeqId}" button-text="Choose supplier"
                                             icon="sym_o_storefront" width="520" title="Supplier for ${requestItemKey}"
-                                            condition="state != 'EXISTING' &amp;&amp; state != 'NOT_APPROVED' &amp;&amp; state != 'ALREADY_SOURCED'">
+                                            condition="state !== 'EXISTING' &amp;&amp; state !== 'NOT_APPROVED' &amp;&amp; state !== 'ALREADY_SOURCED'">
                                         <!-- hemp: mr-boss:outline/SourceRequests#e9kwc -->
                                         <form-single name="ChooseSourceSupplier" transition="chooseSupplier"
                                                 map="{lineKey:requestItemKey, supplierPartyId:supplierPartyId, requestIds:requestIds,
@@ -190,8 +190,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="SourceDropShip_${requestId}_${requestItemSeqId}" button-text="Drop-ship"
                                             icon="sym_o_local_shipping" width="520" title="Drop-ship ${requestItemKey} from a supplier"
-                                            condition="canDropShip &amp;&amp; state != 'EXISTING' &amp;&amp; state != 'NOT_APPROVED'
-                                                &amp;&amp; state != 'ALREADY_SOURCED'">
+                                            condition="canDropShip &amp;&amp; state !== 'EXISTING' &amp;&amp; state !== 'NOT_APPROVED'
+                                                &amp;&amp; state !== 'ALREADY_SOURCED'">
                                         <!-- hemp: mr-boss:outline/SourceRequests#e9kwc -->
                                         <form-single name="DropShipSource" transition="convertSourcing"
                                                 map="{dropShipKey:requestItemKey, supplierPartyId:supplierPartyId, requestIds:requestIds,

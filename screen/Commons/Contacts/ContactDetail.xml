@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="recordPartyId" from="partyId"/>
         <set field="inSplit" from="false"/>
         <set field="recordBase" from="sri.buildUrl('.').path"/>
-        <set field="isPrint" from="sri.getRenderMode() == 'html-print'"/>
+        <set field="isPrint" from="sri.getRenderMode() === 'html-print'"/>
         <if condition="isPrint"><script><![CDATA[
             // the printed card (design §18 Print documents), every value escaped
             const L = (text) => ec.l10n.localize(text)

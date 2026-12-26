@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.sales.OpportunityServices.create#Opportunity" in-map="context" out-map="created"/>
             <set field="detailPath" from="sales.sharedLinks['Pipeline/OpportunityDetail'] || null"/>
-            <if condition="!ec.message.hasError()"><message type="success">${typeEnumId == 'SotLead' ? 'Lead' : 'Opportunity'} ${created.salesOpportunityId} created</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${typeEnumId === 'SotLead' ? 'Lead' : 'Opportunity'} ${created.salesOpportunityId} created</message></if>
         </actions>
         <conditional-response url="${detailPath}"><condition><expression>detailPath</expression></condition>
             <parameter name="salesOpportunityId" from="created.salesOpportunityId"/></conditional-response>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.sales.OpportunityServices.get#Opportunity" out-map="moving"
                     in-map="{salesOpportunityId:salesOpportunityId}"/>
-            <set field="targetStageId" from="opportunityStageId || (moving.stages || []).find(stage =&gt; stage.description == stageText)?.opportunityStageId || '_NONE_'"/>
+            <set field="targetStageId" from="opportunityStageId || (moving.stages || []).find(stage =&gt; stage.description === stageText)?.opportunityStageId || '_NONE_'"/>
             <service-call name="mantle.sales.OpportunityServices.move#Opportunity" out-map="moved"
                     in-map="{salesOpportunityId:salesOpportunityId, opportunityStageId:targetStageId, expectedRevision:(revision || '')}"/>
             <script>ec.web.sendJsonResponse(ec.message.hasError() || !moved ? {} : {messageInfos: [{type: 'success',
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.sales.OpportunityServices.close#Opportunity"
                     in-map="{salesOpportunityId:salesOpportunityId, expectedRevision:expectedRevision, statusId:statusId,
                         lostReasonEnumId:(lostReasonEnumId || null), closedDate:(closedDate || null), note:(note || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${statusId == 'SalesOppWon' ? 'Closed as won' : 'Closed as lost'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${statusId === 'SalesOppWon' ? 'Closed as won' : 'Closed as lost'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -153,11 +153,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- OpportunityParties: the owner, team and contacts, dated -->
     <transition name="storeParty" method="post">
         <actions>
-            <if condition="endParty == 'Y' &amp;&amp; !salesOpportunityPartyId"><return error="true" message="Refresh the people on this deal"/></if>
+            <if condition="endParty === 'Y' &amp;&amp; !salesOpportunityPartyId"><return error="true" message="Refresh the people on this deal"/></if>
             <service-call name="mantle.sales.OpportunityServices.store#OpportunityParty"
                     in-map="{salesOpportunityId:salesOpportunityId, expectedRevision:expectedRevision, partyId:partyId, roleTypeId:roleTypeId,
-                        salesOpportunityPartyId:(salesOpportunityPartyId || null), end:(endParty == 'Y')}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endParty == 'Y' ? 'Ended' : 'Saved'}</message></if>
+                        salesOpportunityPartyId:(salesOpportunityPartyId || null), end:(endParty === 'Y')}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${endParty === 'Y' ? 'Ended' : 'Saved'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -168,8 +168,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.sales.OpportunityServices.store#Competitor"
                     in-map="{salesOpportunityId:salesOpportunityId, expectedRevision:expectedRevision, competitorPartyId:competitorPartyId,
                         positionEnumId:(positionEnumId || null), strengths:(strengths || null), weaknesses:(weaknesses || null),
-                        remove:(removeCompetitor == 'Y')}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${removeCompetitor == 'Y' ? 'Competitor removed' : 'Competitor saved'}</message></if>
+                        remove:(removeCompetitor === 'Y')}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${removeCompetitor === 'Y' ? 'Competitor removed' : 'Competitor saved'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

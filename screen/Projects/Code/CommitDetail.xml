@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusList = Array.from(detail.statusList || []).map((status) => Object.assign(status, {color: checkColors[status.state] || 'grey-7',
                 label: L(checkLabels[status.state] || status.state || '')}))
             parentList = commit.parentIds.map((id) => ({commitId: id, shortId: String(id).substring(0, 10)}))
-            changedText = fileList.length + ' ' + (fileList.length == 1 ? L('file changed') : L('files changed')) + ' · +' + (detail.insertions || 0) + ' −' + (detail.deletions || 0)
+            changedText = fileList.length + ' ' + (fileList.length === 1 ? L('file changed') : L('files changed')) + ' · +' + (detail.insertions || 0) + ' −' + (detail.deletions || 0)
             const person = (name, email, userId) => '<span class="row inline no-wrap items-center q-mr-md"><m-avatar name="' + enc(name) + '"' + (userId ? ' user-id="' + enc(userId) + '"' : '')
                     + ' size="24px" class="q-mr-xs"></m-avatar><span>' + enc(name) + (email ? ' <span class="m-muted text-caption">&lt;' + enc(email) + '&gt;</span>' : '') + '</span></span>'
             peopleHtml = '<div class="column q-gutter-y-xs"><div>' + person(commit.authorName, commit.authorEmail, commit.moquiUserId)

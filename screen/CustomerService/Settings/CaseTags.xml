@@ -40,8 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="retireTag" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.retire#CaseTagDefinition"
-                    in-map="{organizationPartyId:organizationPartyId, recordTagDefinitionId:recordTagDefinitionId, restore:(restore == 'Y')}"/>
-            <message type="success">${restore == 'Y' ? 'Restored the tag' : 'Retired the tag'}</message>
+                    in-map="{organizationPartyId:organizationPartyId, recordTagDefinitionId:recordTagDefinitionId, restore:(restore === 'Y')}"/>
+            <message type="success">${restore === 'Y' ? 'Restored the tag' : 'Retired the tag'}</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>

@@ -40,14 +40,14 @@ along with this software (see the LICENSE.md file). If not, see
                 pageRole:(sitePage.pageRole || ''), templateKey:(sitePage.templateKey || ''), seoTitle:(sitePage.seoTitle || ''),
                 seoDescription:(sitePage.seoDescription || ''), socialImageUrl:(sitePage.socialImageUrl || ''),
                 expectedLastUpdatedStamp:sitePage.lastUpdatedStamp, expectedRevision:sitePage.publicationRevision, changeReason:''} : {}"/>
-        <set field="pageIsLive" from="recordFound &amp;&amp; (sitePage.state == 'published' || sitePage.scheduled)"/>
+        <set field="pageIsLive" from="recordFound &amp;&amp; (sitePage.state === 'published' || sitePage.scheduled)"/>
         <set field="canEdit" from="recordFound &amp;&amp; pagesCan.themeEdit &amp;&amp; (!pageIsLive || pagesCan.publish)"/>
     </actions>
     <widgets>
         <section name="RouteForm" condition="recordFound">
             <widgets>
                 <label text="The page is published: a change here shows on the site at once." type="p" style="text-caption text-warning"
-                        condition="canEdit &amp;&amp; sitePage.state == 'published'"/>
+                        condition="canEdit &amp;&amp; sitePage.state === 'published'"/>
                 <label text="The page is published or scheduled: changing these values needs the publish permission." type="p"
                         style="text-caption" condition="pageIsLive &amp;&amp; pagesCan.themeEdit &amp;&amp; !pagesCan.publish"/>
                 <!-- hemp: mr-boss:outline/SitePageRecord#e66d8 -->

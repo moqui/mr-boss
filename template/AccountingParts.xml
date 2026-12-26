@@ -212,7 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <!-- a print has no options form: its fields print as text, the titles cut mid-word and the organization as its ID
             (ACC-UI-011); the caption says what the report covers -->
-        <section name="ReportOptions" condition="sri.getRenderMode() != 'html-print'">
+        <section name="ReportOptions" condition="sri.getRenderMode() !== 'html-print'">
             <widgets>
                 <form-single name="ReportOptions" transition="." map="context">
                     <field name="organizationPartyId">

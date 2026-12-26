@@ -51,14 +51,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="cancelInspection" location="component://mr-boss/template/WarehouseInspectionParts.xml"/>
     <actions>
         <set field="detail" from="null"/>
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.InspectionServices.get#InspectionDetail"
                     in-map="{qualityInspectionId:qualityInspectionId}"
                     out-map="detail"
                     transaction="force-new"
                     ignore-error="true"/>
         </if>
-        <if condition="appRoot == 'Manufacturing'">
+        <if condition="appRoot === 'Manufacturing'">
             <service-call name="ironstone.manufacturing.QualityServices.get#InspectionDetail"
                     in-map="{qualityInspectionId:qualityInspectionId}"
                     out-map="detail"
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true"/>
         </if>
         <!-- Purchasing (impl-purchasing P5): an inspection of the user's purchase receipts -->
-        <if condition="appRoot == 'Purchasing'">
+        <if condition="appRoot === 'Purchasing'">
             <service-call name="ironstone.purchasing.ReceiptServices.get#InspectionDetail"
                     in-map="{appRoot:appRoot, qualityInspectionId:qualityInspectionId}"
                     out-map="detail"
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <!-- Customer Service (impl-customer-service P9, F38): an inspection of a customer return the user works with; W acts
             where Warehouse's scope covers it, A and R read -->
-        <if condition="appRoot == 'CustomerService'">
+        <if condition="appRoot === 'CustomerService'">
             <service-call name="ironstone.customerservice.ReturnServices.get#InspectionDetail"
                     in-map="{appRoot:appRoot, qualityInspectionId:qualityInspectionId}"
                     out-map="detail"
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
         </if>
-        <set field="operatorMode" from="appRoot == 'Manufacturing' &amp;&amp; !!operatorMode"/>
+        <set field="operatorMode" from="appRoot === 'Manufacturing' &amp;&amp; !!operatorMode"/>
         <set field="nextStep" from="detail?.operator?.next || null"/>
         <set field="stepProgress" from="detail?.operator ? detail.operator.doneCount + ' of ' + detail.operator.stepCount +
                 ' read' : ''"/>
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                 from="Object.assign({qualityInspectionId:qualityInspectionId}, detail?.submitDefaults || {})"/>
         <set field="headerFacts" from="[inspection.sourceText, inspection.facilityName,
                 inspection.quantity ? inspection.quantity + ' inspected' : '',
-                inspection.heldQuantity &amp;&amp; inspection.heldQuantity != '0' ? inspection.heldQuantity + ' held' : '']
+                inspection.heldQuantity &amp;&amp; String(inspection.heldQuantity) !== '0' ? inspection.heldQuantity + ' held' : '']
                 .filter(Boolean).join(' · ')"/>
     </actions>
     <widgets>
@@ -113,13 +113,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label text="This inspection is not available in this app." type="p"/>
                         <link url="${sharedLinks['Home']}" text="Warehouse home" link-type="anchor" icon="arrow_back"
-                                condition="appRoot == 'Warehouse'"/>
+                                condition="appRoot === 'Warehouse'"/>
                         <link url="${sharedLinks['Quality/Inspections']}" text="Inspections" link-type="anchor"
-                                icon="arrow_back" condition="appRoot == 'Manufacturing'"/>
+                                icon="arrow_back" condition="appRoot === 'Manufacturing'"/>
                         <link url="${sharedLinks['Receiving/Inspections']}" text="Inspections" link-type="anchor"
-                                icon="arrow_back" condition="appRoot == 'Purchasing'"/>
+                                icon="arrow_back" condition="appRoot === 'Purchasing'"/>
                         <link url="${sharedLinks['Returns/Returns']}" text="Returns" link-type="anchor"
-                                icon="arrow_back" condition="appRoot == 'CustomerService'"/>
+                                icon="arrow_back" condition="appRoot === 'CustomerService'"/>
                     </box-body>
                 </container-box>
             </widgets>
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="Step ${nextStep.stepNumber}: ${nextStep.characteristicName}, sample ${
                                                 nextStep.sampleNumber}${nextStep.limitsText ? ' (' + nextStep.limitsText + ')' :
                                                 ''}" type="h6"/>
-                                        <section name="OperatorPassFail" condition="nextStep.readingTypeEnumId == 'QrtPassFail'">
+                                        <section name="OperatorPassFail" condition="nextStep.readingTypeEnumId === 'QrtPassFail'">
                                             <widgets>
                                                 <container style="row q-gutter-md">
                                                     <!-- hemp: mr-boss:outline/InspectionRecord#e9v5p -->
@@ -174,7 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </container>
                                             </widgets>
                                         </section>
-                                        <section name="OperatorValue" condition="nextStep.readingTypeEnumId != 'QrtPassFail'">
+                                        <section name="OperatorValue" condition="nextStep.readingTypeEnumId !== 'QrtPassFail'">
                                             <widgets>
                                                 <!-- hemp: mr-boss:outline/InspectionRecord#e9v5p -->
                                                 <form-single name="OperatorValueForm" transition="saveReading"
@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <field name="inspectionTemplateItemId"><default-field><hidden/></default-field></field>
                                                     <field name="sampleNumber"><default-field><hidden/></default-field></field>
                                                     <field name="numericValue">
-                                                        <conditional-field condition="nextStep.readingTypeEnumId != 'QrtNumeric'" title="">
+                                                        <conditional-field condition="nextStep.readingTypeEnumId !== 'QrtNumeric'" title="">
                                                             <ignored/>
                                                         </conditional-field>
                                                         <default-field title="Measured value" required="true">
@@ -193,7 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         </default-field>
                                                     </field>
                                                     <field name="textValue">
-                                                        <conditional-field condition="nextStep.readingTypeEnumId != 'QrtText'" title="">
+                                                        <conditional-field condition="nextStep.readingTypeEnumId !== 'QrtText'" title="">
                                                             <ignored/>
                                                         </conditional-field>
                                                         <default-field title="Observation" required="true">
@@ -415,7 +415,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                             <button-menu text="More" icon="more_horiz"
-                                    condition="appRoot != 'Purchasing' || actions.canAssign || actions.canCancel">
+                                    condition="appRoot !== 'Purchasing' || actions.canAssign || actions.canCancel">
                                 <container-dialog id="AssignDialog" button-text="Assign" icon="sym_o_person_add"
                                         title="Assign inspection ${qualityInspectionId}" condition="actions.canAssign">
                                     <!-- hemp: mr-boss:outline/InspectionRecord#ep1vo -->
@@ -475,11 +475,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                                 <link url="../InspectionCertificate" text="Print certificate" icon="sym_o_print"
-                                        link-type="anchor" target-window="_blank" condition="appRoot == 'Warehouse'"
+                                        link-type="anchor" target-window="_blank" condition="appRoot === 'Warehouse'"
                                         parameter-map="{qualityInspectionId:qualityInspectionId, renderMode:'html-print'}"/>
                                 <link url="${sharedLinks['Quality/QualityCertificate']}" text="Print certificate"
                                         icon="sym_o_print" link-type="anchor" target-window="_blank"
-                                        condition="appRoot == 'Manufacturing'"
+                                        condition="appRoot === 'Manufacturing'"
                                         parameter-map="{qualityInspectionId:qualityInspectionId, renderMode:'html-print',
                                             lastStandalone:'true'}"/>
                             </button-menu>
@@ -503,7 +503,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="links.asset"/>
                             <link url="${links.shipment}" text="Open the receipt" link-type="anchor" icon="sym_o_inbox"
                                     condition="links.shipment"/>
-                            <link url="${links.order}" text="${appRoot == 'CustomerService' ? 'Open the order' : 'Open the purchase order'}"
+                            <link url="${links.order}" text="${appRoot === 'CustomerService' ? 'Open the order' : 'Open the purchase order'}"
                                     link-type="anchor" icon="sym_o_receipt_long" condition="links.order"/>
                             <link url="${links.returnUrl}" text="Open the return" link-type="anchor" icon="sym_o_assignment_return"
                                     condition="links.returnUrl"/>
@@ -527,7 +527,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="Characteristics" list="itemRows" skip-form="true" paginate="false">
                             <field name="characteristicName">
                                 <default-field title="Characteristic">
-                                    <display text="${characteristicName}${mandatory == 'N' ? ' (optional)' : ''}"/>
+                                    <display text="${characteristicName}${mandatory === 'N' ? ' (optional)' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="readingTypeText">
@@ -572,7 +572,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                             <field name="numericValue">
-                                                <conditional-field condition="readingTypeEnumId != 'QrtNumeric'" title="">
+                                                <conditional-field condition="readingTypeEnumId !== 'QrtNumeric'" title="">
                                                     <ignored/>
                                                 </conditional-field>
                                                 <default-field title="Measured value">
@@ -580,7 +580,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                             <field name="passed">
-                                                <conditional-field condition="readingTypeEnumId == 'QrtNumeric'" title="">
+                                                <conditional-field condition="readingTypeEnumId === 'QrtNumeric'" title="">
                                                     <ignored/>
                                                 </conditional-field>
                                                 <default-field title="Pass or fail">
@@ -591,7 +591,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                             <field name="textValue">
-                                                <conditional-field condition="readingTypeEnumId != 'QrtText'" title="">
+                                                <conditional-field condition="readingTypeEnumId !== 'QrtText'" title="">
                                                     <ignored/>
                                                 </conditional-field>
                                                 <default-field title="Observation">
@@ -733,14 +733,14 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </box-body-nopad>
                 </container-box>
-                <container-box condition="appRoot != 'Manufacturing'">
+                <container-box condition="appRoot !== 'Manufacturing'">
                     <box-header title="Evidence"/>
                     <box-body>
                         <record-files id="WarehouseInspectionFiles" record-entity="mantle.product.quality.QualityInspection"
                                 record-id="${qualityInspectionId}"/>
                     </box-body>
                 </container-box>
-                <container-box condition="appRoot != 'Manufacturing'">
+                <container-box condition="appRoot !== 'Manufacturing'">
                     <box-header title="Conversation"/>
                     <box-body>
                         <chatter id="WarehouseInspectionConversation" record-entity="mantle.product.quality.QualityInspection"

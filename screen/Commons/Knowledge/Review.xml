@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.commons.KnowledgeServices.decide#Review" in-map="{wikiPageReviewId:wikiPageReviewId, decision:decision,
                 decisionNote:decisionNote}" out-map="decideOut"/>
         <actions><if condition="!ec.message.hasError()">
-            <message type="success">${decideOut.statusId == 'WprApproved' ? 'Approved and published' : 'Changes requested'}</message></if></actions>
+            <message type="success">${decideOut.statusId === 'WprApproved' ? 'Approved and published' : 'Changes requested'}</message></if></actions>
         <default-response url="."><parameter name="filter"/><parameter name="status"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeReview#ee0h1 -->
@@ -44,8 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <actions>
         <set field="filter" from="['toDo', 'requested', 'all'].includes(filter) ? filter : 'toDo'"/>
-        <set field="status" from="status == 'any' ? 'any' : 'open'"/>
-        <service-call name="ironstone.commons.KnowledgeServices.find#Reviews" in-map="{filter:filter, statusId:(status == 'any' ? 'any' : 'WprRequested')}" out-map="found"/>
+        <set field="status" from="status === 'any' ? 'any' : 'open'"/>
+        <service-call name="ironstone.commons.KnowledgeServices.find#Reviews" in-map="{filter:filter, statusId:(status === 'any' ? 'any' : 'WprRequested')}" out-map="found"/>
         <set field="reviewList" from="found.reviewList || []"/>
         <service-call name="ironstone.commons.KnowledgeServices.find#Reviews" in-map="{filter:'toDo'}" out-map="toDoOut"/>
         <set field="toDoCount" from="toDoOut.reviewCount || 0"/>
@@ -56,18 +56,18 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Reviews" style="q-my-none"/>
         </container>
         <container style="row items-center q-gutter-sm q-mb-sm">
-            <link url="." link-type="anchor-button" btn-type="primary" text="To do${toDoCount ? ' · ' + toDoCount : ''}" condition="filter == 'toDo'"
+            <link url="." link-type="anchor-button" btn-type="primary" text="To do${toDoCount ? ' · ' + toDoCount : ''}" condition="filter === 'toDo'"
                     parameter-map="{filter:'toDo', status:status}"/>
-            <link url="." link-type="anchor-button" text="To do${toDoCount ? ' · ' + toDoCount : ''}" condition="filter != 'toDo'"
+            <link url="." link-type="anchor-button" text="To do${toDoCount ? ' · ' + toDoCount : ''}" condition="filter !== 'toDo'"
                     parameter-map="{filter:'toDo', status:status}"/>
-            <link url="." link-type="anchor-button" btn-type="primary" text="Requested by me" condition="filter == 'requested'"
+            <link url="." link-type="anchor-button" btn-type="primary" text="Requested by me" condition="filter === 'requested'"
                     parameter-map="{filter:'requested', status:status}"/>
-            <link url="." link-type="anchor-button" text="Requested by me" condition="filter != 'requested'" parameter-map="{filter:'requested', status:status}"/>
-            <link url="." link-type="anchor-button" btn-type="primary" text="All" condition="filter == 'all'" parameter-map="{filter:'all', status:status}"/>
-            <link url="." link-type="anchor-button" text="All" condition="filter != 'all'" parameter-map="{filter:'all', status:status}"/>
+            <link url="." link-type="anchor-button" text="Requested by me" condition="filter !== 'requested'" parameter-map="{filter:'requested', status:status}"/>
+            <link url="." link-type="anchor-button" btn-type="primary" text="All" condition="filter === 'all'" parameter-map="{filter:'all', status:status}"/>
+            <link url="." link-type="anchor-button" text="All" condition="filter !== 'all'" parameter-map="{filter:'all', status:status}"/>
             <container style="col"/>
-            <link url="." link-type="anchor" text="${status == 'any' ? 'Only open ones' : 'Decided ones too'}"
-                    parameter-map="{filter:filter, status:(status == 'any' ? 'open' : 'any')}"/>
+            <link url="." link-type="anchor" text="${status === 'any' ? 'Only open ones' : 'Decided ones too'}"
+                    parameter-map="{filter:filter, status:(status === 'any' ? 'open' : 'any')}"/>
         </container>
 
         <container-box><box-header title="Pages ${filterLabel}"/><box-body-nopad>
@@ -82,9 +82,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="requestedText"><default-field title="Since"><display style="text-caption"/></default-field></field>
                 <field name="dueText"><conditional-field condition="overdue" title="Due"><label text="${dueText}" style="text-warning text-weight-medium"/></conditional-field>
                     <default-field title="Due"><display/></default-field></field>
-                <field name="statusDescription"><conditional-field condition="statusId == 'WprApproved'" title="Status">
+                <field name="statusDescription"><conditional-field condition="statusId === 'WprApproved'" title="Status">
                         <label text="${statusDescription}" style="text-positive"/></conditional-field>
-                    <conditional-field condition="statusId == 'WprChangesRequested'" title="Status"><label text="${statusDescription}" style="text-warning"/></conditional-field>
+                    <conditional-field condition="statusId === 'WprChangesRequested'" title="Status"><label text="${statusDescription}" style="text-warning"/></conditional-field>
                     <default-field title="Status"><display/></default-field></field>
                 <field name="note"><default-field title="Note"><display text="${note || decisionNote || ''}" style="text-caption"/></default-field></field>
                 <field name="actions" align="right"><default-field title="">

@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                     pageIndex:pageIndex, pageSize:pageSize}"
                 out-map="context"/>
         <set field="newRate" from="{organizationPartyId:organizationPartyId, taxAuthorityId:taxAuthorityId, taxShipping:'N'}"/>
-        <if condition="simulate == 'Y'">
+        <if condition="simulate === 'Y'">
             <service-call name="mantle.other.TaxServices.simulate#SalesTax"
                     in-map="{organizationPartyId:organizationPartyId, customerPartyId:customerPartyId,
                         destinationGeoId:destinationGeoId, productId:productId, amount:amount,

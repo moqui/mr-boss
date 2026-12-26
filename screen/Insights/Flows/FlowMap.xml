@@ -151,7 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="${flowDoc.description}" type="p" condition="flowDoc.description"/>
             <label text="${flowDoc.sourceChangedText}" type="p" style="text-warning" condition="flowDoc.sourceChangedText"/>
             <label type="p" style="text-warning" condition="flow.problemCount"
-                    text="${flow.problemCount} ${flow.problemCount == 1 ? 'reference of this map is' : 'references of this map are'} not registered, so ${flow.problemCount == 1 ? 'its step reads' : 'their steps read'} as information. The editor names each."/>
+                    text="${flow.problemCount} ${flow.problemCount === 1 ? 'reference of this map is' : 'references of this map are'} not registered, so ${flow.problemCount === 1 ? 'its step reads' : 'their steps read'} as information. The editor names each."/>
 
             <!-- ProcessLanes: each lane a column of its steps in order -->
             <container style="row q-col-gutter-md">
@@ -190,7 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body>
                             <label text="Choose a step to read what it means, where its work waits and its procedure." type="p" style="m-muted" condition="!sel"/>
                             <section name="StepDetail" condition="sel"><widgets>
-                                <label text="${sel.laneTitle}${sel.ownerName &amp;&amp; sel.ownerName != sel.laneTitle ? ' · ' + sel.ownerName : ''}${sel.stateText ? ' · ' + sel.stateText : ''}" type="p" style="text-caption m-muted"/>
+                                <label text="${sel.laneTitle}${sel.ownerName &amp;&amp; sel.ownerName !== sel.laneTitle ? ' · ' + sel.ownerName : ''}${sel.stateText ? ' · ' + sel.stateText : ''}" type="p" style="text-caption m-muted"/>
                                 <label text="${sel.description}" type="p" condition="sel.description"/>
                                 <label text="Then: ${sel.nextText}" type="p" style="m-muted" condition="sel.nextText"/>
                                 <section name="StepWorklist" condition="sel.url"><widgets>

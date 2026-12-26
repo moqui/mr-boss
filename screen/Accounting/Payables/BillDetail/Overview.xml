@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             .condition('userId', receivable.approvedByUserId).disableAuthz().one()?.username ?? receivable.approvedByUserId) : null"/>
         <set field="approvalText"
                 from="!receivable?.approvedByUserId ? 'Not approved' : (receivable.approvedDateText || 'Approved')
-                    + ' · ' + approverName + (receivable.isSelfApproved == 'Y' ? ' · self-approved' : '')"/>
+                    + ' · ' + approverName + (receivable.isSelfApproved === 'Y' ? ' · self-approved' : '')"/>
     </actions>
     <widgets>
         <section name="BillOverview" condition="recordFound">

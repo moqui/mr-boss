@@ -63,8 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <econdition field-name="depreciationTypeEnumId" ignore-if-empty="true"/>
                 <econdition field-name="acquiredDate" operator="greater-equals" from="acquiredFrom" ignore-if-empty="true"/>
                 <econdition field-name="acquiredDate" operator="less" from="acquiredThru" ignore-if-empty="true"/>
-                <econdition field-name="actualEndOfLife" operator="is-not-null" ignore="disposed != 'Y'"/>
-                <econdition field-name="actualEndOfLife" operator="is-null" ignore="disposed != 'N'"/>
+                <econdition field-name="actualEndOfLife" operator="is-not-null" ignore="disposed !== 'Y'"/>
+                <econdition field-name="actualEndOfLife" operator="is-null" ignore="disposed !== 'N'"/>
             </entity-find-count>
             <set field="recordsPageSize" from="Math.min(100, Math.max(1, pageSize))"/>
             <set field="recordsPageMaxIndex" from="Math.max(0, Math.ceil(recordsCount / recordsPageSize) - 1)"/>
@@ -80,8 +80,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <econdition field-name="depreciationTypeEnumId" ignore-if-empty="true"/>
                 <econdition field-name="acquiredDate" operator="greater-equals" from="acquiredFrom" ignore-if-empty="true"/>
                 <econdition field-name="acquiredDate" operator="less" from="acquiredThru" ignore-if-empty="true"/>
-                <econdition field-name="actualEndOfLife" operator="is-not-null" ignore="disposed != 'Y'"/>
-                <econdition field-name="actualEndOfLife" operator="is-null" ignore="disposed != 'N'"/>
+                <econdition field-name="actualEndOfLife" operator="is-not-null" ignore="disposed !== 'Y'"/>
+                <econdition field-name="actualEndOfLife" operator="is-null" ignore="disposed !== 'N'"/>
                 <order-by field-name="assetName,assetId"/>
             </entity-find>
             <!-- each asset's net book and state, by Mantle's rule of the asset's book -->
@@ -141,7 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="now" from="ec.user.nowTimestamp"/>
             <entity-find-count entity-name="mantle.product.asset.FixedAssetClass" count-field="recordsCount"
                     disable-authz="true">
-                <date-filter ignore="state != 'current'"/>
+                <date-filter ignore="state !== 'current'"/>
                 <econdition field-name="organizationPartyId" from="scope.organizationPartyId"/>
                 <econdition field-name="classEnumId" ignore-if-empty="true"/>
             </entity-find-count>
@@ -152,7 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="recordsPageRangeHigh" from="Math.min(recordsCount, (recordsPageIndex + 1) * recordsPageSize)"/>
             <entity-find entity-name="mantle.product.asset.FixedAssetClass" list="classList" disable-authz="true"
                     offset="recordsPageIndex * recordsPageSize" limit="recordsPageSize">
-                <date-filter ignore="state != 'current'"/>
+                <date-filter ignore="state !== 'current'"/>
                 <econdition field-name="organizationPartyId" from="scope.organizationPartyId"/>
                 <econdition field-name="classEnumId" ignore-if-empty="true"/>
                 <order-by field-name="description,-fromDate"/>

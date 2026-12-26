@@ -28,11 +28,11 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.public.SiteServices.publish#SitePage" out-map="published"
                     in-map="{input:{sitePageId:sitePageId, publishAction:(publishAction || 'publish'), versionName:(versionName || null),
                         fromDate:(fromDate || null), thruDate:(thruDate || null), expectedRevision:expectedRevision,
-                        confirmReferences:(confirmReferences == 'Y'), changeReason:(changeReason || null), operationKey:operationKey}}"/>
+                        confirmReferences:(confirmReferences === 'Y'), changeReason:(changeReason || null), operationKey:operationKey}}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${published.result.state == 'scheduled' ? 'The version waits for its date; it is checked again then.'
-                    : published.result.state == 'published' ? 'Published: the site shows this version.'
-                    : published.result.state == 'withdrawn' ? 'Withdrawn: the site no longer shows the page.' : 'Nothing waits to publish now.'}</message>
+                <message type="success">${published.result.state === 'scheduled' ? 'The version waits for its date; it is checked again then.'
+                    : published.result.state === 'published' ? 'Published: the site shows this version.'
+                    : published.result.state === 'withdrawn' ? 'Withdrawn: the site no longer shows the page.' : 'Nothing waits to publish now.'}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="sitePageId"/></default-response>
@@ -51,9 +51,9 @@ along with this software (see the LICENSE.md file). If not, see
                     expectedRevision:sitePage.publicationRevision, operationKey:'page-' + ec.user.randomString(24), changeReason:''}"/>
             <set field="withdrawValues" from="{sitePageId:sitePageId, publishAction:'withdraw', expectedRevision:sitePage.publicationRevision,
                     operationKey:'page-' + ec.user.randomString(24), confirmReferences:'', changeReason:''}"/>
-            <set field="liveText" from="sitePage.state == 'published' ? 'Version ' + sitePage.versionShort + ', from ' + sitePage.fromDateText
+            <set field="liveText" from="sitePage.state === 'published' ? 'Version ' + sitePage.versionShort + ', from ' + sitePage.fromDateText
                     + (sitePage.thruDateText ? ' until ' + sitePage.thruDateText : '') + (sitePage.publishedText ? '; published by ' + sitePage.publishedText : '')
-                    : sitePage.state == 'withdrawn' ? 'Withdrawn on ' + sitePage.thruDateText : 'Not published yet'"/>
+                    : sitePage.state === 'withdrawn' ? 'Withdrawn on ' + sitePage.thruDateText : 'Not published yet'"/>
         </if>
     </actions>
     <widgets>
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                         <container-dialog id="WithdrawPage" button-text="Withdraw" icon="sym_o_unpublished" width="560"
-                                title="Withdraw ${sitePage.title}" condition="canPublish &amp;&amp; sitePage.state == 'published'">
+                                title="Withdraw ${sitePage.title}" condition="canPublish &amp;&amp; sitePage.state === 'published'">
                             <label type="p" text="The site stops showing the page now."/>
                             <label type="p" style="text-warning" text="These menus link to it and lose the link: ${referencesText}" condition="referencesText"/>
                             <!-- hemp: mr-boss:outline/SitePageRecord#e0kkf -->

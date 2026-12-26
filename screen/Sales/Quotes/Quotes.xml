@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P10: each row's batch key names the revision listed, so a quote changed since is refused, not sent -->
         <set field="quoteList" from="quoteList.map(row =&gt; Object.assign({}, row, {selectionKey: row.orderId + '@' + row.orderRevision}))"/>
         <set field="detailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
-        <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || salesOpportunityId || mine || validity || issue || (state &amp;&amp; state != 'open'))"/>
+        <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || salesOpportunityId || mine || validity || issue || (state &amp;&amp; state !== 'open'))"/>
         <set field="newQuoteDefaults" from="{organizationPartyId: sales.defaultOrganizationPartyId, customerPartyId: customerPartyId || null,
                 salesOpportunityId: salesOpportunityId || null}"/>
         <!-- the saved lists (design §5): each a link to this list with its filter -->
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section-iterate name="QuoteSavedLists" list="savedLists" entry="saved">
                         <widgets>
                             <link url="." text="${saved.label}" link-type="anchor-button"
-                                    style="${(state || 'open') == saved.state &amp;&amp; (validity || '') == saved.validity &amp;&amp; (issue || '') == saved.issue ? 'text-primary text-weight-bold' : ''}"
+                                    style="${(state || 'open') === saved.state &amp;&amp; (validity || '') === saved.validity &amp;&amp; (issue || '') === saved.issue ? 'text-primary text-weight-bold' : ''}"
                                     parameter-map="{state:saved.state, validity:saved.validity, issue:saved.issue, text:'', customerPartyId:'', salesOpportunityId:'', mine:'', pageIndex:''}"/>
                         </widgets>
                     </section-iterate>
@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusText">
                         <default-field title="State">
                             <status-chip text="${statusText}"
-                                color="${statusId == 'OrderOpen' ? 'secondary' : statusId == 'OrderCancelled' ? 'grey' : 'primary'}"/>
+                                color="${statusId === 'OrderOpen' ? 'secondary' : statusId === 'OrderCancelled' ? 'grey' : 'primary'}"/>
                         </default-field>
                     </field>
                     <field name="totalText" align="right">

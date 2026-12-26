@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
                         physicalInventoryDate:physicalInventoryDate || null, varianceReasonEnumId:varianceReasonEnumId,
                         comments:comments || null}"/>
             <set field="result" from="adjusted.result"/>
-            <set field="adjustedText" from="result.resultCode == 'NO_CHANGE' ? 'The count matched: nothing to adjust'
+            <set field="adjustedText" from="result.resultCode === 'NO_CHANGE' ? 'The count matched: nothing to adjust'
                     : (result.alreadyApplied ? 'Already adjusted: ' : 'Adjusted: ') + result.quantityBefore + ' to '
                         + result.quantityAfter + ' (physical inventory ' + result.physicalInventoryId + ')'"/>
             <message type="success">${adjustedText}</message>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                         comments:comments || null}"/>
             <set field="result" from="scrapped.result"/>
             <set field="scrappedText" from="(result.alreadyApplied ? 'Already scrapped ' : 'Scrapped ') + result.quantity +
-                    ' of ' + result.assetId + (result.scrappedAssetId != result.assetId ? ' (moved to ' + result.locationSeqId +
+                    ' of ' + result.assetId + (result.scrappedAssetId !== result.assetId ? ' (moved to ' + result.locationSeqId +
                     ' as ' + result.scrappedAssetId + ')' : '') + '; physical inventory ' + result.physicalInventoryId"/>
             <message type="success">${scrappedText}</message>
         </actions>

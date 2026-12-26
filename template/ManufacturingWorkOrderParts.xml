@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.ProductionServices.transition#ProductionOrder" out-map="moved"
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, action:lifecycleAction,
                         expectedRevision:expectedRevision, reason:reason || null, reasonCode:reasonCode || null,
-                        reexplode:reexplode == 'true', requestedByUserId:requestedByUserId || null}"/>
+                        reexplode:reexplode === 'true', requestedByUserId:requestedByUserId || null}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
                     const result = moved.result || {}
@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="reason" hide="!actionRow.reasonRequired &amp;&amp; actionRow.action != 'requestStaged'">
+                                <field name="reason" hide="!actionRow.reasonRequired &amp;&amp; actionRow.action !== 'requestStaged'">
                                     <default-field title="${actionRow.reasonRequired ? 'Note (a reason or a note is required)' : 'Note'}">
                                         <text-line/>
                                     </default-field>
@@ -105,8 +105,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submit">
                                     <default-field title="">
                                         <submit text="${actionRow.reexplodeOffered ? 'Re-explode as of now' : actionRow.label}"
-                                                type="${actionRow.action == 'cancel' ? 'danger' : 'primary'}"
-                                                confirmation="${actionRow.action == 'cancel' ? 'Cancel work order ' + workEffortId + '?' : (actionRow.action == 'unrelease' ? 'Unrelease work order ' + workEffortId + '?' : '')}"/>
+                                                type="${actionRow.action === 'cancel' ? 'danger' : 'primary'}"
+                                                confirmation="${actionRow.action === 'cancel' ? 'Cancel work order ' + workEffortId + '?' : (actionRow.action === 'unrelease' ? 'Unrelease work order ' + workEffortId + '?' : '')}"/>
                                     </default-field>
                                 </field>
                             </form-single>

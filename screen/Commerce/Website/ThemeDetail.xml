@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{themeId:themeId}"/>
             <service-call name="mantle.public.ThemeServices.get#ThemeHistory" out-map="history" transaction="force-new"
                     ignore-error="true" in-map="{themeId:themeId}"/>
-            <if condition="validate == 'Y' &amp;&amp; (can.themeEdit || can.themePublish)">
+            <if condition="validate === 'Y' &amp;&amp; (can.themeEdit || can.themePublish)">
                 <service-call name="mantle.public.ThemeServices.validate#Theme" out-map="validated" transaction="force-new"
                         ignore-error="true" in-map="{themeId:themeId}"/>
                 <service-call name="mantle.public.ThemeServices.get#ThemeDraft" out-map="draft" transaction="force-new" ignore-error="true"
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="validationText" from="!validation.validationHash ? 'Not validated' : !validation.current ? 'Changed since validation'
                     : validation.ok ? 'Valid' : 'Invalid'"/>
             <set field="validationColor" from="validation.current &amp;&amp; validation.ok ? 'positive' : validation.current ? 'negative' : 'warning'"/>
-            <set field="diagnostics" from="(validated?.diagnostics || []).map((d) =&gt; ({severityText: d.severity == 'error' ? 'Error' : 'Warning',
+            <set field="diagnostics" from="(validated?.diagnostics || []).map((d) =&gt; ({severityText: d.severity === 'error' ? 'Error' : 'Warning',
                     where: d.file + (d.line ? ':' + d.line : ''), pageKind: d.pageKind || '', message: d.message, code: d.code}))"/>
             <set field="sites" from="bindings?.sites || []"/>
             <set field="resources" from="bindings?.resources || []"/>
@@ -107,10 +107,10 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="activations" from="history?.activations || []"/>
             <set field="liveText" from="sites.filter((site) =&gt; site.thisTheme).map((site) =&gt; site.siteName).join(', ')"/>
             <set field="canPublish" from="can.themePublish &amp;&amp; validation.current &amp;&amp; validation.ok"/>
-            <set field="publishSite" from="sites.length == 1 ? sites[0] : null"/>
+            <set field="publishSite" from="sites.length === 1 ? sites[0] : null"/>
             <set field="captionText" from="[composition?.theme?.engine || theme.engine, 'view API 1', 'draft revision ' + theme.draftRevision,
                     theme.starterKey ? 'from ' + theme.starterKey : null].filter((part) =&gt; part).join(' · ')"/>
-            <set field="storeName" from="(commerce.storeOptions || []).find((option) =&gt; option.value == theme.productStoreId)?.label?.split(' · ')[0]
+            <set field="storeName" from="(commerce.storeOptions || []).find((option) =&gt; option.value === theme.productStoreId)?.label?.split(' · ')[0]
                     || theme.productStoreId"/>
             <set field="identityValues" from="{themeId:themeId, expectedRevision:theme.draftRevision, name:theme.name, description:theme.description}"/>
             <set field="publishValues" from="{themeId:themeId, siteId:publishSite?.siteId, validationHash:validation.validationHash,

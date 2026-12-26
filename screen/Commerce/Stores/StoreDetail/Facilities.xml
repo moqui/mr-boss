@@ -22,9 +22,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/StoreParts#e2g8d -->
     <transition name="saveFacility" method="post">
         <actions>
-            <if condition="end == 'Y' &amp;&amp; !productStoreFacilityId"><return error="true" message="Select the assignment to end"/></if>
+            <if condition="end === 'Y' &amp;&amp; !productStoreFacilityId"><return error="true" message="Select the assignment to end"/></if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreFacility"
-                    in-map="{productStoreFacilityId:(productStoreFacilityId || null), productStoreId:productStoreId, facilityId:facilityId, sequenceNum:(sequenceNum || null), fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
+                    in-map="{productStoreFacilityId:(productStoreFacilityId || null), productStoreId:productStoreId, facilityId:facilityId, sequenceNum:(sequenceNum || null), fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end === 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the facility ${facilityId}</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>

@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.InvoiceServices.import#Bill" out-map="imported"
                     in-map="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId, orderId:orderId,
                         referenceNumber:referenceNumber, invoiceDate:invoiceDate || null, amount:amount || null,
-                        contentFile:contentFile, operationKey:operationKey, readBill:readBill == 'true'}"/>
+                        contentFile:contentFile, operationKey:operationKey, readBill:readBill === 'true'}"/>
             <set field="invoiceId" from="imported.invoiceId"/>
             <message type="success">Bill ${imported.invoiceId} taken in for review</message>
             <if condition="imported.readMessage"><message type="warning">${imported.readMessage}</message></if>

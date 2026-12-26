@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="recurrenceList" from="recurrenceList || []"/>
         <set field="orderPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
         <set field="financeEdit" from="ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('RECEIVABLE_EDIT')"/>
-        <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || agreementId || (state &amp;&amp; state != 'active'))"/>
+        <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || agreementId || (state &amp;&amp; state !== 'active'))"/>
         <set field="newDefaults" from="{sourceOrderId: sourceOrderId || null, frequency: 'monthly', dayOfMonth: '1', hourOfDay: '6',
                 recurTimeZone: String(ec.user.timeZone || ''), recurFromDate: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'), recurAutoInvoice: 'N'}"/>
         <set field="savedLists" from="[{label: 'Active', state: 'active'}, {label: 'Paused', state: 'paused'}, {label: 'Last run failed', state: 'failing'},
@@ -131,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section-iterate name="RecurrenceSavedLists" list="savedLists" entry="saved">
                         <widgets>
                             <link url="." text="${saved.label}" link-type="anchor-button"
-                                    style="${(state || 'active') == saved.state ? 'text-primary text-weight-bold' : ''}"
+                                    style="${(state || 'active') === saved.state ? 'text-primary text-weight-bold' : ''}"
                                     parameter-map="{state:saved.state, text:'', organizationPartyId:'', customerPartyId:'', agreementId:'', pageIndex:''}"/>
                         </widgets>
                     </section-iterate>
@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="stateText">
                         <default-field title="State">
                             <status-chip text="${stateText}"
-                                color="${state == 'active' ? 'positive' : state == 'failing' ? 'negative' : state == 'paused' ? 'warning' : 'grey'}"/>
+                                color="${state === 'active' ? 'positive' : state === 'failing' ? 'negative' : state === 'paused' ? 'warning' : 'grey'}"/>
                             <label text="${failureText}" type="div" style="text-caption text-negative" condition="failureText"/>
                         </default-field>
                     </field>

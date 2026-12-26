@@ -34,11 +34,11 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#SalesTeam" out-map="stored"
                     in-map="{teamPartyId:(teamPartyId || null), organizationPartyId:(organizationPartyId || null), teamName:(teamName ?? null),
-                        managerPartyId:(managerPartyId || null), fromDate:(fromDate || null), end:(endTeam == 'Y'),
+                        managerPartyId:(managerPartyId || null), fromDate:(fromDate || null), end:(endTeam === 'Y'),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
                 <set field="teamPartyId" from="stored.teamPartyId"/>
-                <message type="success">${endTeam == 'Y' ? 'Team ended' : 'Team saved'}</message>
+                <message type="success">${endTeam === 'Y' ? 'Team ended' : 'Team saved'}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="teamPartyId"/></default-response>
@@ -63,12 +63,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
         <if condition="organizationPartyId">
             <service-call name="mantle.sales.OpportunityServices.get#SalesSetup" out-map="setup" transaction="force-new"
-                    ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded == 'Y')}"/>
+                    ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y')}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="setupFound" from="!!setup?.organizationPartyId"/>
         <set field="teamList" from="(setup?.teams || []).map(row =&gt; Object.assign({}, row, {managerText: row.managerNames || 'None'}))"/>
-        <set field="team" from="teamPartyId ? teamList.find(row =&gt; row.teamPartyId == teamPartyId) || null : null"/>
+        <set field="team" from="teamPartyId ? teamList.find(row =&gt; row.teamPartyId === teamPartyId) || null : null"/>
         <!-- a member's employee record, for a viewer People's scope admits (People.js employee360Link): the link adds no right -->
         <script><![CDATA[
             memberList = (team?.members || []).map(row => {

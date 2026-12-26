@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                         show-csv-button="true"
                         show-xlsx-button="true">
                     <field name="description">
-                        <default-field title="${documentLabel == 'payment' ? 'Payment' : 'Document'}">
+                        <default-field title="${documentLabel === 'payment' ? 'Payment' : 'Document'}">
                             <link url="//Accounting/${detailPath}"
                                     text="${description || comments || invoiceId || paymentId}"
                                     link-type="anchor"
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="counterpartyName">
-                        <default-field title="${documentKind == 'invoices' ? 'Customer' : documentKind == 'bills' ? 'Supplier'
+                        <default-field title="${documentKind === 'invoices' ? 'Customer' : documentKind === 'bills' ? 'Supplier'
                                     : 'Counterparty'}">
                             <display/>
                         </default-field>
@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="documentAmount">
-                                <default-field title="${documentKind == 'payments' ? 'Amount' : 'Total'}">
+                                <default-field title="${documentKind === 'payments' ? 'Amount' : 'Total'}">
                                     <display currency-unit-field="documentCurrencyUomId"/>
                                 </default-field>
                             </field>
@@ -290,19 +290,19 @@ along with this software (see the LICENSE.md file). If not, see
                         ignore-error="true"/>
                 <!-- the document of the route's side: a bill is not printed as an invoice, nor an invoice as a bill -->
                 <set field="printAvailable"
-                        from="!!invoiceOutput?.printHtml &amp;&amp; !!invoiceOutput.receivable == (documentKind != 'bills')"/>
+                        from="!!invoiceOutput?.printHtml &amp;&amp; !!invoiceOutput.receivable === (documentKind !== 'bills')"/>
                 <!-- this print screen's own print view, built by the resolver (a /qapps address is sent on to /apps) -->
                 <set field="printUrl"
                         from="sri.buildUrl('.').addParameters({renderMode: 'html-print', invoiceId: invoiceId || recordId || null,
                             organizationPartyId: organizationPartyId || null}).getUrlWithParams()"/>
-                <set field="documentWord" from="documentKind == 'bills' ? 'bill' : 'invoice'"/>
+                <set field="documentWord" from="documentKind === 'bills' ? 'bill' : 'invoice'"/>
                 <set field="printLinkText" from="'Open the printable ' + documentWord"/>
             </actions>
             <widgets>
                 <section name="DocumentPrintUnavailable" condition="!printAvailable">
                     <widgets>
                         <container-box type="warning">
-                            <box-header title="${documentKind == 'bills' ? 'Bill' : 'Invoice'} not available"/>
+                            <box-header title="${documentKind === 'bills' ? 'Bill' : 'Invoice'} not available"/>
                             <box-body>
                                 <label type="p" text="The ${documentWord} does not exist, or you may not see it."/>
                                 <link url="${sharedLinks[listPath]}"

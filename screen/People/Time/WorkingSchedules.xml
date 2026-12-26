@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="people.capabilities"/>
         <set field="canEdit" from="!!(can.hrView &amp;&amp; can.hrEdit)"/>
         <service-call name="mantle.humanres.ScheduleServices.find#Schedules" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{term:(term || null), organizationPartyId:(organizationPartyId || null), includeEnded:(includeEnded == 'Y'),
+                in-map="{term:(term || null), organizationPartyId:(organizationPartyId || null), includeEnded:(includeEnded === 'Y'),
                     pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="schedulesFound" from="!!found?.schedules"/>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="schedulesPageRangeLow" from="found?.schedulesPageRangeLow || 0"/>
         <set field="schedulesPageRangeHigh" from="found?.schedulesPageRangeHigh || 0"/>
         <set field="showAssigned" from="!!can.hrView"/>
-        <set field="filtered" from="!!(term || organizationPartyId || includeEnded == 'Y')"/>
+        <set field="filtered" from="!!(term || organizationPartyId || includeEnded === 'Y')"/>
         <set field="findValues" from="{term: term || null, organizationPartyId: organizationPartyId || null, includeEnded: includeEnded || null}"/>
         <set field="newSchedule" from="{organizationPartyId: organizationPartyId || people.defaultOrganizationPartyId || null,
                 timeZone: ec.user.timeZone || null}"/>

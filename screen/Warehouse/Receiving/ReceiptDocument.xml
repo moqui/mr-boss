@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.warehouse.ReceiptServices.get#ReceiptDetail" in-map="{shipmentId:shipmentId}"
                 out-map="context" transaction="force-new" ignore-error="true"/>
         <set field="receiptFound" from="!!receiptFound"/>
-        <set field="rejected" from="rejectedOnly == 'Y'"/>
+        <set field="rejected" from="rejectedOnly === 'Y'"/>
         <set field="documentRows" from="(receiptRows || []).filter(row =&gt; !rejected || row.rejectedQuantity &gt; 0)"/>
         <set field="documentTitle" from="(rejected ? 'Rejected goods receipt ' : 'Receipt ') + shipmentId"/>
     </actions>

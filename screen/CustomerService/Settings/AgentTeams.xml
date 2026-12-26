@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveParticipation" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceTeamMember"
-                    in-map="{teamPartyId:teamPartyId, partyId:partyId, participation:true, assignmentEligible:(assignmentEligible == 'Y' ? 'Y' : 'N'),
+                    in-map="{teamPartyId:teamPartyId, partyId:partyId, participation:true, assignmentEligible:(assignmentEligible === 'Y' ? 'Y' : 'N'),
                         maxActiveCases:(maxActiveCases ?? ''), substitutePartyId:(substitutePartyId ?? ''), calendarId:(calendarId ?? ''),
                         participationFromDate:(participationFromDate || null)}"/>
             <message type="success">Saved how ${partyName || 'the member'} takes cases</message>
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveMember" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceTeamMember"
-                    in-map="{teamPartyId:teamPartyId, partyId:partyId, roleTypeId:(roleTypeId || 'Agent'), end:(end == 'Y')}"/>
+                    in-map="{teamPartyId:teamPartyId, partyId:partyId, roleTypeId:(roleTypeId || 'Agent'), end:(end === 'Y')}"/>
             <message type="success">Saved the team's members</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>

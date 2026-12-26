@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${windowText}" type="div" style="${workOrder.overdue ? 'text-caption text-negative' : 'text-caption m-muted'}"
                                     condition="windowText"/>
                             <label text="Held: ${workOrder.holdReasonText}" type="div" style="text-caption text-warning"
-                                    condition="workOrder.statusId == 'WeOnHold'"/>
+                                    condition="workOrder.statusId === 'WeOnHold'"/>
                             <label text="${workOrder.outage?.text}" type="div" style="text-caption text-negative"
                                     condition="workOrder.outage?.open"/>
                             <!-- P12: the customer repair's customer and claim, and Customer Service's blocker -->

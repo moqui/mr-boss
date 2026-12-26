@@ -70,8 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
             <service-call name="mantle.party.AgreementServices.store#AgreementItem"
-                    in-map="{agreementId:agreementId, agreementItemSeqId:agreementItemSeqId, remove:remove == 'true',
-                        thruDate:remove == 'true' ? null : ec.user.nowTimestamp, changeReason:changeReason || null}"/>
+                    in-map="{agreementId:agreementId, agreementItemSeqId:agreementItemSeqId, remove:remove === 'true',
+                        thruDate:remove === 'true' ? null : ec.user.nowTimestamp, changeReason:changeReason || null}"/>
         </actions>
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
             <service-call name="mantle.party.AgreementServices.store#PurchaseAgreement"
-                    in-map="{agreementId:agreementId, terms:[remove == 'true' ? {agreementTermId:agreementTermId, remove:true}
+                    in-map="{agreementId:agreementId, terms:[remove === 'true' ? {agreementTermId:agreementTermId, remove:true}
                         : {agreementTermId:agreementTermId, thruDate:ec.user.nowTimestamp}]}"/>
         </actions>
         <default-response url="."><parameter name="agreementId"/></default-response>
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
             <service-call name="mantle.party.AgreementServices.store#PurchaseAgreement"
                     in-map="{agreementId:agreementId, parties:[{partyId:partyId, roleTypeId:roleTypeId || 'AgreementSigner',
-                        remove:remove == 'true'}]}"/>
+                        remove:remove === 'true'}]}"/>
         </actions>
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
@@ -134,8 +134,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'approve'}"/>
             <service-call name="mantle.order.PurchaseServices.decide#PurchaseApproval" out-map="decided"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision || null,
-                        decision:decision == 'refuse' ? 'refuse' : 'approve', reason:reason, operationKey:operationKey || null}"/>
-            <message type="success">${decision == 'refuse' ? 'Refused' : decided.pendingStepText ? 'Approved; waiting for '
+                        decision:decision === 'refuse' ? 'refuse' : 'approve', reason:reason, operationKey:operationKey || null}"/>
+            <message type="success">${decision === 'refuse' ? 'Refused' : decided.pendingStepText ? 'Approved; waiting for '
                 + decided.pendingStepText : 'Approved; the agreement is active at revision ' + decided.agreementRevision}</message>
         </actions>
         <default-response url="."><parameter name="agreementId"/></default-response>
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <return error="true" message="The file is not on agreement ${agreementId}"/></if>
             <!-- the approved PDF shows the prices: only to a user who sees the amounts (§2) -->
             <set field="can" from="purchasing.capabilities"/>
-            <if condition="content.contentTypeEnumId == 'AcntApprovedVersion' &amp;&amp; !(can.buy || can.approve || can.orderApprove
+            <if condition="content.contentTypeEnumId === 'AcntApprovedVersion' &amp;&amp; !(can.buy || can.approve || can.orderApprove
                     || can.supplierPriceRead || can.financialRead)">
                 <return error="true" message="PERMISSION_DENIED: The approved agreement shows its prices, which are withheld from you"/></if>
             <script>ec.web.sendBytesResponse(files.bytes('mantle.party.agreement.Agreement',agreementId,agreementContentId),
@@ -289,10 +289,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
                         <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
                             <link url="submitAgreement" link-type="hidden-form" text="Send for approval" icon="sym_o_send"
-                                    btn-type="primary" condition="primaryAction == 'submit'" parameter-map="{agreementId:agreementId}"
+                                    btn-type="primary" condition="primaryAction === 'submit'" parameter-map="{agreementId:agreementId}"
                                     confirmation="Send agreement ${agreementId} revision ${agr.agreementRevision} for approval?"/>
                             <container-dialog id="AgreementApprove" button-text="Approve" icon="sym_o_approval" type="primary"
-                                    width="520" title="Approve agreement ${agreementId}" condition="primaryAction == 'approve'">
+                                    width="520" title="Approve agreement ${agreementId}" condition="primaryAction === 'approve'">
                                 <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
                                 <form-single name="ApproveAgreement" transition="decideAgreement" map="decisionValue">
                                     <field name="agreementId"><default-field><hidden/></default-field></field>
@@ -349,7 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field-ref name="submitButton"/>
                                         </field-layout>
                                     </form-single>
-                                    <label type="p" style="text-caption m-muted" condition="agr.statusId == 'AgmStActive'"
+                                    <label type="p" style="text-caption m-muted" condition="agr.statusId === 'AgmStActive'"
                                             text="A change of the supplier, dates or currency is a new revision: the agreement takes no
                                                 release until it is approved."/>
                                 </container-dialog>

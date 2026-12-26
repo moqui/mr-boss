@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Delivered items" default-menu-index="5">
     <parameter name="customerPartyId"/>
-    <condition><expression>appRoot == 'CustomerService' &amp;&amp; !!(customerService?.capabilities?.caseEdit
+    <condition><expression>appRoot === 'CustomerService' &amp;&amp; !!(customerService?.capabilities?.caseEdit
         || customerService?.capabilities?.warrantyApprove)</expression></condition>
     <actions>
         <set field="deliveredRows" from="[]"/>

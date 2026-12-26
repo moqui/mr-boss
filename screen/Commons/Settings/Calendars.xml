@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CalendarSettings#er86b -->
     <transition name="createCalendar" method="post">
         <service-call name="mantle.work.CalendarServices.create#Calendar" in-map="{calendarName:calendarName, color:(color || null), description:(description || null),
-                isDefault:(isDefault == 'Y' ? 'Y' : null)}" out-map="createOut"/>
+                isDefault:(isDefault === 'Y' ? 'Y' : null)}" out-map="createOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Calendar ${calendarName} created</message></if></actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
     <transition name="updateCalendar" method="post">
         <service-call name="mantle.work.CalendarServices.update#Calendar" in-map="{calendarId:calendarId, calendarName:calendarName, color:(color || ''),
-                description:(description || ''), isDefault:(isDefault == 'Y' ? 'Y' : null)}"/>
+                description:(description || ''), isDefault:(isDefault === 'Y' ? 'Y' : null)}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Saved</message></if></actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CalendarSettings#ey0e3 -->
     <transition name="subscribe" method="post">
         <service-call name="mantle.work.CalendarServices.subscribe#Calendar" in-map="{url:url, calendarName:(calendarName || null), color:(color || null),
-                refreshMinutes:(refreshMinutes || 60), fetchNow:(fetchNow == 'Y')}" out-map="subscribeOut"/>
+                refreshMinutes:(refreshMinutes || 60), fetchNow:(fetchNow === 'Y')}" out-map="subscribeOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Subscribed; the calendar fills in at its first fetch</message></if></actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="fetchNow" method="post">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.fetch#SubscriptionNow" in-map="{calendarId:calendarId}" out-map="fetchOut"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(fetchOut.message, fetchOut.status == 'ok' ? 'success' : 'warning')</script></if>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(fetchOut.message, fetchOut.status === 'ok' ? 'success' : 'warning')</script></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="searchUsers" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
-            <script>ec.web.sendJsonResponse(Array.from(found.userList || []).filter((user) =&gt; user.value != ec.user.userId).map((user) =&gt; ({value: user.value, label: user.label})))</script>
+            <script>ec.web.sendJsonResponse(Array.from(found.userList || []).filter((user) =&gt; user.value !== ec.user.userId).map((user) =&gt; ({value: user.value, label: user.label})))</script>
         </actions>
         <default-response type="none"/>
     </transition>
@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="kindLine"><default-field title="Kind"><display/></default-field></field>
                 <field name="sharedText"><default-field title="Shared with"><display style="text-caption"/></default-field></field>
                 <field name="youText"><default-field title="You"><display style="text-caption m-muted"/></default-field></field>
-                <field name="export" align="right"><conditional-field condition="permissionEnumId != 'CalpFreeBusy'" title="">
+                <field name="export" align="right"><conditional-field condition="permissionEnumId !== 'CalpFreeBusy'" title="">
                     <link url="exportCalendar" link-type="hidden-form-link" icon="sym_o_download" text="" tooltip="Export as .ics" style="m-btn-flat"
                             parameter-map="{calendarId:calendarId}"/>
                 </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
@@ -227,7 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="color"><default-field title="Color">
                                     <drop-down allow-empty="true"><list-options list="colorOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                                 <field name="description"><default-field title="Description"><text-area rows="2" cols="40"/></default-field></field>
-                                <field name="isDefault" from="calendar.isDefault ? 'Y' : 'N'"><conditional-field condition="calendar.isOwner &amp;&amp; calendar.calendarKindEnumId == 'CalkPersonal' &amp;&amp; !calendar.isDefault" title="Default">
+                                <field name="isDefault" from="calendar.isDefault ? 'Y' : 'N'"><conditional-field condition="calendar.isOwner &amp;&amp; calendar.calendarKindEnumId === 'CalkPersonal' &amp;&amp; !calendar.isDefault" title="Default">
                                     <check><option key="Y" text="Make this my default calendar (new events go in it)"/></check></conditional-field>
                                     <default-field><ignored/></default-field></field>
                                 <field name="submitButton"><default-field title="Save"><submit/></default-field></field>

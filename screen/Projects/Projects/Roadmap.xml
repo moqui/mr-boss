@@ -233,7 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
                 <field name="kindLabel"><default-field title="Kind">
                     <status-chip text="${kindLabel ?? ''}"
-                        color="${kind == 'release' ? 'secondary' : kind == 'sprint' ? 'info' : 'primary'}" icon="${kindIcon}"/>
+                        color="${kind === 'release' ? 'secondary' : kind === 'sprint' ? 'info' : 'primary'}" icon="${kindIcon}"/>
                 </default-field></field>
                 <field name="startText"><default-field title="Start"><label text="${startText}" type="span" style="text-no-wrap"/></default-field></field>
                 <field name="due"><header-field title="Due"><date-period allow-empty="true"/></header-field>
@@ -264,7 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </fail-widgets></section>
                 </default-field></field>
                 <field name="percentDone"><default-field title="Progress">
-                    <render-mode><text type="qvt"><![CDATA[<div style="min-width:120px"><q-linear-progress :value="${progressValue}" rounded size="6px" color="${percentDone == 100 ? 'positive' : 'primary'}" class="q-mt-xs"></q-linear-progress><div class="text-caption m-muted text-no-wrap">${WebUtilities.encodeHtml(doneOfTotal)} · ${percentDone}%${hoursText ? ' · ' + WebUtilities.encodeHtml(hoursText) : ''}</div></div>]]></text>
+                    <render-mode><text type="qvt"><![CDATA[<div style="min-width:120px"><q-linear-progress :value="${progressValue}" rounded size="6px" color="${percentDone === 100 ? 'positive' : 'primary'}" class="q-mt-xs"></q-linear-progress><div class="text-caption m-muted text-no-wrap">${WebUtilities.encodeHtml(doneOfTotal)} · ${percentDone}%${hoursText ? ' · ' + WebUtilities.encodeHtml(hoursText) : ''}</div></div>]]></text>
                         <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(doneOfTotal + " · " + percentDone + "%" + (hoursText ? " · " + hoursText : ""))}}]]></text></render-mode>
                 </default-field></field>
                 <field name="reachedText"><default-field title="Reached or released"><label text="${reachedText}" type="span" style="text-no-wrap"/></default-field></field>
@@ -286,7 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="NoRoadmapItems" condition="!roadmapRows.length"><widgets>
                 <container style="q-pa-sm">
                     <label type="p" text="${emptyText}" style="m-muted q-mb-xs"/>
-                    <label type="p" text="A milestone marks a point or a phase of a project; a release is a version that ships its work items." style="text-caption m-muted q-mb-none" condition="list == 'all' || list == 'upcoming'"/>
+                    <label type="p" text="A milestone marks a point or a phase of a project; a release is a version that ships its work items." style="text-caption m-muted q-mb-none" condition="list === 'all' || list === 'upcoming'"/>
                 </container>
             </widgets></section>
         </box-body-nopad></container-box>

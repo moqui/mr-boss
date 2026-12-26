@@ -82,8 +82,8 @@ along with this software (see the LICENSE.md file). If not, see
             scopeText = performanceReviewId ? ec.l10n.localize('The goals agreed in this review.') : partyId ? ec.l10n.localize('The goals of one person.') : ''
             reviewUrl = performanceReviewId ? (sharedLinks?.['Performance/ReviewDetail'] || '//People/Performance/ReviewDetail') : null
             emptyText = goalsError ? ec.l10n.localize('These goals are not available to you.')
-                : showing == 'team' ? ec.l10n.localize(stateShowing == 'closed' ? 'Your team has no goal closed yet.' : 'Your team has no goal open.')
-                : ec.l10n.localize(stateShowing == 'closed' ? 'No goal closed yet.' : 'No goal open. Add goal agrees one: what is measured, the target and when it is due.')
+                : showing === 'team' ? ec.l10n.localize(stateShowing === 'closed' ? 'Your team has no goal closed yet.' : 'Your team has no goal open.')
+                : ec.l10n.localize(stateShowing === 'closed' ? 'No goal closed yet.' : 'No goal open. Add goal agrees one: what is measured, the target and when it is due.')
         ]]></script>
     </actions>
     <widgets>

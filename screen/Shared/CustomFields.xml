@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeEnded"/>
     <always-actions>
         <!-- the app whose places are shown, the transitions' and the dialog's too; Admin shows those of all -->
-        <set field="adminMount" from="Object.assign({}, ec.context.adminMount || {}, {customFieldApp: appRoot == 'Admin' ? null : appRoot})"/>
+        <set field="adminMount" from="Object.assign({}, ec.context.adminMount || {}, {customFieldApp: appRoot === 'Admin' ? null : appRoot})"/>
     </always-actions>
     <transition-include name="endField" location="component://tools/screen/System/Settings/CustomFields.xml"/>
     <transition-include name="restoreField" location="component://tools/screen/System/Settings/CustomFields.xml"/>

@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'unship'}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.unship#Shipment" out-map="unshipped"
                     in-map="{operationKey:operationKey, shipmentId:shipmentId, reason:reason}"/>
-            <message type="success">${unshipped.result.resultCode == 'UNDELIVERED' ? 'Taken back to shipped' :
+            <message type="success">${unshipped.result.resultCode === 'UNDELIVERED' ? 'Taken back to shipped' :
                     'Taken back to packed'}: shipment ${shipmentId}</message>
         </actions>
         <default-response url=".">
@@ -69,9 +69,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, shipmentId:shipmentId,
                         shipmentPackageSeqId:shipmentPackageSeqId || null, carrierPartyId:method[0] || null,
                         shipmentMethodEnumId:method[1] || null, shippingGatewayConfigId:shippingGatewayConfigId || null,
-                        returnLabels:returnLabels == 'Y' ? 'Y' : 'N', sendAgain:sendAgain == 'Y' ? 'Y' : 'N'}"/>
+                        returnLabels:returnLabels === 'Y' ? 'Y' : 'N', sendAgain:sendAgain === 'Y' ? 'Y' : 'N'}"/>
             <set field="labelResult" from="labeled.result"/>
-            <message type="${labelResult.resultCode == 'LABELED' ? 'success' : 'warning'}">${({LABELED: 'Labels bought',
+            <message type="${labelResult.resultCode === 'LABELED' ? 'success' : 'warning'}">${({LABELED: 'Labels bought',
                 PARTIAL: 'Some labels bought', FAILED: 'No label bought',
                 PENDING: 'The carrier has not answered; buy the labels again to ask it'})[labelResult.resultCode]}:
                 ${labelResult.packages.map(row =&gt; 'package ' + row.shipmentPackageSeqId + ' ' + (row.trackingCode ||
@@ -90,8 +90,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.shipment.WarehouseTaskServices.refund#PackageLabels" out-map="refunded"
                     in-map="{operationKey:operationKey, shipmentId:shipmentId,
                         shipmentPackageSeqId:shipmentPackageSeqId || null}"/>
-            <message type="${refunded.result.resultCode == 'REFUNDED' ? 'success' : 'warning'}">Label refund:
-                ${refunded.result.packages.map(row =&gt; 'package ' + row.shipmentPackageSeqId + ' ' + (row.state == 'done'
+            <message type="${refunded.result.resultCode === 'REFUNDED' ? 'success' : 'warning'}">Label refund:
+                ${refunded.result.packages.map(row =&gt; 'package ' + row.shipmentPackageSeqId + ' ' + (row.state === 'done'
                     ? 'refunded' : row.reasonCode || row.state)).join(', ')}; the shipment is unchanged</message>
         </actions>
         <default-response url=".">
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                         shipmentMethodEnumId:method[1] || null, trackingCode:trackingCode || null,
                         actualCost:actualCost || null, costUomId:costUomId || null}"/>
             <message type="success">Tracking ${tracked.result.trackingCode} recorded on
-                ${tracked.result.packages.length} package${tracked.result.packages.length == 1 ? '' : 's'}</message>
+                ${tracked.result.packages.length} package${tracked.result.packages.length === 1 ? '' : 's'}</message>
         </actions>
         <default-response url=".">
             <parameter name="shipmentId"/>
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.shipment.WarehouseTaskServices.ship#OutgoingShipment" out-map="shipped"
                     in-map="{operationKey:operationKey, shipmentId:shipmentId}"/>
             <message type="success">Shipment ${shipmentId} shipped with ${shipped.result.packageCount}
-                package${shipped.result.packageCount == 1 ? '' : 's'}</message>
+                package${shipped.result.packageCount === 1 ? '' : 's'}</message>
         </actions>
         <default-response url=".">
             <parameter name="shipmentId"/>
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
             <service-call name="mantle.facility.PrintServices.dispatch#Document" out-map="printed"
                     in-map="{facilityId:checked.facilityId, printerPurposeEnumId:'PtpPackageLabel',
-                        documentType:returnLabels == 'Y' ? 'returnLabel' : 'shipmentLabel', shipmentId:shipmentId,
+                        documentType:returnLabels === 'Y' ? 'returnLabel' : 'shipmentLabel', shipmentId:shipmentId,
                         shipmentPackageSeqId:shipmentPackageSeqId || null}"/>
             <message type="${printed.printed ? 'success' : 'warning'}">${printed.printed ? 'Labels sent to the printer'
                 : 'Not printed (' + printed.reasonCode + '): ' + printed.message + (printed.reprintable
@@ -177,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.shipment.WarehouseTaskServices.track#PackageLabels" out-map="tracked"
                     in-map="{shipmentIds:refreshIds}"/>
             <message type="${tracked.failedCount ? 'warning' : 'success'}">Tracking refreshed for ${tracked.okCount}
-                shipment${tracked.okCount == 1 ? '' : 's'}${tracked.failedCount ? '; not refreshed: ' +
+                shipment${tracked.okCount === 1 ? '' : 's'}${tracked.failedCount ? '; not refreshed: ' +
                     tracked.results.filter(row =&gt; !row.ok).map(row =&gt; row.shipmentId + ' (' + row.reasonCode + ')')
                         .join(', ') : ''}</message>
         </actions>

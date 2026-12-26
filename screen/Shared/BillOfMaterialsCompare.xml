@@ -188,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Manufacturing P9: the released work orders of the product, each with its Request amendment (the Changes tab's remap to
             the method as of the later date, amend#ProductionOrder), for production readers in the Manufacturing context; the
             Manufacturing context adds the action, the Mantle verbs check the authority -->
-        <section name="ReleasedRunAmendments" condition="appRoot == 'Manufacturing' &amp;&amp; (productId || productBomId)">
+        <section name="ReleasedRunAmendments" condition="appRoot === 'Manufacturing' &amp;&amp; (productId || productBomId)">
             <actions>
                 <service-call name="ironstone.manufacturing.AccessServices.get#SharedContext" out-map="manufacturingContext"
                         transaction="force-new" ignore-error="true" in-map="{appRoot:'Manufacturing'}"/>
@@ -200,7 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
                             in-map="{productId:amendProductId, statusId:'WeApproved,WeInProgress,WeOnHold', pageSize:50}"/>
                 </if>
                 <set field="amendRunRows" from="(amendRuns?.orderRows || []).filter((row) =&gt; !productBomId ||
-                        ec.entity.find('mantle.work.production.ProductionRun').condition('workEffortId', row.workEffortId).one()?.productBomId == productBomId)"/>
+                        (ec.entity.find('mantle.work.production.ProductionRun').condition('workEffortId', row.workEffortId).one()?.productBomId ?? null) === productBomId)"/>
                 <set field="canRequestAmendment" from="!!(manufacturingContext?.capabilities?.plan || manufacturingContext?.capabilities?.methodEdit)"/>
                 <set field="amendLink" from="manufacturingContext?.sharedLinks?.['WorkOrders/WorkOrderDetail/Changes'] || ''"/>
                 <set field="amendDate" from="rightDate || manualRightDate || ''"/>

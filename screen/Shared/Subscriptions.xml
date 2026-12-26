@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="salesFound" from="null"/>
         <!-- Sales (impl-sales P16): the scope's store contracts and storeless subscriptions -->
         <set field="failure" from="null"/>
-        <if condition="appRoot == 'Sales'">
+        <if condition="appRoot === 'Sales'">
             <set field="can" from="sales.capabilities"/>
             <if condition="can.anyRead">
                 <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="found" from="null"/>
         <!-- Commerce (impl-commerce P12): the contracts of the user's stores -->
-        <if condition="appRoot != 'Sales'">
+        <if condition="appRoot !== 'Sales'">
             <!-- the next renewal in the period, [from, thru) as find#StoreSubscriptions reads it -->
             <script><![CDATA[
                 findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
     </actions>
     <widgets>
-        <section name="SalesSubscriptions" condition="appRoot == 'Sales'">
+        <section name="SalesSubscriptions" condition="appRoot === 'Sales'">
             <widgets>
                 <label text="You do not read Sales." type="p" style="m-muted" condition="!can.anyRead"/>
                 <section name="SubscriptionsHeader" condition="can.anyRead">
@@ -250,7 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="No customer of your organizations has a subscription yet."/>
             </widgets>
         </section>
-        <section name="CommerceSubscriptions" condition="appRoot != 'Sales'">
+        <section name="CommerceSubscriptions" condition="appRoot !== 'Sales'">
             <widgets>
                 <container style="row items-center q-col-gutter-sm q-mb-sm">
                     <container style="col"><label text="Subscriptions" type="h5"/></container>
@@ -323,7 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="billingText">
                                 <default-field title="Billing">
                                     <status-chip text="${billingText}"
-                                        color="${actionNeeded || billingState == 'ScsPastDue' ? 'negative' : billingState == 'ScsActive' ? 'positive' : 'grey-8'}"/>
+                                        color="${actionNeeded || billingState === 'ScsPastDue' ? 'negative' : billingState === 'ScsActive' ? 'positive' : 'grey-8'}"/>
                                 </default-field>
                             </field>
                             <field name="accessText">

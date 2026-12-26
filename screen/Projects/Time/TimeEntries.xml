@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="import" method="get"><default-response url="//${appRoot == 'People' ? 'People' : 'Projects'}/Time/Import"/></transition>
+    <transition name="import" method="get"><default-response url="//${appRoot === 'People' ? 'People' : 'Projects'}/Time/Import"/></transition>
 
     <actions>
         <script><![CDATA[
@@ -297,7 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="q-mb-xs"><link url="." link-type="anchor" text="Clear filters" parameter-map="clearParams"/></container>
         </widgets></section>
 
-        <container-box><box-header title="${listLabel} · ${entryRowsCount} ${entryRowsCount == 1 ? 'entry' : 'entries'}"/><box-body-nopad>
+        <container-box><box-header title="${listLabel} · ${entryRowsCount} ${entryRowsCount === 1 ? 'entry' : 'entries'}"/><box-body-nopad>
             <!-- hemp: mr-boss:outline/TimeEntries#eryyd -->
             <form-list name="TimeEntryList" list="entryRows" skip-form="true" paginate="true" show-page-size="false" header-dialog="true" saved-finds="true"
                     select-columns="true" show-csv-button="true" show-xlsx-button="true">

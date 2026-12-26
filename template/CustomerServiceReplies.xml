@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
             <service-call name="mantle.request.SupportCaseServices.apply#SavedReply" out-map="applied"
                     in-map="{requestId:requestId, emailTextBlockId:replyBlockId, bodyHtml:(replyBody || null), subject:(replySubject || null),
-                        send:(send != 'N'), caseRevision:(caseRevision || null), operationKey:operationKey}"/>
+                        send:(send !== 'N'), caseRevision:(caseRevision || null), operationKey:operationKey}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
                     const status = applied.deliveryStatus

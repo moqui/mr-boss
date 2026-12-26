@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             Mantle's close days (closeFrom, closeThru: days, the thru day included) are the Opportunities list's Expected close days -->
         <set field="listParameterOf" from="{closeFrom: 'closeDate_from', closeThru: 'closeDate_thru'}"/>
         <set field="counterOf" from="Object.fromEntries(Array.from(home?.counters || []).map(counter =&gt; [counter.counterKey, Object.assign({}, counter, {
-                link: counter.state == 'ready' &amp;&amp; counter.listPath &amp;&amp; sharedLinks[counter.listPath] ? sharedLinks[counter.listPath] +
+                link: counter.state === 'ready' &amp;&amp; counter.listPath &amp;&amp; sharedLinks[counter.listPath] ? sharedLinks[counter.listPath] +
                     (Object.keys(counter.parameters || {}).length ? '?' + Object.entries(counter.parameters).map(([key, value]) =&gt;
                         (listParameterOf[key] || key) + '=' + encodeURIComponent(value)).join('&amp;') : '') : ''})]))"/>
         <set field="unavailable" from="{stateText: 'Unavailable', link: ''}"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="expiringCard" from="counterOf.quotesExpiring || unavailable"/>
         <set field="blockedCard" from="counterOf.ordersBlocked || unavailable"/>
         <set field="assignedList" from="Array.from(home?.assignedWork || [])"/>
-        <set field="assignedUnavailable" from="!home || home.assignedState == 'unavailable'"/>
+        <set field="assignedUnavailable" from="!home || home.assignedState === 'unavailable'"/>
         <set field="pipelineList" from="Array.from(pipeline?.opportunityList || [])"/>
         <set field="pipelineCount" from="pipeline?.opportunityListCount ?? null"/>
         <set field="totalsText" from="(pipeline?.totals || []).map(total =&gt; total.amountText + ' (' + total.count + ')').join(' · ')"/>

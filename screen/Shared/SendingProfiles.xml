@@ -93,16 +93,16 @@ along with this software (see the LICENSE.md file). If not, see
                 voiceNumbers: {url: '//system/Voice/Numbers', text: 'System: Voice, Numbers'}}"/>
         <!-- P22: the organizations' messaging numbers a text message profile may be bound to -->
         <set field="numberOptions" from="Array.from(chosen?.numberOptions || found?.numberOptions || [])"/>
-        <set field="isSms" from="profile?.channelEnumId == 'MdcSms'"/>
+        <set field="isSms" from="profile?.channelEnumId === 'MdcSms'"/>
         <set field="smsValues" from="profile &amp;&amp; isSms ? Object.assign({}, profile, {expectedRevision: profile.revision})
-                : {organizationPartyId: organizationOptions.length == 1 ? organizationOptions[0].value : null,
-                    fromPhoneNumber: numberOptions.length == 1 ? numberOptions[0].value : null, purposeEnumId: 'MtpPromotional', segmentCostUomId: 'USD'}"/>
+                : {organizationPartyId: organizationOptions.length === 1 ? organizationOptions[0].value : null,
+                    fromPhoneNumber: numberOptions.length === 1 ? numberOptions[0].value : null, purposeEnumId: 'MtpPromotional', segmentCostUomId: 'USD'}"/>
         <set field="checkList" from="Array.from(chosen?.checkList || []).map(row =&gt; Object.assign({}, row, {
-                fixUrl: row.fixRoute &amp;&amp; row.fixRoute != 'marketingSendingProfiles' ? fixPlaces[row.fixRoute]?.url : null,
+                fixUrl: row.fixRoute &amp;&amp; row.fixRoute !== 'marketingSendingProfiles' ? fixPlaces[row.fixRoute]?.url : null,
                 fixText: row.fixRoute ? fixPlaces[row.fixRoute]?.text || '' : '',
                 stateColor: {ready: 'positive', warning: 'warning', blocked: 'negative'}[row.state] || 'grey-8'}))"/>
         <set field="profileValues" from="profile ? Object.assign({}, profile, {expectedRevision: profile.revision, emailServerId: profile.relayId})
-                : {organizationPartyId: organizationOptions.length == 1 ? organizationOptions[0].value : null, trackingPolicyEnumId: 'MtrNone'}"/>
+                : {organizationPartyId: organizationOptions.length === 1 ? organizationOptions[0].value : null, trackingPolicyEnumId: 'MtrNone'}"/>
     </actions>
     <widgets>
         <label text="You do not read sending profiles." type="p" style="m-muted" condition="!readable"/>

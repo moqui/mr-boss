@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, facilityId:planFacilityId}"/>
             <service-call name="mantle.product.SupplyPlanningServices.store#PlanSchedule" out-map="stored"
                     in-map="{planScheduleId:planScheduleId || null, organizationPartyId:planContext.organizationPartyId,
-                        facilityIds:planScheduleId ? null : scheduleScope == 'rest' ? [] : [planFacilityId],
+                        facilityIds:planScheduleId ? null : scheduleScope === 'rest' ? [] : [planFacilityId],
                         intervalHours:intervalHours || null, nextRunDate:nextRunDate || null,
                         horizonDays:horizonDays || null, active:active, netHeldQuantity:netHeldQuantity,
                         changeReason:changeReason}"/>
@@ -96,14 +96,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="mayPlanAlone" from="!!can.plan &amp;&amp; !!schedule.exists &amp;&amp; !(schedule.namedFacilityIds || []).includes(planFacilityId)
                 &amp;&amp; (!planScheduleId || (schedule.facilityIds || []).includes(planFacilityId))"/>
         <set field="run" from="plan?.run || null"/>
-        <set field="buyCount" from="(plan?.suggestions || []).filter(row =&gt; row.methodEnumId == 'PsmBuy').length"/>
-        <set field="otherSchedules" from="(plan?.schedules || []).filter(row =&gt; row.planScheduleId != schedule.planScheduleId)"/>
+        <set field="buyCount" from="(plan?.suggestions || []).filter(row =&gt; row.methodEnumId === 'PsmBuy').length"/>
+        <set field="otherSchedules" from="(plan?.schedules || []).filter(row =&gt; row.planScheduleId !== schedule.planScheduleId)"/>
         <set field="scheduleForm" from="{planFacilityId:planFacilityId, planScheduleId:schedule.planScheduleId,
                 scheduleScope:'facility', active:schedule.active || 'N',
                 intervalHours:schedule.intervalHours || 24, nextRunDate:schedule.nextRunDate || null,
                 horizonDays:schedule.horizonDays, netHeldQuantity:schedule.netHeldQuantity || 'N'}"/>
         <set field="scheduleText" from="!schedule.exists ? 'No schedule yet: the plan runs only when someone recalculates it.'
-                : schedule.active == 'Y' ? 'Runs every ' + schedule.intervalHours + ' hours, next ' + schedule.nextRunText
+                : schedule.active === 'Y' ? 'Runs every ' + schedule.intervalHours + ' hours, next ' + schedule.nextRunText
                 : 'Schedule paused'"/>
         <set field="planPath" from="sharedLinks['Replenishment/SupplyPlanning']"/>
     </actions>
@@ -254,7 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <link url="." text="${other.facilityNames || ec.l10n.localize('No facility left')}" link-type="anchor"
                                         parameter-map="{planFacilityId:other.facilityIds[0] || planFacilityId, planScheduleId:other.planScheduleId}"
-                                        tooltip="${other.active == 'Y' ? ec.resource.expand('Runs every ${hours} hours, next ${nextRun}', '', {hours:other.intervalHours, nextRun:other.nextRunText}) : ec.l10n.localize('Schedule paused')}"/>
+                                        tooltip="${other.active === 'Y' ? ec.resource.expand('Runs every ${hours} hours, next ${nextRun}', '', {hours:other.intervalHours, nextRun:other.nextRunText}) : ec.l10n.localize('Schedule paused')}"/>
                             </widgets>
                         </section-iterate>
                     </box-body>
@@ -268,7 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 buyCount + ' to buy', run.exceptionCount + ' with an exception', run.stale ? run.staleReason : '']
                                 .filter(Boolean).join(' · ') : ''}" type="p" condition="run"/>
                         <label text="Calculated for ${run?.facilityNames}." type="p" style="text-caption m-muted"
-                                condition="run &amp;&amp; run.facilityNames != plan.facilityNames"/>
+                                condition="run &amp;&amp; run.facilityNames !== plan.facilityNames"/>
                         <link url="${planPath}" text="Open the plan" link-type="anchor" icon="sym_o_arrow_forward"
                                 condition="run" parameter-map="{planFacilityId:planFacilityId, methodEnumId:'_ALL_'}"/>
                     </box-body>

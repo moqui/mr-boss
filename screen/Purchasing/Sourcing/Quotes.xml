@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="newQuote" from="{organizationPartyId:purchasing.activeOrganizationPartyId || purchasing.organizationPartyIds[0] || '',
                 salesChannelEnumId:'ScEmail'}"/>
         <set field="viewLinks" from="[['', 'All'], ['requested', 'Awaiting the supplier'], ['proposed', 'Quoted'], ['expiring', 'Expiring'],
-                ['expired', 'Expired']].map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
+                ['expired', 'Expired']].map(([key, label]) =&gt; ({key, label, current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || vendorPartyId || requestId || organizationPartyId || text)"/>
         <set field="emptyText" from="filtered ? 'No quote matches these filters.' : can.buy
                 ? 'No supplier quote yet. Invite suppliers on an RFQ, or enter a quote you received with New supplier quote.'

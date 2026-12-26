@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; recorded?.voiceContentId">
                 <service-call name="mantle.work.ProcessServices.transcribe#CheckVoiceNote" out-map="transcribed" transaction="force-new"
                         ignore-error="true" in-map="{workEffortCheckId:recorded.workEffortCheckId}"/>
-                <script>ec.message.clearErrors(); if (!transcribed?.transcribed) ec.message.addMessage(transcribed?.reasonCode == 'TRANSCRIPTION_OFF'
+                <script>ec.message.clearErrors(); if (!transcribed?.transcribed) ec.message.addMessage(transcribed?.reasonCode === 'TRANSCRIPTION_OFF'
                         ? 'The voice note is kept; this organization does not transcribe voice notes' : 'The voice note is kept; it was not transcribed', 'info')</script>
             </if>
         </actions>
@@ -145,7 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="responseValues" from="{workEffortId:workEffortId, stepWorkEffortId:step.workEffortId,
                         measurementUomId:step.measurementUomId, operationKey:ec.l10n.format(ec.user.nowTimestamp, 'yyyyMMddHHmmssSSS') + '-' + step.workEffortId,
                         supersededCheckId:(correcting ? step.current?.workEffortCheckId : null)}"/>
-                <set field="readingHint" from="step.responseKindEnumId == 'WsrReading' ? (step.minimumValue != null || step.maximumValue != null
+                <set field="readingHint" from="step.responseKindEnumId === 'WsrReading' ? (step.minimumValue != null || step.maximumValue != null
                         ? 'Expected ' + (step.minimumValue ?? '') + '–' + (step.maximumValue ?? '') + ' ' + step.measurementUomText : step.measurementUomText) : ''"/>
                 <set field="needsText" from="[step.evidenceRequired ? 'a file' : null, step.commentRequired ? 'a comment' : null].filter(Boolean).join(' and ')"/>
             </actions>
@@ -157,15 +157,15 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="stepWorkEffortId"><default-field><hidden/></default-field></field>
                     <field name="operationKey"><default-field><hidden/></default-field></field>
                     <field name="supersededCheckId"><default-field><hidden/></default-field></field>
-                    <field name="outcome" hide="step.responseKindEnumId != 'WsrPassFail'">
+                    <field name="outcome" hide="step.responseKindEnumId !== 'WsrPassFail'">
                         <default-field title="Result">
                             <radio><option key="pass" text="Pass"/><option key="fail" text="Fail"/></radio>
                         </default-field>
                     </field>
-                    <field name="measurementValue" hide="step.responseKindEnumId != 'WsrReading'">
+                    <field name="measurementValue" hide="step.responseKindEnumId !== 'WsrReading'">
                         <default-field title="Reading" tooltip="${readingHint}"><text-line size="10" input-type="number"/></default-field>
                     </field>
-                    <field name="measurementUomId" hide="step.responseKindEnumId != 'WsrReading'">
+                    <field name="measurementUomId" hide="step.responseKindEnumId !== 'WsrReading'">
                         <default-field title="Unit">
                             <drop-down allow-empty="false"><list-options list="step.unitOptions" key="${key}" text="${text}"/></drop-down>
                         </default-field>

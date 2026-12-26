@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                 out-map="context"/>
         <set field="mappingToken" from="null"/>
         <set field="mappingKindLabel"
-                from="(mappingKindOptions.find(option =&gt; option.key == mappingKind) || {}).label || mappingKind"/>
+                from="(mappingKindOptions.find(option =&gt; option.key === mappingKind) || {}).label || mappingKind"/>
     </actions>
     <widgets>
         <label text="Posting defaults" type="h5"/>
@@ -462,7 +462,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="fromDate">
-                                    <conditional-field condition="mappingFields.includes('fromDate') &amp;&amp; mappingKind == 'maintenance'"
+                                    <conditional-field condition="mappingFields.includes('fromDate') &amp;&amp; mappingKind === 'maintenance'"
                                             title="From" tooltip="Empty: now">
                                         <date-time/>
                                     </conditional-field>
@@ -471,7 +471,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="thruDate">
-                                    <conditional-field condition="mappingFields.includes('thruDate') &amp;&amp; mappingKind == 'maintenance'"
+                                    <conditional-field condition="mappingFields.includes('thruDate') &amp;&amp; mappingKind === 'maintenance'"
                                             title="Until" tooltip="Ends the mapping; to change one, end it and add a new one">
                                         <date-time/>
                                     </conditional-field>
@@ -711,7 +711,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="An organization inherits its accounting parents' defaults."/>
                 <label type="p" style="text-caption m-muted"
                         text="On an invoice's product line, the category, product and asset-type accounts come first."/>
-                <label type="p" style="text-caption m-muted" condition="mappingKind == 'maintenance'"
+                <label type="p" style="text-caption m-muted" condition="mappingKind === 'maintenance'"
                         text="A part issued to maintenance work posts to the mapping of its facility (or the nearest facility above it) and kind, else every facility or any kind; with none the issue is refused."/>
                 <!-- hemp: mr-boss:outline/PostingAndPaying#etiwf -->
                 <form-list name="PostingMappings"
@@ -784,7 +784,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             text="Map"
                                             icon="sym_o_add_link"
                                             parameter-map="{organizationPartyId:organizationPartyId,
-                                                mappingKind:mappingKind, glAccountTypeEnumId:mappingKind == 'type' ? mappingKey
+                                                mappingKind:mappingKind, glAccountTypeEnumId:mappingKind === 'type' ? mappingKey
                                                 : null, itemTypeEnumId:itemTypeEnumId,
                                                 direction:direction, _openDialog:'AddMappingDialog'}"/>
                                 </default-field>

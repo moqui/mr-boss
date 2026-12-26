@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </conditional-field><default-field title=""><display text=""/></default-field></field>
                 </form-list>
             </box-body-nopad></container-box>
-            <label type="p" style="text-caption m-muted" condition="!fileList || fileList.length == 0" text="This folder is empty."/>
+            <label type="p" style="text-caption m-muted" condition="!fileList || fileList.length === 0" text="This folder is empty."/>
             <label type="p" style="text-caption m-muted" condition="hiddenCount &gt; 0"
                     text="${hiddenCount} more record folders are not listed: open them from their records or search in the browser."/>
         </widgets></section>

@@ -92,8 +92,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <set field="inboxEnumId" from="inboxEnumId == 'NinUpdates' ? 'NinUpdates' : 'NinNotifications'"/>
-        <set field="isUpdates" from="inboxEnumId == 'NinUpdates'"/>
+        <set field="inboxEnumId" from="inboxEnumId === 'NinUpdates' ? 'NinUpdates' : 'NinNotifications'"/>
+        <set field="isUpdates" from="inboxEnumId === 'NinUpdates'"/>
         <set field="openAction" from="sri.buildUrl('openNotification').path"/>
         <!-- an app's approvals mount (Accounting/Approvals) passes the topics it owns and its title -->
         <set field="topicFilter" from="notificationTopics ? Array.from(notificationTopics) : null"/>
@@ -188,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label type="div" text="Unread by reason" style="text-caption m-muted q-mb-xs"/>
                             <container style="row q-gutter-xs">
                                 <section-iterate name="ReasonChip" list="reasonChips" entry="chip"><widgets>
-                                    <section name="ReasonChipOn" condition="chip.id == reasonEnumId"><widgets>
+                                    <section name="ReasonChipOn" condition="chip.id === reasonEnumId"><widgets>
                                         <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label} · ${chip.count}"
                                                 parameter-map="{inboxEnumId:inboxEnumId, appName:appName}"/>
                                     </widgets><fail-widgets>
@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label type="div" text="Unread by app" style="text-caption m-muted q-mb-xs"/>
                             <container style="row q-gutter-xs">
                                 <section-iterate name="AppChip" list="appChips" entry="chip"><widgets>
-                                    <section name="AppChipOn" condition="chip.name == appName"><widgets>
+                                    <section name="AppChipOn" condition="chip.name === appName"><widgets>
                                         <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label} · ${chip.count}"
                                                 parameter-map="{inboxEnumId:inboxEnumId, reasonEnumId:reasonEnumId}"/>
                                     </widgets><fail-widgets>
@@ -299,9 +299,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <section name="OtherApprovals" condition="otherApprovalCount"><widgets>
                                 <container style="q-pa-sm">
                                     <!-- two sentences, the count the only placeholder, so each is one row to translate -->
-                                    <label type="span" style="m-muted" condition="otherApprovalCount == 1"
+                                    <label type="span" style="m-muted" condition="otherApprovalCount === 1"
                                             text="Nothing waiting on you here; one approval waits in other apps."/>
-                                    <label type="span" style="m-muted" condition="otherApprovalCount != 1"
+                                    <label type="span" style="m-muted" condition="otherApprovalCount !== 1"
                                             text="Nothing waiting on you here; ${otherApprovalCount} approvals wait in other apps."/>
                                     <link url="//Commons/Notifications" link-type="anchor" text="Open all approvals"/>
                                 </container>

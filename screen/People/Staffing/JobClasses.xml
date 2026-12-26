@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="people.capabilities"/>
         <set field="canEdit" from="!!(can.hrView &amp;&amp; can.hrEdit)"/>
         <service-call name="mantle.humanres.PositionServices.find#JobClasses" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{term:(term || null), includeEnded:(includeEnded == 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null),
+                in-map="{term:(term || null), includeEnded:(includeEnded === 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null),
                     pageNoLimit:(pageNoLimit || null)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="classesFound" from="!!found?.jobClasses"/>

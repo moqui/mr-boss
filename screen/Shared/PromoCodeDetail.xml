@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StorePromotionServices.store#PromoCode"
                     in-map="{promoCodeId:promoCodeId, fromDate:(fromDate || null), thruDate:(thruDate || null),
                         useLimitPerCode:(useLimitPerCode ?? ''), useLimitPerCustomer:(useLimitPerCustomer ?? ''),
-                        userEntered:(userEntered == 'Y' ? 'Y' : 'N'), requireParty:(requireParty == 'Y' ? 'Y' : 'N'),
+                        userEntered:(userEntered === 'Y' ? 'Y' : 'N'), requireParty:(requireParty === 'Y' ? 'Y' : 'N'),
                         changeReason:(changeReason || null), expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the code</message></if>
         </actions>

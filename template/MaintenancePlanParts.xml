@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="ironstone.maintenance.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'plan', recordId:maintenanceScheduleId}"/>
             </if>
-            <set field="forFacility" from="!maintenanceScheduleId &amp;&amp; targetKind == 'facility'"/>
+            <set field="forFacility" from="!maintenanceScheduleId &amp;&amp; targetKind === 'facility'"/>
             <service-call name="mantle.work.MaintenancePlanServices.store#MaintenanceSchedule" out-map="saved"
                     in-map="{maintenanceScheduleId:(maintenanceScheduleId || null), expectedRevision:expectedRevision, operationKey:operationKey,
                         maintenanceScheduleTermId:(maintenanceScheduleTermId || null), termRevision:(termRevision ?? null),
@@ -64,10 +64,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.MaintenancePlanServices.store#MaintenanceSchedule" out-map="saved"
                     in-map="{maintenanceScheduleId:maintenanceScheduleId, expectedRevision:expectedRevision, action:planAction,
                         maintenanceScheduleTermId:(maintenanceScheduleTermId || null), termRevision:(termRevision ?? null),
-                        scheduleRevision:(planAction == 'end' ? scheduleRevision || 'missing' : null),
+                        scheduleRevision:(planAction === 'end' ? scheduleRevision || 'missing' : null),
                         changeReason:changeReason}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${planAction == 'activate' ? 'Plan activated' : 'Plan ended'}</message>
+                <message type="success">${planAction === 'activate' ? 'Plan activated' : 'Plan ended'}</message>
             </if>
         </actions>
         <default-response url="${sharedLinks['Preventive/Plans/PlanDetail']}">
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'plan', recordId:maintenanceScheduleId}"/>
-            <if condition="decision == 'reading'"><then>
+            <if condition="decision === 'reading'"><then>
                 <service-call name="mantle.product.MaintenanceResourceServices.record#MaintenanceMeter"
                         in-map="{assetId:assetId, productMeterId:productMeterId, meterValue:meterValue}"/>
                 <if condition="!ec.message.hasError()"><message type="success">Reading recorded</message></if>

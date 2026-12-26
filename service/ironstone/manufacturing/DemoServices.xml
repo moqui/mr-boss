@@ -47,13 +47,13 @@ along with this software (see the LICENSE.md file). If not, see
                         .disableAuthz().one()
                     const parent = work?.parentWorkEffortId ? ec.entity.find('mantle.work.effort.WorkEffort')
                         .condition('workEffortId', work.parentWorkEffortId).disableAuthz().one() : null
-                    return parent?.purposeEnumId == 'WepProductionRun'
+                    return parent?.purposeEnumId === 'WepProductionRun'
                 })"/>
             <if condition="header == null || !production || !parts.length
                     || !Array.from(parts).every((part) =&gt; manufacturing.owns(userScope, part.customerPartyId))">
                 <return error="true" message="RECORD_UNAVAILABLE: Order ${orderId} is not available"/>
             </if>
-            <if condition="header.statusId != 'OrderOpen'">
+            <if condition="header.statusId !== 'OrderOpen'">
                 <return error="true" message="ORDER_NOT_DRAFT: Order ${orderId} is not a draft"/>
             </if>
             <service-call name="mantle.order.OrderServices.place#Order" in-map="{orderId:orderId}" disable-authz="true"/>

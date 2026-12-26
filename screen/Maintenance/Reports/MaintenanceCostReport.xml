@@ -87,14 +87,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="totalRows" from="costs?.totalList || []"/>
         <set field="projectRows" from="costs?.projectList || []"/>
         <set field="sourceRows" from="costs?.sourceList || []"/>
-        <set field="apartText" from="[costs &amp;&amp; costs.unapprovedHoursText != '0' ? ec.resource.expand('${hours} h not approved yet', '', {hours: costs.unapprovedHoursText}) : null,
-                costs &amp;&amp; costs.unpricedHoursText != '0' ? ec.resource.expand('${hours} h approved with no costing rate', '', {hours: costs.unpricedHoursText}) : null,
+        <set field="apartText" from="[costs &amp;&amp; costs.unapprovedHoursText !== '0' ? ec.resource.expand('${hours} h not approved yet', '', {hours: costs.unapprovedHoursText}) : null,
+                costs &amp;&amp; costs.unpricedHoursText !== '0' ? ec.resource.expand('${hours} h approved with no costing rate', '', {hours: costs.unpricedHoursText}) : null,
                 costs?.unpricedParts ? ec.resource.expand('${count} part movements with no cost', '', {count: costs.unpricedParts}) : null].filter(Boolean).join(' · ')"/>
         <set field="componentOptions" from="[{value:'parts', label:ec.l10n.localize('Parts')}, {value:'labor', label:ec.l10n.localize('Labor')}, {value:'outside', label:ec.l10n.localize('Outside service')}]"/>
         <set field="currencyOptions" from="Array.from(new Set((costs?.currencies || []).concat(currencyUomId ? [currencyUomId] : []))).map(value =&gt; ({value, label:value}))"/>
         <set field="exportParameters" from="Object.fromEntries(Object.entries(options).filter(([, value]) =&gt; value != null &amp;&amp; value !== ''))"/>
         <set field="printParameters" from="Object.assign({renderMode:'html-print', lastStandalone:'true'}, exportParameters)"/>
-        <set field="printing" from="sri.getRenderMode() == 'html-print'"/>
+        <set field="printing" from="sri.getRenderMode() === 'html-print'"/>
         <script><![CDATA[
             // the printed page: the same options, totals and sources, every value escaped
             printHtml = ''

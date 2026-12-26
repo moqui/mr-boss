@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <widgets>
-        <section name="WarehouseInventoryValuation" condition="appRoot == 'Warehouse'">
+        <section name="WarehouseInventoryValuation" condition="appRoot === 'Warehouse'">
             <widgets>
                 <container style="m-record-header">
                     <container style="m-record-title">

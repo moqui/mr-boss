@@ -245,7 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="In effect"/>
                     <box-body>
                         <label text="${currentText}." type="p"/>
-                        <label text="${current.stateText == 'Default' ? 'No row yet: the default applies, overhead at each work center overhead rate times the actual hours and co-products by quantity.' : 'From ' + current.fromDateText + (current.changeReason ? ': ' + current.changeReason : '')}"
+                        <label text="${current.stateText === 'Default' ? 'No row yet: the default applies, overhead at each work center overhead rate times the actual hours and co-products by quantity.' : 'From ' + current.fromDateText + (current.changeReason ? ': ' + current.changeReason : '')}"
                                 type="p" style="text-caption m-muted"/>
                         <label text="Work-center overhead rates are the centers' overhead cost component, kept with the work centers' rates in Manufacturing."
                                 type="p" style="text-caption m-muted"/>

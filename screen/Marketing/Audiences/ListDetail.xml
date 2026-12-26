@@ -70,10 +70,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="listsPath" from="sharedLinks['Audiences/Lists']"/>
         <set field="memberPath" from="sharedLinks['Audiences/MemberDetail']"/>
         <set field="captionText" from="[list.typeText, list.channelText, list.organizationName, list.campaignName ? 'campaign ' + list.campaignName : null,
-                list.singleUse == 'Y' ? 'single use' : null, list.reservationText || null].filter(Boolean).join(' · ')"/>
+                list.singleUse === 'Y' ? 'single use' : null, list.reservationText || null].filter(Boolean).join(' · ')"/>
         <set field="factsText" from="(counts.subscribed || 0) + ' subscribed · ' + (counts.pending || 0) + ' pending · ' + (counts.unsubscribed || 0) + ' unsubscribed'"/>
-        <set field="policyText" from="policy ? [policy.publicOffer == 'Y' ? (policy.offerText + (policy.publicSiteId ? ' on ' + policy.publicSiteId : '')) : 'Not offered publicly',
-                policy.confirmationRequired == 'N' ? 'accepted with evidence' : 'confirmation required', policy.unsubscribeConfirmationRequired == 'Y' ? 'confirm unsubscribes' : 'immediate unsubscribe', list.purposeText].join(' · ')
+        <set field="policyText" from="policy ? [policy.publicOffer === 'Y' ? (policy.offerText + (policy.publicSiteId ? ' on ' + policy.publicSiteId : '')) : 'Not offered publicly',
+                policy.confirmationRequired === 'N' ? 'accepted with evidence' : 'confirmation required', policy.unsubscribeConfirmationRequired === 'Y' ? 'confirm unsubscribes' : 'immediate unsubscribe', list.purposeText].join(' · ')
                 : 'No policy yet: requests wait for confirmation, for ' + list.purposeText"/>
         <set field="listValues" from="Object.assign({}, list, {expectedRevision: list.revision})"/>
         <set field="policyValues" from="Object.assign({contactListId: contactListId, expectedScheduleRevision: detail?.scheduleRevision, publicOffer: 'N',

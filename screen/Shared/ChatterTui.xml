@@ -138,9 +138,9 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
             </box-body></container-box></widgets></section>
             <section-iterate name="ChatterTuiFilters" list="filterList" entry="item"><widgets>
-                <link url="." text="${item.label}" link-type="anchor" condition="item.value != filter"><parameter name="recordEntity"/><parameter name="recordId"/>
+                <link url="." text="${item.label}" link-type="anchor" condition="item.value !== filter"><parameter name="recordEntity"/><parameter name="recordId"/>
                     <parameter name="appRoot"/><parameter name="kinds" from="item.value"/></link>
-                <label text="${item.label}" type="strong" condition="item.value == filter"/>
+                <label text="${item.label}" type="strong" condition="item.value === filter"/>
             </widgets></section-iterate>
             <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
             <form-list name="ChatterTuiTimeline" list="entryList" skip-form="true" paginate="false">
@@ -149,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="whatText"><default-field title="What"><display/></default-field></field>
                 <field name="bodyText"><default-field title="Text"><display/></default-field></field>
             </form-list>
-            <label type="p" style="text-caption m-muted" condition="!entryList || entryList.length == 0" text="Nothing on this record's timeline yet."/>
+            <label type="p" style="text-caption m-muted" condition="!entryList || entryList.length === 0" text="Nothing on this record's timeline yet."/>
             <label type="p" style="text-caption m-muted" condition="hasMore" text="Older entries are in the browser."/>
         </widgets><fail-widgets>
             <label type="p" style="text-caption m-muted" condition="asked" text="This record is not available."/>

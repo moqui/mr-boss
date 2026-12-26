@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.set#CalendarDefaults" out-map="calendarOut" in-map="{view:view, weekStart:weekStart, workStart:workStart,
                     workEnd:workEnd, workDays:(workDays ?? null), defaultDuration:defaultDuration, defaultReminder:(defaultReminder ?? null),
                     showDeclined:(view != null ? (showDeclined || 'N') : null), showWeekNumbers:(view != null ? (showWeekNumbers || 'N') : null),
-                    secondTimeZone:(secondTimeZone == null ? null : (secondTimeZone == 'auto' ? '' : secondTimeZone)),
+                    secondTimeZone:(secondTimeZone == null ? null : (secondTimeZone === 'auto' ? '' : secondTimeZone)),
                     defaultCalendarId:(defaultCalendarId || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(calendarOut.message, 'success')</script></if>
         </actions>
@@ -61,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- hemp: mr-boss:outline/Preferences#eqgk5 -->
     <transition name="saveMailDefaults" method="post">
-        <service-call name="org.moqui.comms.MailSettingsServices.set#MailDefaults" in-map="{readingPane:readingPane, archiveOpensNext:(archiveOpensNext == 'Y' ? 'Y' : 'N'),
-                markReadSeconds:markReadSeconds, undoSeconds:undoSeconds, remoteImages:(remoteImages == 'always' ? 'always' : 'ask'),
+        <service-call name="org.moqui.comms.MailSettingsServices.set#MailDefaults" in-map="{readingPane:readingPane, archiveOpensNext:(archiveOpensNext === 'Y' ? 'Y' : 'N'),
+                markReadSeconds:markReadSeconds, undoSeconds:undoSeconds, remoteImages:(remoteImages === 'always' ? 'always' : 'ask'),
                 conversationView:conversationView, defaultAccountId:defaultAccountId, signaturePlacement:signaturePlacement,
                 swipeLeft:swipeLeft, swipeRight:swipeRight}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Mail settings saved</message></if></actions>
@@ -94,11 +94,11 @@ along with this software (see the LICENSE.md file). If not, see
             // screen's implicit /actions transition, whose render mode is html; anything else is the Standard or terminal /apps.
             const renderedForMaterial = () => {
                 const path = sri.getScreenUrlInfo().fullPathNameList || []
-                return ['qvt', 'qvt-static', 'qjs', 'qvue'].includes(sri.getRenderMode()) || path[path.length - 1] == 'actions'
+                return ['qvt', 'qvt-static', 'qjs', 'qvue'].includes(sri.getRenderMode()) || path[path.length - 1] === 'actions'
             }
             const appearanceMaterial = renderedForMaterial()
-            appearance = {darkMode: ec.user.getPreference('QUASAR_DARK') == 'true' ? 'Y' : 'N',
-                leftOpen: ec.user.getPreference('QUASAR_LEFT_OPEN') == 'true' ? 'Y' : 'N',
+            appearance = {darkMode: ec.user.getPreference('QUASAR_DARK') === 'true' ? 'Y' : 'N',
+                leftOpen: ec.user.getPreference('QUASAR_LEFT_OPEN') === 'true' ? 'Y' : 'N',
                 density: ec.user.getPreference('SHELL_DENSITY') || 'comfortable', startApp: ec.user.getPreference('SHELL_START_APP') || '',
                 appearanceUiPrefix: appearanceMaterial ? 'qapps' : 'apps'}
         ]]></script>

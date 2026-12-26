@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.order.SalesApprovalServices.get#SalesPolicy" out-map="current"
                         in-map="{organizationPartyId:organizationPartyId}"/>
                 <set field="acceptanceThresholds" from="(current?.policy?.thresholds || [])
-                        .filter(t =&gt; t.currencyUomId != thresholdCurrencyUomId)
+                        .filter(t =&gt; t.currencyUomId !== thresholdCurrencyUomId)
                         .map(t =&gt; ({currencyUomId: t.currencyUomId, thresholdAmount: t.thresholdAmount}))
                         .concat(thresholdAmount ? [{currencyUomId: thresholdCurrencyUomId, thresholdAmount: thresholdAmount}] : [])"/>
             </if>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                         intakeRetentionDays:(intakeRetentionDays ?? ''), responsePoRequired:(responsePoRequired ?? ''),
                         reminderDays:(reminderDays ?? ''), rfqAcknowledge:(rfqAcknowledge ?? ''), acceptanceThresholds:(acceptanceThresholds ?? null),
                         orderConfirmationOnPlace:(orderConfirmationOnPlace ?? ''), salesInvoiceFinalizedAtShip:(salesInvoiceFinalizedAtShip ?? ''),
-                        changeReason:(changeReason || null), previewOnly:(previewOnly == 'Y' ? 'Y' : null)}"/>
+                        changeReason:(changeReason || null), previewOnly:(previewOnly === 'Y' ? 'Y' : null)}"/>
             <if condition="!ec.message.hasError()">
                 <set field="changeText" from="(stored.changes || []).map(change =&gt; ec.l10n.localize(change.field) + ': '
                         + (change.beforeText || '—') + ' → ' + (change.afterText || '—')).join('; ')"/>
@@ -98,12 +98,12 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Orders ship from', policy.facilityName || 'None: a quote or order names no facility until one is chosen on it'],
                 ['Quote validity', policy.quoteValidityDays ? policy.quoteValidityDays + ' days' : 'No end set'],
                 ['Unverified intakes kept', (policy.intakeRetentionDays || 30) + ' days'],
-                ['Acceptance needs the customer\'s PO', policy.responsePoRequired == 'Y' ? 'Yes' : 'No'],
+                ['Acceptance needs the customer\'s PO', policy.responsePoRequired === 'Y' ? 'Yes' : 'No'],
                 ['Quote reminder', policy.reminderDays ? policy.reminderDays + ' days after it is sent' : 'None'],
-                ['Requests for quote by mail', policy.rfqAcknowledge == 'Y' ? 'Acknowledged to the sender' : 'Not acknowledged'],
+                ['Requests for quote by mail', policy.rfqAcknowledge === 'Y' ? 'Acknowledged to the sender' : 'Not acknowledged'],
                 ['Online acceptance needs sign-in above', (policy.thresholds || []).map(t =&gt; t.thresholdText).join(', ') || 'None: a quote link accepts any amount'],
-                ['Order confirmations', policy.orderConfirmationOnPlace == 'Y' ? 'Stored at placement' : policy.orderConfirmationOnPlace == 'N' ? 'Stored when sent' : 'As the parent organization, else stored when sent'],
-                ['Shipment invoices', policy.salesInvoiceFinalizedAtShip == 'Y' ? 'Finalized at ship' : policy.salesInvoiceFinalizedAtShip == 'N' ? 'Finalized at pack' : 'As the parent organization, else finalized at pack'],
+                ['Order confirmations', policy.orderConfirmationOnPlace === 'Y' ? 'Stored at placement' : policy.orderConfirmationOnPlace === 'N' ? 'Stored when sent' : 'As the parent organization, else stored when sent'],
+                ['Shipment invoices', policy.salesInvoiceFinalizedAtShip === 'Y' ? 'Finalized at ship' : policy.salesInvoiceFinalizedAtShip === 'N' ? 'Finalized at pack' : 'As the parent organization, else finalized at pack'],
                 ['In effect', policy.fromText + (policy.thruText ? ' until ' + policy.thruText : '')],
                 ['Published by', [policy.changedByName, policy.changeReason].filter(Boolean).join(' · ')]]
                 .filter(pair =&gt; pair[1]).map(pair =&gt; ({label: ec.l10n.localize(pair[0]), value: pair[1]})) : []"/>

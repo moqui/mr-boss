@@ -27,16 +27,16 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="NewSubItem" transition="addSubItem" focus-field="workEffortName">
                     <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
                     <field name="workEffortName" from="''"><default-field title="Title" required="true"><text-line size="50"/></default-field></field>
-                    <field name="purposeEnumId" from="'WepTask'"><conditional-field condition="workItem.app == 'projects'" title="Type">
+                    <field name="purposeEnumId" from="'WepTask'"><conditional-field condition="workItem.app === 'projects'" title="Type">
                             <drop-down><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
                         <default-field><ignored/></default-field></field>
-                    <field name="assignToPartyId" from="''"><conditional-field condition="workItem.app == 'projects'" title="Assignee">
+                    <field name="assignToPartyId" from="''"><conditional-field condition="workItem.app === 'projects'" title="Assignee">
                             <drop-down allow-empty="true"><dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></conditional-field>
                         <default-field><ignored/></default-field></field>
-                    <field name="estimatedWorkTime" from="''"><conditional-field condition="workItem.app == 'projects'" title="Estimate (h)">
+                    <field name="estimatedWorkTime" from="''"><conditional-field condition="workItem.app === 'projects'" title="Estimate (h)">
                             <text-line size="6" input-type="number"/></conditional-field>
                         <default-field><ignored/></default-field></field>
-                    <field name="dueDate" from="''"><conditional-field condition="workItem.app != 'projects'" title="Due">
+                    <field name="dueDate" from="''"><conditional-field condition="workItem.app !== 'projects'" title="Due">
                             <date-time type="date" format="yyyy-MM-dd"/></conditional-field>
                         <default-field><ignored/></default-field></field>
                     <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
@@ -44,14 +44,14 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-row><field-ref name="purposeEnumId"/><field-ref name="assignToPartyId"/><field-ref name="estimatedWorkTime"/><field-ref name="dueDate"/></field-row>
                         <field-ref name="submitButton"/></field-layout>
                 </form-single>
-                <link url="." text="All fields" link-type="anchor" condition="workItem.app == 'projects'" parameter-map="{workEffortId, _openDialog:'NewWorkItemDialog'}"/>
+                <link url="." text="All fields" link-type="anchor" condition="workItem.app === 'projects'" parameter-map="{workEffortId, _openDialog:'NewWorkItemDialog'}"/>
             </container-dialog>
             <dynamic-dialog id="NewWorkItemDialog" button-text="Sub-item, all fields" icon="sym_o_add_task" button-style="m-btn-flat" title="New item under ${workEffortId}" width="900"
-                    condition="workItem.app == 'projects' &amp;&amp; ec.web.parameters._openDialog == 'NewWorkItemDialog'" transition="//Projects/WorkItems/NewItem"
+                    condition="workItem.app === 'projects' &amp;&amp; ec.web.parameters._openDialog === 'NewWorkItemDialog'" transition="//Projects/WorkItems/NewItem"
                     parameter-map="{rootWorkEffortId:item.rootWorkEffortId, parent:workEffortId, from:'item', fromId:workEffortId}"/>
         </widgets></section>
         <!-- an item of the project that is there already becomes a sub-item -->
-        <section name="WorkItemFindSubItem" condition="may.addSubItem &amp;&amp; workItem.app == 'projects'"><widgets>
+        <section name="WorkItemFindSubItem" condition="may.addSubItem &amp;&amp; workItem.app === 'projects'"><widgets>
             <container-dialog id="WorkItemFindSubItemDialog" button-text="Find" icon="sym_o_search" button-style="m-btn-flat" width="560" title="Put an item under ${workEffortId}">
                 <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
                 <form-single name="FindSubItem" transition="placeSubItem" focus-field="subItemId">

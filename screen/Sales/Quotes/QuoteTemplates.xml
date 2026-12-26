@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="templateList" from="templateList || []"/>
         <set field="detailPath" from="sharedLinks['Quotes/QuoteTemplateDetail'] || null"/>
-        <set field="filtered" from="!!(text || organizationPartyId || productId || (state &amp;&amp; state != 'open'))"/>
+        <set field="filtered" from="!!(text || organizationPartyId || productId || (state &amp;&amp; state !== 'open'))"/>
         <set field="newTemplateDefaults" from="{organizationPartyId: sales.defaultOrganizationPartyId}"/>
         <set field="savedLists" from="canManage ? [{label: 'Open', state: 'open'}, {label: 'Published', state: 'current'},
                 {label: 'Drafts', state: 'draft'}, {label: 'Scheduled', state: 'scheduled'}, {label: 'Ended', state: 'ended'}] : []"/>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section-iterate name="TemplateSavedLists" list="savedLists" entry="saved">
                         <widgets>
                             <link url="." text="${saved.label}" link-type="anchor-button"
-                                    style="${(state || 'open') == saved.state ? 'text-primary text-weight-bold' : ''}"
+                                    style="${(state || 'open') === saved.state ? 'text-primary text-weight-bold' : ''}"
                                     parameter-map="{state:saved.state, text:'', organizationPartyId:'', productId:'', pageIndex:''}"/>
                         </widgets>
                     </section-iterate>
@@ -132,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="stateText">
                         <default-field title="State">
                             <status-chip text="${stateText}"
-                                color="${state == 'current' ? 'positive' : state == 'draft' ? 'secondary' : state == 'scheduled' ? 'primary' : 'grey'}"/>
+                                color="${state === 'current' ? 'positive' : state === 'draft' ? 'secondary' : state === 'scheduled' ? 'primary' : 'grey'}"/>
                         </default-field>
                     </field>
                     <field name="intervalText"><default-field title="Published"><display/></default-field></field>

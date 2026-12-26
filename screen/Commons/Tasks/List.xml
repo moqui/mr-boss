@@ -319,7 +319,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="list"><default-field><hidden/></default-field></field>
                     <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
                     <field name="workEffortName" from="''"><default-field title="Add a task"><text-line size="36"/></default-field></field>
-                    <field name="dueDate" from="list == 'today' ? ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd') : ''">
+                    <field name="dueDate" from="list === 'today' ? ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd') : ''">
                         <default-field title="Due"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                     <field name="addButton"><default-field title="Add"><submit icon="sym_o_add"/></default-field></field>
                     <field-layout><field-row-big><field-ref name="workEffortName"/><field-ref name="dueDate"/><field-ref name="addButton"/></field-row-big></field-layout>

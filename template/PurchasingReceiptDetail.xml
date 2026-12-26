@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, orderId:partKey[0], orderPartSeqId:partKey[1] || '01',
                         estimatedArrivalDate:estimatedArrivalDate || null}"/>
             <set field="shipmentId" from="ensured.result.shipmentId"/>
-            <message type="success">${ensured.result.resultCode == 'EXISTING' ? 'Opened the expected receipt'
+            <message type="success">${ensured.result.resultCode === 'EXISTING' ? 'Opened the expected receipt'
                     : 'Expected receipt created:'} ${shipmentId} for order ${partKey[0]}</message>
         </actions>
         <default-response url="${sharedLinks['Receiving/ShipmentDetail']}">
@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'receipt', recordId:shipmentId, capability:'receive'}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.close#ReceiptRemainder" out-map="closed"
                     in-map="{operationKey:operationKey, shipmentId:shipmentId, choice:choice, reason:reason}"/>
-            <set field="closedText" from="closed.result.resultCode == 'CLOSED' ? 'The remainder is closed on the order'
+            <set field="closedText" from="closed.result.resultCode === 'CLOSED' ? 'The remainder is closed on the order'
                     : 'The remainder is backordered on ' + (closed.result.backorders || []).map(row =&gt; row.shipmentId)
                         .join(', ')"/>
             <message type="success">${closedText}; receipt ${shipmentId} is ${closed.result.delivered ? 'delivered'
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'receipt', recordId:shipmentId, capability:'receive'}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.receive#ExpectedShipment" out-map="receivedAll"
-                    in-map="{operationKey:operationKey, shipmentId:shipmentId, confirmed:confirmed == 'Y'}"/>
+                    in-map="{operationKey:operationKey, shipmentId:shipmentId, confirmed:confirmed === 'Y'}"/>
             <message type="success">Received ${receivedAll.result.lines.length} lines as expected; receipt ${shipmentId}
                 is delivered</message>
         </actions>
@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
 
         <!-- ShipmentDetail's Purchasing branch (crosscut §3.8 Purchasing row): a purchase receipt of the user's orders -->
-        <section name="PurchasingReceipt" condition="appRoot == 'Purchasing'">
+        <section name="PurchasingReceipt" condition="appRoot === 'Purchasing'">
             <actions>
                 <set field="rc" from="purchaseReceipt?.receipt || null"/>
                 <if condition="rc">
@@ -348,7 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="PurchaseReceive_${shipmentItemSourceId}" button-text="Receive"
                                                     icon="sym_o_move_to_inbox" width="640"
                                                     title="Receive ${productName} on ${shipmentId}"
-                                                    condition="rc.canReceive &amp;&amp; dueValue != '0'">
+                                                    condition="rc.canReceive &amp;&amp; String(dueValue) !== '0'">
                                                 <form-single name="PurchaseReceiveLine" transition="purchaseReceive"
                                                         map="{shipmentId:shipmentId, productId:productId, quantityAccepted:dueValue,
                                                             operationKey:'pur-receive-' + ec.user.randomString(24)}">

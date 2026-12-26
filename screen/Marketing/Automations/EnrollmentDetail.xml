@@ -93,9 +93,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Enrollment"/>
                     <box-body>
-                        <label text="Participant: ${enrollment.participant}${enrollment.address &amp;&amp; enrollment.address != enrollment.participant ? ' · ' + enrollment.address : ''}" type="p"/>
+                        <label text="Participant: ${enrollment.participant}${enrollment.address &amp;&amp; enrollment.address !== enrollment.participant ? ' · ' + enrollment.address : ''}" type="p"/>
                         <label text="Next: step ${enrollment.nextSequenceNum}, due ${enrollment.nextDueText}${enrollment.dueNote ? ' · waiting for: ' + enrollment.dueNote : ''}" type="p"
-                                condition="enrollment.statusId == 'AenActive'"/>
+                                condition="enrollment.statusId === 'AenActive'"/>
                         <label text="Ended ${enrollment.endedDateText}: ${enrollment.endReason}" type="p" condition="enrollment.endedDateText"/>
                         <label text="Goal: ${enrollment.goalSegmentName}" type="p" style="m-muted" condition="enrollment.goalSegmentName"/>
                         <label text="Evidence: ${enrollment.evidenceText}" type="p" style="m-muted" condition="enrollment.evidenceText"/>

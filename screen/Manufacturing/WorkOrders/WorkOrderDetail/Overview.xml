@@ -43,13 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'asset', recordId:assetId}"/>
-            <if condition="end == 'true' &amp;&amp; !workEffortAssetAssignId">
+            <if condition="end === 'true' &amp;&amp; !workEffortAssetAssignId">
                 <return error="true" message="Choose the current equipment assignment"/></if>
             <service-call name="mantle.work.ProductionServices.store#ProductionEquipment" out-map="stored"
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, expectedRevision:expectedRevision,
-                        workEffortAssetAssignId:workEffortAssetAssignId || null, assetId:assetId, fromDate:fromDate || null, thruDate:thruDate || null, end:end == 'true',
+                        workEffortAssetAssignId:workEffortAssetAssignId || null, assetId:assetId, fromDate:fromDate || null, thruDate:thruDate || null, end:end === 'true',
                         comments:comments || null}"/>
-            <script>if (!ec.message.hasError()) ec.message.addMessage(ec.resource.expand(end == 'true'
+            <script>if (!ec.message.hasError()) ec.message.addMessage(ec.resource.expand(end === 'true'
                     ? 'Equipment ${assetId} released from the work order' : 'Equipment ${assetId} assigned', '', {assetId: assetId}), 'success')</script>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
@@ -59,13 +59,13 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storeParty" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
-            <if condition="remove == 'true' &amp;&amp; !workEffortPartyId"><return error="true" message="Choose an assignment to end"/></if>
+            <if condition="remove === 'true' &amp;&amp; !workEffortPartyId"><return error="true" message="Choose an assignment to end"/></if>
             <service-call name="mantle.work.ProductionServices.store#ProductionParty" out-map="stored"
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, expectedRevision:expectedRevision,
-                        workEffortPartyId:workEffortPartyId || null, partyId:partyId, roleTypeId:roleTypeId, remove:remove == 'true'}"/>
+                        workEffortPartyId:workEffortPartyId || null, partyId:partyId, roleTypeId:roleTypeId, remove:remove === 'true'}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
-                    ec.message.addMessage(remove == 'true' ? ec.l10n.localize('Removed from the work order') : ec.l10n.localize('Assigned to the work order'), 'success')
+                    ec.message.addMessage(remove === 'true' ? ec.l10n.localize('Removed from the work order') : ec.l10n.localize('Assigned to the work order'), 'success')
                     for (const warning of stored.result?.warnings || []) ec.message.addMessage(warning, 'warning')
                 }
             ]]></script>
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.ProductionServices.get#ProductionResources" out-map="resources"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
         </if>
-        <set field="draft" from="run?.statusId == 'WeInPlanning'"/>
+        <set field="draft" from="run?.statusId === 'WeInPlanning'"/>
         <set field="open" from="['WeInPlanning', 'WeApproved', 'WeInProgress', 'WeOnHold'].includes(run?.statusId)"/>
         <set field="canPlan" from="!!manufacturing.capabilities.plan"/>
         <set field="canAssign" from="open &amp;&amp; (canPlan || !!manufacturing.capabilities.supervise)"/>

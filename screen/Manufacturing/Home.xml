@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label text="${lookup.kindName} ${lookup.recordId}" type="strong" condition="lookupFound"/>
                         <label text="${lookup.label}" type="p"
-                                condition="lookupFound &amp;&amp; lookup.label &amp;&amp; lookup.label != lookup.recordId"/>
+                                condition="lookupFound &amp;&amp; lookup.label &amp;&amp; lookup.label !== lookup.recordId"/>
                         <label text="${[lookup.detail, lookup.facilityName].filter(Boolean).join(' · ')}" type="p"
                                 style="text-caption m-muted" condition="lookupFound"/>
                         <label text="${lookupId} is not available to you." type="p" condition="!lookupFound"/>

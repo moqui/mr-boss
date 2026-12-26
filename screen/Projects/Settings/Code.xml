@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#e4zk2 -->
     <transition name="saveWord" method="post">
-        <service-call name="ironstone.projects.CodeServices.save#CommitWord" out-map="saveOut" in-map="{word:word, statusId:(statusId || null), isRemoved:(isRemoved == 'Y')}"/>
+        <service-call name="ironstone.projects.CodeServices.save#CommitWord" out-map="saveOut" in-map="{word:word, statusId:(statusId || null), isRemoved:(isRemoved === 'Y')}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>

@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="amountUomId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
-        <set field="invoiceType" from="invoiceType == 'payable' ? 'payable' : 'receivable'"/>
+        <set field="invoiceType" from="invoiceType === 'payable' ? 'payable' : 'receivable'"/>
         <!-- the report's dates (a date-period): the links carry the field's parameters (reportOptions), the service the range
             as fromDate and thruDate, thru exclusive (serviceOptions) -->
         <script><![CDATA[
@@ -155,10 +155,10 @@ along with this software (see the LICENSE.md file). If not, see
                         show-xlsx-button="true"
                         saved-finds="true">
                     <field name="partyName">
-                        <conditional-field condition="partyId" title="${invoiceType == 'payable' ? 'Supplier' : 'Customer'}">
+                        <conditional-field condition="partyId" title="${invoiceType === 'payable' ? 'Supplier' : 'Customer'}">
                             <link url="." text="${partyName}" link-type="anchor" parameter-map="partyParameters"/>
                         </conditional-field>
-                        <default-field title="${invoiceType == 'payable' ? 'Supplier' : 'Customer'}">
+                        <default-field title="${invoiceType === 'payable' ? 'Supplier' : 'Customer'}">
                             <display/>
                         </default-field>
                     </field>

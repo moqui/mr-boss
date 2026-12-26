@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, accountingDate:accountingDate || null,
                         inputHash:inputHash, changeReason:changeReason || null}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${posted.result.resultCode == 'REVIEW_WAITING' ? 'Review approved; the cost close waits for another approver and is posted once the review is complete' : (posted.result.mode == 'adjustment' ? 'Cost adjustment posted' : 'Cost close posted; the work order is closed')}</message>
+                <message type="success">${posted.result.resultCode === 'REVIEW_WAITING' ? 'Review approved; the cost close waits for another approver and is posted once the review is complete' : (posted.result.mode === 'adjustment' ? 'Cost adjustment posted' : 'Cost close posted; the work order is closed')}</message>
             </if>
         </actions>
         <default-response url=".">
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <actions>
-        <set field="inAccounting" from="appRoot == 'Accounting'"/>
+        <set field="inAccounting" from="appRoot === 'Accounting'"/>
         <!-- what the user may do, from the permissions Mantle checks -->
         <set field="canPreview" from="ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('ACCOUNTING_GL_POST') || ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PRODUCTION_COST_POST')"/>
         <set field="canPost" from="ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PRODUCTION_COST_POST')"/>
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                 inputHash:previewed?.inputHash,
                 operationKey:ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js').operationKey('costclose')}"/>
         <set field="postShown" from="hasPreview &amp;&amp; canPost &amp;&amp; !previewed.blocked"/>
-        <set field="returnShown" from="recordFound &amp;&amp; canPost &amp;&amp; closeInfo.reviewStatusId == 'PcrRequested'"/>
+        <set field="returnShown" from="recordFound &amp;&amp; canPost &amp;&amp; closeInfo.reviewStatusId === 'PcrRequested'"/>
         <set field="allocationRows" from="closeInfo?.allocationRows || []"/>
     </actions>
     <widgets>
@@ -201,9 +201,9 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <container style="col-12 col-md-auto m-record-actions row items-center q-gutter-sm">
                             <container-dialog id="PostCostClose" condition="postShown" type="primary" icon="sym_o_publish"
-                                    button-text="${previewed.mode == 'adjustment' ? 'Post adjustment' : 'Post cost close'}" width="640"
-                                    title="${previewed.mode == 'adjustment' ? 'Post the cost adjustment of' : 'Post the cost close of'} work order ${workEffortId}">
-                                <label text="Posts the ledger lines below at ${previewed.accountingDate}${previewed.mode == 'adjustment' ? '' : ' and closes the work order'}; variance ${money.residual}."
+                                    button-text="${previewed.mode === 'adjustment' ? 'Post adjustment' : 'Post cost close'}" width="640"
+                                    title="${previewed.mode === 'adjustment' ? 'Post the cost adjustment of' : 'Post the cost close of'} work order ${workEffortId}">
+                                <label text="Posts the ledger lines below at ${previewed.accountingDate}${previewed.mode === 'adjustment' ? '' : ' and closes the work order'}; variance ${money.residual}."
                                         type="p"/>
                                 <!-- hemp: mr-boss:outline/ProductionCostClose#e0bpu -->
                                 <form-single name="PostClose" transition="postClose" map="postForm">
@@ -234,7 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="submit">
                                         <default-field title="">
-                                            <submit text="${previewed.mode == 'adjustment' ? 'Post adjustment' : 'Post cost close'}"
+                                            <submit text="${previewed.mode === 'adjustment' ? 'Post adjustment' : 'Post cost close'}"
                                                     confirmation="Post the cost of work order ${workEffortId}?"/>
                                         </default-field>
                                     </field>

@@ -29,10 +29,10 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true" in-map="{workEffortId:workEffortId, shipmentId:shipmentId}"/>
         <set field="found" from="!!found"/>
         <set field="lines" from="lines || []"/>
-        <set field="isCombined" from="combined == 'Y'"/>
+        <set field="isCombined" from="combined === 'Y'"/>
         <set field="shipmentBlocks" from="[...new Set(lines.map(row =&gt; row.shipmentId))].map(id =&gt;
-                ({shipmentId: id, bin: lines.find(row =&gt; row.shipmentId == id).bin,
-                    blockLines: lines.filter(row =&gt; row.shipmentId == id),
+                ({shipmentId: id, bin: lines.find(row =&gt; row.shipmentId === id).bin,
+                    blockLines: lines.filter(row =&gt; row.shipmentId === id),
                     codeSvg: id ? ec.resource.barcodeSvg('Code128', id, {height: '12mm', moduleWidth: '0.3mm', quietZone: 10,
                         humanReadable: true}) : ''}))
                 .sort((a, b) =&gt; (a.bin ?? 9999) - (b.bin ?? 9999))"/>

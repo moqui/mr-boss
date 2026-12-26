@@ -139,7 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="isHard">
                 <default-field title="Kind">
-                    <status-chip text="${isHard == 'Y' ? 'Hard' : 'Soft'}" color="${isHard == 'Y' ? 'negative' : 'primary'}"/>
+                    <status-chip text="${isHard === 'Y' ? 'Hard' : 'Soft'}" color="${isHard === 'Y' ? 'negative' : 'primary'}"/>
                 </default-field>
             </field>
             <field name="changeReason">
@@ -182,7 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
                             button-text="Grant exception"
                             icon="sym_o_key"
                             title="An exception to the ${scopeLabels[lockScope] || lockScope} lock through ${lockThroughDateText}"
-                            condition="isAdmin &amp;&amp; isHard != 'Y'">
+                            condition="isAdmin &amp;&amp; isHard !== 'Y'">
                         <!-- hemp: mr-boss:outline/FiscalPeriods#expv1 -->
                         <form-single name="LockException" transition="exception">
                             <field name="organizationPartyId" from="organizationPartyId">

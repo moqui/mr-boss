@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{decision:decision, selectionKeys:(selectionKeys || null), productReviewId:(productReviewId || null),
                         expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null), changeReason:changeReason}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${decision == 'approve' ? 'Approved' : 'Deleted'} ${decided.decidedCount} of ${decided.results.length} reviews.</message>
+                <message type="success">${decision === 'approve' ? 'Approved' : 'Deleted'} ${decided.decidedCount} of ${decided.results.length} reviews.</message>
                 <set field="refusedResults" from="decided.results.filter((row) =&gt; !row.ok)"/>
                 <iterate list="refusedResults" entry="refused">
                     <message type="warning">Review ${refused.productReviewId} not decided: ${refused.message}</message>
@@ -57,10 +57,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="reply" method="post">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.reply#Review"
-                    in-map="{productReviewId:productReviewId, replyText:replyText, withdraw:(withdraw == 'true'),
+                    in-map="{productReviewId:productReviewId, replyText:replyText, withdraw:(withdraw === 'true'),
                         changeReason:(changeReason || null), expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${withdraw == 'true' ? 'Withdrew the reply to' : 'Published the reply to'} review ${productReviewId}.</message>
+                <message type="success">${withdraw === 'true' ? 'Withdrew the reply to' : 'Published the reply to'} review ${productReviewId}.</message>
             </if>
         </actions>
         <default-response url="."/>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StoreMerchandisingServices.find#Reviews" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:(productStoreId || null), productId:(productId || null),
                         statusId:(statusId || null), term:(term || null), fromDate:postedRange.from, thruDate:postedRange.thru,
-                        unreplied:(unreplied == 'Y'), pageIndex:pageIndex, pageSize:pageSize}"/>
+                        unreplied:(unreplied === 'Y'), pageIndex:pageIndex, pageSize:pageSize}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="reviews" from="found?.reviews || []"/>
@@ -221,7 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog id="ReviewDecision_${productReviewId}" button-text="Decide" icon="sym_o_gavel" width="720"
-                                            title="Review of ${productName}" condition="statusId != 'PrvwDeleted'">
+                                            title="Review of ${productName}" condition="statusId !== 'PrvwDeleted'">
                                         <label text="${ratingText} · ${authorText} · ${postedText}${verifiedPurchase ? ' · Verified purchase, order ' + orderId : ''}" type="p" style="text-caption m-muted"/>
                                         <label text="${body}" type="p"/>
                                         <image url="reviewImage" url-type="transition" alt="Photo 1 of review ${productReviewId}" height="160"
@@ -256,7 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </widgets></section>
                                     </container-dialog>
                                     <container-dialog id="ReviewReply_${productReviewId}" button-text="${replied ? 'Change reply' : 'Reply'}" icon="sym_o_reply" width="640"
-                                            title="Reply to the review of ${productName}" condition="can.merchandise &amp;&amp; statusId == 'PrvwApproved'">
+                                            title="Reply to the review of ${productName}" condition="can.merchandise &amp;&amp; statusId === 'PrvwApproved'">
                                         <label text="${excerpt}" type="p" style="text-caption m-muted"/>
                                         <form-single name="ReviewReplyForm_${productReviewId}" transition="reply"
                                                 map="{productReviewId:productReviewId, replyText:replyText, expectedLastUpdatedStamp:lastUpdatedStamp}">

@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId,
                         referenceNumber:referenceNumber, invoiceDate:invoiceDate || null, currencyUomId:currencyUomId || null,
                         amount:amount || null, orderId:orderId || null, contentFile:contentFile, operationKey:operationKey,
-                        readBill:readBill == 'true'}"/>
+                        readBill:readBill === 'true'}"/>
             <set field="invoiceId" from="imported.invoiceId"/>
             <message type="success">Bill ${imported.invoiceId} taken in for review</message>
             <if condition="imported.readMessage"><message type="warning">${imported.readMessage}</message></if>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                 || '', operationKey:'bill-upload-' + ec.user.randomString(20)}"/>
         <set field="viewLinks" from="[['', 'All'], ['incoming', 'Incoming'], ['review', 'Awaiting approval'], ['held', 'Held'],
                 ['unmatched', 'Not matched'], ['approved', 'Approved, not paid'], ['paid', 'Paid']]
-                .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
+                .map(([key, label]) =&gt; ({key, label, current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || statusId || vendorPartyId || orderId || text)"/>
         <set field="emptyText" from="filtered ? 'No supplier bill matches these filters.' : (can.billImport
                 ? 'No supplier bill yet. Take one in with Upload supplier bill.' : 'Your organizations have no supplier bill yet.')"/>

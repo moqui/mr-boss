@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.RoutingServices.import#RoutingCsv"
                     in-map="{organizationPartyId:organizationPartyId, contentFile:contentFile, csvText:csvText,
-                        preview:preview == 'true', changeReason:changeReason}"
+                        preview:preview === 'true', changeReason:changeReason}"
                     out-map="imported"/>
             <!-- each routing's outcome by name: ready or imported, and failed with its rows' messages -->
             <script><![CDATA[

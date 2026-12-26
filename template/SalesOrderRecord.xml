@@ -45,12 +45,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <set field="linkedKinds" from="orderPage.linked"/>
                         <set field="can" from="orderPage.can"/>
                         <!-- in the Peek pane of a list: without the files, the conversation and what may be added -->
-                        <set field="compact" from="peek == 'true'"/>
+                        <set field="compact" from="peek === 'true'"/>
                         <!-- one try of each action: a second press sends the same key -->
                         <set field="tryKey" from="ec.user.randomString(20)"/>
                         <set field="orderState" from="{orderId:orderId, orderRevision:so.orderRevision}"/>
                         <set field="lineView" from="orderPage.lineView"/>
-                        <set field="viewState" from="{orderId:orderId, lines:(lineView.filter == 'all' ? null : lineView.filter), showAll:(showAll || null)}"/>
+                        <set field="viewState" from="{orderId:orderId, lines:(lineView.filter === 'all' ? null : lineView.filter), showAll:(showAll || null)}"/>
                     </actions>
                     <widgets>
                         <context record-entity="mantle.order.OrderHeader" record-id="${orderId}" title="Order ${orderId} · ${so.customerName}"/>
@@ -77,14 +77,14 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <section name="OrderFirstActions">
                                                     <widgets>
                                                         <container-dialog id="SalesOrderPlace" button-text="Place order" icon="sym_o_send" type="primary" width="600"
-                                                                title="Place order ${orderId}" condition="orderPage.primary == 'place'" disable-condition="!can.place.allowed"
+                                                                title="Place order ${orderId}" condition="orderPage.primary === 'place'" disable-condition="!can.place.allowed"
                                                                 disable-message="${can.place.reason}">
                                                             <label type="p" text="Placed as it is now, for ${so.totalText}. It then waits for approval."/>
                                                             <!-- what stands out, said again before the order is placed -->
                                                             <section name="OrderAlertTexts">
                                                                 <widgets>
                                                                     <section-iterate name="OrderAlertTextRows" list="orderPage.alerts" entry="alert">
-                                                                        <widgets><label type="div" text="${alert.text}" style="${alert.level == 'warning' ? 'text-warning' : ''}"/></widgets>
+                                                                        <widgets><label type="div" text="${alert.text}" style="${alert.level === 'warning' ? 'text-warning' : ''}"/></widgets>
                                                                     </section-iterate>
                                                                 </widgets>
                                                             </section>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </form-single>
                                                         </container-dialog>
                                                         <container-dialog id="SalesOrderApprove" button-text="Approve" icon="sym_o_check" type="primary" width="600"
-                                                                title="Approve order ${orderId}" condition="orderPage.primary == 'approve'" disable-condition="!can.approve.allowed"
+                                                                title="Approve order ${orderId}" condition="orderPage.primary === 'approve'" disable-condition="!can.approve.allowed"
                                                                 disable-message="${can.approve.reason}">
                                                             <label type="p" text="Approved as it is now, for ${so.totalText}. The credit check runs and may hold the order instead."/>
                                                             <section-iterate name="OrderApprovalRules" list="orderPage.approval.requirements" entry="rule">
@@ -117,9 +117,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </form-single>
                                                         </container-dialog>
                                                         <link url="${orderPage.links.newCase}" url-type="plain" text="New case" icon="sym_o_add" link-type="anchor-button" btn-type="primary"
-                                                                condition="orderPage.primary == 'newCase' &amp;&amp; orderPage.links.newCase"/>
+                                                                condition="orderPage.primary === 'newCase' &amp;&amp; orderPage.links.newCase"/>
                                                         <container-dialog id="CommerceOrderAgain" button-text="Order again" icon="sym_o_replay" type="primary" width="600"
-                                                                title="Order again from order ${orderId}" condition="orderPage.primary == 'reorder'">
+                                                                title="Order again from order ${orderId}" condition="orderPage.primary === 'reorder'">
                                                             <label type="p" text="A new open order for ${so.customerName} in ${so.storeName} with the items still available in this store at today's prices. No payment is copied and nothing is placed or charged."/>
                                                             <form-single name="CommerceOrderAgainForm" transition="commerceReorder"
                                                                     map="{orderId:orderId, orderRevision:so.orderRevision, operationKey:'reorder-' + tryKey}">
@@ -130,12 +130,12 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </form-single>
                                                         </container-dialog>
                                                         <dynamic-dialog id="SalesOrderEdit" button-text="Edit" icon="sym_o_edit" transition="Edit" width="700" title="Edit order ${orderId}"
-                                                                type="${orderPage.primary == 'edit' ? 'primary' : 'default'}" parameter-map="{orderId:orderId}"
+                                                                type="${orderPage.primary === 'edit' ? 'primary' : 'default'}" parameter-map="{orderId:orderId}"
                                                                 condition="[orderPage.primary, orderPage.second].includes('edit')"/>
-                                                        <link url="." text="Edit" icon="sym_o_edit" condition="orderPage.second == 'why'" disable-condition="true"
+                                                        <link url="." text="Edit" icon="sym_o_edit" condition="orderPage.second === 'why'" disable-condition="true"
                                                                 disable-message="${can.edit.reason}"/>
                                                         <dynamic-dialog id="SalesOrderProposeChange" button-text="Propose change" icon="sym_o_edit_note" transition="ProposeChange" width="900"
-                                                                type="${orderPage.primary == 'proposeChange' ? 'primary' : 'default'}" title="Propose a change of order ${orderId}"
+                                                                type="${orderPage.primary === 'proposeChange' ? 'primary' : 'default'}" title="Propose a change of order ${orderId}"
                                                                 parameter-map="{orderId:orderId}" condition="[orderPage.primary, orderPage.second].includes('proposeChange')"/>
                                                         <link url="${orderPage.links.newReturn}" url-type="plain" text="Return" icon="sym_o_assignment_return" link-type="anchor-button"
                                                                 condition="can.return.allowed"/>
@@ -182,7 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <container-dialog id="ServiceResendConfirmation" button-text="Resend confirmation" icon="sym_o_forward_to_inbox" width="600"
                                                                     title="Resend the confirmation of order ${orderId}" condition="can.resendConfirmation.allowed">
                                                                 <form-single name="ServiceResendForm" transition="resendConfirmation"
-                                                                        map="{orderId:orderId, toAddress:(can.resendConfirmation.recipientOptions.find(row =&gt; row.value == so.emailAddress) || can.resendConfirmation.recipientOptions[0])?.value,
+                                                                        map="{orderId:orderId, toAddress:(can.resendConfirmation.recipientOptions.find(row =&gt; row.value === so.emailAddress) || can.resendConfirmation.recipientOptions[0])?.value,
                                                                             emailAccountId:can.resendConfirmation.senderOptions[0]?.value, operationKey:'resend-' + tryKey}">
                                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                                     <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -280,7 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- ===== what stands out, a line each with its one action, or who can do something about it ===== -->
                         <section name="OrderAlerts" condition="orderPage.alerts.length">
                             <widgets>
-                                <container style="q-card m-container-box ${orderPage.alerts.some(row =&gt; row.level == 'warning') ? 'm-box-warning' : 'm-box-info'} q-px-md q-py-xs">
+                                <container style="q-card m-container-box ${orderPage.alerts.some(row =&gt; row.level === 'warning') ? 'm-box-warning' : 'm-box-info'} q-px-md q-py-xs">
                                     <section-iterate name="OrderAlertRows" list="orderPage.alerts" entry="alert">
                                         <widgets>
                                             <container style="row items-center no-wrap q-py-xs">
@@ -292,7 +292,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <section name="OrderAlertAction" condition="alert.action">
                                                         <widgets>
                                                             <container-dialog id="SalesOrderRelease" button-text="Release" icon="sym_o_play_circle" width="600"
-                                                                    title="Release the ${alert.hold?.typeText} hold of order ${orderId}" condition="alert.action == 'release'">
+                                                                    title="Release the ${alert.hold?.typeText} hold of order ${orderId}" condition="alert.action === 'release'">
                                                                 <form-single name="SalesOrderReleaseForm" transition="salesReleaseHold"
                                                                         map="{orderId:orderId, orderHoldReasonId:alert.orderHoldReasonId}">
                                                                     <field name="orderId"><default-field><hidden/></default-field></field>
@@ -302,7 +302,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                                 </form-single>
                                                             </container-dialog>
                                                             <container-dialog id="SalesOrderAddressConfirm" button-text="Confirm address" icon="sym_o_edit_location" width="600"
-                                                                    title="Confirm the carrier's correction of the address" condition="alert.action == 'confirmAddress'">
+                                                                    title="Confirm the carrier's correction of the address" condition="alert.action === 'confirmAddress'">
                                                                 <label type="p" text="Now: ${alert.part.shipTo?.text}"/>
                                                                 <label type="p" text="The carrier suggests: ${alert.part.shipTo?.correction?.text}"/>
                                                                 <label type="p" style="m-muted"
@@ -317,18 +317,18 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </container-dialog>
                                                             <dynamic-dialog id="SalesOrderAlertDelivery" button-text="Add address" icon="sym_o_add_location" transition="Delivery" width="900"
                                                                     title="Delivery of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:alert.part.orderPartSeqId}"
-                                                                    condition="alert.action == 'delivery'"/>
-                                                            <dynamic-dialog id="SalesOrderAlertPayment" button-text="${alert.action == 'addPayment' ? ec.l10n.localize('Add payment') : ec.l10n.localize('Change payment')}"
-                                                                    icon="sym_o_payments" transition="Payment" width="600" title="${alert.action == 'addPayment' ? ec.l10n.localize('Add a payment') : ec.l10n.localize('Change the payment')}"
-                                                                    parameter-map="{orderId:orderId, orderPartSeqId:(alert.orderPartSeqId || null), paymentId:(alert.action == 'addPayment' ? null : alert.payment?.paymentId)}"
+                                                                    condition="alert.action === 'delivery'"/>
+                                                            <dynamic-dialog id="SalesOrderAlertPayment" button-text="${alert.action === 'addPayment' ? ec.l10n.localize('Add payment') : ec.l10n.localize('Change payment')}"
+                                                                    icon="sym_o_payments" transition="Payment" width="600" title="${alert.action === 'addPayment' ? ec.l10n.localize('Add a payment') : ec.l10n.localize('Change the payment')}"
+                                                                    parameter-map="{orderId:orderId, orderPartSeqId:(alert.orderPartSeqId || null), paymentId:(alert.action === 'addPayment' ? null : alert.payment?.paymentId)}"
                                                                     condition="['addPayment', 'changePayment'].includes(alert.action)"/>
                                                             <link url="salesAuthorizePayment" link-type="hidden-form" text="Authorize" icon="sym_o_credit_score"
-                                                                    condition="alert.action == 'authorize' &amp;&amp; alert.payment"
+                                                                    condition="alert.action === 'authorize' &amp;&amp; alert.payment"
                                                                     parameter-map="{orderId:orderId, orderRevision:so.orderRevision, paymentId:alert.payment?.paymentId, lastUpdated:alert.payment?.lastUpdated, operationKey:'authorize-' + tryKey}"
                                                                     confirmation="Authorize ${alert.payment?.amountText} by ${alert.payment?.methodText || alert.payment?.instrumentText}?"/>
                                                             <link url="${alert.url}" url-type="plain" link-type="anchor-button" icon="sym_o_open_in_new" condition="alert.url"
-                                                                    text="${alert.action == 'createShipment' ? ec.l10n.localize('Ship it in Warehouse') : alert.action == 'lookup' ? ec.l10n.localize('Ask the gateway')
-                                                                            : alert.action == 'openChange' ? ec.l10n.localize('Open the change') : ec.l10n.localize('Record the outcome')}"/>
+                                                                    text="${alert.action === 'createShipment' ? ec.l10n.localize('Ship it in Warehouse') : alert.action === 'lookup' ? ec.l10n.localize('Ask the gateway')
+                                                                            : alert.action === 'openChange' ? ec.l10n.localize('Open the change') : ec.l10n.localize('Record the outcome')}"/>
                                                         </widgets>
                                                     </section>
                                                 </container>
@@ -350,16 +350,16 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <section name="OrderLineFilter" condition="lineView.filtered">
                                                         <widgets>
                                                             <link url="." text="All ${lineView.all}" parameter-map="{orderId:orderId}"
-                                                                    style="${lineView.filter == 'all' ? 'text-weight-bold' : ''}"/>
+                                                                    style="${lineView.filter === 'all' ? 'text-weight-bold' : ''}"/>
                                                             <link url="." text="Open ${lineView.open}" parameter-map="{orderId:orderId, lines:'open'}"
-                                                                    style="${lineView.filter == 'open' ? 'text-weight-bold' : ''}"/>
+                                                                    style="${lineView.filter === 'open' ? 'text-weight-bold' : ''}"/>
                                                             <link url="." text="Short ${lineView.short}" parameter-map="{orderId:orderId, lines:'short'}"
-                                                                    style="${lineView.filter == 'short' ? 'text-weight-bold' : ''}"/>
+                                                                    style="${lineView.filter === 'short' ? 'text-weight-bold' : ''}"/>
                                                         </widgets>
                                                     </section>
                                                     <dynamic-dialog id="SalesOrderAddLines" button-text="Add lines" icon="sym_o_add" transition="AddLines" width="900"
-                                                            title="Add lines to order ${orderId}" parameter-map="viewState" condition="orderPage.addLines == 'open'"/>
-                                                    <link url="." text="Add lines" icon="sym_o_add" condition="orderPage.addLines == 'why'" disable-condition="true"
+                                                            title="Add lines to order ${orderId}" parameter-map="viewState" condition="orderPage.addLines === 'open'"/>
+                                                    <link url="." text="Add lines" icon="sym_o_add" condition="orderPage.addLines === 'why'" disable-condition="true"
                                                             disable-message="${orderPage.parts[0].can.addLine.reason}"/>
                                                 </box-toolbar>
                                                 <box-body-nopad>
@@ -421,12 +421,12 @@ along with this software (see the LICENSE.md file). If not, see
                                                         </widgets>
                                                     </section-iterate>
                                                     <label type="p" style="m-muted q-pa-sm q-mb-none" condition="!lineView[lineView.filter]"
-                                                            text="${lineView.filter == 'all' ? ec.l10n.localize('No items yet.') : lineView.filter == 'open' ? ec.l10n.localize('Nothing is open.') : ec.l10n.localize('Nothing is short.')}"/>
+                                                            text="${lineView.filter === 'all' ? ec.l10n.localize('No items yet.') : lineView.filter === 'open' ? ec.l10n.localize('Nothing is open.') : ec.l10n.localize('Nothing is short.')}"/>
                                                     <container style="row justify-end q-pa-sm">
                                                         <container style="col-12 col-sm-6 col-md-4">
                                                             <section-iterate name="OrderTotals" list="orderPage.totalRows" entry="total">
                                                                 <widgets>
-                                                                    <container style="row justify-between ${total_index == orderPage.totalRows.length - 1 ? 'text-weight-medium' : ''}">
+                                                                    <container style="row justify-between ${total_index === orderPage.totalRows.length - 1 ? 'text-weight-medium' : ''}">
                                                                         <label text="${total.label}" type="span"/>
                                                                         <label text="${total.text}" type="span"/>
                                                                     </container>

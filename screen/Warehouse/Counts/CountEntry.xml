@@ -45,9 +45,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="selectScan" method="post">
         <actions>
             <set field="scanType" from="scanCode_type || ''"/>
-            <set field="locationSeqId" from="scanType == 'location' ? scanCode : null"/>
-            <set field="productId" from="scanType == 'product' ? scanCode : null"/>
-            <set field="assetId" from="scanType == 'asset' ? scanCode : null"/>
+            <set field="locationSeqId" from="scanType === 'location' ? scanCode : null"/>
+            <set field="productId" from="scanType === 'product' ? scanCode : null"/>
+            <set field="assetId" from="scanType === 'asset' ? scanCode : null"/>
             <set field="lineIndex" from="0"/>
         </actions>
         <default-response url=".">
@@ -78,10 +78,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.warehouse.CountServices.get#CountList" out-map="open" transaction="force-new"
                     ignore-error="true" in-map="{statusId:'PIInProgress', pageSize:50}"/>
             <set field="myPartyId" from="ec.user.userAccount?.partyId"/>
-            <set field="openCounts" from="(open?.counts || []).sort((a, b) =&gt; (b.assigneePartyId == myPartyId ? 1 : 0)
-                    - (a.assigneePartyId == myPartyId ? 1 : 0))"/>
+            <set field="openCounts" from="(open?.counts || []).sort((a, b) =&gt; (b.assigneePartyId === myPartyId ? 1 : 0)
+                    - (a.assigneePartyId === myPartyId ? 1 : 0))"/>
         </if>
-        <set field="inProgress" from="recordFound &amp;&amp; count.statusId == 'PIInProgress'"/>
+        <set field="inProgress" from="recordFound &amp;&amp; count.statusId === 'PIInProgress'"/>
         <set field="lineAt" from="Math.max(0, Math.min(lines.length - 1, Number(lineIndex || 0)))"/>
         <set field="currentLine" from="handheld &amp;&amp; lines.length ? lines[lineAt] : null"/>
         <!-- the operation key of this page's handheld form, so a double submit is one observation (a token, not an id) -->

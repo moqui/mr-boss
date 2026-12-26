@@ -43,15 +43,15 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- in Purchasing (impl-purchasing P2, crosscut §3.21) the purchase direction only, for a supplier-price reader; in
         Customer Service (impl-customer-service P3, crosscut §3.5) the sales direction only, for a price reader -->
     <condition>
-        <expression>(appRoot != 'Purchasing' || !!sharedMountContext.capabilities.supplierPriceRead)
-            &amp;&amp; (appRoot != 'CustomerService' || !!sharedMountContext.capabilities.priceRead)</expression>
+        <expression>(appRoot !== 'Purchasing' || !!sharedMountContext.capabilities.supplierPriceRead)
+            &amp;&amp; (appRoot !== 'CustomerService' || !!sharedMountContext.capabilities.priceRead)</expression>
     </condition>
     <actions>
         <!-- Sales (impl-sales P7, F67; design-sales §7, crosscut §3.21's Sales row): a quote line's safe explanation for anyone who sees
             the quote (mantle.order.SalesQuoteServices.explain#QuoteLinePrice: the selected price, its source, the entered price and
             its reason, never a cost), and the full trace below only for a price reader (PRICE_VIEW), on the line's own context -->
-        <set field="salesReader" from="appRoot == 'Sales' &amp;&amp; !sharedMountContext.capabilities.priceRead"/>
-        <if condition="appRoot == 'Sales' &amp;&amp; orderId &amp;&amp; orderItemSeqId">
+        <set field="salesReader" from="appRoot === 'Sales' &amp;&amp; !sharedMountContext.capabilities.priceRead"/>
+        <if condition="appRoot === 'Sales' &amp;&amp; orderId &amp;&amp; orderItemSeqId">
             <service-call name="mantle.order.SalesQuoteServices.explain#QuoteLinePrice" in-map="{orderId:orderId, orderItemSeqId:orderItemSeqId}"
                     out-map="salesExplained" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
@@ -73,21 +73,21 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <service-call name="ironstone.products.PriceListServices.get#PriceListOptions" out-map="context" />
         <set field="organizationPartyId" from="organizationPartyId || defaultOrganizationPartyId" />
-        <set field="direction" from="appRoot == 'Purchasing' ? 'purchase' : appRoot == 'CustomerService' || appRoot == 'Sales' ? 'sales' : direction || (pricingAccess.canPriceRead ? 'sales' : 'purchase')" />
+        <set field="direction" from="appRoot === 'Purchasing' ? 'purchase' : appRoot === 'CustomerService' || appRoot === 'Sales' ? 'sales' : direction || (pricingAccess.canPriceRead ? 'sales' : 'purchase')" />
         <set field="priceUomId" from="priceUomId || 'USD'" />
         <set field="quantity" from="quantity || '1'" />
         <set field="vendorPartyId" from="vendorPartyId || (direction === 'sales' ? organizationPartyId : null)" />
         <set field="customerPartyId" from="customerPartyId || (direction === 'purchase' ? organizationPartyId : null)" />
         <set field="traceRows" from="[]" />
         <!-- a purchase explanation needs its supplier (the external vendor); Purchasing asks for one first -->
-        <set field="supplierNeeded" from="appRoot == 'Purchasing' &amp;&amp; productId &amp;&amp; !vendorPartyId"/>
+        <set field="supplierNeeded" from="appRoot === 'Purchasing' &amp;&amp; productId &amp;&amp; !vendorPartyId"/>
         <if condition="productId &amp;&amp; !supplierNeeded">
             <service-call name="ironstone.products.PriceListServices.get#PriceExplanation" in-map="context" out-map="context" />
         </if>
     </actions>
     <widgets>
         <!-- Sales (impl-sales P7): the quote line's selected price, for anyone who sees the quote -->
-        <section name="SalesQuotePrice" condition="appRoot == 'Sales'">
+        <section name="SalesQuotePrice" condition="appRoot === 'Sales'">
             <widgets>
                 <section name="SalesQuotePriceFound" condition="salesExplanation">
                     <widgets>
@@ -400,6 +400,6 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
     </widgets>
     <fail-widgets>
-        <label text="Supplier prices are not available to you." type="p" condition="appRoot == 'Purchasing'"/>
+        <label text="Supplier prices are not available to you." type="p" condition="appRoot === 'Purchasing'"/>
     </fail-widgets>
 </screen>

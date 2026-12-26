@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{salesForecastId:(salesForecastId || null), organizationPartyId:(organizationPartyId || null),
                         internalPartyId:(internalPartyId || null), timePeriodId:(targetPeriodId || timePeriodId || null),
                         currencyUomId:(currencyUomId || null), quotaAmount:(quotaAmount ?? null), basisEnumId:(basisEnumId || null),
-                        parentSalesForecastId:(parentSalesForecastId || null), clearParent:(clearParent == 'Y'), reason:(reason || null),
+                        parentSalesForecastId:(parentSalesForecastId || null), clearParent:(clearParent === 'Y'), reason:(reason || null),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Target saved</message></if>
         </actions>

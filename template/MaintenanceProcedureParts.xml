@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:rootWorkEffortId}"/>
             <!-- dependsOnIds only from the dependency form (dependencyForm Y): an empty choice removes them -->
-            <set field="dependsOnList" from="dependencyForm != 'Y' ? null : (Array.isArray(dependsOnIds) ? dependsOnIds
+            <set field="dependsOnList" from="dependencyForm !== 'Y' ? null : (Array.isArray(dependsOnIds) ? dependsOnIds
                     : (dependsOnIds &amp;&amp; typeof dependsOnIds === 'object' ? Array.from(dependsOnIds) : String(dependsOnIds || '').split(',').filter(Boolean)))"/>
             <service-call name="mantle.work.ProcessServices.store#ProcessStep" out-map="saved"
                     in-map="{rootWorkEffortId:rootWorkEffortId, workEffortId:(stepWorkEffortId || null),
@@ -60,8 +60,8 @@ along with this software (see the LICENSE.md file). If not, see
                         estimatedWorkTime:estimatedWorkTime, isRequired:isRequired, responseKindEnumId:responseKindEnumId,
                         measurementTypeId:measurementTypeId, measurementUomId:measurementUomId, minimumValue:minimumValue,
                         maximumValue:maximumValue, evidenceRequired:evidenceRequired, commentRequired:commentRequired,
-                        waiverAllowed:waiverAllowed, dependsOnIds:dependsOnList, end:(endStep == 'Y')}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endStep == 'Y' ? 'Step removed from new work' : 'Step saved'}</message></if>
+                        waiverAllowed:waiverAllowed, dependsOnIds:dependsOnList, end:(endStep === 'Y')}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${endStep === 'Y' ? 'Step removed from new work' : 'Step saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></error-response>
@@ -82,12 +82,12 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:rootWorkEffortId}"/>
             <service-call name="mantle.work.ProcessServices.store#ProcessRequirements"
                     in-map="{rootWorkEffortId:rootWorkEffortId, workEffortId:(stepWorkEffortId || null), kind:kind,
-                        workEffortProductId:workEffortProductId || null, productId:(kind == 'asset' ? null : productId), assetProductId:(kind == 'asset' ? productId : null),
+                        workEffortProductId:workEffortProductId || null, productId:(kind === 'asset' ? null : productId), assetProductId:(kind === 'asset' ? productId : null),
                         skillTypeEnumId:skillTypeEnumId, estimatedQuantity:estimatedQuantity, estimatedNumPeople:estimatedQuantity,
-                        estimatedDuration:estimatedDuration, remove:(remove == 'Y'),
-                        minimumSkillLevel:(kind == 'skill' ? minimumSkillLevel || null : null),
-                        qualificationTypeEnumId:(kind == 'skill' ? qualificationTypeEnumId || null : null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${remove == 'Y' ? 'Requirement removed' : 'Requirement saved'}</message></if>
+                        estimatedDuration:estimatedDuration, remove:(remove === 'Y'),
+                        minimumSkillLevel:(kind === 'skill' ? minimumSkillLevel || null : null),
+                        qualificationTypeEnumId:(kind === 'skill' ? qualificationTypeEnumId || null : null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${remove === 'Y' ? 'Requirement removed' : 'Requirement saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></error-response>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:rootWorkEffortId}"/>
             <service-call name="mantle.work.ProcessServices.store#ProcessInstruction"
                     in-map="{rootWorkEffortId:rootWorkEffortId, workEffortId:(stepWorkEffortId || null), contentText:contentText,
-                        description:description, end:(endInstruction == 'Y')}"/>
+                        description:description, end:(endInstruction === 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Instruction saved as a draft; the next approval publishes it</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></default-response>

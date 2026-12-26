@@ -340,7 +340,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="${sharedLinks['Payments/GatewayTransactions']}"
                                         text="Gateway transactions"
                                         link-type="anchor"
-                                        condition="review.previewKind == 'gateway'"
+                                        condition="review.previewKind === 'gateway'"
                                         parameter-map="{organizationPartyId:organizationPartyId, paymentId:paymentId}"/>
                             </box-toolbar>
                             <box-body>

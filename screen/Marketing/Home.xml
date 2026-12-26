@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 marketingSend: sharedLinks['Sends/SendDetail'], marketingDelivery: sharedLinks['Sends/CampaignDelivery'],
                 marketingEvents: sharedLinks['Events/Events'], marketingEvent: sharedLinks['Events/EventDetail'],
                 marketingContent: sharedLinks['Content/ContentDetail'], marketingReports: marketing.capabilities.reports ? sharedLinks['Reports/Catalog'] : null}"/>
-        <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)}"/>
+        <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null)}"/>
         <set field="stateText" from="{available: 'Available', notAvailable: 'Not available', failed: 'Could not be read'}"/>
         <set field="cardRows" from="Array.from(homeFound?.cards || []).map(card =&gt; Object.assign({}, card, {
                 shown: card.state === 'available' ? String(card.value ?? '') : stateText[card.state] || card.state,
@@ -132,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="title">
                                 <conditional-field title="Card" condition="cardUrl">
                                     <link url="${cardUrl}" text="${title}" link-type="anchor"
-                                            parameter-map="cardKey == 'campaigns' ? {statusId:'MKTG_CAMP_INPROGRESS', organizationPartyId:scope.organizationPartyId} : {}"/>
+                                            parameter-map="cardKey === 'campaigns' ? {statusId:'MKTG_CAMP_INPROGRESS', organizationPartyId:scope.organizationPartyId} : {}"/>
                                 </conditional-field>
                                 <default-field title="Card"><display/></default-field>
                             </field>

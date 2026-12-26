@@ -30,17 +30,17 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'request', recordId:requestId}"/>
             <service-call name="mantle.work.MaintenanceServices.triage#MaintenanceRequest" out-map="triaged"
-                    in-map="{requestId:requestId, decision:decision, workEffortId:(decision == 'link' ? workEffortId : null),
-                        assetId:(decision == 'create' ? (assetId || null) : null), facilityId:(decision == 'create' ? (facilityId || null) : null),
+                    in-map="{requestId:requestId, decision:decision, workEffortId:(decision === 'link' ? workEffortId : null),
+                        assetId:(decision === 'create' ? (assetId || null) : null), facilityId:(decision === 'create' ? (facilityId || null) : null),
                         workEffortName:(workEffortName || null), priority:(priority || null), teamPartyId:(teamPartyId || null),
-                        severityEnumId:(severityEnumId || null), requestResolutionEnumId:(decision == 'reject' ? requestResolutionEnumId : null),
-                        comments:(comments || null), assigneePartyId:(decision == 'assign' ? assigneePartyId : null),
+                        severityEnumId:(severityEnumId || null), requestResolutionEnumId:(decision === 'reject' ? requestResolutionEnumId : null),
+                        comments:(comments || null), assigneePartyId:(decision === 'assign' ? assigneePartyId : null),
                         operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError()">
-                <set field="resultText" from="triaged.decision == 'reject' ? 'Request ' + requestId + ' rejected'
-                        : triaged.decision == 'assign' ? 'Request ' + requestId + ' assigned'
+                <set field="resultText" from="triaged.decision === 'reject' ? 'Request ' + requestId + ' rejected'
+                        : triaged.decision === 'assign' ? 'Request ' + requestId + ' assigned'
                         : triaged.repeated ? 'Request ' + requestId + ' is on work order ' + triaged.workEffortId + ' already'
-                        : triaged.decision == 'link' ? 'Request ' + requestId + ' added to work order ' + triaged.workEffortId
+                        : triaged.decision === 'link' ? 'Request ' + requestId + ' added to work order ' + triaged.workEffortId
                         : 'Work order ' + triaged.workEffortId + ' made from request ' + requestId"/>
                 <message type="success">${resultText}</message>
             </if>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="MaintenanceRequestContext" condition="mntRequest &amp;&amp; tab == 'overview'">
+        <section name="MaintenanceRequestContext" condition="mntRequest &amp;&amp; tab === 'overview'">
             <actions>
                 <set field="fault" from="maintenanceRequest.request || {}"/>
                 <set field="triageValues" from="maintenanceRequest.triageValues || {}"/>
@@ -186,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </widgets>
         </section>
-        <section name="MaintenanceReportSummary" condition="maintenanceSummary &amp;&amp; tab == 'overview'">
+        <section name="MaintenanceReportSummary" condition="maintenanceSummary &amp;&amp; tab === 'overview'">
             <widgets>
                 <container-box>
                     <box-header title="Maintenance"/>

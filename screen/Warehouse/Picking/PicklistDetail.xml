@@ -171,7 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="orderText"><default-field title="Orders"><display/></default-field></field>
                             <field name="bin">
                                 <default-field title="Bin">
-                                    <label text="${bin != null ? bin : '—'}${binSource == 'line' ? ' (line)' : ''}" type="span"/>
+                                    <label text="${bin != null ? bin : '—'}${binSource === 'line' ? ' (line)' : ''}" type="span"/>
                                 </default-field>
                             </field>
                             <field name="carrierText"><default-field title="Carrier"><display/></default-field></field>

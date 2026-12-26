@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             ]]></script>
             <if condition="panelRecordType">
-                <if condition="panelRecordType == 'workItem'"><then>
+                <if condition="panelRecordType === 'workItem'"><then>
                     <script>panelRecord = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemContexts.js').panel(String(ec.context.recordId || ''), 'Maintenance')</script>
                 </then><else>
                     <service-call name="ironstone.maintenance.AccessServices.check#Record" out-map="panelRecord" ignore-error="true"

@@ -38,10 +38,10 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{jobOpeningId:(jobOpeningId || null), organizationPartyId:(organizationPartyId || null), title:(title ?? null),
                         description:(description ?? null), ownerPartyId:(ownerPartyId || null),
                         emplPositionIds:(emplPositionIds ? (Array.isArray(emplPositionIds) ? emplPositionIds.join(',') : String(emplPositionIds)) : null),
-                        internalOnly:(internalOnly == 'Y' ? 'Y' : 'N'), fromDate:(fromDate || null), thruDate:(thruDate || null),
+                        internalOnly:(internalOnly === 'Y' ? 'Y' : 'N'), fromDate:(fromDate || null), thruDate:(thruDate || null),
                         intakePlusTag:(intakePlusTag ?? null), scorecardFormId:(scorecardFormId ?? null), action:(action || null),
                         revision:(revision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${action == 'open' ? 'Opening open' : action == 'close' ? 'Opening closed' : 'Opening saved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${action === 'open' ? 'Opening open' : action === 'close' ? 'Opening closed' : 'Opening saved'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canEdit" from="!!(can.recruitView &amp;&amp; can.recruitEdit)"/>
         <service-call name="mantle.humanres.RecruitingServices.find#Openings" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{term:(term || null), organizationPartyId:(organizationPartyId || null), statusId:(statusId || null),
-                    includeClosed:(includeClosed == 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null), pageNoLimit:(pageNoLimit || null)}"/>
+                    includeClosed:(includeClosed === 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null), pageNoLimit:(pageNoLimit || null)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="openingsFound" from="!!found?.openings"/>
         <set field="openings" from="found?.openings || []"/>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="openingsPageMaxIndex" from="found?.openingsPageMaxIndex || 0"/>
         <set field="openingsPageRangeLow" from="found?.openingsPageRangeLow || 0"/>
         <set field="openingsPageRangeHigh" from="found?.openingsPageRangeHigh || 0"/>
-        <set field="filtered" from="!!(term || organizationPartyId || statusId || includeClosed == 'Y')"/>
+        <set field="filtered" from="!!(term || organizationPartyId || statusId || includeClosed === 'Y')"/>
         <set field="findValues" from="{term: term || null, organizationPartyId: organizationPartyId || null, statusId: statusId || null,
                 includeClosed: includeClosed || null}"/>
         <set field="newOpening" from="{organizationPartyId: organizationPartyId || people.defaultOrganizationPartyId || null,
@@ -259,10 +259,10 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="submitButton"><default-field title="Save opening"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>
-                                    <link url="storeOpening" text="Open" icon="sym_o_lock_open" condition="statusId != 'JoOpen'"
+                                    <link url="storeOpening" text="Open" icon="sym_o_lock_open" condition="statusId !== 'JoOpen'"
                                             confirmation="Open ${title} to applicants?"
-                                            parameter-map="{jobOpeningId:jobOpeningId, revision:revision, action:(statusId == 'JoClosed' ? 'reopen' : 'open')}"/>
-                                    <link url="storeOpening" text="Close" icon="sym_o_lock" btn-type="danger" condition="statusId == 'JoOpen'"
+                                            parameter-map="{jobOpeningId:jobOpeningId, revision:revision, action:(statusId === 'JoClosed' ? 'reopen' : 'open')}"/>
+                                    <link url="storeOpening" text="Close" icon="sym_o_lock" btn-type="danger" condition="statusId === 'JoOpen'"
                                             confirmation="Close ${title}? It takes no new application; its applicants stay."
                                             parameter-map="{jobOpeningId:jobOpeningId, revision:revision, action:'close'}"/>
                                 </conditional-field>

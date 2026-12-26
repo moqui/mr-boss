@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="purchasing.capabilities"/>
         <set field="levelForm" from="{planFacilityId:planFacilityId, scopeProductId:scopeProductId, historyDays:historyDays || '90',
                 safetyDays:safetyDays || '7', coverDays:coverDays || '30', leadTimeDays:leadTimeDays}"/>
-        <if condition="preview == 'Y' &amp;&amp; planFacilityId &amp;&amp; can.stockPolicy">
+        <if condition="preview === 'Y' &amp;&amp; planFacilityId &amp;&amp; can.stockPolicy">
             <service-call name="mantle.facility.ReorderRuleServices.preview#ReorderLevels" out-map="previewed"
                     transaction="force-new" ignore-error="true"
                     in-map="{facilityId:planFacilityId, productId:scopeProductId || null, historyDays:levelForm.historyDays,
@@ -164,9 +164,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body>
                 </container-box>
                 <label text="Preview the levels to see each product's suggestion before applying it." type="p"
-                        condition="preview != 'Y'"/>
+                        condition="preview !== 'Y'"/>
                 <label text="No product has a reorder rule at this facility yet; choose a product to suggest its levels."
-                        type="p" condition="preview == 'Y' &amp;&amp; previewed &amp;&amp; !levelRows.length"/>
+                        type="p" condition="preview === 'Y' &amp;&amp; previewed &amp;&amp; !levelRows.length"/>
                 <section name="LevelRowsSection" condition="levelRows.length">
                     <widgets>
                         <container-box>

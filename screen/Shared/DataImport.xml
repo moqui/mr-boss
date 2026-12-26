@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="importMount" from="mounted.importMount"/>
         <!-- the mount's target, never the request's where the mount fixes one -->
         <set field="targetId" from="importMount.targetId"/>
-        <set field="urlTargetId" from="appRoot == 'Admin' ? importMount.targetId : null"/>
+        <set field="urlTargetId" from="appRoot === 'Admin' ? importMount.targetId : null"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/ImportData#e5cxo -->
     <transition name="stage" method="post">
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="org.moqui.admin.DataTransferServices.stage#Import" out-map="result"
                     in-map="{targetId:targetId, organizationPartyId:organizationPartyId, kindId:kindId, importFile:importFile,
                         sheetName:(sheetName || null), sourceText:sourceText, delimiter:delimiter, updateMode:updateMode,
-                        forceNew:(forceNew == 'true' || forceNew === true)}"/>
+                        forceNew:(forceNew === 'true' || forceNew === true)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; result?.refused"><script>ec.message.addMessage(result.reason, 'warning')</script></if>
         </actions>
         <default-response url=".">
@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="results" read-only="true" method="get">
         <actions><script><![CDATA[
             const report = ec.service.sync().name('org.moqui.admin.DataTransferServices.get#ImportReport')
-                .parameters({targetId:targetId, operationKey:operationKey, errorsOnly:(errorsOnly == 'true' || errorsOnly === true)}).call() || {}
+                .parameters({targetId:targetId, operationKey:operationKey, errorsOnly:(errorsOnly === 'true' || errorsOnly === true)}).call() || {}
             if (ec.message.hasError()) ec.web.sendJsonResponse({})
             else ec.web.sendTextResponse(report.reportCsv, 'text/csv', report.filename)
         ]]></script></actions>

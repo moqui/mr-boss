@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.PeopleServices.find#Employees" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{term:(term || null), organizationPartyId:(organizationPartyId || null), managerPartyId:(managerPartyId || null),
-                    includeEnded:(includeEnded == 'Y'), asOfDate:(asOfDate || null), pageIndex:(pageIndex || 0),
+                    includeEnded:(includeEnded === 'Y'), asOfDate:(asOfDate || null), pageIndex:(pageIndex || 0),
                     pageSize:(pageSize || null), pageNoLimit:(pageNoLimit || null)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="directoryFound" from="!!found?.employees"/>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="employeesPageMaxIndex" from="found?.employeesPageMaxIndex || 0"/>
         <set field="employeesPageRangeLow" from="found?.employeesPageRangeLow || 0"/>
         <set field="employeesPageRangeHigh" from="found?.employeesPageRangeHigh || 0"/>
-        <set field="filtered" from="!!(term || organizationPartyId || managerPartyId || includeEnded == 'Y' || asOfDate)"/>
+        <set field="filtered" from="!!(term || organizationPartyId || managerPartyId || includeEnded === 'Y' || asOfDate)"/>
         <set field="findValues" from="{term: term || null, organizationPartyId: organizationPartyId || null,
                 managerPartyId: managerPartyId || null, includeEnded: includeEnded || null, asOfDate: asOfDate || null}"/>
         <set field="stateColors" from="{current: 'positive', future: 'primary', ended: 'grey-8'}"/>

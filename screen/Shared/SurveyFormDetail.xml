@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <else>
                     <!-- the options of the source question, from the form as its editor reads it -->
                     <service-call name="${survey.services.get}" out-map="formOut" in-map="{formId:formId, includeDrafts:true}"/>
-                    <set field="found" from="{options: (Array.from(formOut.form?.editFields || []).find((row) =&gt; row.fieldName == sourceFieldName)?.options || [])
+                    <set field="found" from="{options: (Array.from(formOut.form?.editFields || []).find((row) =&gt; row.fieldName === sourceFieldName)?.options || [])
                             .map((option) =&gt; ({value: option.keyValue, label: option.text}))}"/>
                 </else>
             </if>
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="formOwnerId" from="formId ? ec.entity.find('moqui.screen.form.DbForm').condition('formId', formId).disableAuthz()
                 .one()?.ownerPartyId : null"/>
-        <set field="ownForm" from="!!survey &amp;&amp; !!formOwnerId &amp;&amp; (found?.organizations || []).some((org) =&gt; org.value == formOwnerId)"/>
+        <set field="ownForm" from="!!survey &amp;&amp; !!formOwnerId &amp;&amp; (found?.organizations || []).some((org) =&gt; org.value === formOwnerId)"/>
         <if condition="ownForm">
             <service-call name="${survey.services.get}" out-map="formOut" transaction="force-new"
                     ignore-error="true" in-map="{formId:formId, includeDrafts:true}"/>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="fieldOptions" from="formFields.map((row) =&gt; ({value: row.fieldName, label: row.title + (row.draft ? ' (draft)' : '')}))"/>
         <set field="optionRows" from="formFields.filter((row) =&gt; row.choice).flatMap((row) =&gt; row.options.map((option) =&gt;
                 ({fieldName: row.fieldName, fieldTitle: row.title, sequenceNum: option.sequenceNum, keyValue: option.keyValue,
-                    text: option.text, scoreText: scores ? (option.scoreValue == null ? '' : String(option.scoreValue)) : form.rating?.fieldName == row.fieldName ? option.keyValue : '',
+                    text: option.text, scoreText: scores ? (option.scoreValue == null ? '' : String(option.scoreValue)) : (form.rating?.fieldName ?? null) === row.fieldName ? option.keyValue : '',
                     stateText: option.draft ? 'Draft' : 'Published', draft: option.draft})))"/>
         <set field="ruleRows" from="formRules.map((row) =&gt; Object.assign({}, row, {formId: formId, saveLabel: 'Save'}))
                 .concat(editing &amp;&amp; can.policyEdit &amp;&amp; formFields.length &gt; 1 ? [{formId: formId, dependencySeqId: '',

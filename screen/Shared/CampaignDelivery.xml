@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="deliveryStateText">
                                 <default-field title="Delivery">
                                     <status-chip text="${deliveryStateText}"
-                                        color="${deliveryStatusId == 'MdsSent' ? 'positive' : deliveryStatusId == 'MdsFailed' ? 'negative' : deliveryStatusId == 'MdsUncertain' ? 'warning' : 'grey-7'}"/>
+                                        color="${deliveryStatusId === 'MdsSent' ? 'positive' : deliveryStatusId === 'MdsFailed' ? 'negative' : deliveryStatusId === 'MdsUncertain' ? 'warning' : 'grey-7'}"/>
                                 </default-field>
                             </field>
                             <field name="attempts" align="right"><default-field title="Attempts"><display/></default-field></field>

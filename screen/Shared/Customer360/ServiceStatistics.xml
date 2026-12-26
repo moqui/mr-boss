@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Service" default-menu-index="5">
     <parameter name="customerPartyId"/>
     <parameter name="periodDays"/>
-    <condition><expression>appRoot == 'CustomerService'</expression></condition>
+    <condition><expression>appRoot === 'CustomerService'</expression></condition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- hemp: mr-boss:outline/CustomerCare#ey2rk -->
     <transition name="storeAgreement" method="post">

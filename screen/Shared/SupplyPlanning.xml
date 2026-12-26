@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the drop-downs of the mount's app: Purchasing's (planFacilities, planProducts, planningMethods), else Manufacturing's -->
     <transition name="choices" method="get" read-only="true">
         <actions>
-            <if condition="appRoot == 'Purchasing'">
+            <if condition="appRoot === 'Purchasing'">
                 <then>
                     <service-call name="ironstone.purchasing.AccessServices.get#Choices" in-map="context" out-map="found"/>
                 </then>
@@ -61,12 +61,12 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/SupplyPlan#e8wcz -->
     <transition name="runPlan" method="post">
         <actions>
-            <set field="planNodeId" from="appRoot == 'Purchasing' ? planFacilityId : plantId"/>
-            <if condition="appRoot == 'Manufacturing'">
+            <set field="planNodeId" from="appRoot === 'Purchasing' ? planFacilityId : plantId"/>
+            <if condition="appRoot === 'Manufacturing'">
                 <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'facility', recordId:plantId, capability:'supplyPlan'}"/>
             </if>
-            <if condition="appRoot == 'Purchasing'">
+            <if condition="appRoot === 'Purchasing'">
                 <service-call name="ironstone.purchasing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'facility', recordId:planFacilityId, capability:'plan'}"/>
             </if>
@@ -86,12 +86,12 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/SupplyPlan#eraaq -->
     <transition name="storeSchedule" method="post">
         <actions>
-            <set field="planNodeId" from="appRoot == 'Purchasing' ? planFacilityId : plantId"/>
-            <if condition="appRoot == 'Manufacturing'">
+            <set field="planNodeId" from="appRoot === 'Purchasing' ? planFacilityId : plantId"/>
+            <if condition="appRoot === 'Manufacturing'">
                 <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'facility', recordId:plantId, capability:'supplyPlan'}"/>
             </if>
-            <if condition="appRoot == 'Purchasing'">
+            <if condition="appRoot === 'Purchasing'">
                 <service-call name="ironstone.purchasing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'facility', recordId:planFacilityId, capability:'plan'}"/>
             </if>
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/SupplyPlan#exbrm -->
     <transition name="convertSuggestions" method="post">
         <actions>
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <!-- a planner converts make suggestions, a buyer outside processing (P14); Mantle checks each suggestion's -->
                 <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'facility', recordId:plantId}"/>
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <!-- Purchasing: a buyer converts buy and outside-processing suggestions of the facility's plan; no work order
                 facility is taken -->
-            <if condition="appRoot == 'Purchasing'">
+            <if condition="appRoot === 'Purchasing'">
                 <service-call name="ironstone.purchasing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'facility', recordId:planFacilityId, capability:'buy'}"/>
                 <set field="runFacilityId" from="null"/>
@@ -139,34 +139,34 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.SupplyPlanningServices.convert#PlanningSuggestions" out-map="converted"
                     in-map="{operationKey:operationKey, planningSuggestionIds:selectedIds, methodDate:methodDate || null,
                         facilityId:runFacilityId || null,
-                        route:appRoot == 'Purchasing' &amp;&amp; buyRoute == 'dropShip' ? 'dropShip' : null}"/>
+                        route:appRoot === 'Purchasing' &amp;&amp; buyRoute === 'dropShip' ? 'dropShip' : null}"/>
             <iterate list="converted.results" entry="result">
                 <if condition="result.ok">
                     <then>
                         <!-- P14b: a purchase request (the policy's request route), a drop-ship order (the drop-ship route) -->
                         <if condition="result.requestId">
                             <then>
-                                <message type="success">${result.resultCode == 'EXISTING' ? 'Already on' : 'Added to'}
+                                <message type="success">${result.resultCode === 'EXISTING' ? 'Already on' : 'Added to'}
                                     purchase request ${result.requestId} for suggestion ${result.planningSuggestionId}${
                                     result.message ? ': ' + result.message : ''}</message>
                             </then>
-                            <else-if condition="result.route == 'dropShip'">
+                            <else-if condition="result.route === 'dropShip'">
                                 <set field="routedText" from="(result.routedLines || []).map(line =&gt; line.orderId
                                         + ' line ' + line.orderItemSeqId).join(', ')"/>
                                 <set field="routeRestText" from="(result.pendingLines?.length ? '; not approved yet: '
                                         + result.pendingLines.join(', ') : '') + (result.remainingQuantity
-                                        &amp;&amp; result.remainingQuantity != '0' ? '; ' + result.remainingQuantity
+                                        &amp;&amp; String(result.remainingQuantity) !== '0' ? '; ' + result.remainingQuantity
                                         + ' is left to convert' : '')"/>
                                 <message type="success">Drop-shipped customer order ${routedText} on purchase order
                                     ${result.orderId} for suggestion ${result.planningSuggestionId}${routeRestText}</message>
                             </else-if>
                             <else-if condition="result.orderId">
-                                <message type="success">${result.resultCode == 'EXISTING' ? 'Already on' : 'Added to draft'}
+                                <message type="success">${result.resultCode === 'EXISTING' ? 'Already on' : 'Added to draft'}
                                     purchase order ${result.orderId} line ${result.orderItemSeqId} for suggestion
                                     ${result.planningSuggestionId}</message>
                             </else-if>
                             <else>
-                                <message type="success">${result.resultCode == 'EXISTING' ? 'Already covered by' : 'Made'} work
+                                <message type="success">${result.resultCode === 'EXISTING' ? 'Already covered by' : 'Made'} work
                                     order ${result.workEffortId} for suggestion ${result.planningSuggestionId}</message>
                             </else>
                         </if>
@@ -196,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="contextFound" from="false"/>
         <set field="can" from="{}"/>
-        <if condition="appRoot == 'Manufacturing'">
+        <if condition="appRoot === 'Manufacturing'">
             <service-call name="ironstone.manufacturing.AccessServices.get#SharedContext" out-map="planContext"
                     in-map="{appRoot:appRoot, plantId:plantId || null}" transaction="force-new" ignore-error="true"/>
             <set field="plantId" from="planContext?.plantId || null"/>
@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <!-- Purchasing: the buying organization's facility (the one chosen, else its first warehouse) and buy suggestions
             unless another method or all are chosen -->
-        <if condition="appRoot == 'Purchasing'">
+        <if condition="appRoot === 'Purchasing'">
             <service-call name="ironstone.purchasing.ReplenishmentServices.get#PlanContext" out-map="planContext"
                     in-map="{appRoot:appRoot, facilityId:planFacilityId || null}" transaction="force-new" ignore-error="true"/>
             <set field="planFacilityId" from="planContext?.facilityId || null"/>
@@ -213,13 +213,13 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="can" from="planContext?.capabilities || {}"/>
             <set field="methodEnumId" from="methodEnumId || 'PsmBuy'"/>
         </if>
-        <set field="planNodeId" from="appRoot == 'Purchasing' ? planFacilityId : plantId"/>
+        <set field="planNodeId" from="appRoot === 'Purchasing' ? planFacilityId : plantId"/>
         <if condition="contextFound &amp;&amp; planNodeId">
             <service-call name="mantle.product.SupplyPlanningServices.get#SupplyPlan" out-map="plan"
                     transaction="force-new" ignore-error="true"
                     in-map="{facilityIds:[planNodeId], planningSuggestionId:planningSuggestionId || null,
-                        methodEnumId:methodEnumId &amp;&amp; methodEnumId != '_ALL_' ? methodEnumId : null,
-                        exceptionsOnly:exceptionsOnly == 'Y'}"/>
+                        methodEnumId:methodEnumId &amp;&amp; methodEnumId !== '_ALL_' ? methodEnumId : null,
+                        exceptionsOnly:exceptionsOnly === 'Y'}"/>
         </if>
         <set field="planFound" from="!!plan?.organizationPartyId"/>
         <set field="run" from="plan?.run || null"/>
@@ -230,25 +230,25 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="schedule" from="plan?.schedule || {}"/>
         <!-- the actions shown: Mantle's answer for the user, and on a mount with its own context also that context's
             server-derived capabilities, which its transitions check (as Shared/RequestDetail) -->
-        <set field="planCapability" from="appRoot == 'Manufacturing' ? !!can.supplyPlan : appRoot == 'Purchasing' ? !!can.plan
+        <set field="planCapability" from="appRoot === 'Manufacturing' ? !!can.supplyPlan : appRoot === 'Purchasing' ? !!can.plan
                 : true"/>
         <set field="mayRun" from="!!plan?.canRun &amp;&amp; planCapability"/>
         <set field="maySchedule" from="!!plan?.canSchedule &amp;&amp; planCapability"/>
         <!-- on the Manufacturing mount a planner converts make suggestions and a buyer outside processing (P14); on the
             Purchasing mount a buyer converts buy and outside-processing suggestions (P14a) -->
-        <set field="convertible" from="suggestions.filter(row =&gt; row.canConvert &amp;&amp; (appRoot == 'Manufacturing'
-                ? (row.methodEnumId == 'PsmMake' ? !!can.plan : row.methodEnumId == 'PsmOutside' ? !!can.buy : false)
-                : appRoot == 'Purchasing' ? ['PsmBuy', 'PsmOutside'].includes(row.methodEnumId) &amp;&amp; !!can.buy : true))"/>
-        <set field="convertsOutside" from="convertible.some(row =&gt; row.methodEnumId == 'PsmOutside')"/>
-        <set field="convertsMake" from="convertible.some(row =&gt; row.methodEnumId == 'PsmMake')"/>
+        <set field="convertible" from="suggestions.filter(row =&gt; row.canConvert &amp;&amp; (appRoot === 'Manufacturing'
+                ? (row.methodEnumId === 'PsmMake' ? !!can.plan : row.methodEnumId === 'PsmOutside' ? !!can.buy : false)
+                : appRoot === 'Purchasing' ? ['PsmBuy', 'PsmOutside'].includes(row.methodEnumId) &amp;&amp; !!can.buy : true))"/>
+        <set field="convertsOutside" from="convertible.some(row =&gt; row.methodEnumId === 'PsmOutside')"/>
+        <set field="convertsMake" from="convertible.some(row =&gt; row.methodEnumId === 'PsmMake')"/>
         <!-- P14b: the buying policy's route of a buy conversion (order or request), and whether a selected row may drop-ship -->
-        <set field="buyRequests" from="appRoot == 'Purchasing' &amp;&amp; plan?.buyRoute == 'request'"/>
-        <set field="dropShippable" from="appRoot == 'Purchasing' &amp;&amp; convertible.some(row =&gt; row.customerDemand)"/>
-        <set field="convertText" from="appRoot == 'Purchasing' ? (buyRequests ? 'Convert' : 'Make draft purchase orders') : convertsOutside &amp;&amp;
+        <set field="buyRequests" from="appRoot === 'Purchasing' &amp;&amp; plan?.buyRoute === 'request'"/>
+        <set field="dropShippable" from="appRoot === 'Purchasing' &amp;&amp; convertible.some(row =&gt; row.customerDemand)"/>
+        <set field="convertText" from="appRoot === 'Purchasing' ? (buyRequests ? 'Convert' : 'Make draft purchase orders') : convertsOutside &amp;&amp;
                 convertsMake ? 'Convert' : convertsOutside ? 'Make draft purchase order lines' : 'Make draft work orders'"/>
         <set field="convertConfirm" from="buyRequests
                 ? 'Add each selected buy suggestion to a purchase request of its facility, sent for approval as the buying policy says (outside processing still goes to a draft purchase order); with Drop-ship customer orders, each customer order line moves to the supplier instead. A suggestion already covered is named and left.'
-                : appRoot == 'Purchasing'
+                : appRoot === 'Purchasing'
                 ? 'Add each selected suggestion to a draft purchase order of its supplier, one order per supplier and facility? The orders stay drafts until they are placed; a suggestion already covered is named and left.'
                 : convertsOutside
                 ? 'Make a draft purchase order line of its supplier for each selected outside-processing request, and a draft work order for each make suggestion? The orders are placed in Purchasing; buy and transfer suggestions are left for Purchasing and Warehouse.'
@@ -258,11 +258,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="filterExceptionsOnly" from="exceptionsOnly || null"/>
         <set field="runCaption" from="run ? ['Calculated ' + run.ageText + (run.startedByName ? ' by ' + run.startedByName : ''),
                 'as of ' + run.planDateText, 'horizon to ' + run.horizonText, 'revision ' + run.revision,
-                run.netHeldQuantity == 'Y' ? 'held stock due within the lead time netted' : ''].filter(Boolean).join(' · ')
+                run.netHeldQuantity === 'Y' ? 'held stock due within the lead time netted' : ''].filter(Boolean).join(' · ')
                 : ''"/>
         <set field="stateText" from="!run ? 'Not calculated' : run.stale ? 'Stale' : 'Current'"/>
         <set field="stateColor" from="!run ? 'grey' : run.stale ? 'warning' : 'positive'"/>
-        <set field="scheduleText" from="schedule.exists ? (schedule.active == 'Y' ? 'Runs every ' + schedule.intervalHours
+        <set field="scheduleText" from="schedule.exists ? (schedule.active === 'Y' ? 'Runs every ' + schedule.intervalHours
                 + ' hours, next ' + schedule.nextRunText : 'Schedule paused') : 'No schedule'"/>
         <!-- a work order opens its detail once Work orders has one, else the Manufacturing lookup -->
         <set field="appLinks" from="sharedLinks || {}"/>
@@ -270,7 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="runLinkDetail" from="!!appLinks['WorkOrders/WorkOrderDetail']"/>
         <!-- a purchase order opens its detail on a mount that has one, else Purchasing's lookup -->
         <set field="orderLinkPath" from="appLinks['Subcontracting/OrderDetail'] || appLinks['Orders/OrderDetail'] || null"/>
-        <set field="orderLookupPath" from="!orderLinkPath &amp;&amp; appRoot == 'Purchasing' ? appLinks.Home : null"/>
+        <set field="orderLookupPath" from="!orderLinkPath &amp;&amp; appRoot === 'Purchasing' ? appLinks.Home : null"/>
         <set field="operationKey" from="'plan-' + ec.user.randomString(24)"/>
         <set field="scheduleDefaults" from="{planScheduleId:schedule.planScheduleId, intervalHours:schedule.intervalHours || 24, horizonDays:schedule.horizonDays,
                 active:schedule.active || 'N', netHeldQuantity:schedule.netHeldQuantity || 'N',
@@ -278,7 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Supply planning" type="h5"/>
-        <section name="PlanScopePlant" condition="appRoot != 'Purchasing'">
+        <section name="PlanScopePlant" condition="appRoot !== 'Purchasing'">
             <widgets>
                 <!-- hemp: mr-boss:outline/SupplyPlan#e935d -->
                 <form-single name="PlanScope" transition="." map="{plantId:plantId}">
@@ -305,7 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <!-- Purchasing: the buying organization's warehouse or plant -->
-        <section name="PlanScopeFacility" condition="appRoot == 'Purchasing'">
+        <section name="PlanScopeFacility" condition="appRoot === 'Purchasing'">
             <widgets>
                 <!-- hemp: mr-boss:outline/SupplyPlan#e935d -->
                 <form-single name="PlanFacilityScope" transition="." map="{planFacilityId:planFacilityId}">
@@ -332,19 +332,19 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <label text="Choose a plant to see its supply plan." type="p"
-                condition="contextFound &amp;&amp; !planNodeId &amp;&amp; appRoot != 'Purchasing'"/>
+                condition="contextFound &amp;&amp; !planNodeId &amp;&amp; appRoot !== 'Purchasing'"/>
         <label text="Your organizations have no warehouse to plan." type="p"
-                condition="contextFound &amp;&amp; !planNodeId &amp;&amp; appRoot == 'Purchasing'"/>
+                condition="contextFound &amp;&amp; !planNodeId &amp;&amp; appRoot === 'Purchasing'"/>
         <section name="PlanNotAvailable"
-                condition="(planNodeId || (appRoot == 'Purchasing' &amp;&amp; !contextFound)) &amp;&amp; !planFound">
+                condition="(planNodeId || (appRoot === 'Purchasing' &amp;&amp; !contextFound)) &amp;&amp; !planFound">
             <widgets>
                 <container-box type="warning">
                     <box-body>
                         <label text="This supply plan is not available to you." type="p"/>
                         <link url="${appLinks.Home}" text="Manufacturing home" link-type="anchor" icon="arrow_back"
-                                condition="appRoot == 'Manufacturing'"/>
+                                condition="appRoot === 'Manufacturing'"/>
                         <link url="${appLinks.Home}" text="Purchasing home" link-type="anchor" icon="arrow_back"
-                                condition="appRoot == 'Purchasing'"/>
+                                condition="appRoot === 'Purchasing'"/>
                     </box-body>
                 </container-box>
             </widgets>
@@ -367,7 +367,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${[run?.stale ? run.staleReason + '; recalculate before converting.' : '',
                                 scheduleText].filter(Boolean).join(' · ')}" type="p" style="q-mb-none"/>
                             <label text="Calculated for ${run?.facilityNames}." type="p" style="q-mb-none"
-                                    condition="run &amp;&amp; run.facilityNames != plan.facilityNames"/>
+                                    condition="run &amp;&amp; run.facilityNames !== plan.facilityNames"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
                             <container-dialog id="RecalculatePlanDialog" button-text="Recalculate" icon="sym_o_calculate"
@@ -397,7 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="Product" tooltip="Empty plans every product with demand; with one, the other suggestions stay as they are">
                                             <drop-down allow-empty="true">
                                                 <dynamic-options transition="choices" server-search="true" min-length="0"
-                                                        parameter-map="{choice:appRoot == 'Purchasing' ? 'planProducts' : 'products'}"/>
+                                                        parameter-map="{choice:appRoot === 'Purchasing' ? 'planProducts' : 'products'}"/>
                                             </drop-down>
                                         </default-field>
                                     </field>
@@ -580,7 +580,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <!-- a work order's method date and work center: not on the
                                                             Purchasing mount, which makes no work order -->
                                                         <field name="methodDate">
-                                                            <conditional-field condition="appRoot != 'Purchasing'"
+                                                            <conditional-field condition="appRoot !== 'Purchasing'"
                                                                     title="Methods as of"
                                                                     tooltip="Empty reads the BOM and routing as of the plan date">
                                                                 <date-time type="timestamp"/>
@@ -590,7 +590,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </default-field>
                                                         </field>
                                                         <field name="runFacilityId">
-                                                            <conditional-field condition="appRoot != 'Purchasing'" title="Work center"
+                                                            <conditional-field condition="appRoot !== 'Purchasing'" title="Work center"
                                                                     tooltip="Empty puts each work order on its routing's work center">
                                                                 <drop-down allow-empty="true">
                                                                     <dynamic-options transition="choices" server-search="true"
@@ -641,7 +641,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="methodText">
                                                 <default-field title="Method">
                                                     <status-chip text="${methodText}"
-                                                        color="${methodEnumId == 'PsmMake' ? 'primary' : 'grey'}"/>
+                                                        color="${methodEnumId === 'PsmMake' ? 'primary' : 'grey'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="quantity" align="right">
@@ -775,7 +775,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="${['Demand ' + selected.grossQuantity, 'stock and supply ' +
                                             selected.availableQuantity, selected.methodText + ' ' + selected.quantity,
                                             selected.leadTimeDays ? 'lead ' + selected.leadTimeDays + ' days' : '',
-                                            selected.prepareDays &amp;&amp; selected.prepareDays != '0' ? 'preparation ' +
+                                            selected.prepareDays &amp;&amp; String(selected.prepareDays) !== '0' ? 'preparation ' +
                                             selected.prepareDays + ' days' : ''].filter(Boolean).join(' · ')}" type="p"/>
                                     </box-body>
                                     <box-body-nopad>

@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
                     pageSize:pageSize, pageNoLimit:pageNoLimit}"/>
         <set field="recordFound" from="!!count?.physicalInventoryId"/>
         <set field="lines" from="lines || []"/>
-        <set field="postedRows" from="lines.filter(line =&gt; line.statusId == 'PicPosted' || line.statusId == 'PicFailed')"/>
+        <set field="postedRows" from="lines.filter(line =&gt; line.statusId === 'PicPosted' || line.statusId === 'PicFailed')"/>
         <set field="editParams" from="recordFound ? Object.assign({physicalInventoryId:physicalInventoryId,
                 expectedScopeVersion:count.scopeVersion, countModeEnumId:count.countModeEnumId,
                 blindIndicator:count.blind ? 'Y' : 'N', assigneePartyId:count.assigneePartyId, comments:count.comments,

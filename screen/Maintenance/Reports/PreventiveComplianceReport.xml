@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- read through AdminCalls (a service-call with ignore-error clears the message), so a refusal shows its own reason -->
         <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.work.MaintenanceReportServices.get#MaintenanceCompliance',
                 {fromDate:dueFrom, thruDate:dueThru, organizationPartyId:organizationPartyId, assetId:assetId, facilityId:facilityId,
-                    outcome:outcome, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit == 'true' || pageNoLimit === true},
+                    outcome:outcome, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit === 'true' || pageNoLimit === true},
                 'This report is not available to you.')"/>
         <set field="report" from="called.out"/>
         <set field="reportError" from="called.failure"/>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                 {label: 'Outstanding', key: 'outstanding', count: summary.outstandingCount},
                 {label: 'Skipped', key: 'skipped', count: summary.skippedCount},
                 {label: 'Unknown', key: 'unknown', count: summary.unknownCount}]"/>
-        <set field="rowsTitle" from="outcome ? 'Obligations: ' + (summaryRows.find(row =&gt; row.key == outcome)?.label || outcome) : 'Obligations'"/>
+        <set field="rowsTitle" from="outcome ? 'Obligations: ' + (summaryRows.find(row =&gt; row.key === outcome)?.label || outcome) : 'Obligations'"/>
         <!-- an export (CSV, XLSX) is ComplianceRows alone, not the summary's list before it (P17 review R2) -->
         <set field="exporting" from="['csv', 'xlsx'].includes(sri.getRenderMode())"/>
         <set field="percentText" from="summary.onTimePercent == null ? 'No obligation was due in the period' : summary.onTimePercent + '% on time'"/>

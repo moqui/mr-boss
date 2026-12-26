@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{marketSegmentId:marketSegmentId, partyId:partyId, roleTypeId:(roleTypeId || null), action:(memberAction || 'add'),
                         marketSegmentPartyId:(marketSegmentPartyId || null), memberKindEnumId:(memberKindEnumId || null), fromDate:(fromDate || null), thruDate:(thruDate || null),
                         comments:(comments || null), expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${memberAction == 'end' ? 'Member ended' : 'Member saved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${memberAction === 'end' ? 'Member ended' : 'Member saved'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

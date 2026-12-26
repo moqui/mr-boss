@@ -34,12 +34,12 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#Policy"
                     in-map="{leavePolicyId:leavePolicyId, expectedRevision:(expectedRevision || null), policyName:(policyName ?? null),
-                        description:(description ?? null), isPaid:(terms == 'true' ? (isPaid || 'N') : null),
-                        allocationRequired:(terms == 'true' ? (allocationRequired || 'N') : null),
-                        evidenceRequired:(terms == 'true' ? (evidenceRequired || 'N') : null), negativeLimit:(negativeLimit ?? null),
-                        accrualFrequencyEnumId:(accrualFrequencyEnumId ?? null), unitEnumId:(unitEnumId || null), end:(end == 'true'),
+                        description:(description ?? null), isPaid:(terms === 'true' ? (isPaid || 'N') : null),
+                        allocationRequired:(terms === 'true' ? (allocationRequired || 'N') : null),
+                        evidenceRequired:(terms === 'true' ? (evidenceRequired || 'N') : null), negativeLimit:(negativeLimit ?? null),
+                        accrualFrequencyEnumId:(accrualFrequencyEnumId ?? null), unitEnumId:(unitEnumId || null), end:(end === 'true'),
                         thruDate:(thruDate || null), changeReason:(changeReason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${end == 'true' ? 'Policy closed' : 'Policy saved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${end === 'true' ? 'Policy closed' : 'Policy saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="leavePolicyId"/></default-response>
         <error-response url="."><parameter name="leavePolicyId"/></error-response>
@@ -52,9 +52,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{leavePolicyId:leavePolicyId, expectedRevision:(expectedRevision || null), leaveAccrualRuleId:(leaveAccrualRuleId || null),
                         serviceMonthsFrom:(serviceMonthsFrom ?? null), amount:(amount ?? null), capAmount:(capAmount ?? null),
                         carryLimit:(carryLimit ?? null), roundingIncrement:(roundingIncrement ?? null), fromDate:(fromDate || null),
-                        end:(end == 'true'), changeReason:(changeReason || null)}"/>
+                        end:(end === 'true'), changeReason:(changeReason || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${end == 'true' ? 'Accrual step ended' : (leaveAccrualRuleId ? 'Accrual step changed' : 'Accrual step added')}</message></if>
+                <message type="success">${end === 'true' ? 'Accrual step ended' : (leaveAccrualRuleId ? 'Accrual step changed' : 'Accrual step added')}</message></if>
         </actions>
         <default-response url="."><parameter name="leavePolicyId"/></default-response>
         <error-response url="."><parameter name="leavePolicyId"/></error-response>
@@ -66,12 +66,12 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.LeaveServices.assign#Policy" out-map="assigned"
                     in-map="{leavePolicyId:leavePolicyId, partyRelationshipId:(partyRelationshipId || null), departmentPartyId:(departmentPartyId || null),
                         fromDate:(fromDate || null), thruDate:(thruDate || null), openingAmount:(openingAmount || null), reason:(reason || null),
-                        leavePolicyAssignmentId:(leavePolicyAssignmentId || null), expectedRevision:(expectedRevision || null), end:(end == 'true')}"/>
+                        leavePolicyAssignmentId:(leavePolicyAssignmentId || null), expectedRevision:(expectedRevision || null), end:(end === 'true')}"/>
             <script><![CDATA[
                 if (!ec.message.hasError() && assigned) {
                     if (assigned.ended) ec.message.addMessage(ec.l10n.localize('Assignment ended'), 'success')
                     else {
-                        ec.message.addMessage(ec.resource.expand("Assigned to ${count} employee${count == 1 ? '' : 's'}", '', {count: assigned.assignedCount}), 'success')
+                        ec.message.addMessage(ec.resource.expand("Assigned to ${count} employee${count === 1 ? '' : 's'}", '', {count: assigned.assignedCount}), 'success')
                         const refused = Array.from(assigned.rows || []).filter(row => row.outcome === 'refused')
                         if (refused.length) ec.message.addMessage(ec.resource.expand('Not assigned: ${names}', '', {names: refused.map(row => row.personName + ' (' + row.message + ')').join('; ')}), 'warning')
                     }
@@ -89,8 +89,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{leavePolicyId:leavePolicyId, leaveBlockedIntervalId:(leaveBlockedIntervalId || null), expectedRevision:(expectedRevision || null),
                         blockKindEnumId:(blockKindEnumId || null), departmentPartyId:(departmentPartyId ?? null), leaveTypeEnumId:(leaveTypeEnumId ?? null),
                         fromDate:(fromDate || null), thruDate:(thruDate || null), overrideAllowed:(overrideAllowed || 'N'), reason:(reason || null),
-                        cancel:(cancel == 'true')}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${cancel == 'true' ? 'Blocked days cancelled' : 'Blocked days added'}</message></if>
+                        cancel:(cancel === 'true')}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${cancel === 'true' ? 'Blocked days cancelled' : 'Blocked days added'}</message></if>
         </actions>
         <default-response url="."><parameter name="leavePolicyId"/></default-response>
         <error-response url="."><parameter name="leavePolicyId"/></error-response>
@@ -102,8 +102,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.LeaveServices.run#Accrual" out-map="accrued" in-map="{leavePolicyId:leavePolicyId}"/>
             <script><![CDATA[
                 if (!ec.message.hasError() && accrued) {
-                    ec.message.addMessage(accrued.posted ? ec.resource.expand(accrued.posted == 1 ? '${count} entry posted' : '${count} entries posted', '', {count: accrued.posted}) : ec.l10n.localize('Nothing was due'), 'success')
-                    if (accrued.failed) ec.message.addMessage(ec.resource.expand("${count} employee${count == 1 ? '' : 's'} could not be accrued; the error log names them", '', {count: accrued.failed}), 'warning')
+                    ec.message.addMessage(accrued.posted ? ec.resource.expand(accrued.posted === 1 ? '${count} entry posted' : '${count} entries posted', '', {count: accrued.posted}) : ec.l10n.localize('Nothing was due'), 'success')
+                    if (accrued.failed) ec.message.addMessage(ec.resource.expand("${count} employee${count === 1 ? '' : 's'} could not be accrued; the error log names them", '', {count: accrued.failed}), 'warning')
                 }
             ]]></script>
         </actions>
@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md row q-gutter-md">
                             <link url="${sharedLinks['Time/LeavePolicies']}" text="Leave policies" link-type="anchor" icon="sym_o_arrow_back"/>
                             <label text="From ${policy.fromDateText}${policy.thruDateText ? ' through ' + policy.thruDateText : ''}" type="span" style="text-caption"/>
-                            <label text="${policy.assignedCount} employee${policy.assignedCount == 1 ? '' : 's'}" type="span" style="text-caption"/>
+                            <label text="${policy.assignedCount} employee${policy.assignedCount === 1 ? '' : 's'}" type="span" style="text-caption"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
                             <container-dialog id="AssignPolicyDialog" button-text="Assign" icon="sym_o_person_add" type="primary" width="640"
@@ -355,7 +355,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="actions" hide="!canEdit">
-                                        <conditional-field condition="canEdit &amp;&amp; state != 'ended'" title="">
+                                        <conditional-field condition="canEdit &amp;&amp; state !== 'ended'" title="">
                                             <container-dialog id="ChangeRule_${leaveAccrualRuleId}" button-text="Change" icon="sym_o_edit" type="default"
                                                     width="640" title="Change the step from ${serviceMonthsFrom} months">
                                                 <label type="p" text="From a date: the periods before it keep their entries."/>
@@ -425,7 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="actions" hide="!canEdit">
-                                        <conditional-field condition="canEdit &amp;&amp; state != 'ended'" title="">
+                                        <conditional-field condition="canEdit &amp;&amp; state !== 'ended'" title="">
                                             <container-dialog id="EndAssignment_${leavePolicyAssignmentId}" button-text="End" icon="sym_o_person_remove"
                                                     type="default" width="520" title="End ${personName}'s assignment">
                                                 <label type="p" text="Nothing accrues for them under this policy after the date; what was posted stays."/>
@@ -522,7 +522,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="actions" hide="!canEdit">
-                                        <conditional-field condition="canEdit &amp;&amp; state != 'cancelled'" title="">
+                                        <conditional-field condition="canEdit &amp;&amp; state !== 'cancelled'" title="">
                                             <container-dialog id="CancelBlock_${leaveBlockedIntervalId}" button-text="Cancel" icon="sym_o_block" type="default"
                                                     width="520" title="Cancel the days from ${fromDay} to ${thruDay}">
                                                 <!-- hemp: mr-boss:outline/LeaveRules#ekh1k -->

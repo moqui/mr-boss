@@ -102,9 +102,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="${listPath}" text="All registrations of the event" link-type="anchor" parameter-map="{workEffortId:reg.workEffortId}" condition="listPath"/>
                     </container>
                     <container style="col-12 col-md-auto row items-center q-gutter-xs m-record-actions">
-                        <container-dialog id="ConfirmDialog" button-text="${reg.statusId == 'EvrReview' ? 'Give a seat' : 'Confirm'}" icon="sym_o_check_circle"
+                        <container-dialog id="ConfirmDialog" button-text="${reg.statusId === 'EvrReview' ? 'Give a seat' : 'Confirm'}" icon="sym_o_check_circle"
                                 type="primary" width="520" title="Confirm the registration of ${reg.attendeeName}" condition="found.canConfirm">
-                            <label type="p" text="${reg.statusId == 'EvrReview' ? 'Its payment arrived after the hold ended. Where seats are free for every place it paid for, they are taken and its order is placed; its approval confirms them.' : 'A free place held for this attendee is confirmed and its ticket sent.'}"/>
+                            <label type="p" text="${reg.statusId === 'EvrReview' ? 'Its payment arrived after the hold ended. Where seats are free for every place it paid for, they are taken and its order is placed; its approval confirms them.' : 'A free place held for this attendee is confirmed and its ticket sent.'}"/>
                             <!-- hemp: mr-boss:outline/EventRegistrations#ezam6 -->
                             <form-single name="ConfirmRegistration" transition="confirmRegistration" map="changeValues">
                                 <field name="registrationId"><default-field><hidden/></default-field></field>

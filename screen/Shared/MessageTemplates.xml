@@ -59,8 +59,8 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P8: Use makes a draft send under a mount that has Sends, for a user who writes sends (create#Send checks it again) -->
         <set field="sendsUrl" from="sharedLinks?.['Sends/Sends'] &amp;&amp; marketing?.capabilities?.sendEdit ? sharedLinks['Sends/Sends'] : null"/>
         <set field="organizationOptions" from="Array.from(marketing?.organizationOptions || [])"/>
-        <set field="filtered" from="!!(text || organizationPartyId || purposeEnumId || localeId || (state &amp;&amp; state != 'active'))"/>
-        <set field="newValues" from="{organizationPartyId: organizationOptions.length == 1 ? organizationOptions[0].value : null,
+        <set field="filtered" from="!!(text || organizationPartyId || purposeEnumId || localeId || (state &amp;&amp; state !== 'active'))"/>
+        <set field="newValues" from="{organizationPartyId: organizationOptions.length === 1 ? organizationOptions[0].value : null,
                 purposeEnumId: 'MtpPromotional'}"/>
     </actions>
     <widgets>
@@ -146,14 +146,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="stateText">
                                 <default-field title="State">
                                     <status-chip
-                                        text="${(stateText ?? '') + (hasDraft &amp;&amp; state != 'draft' ? ' · draft' : '')}"
+                                        text="${(stateText ?? '') + (hasDraft &amp;&amp; state !== 'draft' ? ' · draft' : '')}"
                                         color="${stateColor}"/>
                                 </default-field>
                             </field>
                             <field name="rowActions" align="right">
                                 <default-field title="">
                                     <link url="${sendsUrl}" text="Use" link-type="anchor-button" icon="sym_o_send"
-                                            condition="sendsUrl &amp;&amp; state == 'published' &amp;&amp; purposeEnumId != 'MtpTransactional'"
+                                            condition="sendsUrl &amp;&amp; state === 'published' &amp;&amp; purposeEnumId !== 'MtpTransactional'"
                                             parameter-map="{messageTemplateId:messageTemplateId, organizationPartyId:organizationPartyId, _openDialog:'NewSendDialog'}"/>
                                 </default-field>
                             </field>

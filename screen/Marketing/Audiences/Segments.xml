@@ -48,9 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="detailPath" from="sharedLinks['Audiences/SegmentDetail'] || null"/>
         <set field="previewPath" from="sharedLinks['Audiences/AudiencePreview'] || null"/>
         <set field="canEdit" from="!!can.audienceEdit"/>
-        <set field="filtered" from="!!(text || organizationPartyId || segmentKindEnumId || parentMarketSegmentId || (archived &amp;&amp; archived != 'N'))"/>
+        <set field="filtered" from="!!(text || organizationPartyId || segmentKindEnumId || parentMarketSegmentId || (archived &amp;&amp; archived !== 'N'))"/>
         <set field="emptyText" from="filtered ? 'No segment matches these filters.' : 'No segments yet' + (canEdit ? ' · Start one with New segment.' : '.')"/>
-        <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null), segmentKindEnumId: 'MskRule'}"/>
+        <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null), segmentKindEnumId: 'MskRule'}"/>
     </actions>
     <widgets>
         <label text="You do not read audiences in Marketing." type="p" style="m-muted" condition="!can.audienceRead"/>

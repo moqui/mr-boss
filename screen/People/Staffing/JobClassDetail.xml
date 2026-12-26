@@ -52,11 +52,11 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobRequirement"
                     in-map="{emplPositionClassId:emplPositionClassId, emplPositionClassSkillId:(emplPositionClassSkillId || null),
-                        skillTypeEnumId:(skillTypeEnumId || null), remove:(remove == 'true'),
-                        change:(change == 'true'), expectedRevision:(expectedRevision || null), minimumLevel:(minimumLevel ?? null),
+                        skillTypeEnumId:(skillTypeEnumId || null), remove:(remove === 'true'),
+                        change:(change === 'true'), expectedRevision:(expectedRevision || null), minimumLevel:(minimumLevel ?? null),
                         qualificationTypeEnumId:(qualificationTypeEnumId ?? null), isRequired:(isRequired || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${remove == 'true' ? 'Skill removed' : change == 'true' ? 'Requirement changed' : 'Skill added'}</message></if>
+                <message type="success">${remove === 'true' ? 'Skill removed' : change === 'true' ? 'Requirement changed' : 'Skill added'}</message></if>
         </actions>
         <default-response url="."><parameter name="emplPositionClassId"/></default-response>
         <error-response url="."><parameter name="emplPositionClassId"/></error-response>

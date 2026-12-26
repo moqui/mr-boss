@@ -36,11 +36,11 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PeopleServices.store#Checklist" out-map="stored"
                     in-map="{workEffortId:(workEffortId || null), organizationPartyId:(organizationPartyId || null),
                         lifecycleKindEnumId:(lifecycleKindEnumId || null), workEffortName:(workEffortName ?? null), description:(description ?? null),
-                        expectedRevision:(expectedRevision || null), end:(endTemplate == 'Y'), reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endTemplate == 'Y' ? 'Checklist ended' : 'Checklist saved'}</message></if>
+                        expectedRevision:(expectedRevision || null), end:(endTemplate === 'Y'), reason:(reason || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${endTemplate === 'Y' ? 'Checklist ended' : 'Checklist saved'}</message></if>
         </actions>
         <default-response url=".">
-            <parameter name="workEffortId" from="endTemplate == 'Y' ? null : stored?.workEffortId"/>
+            <parameter name="workEffortId" from="endTemplate === 'Y' ? null : stored?.workEffortId"/>
             <parameter name="organizationPartyId"/>
         </default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
@@ -56,9 +56,9 @@ along with this software (see the LICENSE.md file). If not, see
                         workEffortName:(workEffortName ?? null), description:(description ?? null), sequenceNum:(sequenceNum ?? null),
                         isRequired:(isRequired ?? null), roleTypeId:(roleTypeId ?? null), assigneePartyId:(assigneePartyId ?? null),
                         dueOffsetDays:(dueOffsetDays ?? null), sourceLinkEnumId:(sourceLinkEnumId ?? null),
-                        visibilityEnumId:(visibilityEnumId ?? null), isProtected:(stepWorkEffortId || isProtected ? (isProtected == 'Y' ? 'Y' : 'N') : null),
-                        end:(endStep == 'Y')}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endStep == 'Y' ? 'Step ended' : 'Step saved'}</message></if>
+                        visibilityEnumId:(visibilityEnumId ?? null), isProtected:(stepWorkEffortId || isProtected ? (isProtected === 'Y' ? 'Y' : 'N') : null),
+                        end:(endStep === 'Y')}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${endStep === 'Y' ? 'Step ended' : 'Step saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId" from="templateWorkEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId" from="templateWorkEffortId"/></error-response>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="people.capabilities"/>
         <if condition="can.hrView">
             <service-call name="mantle.humanres.PeopleServices.find#Checklists" out-map="found" transaction="force-new" ignore-error="true"
-                    in-map="{organizationPartyId:(organizationPartyId || null), includeEnded:(includeEnded == 'Y')}"/>
+                    in-map="{organizationPartyId:(organizationPartyId || null), includeEnded:(includeEnded === 'Y')}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[

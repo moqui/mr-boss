@@ -669,14 +669,14 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.projects.BillingServices.get#InvoiceAccess" out-map="access"
                     in-map="{invoiceId:invoiceId, need:'change'}"/>
-            <if condition="access.kind != 'client'"><return error="true" message="Only a client invoice is changed here"/></if>
+            <if condition="access.kind !== 'client'"><return error="true" message="Only a client invoice is changed here"/></if>
             <set field="messages" from="{approve:'Invoice approved', resume:'Invoice open to changes again',
                 cancel:'Invoice cancelled; its time is unbilled again'}"/>
             <if condition="!messages[action]"><return error="true" message="Unknown action"/></if>
             <!-- Projects calls finalizing Approve; it is not the finance approval (INVOICE_APPROVE) -->
             <service-call name="mantle.account.InvoiceServices.change#InvoiceState"
                     in-map="{invoiceId:invoiceId, organizationPartyId:access.invoice.fromPartyId,
-                        action:(action == 'approve' ? 'finalize' : action), lastUpdatedStamp:access.invoice.lastUpdatedStamp,
+                        action:(action === 'approve' ? 'finalize' : action), lastUpdatedStamp:access.invoice.lastUpdatedStamp,
                         changeReason:'Project invoice ' + action}"/>
             <set field="message" from="ec.l10n.localize(messages[action])"/>
         </actions>
@@ -698,7 +698,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.projects.BillingServices.get#InvoiceAccess" out-map="access"
                     in-map="{invoiceId:invoiceId, need:'change'}"/>
-            <if condition="access.kind != 'client' || access.invoice.statusId != 'InvoiceInProcess'">
+            <if condition="access.kind !== 'client' || access.invoice.statusId !== 'InvoiceInProcess'">
                 <return error="true" message="Only a draft client invoice is edited"/></if>
             <set field="header" from="{invoiceId:invoiceId, organizationPartyId:access.invoice.fromPartyId,
                 lastUpdatedStamp:access.invoice.lastUpdatedStamp, settlementTermId:settlementTermId || null,
@@ -724,7 +724,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.projects.BillingServices.get#InvoiceAccess" out-map="access"
                     in-map="{invoiceId:invoiceId, need:'change'}"/>
-            <if condition="access.kind != 'client' || access.invoice.statusId != 'InvoiceInProcess'">
+            <if condition="access.kind !== 'client' || access.invoice.statusId !== 'InvoiceInProcess'">
                 <return error="true" message="Only a draft client invoice is changed"/></if>
             <entity-find-one entity-name="mantle.account.invoice.InvoiceItem" value-field="line" disable-authz="true"/>
             <if condition="line == null"><return error="true" message="Invoice line is not available"/></if>
@@ -753,7 +753,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.projects.BillingServices.get#InvoiceAccess" out-map="access"
                     in-map="{invoiceId:invoiceId, need:'change'}"/>
-            <if condition="access.kind != 'client'"><return error="true" message="Only a client invoice is sent here"/></if>
+            <if condition="access.kind !== 'client'"><return error="true" message="Only a client invoice is sent here"/></if>
             <set field="request" from="[invoiceId, String(access.invoice.lastUpdatedStamp), toAddresses, note || null,
                 attachmentContentIdList ?? [], attachmentVersions ?? {}]"/>
             <service-call name="mantle.account.InvoiceServices.send#Invoice" out-map="sent"
@@ -764,10 +764,10 @@ along with this software (see the LICENSE.md file). If not, see
                         attachmentVersions:attachmentVersions ?? {}, projectBilling:true}"/>
             <set field="recipients" from="Array.from(sent.recipientResults ?? [])"/>
             <set field="emailMessageId" from="recipients.find((row) => row.emailMessageId)?.emailMessageId ?? null"/>
-            <set field="failed" from="recipients.filter((row) => row.status == 'failed')"/>
+            <set field="failed" from="recipients.filter((row) => row.status === 'failed')"/>
             <set field="message" from="failed.length ? ec.resource.expand('Invoice ${invoiceId}: not sent to ${to}', '',
                     {invoiceId:invoiceId, to:failed.map((row) => row.recipient).join(', ')}) :
-                ec.resource.expand(recipients.some((row) => row.status == 'queued') ?
+                ec.resource.expand(recipients.some((row) => row.status === 'queued') ?
                     'Invoice ${invoiceId} sent to ${to}; the email waits in the Outbox' : 'Invoice ${invoiceId} sent to ${to}', '',
                     {invoiceId:invoiceId, to:recipients.map((row) => row.recipient).join(', ')})"/>
         </actions>

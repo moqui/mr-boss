@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="releaseCreditHold" location="component://mr-boss/template/AccountingCollections.xml"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- Accounting's tab; Customer Service shows its own (impl-customer-service P3) -->
-    <condition><expression>appRoot != 'CustomerService' &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Marketing'</expression></condition>
+    <condition><expression>appRoot !== 'CustomerService' &amp;&amp; appRoot !== 'Sales' &amp;&amp; appRoot !== 'Marketing'</expression></condition>
     <actions>
         <!-- Customer360's actions read the customer when it renders with the tab -->
         <if condition="customerDetail == null &amp;&amp; organizationPartyId">
@@ -56,13 +56,13 @@ along with this software (see the LICENSE.md file). If not, see
                 : ec.l10n.formatCurrency(toDecimal(credit.policy.creditLimit), currency)"/>
         <set field="availableText" from="credit?.available == null ? '' : ec.l10n.formatCurrency(toDecimal(credit.available),
                 currency)"/>
-        <set field="policyText" from="!credit?.policy ? 'No credit policy: orders are not checked' : (credit.policy.source ==
-                'customer' ? 'This customer' : 'The organization default') + ' · ' + (credit.policy.actionEnumId == 'CpaWarn'
+        <set field="policyText" from="!credit?.policy ? 'No credit policy: orders are not checked' : (credit.policy.source ===
+                'customer' ? 'This customer' : 'The organization default') + ' · ' + (credit.policy.actionEnumId === 'CpaWarn'
                 ? 'warns' : 'holds the order') + ' when over' + (credit.policy.overdueDaysLimit != null ? ' · at most '
                 + credit.policy.overdueDaysLimit + ' days overdue' : '')"/>
         <set field="policyValue" from="{organizationPartyId:organizationPartyId, customerPartyId:customerPartyId,
-                currencyUomId:currency, creditLimit:credit?.policy?.source == 'customer' ? credit.policy.creditLimit : null,
-                overdueDaysLimit:credit?.policy?.source == 'customer' ? credit.policy.overdueDaysLimit : null,
+                currencyUomId:currency, creditLimit:credit?.policy?.source === 'customer' ? credit.policy.creditLimit : null,
+                overdueDaysLimit:credit?.policy?.source === 'customer' ? credit.policy.overdueDaysLimit : null,
                 actionEnumId:credit?.policy?.actionEnumId || 'CpaHold'}"/>
         <set field="holdRows" from="Array.from(credit?.holds || []).map((row) =&gt; Object.assign({}, row, {orderParameters:
                 {organizationPartyId:organizationPartyId, orderId:row.orderId}}))"/>

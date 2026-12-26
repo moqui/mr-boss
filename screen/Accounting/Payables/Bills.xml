@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.InvoiceServices.get#BillReader" out-map="billReader" transaction="force-new"
                     ignore-error="true"/>
             <set field="queueTitle" from="queueTabs.find((tab) =&gt; tab.active)?.title || 'Bills'"/>
-            <if condition="queue == 'held'">
+            <if condition="queue === 'held'">
                 <service-call name="ironstone.accounting.MatchServices.find#BillExceptions"
                         in-map="{organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex}"
                         out-map="context"/>
@@ -222,7 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets>
                     </section-iterate>
                 </container>
-                <section name="BillExceptionsView" condition="queue == 'held'">
+                <section name="BillExceptionsView" condition="queue === 'held'">
                     <widgets>
                         <container-box>
                             <box-header title="Bills on hold"/>
@@ -294,7 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     their invoice day. Choose a supplier or narrow the find to see the rest."/>
                     </widgets>
                 </section>
-                <section name="BillListView" condition="queue != 'held'">
+                <section name="BillListView" condition="queue !== 'held'">
                     <widgets>
                         <container-box>
                             <box-header title="${queueTitle}"/>

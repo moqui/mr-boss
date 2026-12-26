@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <widgets>
         <!-- the dialog, in Customer360's More menu, for a receivables editor -->
-        <section name="AccountingBillingInvite" condition="appRoot == 'Accounting' &amp;&amp; !!accounting?.capabilities?.arEdit">
+        <section name="AccountingBillingInvite" condition="appRoot === 'Accounting' &amp;&amp; !!accounting?.capabilities?.arEdit">
             <widgets>
                 <container-dialog id="BillingPortalInvite" button-text="Invite to the Billing app" icon="sym_o_person_add"
                         width="520" title="Invite a contact of ${customerDetail.customerName} to the Billing app">
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="AccountingBillingInviteShown">
             <actions>
                 <set field="billingInviteShown" from="(() =&gt; { try { const kept = JSON.parse(ec.web?.sessionAttributes?.remove('billingInviteShown') || 'null');
-                        return kept &amp;&amp; kept.customerPartyId == customerPartyId ? kept : null } catch (err) { return null } })()"/>
+                        return kept &amp;&amp; kept.customerPartyId === customerPartyId ? kept : null } catch (err) { return null } })()"/>
             </actions>
             <widgets>
                 <section name="BillingInviteLink" condition="billingInviteShown">

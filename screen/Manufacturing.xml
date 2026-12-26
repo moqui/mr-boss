@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return names[names.indexOf('Manufacturing') + 1] })()"/>
         <!-- the wall display is a plant display's, which opens it alone and is no Manufacturing user: no app context for it, and
             its one read (get#ShopFloorQueue) checks the permission and the organizations itself (screen/Manufacturing/WallDisplay.xml) -->
-        <if condition="panelName == 'WallDisplay'"><then>
+        <if condition="panelName === 'WallDisplay'"><then>
             <set field="manufacturing" from="{capabilities: {}, sharedLinks: {}}"/>
         </then><else>
             <service-call name="ironstone.manufacturing.AccessServices.get#SharedContext" in-map="{appRoot:appRoot}"
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             this root's inheritable grant would otherwise open the notes and files of any record get#RecordLinkInfo admits (another
             app's invoices, orders, parties and shipments). check#PanelRecord finds the kind from the record; a panel request with
             no record (a person search, an avatar) names none. -->
-        <if condition="(panelName == 'Chatter' || panelName == 'RecordFiles') &amp;&amp; ec.context.recordEntity">
+        <if condition="(panelName === 'Chatter' || panelName === 'RecordFiles') &amp;&amp; ec.context.recordEntity">
             <service-call name="ironstone.manufacturing.AccessServices.check#PanelRecord"
                     in-map="{recordEntity:ec.context.recordEntity, recordId:ec.context.recordId || ''}"/>
         </if>

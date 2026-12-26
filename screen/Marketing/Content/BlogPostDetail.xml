@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
                 publishDate:post.publishDate ? ec.l10n.format(post.publishDate, 'yyyy-MM-dd HH:mm') : null}"/>
         <set field="linkContentValues" from="{contentKindEnumId:'CckBlogPost', sourceId:wikiBlogId, kindFixed:true, sourceFixed:true, campaignFixed:false}"/>
         <set field="bodyText" from="(post.publishedVersionName ? 'Published version ' + post.publishedVersionName.substring(0, 10) : 'No published version yet')
-                + (post.currentVersionName &amp;&amp; post.currentVersionName != post.publishedVersionName ? '; newest version ' + post.currentVersionName.substring(0, 10) : '')
+                + (post.currentVersionName &amp;&amp; post.currentVersionName !== post.publishedVersionName ? '; newest version ' + post.currentVersionName.substring(0, 10) : '')
                 + (post.reviewText ? '; review ' + post.reviewText.toLowerCase() : '')"/>
     </actions>
     <widgets>

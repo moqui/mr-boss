@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:moveOperationId, capability:'schedule'}"/>
             <service-call name="mantle.work.ProductionPlanningServices.schedule#ProductionOperation" out-map="moved"
                     in-map="{action:'apply', workEffortId:moveOperationId, facilityId:moveFacilityId, startDate:moveStart,
-                        endDate:moveEnd, reason:moveReason, override:moveOverride == 'Y', expectedRevision:expectedRevision,
+                        endDate:moveEnd, reason:moveReason, override:moveOverride === 'Y', expectedRevision:expectedRevision,
                         expectedRunRevision:expectedRunRevision, operationKey:operationKey}"/>
             <message type="success">${moved.result?.message}</message>
             <set field="moveOperationId" from="null"/>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'scheduleChange', recordId:scheduleChangeId, capability:'supervise'}"/>
             <service-call name="mantle.work.ProductionPlanningServices.schedule#ProductionOperation" out-map="decided"
-                    in-map="{action:decision == 'approve' ? 'approve' : 'refuse', scheduleChangeId:scheduleChangeId,
+                    in-map="{action:decision === 'approve' ? 'approve' : 'refuse', scheduleChangeId:scheduleChangeId,
                         reason:decisionReason, operationKey:operationKey}"/>
             <message type="success">${decided.result?.message}</message>
         </actions>
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                         moveOverride: 'N'} : {}"/>
                 <set field="moveApplyText" from="movePreview?.needsOverride ? 'Apply with override' : 'Apply'"/>
                 <set field="moveUnschedulable" from="!!movePreview?.fromStartText &amp;&amp; !!manufacturing.capabilities.schedule &amp;&amp;
-                        !movePreview.refusals.some((row) =&gt; row.code == 'OPERATION_LOCKED')"/>
+                        !movePreview.refusals.some((row) =&gt; row.code === 'OPERATION_LOCKED')"/>
             </actions>
             <widgets>
                 <container-box>

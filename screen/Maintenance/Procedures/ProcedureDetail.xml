@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.ProcessServices.get#WorkProcess" out-map="pdfDetail" in-map="{workEffortId:workEffortId}"/>
             <set field="contentId" from="pdfDetail?.procedure?.publishedContentId"/>
             <set field="content" from="contentId ? ec.entity.find('mantle.work.effort.WorkEffortContent').condition('workEffortContentId', contentId).disableAuthz().one() : null"/>
-            <if condition="content == null || content.workEffortId != workEffortId"><return error="true" message="No approved definition is stored"/></if>
+            <if condition="content == null || content.workEffortId !== workEffortId"><return error="true" message="No approved definition is stored"/></if>
             <script>ec.web.sendResourceResponse(content.contentLocation, true)</script>
         </actions>
         <default-response type="none"/>

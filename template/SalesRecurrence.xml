@@ -51,8 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; changed.failure">
                 <message type="warning">Not made: ${changed.failure}</message></if>
             <if condition="!ec.message.hasError() &amp;&amp; !changed.failure">
-                <message type="success">${changed.operation == 'retry' ? 'Order ' + changed.orderId + ' made' : changed.operation == 'pause'
-                    ? 'Recurrence paused' : changed.operation == 'resume' ? 'Recurrence resumed' : 'Recurrence ended'}</message></if>
+                <message type="success">${changed.operation === 'retry' ? 'Order ' + changed.orderId + ' made' : changed.operation === 'pause'
+                    ? 'Recurrence paused' : changed.operation === 'resume' ? 'Recurrence resumed' : 'Recurrence ended'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

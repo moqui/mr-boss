@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#Promotion" out-map="saved"
                     in-map="{productStoreId:newProductStoreId, serviceRegisterId:newServiceRegisterId, itemDescription:itemDescription,
-                        requireCode:(requireCode == 'Y' ? 'Y' : 'N'), fromDate:(fromDate || null), thruDate:(thruDate || null)}"/>
+                        requireCode:(requireCode === 'Y' ? 'Y' : 'N'), fromDate:(fromDate || null), thruDate:(thruDate || null)}"/>
             <if condition="!ec.message.hasError()">
                 <set field="storePromotionId" from="saved.storePromotionId"/>
                 <message type="success">Started the promotion ${itemDescription}. Set its rule's values and limits next.</message>

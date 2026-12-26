@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="lookup" transaction="force-new" ignore-error="true"/>
         </if>
         <set field="matches" from="(lookup?.matches || []).map(match =&gt; Object.assign({}, match, {
-                moveParams: match.recordType == 'asset' ? {assetId: match.recordId} : match.recordType == 'location' ?
-                    {locationSeqId: match.recordId, facilityId: match.facilityId} : match.recordType == 'container' ?
+                moveParams: match.recordType === 'asset' ? {assetId: match.recordId} : match.recordType === 'location' ?
+                    {locationSeqId: match.recordId, facilityId: match.facilityId} : match.recordType === 'container' ?
                     {containerId: match.recordId} : null}))"/>
         <set field="canMove" from="!!warehouse.capabilities.move"/>
         <set field="canReceive" from="!!warehouse.capabilities.receive"/>
@@ -70,19 +70,19 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <container style="q-mb-sm">
                             <label text="${match.kindName} ${match.recordId}" type="strong"/>
-                            <label text="${[match.label != match.recordId ? match.label : '', match.detail, match.facilityName]
+                            <label text="${[match.label !== match.recordId ? match.label : '', match.detail, match.facilityName]
                                     .filter(Boolean).join(' · ')}" type="p"/>
                             <link url="../Move" text="Move it" link-type="anchor-button" parameter-map="match.moveParams"
                                     condition="canMove &amp;&amp; match.moveParams"/>
                             <link url="../Receive" text="Receive it" link-type="anchor-button"
                                     parameter-map="{shipmentId:match.recordId}"
-                                    condition="canReceive &amp;&amp; match.recordType == 'shipment'"/>
+                                    condition="canReceive &amp;&amp; match.recordType === 'shipment'"/>
                             <link url="../Pick" text="Pick it" link-type="anchor-button"
                                     parameter-map="{shipmentId:match.recordId}"
-                                    condition="canPick &amp;&amp; match.recordType == 'shipment'"/>
+                                    condition="canPick &amp;&amp; match.recordType === 'shipment'"/>
                             <link url="../Pack" text="Pack it" link-type="anchor-button"
                                     parameter-map="{shipmentId:match.recordId}"
-                                    condition="canPack &amp;&amp; match.recordType == 'shipment'"/>
+                                    condition="canPack &amp;&amp; match.recordType === 'shipment'"/>
                         </container>
                     </widgets>
                 </section-iterate>

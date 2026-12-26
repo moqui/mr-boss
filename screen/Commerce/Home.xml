@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="workCounts" from="work?.counts || {}"/>
         <!-- unpaid is counted among the newest 500 submitted orders: with more, the count is at least that (N+) -->
         <set field="countText" from="Object.fromEntries(['toApprove', 'paymentHolds', 'toFulfill', 'unpaid', 'openCarts', 'stuckPlacements',
-                'noticeExceptions'].map(key => [key, workCounts[key] == null ? '—' : String(workCounts[key]) + (key == 'unpaid' &amp;&amp; workCounts.unpaidCapped ? '+' : '')]))"/>
+                'noticeExceptions'].map(key => [key, workCounts[key] == null ? '—' : String(workCounts[key]) + (key === 'unpaid' &amp;&amp; workCounts.unpaidCapped ? '+' : '')]))"/>
         <set field="recentOrders" from="work?.recentOrders || []"/>
         <!-- P14: the integration card, a channel operator's: channel message errors and failing or blocked feeds of the stores in
             scope over the last 30 days (mantle.product.StoreChannelServices.get#ChannelHealth), opening Channel health -->

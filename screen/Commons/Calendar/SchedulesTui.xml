@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="policyText"><default-field title=""><display style="text-caption"/></default-field></field>
             </form-list>
         </box-body-nopad></container-box>
-        <label type="p" style="text-caption m-muted" condition="!resourceList || resourceList.length == 0" text="No bookable rooms or equipment."/>
+        <label type="p" style="text-caption m-muted" condition="!resourceList || resourceList.length === 0" text="No bookable rooms or equipment."/>
 
         <container style="row items-center q-gutter-sm q-mt-md">
             <label type="h6" text="Bookings on ${dayText}" style="q-my-none"/>
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="statusLabel"><default-field title="Status"><display/></default-field></field>
             <field name="organizerName"><default-field title="Organizer"><display/></default-field></field>
         </form-list>
-        <label type="p" style="text-caption m-muted" condition="!bookingList || bookingList.length == 0" text="Nothing booked on this day."/>
+        <label type="p" style="text-caption m-muted" condition="!bookingList || bookingList.length === 0" text="Nothing booked on this day."/>
         <label type="p" style="text-caption m-muted q-mt-sm" text="Booking a room or equipment and cancelling a booking are in the browser."/>
     </widgets>
 </screen>

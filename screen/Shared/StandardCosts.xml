@@ -218,7 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="statusId">
                         <default-field title="State">
-                            <status-chip text="${statusId == 'PscApproved' ? 'Approved' : 'Draft'}" color="${statusId == 'PscApproved' ? 'positive' : 'warning'}"/>
+                            <status-chip text="${statusId === 'PscApproved' ? 'Approved' : 'Draft'}" color="${statusId === 'PscApproved' ? 'positive' : 'warning'}"/>
                         </default-field>
                     </field>
                     <field name="fromDateText">
@@ -288,7 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
                 <section name="SelectedEstimate" condition="!!standardCost">
                     <widgets>
-                        <label text="Estimate ${standardCost.productStandardCostId} · ${standardCost.statusId == 'PscApproved' ? 'Approved' : 'Draft'}" type="h6"/>
+                        <label text="Estimate ${standardCost.productStandardCostId} · ${standardCost.statusId === 'PscApproved' ? 'Approved' : 'Draft'}" type="h6"/>
                         <label text="${standardCost.changeReason || &quot;&quot;}" type="p"/>
                         <!-- hemp: mr-boss:outline/ProductCosts#eyda8 -->
                         <form-list name="StandardCostComponents" list="componentRows" skip-form="true" paginate="false" show-csv-button="true">

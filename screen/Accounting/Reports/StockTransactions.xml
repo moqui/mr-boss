@@ -160,7 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </column>
                     </columns>
                 </form-list>
-                <section name="StockIncomplete" condition="complete == false">
+                <section name="StockIncomplete" condition="complete === false">
                     <widgets>
                         <container-box type="warning">
                             <box-body>

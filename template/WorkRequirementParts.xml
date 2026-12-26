@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="wrqForWork &amp;&amp; wrq.mayLink" confirmation="Unlink requirement ${requirementId} from this work?"
                                         parameter-map="Object.assign({requirementId:requirementId, linkWorkEffortId:wrqWorkEffortId}, wrqKeep)"/>
                                 <link url="storeWorkRequirement" link-type="hidden-form-link" text="Withdraw" icon="sym_o_block" btn-type="danger"
-                                        condition="!wrqForWork &amp;&amp; wrq.maySave &amp;&amp; statusId != 'RqmtStRejected' &amp;&amp; statusId != 'RqmtStFulfilled'"
+                                        condition="!wrqForWork &amp;&amp; wrq.maySave &amp;&amp; statusId !== 'RqmtStRejected' &amp;&amp; statusId !== 'RqmtStFulfilled'"
                                         confirmation="Withdraw requirement ${requirementId}, ${description}?"
                                         parameter-map="Object.assign({requirementId:requirementId, withdraw:'Y'}, wrqKeep)"/>
                             </default-field></field>

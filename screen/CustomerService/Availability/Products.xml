@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{appRoot:appRoot, choice:'products', selected:productId, term:productId}"/>
             <script>ec.message.clearErrors()</script>
         </if>
-        <set field="product" from="Array.from(chosen?.options || []).find((option) =&gt; option.value == productId) || null"/>
+        <set field="product" from="Array.from(chosen?.options || []).find((option) =&gt; option.value === productId) || null"/>
     </actions>
     <widgets>
         <context title="Availability"/>

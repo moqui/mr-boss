@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                         intendedDate:(intendedDate || null), expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null)}"/>
             <set field="contentDetailPath" from="sharedLinks?.['Content/ContentDetail'] || null"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${action == 'end' ? 'The link ended; the content itself is unchanged' : stored?.created ? 'Linked to the campaign; linking publishes nothing' : 'Saved'}</message>
+                <message type="success">${action === 'end' ? 'The link ended; the content itself is unchanged' : stored?.created ? 'Linked to the campaign; linking publishes nothing' : 'Saved'}</message>
             </if>
         </actions>
         <conditional-response url="${contentDetailPath}"><condition><expression>contentDetailPath &amp;&amp; stored?.created</expression></condition>

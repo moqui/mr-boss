@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <#-- The stats panels, each with this and last period against the one before and the average, and a trend chart; a
     click shows the panel with a larger chart. The panels are built in the screen actions; output here is not escaped,
     so an attribute value goes through WebUtilities.encodeHtml. -->
-<#if sri.getRenderMode() != "qvt">
+<#if sri.getRenderMode() !== "qvt">
 <#-- the framework's own Chart.js 4 (webroot libs), never a CDN copy (SEC-BAP-137) -->
 <script src="/libs/chartjs/chart.umd.min.js" type="text/javascript"></script>
 </#if>
@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <div class="row">
 <#list panels as panel>
     <div class="${statsPanelColStyle}">
-<#if sri.getRenderMode() == "qvt">
+<#if sri.getRenderMode() === "qvt">
     <m-container-dialog title="${WebUtilities.encodeHtml(panel.title)}">
         <template v-slot:button>
             <q-card flat bordered class="q-ma-sm"><q-card-section>

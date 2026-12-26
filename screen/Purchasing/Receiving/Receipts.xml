@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="truncated" from="!!found?.truncated"/>
         <set field="viewLinks" from="[['', 'Expected'], ['partial', 'Partly received'], ['late', 'Late'], ['held', 'Held'],
                 ['completed', 'Completed'], ['all', 'All']]
-                .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
+                .map(([key, label]) =&gt; ({key, label, current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || supplierPartyId || orderId || facilityId || dueRange.from || dueRange.thru)"/>
         <set field="emptyText" from="filtered ? 'No purchase order line matches these filters.'
                 : 'Nothing is expected from your suppliers. The lines of approved purchase orders show here until they arrive.'"/>

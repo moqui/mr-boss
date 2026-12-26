@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                             telecomContactMechPurposeId:'PhonePrimary', telecomContactMechId:(current.telecomContactMechId || null),
                             address1:(address1 || null), address2:(address2 || null), city:(city || null), postalCode:(postalCode || null),
                             stateProvinceGeoId:(stateProvinceGeoId || null), countryGeoId:(countryGeoId || null), toName:(toName || null),
-                            accessCode:(accessCode || null), clearAccessCode:(clearAccessCode == 'Y'),
+                            accessCode:(accessCode || null), clearAccessCode:(clearAccessCode === 'Y'),
                             postalContactMechPurposeId:(address1 ? 'PostalPrimary' : null), postalContactMechId:(current.postalContactMechId || null)}"/>
             </if>
             <if condition="!ec.message.hasError()"><message type="success">Contacts saved</message></if>
@@ -414,7 +414,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <!-- hemp: mr-boss:outline/CompanyRecord#embtg -->
                                         <form-single name="OrganizationDefault" transition="storeDefault"
                                                 map="{organizationPartyId:organizationPartyId, partySettingTypeId:partySettingTypeId, expectedRevision:revision,
-                                                    settingValue:(source == 'organization' ? settingValue : '')}">
+                                                    settingValue:(source === 'organization' ? settingValue : '')}">
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="partySettingTypeId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>

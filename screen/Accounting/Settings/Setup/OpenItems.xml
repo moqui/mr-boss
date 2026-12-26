@@ -30,9 +30,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.ledger.SetupServices.import#OpenItems"
                     in-map="{organizationPartyId:organizationPartyId, csvText:csvText, openItemFile:openItemFile,
-                        verifyOnly:(verifyOnly == 'Y')}"
+                        verifyOnly:(verifyOnly === 'Y')}"
                     out-map="imported"/>
-            <set field="importText" from="verifyOnly == 'Y'
+            <set field="importText" from="verifyOnly === 'Y'
                     ? imported.validCount + ' rows can be imported, ' + imported.failedCount + ' refused'
                     : imported.createdCount + ' imported, ' + imported.existingCount + ' already imported, '
                         + imported.failedCount + ' refused'"/>

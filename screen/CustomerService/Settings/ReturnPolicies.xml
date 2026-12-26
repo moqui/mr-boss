@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                         proofRequired:(proofRequired || 'N'), destinationFacilityId:(destinationFacilityId ?? ''),
                         receiptlessEligible:(receiptlessEligible || 'N'), advanceReplacement:(advanceReplacement || 'N'),
                         instantCredit:(instantCredit || 'N'), restockFeePercent:(restockFeePercent ?? ''), restockFeeCap:(restockFeeCap ?? ''),
-                        instructions:(instructions ?? ''), fromDate:(fromDate || null), draft:(draft == 'Y'),
+                        instructions:(instructions ?? ''), fromDate:(fromDate || null), draft:(draft === 'Y'),
                         changeReason:(changeReason || null)}"/>
             <message type="success">Saved the return policy ${policyName}</message>
         </actions>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:organizationPartyId, returnReasonEnumId:returnReasonEnumId,
                         customerLabel:(customerLabel || null), customerVisible:(customerVisible || 'N'),
                         evidenceRequired:(evidenceRequired || 'N'), suggestedResponseEnumId:(suggestedResponseEnumId || null),
-                        inspectionRequired:(inspectionRequired || 'N'), end:(end == 'Y')}"/>
+                        inspectionRequired:(inspectionRequired || 'N'), end:(end === 'Y')}"/>
             <message type="success">Saved the return reason</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -125,12 +125,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="text-caption m-muted" text="${policy.instructions}" condition="policy.instructions"/>
                         <container style="row q-gutter-sm" >
                             <container-dialog id="ChangeReturnPolicy_${policy.returnPolicyId}" button-text="Change from a date"
-                                    title="Change ${policy.policyName}" width="720" condition="cfg.canEdit &amp;&amp; policy.state != 'Ended'">
+                                    title="Change ${policy.policyName}" width="720" condition="cfg.canEdit &amp;&amp; policy.state !== 'Ended'">
                                 <form-single name="ChangeReturnPolicy_${policy.returnPolicyId}" transition="savePolicy" map="policy"
                                         extends="component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnPolicyEditForm"/>
                             </container-dialog>
                             <link url="endPolicy" text="End" link-type="hidden-form" parameter-map="{returnPolicyId:policy.returnPolicyId,
-                                    organizationPartyId:cfg.organizationPartyId}" condition="cfg.canEdit &amp;&amp; policy.state == 'In effect'"
+                                    organizationPartyId:cfg.organizationPartyId}" condition="cfg.canEdit &amp;&amp; policy.state === 'In effect'"
                                     confirmation="End this policy now? Returns already authorized keep it; one not yet authorized is evaluated under the policy in effect when it is."/>
                         </container>
                     </box-body>

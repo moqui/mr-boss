@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
             <if condition="startedProject"><return error="true" message="PROJECT_NOT_PLANNING: ${startedProject.workEffortName || workEffortId} is ${startedProject.statusText}; the new-project steps are for a project in planning, change it from its page"/></if>
             <service-call name="ironstone.projects.BillingServices.link#OrderLine" out-map="linkOut" in-map="{workEffortId:workEffortId, orderLine:orderLine, orderId:orderId,
-                    orderItemSeqId:orderItemSeqId, remove:(remove == 'Y')}"/>
+                    orderItemSeqId:orderItemSeqId, remove:(remove === 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>

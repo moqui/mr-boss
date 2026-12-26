@@ -54,11 +54,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="prepareInputs" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.prepare#Inputs" out-map="prepared"
-                    in-map="{payrollGroupId:payrollGroupId, timePeriodId:timePeriodId, preview:(preview == 'Y')}"/>
+                    in-map="{payrollGroupId:payrollGroupId, timePeriodId:timePeriodId, preview:(preview === 'Y')}"/>
             <script><![CDATA[
                 if (!ec.message.hasError() && prepared) {
                     const blocked = Array.from(prepared.rows || []).filter(row => row.outcome === 'blocked' || row.outcome === 'refused')
-                    ec.message.addMessage(ec.resource.expand(preview == 'Y' ? 'Preview, nothing prepared: ${count} inputs' : 'Prepared: ${count} inputs', '', {count: prepared.createdCount || 0}), preview == 'Y' ? 'info' : 'success')
+                    ec.message.addMessage(ec.resource.expand(preview === 'Y' ? 'Preview, nothing prepared: ${count} inputs' : 'Prepared: ${count} inputs', '', {count: prepared.createdCount || 0}), preview === 'Y' ? 'info' : 'success')
                     if (blocked.length) ec.message.addMessage(ec.resource.expand('Not prepared: ${names}', '', {names: blocked.map(row => row.personName + ' (' + row.message + ')').join('; ')}), 'warning')
                 }
             ]]></script>
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.finalize#Run" out-map="finalized" in-map="{payrollRunId:payrollRunId}"/>
             <if condition="!ec.message.hasError()">
-                <if condition="finalized.complete"><message type="success">Pay run finalized: ${finalized.obligationCount} obligations released to Accounting, ${finalized.issuedCount} statement${finalized.issuedCount == 1 ? '' : 's'} issued${finalized.issueFailedCount ? '; ' + finalized.issueFailedCount + ' not issued: issue them from the payslip' : ''}</message>
+                <if condition="finalized.complete"><message type="success">Pay run finalized: ${finalized.obligationCount} obligations released to Accounting, ${finalized.issuedCount} statement${finalized.issuedCount === 1 ? '' : 's'} issued${finalized.issueFailedCount ? '; ' + finalized.issueFailedCount + ' not issued: issue them from the payslip' : ''}</message>
                     <else><message type="warning">Finalization pending: ${finalized.message}</message></else></if>
             </if>
         </actions>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/PayRun#ea93p -->
     <transition name="decideRun" method="post">
         <actions>
-            <if condition="decision == 'return'">
+            <if condition="decision === 'return'">
                 <service-call name="mantle.humanres.PayrollRunServices.return#Run"
                         in-map="{payrollRunId:payrollRunId, approvalId:(approvalId || null), recordRevision:(recordRevision || null), reason:(reason || null)}"/>
                 <if condition="!ec.message.hasError()"><message type="success">Returned to review</message></if>
@@ -293,7 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <number-card title="Progress" value="${progressPercent}%" icon="sym_o_percent" size="sm"/>
                 </dashboard>
 
-                <section name="PopulationStep" condition="currentStep == 'population'">
+                <section name="PopulationStep" condition="currentStep === 'population'">
                     <widgets>
                         <container-box>
                             <box-header title="Population"/>
@@ -324,7 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="actions">
                                                 <default-field title="">
                                                     <container-dialog id="Exclude_${partyRelationshipId}" button-text="Exclude" icon="sym_o_person_off" width="480"
-                                                            title="Exclude ${personName} from this run" condition="canEdit &amp;&amp; state != 'excluded'">
+                                                            title="Exclude ${personName} from this run" condition="canEdit &amp;&amp; state !== 'excluded'">
                                                         <!-- hemp: mr-boss:outline/PayRun#ern8x -->
                                                         <form-single name="ExcludeEmployment" transition="selectEmployments"
                                                                 map="{payrollRunId:payrollRunId, excludeIds:partyRelationshipId}">
@@ -335,7 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         </form-single>
                                                     </container-dialog>
                                                     <container-dialog id="Include_${partyRelationshipId}" button-text="Include again" icon="sym_o_person_add" width="420"
-                                                            title="Include ${personName} again" condition="canEdit &amp;&amp; state == 'excluded'">
+                                                            title="Include ${personName} again" condition="canEdit &amp;&amp; state === 'excluded'">
                                                         <!-- hemp: mr-boss:outline/PayRun#ern8x -->
                                                         <form-single name="IncludeEmployment" transition="selectEmployments"
                                                                 map="{payrollRunId:payrollRunId, includeIds:partyRelationshipId}">
@@ -360,7 +360,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="InputsStep" condition="currentStep == 'inputs'">
+                <section name="InputsStep" condition="currentStep === 'inputs'">
                     <widgets>
                         <container-box>
                             <box-header title="Inputs"/>
@@ -395,7 +395,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="ReviewStep" condition="currentStep == 'review'">
+                <section name="ReviewStep" condition="currentStep === 'review'">
                     <widgets>
                         <container-box>
                             <box-header title="Calculate and review"/>
@@ -495,12 +495,12 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- P27 (design §8.2 step 6): finalize an approved run of a live group; why a group is not live -->
-                <section name="FinalizeStep" condition="currentStep == 'finalize'">
+                <section name="FinalizeStep" condition="currentStep === 'finalize'">
                     <widgets>
                         <container-box>
                             <box-header title="Finalize"/>
                             <box-toolbar>
-                                <container-dialog id="FinalizeDialog" button-text="${runInfo.statusId == 'PrnFinalizing' ? 'Finalize again' : 'Finalize'}"
+                                <container-dialog id="FinalizeDialog" button-text="${runInfo.statusId === 'PrnFinalizing' ? 'Finalize again' : 'Finalize'}"
                                         icon="sym_o_lock" type="primary" width="520" title="Finalize this pay run" condition="canFinalize">
                                     <label type="p" text="Each employee's payslip becomes final and their pay obligations are made: net pay as a draft invoice from the person, the expense claims it reimburses linked as they are, the localization's amounts as one invoice from its payee. Nothing is released to Accounting until every employee is final; Accounting then approves, posts and pays."/>
                                     <!-- hemp: mr-boss:outline/PayRun#eat45 -->
@@ -526,16 +526,16 @@ along with this software (see the LICENSE.md file). If not, see
                                     </widgets>
                                 </section>
                                 <label type="p" text="Approve the run before finalizing it." condition="!liveReasons.length &amp;&amp; !['PrnApproved', 'PrnFinalizing', 'PrnFinalized'].includes(runInfo.statusId)"/>
-                                <label type="p" style="text-warning" text="${runInfo.finalizeMessage}" condition="runInfo.statusId == 'PrnFinalizing' &amp;&amp; runInfo.finalizeMessage"/>
-                                <label type="p" text="Finalized ${runInfo.finalizedDateText}. ${runInfo.finalizeMessage}" condition="runInfo.statusId == 'PrnFinalized'"/>
+                                <label type="p" style="text-warning" text="${runInfo.finalizeMessage}" condition="runInfo.statusId === 'PrnFinalizing' &amp;&amp; runInfo.finalizeMessage"/>
+                                <label type="p" text="Finalized ${runInfo.finalizedDateText}. ${runInfo.finalizeMessage}" condition="runInfo.statusId === 'PrnFinalized'"/>
                                 <link url="." text="Settlement" link-type="anchor" icon="sym_o_account_balance"
-                                        parameter-map="{payrollRunId:payrollRunId, step:'settlement'}" condition="runInfo.statusId == 'PrnFinalized'"/>
+                                        parameter-map="{payrollRunId:payrollRunId, step:'settlement'}" condition="runInfo.statusId === 'PrnFinalized'"/>
                             </box-body>
                         </container-box>
                     </widgets>
                 </section>
                 <!-- P27 (design §8.2 step 7): what Accounting did with the run's obligations -->
-                <section name="SettlementStep" condition="currentStep == 'settlement'">
+                <section name="SettlementStep" condition="currentStep === 'settlement'">
                     <widgets>
                         <label type="p" style="m-muted" text="Nothing is finalized yet: the run's obligations are made when it is finalized."
                                 condition="!obligationRows.length &amp;&amp; !recoveryRows.length"/>
@@ -616,7 +616,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                     </widgets>
                 </section>
-                <section name="ApprovalStep" condition="currentStep == 'approval'">
+                <section name="ApprovalStep" condition="currentStep === 'approval'">
                     <widgets>
                         <container-box>
                             <box-header title="Approval"/>

@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{reviewCycleId:(reviewCycleId || null), organizationPartyId:(organizationPartyId || null), departmentPartyId:(departmentPartyId ?? null),
                         cycleName:(cycleName ?? null), reviewTemplateId:(reviewTemplateId || null), periodFromDate:(periodFromDate ?? null),
                         periodThruDate:(periodThruDate ?? null), selfDueDate:(selfDueDate ?? null), managerDueDate:(managerDueDate ?? null),
-                        close:(close || null), excludeOpen:(excludeOpen == 'Y' ? true : null), reason:(reason || null),
+                        close:(close || null), excludeOpen:(excludeOpen === 'Y' ? true : null), reason:(reason || null),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${close ? 'Cycle closed' : reviewCycleId ? 'Cycle saved' : 'Cycle added: preview it, then start its reviews'}</message></if>
@@ -60,8 +60,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#ReviewTemplate"
                     in-map="{reviewTemplateId:(reviewTemplateId || null), organizationPartyId:(organizationPartyId || null), templateName:(templateName ?? null),
-                        description:(description ?? null), selfAssessment:(selfAssessment == 'Y' ? 'Y' : 'N'), feedbackAllowed:(feedbackAllowed == 'Y' ? 'Y' : 'N'),
-                        feedbackReleased:(feedbackReleased == 'Y' ? 'Y' : 'N'), approvalRequired:(approvalRequired == 'Y' ? 'Y' : 'N'),
+                        description:(description ?? null), selfAssessment:(selfAssessment === 'Y' ? 'Y' : 'N'), feedbackAllowed:(feedbackAllowed === 'Y' ? 'Y' : 'N'),
+                        feedbackReleased:(feedbackReleased === 'Y' ? 'Y' : 'N'), approvalRequired:(approvalRequired === 'Y' ? 'Y' : 'N'),
                         selfFormId:(selfFormId ?? null), managerFormId:(managerFormId ?? null), feedbackFormId:(feedbackFormId ?? null),
                         end:(end || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${end ? 'Template ended' : 'Template saved'}</message></if>
@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
                 in-map="{runKind:'ReviewCycle', recordKeyList:cycles.map(row =&gt; row.reviewCycleId)}"/>
         <!-- the people a cycle chosen with Preview reviews now, and who has no manager to review them -->
-        <set field="previewing" from="previewCycleId ? cycles.find(row => row.reviewCycleId == previewCycleId &amp;&amp; row.canStart) || null : null"/>
+        <set field="previewing" from="previewCycleId ? cycles.find(row => row.reviewCycleId === previewCycleId &amp;&amp; row.canStart) || null : null"/>
         <if condition="previewing">
             <service-call name="mantle.humanres.ReviewServices.start#Cycle" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{reviewCycleId:previewing.reviewCycleId, preview:true}"/>

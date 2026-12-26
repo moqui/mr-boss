@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <widgets>
-        <section name="SalesOrder" condition="appRoot == 'Sales'">
+        <section name="SalesOrder" condition="appRoot === 'Sales'">
             <widgets>
                 <section name="SalesQuoteFound" condition="salesQuote">
                     <actions>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <status-bar id="SalesQuoteStatusBar" status-id="${sq.statusId}" status-flow-id="Default" read-only="true"
                                             stages="${quotePage.stages.statusIds}" labels="${quotePage.stages.labels}"/>
                                     <container style="row items-center m-row-gap m-record-foot m-record-actions">
-                                        <container-dialog id="SalesQuoteAddLine" button-text="Add line" icon="sym_o_add" width="640" type="${primaryAction == 'addLine' ? 'primary' : 'default'}"
+                                        <container-dialog id="SalesQuoteAddLine" button-text="Add line" icon="sym_o_add" width="640" type="${primaryAction === 'addLine' ? 'primary' : 'default'}"
                                                 title="Add a line to quote ${orderId}" condition="sq.canEdit">
                                             <form-single name="SalesQuoteAddLineForm" transition="salesStoreLine" map="lineDefaults">
                                                 <field name="orderId"><default-field><hidden/></default-field></field>
@@ -131,13 +131,13 @@ along with this software (see the LICENSE.md file). If not, see
                                         <!-- P10: the state's actions, its one primary chosen by state: Propose (a draft with lines), Send (a proposed quote
                                             with no issue standing), Record acceptance (an issue standing) -->
                                         <link url="salesProposeQuote" link-type="hidden-form" text="Propose" icon="sym_o_outgoing_mail" btn-type="primary"
-                                                condition="primaryAction == 'propose'" parameter-map="stateActions"
+                                                condition="primaryAction === 'propose'" parameter-map="stateActions"
                                                 confirmation="Propose quote ${orderId} as it is now (revision ${sq.orderRevision})? Its lines are then fixed until you revise it."/>
                                         <dynamic-dialog id="SalesQuoteSend" button-text="${ec.l10n.localize(qi.standingIssueId ? 'Send again' : 'Send')}" icon="sym_o_send"
-                                                transition="../QuoteSend" width="720" title="Send quote ${orderId}" type="${primaryAction == 'send' ? 'primary' : 'default'}"
+                                                transition="../QuoteSend" width="720" title="Send quote ${orderId}" type="${primaryAction === 'send' ? 'primary' : 'default'}"
                                                 parameter-map="{orderId:orderId}" condition="qi.canSend"/>
                                         <container-dialog id="SalesQuoteAccept" button-text="Record acceptance" icon="sym_o_task_alt" width="640"
-                                                type="${primaryAction == 'accept' ? 'primary' : 'default'}" title="Record the customer's acceptance of quote ${orderId}"
+                                                type="${primaryAction === 'accept' ? 'primary' : 'default'}" title="Record the customer's acceptance of quote ${orderId}"
                                                 condition="qi.canRespond">
                                             <form-single name="SalesQuoteAcceptForm" transition="salesRespondQuote" map="respondDefaults">
                                                 <field name="orderId"><default-field><hidden/></default-field></field>
@@ -292,7 +292,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <section name="SalesQuoteAlerts" condition="quotePage.alerts.length">
                             <widgets>
-                                <container style="q-card m-container-box ${quotePage.alerts.some(row =&gt; row.level == 'warning') ? 'm-box-warning' : 'm-box-info'} q-px-md q-py-xs">
+                                <container style="q-card m-container-box ${quotePage.alerts.some(row =&gt; row.level === 'warning') ? 'm-box-warning' : 'm-box-info'} q-px-md q-py-xs">
                                     <section-iterate name="SalesQuoteAlertRows" list="quotePage.alerts" entry="alert">
                                         <widgets>
                                             <container style="row items-center no-wrap q-py-xs">
@@ -302,7 +302,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </container>
                                                 <container style="col-auto q-pl-sm">
                                                     <link url="salesRequestApproval" link-type="hidden-form" text="Ask for approval" icon="sym_o_how_to_reg" btn-type="default"
-                                                            condition="alert.action == 'ask'" parameter-map="{orderId:orderId, orderRevision:quoteApproval.orderRevision}"
+                                                            condition="alert.action === 'ask'" parameter-map="{orderId:orderId, orderRevision:quoteApproval.orderRevision}"
                                                             confirmation="Ask a sales approver to approve quote ${orderId} as it is now (revision ${quoteApproval.orderRevision})?"/>
                                                 </container>
                                             </container>
@@ -392,7 +392,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <container style="col-12 col-sm-6 col-md-4">
                                                     <section-iterate name="SalesQuoteTotals" list="quotePage.totalRows" entry="total">
                                                         <widgets>
-                                                            <container style="row justify-between ${total_index == quotePage.totalRows.length - 1 ? 'text-weight-medium' : ''}">
+                                                            <container style="row justify-between ${total_index === quotePage.totalRows.length - 1 ? 'text-weight-medium' : ''}">
                                                                 <label text="${total.label}" type="span"/>
                                                                 <label text="${total.text}" type="span"/>
                                                             </container>
@@ -416,7 +416,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="stateText">
                                                     <default-field title="State">
                                                         <status-chip text="${stateText}"
-                                                            color="${state == 'current' ? 'primary' : state == 'accepted' ? 'positive' : state == 'declined' || state == 'withdrawn' ? 'negative' : 'grey'}"/>
+                                                            color="${state === 'current' ? 'primary' : state === 'accepted' ? 'positive' : state === 'declined' || state === 'withdrawn' ? 'negative' : 'grey'}"/>
                                                         <label text="${endText}" type="div" style="text-caption m-muted" condition="endText"/>
                                                     </default-field>
                                                 </field>
@@ -425,7 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <default-field title="Sent to">
                                                         <label text="${recipientsText || ec.l10n.localize('Not sent yet')}" type="span"/>
                                                         <label text="${failedCount} ${ec.l10n.localize('failed: send again to retry them')}" type="div" style="text-caption text-negative"
-                                                                condition="failedCount &amp;&amp; state == 'current'"/>
+                                                                condition="failedCount &amp;&amp; state === 'current'"/>
                                                     </default-field>
                                                 </field>
                                                 <field name="responseText"><default-field title="Response"><display/></default-field></field>
@@ -464,7 +464,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="approverText"><default-field title="Approver"><display/></default-field></field>
                                                 <field name="stateText">
                                                     <default-field title="State">
-                                                        <label text="${stateText}" type="span" style="${state == 'approved' ? 'text-positive' : state == 'refused' ? 'text-negative' : 'text-warning'}"/>
+                                                        <label text="${stateText}" type="span" style="${state === 'approved' ? 'text-positive' : state === 'refused' ? 'text-negative' : 'text-warning'}"/>
                                                         <label text="${[decidedByName, decidedText, reason].filter(Boolean).join(' · ')}" type="div"
                                                                 style="text-caption m-muted" condition="decidedByName"/>
                                                     </default-field>

@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="previewPath" from="marketing.capabilities.previewRead ? sharedLinks['Audiences/AudiencePreview'] : null"/>
         <set field="captionText" from="[send.campaignName, 'topic ' + send.topicName, send.organizationName, 'revision ' + send.sendRevision].filter(Boolean).join(' · ')"/>
         <!-- P22: a text message send has no subject; its segments and cost estimate show before approval -->
-        <set field="isSms" from="send.channelEnumId == 'MdcSms'"/>
+        <set field="isSms" from="send.channelEnumId === 'MdcSms'"/>
         <set field="smsEstimateText" from="detail?.smsEstimate?.estimateText || ''"/>
         <set field="factsText" from="[isSms ? 'text message' : send.subject ? 'subject ' + send.subject : 'no subject yet', send.profileName ? 'from ' + send.profileName : 'no sending profile',
                 'schedule: ' + send.scheduledText].join(' · ')"/>
@@ -320,7 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="isSms &amp;&amp; smsEstimateText"/>
                         <label text="Content time ${send.contentDateText}; policy in effect since ${send.policyFromDateText || 'none: the defaults'}." type="p" style="m-muted"
                                 condition="send.prepared"/>
-                        <section name="ApprovalNeeds" condition="problemList.length &amp;&amp; send.statusId == 'CsDraft'">
+                        <section name="ApprovalNeeds" condition="problemList.length &amp;&amp; send.statusId === 'CsDraft'">
                             <widgets>
                                 <label text="Before approval" type="h6"/>
                                 <!-- hemp: mr-boss:outline/SendRecord#egvfr -->

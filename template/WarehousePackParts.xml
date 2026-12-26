@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                         shipmentPackageSeqId:shipmentPackageSeqId || null}"/>
             <set field="kitCount" from="assembled.result.kits.reduce((sum, kit) =&gt; sum + Number(kit.quantity), 0)"/>
             <message type="success">Packed ${assembled.result.quantity} of ${assembled.result.productId};
-                ${kitCount} kit${kitCount == 1 ? '' : 's'} made so far</message>
+                ${kitCount} kit${kitCount === 1 ? '' : 's'} made so far</message>
         </actions>
         <default-response url=".">
             <parameter name="shipmentId"/>
@@ -85,9 +85,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pack'}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.complete#Pack" out-map="completed"
-                    in-map="{operationKey:operationKey, shipmentId:shipmentId, acknowledged:acknowledged == 'Y' ? 'Y' : 'N'}"/>
+                    in-map="{operationKey:operationKey, shipmentId:shipmentId, acknowledged:acknowledged === 'Y' ? 'Y' : 'N'}"/>
             <message type="success">Shipment ${shipmentId} is packed in ${completed.result.packageCount}
-                package${completed.result.packageCount == 1 ? '' : 's'}; it is ready to ship</message>
+                package${completed.result.packageCount === 1 ? '' : 's'}; it is ready to ship</message>
         </actions>
         <default-response url=".">
             <parameter name="shipmentId"/>
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, shipmentId:shipmentId, shipmentPackageSeqId:shipmentPackageSeqId,
                         productId:productId || null, assetId:assetId || null, quantity:quantity || null,
                         reason:reason || null,
-                        confirmed:confirmed == 'Y' ? 'Y' : 'N'}"/>
+                        confirmed:confirmed === 'Y' ? 'Y' : 'N'}"/>
             <message type="success">Package ${reopened.result.shipmentPackageSeqId} is open again
                 ${reopened.result.releasedInvoiceIds.length ? '; invoice ' + reopened.result.releasedInvoiceIds.join(', ') +
                     ' released' : ''}</message>

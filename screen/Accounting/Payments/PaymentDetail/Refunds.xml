@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="refundValue" from="financePayment?.refundValue || {}"/>
         <!-- the choices' selected values: those of a submit that failed, else the form's -->
         <set field="refundChoice"
-                from="ec.web.errorParameters?.moquiFormName == 'PaymentRefund' ? ec.web.errorParameters : refundValue"/>
+                from="ec.web.errorParameters?.moquiFormName === 'PaymentRefund' ? ec.web.errorParameters : refundValue"/>
     </actions>
     <widgets>
         <section-include name="PaymentNotAvailable" location="component://mr-boss/template/AccountingPayments.xml"/>
@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- over all the gateway actions, as the header does, so the dialog keeps its own index on the page -->
                         <section-iterate name="GatewayRefund" list="financePayment.gatewayActionRows" entry="gatewayAction">
                             <widgets>
-                                <section name="GatewayRefundDialog" condition="gatewayAction.placement == 'refunds'">
+                                <section name="GatewayRefundDialog" condition="gatewayAction.placement === 'refunds'">
                                     <widgets>
                                         <section-include name="PaymentGatewayDialog"
                                                 location="component://mr-boss/template/AccountingPayments.xml"/>

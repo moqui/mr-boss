@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="cloneProject" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.create#NewProject" out-map="cloneOut" in-map="{workEffortId:newWorkEffortId, workEffortName:newWorkEffortName,
-                    templateWorkEffortId:(isTemplate == 'Y' ? workEffortId : null), cloneFromWorkEffortId:(isTemplate == 'Y' ? null : workEffortId),
+                    templateWorkEffortId:(isTemplate === 'Y' ? workEffortId : null), cloneFromWorkEffortId:(isTemplate === 'Y' ? null : workEffortId),
                     clientPartyId:null}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(cloneOut.message, 'success'); workEffortId = cloneOut.projectId</script></if>
         </actions>
@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions m-project-actions">
                         <!-- the primary action: a move along the flow, or in progress the status update -->
-                        <section name="PrimaryMove" condition="primaryAction &amp;&amp; primaryAction.kind == 'status'"><widgets>
+                        <section name="PrimaryMove" condition="primaryAction &amp;&amp; primaryAction.kind === 'status'"><widgets>
                             <link url="changeStatus" link-type="hidden-form" text="${primaryAction.label}" btn-type="primary" icon="sym_o_arrow_forward"
                                     confirmation="${primaryAction.label}: ${header.workEffortName}?" parameter-map="{workEffortId:workEffortId, statusId:primaryAction.statusId}"/>
                         </widgets></section>
@@ -228,8 +228,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz" style="q-ml-xs" condition="!clientView">
                             <link url="changeStatus" link-type="hidden-form-link" text="Approve" icon="sym_o_thumb_up" condition="moveIds.includes('WeApproved')"
                                     confirmation="Approve: ${header.workEffortName}?" parameter-map="{workEffortId:workEffortId, statusId:'WeApproved'}"/>
-                            <link url="changeStatus" link-type="hidden-form-link" text="${header.statusId == 'WeInPlanning' || header.statusId == 'WeApproved' ? 'Begin' : 'Resume'}" icon="sym_o_play_arrow" condition="moveIds.includes('WeInProgress')"
-                                    confirmation="${header.statusId == 'WeInPlanning' || header.statusId == 'WeApproved' ? 'Begin' : 'Resume'}: ${header.workEffortName}?" parameter-map="{workEffortId:workEffortId, statusId:'WeInProgress'}"/>
+                            <link url="changeStatus" link-type="hidden-form-link" text="${header.statusId === 'WeInPlanning' || header.statusId === 'WeApproved' ? 'Begin' : 'Resume'}" icon="sym_o_play_arrow" condition="moveIds.includes('WeInProgress')"
+                                    confirmation="${header.statusId === 'WeInPlanning' || header.statusId === 'WeApproved' ? 'Begin' : 'Resume'}: ${header.workEffortName}?" parameter-map="{workEffortId:workEffortId, statusId:'WeInProgress'}"/>
                             <link url="changeStatus" link-type="hidden-form-link" text="Hold" icon="sym_o_pause" condition="moveIds.includes('WeOnHold')"
                                     confirmation="Hold: ${header.workEffortName}?" parameter-map="{workEffortId:workEffortId, statusId:'WeOnHold'}"/>
                             <link url="changeStatus" link-type="hidden-form-link" text="Complete" icon="sym_o_task_alt" condition="moveIds.includes('WeComplete')"

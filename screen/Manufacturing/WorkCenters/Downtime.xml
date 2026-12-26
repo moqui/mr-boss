@@ -51,12 +51,12 @@ along with this software (see the LICENSE.md file). If not, see
                 transaction="force-new" ignore-error="true"
                 in-map="{productionDowntimeId:productionDowntimeId || null, facilityId:facilityId || null,
                     assetId:assetId || null, reasonCode:reasonCode || null, workEffortId:workEffortId || null,
-                    open:open == 'true', needsApproval:needsApproval == 'true', pageIndex:pageIndex || 0}"/>
+                    open:open === 'true', needsApproval:needsApproval === 'true', pageIndex:pageIndex || 0}"/>
         <set field="downtimeAvailable" from="downtimeList != null"/>
         <set field="downtimeList" from="downtimeList || []"/>
         <set field="historyRows" from="history || []"/>
         <!-- the stop selected (a report answers with it): its Request maintenance while an equipment fault waits for one -->
-        <set field="selectedStop" from="productionDowntimeId ? downtimeList.find(row =&gt; row.productionDowntimeId ==
+        <set field="selectedStop" from="productionDowntimeId ? downtimeList.find(row =&gt; row.productionDowntimeId ===
                 productionDowntimeId) || null : null"/>
         <set field="maintenanceValues" from="{operationKey:'dtmaint-' + productionDowntimeId,
                 productionDowntimeId:productionDowntimeId, problem:selectedStop?.description, priority:'2', createRequest:'Y'}"/>

@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the custom fields of the record (template/RecordFields.xml) -->
     <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
     <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
-    <condition><expression>appRoot == 'CustomerService'</expression></condition>
+    <condition><expression>appRoot === 'CustomerService'</expression></condition>
     <actions>
         <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
                 .shown('mantle.party.Party', appRoot, customerFound ? customerPartyId : null)"/>

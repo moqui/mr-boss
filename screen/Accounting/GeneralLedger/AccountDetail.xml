@@ -128,8 +128,8 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <status-chip text="${record.disallowPosting == 'Y' ? 'No posting' : 'Posting allowed'}"
-                                color="${record.disallowPosting == 'Y' ? 'grey-8' : 'positive'}"/>
+                            <status-chip text="${record.disallowPosting === 'Y' ? 'No posting' : 'Posting allowed'}"
+                                color="${record.disallowPosting === 'Y' ? 'grey-8' : 'positive'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -380,12 +380,12 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="facilityRequired">
                         <default-field title="Facility">
-                            <display text="${facilityRequired == 'Y' ? 'Required' : 'Optional'}"/>
+                            <display text="${facilityRequired === 'Y' ? 'Required' : 'Optional'}"/>
                         </default-field>
                     </field>
                     <field name="costCenterRequired">
                         <default-field title="Cost centre">
-                            <display text="${costCenterRequired == 'Y' ? 'Required' : 'Optional'}"/>
+                            <display text="${costCenterRequired === 'Y' ? 'Required' : 'Optional'}"/>
                         </default-field>
                     </field>
                     <field-layout>

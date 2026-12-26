@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/PeopleAnswers#eeqda -->
     <transition name="logNote" method="post">
         <actions>
-            <if condition="entityName != 'mantle.humanres.employment.EmploymentApplication' || !recordId">
+            <if condition="entityName !== 'mantle.humanres.employment.EmploymentApplication' || !recordId">
                 <return error="true" message="Open an application to log a note on it"/></if>
             <if condition="!people?.capabilities?.recruitView"><return error="true" message="An application's notes are the recruiters'"/></if>
             <service-call name="mantle.humanres.RecruitingServices.get#Application" in-map="{employmentApplicationId:recordId}"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="entityName"/><parameter name="recordId"/></error-response>
     </transition>
     <actions>
-        <set field="noteRecord" from="entityName == 'mantle.humanres.employment.EmploymentApplication' &amp;&amp; recordId &amp;&amp;
+        <set field="noteRecord" from="entityName === 'mantle.humanres.employment.EmploymentApplication' &amp;&amp; recordId &amp;&amp;
                 people?.capabilities?.recruitView ? recordId : null"/>
         <set field="noteValues" from="{entityName:entityName, recordId:noteRecord, noteText:''}"/>
     </actions>

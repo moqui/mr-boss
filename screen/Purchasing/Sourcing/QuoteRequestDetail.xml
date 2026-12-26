@@ -96,8 +96,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{requestId:requestId, note:(note || null), operationKey:operationKey}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
-                    const failed = (sent.supplierResults || []).filter((row) => row.resultStatus != 'SENT')
-                    const sentNames = (sent.supplierResults || []).filter((row) => row.resultStatus == 'SENT').map((row) => row.supplierName)
+                    const failed = (sent.supplierResults || []).filter((row) => row.resultStatus !== 'SENT')
+                    const sentNames = (sent.supplierResults || []).filter((row) => row.resultStatus === 'SENT').map((row) => row.supplierName)
                     ec.message.addMessage((sentNames.length ? 'Sent RFQ ' + requestId + ' to ' + sentNames.join(', ') : 'RFQ ' + requestId + ' was sent to no supplier')
                         + (failed.length ? '; not sent to ' + failed.map((row) => row.supplierName + ' (' + (row.errorCode || 'failed').replace(/_/g, ' ').toLowerCase() + ')').join(', ') : ''),
                         failed.length ? 'warning' : 'success')
@@ -211,9 +211,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <default-field title="Message to the suppliers"><text-area rows="3"/></default-field>
                                 </field>
                                 <field name="submitButton">
-                                    <default-field title="Send to ${rfq.sendCount} supplier${rfq.sendCount == 1 ? '' : 's'}">
+                                    <default-field title="Send to ${rfq.sendCount} supplier${rfq.sendCount === 1 ? '' : 's'}">
                                         <submit confirmation="Publish RFQ ${requestId} as it is now and send it to the ${rfq.sendCount}
-                                                supplier${rfq.sendCount == 1 ? '' : 's'} not sent this revision?"/>
+                                                supplier${rfq.sendCount === 1 ? '' : 's'} not sent this revision?"/>
                                     </default-field>
                                 </field>
                             </form-single>
@@ -432,10 +432,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <link url="${sharedLinks['Sourcing/QuoteDetail']}" text="Enter quote" link-type="anchor-button"
                                             icon="sym_o_edit_note" parameter-map="{orderId:orderId}"
-                                            condition="rfq.canEnterQuote &amp;&amp; statusId == 'OrderRequested'"/>
+                                            condition="rfq.canEnterQuote &amp;&amp; statusId === 'OrderRequested'"/>
                                     <container-dialog id="QuoteDeclined_${orderId}" button-text="Declined" icon="sym_o_block"
                                             width="480" title="${supplierName} declined RFQ ${requestId}"
-                                            condition="rfq.canEnterQuote &amp;&amp; statusId == 'OrderRequested'">
+                                            condition="rfq.canEnterQuote &amp;&amp; statusId === 'OrderRequested'">
                                         <!-- hemp: mr-boss:outline/QuoteRequests#evq45 -->
                                         <form-single name="DeclineInvitation" transition="declineInvitation"
                                                 map="{requestId:requestId, orderId:orderId}">

@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="debitCreditFlag">
                 <default-field title="Side">
-                    <display text="${debitCreditFlag == 'D' ? 'Debit' : debitCreditFlag == 'C' ? 'Credit' : ''}"/>
+                    <display text="${debitCreditFlag === 'D' ? 'Debit' : debitCreditFlag === 'C' ? 'Credit' : ''}"/>
                 </default-field>
             </field>
             <field name="amount" align="right">
@@ -73,8 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="isPosted">
                 <default-field title="State">
-                    <status-chip text="${isPosted == 'Y' ? 'Posted' : 'Draft'}"
-                        color="${isPosted == 'Y' ? 'positive' : 'warning'}"/>
+                    <status-chip text="${isPosted === 'Y' ? 'Posted' : 'Draft'}"
+                        color="${isPosted === 'Y' ? 'positive' : 'warning'}"/>
                 </default-field>
             </field>
             <columns type="mobile">

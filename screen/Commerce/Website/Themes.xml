@@ -29,8 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createTheme" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.create#ThemeDraft" out-map="created"
-                    in-map="{productStoreId:productStoreId, name:(name || null), starter:(sourceKind == 'release' ? null : (starter || null)),
-                        releaseId:(sourceKind == 'release' ? (releaseId || null) : null)}"/>
+                    in-map="{productStoreId:productStoreId, name:(name || null), starter:(sourceKind === 'release' ? null : (starter || null)),
+                        releaseId:(sourceKind === 'release' ? (releaseId || null) : null)}"/>
             <if condition="!ec.message.hasError()">
                 <set field="themeId" from="created.themeId"/>
                 <message type="success">Theme ${created.name} is a draft of ${created.fileCount} files; arrange it, then publish it.</message>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{productStoreId:(productStoreId || null), term:(term || null), state:(state || null)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="themes" from="(found?.themes || []).map((row) =&gt; Object.assign({}, row, {validationColor:
-                row.validation == 'valid' ? 'positive' : row.validation == 'invalid' ? 'negative' : 'warning'}))"/>
+                row.validation === 'valid' ? 'positive' : row.validation === 'invalid' ? 'negative' : 'warning'}))"/>
         <set field="findValues" from="{productStoreId:productStoreId, term:term, state:state}"/>
         <set field="newValues" from="{productStoreId:(productStoreId || commerce.storeOptions?.[0]?.value || ''), name:'', sourceKind:'starter',
                 starter:'mr-pass/starter', releaseId:''}"/>

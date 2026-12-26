@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
-        <section name="MaintenanceEquipment" condition="recordFound &amp;&amp; appRoot == 'Maintenance'">
+        <section name="MaintenanceEquipment" condition="recordFound &amp;&amp; appRoot === 'Maintenance'">
             <actions>
                 <set field="maintenanceAsset" from="maintenanceEquipment.asset"/>
                 <set field="tagParameters" from="{assetIds: assetId}"/>

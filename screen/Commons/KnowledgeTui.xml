@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container><dynamic-dialog id="KnowledgeTuiSectionDialog_${part.sectionId}" button-text="${part.sectionText}" transition="${ownUrl}" width="900" title="${part.sectionName}"
                             parameter-map="Object.assign({}, editAt, {edit:'page', section:part.sectionName})"/></container>
                 </widgets></section-iterate>
-                <label type="p" style="m-muted" condition="editSectionList.length == 0" text="This page has no headings: edit all of it."/>
+                <label type="p" style="m-muted" condition="editSectionList.length === 0" text="This page has no headings: edit all of it."/>
             </widgets></section>
             <section name="KnowledgeTuiEditText" condition="editing &amp;&amp; edit === 'page'"><widgets>
                 <!-- hemp: mr-boss:outline/KnowledgePages#ecn11 -->
@@ -230,7 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
             </form-list>
         </box-body-nopad></container-box>
         </widgets></section>
-        <label type="p" style="text-caption m-muted" condition="!projectMode &amp;&amp; (!spaceList || spaceList.length == 0)" text="No spaces you may read."/>
+        <label type="p" style="text-caption m-muted" condition="!projectMode &amp;&amp; (!spaceList || spaceList.length === 0)" text="No spaces you may read."/>
 
         <section name="KnowledgeTuiPage" condition="page"><widgets>
             <container style="row items-center q-gutter-xs q-mt-md">

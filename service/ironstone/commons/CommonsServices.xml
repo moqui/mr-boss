@@ -553,8 +553,8 @@ along with this software (see the LICENSE.md file). If not, see
             <entity-find-one entity-name="moqui.security.user.NotificationTopic" value-field="notificationTopic"/>
             <if condition="notificationTopic == null"><return error="true" message="Notification topic ${topic} not found"/></if>
             <service-call name="store#moqui.security.user.NotificationTopicUser" in-map="{topic:topic, userId:ec.user.userId,
-                    receiveNotifications:(receiveNotifications == 'Y' ? 'Y' : 'N'), emailNotifications:(emailNotifications == 'Y' ? 'Y' : 'N'),
-                    digest:(digest == 'Y' ? 'Y' : 'N')}"/>
+                    receiveNotifications:(receiveNotifications === 'Y' ? 'Y' : 'N'), emailNotifications:(emailNotifications === 'Y' ? 'Y' : 'N'),
+                    digest:(digest === 'Y' ? 'Y' : 'N')}"/>
         </actions>
     </service>
 

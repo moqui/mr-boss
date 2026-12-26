@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                         expectedRevision:(expectedRevision || null), action:(action || null), ticketName:(ticketName || null),
                         priceSourceEnumId:(priceSourceEnumId || null), productId:(productId || null), capacity:(capacity ?? null),
                         salesFromDate:(salesFromDate || null), salesThruDate:(salesThruDate || null), perOrderLimit:(perOrderLimit || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${action == 'end' ? 'Ticket type ended' : 'Ticket type saved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${action === 'end' ? 'Ticket type ended' : 'Ticket type saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                         expectedRevision:(expectedRevision || null), action:(action || null), triggerEnumId:(triggerEnumId || null),
                         offsetMinutes:(offsetMinutes ?? null), messageTemplateId:(messageTemplateId || null),
                         recipientScopeEnumId:(recipientScopeEnumId || null), purposeEnumId:(purposeEnumId || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${action == 'end' ? 'Notice ended' : 'Notice saved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${action === 'end' ? 'Notice ended' : 'Notice saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>

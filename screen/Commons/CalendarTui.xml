@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="location"><default-field title="Where"><display/></default-field></field>
             <field name="noteText"><default-field title=""><display style="text-caption"/></default-field></field>
         </form-list>
-        <label type="p" style="text-caption m-muted" condition="!eventList || eventList.length == 0" text="Nothing on your calendars in these days."/>
+        <label type="p" style="text-caption m-muted" condition="!eventList || eventList.length === 0" text="Nothing on your calendars in these days."/>
         <label type="p" style="text-caption m-muted q-mt-sm" text="The day, week and month grids, new events and the calendars to show are in the browser."/>
     </widgets>
 </screen>

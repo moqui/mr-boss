@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StorePromotionServices.store#PromoCode" out-map="saved"
                     in-map="{storePromotionId:newStorePromotionId, promoCode:(promoCode || null), fromDate:(fromDate || null),
                         thruDate:(thruDate || null), useLimitPerCode:(useLimitPerCode ?? ''), useLimitPerCustomer:(useLimitPerCustomer ?? ''),
-                        userEntered:'Y', requireParty:(newRequireParty == 'Y' ? 'Y' : 'N')}"/>
+                        userEntered:'Y', requireParty:(newRequireParty === 'Y' ? 'Y' : 'N')}"/>
             <if condition="!ec.message.hasError()">
                 <set field="promoCodeId" from="saved.promoCodeId"/>
                 <message type="success">Made the code ${saved.promoCode}</message>
@@ -77,10 +77,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="generateCodes" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.generate#PromoCodes" out-map="generated"
-                    in-map="{storePromotionId:genPromotionId, count:genCount, prefix:(genPrefix || ''), numbered:(genNumbered == 'Y'),
+                    in-map="{storePromotionId:genPromotionId, count:genCount, prefix:(genPrefix || ''), numbered:(genNumbered === 'Y'),
                         suffixLength:(genSuffixLength || null), startNumber:(genStartNumber || null), fromDate:(genFromDate || null),
                         thruDate:(genThruDate || null), useLimitPerCode:(genUseLimitPerCode ?? ''), useLimitPerCustomer:(genUseLimitPerCustomer ?? ''),
-                        userEntered:'Y', requireParty:(genRequireParty == 'Y' ? 'Y' : 'N'), operationKey:operationKey}"/>
+                        userEntered:'Y', requireParty:(genRequireParty === 'Y' ? 'Y' : 'N'), operationKey:operationKey}"/>
             <if condition="!ec.message.hasError()">
                 <set field="storePromotionId" from="genPromotionId"/>
                 <message type="success">Made ${generated.doneCount} codes</message>
@@ -117,20 +117,20 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="preview" from="null"/>
         <set field="previewError" from="null"/>
         <set field="previewText" from="null"/>
-        <if condition="generatePreview == 'Y' &amp;&amp; can.promotionEdit &amp;&amp; genPromotionId">
+        <if condition="generatePreview === 'Y' &amp;&amp; can.promotionEdit &amp;&amp; genPromotionId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.product.StorePromotionServices.generate#PromoCodes').requireNewTransaction(true)
-                        .parameters({storePromotionId:genPromotionId, count:genCount, prefix:(genPrefix || ''), numbered:(genNumbered == 'Y'),
+                        .parameters({storePromotionId:genPromotionId, count:genCount, prefix:(genPrefix || ''), numbered:(genNumbered === 'Y'),
                         suffixLength:(genSuffixLength || null), startNumber:(genStartNumber || null), fromDate:(genFromDate || null),
                         thruDate:(genThruDate || null), useLimitPerCode:(genUseLimitPerCode ?? ''), useLimitPerCustomer:(genUseLimitPerCustomer ?? ''),
-                        requireParty:(genRequireParty == 'Y' ? 'Y' : 'N'), preview:true}).call()
+                        requireParty:(genRequireParty === 'Y' ? 'Y' : 'N'), preview:true}).call()
                 if (probed != null) preview = Object.assign({}, probed)
             }</script>
             <set field="previewError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^(Error: )?[A-Z][A-Z0-9_]+: /, '') : null"/>
             <script>ec.message.clearErrors()</script>
             <set field="previewText" from="preview?.preview ? ('Makes ' + preview.makeCount + ' codes, such as ' + preview.codes.slice(0, 3).join(', ')
-                    + (preview.collisions ? '; ' + preview.collisions + (genNumbered == 'Y' ? ' are taken and will be skipped: ' + preview.taken.slice(0, 10).join(', ') : ' drawn again for collisions') : '; none collides')
+                    + (preview.collisions ? '; ' + preview.collisions + (genNumbered === 'Y' ? ' are taken and will be skipped: ' + preview.taken.slice(0, 10).join(', ') : ' drawn again for collisions') : '; none collides')
                     + (preview.existingWithPrefix ? '. ' + preview.existingWithPrefix + ' codes already start with ' + (genPrefix || '').toUpperCase() : '') + '.') : null"/>
             <script>generateValues.operationKey = 'codes-' + ec.user.randomString(24)</script>
         </if>

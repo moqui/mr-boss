@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="customerPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <transition-include name="createSalesAgreement" location="component://mr-boss/template/SalesAgreements.xml"/>
-    <condition><expression>appRoot == 'Sales' &amp;&amp; !!sales?.capabilities?.anyRead</expression></condition>
+    <condition><expression>appRoot === 'Sales' &amp;&amp; !!sales?.capabilities?.anyRead</expression></condition>
     <actions>
         <if condition="customerFound">
             <service-call name="mantle.party.SalesAgreementServices.find#SalesAgreements" out-map="accountAgreements" transaction="force-new"
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusText">
                         <default-field title="State">
                             <status-chip text="${statusText}"
-                                color="${statusId == 'AgmStActive' ? (expiring ? 'warning' : 'positive') : statusId == 'AgmStDraft' ? 'secondary' : 'grey-7'}"/>
+                                color="${statusId === 'AgmStActive' ? (expiring ? 'warning' : 'positive') : statusId === 'AgmStDraft' ? 'secondary' : 'grey-7'}"/>
                         </default-field>
                     </field>
                     <field name="intervalText"><default-field title="In effect"><display/></default-field></field>

@@ -238,7 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container style="row items-center q-col-gutter-sm q-mb-sm">
                     <container style="col-12 col-sm">
-                        <label text="${statement.statusId == 'SimCommitted' ? 'Imported statement' : 'Review the statement'}"
+                        <label text="${statement.statusId === 'SimCommitted' ? 'Imported statement' : 'Review the statement'}"
                                 type="h5"
                                 style="q-my-none"/>
                         <label text="${[statement.formatText, statement.fileName, statement.statementFromDateText
@@ -259,8 +259,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="${sharedLinks['Banking/BankAccountDetail']}"
                                 text="Open the bank account"
                                 link-type="anchor-button"
-                                btn-type="${statement.statusId == 'SimCommitted' ? 'primary' : 'default'}"
-                                condition="statement.statusId == 'SimCommitted' || !statement.newCount"
+                                btn-type="${statement.statusId === 'SimCommitted' ? 'primary' : 'default'}"
+                                condition="statement.statusId === 'SimCommitted' || !statement.newCount"
                                 parameter-map="{paymentMethodId:paymentMethodId, organizationPartyId:organizationPartyId}"/>
                         <link url="."
                                 text="Import another statement"
@@ -269,7 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{statementImportId:null, paymentMethodId:paymentMethodId}"/>
                     </container>
                 </container>
-                <section name="StatementImported" condition="statement.statusId == 'SimCommitted'">
+                <section name="StatementImported" condition="statement.statusId === 'SimCommitted'">
                     <widgets>
                         <container-box type="success">
                             <box-body>

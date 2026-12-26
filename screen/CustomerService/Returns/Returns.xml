@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.customerservice.ReturnServices.apply#ReturnBatch" out-map="applied"
                     in-map="{appRoot:appRoot, action:action, returnIds:returnIds, operationKey:operationKey,
                         reason:(reason || null)}"/>
-            <script>if (!ec.message.hasError()) ec.message.addMessage(applied.summary, applied.doneCount == applied.results.length
+            <script>if (!ec.message.hasError()) ec.message.addMessage(applied.summary, applied.doneCount === applied.results.length
                     ? 'success' : 'warning')</script>
         </actions>
         <default-response url="."><parameter name="view"/></default-response>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="returnRowsPageRangeLow" from="returnRowsCount ? returnRowsPageIndex * returnRowsPageSize + 1 : 0"/>
         <set field="returnRowsPageRangeHigh" from="Math.min(returnRowsCount, (returnRowsPageIndex + 1) * returnRowsPageSize)"/>
         <set field="viewLinks" from="(found.views || []).map((option) =&gt; Object.assign({}, option,
-                {current: option.value == found.view}))"/>
+                {current: option.value === found.view}))"/>
         <set field="can" from="customerService.capabilities"/>
         <set field="batchKey" from="'batch-' + ec.user.randomString(16)"/>
         <set field="emptyText" from="text || customerPartyId || orderId || assigneePartyId ? 'No return matches these filters.'

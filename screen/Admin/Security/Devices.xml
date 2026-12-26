@@ -90,8 +90,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="codesShown" from="ec.resource.script('component://mr-boss/template/ShownOnce.js').take('deviceCodesShown')"/>
         <service-call name="mantle.party.IdentityServices.find#SharedDevices" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{text:(text || null), routeGroupId:(routeGroupId || null), facilityId:(facilityId || null),
-                    deviceId:(deviceId || null), state:(state &amp;&amp; state != 'all' ? state : null),
-                    includeEnded:(state == 'all' || !!deviceId),
+                    deviceId:(deviceId || null), state:(state &amp;&amp; state !== 'all' ? state : null),
+                    includeEnded:(state === 'all' || !!deviceId),
                     seenSinceDays:(seenSinceDays || null), pageIndex:(pageIndex || 0), pageSize:50}"/>
         <!-- ignore-error clears a refusal's message -->
         <set field="available" from="!!found?.deviceList"/>

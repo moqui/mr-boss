@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
             <service-call name="mantle.order.PurchaseServices.place#PurchaseOrder" in-map="{orderId:orderId}"
                     out-map="placed"/>
-            <message type="success">Placed; it is ${placed.statusId == 'OrderApproved' ? 'approved' : 'waiting for approval'}</message>
+            <message type="success">Placed; it is ${placed.statusId === 'OrderApproved' ? 'approved' : 'waiting for approval'}</message>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{orderId:orderId, orderRevision:orderRevision || null, operationKey:operationKey,
                         toAddresses:toAddresses || null, note:note}"/>
             <script>ec.message.addMessage('Sent to ' + sent.successCount + ' of ' + sent.recipientResults.length +
-                (sent.recipientResults.some((row) =&gt; row.reasonCode == 'ALREADY_SENT') ? '; this revision was already sent to the others'
+                (sent.recipientResults.some((row) =&gt; row.reasonCode === 'ALREADY_SENT') ? '; this revision was already sent to the others'
                     : ''), sent.failureCount ? 'warning' : 'success')</script>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'holdRelease'}"/>
             <entity-find-one entity-name="mantle.order.OrderHoldReason" value-field="holdReason" disable-authz="true"/>
-            <if condition="holdReason?.orderId != orderId">
+            <if condition="(holdReason?.orderId ?? null) !== orderId">
                 <return error="true" message="The hold is not on order ${orderId}"/></if>
             <service-call name="mantle.order.OrderServices.release#OrderHold"
                     in-map="{orderHoldReasonId:orderHoldReasonId, releaseComment:releaseComment}"/>
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId}"/>
             <entity-find-one entity-name="mantle.order.OrderContent" value-field="content" disable-authz="true"/>
-            <if condition="content?.orderId != orderId || !content?.contentLocation">
+            <if condition="(content?.orderId ?? null) !== orderId || !content?.contentLocation">
                 <return error="true" message="The file is not on order ${orderId}"/></if>
             <!-- the issued PDF shows the prices: only to a user who sees the order's amounts (§2) -->
             <if condition="!ec.resource.script('component://mr-boss/service/ironstone/purchasing/Orders.js').contentReadable(content)">
@@ -211,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <widgets>
-        <section name="PurchasingOrder" condition="appRoot == 'Purchasing'">
+        <section name="PurchasingOrder" condition="appRoot === 'Purchasing'">
             <actions>
                 <set field="po" from="purchaseOrder"/>
                 <if condition="po">
@@ -242,7 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </if>
             </actions>
             <widgets>
-                <section name="PurchasingOrderMissing" condition="!po &amp;&amp; dropShip?.kind != 'sales'">
+                <section name="PurchasingOrderMissing" condition="!po &amp;&amp; dropShip?.kind !== 'sales'">
                     <widgets>
                         <container-box type="warning">
                             <box-header title="Not available"/>
@@ -298,11 +298,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             stages="${po.stageStatusIds}" read-only="true" labels="${poStatusLabels}"/>
                                     <container style="row items-center m-row-gap m-record-foot m-record-actions">
                                         <link url="placeOrder" link-type="hidden-form" text="Place" icon="sym_o_send" btn-type="primary"
-                                                condition="primaryAction == 'place'" parameter-map="{orderId:orderId}"
+                                                condition="primaryAction === 'place'" parameter-map="{orderId:orderId}"
                                                 confirmation="Place purchase order ${orderId} with ${po.supplierName}?"/>
                                         <container-dialog id="PurchaseOrderApprove" button-text="Approve" icon="sym_o_approval"
                                                 type="primary" width="520" title="Approve purchase order ${orderId}"
-                                                condition="primaryAction == 'approve'">
+                                                condition="primaryAction === 'approve'">
                                             <form-single name="ApprovePurchaseOrder" transition="approveOrder" map="decisionValue">
                                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                                 <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -310,7 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="reason"><default-field title="Note"><text-area rows="2"/></default-field></field>
                                                 <!-- P4: a budget Stop passes only with a budget overrider's reason -->
                                                 <field name="budgetOverrideReason">
-                                                    <conditional-field condition="po.approval?.budgetResult == 'STOP'"
+                                                    <conditional-field condition="po.approval?.budgetResult === 'STOP'"
                                                             title="Budget override reason"><text-line/></conditional-field>
                                                     <default-field><hidden/></default-field>
                                                 </field>
@@ -321,7 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </container-dialog>
                                         <container-dialog id="PurchaseOrderSend" button-text="Send" icon="sym_o_outgoing_mail"
                                                 type="primary" width="560" title="Send purchase order ${orderId} to ${po.supplierName}"
-                                                condition="primaryAction == 'send'">
+                                                condition="primaryAction === 'send'">
                                             <form-single name="SendPurchaseOrder" transition="sendOrder" map="sendValue">
                                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                                 <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -480,7 +480,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- ===== what stands out, a line each with its one action ===== -->
                         <section name="PurchaseOrderAlerts" condition="orderAlerts.length">
                             <widgets>
-                                <container style="q-card m-container-box ${orderAlerts.some(row =&gt; row.level == 'warning') ? 'm-box-warning' : 'm-box-info'} q-px-md q-py-xs">
+                                <container style="q-card m-container-box ${orderAlerts.some(row =&gt; row.level === 'warning') ? 'm-box-warning' : 'm-box-info'} q-px-md q-py-xs">
                                     <section-iterate name="PurchaseOrderAlertRows" list="orderAlerts" entry="alert">
                                         <widgets>
                                             <container style="row items-center no-wrap q-py-xs">
@@ -490,7 +490,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </container>
                                                 <container style="col-auto q-pl-sm">
                                                     <container-dialog id="PurchaseOrderRelease" button-text="Release hold" icon="sym_o_play_arrow"
-                                                            width="520" title="Release the purchase hold of ${orderId}" condition="alert.action == 'release'">
+                                                            width="520" title="Release the purchase hold of ${orderId}" condition="alert.action === 'release'">
                                                         <form-single name="ReleasePurchaseHold" transition="releaseHold">
                                                             <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
                                                             <field name="orderHoldReasonId" from="po.purchaseHoldId"><default-field><hidden/></default-field></field>
@@ -821,11 +821,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     <!-- the panels find the order under the user's filters (get#RecordLinkInfo), and an internal note on an
                                         order two of our organizations share is its writer's organization's. Beside the list (peek) the files, the
                                         conversation and what may be added are left to the order's own page -->
-                                    <section name="PurchaseOrderFilesShown" condition="peek != 'true'"><widgets>
+                                    <section name="PurchaseOrderFilesShown" condition="peek !== 'true'"><widgets>
                                         <record-files id="PurchaseOrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
                                     </widgets></section>
                                 </container>
-                                <section name="PurchaseOrderLast" condition="peek != 'true'"><widgets><container style="m-record-last">
+                                <section name="PurchaseOrderLast" condition="peek !== 'true'"><widgets><container style="m-record-last">
                                     <!-- what is not there yet and may be added, in place of an empty box each -->
                                     <container style="row items-center m-row-gap q-px-sm q-mt-xs">
                                         <section-include name="PurchasingOrderFirstReceipt" location="component://mr-boss/template/PurchasingOrderReceipts.xml"/>

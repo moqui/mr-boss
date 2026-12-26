@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storeClocking" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.store#Clocking" out-map="stored"
-                    in-map="{partyRelationshipId:partyRelationshipId, clockingEnabled:(clockingEnabled == 'E' ? '' : clockingEnabled),
+                    in-map="{partyRelationshipId:partyRelationshipId, clockingEnabled:(clockingEnabled === 'E' ? '' : clockingEnabled),
                         reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${stored.clockingEnabled ? 'Clocking is on' : 'Clocking is off'}</message></if>
         </actions>
@@ -129,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="seesOthers" from="!!(caps.team || caps.hrView)"/>
         <set field="canDecide" from="ec.user.hasPermission('PEOPLE_REQUEST_APPROVE')"/>
         <set field="showing" from="['mine', 'decide', 'all', 'clocking'].includes(show) ? show : (seesOthers ? 'all' : 'mine')"/>
-        <if condition="showing == 'clocking'">
+        <if condition="showing === 'clocking'">
             <service-call name="mantle.humanres.AttendanceServices.find#Clocking" out-map="clockingFound" transaction="force-new"
                     ignore-error="true" in-map="{pageIndex:(pageIndex || 0)}"/>
         </if>
@@ -141,10 +141,10 @@ along with this software (see the LICENSE.md file). If not, see
             const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
             dayLast = dayRange.thru == null ? null : new Date(millis(dayRange.thru) - 1)
         ]]></script>
-        <if condition="showing != 'clocking'">
+        <if condition="showing !== 'clocking'">
             <service-call name="mantle.humanres.AttendanceServices.find#Attendance" out-map="found" transaction="force-new" ignore-error="true"
-                    in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), fromDate:dayRange.from, thruDate:dayLast,
-                        exceptionsOnly:(exceptionsOnly == 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null),
+                    in-map="{mine:(showing === 'mine'), toDecide:(showing === 'decide'), fromDate:dayRange.from, thruDate:dayLast,
+                        exceptionsOnly:(exceptionsOnly === 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null),
                         pageNoLimit:(pageNoLimit || null)}"/>
         </if>
         <set field="opened" from="null"/>
@@ -188,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
             correctionKey = 'AC' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8)
             importUrl = caps.import && caps.hrEdit ? sharedLinks?.['Time/TimeImport'] || null : null
             // last: a service is not run while the request has an error
-            if (showing != 'clocking') findDates.reportInvalid(dayRange)
+            if (showing !== 'clocking') findDates.reportInvalid(dayRange)
         ]]></script>
     </actions>
     <widgets>
@@ -391,10 +391,10 @@ along with this software (see the LICENSE.md file). If not, see
             </field-layout>
         </form-single>
         <link url="." text="Who clocks" icon="sym_o_timer" link-type="anchor" parameter-map="{show:'clocking'}"
-                condition="caps.hrView &amp;&amp; showing != 'clocking'"/>
+                condition="caps.hrView &amp;&amp; showing !== 'clocking'"/>
 
         <!-- AttendanceDays -->
-        <section name="DaysShown" condition="showing != 'clocking'">
+        <section name="DaysShown" condition="showing !== 'clocking'">
             <widgets>
                 <container-box>
                     <box-body-nopad>
@@ -402,7 +402,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <!-- hemp: mr-boss:outline/AttendanceDays#eaf0o -->
                                 <form-list name="AttendanceDays" list="days" skip-form="true" paginate="true" show-csv-button="true">
-                                    <row-selection id-field="attendanceDayId" parameter="selectedIds" list-mode="true" condition="showing == 'decide'">
+                                    <row-selection id-field="attendanceDayId" parameter="selectedIds" list-mode="true" condition="showing === 'decide'">
                                         <action><!-- hemp: mr-boss:outline/AttendanceDays#ejt11 --><form-single name="ApproveSelected" transition="approveSelected">
                                             <field name="submitButton"><default-field title="Approve selected"><submit icon="sym_o_done_all"
                                                     confirmation="Approve the corrections of the selected days?"/></default-field></field>
@@ -437,8 +437,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                             </widgets>
                         </section>
-                        <label type="p" style="q-pa-md m-muted" condition="!days.length &amp;&amp; showing == 'decide'" text="No correction waits for your decision."/>
-                        <label type="p" style="q-pa-md m-muted" condition="!days.length &amp;&amp; showing != 'decide'"
+                        <label type="p" style="q-pa-md m-muted" condition="!days.length &amp;&amp; showing === 'decide'" text="No correction waits for your decision."/>
+                        <label type="p" style="q-pa-md m-muted" condition="!days.length &amp;&amp; showing !== 'decide'"
                                 text="No attendance yet: days show here once people clock in or a time file is imported."/>
                     </box-body-nopad>
                 </container-box>
@@ -448,7 +448,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Who clocks: HR's list of the employments that clock (their own setting or the employer's default, impl-people §4 Nov 12)
             and those set apart from the default; the employer's default is set here by an HR editor (Employer's default, P29) and in
             People Settings' Preferences by the People administrator -->
-        <section name="ClockingShown" condition="showing == 'clocking'">
+        <section name="ClockingShown" condition="showing === 'clocking'">
             <widgets>
                 <container-box>
                     <box-header title="Who clocks"/>

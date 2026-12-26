@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
         </if>
         <set field="operationRows" from="(operationsFound?.operationRows || []).map((row) =&gt; Object.assign({}, row, {
-                readyColor: row.ready ? 'positive' : (row.readinessText == 'Done' ? 'teal' : 'warning'),
-                selected: !!selectedOperationId &amp;&amp; row.workEffortId == selectedOperationId,
+                readyColor: row.ready ? 'positive' : (row.readinessText === 'Done' ? 'teal' : 'warning'),
+                selected: !!selectedOperationId &amp;&amp; row.workEffortId === selectedOperationId,
                 canReschedule: !!manufacturing.capabilities.schedule &amp;&amp; !!row.workEffortId &amp;&amp; !row.actualStartDate
                     &amp;&amp; ['WeApproved', 'WeOnHold'].includes(row.statusId),
                 rescheduleValues: {moveOperationId: row.workEffortId, moveFacilityId: row.workCenterFacilityId,

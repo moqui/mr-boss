@@ -29,17 +29,17 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>
             <service-call name="mantle.shipment.PackagingServices.store#FacilityBoxType"
                     in-map="{facilityId:facilityId, shipmentBoxTypeId:shipmentBoxTypeId, remove:remove || null}"/>
-            <message type="success">${remove == 'Y' ? 'Box type removed from this facility' : 'Box type added'}</message>
+            <message type="success">${remove === 'Y' ? 'Box type removed from this facility' : 'Box type added'}</message>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- Warehouse's tab: the Manufacturing context has its own Work center tab -->
-    <condition><expression>appRoot != 'Manufacturing'</expression></condition>
+    <condition><expression>appRoot !== 'Manufacturing'</expression></condition>
     <actions>
         <!-- the facility's box types, read when the tab renders alone too -->
         <set field="packaging" from="null"/>
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.PackingServices.get#FacilityBoxTypes"
                     in-map="{facilityId:facilityId}"
                     out-map="packaging"

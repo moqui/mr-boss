@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                         maximumDurationMinutes:maximumDurationMinutes, timeZone:timeZone, softConflictOverride:softConflictOverride,
                         changeReason:changeReason, endPolicy:endPolicy, expectedRevision:expectedRevision}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${endPolicy == 'Y' ? 'No longer managed' : 'Policy saved'}${stored.impactCount ? '; ' + stored.impactCount + ' booking(s) it no longer allows are kept, for review' : ''}</message>
+                <message type="success">${endPolicy === 'Y' ? 'No longer managed' : 'Policy saved'}${stored.impactCount ? '; ' + stored.impactCount + ' booking(s) it no longer allows are kept, for review' : ''}</message>
             </if>
         </actions>
         <default-response url=".">
@@ -118,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.ResourceBookingServices.end#ResourceUnavailability" out-map="ended"
                     in-map="{resourceUnavailabilityId:resourceUnavailabilityId, expectedRevision:expectedRevision, endComments:endComments}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${ended.resultCode == 'WITHDRAWN' ? 'Blackout withdrawn' : 'Blackout ended now'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${ended.resultCode === 'WITHDRAWN' ? 'Blackout withdrawn' : 'Blackout ended now'}</message></if>
         </actions>
         <default-response url=".">
             <parameter name="assetId"/>
@@ -149,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="kindText">
                                 <default-field title="State">
                                     <status-chip text="${kindText}"
-                                        color="${kind == 'actual' ? 'negative' : kind == 'planned' ? 'warning' : kind == 'requested' ? 'info' : 'primary'}"/>
+                                        color="${kind === 'actual' ? 'negative' : kind === 'planned' ? 'warning' : kind === 'requested' ? 'info' : 'primary'}"/>
                                 </default-field>
                             </field>
                             <field name="label"><default-field title="What"><display/></default-field></field>

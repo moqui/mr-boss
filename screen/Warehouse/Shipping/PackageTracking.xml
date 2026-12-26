@@ -91,8 +91,8 @@ along with this software (see the LICENSE.md file). If not, see
                     parameter-map="{facilityId:warehouse.facilityId, carrierPartyId:carrierPartyId || null,
                         renderMode:'html-print'}"/>
         </container>
-        <label type="p" style="m-muted" text="${trackingRowsCount} package${trackingRowsCount == 1 ? '' : 's'} ·
-                ${showOptions.find(row =&gt; row.value == (show || 'due')).label}"/>
+        <label type="p" style="m-muted" text="${trackingRowsCount} package${trackingRowsCount === 1 ? '' : 's'} ·
+                ${showOptions.find(row =&gt; row.value === (show || 'due')).label}"/>
         <!-- hemp: mr-boss:outline/PackageTracking#er3fx -->
         <form-list name="TrackingList" list="trackingRows" skip-form="true" paginate="true">
             <row-selection id-field="shipmentId" parameter="selectedShipmentIds" list-mode="true" condition="canShip">

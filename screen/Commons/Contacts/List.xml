@@ -156,7 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
             findGroupId = state.contactBookGroupId
             findText = state.text || ''
             findLetter = state.letter || ''
-            const isPrint = sri.getRenderMode() == 'html-print'
+            const isPrint = sri.getRenderMode() === 'html-print'
             const out = ec.service.sync().name('ironstone.commons.ContactServices.find#ContactRows').parameters({scope: findScope, contactBookGroupId: findGroupId,
                 text: findText || null, letter: findLetter || null, limit: isPrint ? 200 : 50}).call() || {}
             findScope = out.scope || 'all'
@@ -310,7 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Delete"><submit type="danger" confirmation="Delete the selected contacts?"/></default-field></field>
                             </form-single></action>
                         </row-selection>
-                        <field name="contact"><default-field title="${rowCount} ${rowCount == 1 ? 'contact' : 'contacts'}">
+                        <field name="contact"><default-field title="${rowCount} ${rowCount === 1 ? 'contact' : 'contacts'}">
                             <render-mode><text type="qvt"><![CDATA[${rowHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "link", id: "", text: [name, subtitle, emailAddress, phone].filter((part) => part).join(" · "), url: sri.buildUrl(".").path + "?partyId=" + encodeURIComponent(partyId)})}]]></text></render-mode>
                         </default-field></field>
                     </form-list>

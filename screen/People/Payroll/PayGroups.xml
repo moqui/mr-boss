@@ -40,14 +40,14 @@ along with this software (see the LICENSE.md file). If not, see
                         timePeriodTypeId:(timePeriodTypeId ?? null), firstPeriodFromDate:(firstPeriodFromDate ?? null),
                         periodsPerYear:(periodsPerYear ?? null), payDateOffsetDays:(payDateOffsetDays ?? null), prorationEnumId:(prorationEnumId ?? null),
                         timeBasisEnumId:(timeBasisEnumId ?? null), workweekTimeZone:(workweekTimeZone ?? null),
-                        payrollLocalizationId:(payrollLocalizationId ?? null), description:(description ?? null), end:(end == 'true'),
+                        payrollLocalizationId:(payrollLocalizationId ?? null), description:(description ?? null), end:(end === 'true'),
                         localizationPayeePartyId:(localizationPayeePartyId ?? null),
                         localizationLiabilityGlAccountId:(localizationLiabilityGlAccountId ?? null),
                         localizationExpenseGlAccountId:(localizationExpenseGlAccountId ?? null), liveEnabled:(liveEnabled ?? null),
                         externalProcessing:(externalProcessing ?? null),
                         thruDate:(thruDate || null), reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${end == 'true' ? 'Pay group ended' : (payrollGroupId ? 'Pay group saved' : 'Pay group created')}</message></if>
+                <message type="success">${end === 'true' ? 'Pay group ended' : (payrollGroupId ? 'Pay group saved' : 'Pay group created')}</message></if>
         </actions>
         <default-response url="."><parameter name="payrollGroupId" from="stored?.payrollGroupId || payrollGroupId"/></default-response>
         <error-response url="."><parameter name="payrollGroupId"/></error-response>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PayrollSetupServices.prepare#Periods" out-map="prepared"
                     in-map="{payrollGroupId:payrollGroupId, periodCount:(periodCount || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${prepared.createdCount} period${prepared.createdCount == 1 ? '' : 's'} prepared</message></if>
+                <message type="success">${prepared.createdCount} period${prepared.createdCount === 1 ? '' : 's'} prepared</message></if>
         </actions>
         <default-response url="."><parameter name="payrollGroupId"/></default-response>
         <error-response url="."><parameter name="payrollGroupId"/></error-response>

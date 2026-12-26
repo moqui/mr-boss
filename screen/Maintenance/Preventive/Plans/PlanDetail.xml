@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
                 plan.thruText ? 'Ended ' + plan.thruText : ''].filter(Boolean).join(' · ')"/>
         <set field="targetLink" from="plan.assetId ? sharedLinks['Equipment/EquipmentDetail'] : sharedLinks['Facilities/FacilityDetail']"/>
         <!-- P14: what generation would do now, for a planner or supervisor of an active plan (the confirmation's text) -->
-        <if condition="recordFound &amp;&amp; planDetail.canEdit &amp;&amp; plan.statusId == 'MschActive'">
+        <if condition="recordFound &amp;&amp; planDetail.canEdit &amp;&amp; plan.statusId === 'MschActive'">
             <service-call name="mantle.work.MaintenancePlanServices.generate#MaintenanceWorkOrders" out-map="generatePreview"
                     transaction="force-new" ignore-error="true" in-map="{maintenanceScheduleId:maintenanceScheduleId, preview:true}"/>
             <script>ec.message.clearErrors()</script>
@@ -102,8 +102,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     confirmation="Activate ${plan.scheduleName}? Its due dates count from now on."/>
                             <link url="generateDue" text="Generate work" icon="sym_o_playlist_add" link-type="hidden-form-link"
                                     parameter-map="{maintenanceScheduleIds:maintenanceScheduleId, operationKey:'plan-' + maintenanceScheduleId + '-' + ec.user.randomString(10)}"
-                                    condition="previewRow?.outcome == 'ready'" confirmation="${previewRow?.message || ''}?"/>
-                            <label text="${previewRow.message}" type="span" style="text-caption m-muted" condition="previewRow &amp;&amp; previewRow.outcome != 'ready'"/>
+                                    condition="previewRow?.outcome === 'ready'" confirmation="${previewRow?.message || ''}?"/>
+                            <label text="${previewRow.message}" type="span" style="text-caption m-muted" condition="previewRow &amp;&amp; previewRow.outcome !== 'ready'"/>
                             <button-menu text="More" icon="more_horiz">
                                 <container-dialog id="EndPlanDialog" button-text="End plan" icon="sym_o_stop_circle" title="End ${plan.scheduleName}"
                                         width="520" condition="planDetail.canEnd">
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="{assetId:plan.assetId, facilityId:plan.facilityId}"/>
                                 <link url="dueCalendarFile" text="Add next due to calendar (.ics)" icon="sym_o_event" link-type="anchor"
                                         parameter-map="{maintenanceScheduleId:maintenanceScheduleId}"
-                                        condition="plan.statusId == 'MschActive' &amp;&amp; plan.triggerEnumId != 'MstMeter'"/>
+                                        condition="plan.statusId === 'MschActive' &amp;&amp; plan.triggerEnumId !== 'MstMeter'"/>
                                 <link url="${sharedLinks['Preventive/Plans/Find']}" text="All plans" icon="sym_o_list"/>
                             </button-menu>
                         </container>

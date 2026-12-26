@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.account.CollectionServices.store#Promise" in-map="context" out-map="stored"/>
-            <message type="success">${cancel == 'Y' ? 'Promise cancelled' : 'Promise recorded'}</message>
+            <message type="success">${cancel === 'Y' ? 'Promise cancelled' : 'Promise recorded'}</message>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

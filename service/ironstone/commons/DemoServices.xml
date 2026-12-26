@@ -490,10 +490,10 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="decision"/><parameter name="communicationEventId"/></out-parameters>
         <actions>
             <set field="summary" from="(message &amp;&amp; message.summary) || 'the purchase'"/>
-            <set field="body" from="(decision == 'approved' ? 'Approved: ' : 'Refused: ') + summary + (reason ? ' (' + reason + ')' : '')"/>
+            <set field="body" from="(decision === 'approved' ? 'Approved: ' : 'Refused: ') + summary + (reason ? ' (' + reason + ')' : '')"/>
             <if condition="recordEntityName &amp;&amp; recordId"><then>
                 <service-call name="mantle.party.CommunicationServices.log#RecordNote" out-map="noteOut"
-                        in-map="{recordEntityName:recordEntityName, recordId:recordId, subject:(decision == 'approved' ? 'Approved' : 'Refused'), body:body}"/>
+                        in-map="{recordEntityName:recordEntityName, recordId:recordId, subject:(decision === 'approved' ? 'Approved' : 'Refused'), body:body}"/>
                 <set field="communicationEventId" from="noteOut?.communicationEventId"/>
             </then><else>
                 <log level="info" message="Demo purchase ${decision} by ${ec.user.username}: ${body}"/>

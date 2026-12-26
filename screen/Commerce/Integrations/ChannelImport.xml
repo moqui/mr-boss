@@ -144,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="outcomeText">
                                 <default-field title="Outcome">
                                     <label text="${outcomeText}" type="span"
-                                            style="${outcome == 'error' || outcome == 'failed' ? 'text-negative' : outcome == 'conflict' ? 'text-warning' : ''}"/>
+                                            style="${outcome === 'error' || outcome === 'failed' ? 'text-negative' : outcome === 'conflict' ? 'text-warning' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="orderId">

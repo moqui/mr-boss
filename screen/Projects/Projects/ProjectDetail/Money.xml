@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="linkOrderLine" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.link#OrderLine" out-map="linkOut" in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || ''),
-                    orderLine:orderLine, orderId:orderId, orderItemSeqId:orderItemSeqId, remove:(remove == 'Y')}"/>
+                    orderLine:orderLine, orderId:orderId, orderItemSeqId:orderItemSeqId, remove:(remove === 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>

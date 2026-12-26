@@ -145,7 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="default"
                                 icon="sym_o_publish"
                                 condition="selectedRun.canPost">
-                            <label text="${resultRows.filter((r) =&gt; r.statusId == 'PrrReady').length} results post on ${
+                            <label text="${resultRows.filter((r) =&gt; r.statusId === 'PrrReady').length} results post on ${
                                 selectedRun.effectiveDateText}; failed ones stay as they are."
                                     type="p"/>
                             <!-- hemp: mr-boss:outline/PeriodRuns#ei5fo -->
@@ -196,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="statusId">
                                 <default-field title="State">
                                     <status-chip text="${statusText}"
-                                        color="${statusId == 'PrrFailed' ? 'negative' : statusId == 'PrrPosted' ? 'positive' : 'primary'}"/>
+                                        color="${statusId === 'PrrFailed' ? 'negative' : statusId === 'PrrPosted' ? 'positive' : 'primary'}"/>
                                 </default-field>
                             </field>
                             <field name="failureMessage">
@@ -250,7 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="periodRunId">
                 <default-field title="Run">
-                    <link url="${runKindEnumId == 'PrkDepreciation' ? sharedLinks['FixedAssets/DepreciationRunDetail'] : '.'}"
+                    <link url="${runKindEnumId === 'PrkDepreciation' ? sharedLinks['FixedAssets/DepreciationRunDetail'] : '.'}"
                             text="${kindText} · ${periodRunId}"
                             link-type="anchor"
                             parameter-map="Object.assign({}, listParameters, {periodRunId:periodRunId})"/>

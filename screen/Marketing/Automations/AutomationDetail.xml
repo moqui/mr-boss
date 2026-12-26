@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                 eventRegistrationOfferId:automation.eventRegistrationOfferId, goalSegmentId:automation.goalSegmentId, reentryEnumId:automation.reentryEnumId, reentryCooldownDays:automation.reentryCooldownDays,
                 timeZone:automation.timeZone}"/>
         <!-- P22: an automation of a list of phone numbers sends text messages: its send steps are Send SMS -->
-        <set field="isSms" from="automation.channelEnumId == 'MdcSms'"/>
+        <set field="isSms" from="automation.channelEnumId === 'MdcSms'"/>
         <set field="stepValues" from="{marketingAutomationId:marketingAutomationId, expectedRevision:automation.revision, stepAction:'add',
                 position:stepList.length, kind:(isSms ? 'sms' : 'send'), waitUnitEnumId:'AwuDays', conditionFalseEnumId:'AcfSkipNextSend'}"/>
         <set field="simulateValues" from="{marketingAutomationId:marketingAutomationId, simulatePartyId:simulatePartyId,
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${countsText}" type="div" style="text-caption m-muted"/>
                             <label text="Runs as ${automation.ownerName}, who activated it" type="div" style="text-caption m-muted" condition="automation.ownerName"/>
                             <label text="Awaiting approval" type="div" style="text-caption text-warning" condition="detail.awaitingApproval"/>
-                            <label text="Paused: ${automation.pauseNote}" type="div" style="text-caption text-warning" condition="automation.statusId == 'MaPaused' &amp;&amp; automation.pauseNote"/>
+                            <label text="Paused: ${automation.pauseNote}" type="div" style="text-caption text-warning" condition="automation.statusId === 'MaPaused' &amp;&amp; automation.pauseNote"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
                             <status-chip text="${automation.statusText}" color="${automation.statusColor}" size="md"/>
@@ -326,7 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="It runs as the system for its organization: its segments read party, contact and engagement facts only, and no one's personal contact is enrolled." type="p" style="text-caption m-muted"/>
                         <label text="Last admission ${automation.lastAdmissionText}" type="p" style="text-caption m-muted" condition="automation.lastAdmissionText"/>
                         <label text="${automation.admissionNote}" type="p" style="text-warning" condition="automation.admissionNote"/>
-                        <section name="AutomationApprovalNeeds" condition="problemList.length &amp;&amp; automation.statusId == 'MaDraft'">
+                        <section name="AutomationApprovalNeeds" condition="problemList.length &amp;&amp; automation.statusId === 'MaDraft'">
                             <widgets>
                                 <label text="Before approval" type="h6"/>
                                 <!-- hemp: mr-boss:outline/AutomationRecord#elpkt -->

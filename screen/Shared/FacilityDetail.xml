@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="moveToParentId"/>
     <!-- Insights (impl-insights P6): the record its InsightsRecord subscreen shows -->
     <!-- a tab loaded alone reads the facility itself: it finds none here -->
-    <always-actions><set field="detail" from="null"/><if condition="appRoot == 'Insights'"><set field="insightsRecordType" value="FacilityDetail"/><set field="insightsRecordId" from="facilityId"/></if></always-actions>
+    <always-actions><set field="detail" from="null"/><if condition="appRoot === 'Insights'"><set field="insightsRecordType" value="FacilityDetail"/><set field="insightsRecordId" from="facilityId"/></if></always-actions>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <!-- Maintenance's drop-downs (the parent, owner, type and time zone of Edit facility under Maintenance) -->
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="updateFacility" method="post">
         <actions>
             <!-- the mounting app's own record check (impl-maintenance F22): Maintenance's under Maintenance, Warehouse's otherwise -->
-            <if condition="appRoot == 'Maintenance'"><then>
+            <if condition="appRoot === 'Maintenance'"><then>
                 <service-call name="ironstone.maintenance.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>
             </then><else>
@@ -70,24 +70,24 @@ along with this software (see the LICENSE.md file). If not, see
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show the InsightsRecord subscreen (template/InsightsRecord.xml): the record as the admitted datasets the viewer reads
         show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
         <set field="detail" from="null"/>
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.FacilityServices.get#FacilityDetail"
                     in-map="{facilityId:facilityId}"
                     out-map="detail"
                     transaction="force-new"
                     ignore-error="true"/>
         </if>
-        <if condition="appRoot == 'Manufacturing'">
+        <if condition="appRoot === 'Manufacturing'">
             <service-call name="ironstone.manufacturing.WorkCenterServices.get#FacilityDetail"
                     in-map="{facilityId:facilityId}"
                     out-map="detail"
                     transaction="force-new"
                     ignore-error="true"/>
         </if>
-        <if condition="appRoot == 'Maintenance'">
+        <if condition="appRoot === 'Maintenance'">
             <service-call name="ironstone.maintenance.FacilityServices.get#FacilityDetail"
                     in-map="{facilityId:facilityId}"
                     out-map="detail"
@@ -97,15 +97,15 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <!-- the tabs of the app's context, in menu order: a Moqui Java menu lists every subscreen, so the tab bar draws this
             list; each tab screen's condition admits the same tabs by appRoot -->
-        <set field="facilityTabs" from="appRoot == 'Manufacturing' ? ['Overview', 'WorkCenter', 'Files', 'Conversation']
-                : appRoot == 'Maintenance' ? ['Overview', 'Children', 'Rooms', 'Equipment', 'Certifications', 'WorkOrders', 'Schedules', 'Files', 'Conversation']
+        <set field="facilityTabs" from="appRoot === 'Manufacturing' ? ['Overview', 'WorkCenter', 'Files', 'Conversation']
+                : appRoot === 'Maintenance' ? ['Overview', 'Children', 'Rooms', 'Equipment', 'Certifications', 'WorkOrders', 'Schedules', 'Files', 'Conversation']
                 : ['Overview', 'Children', 'Locations', 'Products', 'BoxTypes', 'Printers', 'Policies', 'Schedules', 'Files', 'Conversation']"/>
         <set field="recordFound" from="!!detail?.facility"/>
         <!-- Maintenance: what moving it under another facility changes, before Edit facility's store#Facility makes the move -->
         <set field="moveEffect" from="null"/>
         <set field="movePreview" from="null"/>
         <set field="moveRefusal" from="null"/>
-        <if condition="appRoot == 'Maintenance' &amp;&amp; recordFound &amp;&amp; detail.canEdit &amp;&amp; moveToParentId">
+        <if condition="appRoot === 'Maintenance' &amp;&amp; recordFound &amp;&amp; detail.canEdit &amp;&amp; moveToParentId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.product.MaintenanceResourceServices.preview#MaintenanceFacilityChange').requireNewTransaction(true)
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="moveEffect" from="movePreview?.effect || null"/>
         </if>
         <set field="moveRows" from="moveEffect ? [['Organization', moveEffect.organizationChanges ? moveEffect.organizationBefore + ' to ' +
-                moveEffect.organizationAfter : moveEffect.organizationAfter], ['Time zone', moveEffect.timeZoneBefore == moveEffect.timeZoneAfter ?
+                moveEffect.organizationAfter : moveEffect.organizationAfter], ['Time zone', moveEffect.timeZoneBefore === moveEffect.timeZoneAfter ?
                 (moveEffect.timeZoneAfter || 'none') : (moveEffect.timeZoneBefore || 'none') + ' to ' + (moveEffect.timeZoneAfter || 'none')],
                 ['Facilities inside that move with it', String(moveEffect.insideCount)], ['Equipment there', String(moveEffect.equipmentCount)],
                 ['Bookings to come', String(moveEffect.bookingCount)]].map((r) =&gt; ({label: r[0], value: r[1]})) : []"/>
@@ -143,17 +143,17 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="Facilities"
                                 link-type="anchor"
                                 icon="arrow_back"
-                                condition="appRoot == 'Warehouse'"/>
+                                condition="appRoot === 'Warehouse'"/>
                         <link url="${sharedLinks['WorkCenters/Centers']}"
                                 text="Work centers"
                                 link-type="anchor"
                                 icon="arrow_back"
-                                condition="appRoot == 'Manufacturing'"/>
+                                condition="appRoot === 'Manufacturing'"/>
                         <link url="${sharedLinks['Facilities/Find']}"
                                 text="Facilities"
                                 link-type="anchor"
                                 icon="arrow_back"
-                                condition="appRoot == 'Maintenance'"/>
+                                condition="appRoot === 'Maintenance'"/>
                     </box-body>
                 </container-box>
             </widgets>
@@ -162,11 +162,11 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <context record-entity="mantle.facility.Facility" record-id="${facilityId}" title="${facility.facilityName}"/>
                 <link url="${sharedLinks['Locations/Facilities']}" text="Facilities" link-type="anchor" icon="arrow_back"
-                        condition="appRoot == 'Warehouse'"/>
+                        condition="appRoot === 'Warehouse'"/>
                 <link url="${sharedLinks['WorkCenters/Centers']}" text="Work centers" link-type="anchor" icon="arrow_back"
-                        condition="appRoot == 'Manufacturing'"/>
+                        condition="appRoot === 'Manufacturing'"/>
                 <link url="${sharedLinks['Facilities/Find']}" text="Facilities" link-type="anchor" icon="arrow_back"
-                        condition="appRoot == 'Maintenance'"/>
+                        condition="appRoot === 'Maintenance'"/>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
@@ -192,13 +192,13 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md">
                             <label text="${[contact.addressText, facility.locationCount == null ? '' : facility.locationCount +
                                 ' open locations', facility.isWorkCenter ? 'Work center' : '', facility.timeZoneText,
-                                facility.capacity != null &amp;&amp; appRoot == 'Maintenance' ? 'holds ' + String(facility.capacity) : '',
+                                facility.capacity != null &amp;&amp; appRoot === 'Maintenance' ? 'holds ' + String(facility.capacity) : '',
                                 facility.bookableText].filter(Boolean).join(' · ')}"
                                     type="p"
                                     style="q-mb-none"/>
                             <!-- Maintenance (impl-maintenance P5): its current state, from its one open outage -->
                             <link url="${sharedLinks['Equipment/Downtime']}" text="${facility.outage?.text}" link-type="anchor"
-                                    style="text-negative" condition="appRoot == 'Maintenance' &amp;&amp; facility.outage"
+                                    style="text-negative" condition="appRoot === 'Maintenance' &amp;&amp; facility.outage"
                                     parameter-map="{resourceUnavailabilityId:facility.outage?.resourceUnavailabilityId}"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
@@ -208,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'facility', recordKey: JSON.stringify({facilityId: facilityId})}"/>
                             <!-- Maintenance (impl-maintenance P2): Move under another facility, its effect shown before it is made -->
                             <container-dialog id="MoveFacilityDialog" button-text="Move" title="${ec.l10n.localize('Move')} ${facility.facilityName}"
-                                    icon="sym_o_drive_file_move" width="600" condition="appRoot == 'Maintenance' &amp;&amp; detail.canEdit">
+                                    icon="sym_o_drive_file_move" width="600" condition="appRoot === 'Maintenance' &amp;&amp; detail.canEdit">
                                 <label text="Choose the facility it goes inside; what the move changes is shown before it is made." type="p"/>
                                 <!-- hemp: mr-boss:outline/FacilityRecord#eaey5 -->
                                 <form-single name="MoveFacilityPreview" transition=".">
@@ -260,7 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="facilityTypeEnumId">
-                                        <conditional-field condition="appRoot == 'Maintenance'" title="Type">
+                                        <conditional-field condition="appRoot === 'Maintenance'" title="Type">
                                             <drop-down allow-empty="true">
                                                 <dynamic-options transition="choices"
                                                         server-search="true"
@@ -278,7 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="parentFacilityId">
-                                        <conditional-field condition="appRoot == 'Maintenance'" title="Inside"
+                                        <conditional-field condition="appRoot === 'Maintenance'" title="Inside"
                                                 tooltip="Never itself or a facility inside it; Facilities shows what a move changes">
                                             <drop-down allow-empty="true">
                                                 <dynamic-options transition="choices"
@@ -299,7 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="ownerPartyId">
-                                        <conditional-field condition="appRoot == 'Maintenance'" title="Owner">
+                                        <conditional-field condition="appRoot === 'Maintenance'" title="Owner">
                                             <drop-down allow-empty="false">
                                                 <dynamic-options transition="choices"
                                                         server-search="true"
@@ -318,7 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <!-- Maintenance (impl-maintenance P2, F16): the time zone, people capacity and booking -->
                                     <field name="timeZone">
-                                        <conditional-field condition="appRoot == 'Maintenance'" title="Time zone"
+                                        <conditional-field condition="appRoot === 'Maintenance'" title="Time zone"
                                                 tooltip="Empty takes the facility it is inside's">
                                             <drop-down allow-empty="true">
                                                 <dynamic-options transition="choices"
@@ -332,7 +332,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="capacity">
-                                        <conditional-field condition="appRoot == 'Maintenance'" title="Holds" tooltip="How many people it holds">
+                                        <conditional-field condition="appRoot === 'Maintenance'" title="Holds" tooltip="How many people it holds">
                                             <text-line size="5"/>
                                         </conditional-field>
                                         <default-field>
@@ -340,7 +340,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="bookable">
-                                        <conditional-field condition="appRoot == 'Maintenance'" title="Bookable">
+                                        <conditional-field condition="appRoot === 'Maintenance'" title="Bookable">
                                             <drop-down allow-empty="true">
                                                 <option key="Y" text="Can be booked"/>
                                                 <option key="N" text="Not bookable"/>
@@ -473,7 +473,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
                 <!-- Maintenance: the effect of the move asked for, and its confirmation (Edit facility's transition, store#Facility) -->
-                <section name="MoveFacilityEffect" condition="appRoot == 'Maintenance' &amp;&amp; moveToParentId">
+                <section name="MoveFacilityEffect" condition="appRoot === 'Maintenance' &amp;&amp; moveToParentId">
                     <widgets>
                         <container-box type="warning">
                             <box-header title="Move ${facility.facilityName}"/>

@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="tagsText"><default-field title="Tags"><display style="text-caption"/></default-field></field>
             </form-list>
         </box-body-nopad></container-box>
-        <label type="p" style="text-caption m-muted" condition="!noteList || noteList.length == 0" text="No notes yet."/>
+        <label type="p" style="text-caption m-muted" condition="!noteList || noteList.length === 0" text="No notes yet."/>
 
         <container-box><box-header title="New note"/><box-body>
             <!-- hemp: mr-boss:outline/Notes#ed2sr -->

@@ -500,7 +500,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rows" type="List"/><parameter name="moreUrl"/></out-parameters>
         <actions>
             <set field="rows" from="[]"/>
-            <if condition="!docTypes || docTypes.length == 0 || !ec.search.isAvailable()"><return/></if>
+            <if condition="!docTypes || docTypes.length === 0 || !ec.search.isAvailable()"><return/></if>
             <!-- The shell passes idMatch to IdLookup alone. For Records and Pages also check its pattern in Commons.xml. -->
             <set field="byId" from="idMatch || /^(?:\S*\d\S*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)$/.test(text.trim())"/>
             <set field="searchCapabilities" from="Array.from(ec.search.capabilities() || []).map(String)"/>

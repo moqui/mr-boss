@@ -86,9 +86,9 @@ along with this software (see the LICENSE.md file). If not, see
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show template/InsightsRecord.xml: the record as the admitted datasets the viewer reads
         show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
-        <if condition="appRoot == 'Accounting'">
+        <if condition="appRoot === 'Accounting'">
             <service-call name="ironstone.accounting.PayableScreenServices.get#ShipmentContext"
                     in-map="{shipmentId:shipmentId, organizationPartyId:organizationPartyId}"
                     out-map="context"
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <!-- the Warehouse branches in one order: a transfer or subcontract dispatch (P15), a customer or supplier return's
             shipment (P14), a receipt (P7), an outgoing shipment (P11); each is tried only when no earlier one found it -->
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.TransferServices.get#TransferDetail" in-map="{shipmentId:shipmentId}"
                     out-map="context" transaction="force-new" ignore-error="true"/>
             <set field="transferFound" from="!!transferFound"/>
@@ -121,20 +121,20 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
         </if>
         <!-- Manufacturing (crosscut §3.8 Manufacturing row, impl-manufacturing P14): a subcontract dispatch or return, read only -->
-        <if condition="appRoot == 'Manufacturing'">
+        <if condition="appRoot === 'Manufacturing'">
             <service-call name="mantle.work.ProductionServices.get#SubcontractShipment" in-map="{shipmentId:shipmentId}"
                     out-map="manufacturingShipmentOut" transaction="force-new" ignore-error="true"/>
             <set field="manufacturingShipment" from="manufacturingShipmentOut?.subcontractShipment || null"/>
         </if>
         <!-- Purchasing (crosscut §3.8 Purchasing row, impl-purchasing P5): a purchase receipt of the user's orders -->
-        <if condition="appRoot == 'Purchasing'">
+        <if condition="appRoot === 'Purchasing'">
             <service-call name="ironstone.purchasing.ReceiptServices.get#ReceiptDetail"
                     in-map="{appRoot:appRoot, shipmentId:shipmentId}" out-map="purchaseReceiptOut" transaction="force-new"
                     ignore-error="true"/>
             <set field="purchaseReceipt" from="purchaseReceiptOut?.receiptFound ? purchaseReceiptOut : null"/>
         </if>
         <!-- Customer Service (crosscut §3.8 Customer Service row, impl-customer-service P3): a customer's shipment, read only -->
-        <if condition="appRoot == 'CustomerService'">
+        <if condition="appRoot === 'CustomerService'">
             <service-call name="ironstone.customerservice.OrderServices.get#ShipmentDetail"
                     in-map="{appRoot:appRoot, shipmentId:shipmentId}" out-map="serviceShipmentOut" transaction="force-new"
                     ignore-error="true"/>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <!-- Sales (crosscut §3.8 Sales row, design-sales §6 ShipmentDetail, impl-sales P14): a shipment of a sales order the user sees,
             read only -->
-        <if condition="appRoot == 'Sales'">
+        <if condition="appRoot === 'Sales'">
             <service-call name="mantle.order.SalesOrderServices.get#SalesShipment" in-map="{shipmentId:shipmentId}"
                     out-map="salesShipmentOut" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
@@ -161,8 +161,8 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="CustomerServiceShipment" location="component://mr-boss/template/CustomerServiceShipmentDetail.xml"/>
         <section-include name="SalesShipment" location="component://mr-boss/template/SalesHandoffs.xml"/>
         <label text="This shipment is not available in this app." type="p"
-                condition="appRoot != 'Accounting' &amp;&amp; appRoot != 'Warehouse' &amp;&amp; appRoot != 'Manufacturing'
-                    &amp;&amp; appRoot != 'Purchasing' &amp;&amp; appRoot != 'CustomerService' &amp;&amp; appRoot != 'Sales'"/>
+                condition="appRoot !== 'Accounting' &amp;&amp; appRoot !== 'Warehouse' &amp;&amp; appRoot !== 'Manufacturing'
+                    &amp;&amp; appRoot !== 'Purchasing' &amp;&amp; appRoot !== 'CustomerService' &amp;&amp; appRoot !== 'Sales'"/>
     </widgets>
     <fail-widgets>
         <section name="InsightsContext">

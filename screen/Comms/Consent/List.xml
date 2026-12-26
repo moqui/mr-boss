@@ -128,8 +128,8 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="NotConsentAdmin" condition="!isConsentAdmin"><widgets>
             <container-box type="warning"><box-header title="Consent"/><box-body>
                 <label type="p" text="Needs contact admin access, or consent editing in Marketing, which an administrator can grant."/>
-                <link url="//Comms/Inbox" link-type="anchor" text="Back to the Inbox" condition="appRoot != 'Marketing'"/>
-                <link url="//Marketing/Audiences/Lists" link-type="anchor" text="Back to lists" condition="appRoot == 'Marketing'"/>
+                <link url="//Comms/Inbox" link-type="anchor" text="Back to the Inbox" condition="appRoot !== 'Marketing'"/>
+                <link url="//Marketing/Audiences/Lists" link-type="anchor" text="Back to lists" condition="appRoot === 'Marketing'"/>
             </box-body></container-box>
         </widgets></section>
         <section name="ConsentAdmin" condition="isConsentAdmin"><widgets>
@@ -205,10 +205,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="partyName"><header-field title="Contact" show-order-by="true"/><default-field>
                         <link url="../Contact" text="${partyName}" parameter-map="{partyId:partyId}"/></default-field></field>
                     <field name="emailAddress"><header-field title="Email" show-order-by="true"/><default-field>
-                        <render-mode><text type="qvt"><![CDATA[<span>${WebUtilities.encodeHtml(emailText ?? '')}</span><q-chip v-if="${emailFlag ? 'true' : 'false'}" dense square class="q-my-none q-mr-none m-tonal ${emailAllowSolicitation == 'Y' ? 'text-positive' : 'text-negative'}">${WebUtilities.encodeHtml(emailFlag ?? '')}<q-tooltip>${WebUtilities.encodeHtml(ec.l10n.localize('Allows contact'))}</q-tooltip></q-chip>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(emailText ?? "") + (emailFlag ? " (" + emailFlag + ")" : "")})}]]></text></render-mode>
+                        <render-mode><text type="qvt"><![CDATA[<span>${WebUtilities.encodeHtml(emailText ?? '')}</span><q-chip v-if="${emailFlag ? 'true' : 'false'}" dense square class="q-my-none q-mr-none m-tonal ${emailAllowSolicitation === 'Y' ? 'text-positive' : 'text-negative'}">${WebUtilities.encodeHtml(emailFlag ?? '')}<q-tooltip>${WebUtilities.encodeHtml(ec.l10n.localize('Allows contact'))}</q-tooltip></q-chip>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(emailText ?? "") + (emailFlag ? " (" + emailFlag + ")" : "")})}]]></text></render-mode>
                     </default-field></field>
                     <field name="phoneNumber"><default-field title="Phone">
-                        <render-mode><text type="qvt"><![CDATA[<span>${WebUtilities.encodeHtml(phoneText ?? '')}</span><q-chip v-if="${phoneFlag ? 'true' : 'false'}" dense square class="q-my-none q-mr-none m-tonal ${phoneAllowSolicitation == 'Y' ? 'text-positive' : 'text-negative'}">${WebUtilities.encodeHtml(phoneFlag ?? '')}<q-tooltip>${WebUtilities.encodeHtml(ec.l10n.localize('Allows contact'))}</q-tooltip></q-chip>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(phoneText ?? "") + (phoneFlag ? " (" + phoneFlag + ")" : "")})}]]></text></render-mode>
+                        <render-mode><text type="qvt"><![CDATA[<span>${WebUtilities.encodeHtml(phoneText ?? '')}</span><q-chip v-if="${phoneFlag ? 'true' : 'false'}" dense square class="q-my-none q-mr-none m-tonal ${phoneAllowSolicitation === 'Y' ? 'text-positive' : 'text-negative'}">${WebUtilities.encodeHtml(phoneFlag ?? '')}<q-tooltip>${WebUtilities.encodeHtml(ec.l10n.localize('Allows contact'))}</q-tooltip></q-chip>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(phoneText ?? "") + (phoneFlag ? " (" + phoneFlag + ")" : "")})}]]></text></render-mode>
                     </default-field></field>
                     <field name="listsHtml"><default-field title="Lists">
                         <render-mode><text type="qvt"><![CDATA[<div class="row items-center" data-party="${WebUtilities.encodeHtml(partyId)}">${listsHtml}</div>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(listsHtml ?? "").replace(/<[^>]*>/g, " ").replace(/&#123;/g, "{").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()})}]]></text></render-mode>

@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label type="p" text="${preview.newIssue ? 'Sending issues revision ' + preview.orderRevision + ' of the quote and stores its PDF, ' + preview.fileName + '.' : 'Revision ' + preview.orderRevision + ' was issued already; this sends its stored PDF, ' + preview.fileName + ', again.'}"/>
                 <label type="p" style="text-caption m-muted"
-                        text="${preview.sendMode == 'own' ? 'From your mail' + (preview.accountText ? ' (' + preview.accountText + ')' : '') + ', filed on the quote.' : 'From the organization, with its template ' + preview.templateName + '; each delivery is tracked and a failed one can be sent again.'}"/>
+                        text="${preview.sendMode === 'own' ? 'From your mail' + (preview.accountText ? ' (' + preview.accountText + ')' : '') + ', filed on the quote.' : 'From the organization, with its template ' + preview.templateName + '; each delivery is tracked and a failed one can be sent again.'}"/>
                 <!-- hemp: mr-boss:outline/QuoteInSales#esafc -->
                 <form-list name="QuoteSendRecipients" list="previewRows" skip-form="true" paginate="false">
                     <field name="name"><default-field title="To"><display/></default-field></field>

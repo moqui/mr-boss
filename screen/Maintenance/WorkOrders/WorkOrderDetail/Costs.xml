@@ -46,8 +46,8 @@ along with this software (see the LICENSE.md file). If not, see
                 .execute('costSourceLinks', {rows: costs?.sourceList || []}).rows"/>
         <set field="projectRows" from="costs?.projectList || []"/>
         <set field="estimate" from="costs?.estimate || null"/>
-        <set field="apartText" from="[costs &amp;&amp; costs.unapprovedHoursText != '0' ? ec.resource.expand('${hours} h not approved yet', '', {hours: costs.unapprovedHoursText}) : null,
-                costs &amp;&amp; costs.unpricedHoursText != '0' ? ec.resource.expand('${hours} h approved with no costing rate', '', {hours: costs.unpricedHoursText}) : null,
+        <set field="apartText" from="[costs &amp;&amp; costs.unapprovedHoursText !== '0' ? ec.resource.expand('${hours} h not approved yet', '', {hours: costs.unapprovedHoursText}) : null,
+                costs &amp;&amp; costs.unpricedHoursText !== '0' ? ec.resource.expand('${hours} h approved with no costing rate', '', {hours: costs.unpricedHoursText}) : null,
                 costs?.unpricedParts ? ec.resource.expand('${count} part movements with no cost', '', {count: costs.unpricedParts}) : null].filter(Boolean).join(' · ')"/>
         <set field="estimateText" from="!estimate ? '' : estimate.known ? (estimate.hoursText ? ec.resource.expand('${amount} (parts ${parts}, labor ${labor} for ${hours} h)', '', {amount: estimate.amountText, parts: estimate.partsText, labor: estimate.laborText, hours: estimate.hoursText}) : ec.resource.expand('${amount} (parts ${parts}, labor ${labor})', '', {amount: estimate.amountText, parts: estimate.partsText, labor: estimate.laborText})) : ec.resource.expand('Not priced: ${unknown}', '', {unknown: estimate.unknownList.join('; ')})"/>
     </actions>

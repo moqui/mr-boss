@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.request.SupportCaseServices.update#Case"
                     in-map="{requestId:requestId, requestCategoryId:(requestCategoryId || null), priority:(priority || null),
                         requestTypeEnumId:(requestTypeEnumId || null),
-                        assigneePartyId:(caseAction == 'assign' ? (assigneePartyId ?? '') : null), caseRevision:(caseRevision || null)}"/>
+                        assigneePartyId:(caseAction === 'assign' ? (assigneePartyId ?? '') : null), caseRevision:(caseRevision || null)}"/>
             <message type="success">Saved case ${requestId}</message>
         </actions>
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
@@ -125,20 +125,20 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="CustomerServiceCase" condition="appRoot == 'CustomerService'">
+        <section name="CustomerServiceCase" condition="appRoot === 'CustomerService'">
             <actions>
                 <service-call name="ironstone.customerservice.CaseServices.get#CaseDetail" out-map="caseOut"
                         in-map="{appRoot:appRoot, requestId:requestId}" transaction="force-new" ignore-error="true"/>
                 <script>ec.message.clearErrors()</script>
                 <set field="cd" from="caseOut?.detail || null"/>
                 <set field="sc" from="cd?.theCase || {}"/>
-                <set field="csTab" from="['conversation', 'overview', 'work', 'files'].includes(tab) ? tab : tab == 'tasks' ? 'work'
+                <set field="csTab" from="['conversation', 'overview', 'work', 'files'].includes(tab) ? tab : tab === 'tasks' ? 'work'
                         : 'conversation'"/>
                 <set field="csTabs" from="[['conversation', 'Conversation'], ['overview', 'Overview'],
                         ['work', 'Work' + (cd?.work?.length ? ' (' + cd.work.length + ')' : '')], ['files', 'Files']]
-                        .map(([key, label]) =&gt; ({key, label, current: key == csTab}))"/>
+                        .map(([key, label]) =&gt; ({key, label, current: key === csTab}))"/>
                 <set field="csMoves" from="cd?.moves || []"/>
-                <set field="csPrimary" from="csMoves.find((move) =&gt; move.toStatusId == 'ReqCompleted' || move.reopens) || null"/>
+                <set field="csPrimary" from="csMoves.find((move) =&gt; move.toStatusId === 'ReqCompleted' || move.reopens) || null"/>
                 <set field="csOtherMoves" from="csMoves.filter((move) =&gt; move !== csPrimary)"/>
                 <set field="csValues" from="{requestId:requestId, tab:csTab, caseRevision:sc.caseRevision, priority:String(sc.priority ?? 5),
                         requestCategoryId:sc.requestCategoryId, assigneePartyId:sc.assigneePartyId || ''}"/>
@@ -150,33 +150,33 @@ along with this software (see the LICENSE.md file). If not, see
                     <script>ec.message.clearErrors()</script>
                 </if>
                 <set field="csClocks" from="slaOut?.clocks || []"/>
-                <set field="csClockCards" from="['SlcFirstResponse', 'SlcResolution'].map((id) =&gt; csClocks.filter((row) =&gt; row.clockEnumId == id).pop())
+                <set field="csClockCards" from="['SlcFirstResponse', 'SlcResolution'].map((id) =&gt; csClocks.filter((row) =&gt; row.clockEnumId === id).pop())
                         .filter(Boolean)"/>
                 <set field="csSlaEvents" from="slaOut?.events || []"/>
-                <set field="csTab" from="tab == 'sla' ? 'sla' : csTab"/>
+                <set field="csTab" from="tab === 'sla' ? 'sla' : csTab"/>
                 <set field="csTabs" from="csTabs.concat([{key: 'sla', label: 'Service level'}]).map((row) =&gt; Object.assign({}, row,
-                        {current: row.key == csTab}))"/>
+                        {current: row.key === csTab}))"/>
                 <!-- P12: the Knowledge tab (template/CustomerServiceKnowledge.xml), after the others -->
-                <set field="csTab" from="tab == 'knowledge' ? 'knowledge' : csTab"/>
-                <script>csTabs.push({key: 'knowledge', label: 'Knowledge'}); for (const csTabEntry of csTabs) csTabEntry.current = csTabEntry.key == csTab</script>
+                <set field="csTab" from="tab === 'knowledge' ? 'knowledge' : csTab"/>
+                <script>csTabs.push({key: 'knowledge', label: 'Knowledge'}); for (const csTabEntry of csTabs) csTabEntry.current = csTabEntry.key === csTab</script>
                 <!-- P5: the Saved reply tab (template/CustomerServiceReplies.xml), for a user who works the case -->
-                <set field="csTab" from="tab == 'reply' &amp;&amp; cd?.canEdit ? 'reply' : csTab"/>
-                <script>if (cd?.canEdit) csTabs.splice(1, 0, {key: 'reply', label: 'Saved reply'}); for (const csTabEntry of csTabs) csTabEntry.current = csTabEntry.key == csTab</script>
+                <set field="csTab" from="tab === 'reply' &amp;&amp; cd?.canEdit ? 'reply' : csTab"/>
+                <script>if (cd?.canEdit) csTabs.splice(1, 0, {key: 'reply', label: 'Saved reply'}); for (const csTabEntry of csTabs) csTabEntry.current = csTabEntry.key === csTab</script>
                 <set field="csValues" from="Object.assign({}, csValues, {tab: csTab})"/>
                 <!-- Big-Reviews1 6.11 (B-8): whether a model is set up to suggest a type, and the type it suggested, to confirm -->
                 <set field="csModelSetUp" from="!!cd?.canEdit &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/customerservice/Cases.js').modelSetUp()"/>
                 <set field="suggestedTypeEnumId" from="(() =&gt; { try { const kept = JSON.parse(ec.web?.sessionAttributes?.remove('caseTypeSuggested') || 'null');
-                        return kept &amp;&amp; kept.requestId == requestId ? kept.requestTypeEnumId : null } catch (err) { return null } })()"/>
-                <set field="csSuggestedType" from="cd?.canEdit &amp;&amp; suggestedTypeEnumId &amp;&amp; suggestedTypeEnumId != sc.requestTypeEnumId
+                        return kept &amp;&amp; kept.requestId === requestId ? kept.requestTypeEnumId : null } catch (err) { return null } })()"/>
+                <set field="csSuggestedType" from="cd?.canEdit &amp;&amp; suggestedTypeEnumId &amp;&amp; suggestedTypeEnumId !== sc.requestTypeEnumId
                         ? {requestTypeEnumId: suggestedTypeEnumId, label: ec.l10n.localize(ec.entity.find('moqui.basic.Enumeration')
                             .condition('enumId', suggestedTypeEnumId).condition('enumTypeId', 'RequestType').disableAuthz().one()?.description || '')} : null"/>
                 <!-- Big-Reviews1 6.11 (C2-11): the customer link just made, read once (removed as it is read) -->
                 <set field="csLinkShown" from="(() =&gt; { try { const kept = JSON.parse(ec.web?.sessionAttributes?.remove('caseLinkShown') || 'null');
-                        return kept &amp;&amp; kept.requestId == requestId ? kept : null } catch (err) { return null } })()"/>
+                        return kept &amp;&amp; kept.requestId === requestId ? kept : null } catch (err) { return null } })()"/>
                 <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
-                        .shown('mantle.request.Request', appRoot, cd &amp;&amp; csTab == 'overview' ? requestId : null)"/>
+                        .shown('mantle.request.Request', appRoot, cd &amp;&amp; csTab === 'overview' ? requestId : null)"/>
                 <!-- P10: Request order change, for the case's linked order the user may work with -->
-                <set field="csChangeOrderId" from="(cd?.links || []).find((link) =&gt; link.recordEntityName == 'mantle.order.OrderHeader'
+                <set field="csChangeOrderId" from="(cd?.links || []).find((link) =&gt; link.recordEntityName === 'mantle.order.OrderHeader'
                         &amp;&amp; link.url)?.recordId || null"/>
             </actions>
             <widgets>
@@ -313,7 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <field name="tab"><default-field><hidden/></default-field></field>
                                                         <field name="caseRevision"><default-field><hidden/></default-field></field>
                                                         <field name="toStatusId" from="move.toStatusId"><default-field><hidden/></default-field></field>
-                                                        <field name="resolutionEnumId" from="move.toStatusId == 'ReqCancelled' ? 'RrRejected' : 'RrCompleted'">
+                                                        <field name="resolutionEnumId" from="move.toStatusId === 'ReqCancelled' ? 'RrRejected' : 'RrCompleted'">
                                                             <conditional-field title="Resolution" condition="move.resolutionRequired">
                                                                 <drop-down>
                                                                     <entity-options key="${enumId}" text="${description}">
@@ -493,7 +493,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <container-row>
                             <row-col lg="8">
-                                <section name="CaseConversation" condition="csTab == 'conversation'">
+                                <section name="CaseConversation" condition="csTab === 'conversation'">
                                     <widgets>
                                         <!-- P6: Log a call, and Reply publicly in forum for a case from a forum topic
                                             (template/CustomerServiceChannels.xml) -->
@@ -502,7 +502,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 default-tab="message"/>
                                     </widgets>
                                 </section>
-                                <section name="CaseOverview" condition="csTab == 'overview'">
+                                <section name="CaseOverview" condition="csTab === 'overview'">
                                     <widgets>
                                         <container-box>
                                             <box-header title="Case"/>
@@ -557,7 +557,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <section-include name="CaseLineageBox" location="component://mr-boss/template/CustomerServiceLineage.xml"/>
                                     </widgets>
                                 </section>
-                                <section name="CaseWork" condition="csTab == 'work'">
+                                <section name="CaseWork" condition="csTab === 'work'">
                                     <widgets>
                                         <container-box>
                                             <box-header title="Work"/>
@@ -594,7 +594,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </widgets>
                                 </section>
                                 <!-- P4: the Service level tab: the clocks with their policy row and calendar, a manager's Correct, the events -->
-                                <section name="CaseServiceLevel" condition="csTab == 'sla'">
+                                <section name="CaseServiceLevel" condition="csTab === 'sla'">
                                     <widgets>
                                         <container-box>
                                             <box-header title="Clocks"/>
@@ -676,18 +676,18 @@ along with this software (see the LICENSE.md file). If not, see
                                     </widgets>
                                 </section>
                                 <!-- P5: a saved reply previewed and applied on confirmation (template/CustomerServiceReplies.xml) -->
-                                <section name="CaseReplyTab" condition="csTab == 'reply'">
+                                <section name="CaseReplyTab" condition="csTab === 'reply'">
                                     <widgets>
                                         <section-include name="CaseReplyAction" location="component://mr-boss/template/CustomerServiceReplies.xml"/>
                                     </widgets>
                                 </section>
                                 <!-- P12: linked and suggested articles (template/CustomerServiceKnowledge.xml) -->
-                                <section name="CaseKnowledgeTab" condition="csTab == 'knowledge'">
+                                <section name="CaseKnowledgeTab" condition="csTab === 'knowledge'">
                                     <widgets>
                                         <section-include name="CaseKnowledge" location="component://mr-boss/template/CustomerServiceKnowledge.xml"/>
                                     </widgets>
                                 </section>
-                                <section name="CaseFiles" condition="csTab == 'files'">
+                                <section name="CaseFiles" condition="csTab === 'files'">
                                     <widgets>
                                         <record-files id="CaseFiles" record-entity="mantle.request.Request" record-id="${requestId}"/>
                                     </widgets>

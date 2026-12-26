@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.request.SupportCaseServices.save#CaseWorkflow"
                     in-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId,
                         resolutionRequired:(resolutionRequired || 'N'), reasonRequired:(reasonRequired || 'N'),
-                        manageRequired:(manageRequired || 'N'), end:(end == 'Y')}"/>
+                        manageRequired:(manageRequired || 'N'), end:(end === 'Y')}"/>
             <message type="success">Saved the move</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="mappings" from="cfg?.mappings || []"/>
         <set field="transitions" from="cfg?.transitions || []"/>
         <set field="caseWorkflowId" from="cfg?.caseWorkflowId || 'CwfDefault'"/>
-        <set field="workflowName" from="(cfg?.workflows || []).find((row) =&gt; row.value == caseWorkflowId)?.label || caseWorkflowId"/>
+        <set field="workflowName" from="(cfg?.workflows || []).find((row) =&gt; row.value === caseWorkflowId)?.label || caseWorkflowId"/>
     </actions>
     <widgets>
         <label text="Customer Service settings are not available to you." type="p" condition="!cfg"/>

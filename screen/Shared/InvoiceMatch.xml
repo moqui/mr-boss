@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="applyMatch" method="post">
         <actions>
             <!-- Purchasing: the bill is one of the user's buying organizations (impl-purchasing P6) -->
-            <if condition="appRoot == 'Purchasing'">
+            <if condition="appRoot === 'Purchasing'">
                 <service-call name="ironstone.purchasing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'bill', recordId:invoiceId, capability:'match'}"/>
             </if>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/BillMatch#eawlj -->
     <transition name="unapplyMatch" method="post">
         <actions>
-            <if condition="appRoot == 'Purchasing'">
+            <if condition="appRoot === 'Purchasing'">
                 <service-call name="ironstone.purchasing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'bill', recordId:invoiceId, capability:'match'}"/>
             </if>
@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="matchResult" from="null"/>
         <set field="matchError" from="null"/>
         <!-- Purchasing (impl-purchasing P6): a match operator's, on a bill of the user's buying organizations -->
-        <if condition="appRoot == 'Purchasing' &amp;&amp; invoiceId">
+        <if condition="appRoot === 'Purchasing' &amp;&amp; invoiceId">
             <service-call name="ironstone.purchasing.AccessServices.check#Record" out-map="purchasingBill"
                     in-map="{appRoot:appRoot, recordType:'bill', recordId:invoiceId, capability:'match'}"
                     transaction="force-new" ignore-error="true"/>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="organizationPartyId" from="purchasingAllowed ? purchasingInvoice?.toPartyId : organizationPartyId"/>
             <set field="matchError" from="purchasingAllowed ? null : 'matching is for a match operator, on a bill of your organizations'"/>
         </if>
-        <if condition="(appRoot == 'Accounting' || (appRoot == 'Purchasing' &amp;&amp; purchasingAllowed)) &amp;&amp; invoiceId">
+        <if condition="(appRoot === 'Accounting' || (appRoot === 'Purchasing' &amp;&amp; purchasingAllowed)) &amp;&amp; invoiceId">
             <!-- the refusal is shown, without its reason code, rather than a bare "not available" -->
             <script><![CDATA[
                 ec.message.pushErrors()
@@ -127,8 +127,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="matchCapabilities" from="matchResult?.matchCapabilities ?? {}"/>
         <set field="matchCurrency" from="matchResult?.currencyUomId"/>
         <set field="resultColor"
-                from="matchResult?.resultEnumId == 'ImrMatched' ? 'positive'
-                    : matchResult?.resultEnumId == 'ImrPartial' ? 'warning' : 'negative'"/>
+                from="matchResult?.resultEnumId === 'ImrMatched' ? 'positive'
+                    : matchResult?.resultEnumId === 'ImrPartial' ? 'warning' : 'negative'"/>
         <set field="matchHeadline"
                 from="!matchFound ? '' : (currentMatch ? 'Applied · ' + currentMatch.resultName : 'Proposed · '
                     + matchResult.resultName) + (currentMatch?.isStale ? ' · Waiting for re-evaluation' : '')"/>
@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="matchOrderId" from="matchOrderId">
-                                <conditional-field title="Purchase order" condition="appRoot == 'Purchasing'">
+                                <conditional-field title="Purchase order" condition="appRoot === 'Purchasing'">
                                     <drop-down allow-empty="true">
                                         <dynamic-options transition="billChoices"
                                                 server-search="true"
@@ -409,7 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Applied match"/>
                             <box-body>
                                 <label type="p"
-                                        text="${currentMatch.isLegacy == 'Y' ? 'Linked from existing billing evidence'
+                                        text="${currentMatch.isLegacy === 'Y' ? 'Linked from existing billing evidence'
                                             : 'Applied by ' + currentMatch.appliedByName} on ${currentMatch.appliedDateText}: ${
                                             currentMatch.resultText}"/>
                                 <label type="p" style="m-muted" condition="currentMatch.isStale"

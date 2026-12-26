@@ -109,7 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <if condition="preview">
             <set field="revisionState" from="preview.revisionState"/>
-            <set field="editing" from="revisionState == 'started' &amp;&amp; !!can.buy"/>
+            <set field="editing" from="revisionState === 'started' &amp;&amp; !!can.buy"/>
             <set field="supplierName" from="preview.partTexts.vendorPartyId"/>
             <set field="proposedLines" from="Object.fromEntries((proposedChange?.itemChanges || []).map((line) =&gt; [line.orderItemSeqId, line]))"/>
             <!-- the grid: each line's current values, or the proposed ones -->
@@ -151,7 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Change purchase order ${orderId}" type="h5"/>
                                 <label text="${supplierName}" type="span" style="text-subtitle1 m-muted"/>
                             </container>
-                            <label text="Revision ${preview.orderRevision}${revisionState == 'started' ? ', changing to revision ' + preview.proposedRevision : ''}"
+                            <label text="Revision ${preview.orderRevision}${revisionState === 'started' ? ', changing to revision ' + preview.proposedRevision : ''}"
                                     type="div" style="text-caption m-muted"/>
                         </container>
                     </container>
@@ -167,7 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
 
                 <!-- no change open: start one -->
-                <section name="OrderChangeStart" condition="revisionState == 'none'">
+                <section name="OrderChangeStart" condition="revisionState === 'none'">
                     <widgets>
                         <container-box>
                             <box-header title="Start a change"/>
@@ -197,7 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- applied: the new revision waits for its approval on the order -->
-                <section name="OrderChangeApplied" condition="revisionState == 'applied'">
+                <section name="OrderChangeApplied" condition="revisionState === 'applied'">
                     <widgets>
                         <container-box type="info">
                             <box-header title="Revision ${preview.orderRevision} waits for its approval"/>
@@ -211,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- started: ProposedChange, RevisionEffects and ApplyRevision -->
-                <section name="OrderChangeProposed" condition="revisionState == 'started'">
+                <section name="OrderChangeProposed" condition="revisionState === 'started'">
                     <widgets>
                         <container-box>
                             <box-header title="1 · Proposed change: lines"/>

@@ -72,10 +72,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="contentValues" from="{campaignSendId:campaignSendId, expectedRevision:send.revision, subject:content.subject,
                 preheader:content.preheader, body:content.body, bodyText:content.bodyText, variablesText:content.variablesText}"/>
         <set field="assetValues" from="{campaignSendId:campaignSendId, expectedRevision:send.revision}"/>
-        <set field="testValues" from="{campaignSendId:campaignSendId, toAddress:testOptions.length == 1 ? testOptions[0].value : null}"/>
+        <set field="testValues" from="{campaignSendId:campaignSendId, toAddress:testOptions.length === 1 ? testOptions[0].value : null}"/>
         <set field="sampleValues" from="{campaignSendId:campaignSendId, samplePartyId:samplePartyId}"/>
         <!-- P22: a text message send -->
-        <set field="isSms" from="send.channelEnumId == 'MdcSms'"/>
+        <set field="isSms" from="send.channelEnumId === 'MdcSms'"/>
         <set field="smsEstimateText" from="preview?.smsEstimate?.estimateText || detail?.smsEstimate?.estimateText || ''"/>
     </actions>
     <widgets>

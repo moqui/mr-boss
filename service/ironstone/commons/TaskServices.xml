@@ -430,7 +430,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="workEffortId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions>
-            <set field="dueText" from="dueDate ? String(dueDate).trim() : (list == 'today' ? ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd') : null)"/>
+            <set field="dueText" from="dueDate ? String(dueDate).trim() : (list === 'today' ? ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd') : null)"/>
             <if condition="rootWorkEffortId">
                 <service-call name="ironstone.commons.TaskServices.check#Project" in-map="{rootWorkEffortId:rootWorkEffortId}"/>
                 <if condition="ec.message.hasError()"><return/></if>
@@ -528,12 +528,12 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="app != 'projects' &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').PROJECTS_ONLY.includes(toStatusId)">
+            <if condition="app !== 'projects' &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').PROJECTS_ONLY.includes(toStatusId)">
                 <!-- the status by its words (Closed, Approved), never its id -->
                 <entity-find-one entity-name="moqui.basic.StatusItem" value-field="refusedStatus" cache="true"><field-map field-name="statusId" from="toStatusId"/></entity-find-one>
                 <set field="refusedStatusLabel" from="refusedStatus?.description ? ec.l10n.localize(refusedStatus.description) : ec.l10n.localize('that status')"/>
                 <return error="true" message="A task in Commons cannot be set to ${refusedStatusLabel}; that is done in Projects"/></if>
-            <if condition="stopRepeating == 'Y'">
+            <if condition="stopRepeating === 'Y'">
                 <service-call name="mantle.work.TaskServices.set#TaskRecurrence" in-map="{workEffortId:workEffortId, rrule:''}"/>
                 <if condition="ec.message.hasError()"><return/></if>
             </if>
@@ -560,7 +560,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <set field="fromStatusId" from="access.workEffort.statusId"/>
             <set field="isDone" from="!['WeComplete', 'WeClosed'].includes(fromStatusId)"/>
-            <if condition="fromStatusId == 'WeCancelled'"><return error="true" message="A cancelled task is not done; open it again first"/></if>
+            <if condition="fromStatusId === 'WeCancelled'"><return error="true" message="A cancelled task is not done; open it again first"/></if>
             <if condition="!isDone">
                 <service-call name="mantle.work.TaskServices.get#TaskStatusFlow" in-map="{workEffortId:workEffortId}" out-map="flow"/>
                 <set field="openIds" from="Array.from(flow.transitionList).map(move =&gt; move.toStatusId).filter(id =&gt; !['WeComplete', 'WeClosed', 'WeCancelled'].includes(id))"/>
@@ -670,7 +670,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find-one entity-name="mantle.party.PartyDetail" value-field="assignee"><field-map field-name="partyId" from="assignToPartyId"/></entity-find-one>
-            <if condition="assignee == null || assignee.disabled == 'Y' || (assignee.privateOwnerUserId &amp;&amp; assignee.privateOwnerUserId != ec.user.userId)">
+            <if condition="assignee == null || assignee.disabled === 'Y' || (assignee.privateOwnerUserId &amp;&amp; assignee.privateOwnerUserId !== ec.user.userId)">
                 <return error="true" message="${assignToPartyId} is not someone a task can be assigned to"/></if>
             <service-call name="mantle.work.WorkEffortServices.replace#WorkEffortParty" in-map="{workEffortId:workEffortId, roleTypeId:'Assignee',
                     newPartyId:assignToPartyId, statusId:'WeptAssigned'}"/>
@@ -794,7 +794,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="access.workEffort.rootWorkEffortId">
                 <entity-find-one entity-name="mantle.work.effort.WorkEffort" value-field="parentRoot" disable-authz="true">
                     <field-map field-name="workEffortId" from="access.workEffort.rootWorkEffortId"/></entity-find-one>
-                <if condition="parentRoot?.workEffortTypeEnumId == 'WetProject'">
+                <if condition="parentRoot?.workEffortTypeEnumId === 'WetProject'">
                     <service-call name="ironstone.commons.TaskServices.check#Project" in-map="{rootWorkEffortId:access.workEffort.rootWorkEffortId}"/>
                     <if condition="ec.message.hasError()"><return/></if>
                 </if>

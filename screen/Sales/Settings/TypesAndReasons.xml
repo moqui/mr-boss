@@ -29,8 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#LostReason"
                     in-map="{enumId:(enumId || null), description:(description ?? null), sequenceNum:(sequenceNum ?? null),
-                        end:(endReason == 'Y'), expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endReason == 'Y' ? 'Reason ended' : 'Reason saved'}</message></if>
+                        end:(endReason === 'Y'), expectedRevision:(expectedRevision || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${endReason === 'Y' ? 'Reason ended' : 'Reason saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="includeEnded"/></default-response>
         <error-response url="."><parameter name="includeEnded"/></error-response>
@@ -43,12 +43,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="organizationPartyId" from="sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
         <if condition="can.configure &amp;&amp; organizationPartyId">
             <service-call name="mantle.sales.OpportunityServices.get#SalesSetup" out-map="setup" transaction="force-new"
-                    ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded == 'Y')}"/>
+                    ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y')}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="setupFound" from="!!setup?.organizationPartyId"/>
         <set field="typeList" from="(setup?.types || []).map(row =&gt; Object.assign({}, row, {kindText: 'Opportunity type'}))
-                .concat((setup?.recurringPlans || []).map(row =&gt; Object.assign({}, row, {kindText: 'Recurring plan', note: row.enumCode + (row.enumCode == '1' ? ' month' : ' months')})))"/>
+                .concat((setup?.recurringPlans || []).map(row =&gt; Object.assign({}, row, {kindText: 'Recurring plan', note: row.enumCode + (row.enumCode === '1' ? ' month' : ' months')})))"/>
         <set field="reasonList" from="setup?.lostReasons || []"/>
         <set field="canEditReasons" from="!!setup?.canEditReasons"/>
         <set field="findValues" from="{includeEnded: includeEnded || null}"/>

@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{partyId:partyId, close:true, thruDate:(thruDate || null), reassignPartyId:(reassignPartyId || null),
                         changeReason:(changeReason || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Unit closed${closed?.moved ? '; ' + closed.moved +
-                (closed.moved == 1 ? ' person moved' : ' people moved') : ''}</message></if>
+                (closed.moved === 1 ? ' person moved' : ' people moved') : ''}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."><parameter name="unitPartyId" from="partyId"/></error-response>
@@ -260,7 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <default-field title="Lead">
                                                 <drop-down allow-empty="true">
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
-                                                            parameter-map="{choice:(unit.unitKind == 'team' ? 'staff' : 'employees'),
+                                                            parameter-map="{choice:(unit.unitKind === 'team' ? 'staff' : 'employees'),
                                                                 choiceOrganizationPartyId:unit.employerPartyId, selected:editUnit.headPartyId}"/>
                                                 </drop-down>
                                             </default-field>
@@ -282,7 +282,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="CloseUnitDialog" button-text="Close unit" icon="sym_o_block" type="default" width="600"
                                         title="Close ${unit.organizationName}" condition="isUnit &amp;&amp; unit.canEdit">
-                                    <label type="p" text="${unit.organizationName} closes from the date given and leaves the tree; its record stays. ${unit.unitKind == 'department' ? 'Its people move to the department you choose. Move or end its positions, and the units under it, first.' : 'Its memberships end.'}"/>
+                                    <label type="p" text="${unit.organizationName} closes from the date given and leaves the tree; its record stays. ${unit.unitKind === 'department' ? 'Its people move to the department you choose. Move or end its positions, and the units under it, first.' : 'Its memberships end.'}"/>
                                     <!-- hemp: mr-boss:outline/OrganizationUnits#eik9z -->
                                     <form-single name="CloseUnit" transition="closeUnit"
                                             map="{partyId: unit.partyId, expectedRevision: unit.revision}">
@@ -291,7 +291,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="thruDate"><default-field title="Closes on" tooltip="Today when empty">
                                             <date-time type="date"/></default-field></field>
                                         <field name="reassignPartyId">
-                                            <conditional-field condition="unit.unitKind == 'department'" title="People move to">
+                                            <conditional-field condition="unit.unitKind === 'department'" title="People move to">
                                                 <drop-down allow-empty="true">
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'departments', choiceOrganizationPartyId:unit.employerPartyId}"/>
@@ -415,9 +415,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </form-list>
                                             </widgets>
                                         </section>
-                                        <label type="p" style="q-pa-md m-muted" condition="unit.unitKind == 'department'"
+                                        <label type="p" style="q-pa-md m-muted" condition="unit.unitKind === 'department'"
                                                 text="A department's members are the employees assigned to it: they join and leave with a hire or an employment change."/>
-                                        <label type="p" style="q-pa-md m-muted" condition="!members.length &amp;&amp; unit.unitKind != 'department'"
+                                        <label type="p" style="q-pa-md m-muted" condition="!members.length &amp;&amp; unit.unitKind !== 'department'"
                                                 text="No one is a member yet. Add members from the employees of ${unit.employerName}."/>
                                     </box-body-nopad>
                                 </container-box>

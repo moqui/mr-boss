@@ -57,9 +57,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'operate'}"/>
             <service-call name="mantle.work.ProductionServices.start#ProductionOperation" out-map="started"
                     in-map="{operationKey:operationKey, operationWorkEffortId:operationWorkEffortId,
-                        workTypeEnumId:workTypeEnumId || null, confirmSwitch:confirmSwitch == 'true'}"/>
+                        workTypeEnumId:workTypeEnumId || null, confirmSwitch:confirmSwitch === 'true'}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${started.result?.resultCode == 'RESUMED' ? 'Resumed' : 'Started'}: your timer runs on this operation${started.result?.switched ? '; your other timer was stopped' : ''}</message>
+                <message type="success">${started.result?.resultCode === 'RESUMED' ? 'Resumed' : 'Started'}: your timer runs on this operation${started.result?.switched ? '; your other timer was stopped' : ''}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'supervise'}"/>
             <service-call name="mantle.work.ProductionServices.override#ProductionOperationStart"
                     in-map="{operationKey:operationKey, operationWorkEffortId:operationWorkEffortId, reason:reason,
-                        acknowledgment:acknowledgment == 'true', requestedByUserId:requestedByUserId || null}"/>
+                        acknowledgment:acknowledgment === 'true', requestedByUserId:requestedByUserId || null}"/>
             <if condition="!ec.message.hasError()"><message type="success">Start checks overridden</message></if>
         </actions>
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
@@ -96,13 +96,13 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'operate'}"/>
             <service-call name="mantle.work.ProductionServices.pause#ProductionOperation" out-map="paused"
                     in-map="{operationKey:operationKey, operationWorkEffortId:operationWorkEffortId, reasonCode:reasonCode || null,
-                        reason:reason || null, stopTimer:stopTimer == 'true'}"/>
+                        reason:reason || null, stopTimer:stopTimer === 'true'}"/>
             <set field="pausedRun" from="paused?.result?.workEffortId"/>
             <if condition="!ec.message.hasError()"><message type="success">Paused${paused.result?.stoppedTimeEntryId ? '; your timer stopped' : ''}</message></if>
         </actions>
         <!-- Report stop: Downtime's report of a stop of the line, with the work order and operation -->
         <conditional-response url="../../WorkCenters/Downtime">
-            <condition><expression>reportStop == 'true'</expression></condition>
+            <condition><expression>reportStop === 'true'</expression></condition>
             <parameter name="workEffortId" from="pausedRun"/>
             <parameter name="operationWorkEffortId"/>
             <parameter name="facilityId" from="workCenterFacilityId"/>
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                         processLoss:processLoss || null, scrap:scrap || null, rework:rework || null,
                         reasonCode:reasonCode || null, reason:reason || null, toLocationSeqId:toLocationSeqId || null,
                         heldLocationSeqId:heldLocationSeqId || null, lotNumber:lotNumber || null,
-                        stopTimer:stopTimer == 'true'}"/>
+                        stopTimer:stopTimer === 'true'}"/>
             <script><![CDATA[
                 const done = completed?.result || {}
                 if (!ec.message.hasError()) {

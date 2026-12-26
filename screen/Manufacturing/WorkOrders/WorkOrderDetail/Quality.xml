@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <status-chip id="GateState" text="${gatesFound.gateStatusText}" color="${gatesFound.gateStatusColor}"/>
                     <label text="${gatesFound.blockingText}" type="span" condition="gatesFound.blockingText"/>
                     <label text="${gatesFound.heldQuantity} held for inspection" type="span"
-                            condition="gatesFound.heldQuantity &amp;&amp; gatesFound.heldQuantity != '0'"/>
+                            condition="gatesFound.heldQuantity &amp;&amp; String(gatesFound.heldQuantity) !== '0'"/>
                 </container>
                 <label text="${gatesFound.gated ? 'This work order has no quality gate: no template applied when it was released.'
                         : 'This work order keeps no quality gates: it is a draft, or it was released before they were kept.'}"

@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.customerservice.ReplyServices.save#SavedReplyAction" out-map="saved"
                     in-map="{appRoot:appRoot, emailTextBlockId:(emailTextBlockId || null), title:title, shortcut:(shortcut ?? ''),
                         bodyHtml:(bodyHtml ?? ''), userGroupId:(userGroupId ?? ''), organizationPartyId:(organizationPartyId ?? ''),
-                        localeId:(localeId ?? ''), subject:(subject ?? ''), disabled:(disabled == 'Y' ? 'Y' : 'N')}"/>
+                        localeId:(localeId ?? ''), subject:(subject ?? ''), disabled:(disabled === 'Y' ? 'Y' : 'N')}"/>
             <set field="emailTextBlockId" from="saved?.emailTextBlockId || emailTextBlockId"/>
             <message type="success">Saved the reply ${title}</message>
         </actions>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.customerservice.ReplyServices.find#SavedReplies" out-map="found" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, text:(text || null)}"/>
-        <set field="reply" from="(found?.replies || []).find((row) =&gt; row.emailTextBlockId == emailTextBlockId) || null"/>
+        <set field="reply" from="(found?.replies || []).find((row) =&gt; row.emailTextBlockId === emailTextBlockId) || null"/>
         <if condition="reply &amp;&amp; previewRequestId">
             <service-call name="ironstone.customerservice.AccessServices.check#Record" transaction="force-new" ignore-error="true"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:previewRequestId}" out-map="previewChecked"/>
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="actionsText"><default-field title="Actions"><display/></default-field></field>
                     <field name="activeText">
                         <default-field title="State">
-                            <status-chip text="${activeText}" color="${disabled == 'Y' ? 'grey' : 'positive'}"/>
+                            <status-chip text="${activeText}" color="${disabled === 'Y' ? 'grey' : 'positive'}"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

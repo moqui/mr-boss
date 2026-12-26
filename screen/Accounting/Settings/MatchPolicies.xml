@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="policyRows" from="policies?.policyRows ?? []"/>
         <set field="historyParameters"
-                from="{organizationPartyId:organizationPartyId, includeHistory:includeHistory == 'Y' ? 'N' : 'Y'}"/>
+                from="{organizationPartyId:organizationPartyId, includeHistory:includeHistory === 'Y' ? 'N' : 'Y'}"/>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -223,7 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="A product row wins over a category row, which wins over the organization's row. With no row,
                             bills match accepted receipts with no tolerance and a variance holds the bill."/>
                 <link url="."
-                        text="${includeHistory == 'Y' ? 'Show rows in effect' : 'Show ended rows too'}"
+                        text="${includeHistory === 'Y' ? 'Show rows in effect' : 'Show ended rows too'}"
                         link-type="anchor"
                         parameter-map="historyParameters"/>
                 <!-- hemp: mr-boss:outline/AccountingPolicies#e9yev -->
@@ -246,7 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="receiptRequired">
                         <default-field title="Receipt required">
-                            <display text="${receiptRequired == 'Y' ? 'Yes' : 'No'}"/>
+                            <display text="${receiptRequired === 'Y' ? 'Yes' : 'No'}"/>
                         </default-field>
                     </field>
                     <field name="quantityToleranceText">
@@ -266,7 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="selfBillingDefault">
                         <default-field title="New suppliers self-billing">
-                            <display text="${selfBillingDefault == 'Y' ? 'Yes' : 'No'}"/>
+                            <display text="${selfBillingDefault === 'Y' ? 'Yes' : 'No'}"/>
                         </default-field>
                     </field>
                     <field name="fromDateText">

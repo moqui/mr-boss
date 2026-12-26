@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.shipment.WarehouseTaskServices.correct#LotMetadata" out-map="corrected"
                     in-map="{operationKey:operationKey, lotId:lotId, lotNumber:lotNumber || null, mfgPartyId:mfgPartyId || null,
                         manufacturedDate:manufacturedDate || null, expirationDate:expirationDate || null,
-                        clearExpirationDate:clearExpirationDate == 'Y', changeReason:changeReason}"/>
+                        clearExpirationDate:clearExpirationDate === 'Y', changeReason:changeReason}"/>
             <set field="correctedText" from="(corrected.result.alreadyApplied ? 'Already corrected: ' : 'Corrected: ') +
                     corrected.result.changes.map(change =&gt; change.field + ' ' + (change.oldValue || 'none') + ' to ' +
                         (change.newValue || 'none')).join(', ')"/>
@@ -355,7 +355,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <!-- the expiry list's action stays as the list narrows: priority 1 -->
                                     <field name="scrap" hide="!(expiring &amp;&amp; warehouse.capabilities.adjust)" priority="1">
                                         <conditional-field
-                                                condition="quantityOnHand &gt; 0 &amp;&amp; statusId != 'AstQuarantine'">
+                                                condition="quantityOnHand &gt; 0 &amp;&amp; statusId !== 'AstQuarantine'">
                                             <link url="../Adjustments" text="Scrap" link-type="anchor" icon="sym_o_delete"
                                                     parameter-map="{assetId:assetId, _openDialog:'ScrapDialog'}"/>
                                         </conditional-field>

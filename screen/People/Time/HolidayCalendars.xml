@@ -41,9 +41,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Holiday"
                     in-map="{workEffortId:(workEffortId || null), expectedRevision:(expectedRevision || null), holidayCategoryId:(holidayCategoryId || null),
-                        workEffortName:(workEffortName ?? null), holidayDate:(holidayDate || null), remove:(remove == 'true')}"/>
+                        workEffortName:(workEffortName ?? null), holidayDate:(holidayDate || null), remove:(remove === 'true')}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${remove == 'true' ? 'Holiday removed' : (workEffortId ? 'Holiday changed' : 'Holiday added')}</message></if>
+                <message type="success">${remove === 'true' ? 'Holiday removed' : (workEffortId ? 'Holiday changed' : 'Holiday added')}</message></if>
         </actions>
         <default-response url="."><parameter name="holidayCategoryId"/><parameter name="year"/></default-response>
         <error-response url="."><parameter name="holidayCategoryId"/><parameter name="year"/></error-response>

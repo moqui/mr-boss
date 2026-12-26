@@ -48,10 +48,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="automationListPageRangeHigh" from="found?.automationListPageRangeHigh"/>
         <set field="detailPath" from="sharedLinks['Automations/AutomationDetail'] || null"/>
         <set field="canEdit" from="!!found?.canCreate"/>
-        <set field="filtered" from="!!(text || organizationPartyId || marketingCampaignId || triggerEnumId || (statusId &amp;&amp; statusId != 'open') || mine)"/>
+        <set field="filtered" from="!!(text || organizationPartyId || marketingCampaignId || triggerEnumId || (statusId &amp;&amp; statusId !== 'open') || mine)"/>
         <set field="emptyText" from="filtered ? 'No automation matches these filters.' : 'No open automations' + (canEdit ? ' · Start one with New automation.' : '.')"/>
         <set field="newAutomationValues" from="{marketingCampaignId: marketingCampaignId || null,
-                organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)}"/>
+                organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null)}"/>
         <set field="savedFinds" from="[{key:'mine', text:'Mine', icon:'sym_o_person', parameters:{mine:'Y'}},
                 {key:'active', text:'Active', icon:'sym_o_play_circle', parameters:{statusId:'MaActive'}},
                 {key:'all', text:'Every state', icon:'sym_o_view_list', parameters:{statusId:'all'}}]"/>

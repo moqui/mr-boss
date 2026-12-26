@@ -151,7 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Amount required">
-                                    <display text="${amountRequire == 'N' ? 'No' : amountRequire == 'Y' ? 'Yes' : ''}"/>
+                                    <display text="${amountRequire === 'N' ? 'No' : amountRequire === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="salesAllowed">
@@ -162,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Sales allowed">
-                                    <display text="${salesAllowed == 'N' ? 'No' : salesAllowed == 'Y' ? 'Yes' : ''}"/>
+                                    <display text="${salesAllowed === 'N' ? 'No' : salesAllowed === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="purchaseAllowed">
@@ -173,7 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Purchases allowed">
-                                    <display text="${purchaseAllowed == 'N' ? 'No' : purchaseAllowed == 'Y' ? 'Yes' : ''}"/>
+                                    <display text="${purchaseAllowed === 'N' ? 'No' : purchaseAllowed === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="salesIntroductionDate">
@@ -208,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Discontinue when unavailable">
-                                    <display text="${salesDiscWhenNotAvail == 'N' ? 'No' : salesDiscWhenNotAvail == 'Y' ? 'Yes' : ''}"/>
+                                    <display text="${salesDiscWhenNotAvail === 'N' ? 'No' : salesDiscWhenNotAvail === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="requireInventory">
@@ -219,7 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Inventory required">
-                                    <display text="${requireInventory == 'N' ? 'No' : requireInventory == 'Y' ? 'Yes' : ''}"/>
+                                    <display text="${requireInventory === 'N' ? 'No' : requireInventory === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="chargeShipping">
@@ -230,7 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Shipping charged">
-                                    <display text="${chargeShipping == 'N' ? 'No' : chargeShipping == 'Y' ? 'Yes' : ''}"/>
+                                    <display text="${chargeShipping === 'N' ? 'No' : chargeShipping === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="taxable">
@@ -241,7 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Taxable">
-                                    <display text="${taxable == 'N' ? 'No' : taxable == 'Y' ? 'Yes' : ''}"/>
+                                    <display text="${taxable === 'N' ? 'No' : taxable === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="returnable">
@@ -252,7 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Returnable">
-                                    <display text="${returnable == 'N' ? 'No' : returnable == 'Y' ? 'Yes' : ''}"/>
+                                    <display text="${returnable === 'N' ? 'No' : returnable === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="submitButton">
@@ -317,7 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
         </box-body></container-box>
         <!-- Sales' and Maintenance's roots keep a product's notes and messages in the app that owns it, Products (their Chatter
             refuses a product as RECORD_PANEL_UNAVAILABLE), so their Product360 shows none (PRD-UI-039), as EquipmentDetail does -->
-        <section name="ProductChatter" condition="productFound &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Maintenance'">
+        <section name="ProductChatter" condition="productFound &amp;&amp; appRoot !== 'Sales' &amp;&amp; appRoot !== 'Maintenance'">
             <widgets>
                 <chatter id="ProductChatter" record-entity="mantle.product.Product" record-id="${productId}" default-tab="message"/>
             </widgets>

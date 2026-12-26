@@ -386,11 +386,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- an attendee's answer -->
                         <section name="Rsvp" condition="canRsvp"><widgets>
                             <label text="Going?" type="span" style="text-body2 q-mr-xs"/>
-                            <link url="respond" link-type="hidden-form" text="Yes" icon="sym_o_check" btn-type="${myStatusId == 'WeptAssigned' ? 'primary' : 'default'}"
+                            <link url="respond" link-type="hidden-form" text="Yes" icon="sym_o_check" btn-type="${myStatusId === 'WeptAssigned' ? 'primary' : 'default'}"
                                     parameter-map="{workEffortId:workEffortId, instanceStart:instanceStart, tab:tab, response:'accept'}"/>
-                            <link url="respond" link-type="hidden-form" text="Maybe" icon="sym_o_help" btn-type="${myStatusId == 'WeptTentative' ? 'primary' : 'default'}"
+                            <link url="respond" link-type="hidden-form" text="Maybe" icon="sym_o_help" btn-type="${myStatusId === 'WeptTentative' ? 'primary' : 'default'}"
                                     parameter-map="{workEffortId:workEffortId, instanceStart:instanceStart, tab:tab, response:'tentative'}"/>
-                            <link url="respond" link-type="hidden-form" text="No" icon="sym_o_close" btn-type="${myStatusId == 'WeptDeclined' ? 'primary' : 'default'}"
+                            <link url="respond" link-type="hidden-form" text="No" icon="sym_o_close" btn-type="${myStatusId === 'WeptDeclined' ? 'primary' : 'default'}"
                                     parameter-map="{workEffortId:workEffortId, instanceStart:instanceStart, tab:tab, response:'decline'}"/>
                             <container-dialog id="EventAnswerDialog" button-text="With a note" icon="sym_o_chat" width="480" title="Answer ${event.name}">
                                 <!-- hemp: mr-boss:outline/EventRecord#ecqr3 -->
@@ -484,7 +484,7 @@ along with this software (see the LICENSE.md file). If not, see
             <render-mode><text type="qvt"><![CDATA[${tabsHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(tabsTui)}]]></text></render-mode>
 
             <!-- ===== Overview ===== -->
-            <section name="OverviewTab" condition="tab == 'overview'"><widgets>
+            <section name="OverviewTab" condition="tab === 'overview'"><widgets>
                 <container style="row q-col-gutter-sm">
                     <container style="col-12 col-lg-8">
                         <container style="row q-col-gutter-sm">
@@ -682,13 +682,13 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <!-- ===== Attendees ===== -->
-            <section name="AttendeesTab" condition="tab == 'attendees'"><widgets>
+            <section name="AttendeesTab" condition="tab === 'attendees'"><widgets>
                 <container-box><box-header title="Attendees"/>
                     <box-body-nopad>
                         <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
                         <form-list name="EventAttendees" list="attendeeRows" skip-form="true" paginate="false">
                             <field name="name"><default-field title="Who">
-                                <label text="${name}${isMe ? ' (' + ec.l10n.localize('you') + ')' : ''}" type="span" style="${statusId == 'WeptDeclined' ? 'm-muted' : ''}"/>
+                                <label text="${name}${isMe ? ' (' + ec.l10n.localize('you') + ')' : ''}" type="span" style="${statusId === 'WeptDeclined' ? 'm-muted' : ''}"/>
                                 <label text="${reachText}" type="span" style="text-caption m-muted q-ml-xs" condition="reachText"/>
                             </default-field></field>
                             <field name="kindText"><default-field title="Role"><label text="${kindText}" type="span" style="m-muted"/></default-field></field>
@@ -729,7 +729,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <!-- ===== Reminders: the user's own ===== -->
-            <section name="RemindersTab" condition="tab == 'reminders'"><widgets>
+            <section name="RemindersTab" condition="tab === 'reminders'"><widgets>
                 <container-box><box-header title="My reminders"/><box-body-nopad>
                     <!-- hemp: mr-boss:outline/EventRecord#ee3ap -->
                     <form-list name="EventReminders" list="reminderList" skip-form="true" skip-header="true" paginate="false">
@@ -765,12 +765,12 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <!-- ===== Files ===== -->
-            <section name="FilesTab" condition="tab == 'files'"><widgets>
+            <section name="FilesTab" condition="tab === 'files'"><widgets>
                 <record-files id="EventFiles" record-entity="mantle.work.effort.WorkEffort" record-id="${workEffortId}"/>
             </widgets></section>
 
             <!-- ===== Chatter, a tab below 1440 px ===== -->
-            <section name="ChatterTab" condition="tab == 'chatter'"><widgets>
+            <section name="ChatterTab" condition="tab === 'chatter'"><widgets>
                 <chatter id="EventChatterTab" record-entity="mantle.work.effort.WorkEffort" record-id="${workEffortId}" default-tab="log"/>
             </widgets></section>
         </widgets></section>

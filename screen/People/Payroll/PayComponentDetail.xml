@@ -41,8 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Component"
                     in-map="{payrollComponentId:payrollComponentId, expectedRevision:(expectedRevision || null), componentName:(componentName ?? null),
-                        description:(description ?? null), end:(end == 'true'), componentThruDate:(componentThruDate || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${end == 'true' ? 'Component ended' : 'Component saved'}</message></if>
+                        description:(description ?? null), end:(end === 'true'), componentThruDate:(componentThruDate || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${end === 'true' ? 'Component ended' : 'Component saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="payrollComponentId"/></default-response>
         <error-response url="."><parameter name="payrollComponentId"/></error-response>
@@ -54,10 +54,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PayrollSetupServices.store#Component" out-map="stored"
                     in-map="{payrollComponentId:payrollComponentId, expectedRevision:(expectedRevision || null),
                         payrollComponentTermId:(payrollComponentTermId || null), basisEnumId:(basisEnumId || null),
-                        amount:(basisEnumId == 'PcbAmount' ? (amount ?? '') : ''), formula:(basisEnumId == 'PcbFormula' ? (formula ?? '') : ''),
+                        amount:(basisEnumId === 'PcbAmount' ? (amount ?? '') : ''), formula:(basisEnumId === 'PcbFormula' ? (formula ?? '') : ''),
                         inputNames:(inputNames ?? ''), currencyUomId:(currencyUomId ?? ''), quantityUomId:(quantityUomId ?? ''),
                         roundingPlaces:(roundingPlaces ?? ''), roundingEnumId:(roundingEnumId ?? ''), payslipVisible:(payslipVisible || 'N'),
-                        prorated:(basisEnumId == 'PcbAmount' ? (prorated || 'N') : ''),
+                        prorated:(basisEnumId === 'PcbAmount' ? (prorated || 'N') : ''),
                         expenseGlAccountId:(expenseGlAccountId ?? ''), liabilityGlAccountId:(liabilityGlAccountId ?? ''),
                         payeePartyId:(payeePartyId ?? ''), fromDate:(fromDate || null), thruDate:(thruDate ?? null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Draft saved</message></if>
@@ -76,8 +76,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{payrollComponentId:payrollComponentId, expectedRevision:(expectedRevision || null),
                         payrollComponentTermId:(payrollComponentTermId || null), payrollComponentExampleId:(payrollComponentExampleId || null),
                         exampleName:(exampleName ?? null), inputValues:(inputValues ?? null), expectedAmount:(expectedAmount ?? null),
-                        remove:(remove == 'true')}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${remove == 'true' ? 'Example removed' : 'Example saved'}</message></if>
+                        remove:(remove === 'true')}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${remove === 'true' ? 'Example removed' : 'Example saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="payrollComponentId"/><parameter name="payrollComponentTermId"/></default-response>
         <error-response url="."><parameter name="payrollComponentId"/><parameter name="payrollComponentTermId"/></error-response>
@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.decide#Publication"
                     in-map="{payrollComponentId:payrollComponentId, decision:(decision || 'approve'), reason:(reason || null), approvalId:(approvalId || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decision == 'refuse' ? 'Publishing refused' : 'Approved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${decision === 'refuse' ? 'Publishing refused' : 'Approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="payrollComponentId"/></default-response>
         <error-response url="."><parameter name="payrollComponentId"/></error-response>
@@ -150,8 +150,8 @@ along with this software (see the LICENSE.md file). If not, see
                     value: openTerm.prorated ? ec.l10n.localize('Prorated by the period fraction') : ec.l10n.localize('Paid whole')}] : []),
                 {term: ec.l10n.localize('Expense account'), value: statistical ? ec.l10n.localize('None: posts nothing') : (openTerm.expenseAccountText || ec.l10n.localize('Not mapped'))},
                 {term: ec.l10n.localize('Liability account'), value: statistical ? ec.l10n.localize('None: posts nothing') : (openTerm.liabilityAccountText || ec.l10n.localize('Not mapped'))},
-                {term: 'Payee', value: statistical || component.componentKindEnumId == 'PckEarning' ? ec.l10n.localize('The person') :
-                    (openTerm.payeeName || (component.componentKindEnumId == 'PckContribution' ? ec.l10n.localize('None: a live run is not finalized without one') : ec.l10n.localize('None: kept on its liability account')))},
+                {term: 'Payee', value: statistical || component.componentKindEnumId === 'PckEarning' ? ec.l10n.localize('The person') :
+                    (openTerm.payeeName || (component.componentKindEnumId === 'PckContribution' ? ec.l10n.localize('None: a live run is not finalized without one') : ec.l10n.localize('None: kept on its liability account')))},
                 {term: 'Dates', value: 'From ' + openTerm.fromDateText + (openTerm.thruDateText ? ' through ' + openTerm.thruDateText : '')},
                 {term: 'Published', value: openTerm.publishedDateText ? openTerm.publishedDateText + ' by ' + openTerm.publishedByName : 'Not yet'}
             ] : []
@@ -438,7 +438,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <check><option key="Y" text=" "/></check></default-field>
                                 </field>
                                 <field name="expenseGlAccountId">
-                                    <conditional-field condition="!statistical &amp;&amp; component.componentKindEnumId != 'PckDeduction'" title="Expense account">
+                                    <conditional-field condition="!statistical &amp;&amp; component.componentKindEnumId !== 'PckDeduction'" title="Expense account">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'glAccounts', choiceOrganizationPartyId:component.organizationPartyId}"/>
@@ -447,7 +447,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <default-field><hidden/></default-field>
                                 </field>
                                 <field name="liabilityGlAccountId">
-                                    <conditional-field condition="!statistical &amp;&amp; component.componentKindEnumId != 'PckEarning'" title="Liability account">
+                                    <conditional-field condition="!statistical &amp;&amp; component.componentKindEnumId !== 'PckEarning'" title="Liability account">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'glAccounts', choiceOrganizationPartyId:component.organizationPartyId}"/>
@@ -456,7 +456,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <default-field><hidden/></default-field>
                                 </field>
                                 <field name="payeePartyId">
-                                    <conditional-field condition="!statistical &amp;&amp; component.componentKindEnumId != 'PckEarning'" title="Payee"
+                                    <conditional-field condition="!statistical &amp;&amp; component.componentKindEnumId !== 'PckEarning'" title="Payee"
                                             tooltip="Who the withheld or owed amounts are paid to (a pension fund, a union): finalizing a pay run makes them one invoice from it for each liability account. A deduction with none stays on its liability account">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'payrollPayees'}"/>

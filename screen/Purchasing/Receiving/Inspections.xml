@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="inspectionRowsPageRangeLow" from="found?.inspectionRowsPageRangeLow"/>
         <set field="inspectionRowsPageRangeHigh" from="found?.inspectionRowsPageRangeHigh"/>
         <set field="viewLinks" from="[['', 'Open'], ['all', 'All']]
-                .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
+                .map(([key, label]) =&gt; ({key, label, current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || statusId || supplierPartyId || orderId)"/>
         <set field="emptyText" from="filtered ? 'No inspection matches these filters.'
                 : 'No receipt is waiting for inspection. A receipt that needs one is held here until it is decided.'"/>

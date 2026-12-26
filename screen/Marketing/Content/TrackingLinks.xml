@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.marketing.TrackingServices.find#TrackingLinks" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{marketingCampaignId:(marketingCampaignId || null), utmSource:(utmSource || null), utmMedium:(utmMedium || null),
-                    term:(term || null), includeEnded:(includeEnded == 'Y' ? 'Y' : null), pageIndex:pageIndex, pageSize:pageSize}"/>
+                    term:(term || null), includeEnded:(includeEnded === 'Y' ? 'Y' : null), pageIndex:pageIndex, pageSize:pageSize}"/>
         <script>ec.message.clearErrors()</script>
         <set field="links" from="found?.trackingLinkList || []"/>
         <set field="linksCount" from="found?.trackingLinkListCount || 0"/>

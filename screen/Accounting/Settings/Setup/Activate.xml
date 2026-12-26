@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="m-muted"/>
                         <section name="Blocked" condition="readiness.blockerCount">
                             <widgets>
-                                <label text="${readiness.blockerCount} readiness ${readiness.blockerCount == 1 ? 'check blocks'
+                                <label text="${readiness.blockerCount} readiness ${readiness.blockerCount === 1 ? 'check blocks'
                                         : 'checks block'} activation: go back to Readiness."
                                         type="p"
                                         style="text-negative"/>

@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createWorkOrder" method="post">
         <actions>
             <service-call name="mantle.work.MaintenanceServices.create#MaintenanceWorkOrder" out-map="created"
-                    in-map="{assetId:(targetKind == 'facility' ? null : assetId), facilityId:(targetKind == 'facility' ? facilityId : null),
+                    in-map="{assetId:(targetKind === 'facility' ? null : assetId), facilityId:(targetKind === 'facility' ? facilityId : null),
                         workEffortName:workEffortName, description:description, maintenanceKindEnumId:maintenanceKindEnumId,
                         maintenanceTypeEnumId:maintenanceTypeEnumId, severityEnumId:severityEnumId, priority:priority,
                         estimatedWorkTime:estimatedWorkTime, estimatedStartDate:estimatedStartDate,
@@ -193,7 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="q-mb-md">
                     <label text="${actionRow.label}" type="h6" style="q-my-xs"/>
                     <label text="${actionRow.message}" type="p" style="text-caption text-negative" condition="!actionRow.allowed"/>
-                    <section name="CompletionBlockers" condition="actionRow.action == 'complete' &amp;&amp; blockerList?.length">
+                    <section name="CompletionBlockers" condition="actionRow.action === 'complete' &amp;&amp; blockerList?.length">
                         <widgets>
                             <section-iterate name="Blockers" list="blockerList" entry="blocker">
                                 <widgets><label text="${blocker.blocker}: ${blocker.detail}" type="div" style="text-caption text-warning"/></widgets>
@@ -288,8 +288,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="submit">
                                     <default-field title="">
-                                        <submit text="${actionRow.label}" type="${actionRow.action == 'cancel' ? 'danger' : 'primary'}"
-                                                confirmation="${actionRow.action == 'cancel' ? 'Cancel work order ' + workEffortId + '? Its time and files are kept.' : (actionRow.action == 'complete' ? 'Complete work order ' + workEffortId + '?' : '')}"/>
+                                        <submit text="${actionRow.label}" type="${actionRow.action === 'cancel' ? 'danger' : 'primary'}"
+                                                confirmation="${actionRow.action === 'cancel' ? 'Cancel work order ' + workEffortId + '? Its time and files are kept.' : (actionRow.action === 'complete' ? 'Complete work order ' + workEffortId + '?' : '')}"/>
                                     </default-field>
                                 </field>
                             </form-single>

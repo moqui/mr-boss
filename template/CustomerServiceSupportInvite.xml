@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="CustomerServiceSupportInvite" condition="appRoot == 'CustomerService' &amp;&amp; !!customerService?.capabilities?.contactInvite">
+        <section name="CustomerServiceSupportInvite" condition="appRoot === 'CustomerService' &amp;&amp; !!customerService?.capabilities?.contactInvite">
             <actions>
                 <service-call name="ironstone.customerservice.SupportAppServices.get#SupportInvite" out-map="supportInvite"
                         transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, partyId:partyId}"/>

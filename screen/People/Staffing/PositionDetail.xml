@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{emplPositionId:emplPositionId, expectedRevision:(expectedRevision || null), description:(description ?? null),
                         departmentPartyId:(departmentPartyId ?? null), emplPositionClassId:(emplPositionClassId || null),
                         payGradeId:(payGradeId ?? null), fromDate:(fromDate || null), standardHoursPerWeek:(standardHoursPerWeek ?? null),
-                        fullTimeFlag:(fullTimeFlag == 'Y' ? 'Y' : 'N'), temporaryFlag:(temporaryFlag == 'Y' ? 'Y' : 'N'),
-                        salaryFlag:(salaryFlag == 'Y' ? 'Y' : 'N'), overtimeFlag:(overtimeFlag == 'Y' ? 'Y' : 'N'),
+                        fullTimeFlag:(fullTimeFlag === 'Y' ? 'Y' : 'N'), temporaryFlag:(temporaryFlag === 'Y' ? 'Y' : 'N'),
+                        salaryFlag:(salaryFlag === 'Y' ? 'Y' : 'N'), overtimeFlag:(overtimeFlag === 'Y' ? 'Y' : 'N'),
                         changeReason:(changeReason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Position saved</message></if>
         </actions>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PositionServices.decide#PositionApproval" out-map="decided"
                     in-map="{emplPositionId:emplPositionId, approvalId:(approvalId || null), decision:(decision || 'approve'),
                         reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decided.activated ? 'Approved; the position is active' : decision == 'refuse' ? 'Refused' : 'Approved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${decided.activated ? 'Approved; the position is active' : decision === 'refuse' ? 'Refused' : 'Approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="emplPositionId"/></default-response>
         <error-response url="."><parameter name="emplPositionId"/></error-response>

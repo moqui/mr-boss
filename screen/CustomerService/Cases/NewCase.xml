@@ -69,12 +69,12 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <!-- P7: a queue changed in this step to one whose template was not the one shown is refused, so a field never shown
                 is never demanded; the template chosen in step one is the way to it -->
-            <if condition="templateQueueId &amp;&amp; requestCategoryId &amp;&amp; requestCategoryId != templateQueueId">
+            <if condition="templateQueueId &amp;&amp; requestCategoryId &amp;&amp; requestCategoryId !== templateQueueId">
                 <service-call name="ironstone.customerservice.TemplateServices.get#CaseTemplateChoice" out-map="queueChoice"
                         in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId, requestCategoryId:requestCategoryId,
                             requestTypeEnumId:(requestTypeEnumId || null)}"/>
                 <!-- P11: the type's template (a warranty claim's), else the queue's -->
-                <if condition="queueChoice.templateFormId &amp;&amp; queueChoice.templateFormId != (templateFormId || '')">
+                <if condition="queueChoice.templateFormId &amp;&amp; queueChoice.templateFormId !== (templateFormId || '')">
                     <return error="true" message="This queue asks for the fields of its template ${queueChoice.templateName}: choose it as the Template in step 1, then fill it in"/></if>
             </if>
             <service-call name="mantle.request.SupportCaseServices.create#Case" out-map="created"
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="requestId" from="created.requestId"/>
             <!-- P11: a warranty claim's evidence: the serial (from Delivered items, else the template's serial number), its
                 sale and the fault (Mantle's save#WarrantyClaim checks the serial is the customer's and the organization's) -->
-            <if condition="requestTypeEnumId == 'RqtWarranty'">
+            <if condition="requestTypeEnumId === 'RqtWarranty'">
                 <service-call name="mantle.request.WarrantyServices.save#WarrantyClaim"
                         in-map="{requestId:requestId, assetId:(assetId || null),
                             serialNumber:(assetId ? null : (ec.web.parameters.serialNumber || null)), orderId:(orderId || null),
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="success">Created case ${requestId}</message>
         </actions>
         <conditional-response url="//CustomerService/Returns/WarrantyAssessment">
-            <condition><expression>requestTypeEnumId == 'RqtWarranty'</expression></condition>
+            <condition><expression>requestTypeEnumId === 'RqtWarranty'</expression></condition>
             <parameter name="requestId"/></conditional-response>
         <default-response url="../CaseDetail"><parameter name="requestId"/></default-response>
         <error-response url="."/>

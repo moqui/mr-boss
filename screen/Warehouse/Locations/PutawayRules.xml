@@ -53,9 +53,9 @@ along with this software (see the LICENSE.md file). If not, see
                         productId:productId, productCategoryId:productCategoryId, storageTypeEnumId:storageTypeEnumId,
                         toLocationTypeEnumId:toLocationTypeEnumId, toAreaId:toAreaId, toLocationSeqId:toLocationSeqId,
                         priority:priority, capacity:capacity, capacityUomId:capacityUomId,
-                        fromDate:effectiveFromDate || null, endNow:endNow == 'Y', changeReason:changeReason,
+                        fromDate:effectiveFromDate || null, endNow:endNow === 'Y', changeReason:changeReason,
                         expectedLastUpdatedStamp:expectedLastUpdatedStamp || null}"/>
-            <message type="success">${endNow == 'Y' ? 'Putaway rule ' + saved.putawayRuleId + ' ended' : 'Putaway rule ' +
+            <message type="success">${endNow === 'Y' ? 'Putaway rule ' + saved.putawayRuleId + ' ended' : 'Putaway rule ' +
                     saved.putawayRuleId + ' saved'}</message>
         </actions>
         <default-response url=".">
