@@ -1,7 +1,7 @@
 // Marketing's registrations (impl-marketing P17; design-marketing §9 Registrations, RegistrationDetail): a staff registration of the
 // demo webinar's free place by its events manager confirms at once; RegistrationDetail's one qvt render shows it to the events manager
 // with all of its checks on that render (the header, its state, the terms it accepted with their cancellation rule, its history, the
-// actions by state, a new entry code among them); a reader
+// actions by state, a new entry code among them), and the list's bulk cancel takes the refund; a reader
 // gets "Not available"; the record kind, the event's Registrations link and another organization's author refused through the
 // services. The rules are Mantle's (test/work/EventRegistrations); the scenario is the acceptance MarketingRegistrationScenario.
 // Run: ./moq test mr-boss --spec MarketingRegistrations
@@ -37,9 +37,12 @@ spec({
 feature("RegistrationDetail shows a confirmed staff registration, its terms and history to the events manager", {
     when() {
         const registrationId = entered.completed.registrationIds[0]
-        return {registrationId, detail: asUser(users.events, () => page("Events/RegistrationDetail", {registrationId}))}
+        return {registrationId, detail: asUser(users.events, () => page("Events/RegistrationDetail", {registrationId})),
+            list: asUser(users.events, () => page("Events/Registrations", {workEffortId: ids.webinarEventId}))}
     },
-    then({registrationId, detail}) {
+    then({registrationId, detail, list}) {
+        // the list cancels several at once, with the refund of each paid place as an answer of its own
+        list.status == 200 && list.output.includes("Spec Attendee") && list.output.includes("refundPercent")
         entered.reserved.state == "held" && entered.completed.state == "confirmed"
         detail.status == 200 && detail.errors.length == 0
         detail.output.includes("Spec Attendee") &&
