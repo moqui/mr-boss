@@ -12,6 +12,8 @@
 // - a map's text is an editor's and is only ever shown as text: nothing of a step is expanded or run, a link is built here
 //   from a registration's route and its checked parameters, never from a stored URL, and a stored key this module does not
 //   know is ignored;
+// - an arrow may carry its condition (conditions: the steps it leads to by id, each with a text), drawn dotted: the way the
+//   work goes in that case only;
 // - nothing here grants what an owner refuses: a worklist link is answered only when its route opens to the viewer's own
 //   groups (and they hold its permission), a count is its owner's count service called as the viewer through the attention
 //   board (Registry.js attention), a report link is its owner's catalogue's answer, and a Knowledge page only when the
@@ -146,6 +148,17 @@ function leadsTo(steps) {
         })
     )
 }
+// A step's arrows as the lanes view draws them: each step it leads to, with the condition of its arrow, dotted when it has one.
+const arrowsOf = (step, following) =>
+    following.map(stepId => {
+        const condition = step.conditions[stepId]
+        return condition ? {id: stepId, label: condition, style: "dotted"} : {id: stepId}
+    })
+// The same in words: "Record the damage (If an item is damaged), Ship".
+const leadsToText = (step, following, titles) =>
+    following
+        .map(stepId => titles.get(stepId) + (step.conditions[stepId] ? " (" + step.conditions[stepId] + ")" : ""))
+        .join(", ")
 const renumber = list => list.forEach((row, index) => (row.sequenceNum = index + 1))
 // A map body checked against the registrations. Answers the lanes and steps as this module reads them (known fields only,
 // ordered, each reference that does not hold cleared) and the problems, each with its reason code, the step and the field:
@@ -210,6 +223,7 @@ function checkBody(body, reg) {
             catalogEntryId: null,
             wikiPageId: null,
             next: Array.isArray(step.next) ? step.next.map(String) : [],
+            conditions: step.conditions && typeof step.conditions === "object" && !Array.isArray(step.conditions) ? step.conditions : {},
             ends: step.ends === true
         }
         // the worklist and its typed parameters
@@ -297,6 +311,15 @@ function checkBody(body, reg) {
         }
         step.next = next
         if (next.length) step.ends = false
+        // a condition is an arrow's: one of a step it does not lead to went with the arrow
+        const conditions = {}
+        for (const stepId of next) {
+            const text = Object.hasOwn(step.conditions, stepId)
+                ? textOf(step.conditions[stepId], limits.title, ec.l10n.localize("An arrow's condition"), step.stepId, "conditions")
+                : ""
+            if (text) conditions[stepId] = text
+        }
+        step.conditions = conditions
     }
     return {lanes, steps, problems}
 }
@@ -309,6 +332,7 @@ function bodyOf(facts, checked) {
         organizationPartyId: facts.organizationPartyId || null,
         sourceDefinitionId: facts.sourceDefinitionId || null,
         sourceVersion: facts.sourceVersion ?? null,
+        ...(facts.sourceStory ? {sourceStory: facts.sourceStory} : {}),
         lanes: checked.lanes.map((lane, index) => Object.assign({}, lane, {sequenceNum: index + 1})),
         steps: checked.steps.map((step, index) => {
             const stored = {stepId: step.stepId, laneId: step.laneId, title: step.title, sequenceNum: index + 1}
@@ -319,6 +343,7 @@ function bodyOf(facts, checked) {
                 if (step[field]) stored[field] = step[field]
             if (step.next.length) stored.next = step.next
             else if (step.ends) stored.ends = true
+            if (Object.keys(step.conditions).length) stored.conditions = step.conditions
             return stored
         })
     }
@@ -358,8 +383,17 @@ function groupName(userGroupId) {
     return one("moqui.security.UserGroup", {userGroupId})?.description || userGroupId
 }
 // What a map is a copy of, in words, and whether that source has changed since; the source's title only when the viewer
-// reads it.
+// reads it. A map made from a process story says which one, as it was read then: the story is not looked at again.
 function provenance(userScope, body) {
+    const story = body.sourceStory
+    if (story && typeof story === "object")
+        return {
+            sourceText: ec.resource.expand("Made from the process story ${title} (${component})", "", {
+                title: shown(story.title || story.story, limits.title),
+                component: shown(story.component, limits.title)
+            }),
+            sourceChangedText: ""
+        }
     if (blank(body.sourceDefinitionId)) return {sourceText: "", sourceChangedText: ""}
     let source = null
     try {
@@ -627,10 +661,8 @@ function getMap(p) {
             articleTitle: page ? page.title : "",
             articleUrl: page ? page.url : null,
             nextIds: following.get(step.stepId),
-            nextText: following
-                .get(step.stepId)
-                .map(stepId => titles.get(stepId))
-                .join(", "),
+            arrows: arrowsOf(step, following.get(step.stepId)),
+            nextText: leadsToText(step, following.get(step.stepId), titles),
             selectUrl:
                 mapUrl + "?definitionId=" + encodeURIComponent(definition.id) + "&stepId=" + encodeURIComponent(step.stepId)
         }
@@ -754,8 +786,17 @@ const factsOf = body => ({
     description: body.description || "",
     organizationPartyId: body.organizationPartyId || null,
     sourceDefinitionId: body.sourceDefinitionId || null,
-    sourceVersion: body.sourceVersion ?? null
+    sourceVersion: body.sourceVersion ?? null,
+    sourceStory: body.sourceStory || null
 })
+// The id of a new map of the caller's.
+const newMapId = () =>
+    "ins-flowmap-" +
+    String(ec.user.userId)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "") +
+    "-" +
+    Date.now()
 // copy#Map: a flow editor's copy of a map they read, for one of their organizations, under its own name, private or shared
 // with one of their own groups; the source and its version are recorded. A reference of the source that no longer holds is
 // left out of the copy. The copy is the caller's; nothing of the source's sharing goes with it.
@@ -770,13 +811,6 @@ function copyMap(p) {
         insights.context({appRoot: "Insights", organizationPartyId: String(p.organizationPartyId)})
         const group = shareGroup(p.userGroupId)
         const checked = checkBody(source.body, registrations())
-        const newId =
-            "ins-flowmap-" +
-            String(ec.user.userId)
-                .toLowerCase()
-                .replace(/[^a-z0-9]/g, "") +
-            "-" +
-            Date.now()
         const facts = {
             description: source.body.description || "",
             organizationPartyId: String(p.organizationPartyId),
@@ -785,7 +819,7 @@ function copyMap(p) {
         }
         const title = blank(p.title) ? source.title : p.title
         return saveMap(
-            newId,
+            newMapId(),
             title,
             group,
             null,
@@ -914,16 +948,26 @@ function putAfter(steps, step, previousStepId) {
     rest.splice(after + 1, 0, step)
     steps.splice(0, steps.length, ...rest)
 }
-// Add or remove one handoff of a step (nextStepId), as the map draws them (leadsTo): a step whose handoff was the order of its
-// lane keeps it beside one added, and one whose last handoff is removed ends the flow.
+// Add, remove or name one handoff of a step (nextStepId), as the map draws them (leadsTo): a step whose handoff was the order of
+// its lane keeps it beside one added, and one whose last handoff is removed ends the flow. nextCondition is the condition of the
+// one added or updated, empty for none; without it an arrow keeps its own.
 function link(steps, step, p) {
     const target = steps.find(other => other.stepId === String(p.nextStepId ?? ""))
     if (!target) denied("STEP_UNAVAILABLE", ec.l10n.localize("The step it leads to is not in the map"))
     if (target === step) denied("STEP_NEXT_INVALID", ec.l10n.localize("A step does not lead to itself"))
     const drawn = leadsTo(steps).get(step.stepId)
-    if (drawn.includes(target.stepId) === (p.linkAction === "add")) return
-    step.next = p.linkAction === "add" ? drawn.concat(target.stepId) : drawn.filter(stepId => stepId !== target.stepId)
-    step.ends = !step.next.length
+    const there = drawn.includes(target.stepId)
+    if (p.linkAction === "update" && !there) denied("LINK_UNAVAILABLE", ec.l10n.localize("That arrow is not in the map"))
+    if (p.linkAction === "remove" ? there : !there) {
+        step.next = there ? drawn.filter(stepId => stepId !== target.stepId) : drawn.concat(target.stepId)
+        step.ends = !step.next.length
+    }
+    if (p.linkAction === "remove" || p.nextCondition == null) return
+    const condition = String(p.nextCondition).trim()
+    if (condition === (step.conditions[target.stepId] || "")) return
+    // the arrow of the lane's order is written down with its condition
+    if (!step.next.length) step.next = drawn
+    step.conditions = Object.assign({}, step.conditions, {[target.stepId]: condition})
 }
 // store#MapStep: add a step (no stepId) at the end of its lane or at a place, change it, move it (up or down in its lane, or to
 // a place), add or remove one of its handoffs, or remove it (the steps that led to it no longer do). A move or a handoff that
@@ -968,8 +1012,8 @@ function storeMapStep(p) {
         // a step to go after with no place asked for, or a step to lead to with no action, is refused, not left out
         if (blank(p.move) ? !blank(p.previousStepId) : !["up", "down", "place"].includes(p.move))
             denied("MOVE_INVALID", ec.l10n.localize("Move a step up, down or to a place"))
-        if (blank(p.linkAction) ? !blank(p.nextStepId) : !["add", "remove"].includes(p.linkAction))
-            denied("LINK_INVALID", ec.l10n.localize("Add or remove an arrow of the step"))
+        if (blank(p.linkAction) ? !blank(p.nextStepId) || !blank(p.nextCondition) : !["add", "remove", "update"].includes(p.linkAction))
+            denied("LINK_INVALID", ec.l10n.localize("Add, name or remove an arrow of the step"))
         if (blank(p.expectedVersion) && (p.move === "place" || !blank(p.linkAction)))
             denied("VERSION_REQUIRED", ec.l10n.localize("Read the map and give the version you read"))
         let note
@@ -997,7 +1041,10 @@ function storeMapStep(p) {
                 if (unchanged()) return {definitionId: definition.id, version: Number(definition.version)}
                 note = blank(p.linkAction)
                     ? "Step moved: " + stepId
-                    : (p.linkAction === "add" ? "Arrow added: " : "Arrow removed: ") + stepId + " to " + p.nextStepId
+                    : {add: "Arrow added: ", remove: "Arrow removed: ", update: "Arrow named: "}[p.linkAction] +
+                      stepId +
+                      " to " +
+                      p.nextStepId
             } else {
                 // a step moved to another lane goes to that lane's end
                 const moved = String(p.laneId) !== step.laneId
@@ -1057,6 +1104,223 @@ function storeDefaultMap(p) {
     }, "Your default map could not be saved")
 }
 
+// ===== a map from a process story (plans/Dev-HEMP.md H40) =====
+// The components' process stories (their hemp/story files, on the server as shipped) are read by the framework's
+// org.moqui.hemp.StoryServices, by a component's and a story's name; it asks for its own permission, which BOSS grants its flow
+// editors, after editor() here. A map made from one is a copy: it keeps where it came from and what was read (sourceStory), and
+// nothing reads the file for it again.
+const H = "org.moqui.hemp.StoryServices."
+// Text as it is shown, cut at a word when it is longer than max.
+function cut(value, max) {
+    const whole = shown(value, 100000)
+    if (whole.length <= max) return whole
+    const head = whole.slice(0, max - 1)
+    const at = whole[max - 1] === " " ? head.length : head.lastIndexOf(" ")
+    return (at > 0 ? head.slice(0, at) : head).replace(/[\s,;:.(-]+$/, "") + "…"
+}
+const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
+// Why a story makes no map, from its counts, or null: a map's own limits.
+function storyRefusal(story) {
+    if (!story.stepCount) return {code: "STORY_EMPTY", text: ec.l10n.localize("This story has no step yet.")}
+    if (story.laneCount <= limits.lanes && story.stepCount <= limits.steps) return null
+    return {
+        code: "STORY_TOO_LARGE",
+        text: ec.resource.expand(
+            "This story has ${laneCount} lanes and ${stepCount} steps; a map has at most ${maxLanes} lanes and ${maxSteps} steps. Choose one of its detailed stories.",
+            "",
+            {laneCount: story.laneCount, stepCount: story.stepCount, maxLanes: limits.lanes, maxSteps: limits.steps}
+        )
+    }
+}
+// A story's lanes and steps as a map's: a lane for each actor who comes first in a step, a step for each activity in the order of
+// the story with its action as its name and the whole sentence as its description, which also says a time flow's period and which
+// story tells a high-level step in detail. Each arrow is written, and ends on each last step, so none is drawn that the story does
+// not have; the way into an alternate flow has the condition of its first step.
+function storyAsMap(story) {
+    const laneIds = new Map()
+    const lanes = story.lanes.map((lane, index) => {
+        const title = cut(lane.title || ec.l10n.localize("No actor"), limits.title)
+        const laneId = newId(title, new Set(laneIds.values()), "lane")
+        laneIds.set(lane.laneId, laneId)
+        return {laneId, title, sequenceNum: index + 1}
+    })
+    const stepIds = new Map()
+    for (const step of story.steps) {
+        const taken = new Set(stepIds.values())
+        const own = idPattern.test(step.stepId) && !taken.has(step.stepId)
+        stepIds.set(step.stepId, own ? step.stepId : newId(step.action, taken, "step"))
+    }
+    const byKey = new Map(story.steps.map(step => [step.stepId, step]))
+    const steps = story.steps.map((step, index) => {
+        const more = [
+            step.period ? ec.resource.expand("Period: ${period}.", "", {period: step.period}) : "",
+            step.detail
+                ? ec.resource.expand("In detail: the process story ${title} (${component}).", "", {
+                      title: step.detail.title,
+                      component: step.detail.component
+                  })
+                : ""
+        ]
+            .filter(Boolean)
+            .join(" ")
+        const next = []
+        const conditions = {}
+        for (const lead of step.leadsTo) {
+            const stepId = stepIds.get(lead.key)
+            next.push(stepId)
+            const target = byKey.get(lead.key)
+            // into an alternate flow, not back from one
+            if (lead.alternate && target.alternate && target.condition) conditions[stepId] = cut(target.condition, limits.title)
+        }
+        return {
+            stepId: stepIds.get(step.stepId),
+            laneId: laneIds.get(step.laneId),
+            title: capital(cut(step.action || step.sentence || step.stepId, limits.title)),
+            description: [cut(step.sentence, limits.description - more.length - 1), more].filter(Boolean).join(" "),
+            sequenceNum: index + 1,
+            next,
+            conditions,
+            ends: !next.length
+        }
+    })
+    return {lanes, steps}
+}
+const readStory = p => apart(H + "get#Story", {component: String(p.component ?? ""), story: String(p.story ?? "")})
+// find#ProcessStories: the stories to choose from, by title, one page of them; each with its counts and whether a map can be made
+// of it, and one that cannot be read with why. emptyText says why there is none.
+function findStories(p) {
+    editor()
+    let found
+    try {
+        found = apart(H + "find#Stories", {})
+    } catch (error) {
+        const code = reasonCode(error)
+        if (!code) throw error
+        return Object.assign(lib.pageList([], p, "stories"), {
+            components: [],
+            emptyText: String(error.message).replace(/^(Error:\s*)?[A-Z][A-Z0-9_]+:\s*/, "")
+        })
+    }
+    const all = Array.from(found.stories || [])
+    const text = String(p.text || "")
+        .trim()
+        .toLowerCase()
+    const listed = all
+        .filter(story => blank(p.component) || story.component === p.component)
+        .filter(story => !text || String(story.title).toLowerCase().includes(text))
+        .sort((a, b) => a.title.localeCompare(b.title) || a.component.localeCompare(b.component))
+        .map(story => {
+            const refused = story.problem ? null : storyRefusal(story)
+            return {
+                component: story.component,
+                story: story.story,
+                title: shown(story.title, 200),
+                stepCount: story.problem ? null : story.stepCount,
+                laneCount: story.problem ? null : story.laneCount,
+                readable: !story.problem,
+                ready: !story.problem && !refused,
+                stateText: story.problem
+                    ? ec.resource.expand("Cannot be read: ${problem}", "", {problem: shown(story.problem, 200)})
+                    : !refused
+                      ? ""
+                      : refused.code === "STORY_EMPTY"
+                        ? ec.l10n.localize("No step yet")
+                        : ec.l10n.localize("Too large for a map")
+            }
+        })
+    return Object.assign(lib.pageList(listed, p, "stories"), {
+        components: [...new Set(all.map(story => story.component))].sort().map(value => ({value, label: value})),
+        emptyText: listed.length
+            ? ""
+            : all.length
+              ? ec.l10n.localize("No process story matches.")
+              : found.setCount
+                ? ec.l10n.localize("The components of this server have no process story.")
+                : ec.l10n.localize(
+                      "This server has no process stories: they are in the hemp directory of each component, and this server's package leaves it out."
+                  )
+    })
+}
+// get#ProcessStory: a story as the map it makes, to look at before making it, with the choices the map needs; or why it makes none
+// and the detailed stories to choose from.
+const getStory = p => insights.answering(p, () => storyPreview(p))
+function storyPreview(p) {
+    const userScope = editor()
+    const story = readStory(p)
+    const refused = storyRefusal(story)
+    const {lanes, steps} = refused ? {lanes: [], steps: []} : storyAsMap(story)
+    const laneTitles = new Map(lanes.map(lane => [lane.laneId, lane.title]))
+    const titles = new Map(steps.map(step => [step.stepId, step.title]))
+    const detailOf = step => (step.detail ? Object.assign({}, step.detail, {title: shown(step.detail.title, 200)}) : null)
+    const details = new Map()
+    for (const detail of story.steps.map(detailOf).filter(Boolean)) details.set(detail.component + ":" + detail.story, detail)
+    const context = insights.context({appRoot: "Insights"})
+    return {
+        story: {
+            component: String(p.component),
+            story: String(p.story),
+            title: shown(story.title, 200),
+            mapTitle: cut(story.title, limits.title),
+            description: shown(story.description, limits.description),
+            hash: story.hash,
+            stepCount: story.stepCount,
+            laneCount: story.laneCount,
+            ready: !refused,
+            refusalText: refused ? refused.text : ""
+        },
+        lanes,
+        steps: steps.map((step, index) => {
+            const detail = detailOf(story.steps[index])
+            return {
+                stepId: step.stepId,
+                position: index + 1,
+                laneId: step.laneId,
+                laneTitle: laneTitles.get(step.laneId),
+                title: step.title,
+                description: step.description,
+                arrows: arrowsOf(step, step.next),
+                nextText: leadsToText(step, step.next, titles),
+                detailTitle: detail ? detail.title : "",
+                detailComponent: detail && detail.loaded ? detail.component : null,
+                detailStory: detail && detail.loaded ? detail.story : null
+            }
+        }),
+        detailedStories: Array.from(details.values()),
+        organizations: context.organizations,
+        organizationPartyId: context.organizationPartyId || null,
+        groups: insights.execute("shareGroups", {}).groups
+    }
+}
+// create#MapFromStory: the map of a story, the caller's own, for one of their organizations, private or shared with one of their
+// groups. storyHash is of the story they looked at: one that reads otherwise now is refused.
+function createMapFromStory(p) {
+    return attempt(() => {
+        editor()
+        const story = readStory(p)
+        if (!blank(p.storyHash) && p.storyHash !== story.hash)
+            denied("STORY_CHANGED", ec.l10n.localize("The process story changed since you read it; look at it again"))
+        const refused = storyRefusal(story)
+        if (refused) denied(refused.code, refused.text)
+        if (blank(p.organizationPartyId)) denied("ORGANIZATION_REQUIRED", "Choose the organization the map is for")
+        insights.context({appRoot: "Insights", organizationPartyId: String(p.organizationPartyId)})
+        const group = shareGroup(p.userGroupId)
+        const {lanes, steps} = storyAsMap(story)
+        const facts = {
+            description: cut(story.description, limits.description),
+            organizationPartyId: String(p.organizationPartyId),
+            sourceStory: {
+                component: String(p.component),
+                story: String(p.story),
+                title: cut(story.title, limits.title),
+                hash: story.hash
+            }
+        }
+        const title = blank(p.title) ? cut(story.title, limits.title) : p.title
+        const note = "Made from the process story " + p.component + ":" + p.story
+        return saveMap(newMapId(), title, group, null, facts, lanes, steps, [], note)
+    }, "The map could not be made")
+}
+
 // ===== the editor =====
 const dateText = value => {
     const millis = lib.ms(value)
@@ -1075,6 +1339,7 @@ const fieldWords = {
     catalogEntryId: "report",
     wikiPageId: "procedure",
     next: "leads to",
+    conditions: "conditions of its arrows",
     ends: "ends the flow"
 }
 // The steps of a stored body in their order, and which of them one body has in another place than the other: those outside the
@@ -1221,6 +1486,7 @@ function getMapEditor(p) {
             nextStepIds: step.next,
             // the handoffs as the map draws them, the one of the lane's order too
             nextIds: following.get(step.stepId),
+            arrows: arrowsOf(step, following.get(step.stepId)),
             problemText: problemsOf(step.stepId)
         })
     })
@@ -1348,6 +1614,9 @@ const operations = {
     getMap,
     validateMap,
     copyMap,
+    findStories,
+    getStory,
+    createMapFromStory,
     storeMap,
     storeMapLane,
     storeMapStep,
@@ -1362,5 +1631,7 @@ const operations = {
     execute: (op, parameters) => {
         if (!Object.hasOwn(operations, op)) throw new Error("Unknown Insights flow map operation " + op)
         return operations[op](parameters || {})
-    }
+    },
+    // what a story makes, for the spec
+    storyAsMap
 })

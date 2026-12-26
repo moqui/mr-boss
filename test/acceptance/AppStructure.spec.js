@@ -208,6 +208,7 @@ const demoRecords = {
     "Insights/Flows": { text: "Customer flow" },
     "Insights/Flows/FlowMap": { parameters: { definitionId: "insights-flowmap-supplier", stepId: "order" }, text: "Raise the order" },
     "Insights/Flows/FlowMaps": { text: "Suite template" },
+    "Insights/Flows/NewFromStory": { text: "New map from a process story" },
     "Insights/Flows/FlowMapEditor": { parameters: { definitionId: "insights-flowmap-internal" }, text: "A suite template is not changed" },
     "Insights/Flows/ProcessStory": { parameters: { definitionId: "insights-flowmap-customer", stepId: "order" }, text: "Back to Customer flow" },
     // Insights P10: Settings (the organization's analytics defaults and the controls in effect), Data readiness and the

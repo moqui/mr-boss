@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Insights › Business flows › Maps › New from a process story (design-insights §9 NewFromStory; mr-moqui plans/Dev-HEMP.md H40):
+    a flow editor (INSIGHTS_FLOW_EDIT, checked by each service) makes a map of their own from a process story of the server's
+    components (ironstone.insights.FlowMapServices find#ProcessStories, get#ProcessStory, create#MapFromStory). Stories lists them
+    by title with their counts; one chosen shows as the map it makes, in lanes, read only, over the name, the organization and
+    the sharing of the map (NewMap). One over a map's limits shows its counts and its detailed stories instead. The map is a copy
+    from then on: it records the story it was made from, and a later change of the story leaves it as it is. -->
+<!-- hemp: mr-boss:outline/FlowMaps -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="New from a process story" default-menu-include="false">
+
+    <!-- the story chosen: its component's name and its own -->
+    <parameter name="component"/>
+    <parameter name="story"/>
+    <!-- the find -->
+    <parameter name="findComponent"/>
+    <parameter name="text"/>
+
+    <!-- hemp: mr-boss:outline/FlowMaps#e4t9w -->
+    <transition name="createMap" method="post">
+        <actions>
+            <service-call name="ironstone.insights.FlowMapServices.create#MapFromStory" out-map="made"
+                    in-map="{component:component, story:story, storyHash:storyHash, organizationPartyId:mapOrganizationPartyId,
+                        title:mapTitle, userGroupId:(mapUserGroupId || null)}"/>
+            <script>ec.message.addMessage(made.applied ? ec.l10n.localize('Map made: link its steps to their work') : made.reason,
+                made.applied ? 'success' : 'danger')</script>
+            <set field="definitionId" from="made.definitionId"/>
+        </actions>
+        <conditional-response url="../FlowMapEditor" condition="made?.applied"><parameter name="definitionId"/></conditional-response>
+        <default-response url="."><parameter name="component"/><parameter name="story"/></default-response>
+    </transition>
+
+    <actions>
+        <set field="mayMake" from="!!insights.capabilities.flowEdit"/>
+        <if condition="mayMake &amp;&amp; component &amp;&amp; story">
+            <then>
+                <service-call name="ironstone.insights.FlowMapServices.get#ProcessStory" out-map="read" transaction="force-new" ignore-error="true"
+                        in-map="{component:component, story:story, answerRefusal:true}"/>
+            </then>
+            <else-if condition="mayMake">
+                <service-call name="ironstone.insights.FlowMapServices.find#ProcessStories" out-map="found" transaction="force-new" ignore-error="true"
+                        in-map="{component:(findComponent || null), text:(text || null), pageIndex:pageIndex, pageSize:pageSize}"/>
+            </else-if>
+        </if>
+        <script>ec.message.clearErrors()</script>
+        <set field="picked" from="read?.story || null"/>
+        <set field="laneRows" from="read?.lanes || []"/>
+        <set field="stepRows" from="read?.steps || []"/>
+        <set field="detailRows" from="read?.detailedStories || []"/>
+        <set field="laneTitles" from="Object.fromEntries(laneRows.map(lane =&gt; [lane.laneId, lane.title]))"/>
+        <set field="scopeOptions" from="read?.organizations || []"/>
+        <set field="groupOptions" from="read?.groups || []"/>
+        <set field="mapValues" from="{component:component, story:story, storyHash:picked?.hash, mapTitle:picked?.mapTitle,
+                mapOrganizationPartyId:read?.organizationPartyId}"/>
+        <set field="stories" from="found?.stories || []"/>
+        <set field="storiesCount" from="found?.storiesCount"/>
+        <set field="storiesPageIndex" from="found?.storiesPageIndex"/>
+        <set field="storiesPageSize" from="found?.storiesPageSize"/>
+        <set field="storiesPageMaxIndex" from="found?.storiesPageMaxIndex"/>
+        <set field="storiesPageRangeLow" from="found?.storiesPageRangeLow"/>
+        <set field="storiesPageRangeHigh" from="found?.storiesPageRangeHigh"/>
+        <set field="componentOptions" from="found?.components || []"/>
+        <set field="findValues" from="{findComponent:findComponent, text:text}"/>
+    </actions>
+    <widgets>
+        <section name="NotAnEditor" condition="!mayMake"><widgets>
+            <label text="New map from a process story" type="h5"/>
+            <label text="Making flow maps needs the flow editor's permission." type="p"/>
+            <link url="../FlowMaps" text="All maps" link-type="anchor"/>
+        </widgets></section>
+
+        <!-- the stories -->
+        <section name="StoriesSection" condition="mayMake &amp;&amp; !(component &amp;&amp; story)"><widgets>
+            <container style="row items-center q-col-gutter-sm q-mb-sm">
+                <container style="col"><label text="New map from a process story" type="h5"/></container>
+                <container style="col-auto"><link url="../FlowMaps" text="All maps" link-type="anchor-button" icon="sym_o_arrow_back"/></container>
+            </container>
+            <label type="p" style="m-muted" text="A process story tells how people work with the applications of this server, step by step. Choose one to see it as lanes, then make your own map of it."/>
+            <!-- hemp: mr-boss:outline/FlowMaps#e2r6d -->
+            <form-single name="StoryFind" transition="." map="findValues">
+                <field name="text"><default-field title="Title"><text-line size="30"/></default-field></field>
+                <field name="findComponent"><default-field title="Component">
+                    <drop-down allow-empty="true"><list-options list="componentOptions" key="${value}" text="${label}"/></drop-down>
+                </default-field></field>
+                <field name="apply"><default-field><submit text="Find"/></default-field></field>
+                <field-layout><field-row-big><field-ref name="text"/><field-ref name="findComponent"/><field-ref name="apply"/></field-row-big></field-layout>
+            </form-single>
+            <label text="${found?.emptyText}" type="p" style="m-muted" condition="found?.emptyText"/>
+            <section name="StoryListSection" condition="stories.length"><widgets>
+                <!-- hemp: mr-boss:outline/FlowMaps#e2r6d -->
+                <form-list name="Stories" list="stories" skip-form="true" paginate="true">
+                    <field name="title"><default-field title="Process story">
+                        <link url="." text="${title}" link-type="anchor" condition="readable" parameter-map="{component:component, story:story}"/>
+                        <label text="${title}" condition="!readable"/>
+                    </default-field></field>
+                    <field name="component"><default-field title="Component"><display/></default-field></field>
+                    <field name="stepCount" align="right"><default-field title="Steps"><display/></default-field></field>
+                    <field name="laneCount" align="right"><default-field title="Lanes"><display/></default-field></field>
+                    <field name="stateText"><default-field title="State"><display style="text-warning"/></default-field></field>
+                    <!-- both numbers in one line, for a phone -->
+                    <field name="size"><default-field title="Size"><display text="${readable ? ec.resource.expand('Steps: ${stepCount} · Lanes: ${laneCount}', '', {stepCount, laneCount}) : ''}"/></default-field></field>
+                    <columns>
+                        <column><field-ref name="title"/></column>
+                        <column><field-ref name="component"/></column>
+                        <column><field-ref name="stepCount"/></column>
+                        <column><field-ref name="laneCount"/></column>
+                        <column><field-ref name="stateText"/></column>
+                    </columns>
+                    <columns type="mobile">
+                        <column><field-ref name="title"/><field-ref name="size"/></column>
+                        <column><field-ref name="component"/><field-ref name="stateText"/></column>
+                    </columns>
+                </form-list>
+            </widgets></section>
+        </widgets></section>
+
+        <!-- the story chosen -->
+        <section name="StoryNotAvailable" condition="mayMake &amp;&amp; component &amp;&amp; story &amp;&amp; !picked"><widgets>
+            <label text="New map from a process story" type="h5"/>
+            <label text="${read?.refusal || ec.l10n.localize('This process story is not available.')}" type="p"/>
+            <link url="." text="Choose another story" link-type="anchor" parameter-map="{component:null, story:null}"/>
+        </widgets></section>
+        <section name="StorySection" condition="picked"><widgets>
+            <container style="row items-center q-col-gutter-sm q-mb-sm">
+                <container style="col-12 col-md"><label text="${picked.title}" type="h5"/></container>
+                <container style="col-12 col-md-auto">
+                    <link url="." text="Choose another story" link-type="anchor-button" icon="sym_o_arrow_back" parameter-map="{component:null, story:null}"/>
+                </container>
+            </container>
+            <label type="p" style="m-muted" text="Process story of ${picked.component} · Steps: ${picked.stepCount} · Lanes: ${picked.laneCount}"/>
+            <label text="${picked.description}" type="p" condition="picked.description"/>
+
+            <section name="NotReadySection" condition="!picked.ready"><widgets>
+                <label text="${picked.refusalText}" type="p" style="text-warning"/>
+                <section name="DetailedStoriesSection" condition="detailRows.length"><widgets>
+                    <container-box>
+                        <box-header title="Its detailed stories"/>
+                        <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/FlowMaps#e7h3c -->
+                            <form-list name="DetailedStories" list="detailRows" skip-form="true" paginate="false">
+                                <field name="title"><default-field title="Process story">
+                                    <link url="." text="${title}" link-type="anchor" condition="loaded" parameter-map="{component:component, story:story}"/>
+                                    <label text="${title}" condition="!loaded"/>
+                                </default-field></field>
+                                <field name="component"><default-field title="Component"><display/></default-field></field>
+                                <columns type="mobile"><column><field-ref name="title"/></column><column><field-ref name="component"/></column></columns>
+                            </form-list>
+                        </box-body-nopad>
+                    </container-box>
+                </widgets></section>
+            </widgets></section>
+
+            <section name="ReadySection" condition="picked.ready"><widgets>
+                <container-box>
+                    <box-header title="New map"/>
+                    <box-body>
+                        <label type="p" style="m-muted" text="The map is yours to change. It records the story it was made from; a later change of the story leaves the map as it is."/>
+                        <!-- hemp: mr-boss:outline/FlowMaps#e4t9w -->
+                        <form-single name="NewMap" transition="createMap" map="mapValues">
+                            <field name="component"><default-field><hidden/></default-field></field>
+                            <field name="story"><default-field><hidden/></default-field></field>
+                            <field name="storyHash"><default-field><hidden/></default-field></field>
+                            <field name="mapTitle"><default-field title="Name"><text-line size="50" maxlength="80"/></default-field></field>
+                            <field name="mapOrganizationPartyId"><default-field title="Organization">
+                                <drop-down><list-options list="scopeOptions" key="${value}" text="${label}"/></drop-down>
+                            </default-field></field>
+                            <field name="mapUserGroupId"><default-field title="Share with" tooltip="One of your groups; its members who see the organization read the map. Empty keeps it private.">
+                                <drop-down allow-empty="true"><list-options list="groupOptions" key="${value}" text="${label}"/></drop-down>
+                            </default-field></field>
+                            <field name="make"><default-field><submit text="Make map"/></default-field></field>
+                            <field-layout><field-row-big><field-ref name="mapTitle"/><field-ref name="mapOrganizationPartyId"/>
+                                <field-ref name="mapUserGroupId"/><field-ref name="make"/></field-row-big></field-layout>
+                        </form-single>
+                    </box-body>
+                </container-box>
+                <container-box>
+                    <box-header title="As a map"/>
+                    <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FlowMaps#e9n5x -->
+                        <form-list name="StorySteps" list="stepRows" skip-form="true" paginate="false" views="lanes,list">
+                            <view-lanes lane-field="laneId" lane-order="${laneRows.map(lane =&gt; lane.laneId)}" lane-labels="${laneTitles}" card-title-field="title"
+                                    card-fields="sentence" next-field="arrows" key-fields="stepId"/>
+                            <field name="stepId"><default-field><hidden/></default-field></field>
+                            <field name="position"><default-field title="#"><display/></default-field></field>
+                            <field name="title"><default-field title="Step"><display/></default-field></field>
+                            <field name="laneTitle"><default-field title="Lane"><display/></default-field></field>
+                            <field name="description"><default-field title="What happens"><display/></default-field></field>
+                            <field name="nextText"><default-field title="Leads to"><display/></default-field></field>
+                            <!-- a card's line, with no title of its own -->
+                            <field name="sentence" from="description"><default-field title=""><display/></default-field></field>
+                            <columns>
+                                <column><field-ref name="position"/></column>
+                                <column><field-ref name="laneTitle"/></column>
+                                <column><field-ref name="title"/></column>
+                                <column><field-ref name="description"/></column>
+                                <column><field-ref name="nextText"/></column>
+                            </columns>
+                            <columns type="mobile">
+                                <column><field-ref name="title"/><field-ref name="laneTitle"/></column>
+                                <column><field-ref name="description"/></column>
+                            </columns>
+                        </form-list>
+                    </box-body-nopad>
+                </container-box>
+            </widgets></section>
+        </widgets></section>
+    </widgets>
+</screen>

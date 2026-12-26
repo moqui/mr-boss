@@ -6,8 +6,9 @@
 // step as information, with no link, nothing run and the markup as text (FlowMap's one qvt render, its XML widgets); a link and a count are answered only
 // to a viewer who reads their owner's list; a step is moved to a place and given or relieved of an arrow at the version read,
 // one version each, within the map's limits and on the editor's own map alone (with FlowMapEditor's one qvt render); and a step's procedure is a Knowledge page its viewer reads, ProcessStory serving
-// Knowledge only to a user whose own grants open it (on the demo's Returns policy page). The
-// "usable when" scenario is the acceptance InsightsFlowMapsUsable.
+// Knowledge only to a user whose own grants open it (on the demo's Returns policy page); an arrow keeps its condition; a flow
+// editor makes a map from a process story (mr-boss' own, by its name, with NewFromStory's one qvt render), and none from one over
+// a map's limits. The "usable when" scenario is the acceptance InsightsFlowMapsUsable.
 // Run: ./moq test mr-boss --spec InsightsFlowMaps
 const lib = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page, screenRefusal} = lib
@@ -610,5 +611,173 @@ feature("an arrow is one step more or less that a step leads to, and the drawn m
         rendered.output.includes("Check stock")
         large.applied == true
         over.reasonCode == "MAP_TOO_LARGE"
+    }
+})
+
+feature("an arrow's condition is kept with the arrow, drawn with it, and goes with it", {
+    when() {
+        const arrow = (linkAction, stepId, nextStepId, nextCondition) =>
+            asUser(users.flow, () =>
+                invoke(F + "store#MapStep", {
+                    definitionId: copyId,
+                    expectedVersion: stored(copyId).version,
+                    stepId,
+                    linkAction,
+                    nextStepId,
+                    nextCondition
+                })
+            )
+        const next = () => stepOf(stored(copyId).body, "s2")
+        const read = () => stepOf(asUser(users.flow, () => invoke(F + "get#Map", {definitionId: copyId, counts: "N"})), "s2")
+        const added = arrow("add", "s2", "s9", "If it is damaged")
+        const drawn = read()
+        const afterAdd = next()
+        const renamed = arrow("update", "s2", "s9", "If it is lost")
+        const afterRename = next()
+        const cleared = arrow("update", "s2", "s9", "")
+        const afterClear = next()
+        arrow("update", "s2", "s9", "If it is lost")
+        const noArrow = arrow("update", "s2", "s20", "If it is late")
+        const tooLong = arrow("update", "s2", "s9", "x".repeat(81))
+        const removed = arrow("remove", "s2", "s9")
+        return {added, drawn, afterAdd, renamed, afterRename, cleared, afterClear, noArrow, tooLong, removed, afterRemove: next()}
+    },
+    then({added, drawn, afterAdd, renamed, afterRename, cleared, afterClear, noArrow, tooLong, removed, afterRemove}) {
+        added.applied == true
+        // s2 led to the next step of its lane, and still does, without a condition
+        afterAdd.next.join(",") == "s3,s9"
+        JSON.stringify(afterAdd.conditions) == '{"s9":"If it is damaged"}'
+        drawn.arrows.map(arrow => [arrow.id, arrow.label, arrow.style].filter(Boolean).join(" ")).join("; ") ==
+            "s3; s9 If it is damaged dotted"
+        drawn.nextText == "Step 3, Step 9 (If it is damaged)"
+        renamed.applied == true
+        afterRename.conditions.s9 == "If it is lost"
+        cleared.applied == true
+        afterClear.conditions == null
+        afterClear.next.join(",") == "s3,s9"
+        noArrow.reasonCode == "LINK_UNAVAILABLE"
+        tooLong.reasonCode == "TEXT_TOO_LONG"
+        removed.applied == true
+        afterRemove.next.join(",") == "s3"
+        afterRemove.conditions == null
+    }
+})
+
+feature("a flow editor makes a map from a process story, a copy that says which one; a reader and a story too large make none", {
+    when() {
+        const component = "mr-boss"
+        const own = action => asUser(users.flow, action)
+        const list = own(() => invoke(F + "find#ProcessStories", {component, text: "bring the figures of all apps"}))
+        const large = own(() => invoke(F + "find#ProcessStories", {component, text: "each in the apps of their role"})).stories.find(row => row.story === "RunSuite") || {}
+        const read = own(() => invoke(F + "get#ProcessStory", {component, story: "BuildInsights"}))
+        const input = extra =>
+            Object.assign(
+                {component, story: "BuildInsights", storyHash: read.story.hash, organizationPartyId: ids.organizationId, title: "How we use figures"},
+                extra
+            )
+        const make = extra => own(() => invoke(F + "create#MapFromStory", input(extra)))
+        const made = make({})
+        const refusedSize = make({story: "RunSuite", storyHash: null})
+        return {
+            list,
+            large,
+            read,
+            made,
+            saved: made.applied ? stored(made.definitionId) : null,
+            shown: made.applied ? own(() => invoke(F + "get#Map", {definitionId: made.definitionId, counts: "N"})) : {},
+            tooLarge: own(() => invoke(F + "get#ProcessStory", {component, story: "RunSuite"})),
+            refusedSize,
+            changed: make({storyHash: "0".repeat(64)}),
+            unknown: make({story: "NoSuchStory", storyHash: null}),
+            noOrganization: make({organizationPartyId: null}),
+            otherOrganization: make({organizationPartyId: ids.otherOrganizationId}),
+            readerList: asUser(users.reader, () => refusal(F + "find#ProcessStories", {component})),
+            readerRead: asUser(users.reader, () => refusal(F + "get#ProcessStory", {component, story: "BuildInsights"})),
+            readerMake: asUser(users.reader, () => refusal(F + "create#MapFromStory", input({}))),
+            rendered: own(() => page("Flows/NewFromStory", {component, story: "BuildInsights"}))
+        }
+    },
+    then(found) {
+        const {list, large, read, made, saved, shown, tooLarge, refusedSize, changed, unknown, noOrganization} = found
+        const {otherOrganization, readerList, readerRead, readerMake, rendered} = found
+        list.stories.map(row => row.story).join(",") == "BuildInsights"
+        list.stories[0].ready == true
+        list.stories[0].stepCount == read.steps.length
+        large.ready == false
+        large.laneCount > 12
+        read.story.ready == true
+        read.lanes.length == list.stories[0].laneCount
+        made.applied == true
+        // the map is what was shown: its lanes, and its steps in order, each with an arrow to the next, the last one ending the flow
+        saved.body.lanes.map(lane => lane.title).join("|") == read.lanes.map(lane => lane.title).join("|")
+        saved.body.steps.map(step => step.title).join("|") == read.steps.map(step => step.title).join("|")
+        saved.body.steps.map(step => step.stepId).join("|") == read.steps.map(step => step.stepId).join("|")
+        saved.body.steps.every(step => step.title.length <= 80 && step.description.length > step.title.length)
+        saved.body.steps.map(step => (step.next || []).join()).join("|") ==
+            saved.body.steps.slice(1).map(step => step.stepId).concat("").join("|")
+        saved.body.steps[saved.body.steps.length - 1].ends == true
+        saved.ownerId == "BOSS_INS_FLOW"
+        saved.group == null
+        saved.body.organizationPartyId == "ORG_ZIZI_RETAIL"
+        // where it came from, and what was read
+        saved.body.sourceStory.component == "mr-boss"
+        saved.body.sourceStory.story == "BuildInsights"
+        saved.body.sourceStory.hash == read.story.hash
+        shown.map.title == "How we use figures"
+        shown.map.sourceText == "Made from the process story " + saved.body.sourceStory.title + " (mr-boss)"
+        shown.map.canEdit == true
+        shown.problemCount == 0
+        tooLarge.story.ready == false
+        tooLarge.story.refusalText.includes(large.laneCount + " lanes")
+        tooLarge.steps.length == 0
+        tooLarge.detailedStories.length > 0
+        refusedSize.applied == false
+        refusedSize.reasonCode == "STORY_TOO_LARGE"
+        refusedSize.reason == tooLarge.story.refusalText
+        changed.reasonCode == "STORY_CHANGED"
+        unknown.reasonCode == "STORY_UNAVAILABLE"
+        noOrganization.reasonCode == "ORGANIZATION_REQUIRED"
+        otherOrganization.reasonCode == "ORGANIZATION_UNAVAILABLE"
+        readerList.includes("FLOW_EDIT_REQUIRED")
+        readerRead.includes("FLOW_EDIT_REQUIRED")
+        readerMake.includes("not authorized for AT_SERVICE [" + F + "create#MapFromStory]")
+        rendered.status == 200
+        rendered.errors.join(" | ") == ""
+        rendered.output.includes("Make map")
+        rendered.output.includes(read.steps[0].title)
+    }
+})
+
+feature("an alternate flow of a story is a dotted arrow with its condition and one back; a long action is cut at a word", {
+    when() {
+        const step = (stepId, extra) =>
+            Object.assign({stepId, laneId: "a:Packer", condition: "", action: stepId, sentence: "Packer " + stepId + ".", period: "", alternate: false, leadsTo: []}, extra)
+        const lead = (key, alternate = false) => ({key, alternate})
+        const long = "counts every item of the shipment against the packing list and puts each of them in the box"
+        return ec.resource.script("component://mr-boss/service/ironstone/insights/FlowMaps.js").storyAsMap({
+            title: "Packing",
+            lanes: [
+                {laneId: "a:Packer", title: "Packer (a)"},
+                {laneId: "b:Packer", title: "Packer (b)"}
+            ],
+            steps: [
+                step("count", {action: long, sentence: "Packer " + long + ".", leadsTo: [lead("ship"), lead("report", true)]}),
+                step("report", {laneId: "b:Packer", condition: "If an item is damaged", alternate: true, leadsTo: [lead("ship", true)]}),
+                step("ship", {detail: {component: "mr-mantle", story: "Ship", title: "Shipper ships", loaded: true}, period: "each evening"})
+            ]
+        })
+    },
+    then({lanes, steps}) {
+        lanes.map(lane => lane.title).join("|") == "Packer (a)|Packer (b)"
+        lanes[0].laneId != lanes[1].laneId
+        steps[1].laneId == lanes[1].laneId
+        steps[0].title == "Counts every item of the shipment against the packing list and puts each of…"
+        steps[0].description == "Packer counts every item of the shipment against the packing list and puts each of them in the box."
+        steps[0].next.join(",") == "ship,report"
+        JSON.stringify(steps[0].conditions) == '{"report":"If an item is damaged"}'
+        steps[1].next.join(",") == "ship"
+        JSON.stringify(steps[1].conditions) == "{}"
+        steps[2].description == "Packer ship. Period: each evening. In detail: the process story Shipper ships (mr-mantle)."
+        steps[2].ends == true
     }
 })

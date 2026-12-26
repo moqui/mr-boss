@@ -82,7 +82,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/FlowMapEditor#ew4mp -->
     <transition name="linkStep" method="post">
         <service-call name="ironstone.insights.FlowMapServices.store#MapStep" out-map="saved" in-map="{definitionId:definitionId,
-                expectedVersion:expectedVersion, stepId:stepId, linkAction:linkAction, nextStepId:nextStepId}"/>
+                expectedVersion:expectedVersion, stepId:stepId, linkAction:linkAction, nextStepId:nextStepId,
+                nextCondition:nextCondition}"/>
         <actions><if condition="!saved.applied"><script>ec.message.addError(saved.reason)</script></if></actions>
         <default-response url="."><parameter name="definitionId"/></default-response>
     </transition>
@@ -244,7 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-toolbar>
                 <box-body>
                     <label text="Add a lane first, then its steps." type="p" style="m-muted" condition="!laneRows.length"/>
-                    <label text="Drag a step to another lane or place, or from its handle to another step for an arrow; the step's menu does the same. Click an arrow to remove it. Each change is a version of the map."
+                    <label text="Drag a step to another lane or place, or from its handle to another step for an arrow; the step's menu does the same. Click an arrow to name or remove it: a name is the condition it is followed on, and draws it dotted. Each change is a version of the map."
                             type="p" style="m-muted" condition="canEdit &amp;&amp; stepRows.length &amp;&amp; sri.getRenderMode() === 'qvt'"/>
                 </box-body>
                 <box-body-nopad>
@@ -255,8 +256,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <hidden-parameters><parameter name="definitionId"/><parameter name="expectedVersion"/></hidden-parameters>
                                 <!-- hemp: mr-boss:outline/FlowMapEditor#ew4mp -->
                                 <view-lanes lane-field="laneId" lane-order="${laneRows.map(lane =&gt; lane.laneId)}" lane-labels="${laneTitles}" card-title-field="title"
-                                        card-fields="opensText,problemText,remove" next-field="nextIds" key-fields="stepId"
-                                        transition="placeStep" link-transition="linkStep" link-parameter-name="nextStepId" create-transition="createStep"
+                                        card-fields="opensText,problemText,remove" next-field="arrows" key-fields="stepId"
+                                        transition="placeStep" link-transition="linkStep" link-parameter-name="nextStepId" link-label-name="nextCondition"
+                                        create-transition="createStep"
                                         move-condition="canEdit"/>
                                 <field name="stepId"><default-field><hidden/></default-field></field>
                                 <field name="sequenceNum"><default-field title="#"><display/></default-field></field>

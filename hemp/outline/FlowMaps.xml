@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/FlowMap.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/FlowMaps.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/NewFromStory.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/ProcessStory.xml"/>
     <section id="s7wi4" title="Business flows">
         <element id="ea5pq" kind="label" label="Flow map">
@@ -65,6 +66,37 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMap.xml#copyMap:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#copyMap:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#deleteMap:post"/>
+        </element>
+    </section>
+    <section id="s8k2m" title="New from a process story">
+        <element id="e2r6d" kind="table" label="Process stories">
+            <shows>the stories the applications come with, each with how many steps and lanes it has</shows>
+            <interaction>found by title or component; one chosen</interaction>
+            <response>for those who may edit flow maps; one too large for a map says so, and a server without stories
+                says why there are none</response>
+            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#StoryFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#Stories"/>
+        </element>
+        <element id="e7h3c" kind="table" label="Its detailed stories">
+            <shows>for a story too large for a map, those that tell its steps in detail</shows>
+            <interaction>one chosen in its place</interaction>
+            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#DetailedStories"/>
+        </element>
+        <element id="e9n5x" kind="table" label="As a map">
+            <shows>a lane for each actor who comes first in a step, the steps in order with their arrows, before
+                anything is made</shows>
+            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#StorySteps"/>
+        </element>
+        <element id="e4t9w" kind="form" label="New map">
+            <interaction>a name, the organization, and a group to share it with</interaction>
+            <response>an own map that says which story it was made from and does not follow its later changes</response>
+            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="target" ref="outline/FlowMapEditor"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#NewMap"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#createMap:post"/>
         </element>
     </section>
 </screen-outline>
