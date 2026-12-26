@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- StatusCategories (design-customer-service §9 StatusCategories CaseStatusMap and CaseTransitionPolicy;
     impl-customer-service P2): the workflow's statuses with the agent's and the customer's labels and their categories, and
     the moves it allows (ironstone.customerservice.ConfigurationServices.get#ServiceSettings), drawn as the statuses in order with an
-    arrow for each move (view-lanes) and as lists, each edited from now over
+    arrow for each move (view-lanes) and as lists, each edited from now (a move in the dialog StatusCategories/Move.xml, which an arrow
+    opens too: a new one is made when its needs are saved, since agents could make it without them until then) over
     mantle.request.SupportCaseServices.save#CaseStatusMapping and save#CaseWorkflow. Workflows are shared settings, as
     status flows are, so an administrator limited to one of several organizations reads them only. -->
 <!-- hemp: mr-boss:outline/CaseTypes -->
@@ -43,17 +44,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId,
                         resolutionRequired:(resolutionRequired || 'N'), reasonRequired:(reasonRequired || 'N'),
                         manageRequired:(manageRequired || 'N'), end:(end === 'Y')}"/>
-            <message type="success">Saved the move</message>
-        </actions>
-        <default-response url="."><parameter name="organizationPartyId"/></default-response>
-        <error-response url="."/>
-    </transition>
-    <!-- an arrow of the drawing (view-lanes): linkAction add starts a move that needs nothing, remove ends it -->
-    <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
-    <transition name="linkMove" method="post">
-        <actions>
-            <service-call name="mantle.request.SupportCaseServices.save#CaseWorkflow"
-                    in-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId, end:(linkAction === 'remove')}"/>
             <message type="success">Saved the move</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -155,8 +145,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Flow"/>
                     <box-body>
                         <label type="p" style="m-muted" text="An arrow is a move, with what it needs beside it."/>
-                        <label type="p" style="m-muted" condition="cfg.canChangeWorkflows"
-                                text="Only a move that the Default flow has for requests can be added. One drawn here needs nothing: Edit it under Moves to ask for a resolution, a reason or a manager."/>
+                        <!-- the terminal draws no arrows: a move is added and changed under Moves -->
+                        <label type="p" style="m-muted" condition="cfg.canChangeWorkflows &amp;&amp; sri.getRenderMode() !== 'tui'"
+                                text="Draw an arrow to add a move: it is made when you save what it needs. Only a move that the Default flow has for requests can be added. To change or remove one, click its arrow, or open Arrows in the menu of its status."/>
                         <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
                         <form-list name="CaseFlow" list="flowStatuses" skip-form="true" paginate="false" views="lanes,list">
                             <hidden-parameters>
@@ -166,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="statusText"><default-field title="Status"><display/></default-field></field>
                             <field name="categoryText"><default-field title="Category"><display/></default-field></field>
                             <field name="moves" from="moveText"><default-field title="Moves to"><display/></default-field></field>
-                            <view-lanes card-title-field="agentLabel" card-fields="statusText,categoryText" next-field="next" key-fields="statusId" link-transition="linkMove"
+                            <view-lanes card-title-field="agentLabel" card-fields="statusText,categoryText" next-field="next" key-fields="statusId" link-screen="Move"
                                     link-parameter-name="toStatusId" move-condition="cfg.canChangeWorkflows"/>
                         </form-list>
                     </box-body>
@@ -174,34 +165,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Moves"/>
                     <box-toolbar>
-                        <container-dialog id="NewMove" button-text="Add move" icon="sym_o_add" width="560" title="Add a move"
-                                condition="cfg.canChangeWorkflows">
-                            <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
-                            <form-single name="NewMoveForm" transition="saveMove" map="{caseWorkflowId:caseWorkflowId, organizationPartyId:cfgOrganizationPartyId}">
-                                <field name="caseWorkflowId"><default-field><hidden/></default-field></field>
-                                <field name="organizationPartyId"><default-field><hidden/></default-field></field>
-                                <field name="statusId">
-                                    <default-field title="From">
-                                        <drop-down><list-options list="mappings" key="${statusId}" text="${agentLabel}"/></drop-down>
-                                    </default-field>
-                                </field>
-                                <field name="toStatusId">
-                                    <default-field title="To">
-                                        <drop-down><list-options list="mappings" key="${statusId}" text="${agentLabel}"/></drop-down>
-                                    </default-field>
-                                </field>
-                                <field name="resolutionRequired">
-                                    <default-field title="Needs a resolution"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field>
-                                </field>
-                                <field name="reasonRequired">
-                                    <default-field title="Needs a reason"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field>
-                                </field>
-                                <field name="manageRequired">
-                                    <default-field title="Managers only"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field>
-                                </field>
-                                <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
-                            </form-single>
-                        </container-dialog>
+                        <dynamic-dialog id="NewMove" button-text="Add move" icon="sym_o_add" transition="Move" width="560" title="Add a move"
+                                condition="cfg.canChangeWorkflows" parameter-map="{caseWorkflowId:caseWorkflowId, organizationPartyId:cfgOrganizationPartyId}"/>
                     </box-toolbar>
                     <box-body-nopad>
                         <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
@@ -211,28 +176,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="needsText"><default-field title="Needs"><display/></default-field></field>
                             <field name="actions">
                                 <default-field title="">
-                                    <container-dialog id="EditMove_${statusId}_${toStatusId}" button-text="Edit" icon="sym_o_edit" width="560"
-                                            title="${fromText} to ${toText}" condition="cfg.canChangeWorkflows">
-                                        <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
-                                        <form-single name="EditMoveForm" transition="saveMove"
-                                                map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId, resolutionRequired:resolutionRequired,
-                                                    reasonRequired:reasonRequired, manageRequired:manageRequired, organizationPartyId:cfgOrganizationPartyId}">
-                                            <field name="caseWorkflowId"><default-field><hidden/></default-field></field>
-                                            <field name="statusId"><default-field><hidden/></default-field></field>
-                                            <field name="toStatusId"><default-field><hidden/></default-field></field>
-                                            <field name="organizationPartyId"><default-field><hidden/></default-field></field>
-                                            <field name="resolutionRequired">
-                                                <default-field title="Needs a resolution"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field>
-                                            </field>
-                                            <field name="reasonRequired">
-                                                <default-field title="Needs a reason"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field>
-                                            </field>
-                                            <field name="manageRequired">
-                                                <default-field title="Managers only"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field>
-                                            </field>
-                                            <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
-                                        </form-single>
-                                    </container-dialog>
+                                    <dynamic-dialog id="EditMove_${statusId}_${toStatusId}" button-text="Edit" icon="sym_o_edit" transition="Move" width="560"
+                                            title="${fromText} to ${toText}" condition="cfg.canChangeWorkflows"
+                                            parameter-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId, organizationPartyId:cfgOrganizationPartyId}"/>
                                     <link url="saveMove" text="Remove" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
                                             condition="cfg.canChangeWorkflows"
                                             parameter-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId, end:'Y',

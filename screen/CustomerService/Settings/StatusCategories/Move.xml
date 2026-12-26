@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- A move of a case workflow (design-customer-service §9 StatusCategories CaseTransitionPolicy), the dialog of Add move, of Edit in
+    Moves and of an arrow of Flow (view-lanes link-screen): from and to (chosen for one of Add move), and what it needs. An arrow's
+    has Remove too, since the drawing has none of its own. Saved from now by the page's saveMove. -->
+<!-- hemp: mr-boss:outline/CaseTypes -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Move" default-menu-include="false">
+    <parameter name="organizationPartyId"/>
+    <parameter name="caseWorkflowId"/>
+    <parameter name="statusId"/>
+    <parameter name="toStatusId"/>
+    <!-- add or update, from an arrow; none from the list -->
+    <parameter name="linkAction"/>
+
+    <actions>
+        <service-call name="ironstone.customerservice.ConfigurationServices.get#ServiceSettings" out-map="settingsOut" transaction="force-new"
+                ignore-error="true" in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId, caseWorkflowId:caseWorkflowId}"/>
+        <script><![CDATA[
+            ec.message.clearErrors()
+            const cfg = settingsOut?.settings
+            mayChange = !!cfg?.canChangeWorkflows
+            statusOptions = Array.from(cfg?.mappings || [])
+            isNew = !statusId || !toStatusId
+            const made = Array.from(cfg?.transitions || []).find((move) => move.statusId === statusId && move.toStatusId === toStatusId)
+            isMade = !!made
+            // the agents' names, as the drawing and the dialog's title have them
+            const nameOf = (id) => statusOptions.find((row) => row.statusId === id)?.agentLabel || id
+            fromText = nameOf(statusId)
+            toText = nameOf(toStatusId)
+            // a move that requests do not have, which the save would refuse: said before it is filled in
+            isMissing = !isNew && !isMade && ec.entity.find('moqui.basic.StatusFlowTransition').condition({statusFlowId: 'Default', statusId, toStatusId}).count() === 0
+            moveValue = {caseWorkflowId: cfg?.caseWorkflowId, organizationPartyId: cfg?.organizationPartyId, statusId, toStatusId, resolutionRequired: made?.resolutionRequired || 'N',
+                reasonRequired: made?.reasonRequired || 'N', manageRequired: made?.manageRequired || 'N'}
+        ]]></script>
+    </actions>
+    <widgets>
+        <label type="p" text="The case workflow is not yours to change." condition="!mayChange"/>
+        <label type="p" text="The Default flow has no move from ${fromText} to ${toText} for requests, so it cannot be added." condition="mayChange &amp;&amp; isMissing"/>
+        <section name="MoveSection" condition="mayChange &amp;&amp; !isMissing"><widgets>
+            <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
+            <form-single name="CaseMove" transition="../saveMove" map="moveValue">
+                <field name="caseWorkflowId"><default-field><hidden/></default-field></field>
+                <field name="organizationPartyId"><default-field><hidden/></default-field></field>
+                <field name="statusId"><conditional-field condition="isNew" title="From">
+                    <drop-down required-manual-select="true"><list-options list="statusOptions" key="${statusId}" text="${agentLabel}"/></drop-down></conditional-field><default-field><hidden/></default-field></field>
+                <field name="toStatusId"><conditional-field condition="isNew" title="To">
+                    <drop-down required-manual-select="true"><list-options list="statusOptions" key="${statusId}" text="${agentLabel}"/></drop-down></conditional-field><default-field><hidden/></default-field></field>
+                <field name="resolutionRequired"><default-field title="Needs a resolution"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field></field>
+                <field name="reasonRequired"><default-field title="Needs a reason"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field></field>
+                <field name="manageRequired"><default-field title="Managers only"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field></field>
+                <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
+            </form-single>
+            <link url="../saveMove" text="Remove" icon="sym_o_block" link-type="hidden-form" btn-type="danger" condition="isMade &amp;&amp; linkAction"
+                    parameter-map="{caseWorkflowId:moveValue.caseWorkflowId, organizationPartyId:moveValue.organizationPartyId, statusId:statusId, toStatusId:toStatusId, end:'Y'}"
+                    confirmation="Remove the move from ${fromText} to ${toText}?"/>
+        </widgets></section>
+    </widgets>
+</screen>
