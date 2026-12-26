@@ -74,7 +74,8 @@ identity operators are told some days before (two weeks, unless your administrat
 officer of its own, those of the organization above it. To keep the person on, hire them again from the end date; to let the
 account go on for another reason, record a separation for that same date with **Close their account** unticked. While a
 separation of a fixed term waits for approval, the account stays open. Someone who then works for another of your organizations,
-or goes on as a contractor of this one, keeps the account.
+or goes on as a contractor of this one, keeps the account. What belongs to this employer is still handed on when they work for
+another one: its identity operators are told, and the employee page says to HR, beside the employment, which kinds of things wait.
 
 The account closes by itself only for a term set here, and only after that notice. An employment ended in Admin, or imported with
 an end date, closes nothing by itself: record a separation. When a term whose closing was set already is ended in Admin instead,

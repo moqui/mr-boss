@@ -91,6 +91,11 @@ only edit the calendar sees nothing of it. A link that a program made shows here
 When a calendar is handed to a new owner, as after someone leaves, its link ends. The new owner can make a new one and send
 it to those who used the old one.
 
+The links of your own calendars also end when your account is closed for good: when it is disabled, or its end date comes. A lock
+for a while after wrong passwords ends nothing. Someone else who manages your calendar then sees no link and cannot make one, until
+the calendar is handed to a new owner. If the account opens again, make new links. The link of an organization's calendar goes on,
+whoever made it.
+
 ### With Assist
 
 Assist works this calendar with you: ask what is on, when three people and a room are free for an hour, or to make,

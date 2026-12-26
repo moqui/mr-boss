@@ -109,7 +109,8 @@ feature("LifecycleDetail shows the request and its steps, with Transfer on the w
         output.includes("Left Retail")
         output.includes("Account disabled") && output.includes("Shared drives: Leaver handbook")
         output.includes("Waiting for a new owner")
-        output.includes("Transfer")
+        // with a reason for the operator to give
+        output.split("'moquiFormName':'TransferOwnership'")[1].split("}")[0].includes("'reason':''")
     }
 })
 
