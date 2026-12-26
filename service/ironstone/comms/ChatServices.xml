@@ -117,13 +117,13 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="chatRoomId"/>
             <parameter name="eventSeq" type="Integer"/>
-            <parameter name="emailMessageId"><description>Sales P5: a mail message, for kind lead (Mail's message-actions); P8 quoteRequest too</description></parameter>
+            <parameter name="emailMessageId"><description>Sales P5: a mail message, for kind lead (Mail's message-actions); P8 quoteRequest too, and case</description></parameter>
             <parameter name="communicationEventId"><description>Sales P5: an internal message, for kind lead; P8 quoteRequest too</description></parameter>
             <parameter name="kind" required="true"><description>lead (Sales P5, "Create lead": the sender's inquiry as a lead of
                 the user's, from a chat, mail or internal message, ironstone.sales.ContextServices.create#LeadFromMessage), quoteRequest
                 (Sales P8, "Create RFQ": a request for quote of the user's from a chat, mail or internal message,
                 ironstone.sales.ContextServices.create#QuoteRequestFromMessage), task, request, event or case (Customer Service P6: a case for
-                the customer who sent it, ironstone.customerservice.ChannelServices.create#CaseFromMessage), or claimLine (People
+                the customer who sent it, from a chat message or a mail, ironstone.customerservice.ChannelServices.create#CaseFromMessage), or claimLine (People
                 P15, "Add to my claim": the caller's own message as a draft line of their expense claim,
                 mantle.humanres.ExpenseServices.create#ClaimLineFromChat), or application (People P16, "Create application": the
                 sender's job application to the room's opening or a named plus tag, a recruiter's,
@@ -162,11 +162,13 @@ along with this software (see the LICENSE.md file). If not, see
                 roomRecordLinked = false
                 return
             }
-            // the other kinds are a chat message's
-            if (!chatRoomId || eventSeq == null) { ec.message.addError(ec.l10n.localize('Which chat message?')); return }
+            // the other kinds are a chat message's, and a case a mail's too
+            const mailCase = kind === 'case' && emailMessageId
+            if (!mailCase && (!chatRoomId || eventSeq == null)) { ec.message.addError(ec.l10n.localize('Which chat message?')); return }
             if (kind === 'case') {
-                const made = ec.service.sync().name('ironstone.customerservice.ChannelServices.create#CaseFromMessage').parameters({appRoot: 'CustomerService',
-                    kind: 'chat', chatRoomId: chatRoomId, eventSeq: eventSeq}).call()
+                const made = ec.service.sync().name('ironstone.customerservice.ChannelServices.create#CaseFromMessage').parameters(mailCase
+                    ? {appRoot: 'CustomerService', kind: 'email', emailMessageId: emailMessageId}
+                    : {appRoot: 'CustomerService', kind: 'chat', chatRoomId: chatRoomId, eventSeq: eventSeq}).call()
                 if (ec.message.hasError()) return
                 recordEntityName = made.recordEntityName
                 recordId = made.recordId

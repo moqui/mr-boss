@@ -29,6 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="contactOrganization" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactInfoStore" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactInfoPurpose" location="component://mr-boss/template/ContactRecord.xml"/>
+    <transition-include name="contactInfoRestore" location="component://mr-boss/template/ContactRecord.xml"/>
+    <transition-include name="contactPostalCity" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactRelationshipAdd" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactNote" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactAvatarUpload" location="component://mr-boss/template/ContactRecord.xml"/>

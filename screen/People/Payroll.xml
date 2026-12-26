@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     this directory: a group's run for a prepared period, its population, inputs, calculation and review, and its approval, read with
     PAYROLL_VIEW, prepared with PAYROLL_EDIT and decided with PAYROLL_APPROVE (Mantle's PayrollRunServices check them); no invoice or
     payment is made. P26: Payslips (menu 2) and PayslipDetail out of the menu, screens of this directory: an approved run's slips
-    (preview slips in this build, payroll's alone and never issued), each explained line by line, issued once final, and corrected by a
+    (preview slips, payroll's alone and never issued, unless the group is live), each explained line by line, issued once final, and corrected by a
     linked correction run, read with PAYROLL_VIEW, issued and corrected with PAYROLL_EDIT (Mantle's PayrollResultServices and
     PayrollRunServices check them); the person's own issued slips are SelfService's (MyPayslip). P28: Payroll exchange (menu 10),
     screen of this directory: an export of a period's approved inputs for an external processor, and imports of payroll history and of

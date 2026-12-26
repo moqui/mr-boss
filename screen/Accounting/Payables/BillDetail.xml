@@ -46,8 +46,13 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/SupplierBill#etjqx -->
     <transition name="requestApproval" method="post">
         <actions>
-            <service-call name="mantle.account.InvoiceServices.request#PayableApproval" in-map="context"/>
-            <message type="success">Bill ${invoiceId} sent for approval</message>
+            <service-call name="mantle.account.InvoiceServices.request#PayableApproval" in-map="context" out-map="approvalRequest"/>
+            <if condition="approvalRequest?.notifiedCount">
+                <message type="success">Bill ${invoiceId} sent for approval</message>
+                <else>
+                    <message type="warning">No one was told: nobody else who works for this organization may approve bill ${invoiceId}. Ask someone who may.</message>
+                </else>
+            </if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

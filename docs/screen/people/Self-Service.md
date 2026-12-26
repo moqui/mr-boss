@@ -41,8 +41,8 @@ preferred name and your home and mobile phones; your legal name, birth date and 
 ### Payslips
 
 **My payslips** lists your payslips once your employer issues them: pay date, period, kind (a **Correction** says so)
-and net. A payslip being prepared is never shown. Payroll here runs in preview mode, so no payslip is issued until your
-employer's payroll is live. Records from before this payroll are listed as **Historical (read only)**.
+and net. A payslip being prepared is never shown, and while your employer's payroll is in preview mode none is issued.
+Records from before this payroll are listed as **Historical (read only)**.
 
 A payslip opens with **Your pay**: each line by group with how it was worked out, then the totals (gross, deductions,
 net and the cost to your employer, which is not taken from your pay), the **Year to date**, **Original and

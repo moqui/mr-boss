@@ -26,7 +26,8 @@ be put in another until that run's payment is applied or the run is cancelled.
 The header shows the bank account (masked), the pay date and status, who approved it, and the one action the status
 calls for:
 
-- **Send for approval**: notifies the finance approvers.
+- **Send for approval**: notifies the finance approvers of the organization, or says that there is no one else to
+  tell: ask someone who may approve.
 - **Approve run**: for a finance approver, refused while a bill in the run is on hold. The person who started the run
   cannot approve it unless self approval is turned on, and then the approval is marked self-approved.
 - **Execute run**: for treasury, pays each supplier in the approved run. A pay date in the past is refused.

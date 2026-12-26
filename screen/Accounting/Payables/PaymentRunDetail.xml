@@ -50,8 +50,13 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/PaymentRun#e5945 -->
     <transition name="requestApproval" method="post">
         <actions>
-            <service-call name="mantle.account.PaymentRunServices.request#RunApproval" in-map="context"/>
-            <message type="success">Payment run ${paymentRunId} sent for approval</message>
+            <service-call name="mantle.account.PaymentRunServices.request#RunApproval" in-map="context" out-map="approvalRequest"/>
+            <if condition="approvalRequest?.notifiedCount">
+                <message type="success">Payment run ${paymentRunId} sent for approval</message>
+                <else>
+                    <message type="warning">No one was told: nobody else who works for this organization may approve payment run ${paymentRunId}. Ask someone who may.</message>
+                </else>
+            </if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

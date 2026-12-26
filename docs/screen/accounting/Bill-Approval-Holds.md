@@ -26,6 +26,8 @@ The header shows the supplier's reference, the bill and due dates, the payment t
 action that follows the status:
 
 - **Send for approval** on an incoming bill: it becomes received and the finance approvers are notified.
+  With no one else in the organization who may approve it, the page says that no one was told: the bill waits, so ask
+  someone who may.
 - **Approve bill** on a received bill, for a finance approver: the bill is approved for payment.
 
 Place hold sits beside it. More holds Print, Download PDF, Edit bill, Cancel bill (with a reason), Allocate landed cost

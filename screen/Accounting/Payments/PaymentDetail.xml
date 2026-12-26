@@ -44,8 +44,13 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="requestPaymentApproval" method="post">
         <actions>
             <service-call name="mantle.account.PaymentServices.request#PaymentApproval"
-                    in-map="{paymentId:paymentId, organizationPartyId:organizationPartyId}"/>
-            <message type="success">Asked for the approval of payment ${paymentId}</message>
+                    in-map="{paymentId:paymentId, organizationPartyId:organizationPartyId}" out-map="approvalRequest"/>
+            <if condition="approvalRequest?.notifiedCount">
+                <message type="success">Asked for the approval of payment ${paymentId}</message>
+                <else>
+                    <message type="warning">No one was told: nobody else who works for this organization may approve payment ${paymentId}. Ask someone who may.</message>
+                </else>
+            </if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

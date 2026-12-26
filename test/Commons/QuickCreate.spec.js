@@ -85,6 +85,24 @@ feature("a task on the record in context, assigned to john.doe and due on the da
     },
 })
 
+feature("More options makes the #label and opens it; Create stays on the page", {
+    where: [
+        { label: "task", transition: "createTask", fields: { workEffortName: "Book the van" }, opens: json => "workEffortId=" + json.workEffortId },
+        { label: "event", transition: "createEvent", fields: { workEffortName: "Van day", estimatedStartDate: "2026-11-03 09:00", estimatedCompletionDate: "2026-11-03 10:00" },
+          opens: json => "workEffortId=" + json.workEffortId },
+        { label: "note", transition: "createNote", fields: { title: "Van", noteText: "Keys are at the desk" }, opens: json => json.wikiPageId },
+        { label: "contact", transition: "createContact", fields: { contactName: "Van Rental" }, opens: json => "partyId=" + json.partyId },
+    ],
+    expect({ transition, fields, opens }) {
+        const opened = post(transition, Object.assign({ moreOptions: "More options" }, fields))
+        const stayed = post(transition, fields)
+        opened.errors == ""
+        opened.json.screenUrl.includes(opens(opened.json))
+        stayed.errors == ""
+        stayed.json.screenUrl == null
+    },
+})
+
 feature("an activity on the demo request: a call is a task, a meeting an event, both on the request", {
     when() {
         const callMade = post("createActivity", Object.assign({ activityType: "call", workEffortName: "Call about the calendar invoice",

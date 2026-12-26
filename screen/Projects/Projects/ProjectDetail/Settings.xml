@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- ProjectSettings (design-projects.md §4 ProjectSettings; style-guide §3.9 Settings): boxes of the project's own choices, for
     managers (BOSS_PROJECTS_MANAGERS) who manage the project: General (update#Project), Modules (the later tabs on or off), Work items (the types offered, the work item flow, the estimate unit, several sprints, new items shared with the
-    client, Fixes keywords, a request completing with its work), Code (the branch pattern, merge requests moving their items), Client access (client sign-in, repositories shared read only:
-    the settings only, enforced with impl-projects.md P10), Template and Close or delete. A value the project has not set shows
+    client, Fixes keywords, a request completing with its work), Code (the branch pattern, merge requests moving their items), Client access (client sign-in, repositories shared read only;
+    Mantle's get#ClientProjectInfo keeps to them), Template and Close or delete. A value the project has not set shows
     the organization's (get#ProjectSettings). Intake (impl-projects.md P5: the mail account and plus tag whose mail makes the
     project's requests, or work items for internal senders, through the project's email rule; the public form on or off, its link
     rotated; the triage assignee and the default request type; ironstone.projects.ProjectRequestServices get#ProjectIntake,
@@ -419,7 +419,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
 
                 <container-box><box-header title="Client access"/><box-body>
-                    <label type="p" text="What the client's contacts see when they sign in to Projects (client sign-in comes with client access; these keep the choice)." style="m-muted"/>
+                    <label type="p" text="When they may sign in to this project, the client's contacts see in Projects what it shares with them: its overview, plan and requests, and the work items marked as shared." style="m-muted"/>
                     <!-- hemp: mr-boss:outline/ProjectSettings#eilrs -->
                     <form-single name="ClientAccess" transition="saveValues" map="clientAccessValue">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>

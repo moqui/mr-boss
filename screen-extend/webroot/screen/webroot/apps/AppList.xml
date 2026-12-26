@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     trailing More group. -->
 <!-- hemp: mr-boss:outline/SuiteAppList -->
 <screen-extend>
-    <actions-extend when="append">
+    <actions-extend when="after">
         <script><![CDATA[
             appSuites.push({name: 'IronStoneBoss', title: 'IronStone BOSS', component: 'mr-boss', order: 10,
                 titlePrefix: 'IronStone ', groups: [

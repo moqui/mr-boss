@@ -159,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </conditional-field>
                                 <default-field title="Allow cost self approval">
-                                    <display text="${allowCostSelfApproval === 'true' ? 'Enabled' : 'Disabled'} (set by a holder of PRODUCT_COST_SELF_APPROVAL)"/>
+                                    <display text="${allowCostSelfApproval === 'true' ? 'Enabled' : 'Disabled'} (only who was given that right can change it)"/>
                                 </default-field>
                             </field>
                             <field name="submitButton">

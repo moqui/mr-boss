@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- People › Payroll › Pay run (design-people §8 PayRunDetail, §8.2 steps 1 to 5; style-guide §3.10 Wizard, as a detail with its
     steps; impl-people P25): one run from mantle.humanres.PayrollRunServices.get#Run (a payroll reader's): the record header (group,
-    period, pay date, kind, employer, state, the group's readiness: preview only in this build) and its four steps with their
+    period, pay date, kind, employer, state, the group's readiness: preview only or live) and its four steps with their
     progress, the step in the URL (step): Population (select#Employments: the employees the group pays in the period, each its state,
     brought in step with the group, excluded with a reason or included again; the pay date), Inputs (the period's hours for pay in
     counts from PayrollInputServices.get#Reconciliation, Prepare inputs through prepare#Inputs, HoursForPay and PayAdjustments linked),
@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     instruction; the overpayments to recover). Cancel run (P25 review): a run not approved cancelled with its reason, cancel#Run, its inputs released and the
     period free to run again. Amounts are opted out of AI, the approval's confirmation naming no net in an agent's render. Nothing here
     makes a payment; only Finalize makes the draft obligations, which Accounting approves, posts and pays, and then issues each final
-    slip's statement (the P27 review, the user's call of Nov 13, 2026). P26: an approved run's payslips linked from its header (preview slips in this build), a correction
+    slip's statement (the P27 review, the user's call of Nov 13, 2026). P26: an approved run's payslips linked from its header (preview slips until the run is final), a correction
     run's original slip and reason, and an off-cycle run's adjustments. -->
 <!-- hemp: mr-boss:outline/PayRun -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"

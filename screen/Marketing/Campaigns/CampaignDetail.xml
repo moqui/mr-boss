@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     (the native notes, read only, the conversation and the files: the campaign is a Chatter and files host). Every change is Mantle's
     guarded service at the revision read; a material change (organization, parent, dates, budget, managers) returns an approved plan
     to review. Sends lists its sends with QuickSend (P8), Automations its automations (P11), Results the lead forms' handoffs to Sales
-    (P13, any Marketing reader), Content its planned content with Link content (P14: blog posts, landing pages and files; linking
+    (P13, any Marketing reader), Content its planned content with Link content (P14: blog posts, landing pages, wiki pages and files; linking
     publishes nothing), Tracking links its links with New link (P15), Events its events with New event (P16: an events manager who also edits
     campaigns) and Link an event (the campaign's editor); Promotions its store promotions with Link a promotion (P19: the campaign's editor
     who also holds Commerce's promotion permission). -->
@@ -234,7 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                     <field name="action" from="'complete'"><default-field><hidden/></default-field></field>
                                     <field name="submitButton">
-                                        <default-field title=""><submit text="Complete" confirmation="Complete ${campaign.campaignName}? It is refused while related work is open."/></default-field>
+                                        <default-field title=""><submit text="Complete" confirmation="Complete ${campaign.campaignName}? It is refused while a child campaign is open."/></default-field>
                                     </field>
                                 </form-single>
                             </container-dialog>
@@ -555,7 +555,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body>
-                        <label text="No lists or segments linked yet." type="p" style="m-muted" condition="!associationList.length"/>
+                        <label text="Nothing linked yet: lists, segments, promotions and events." type="p" style="m-muted" condition="!associationList.length"/>
                         <section name="RelatedWorkSection" condition="associationList.length">
                             <widgets>
                                 <!-- hemp: mr-boss:outline/CampaignWork#ekijm -->

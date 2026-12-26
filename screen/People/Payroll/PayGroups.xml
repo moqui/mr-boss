@@ -14,15 +14,15 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- People › Payroll › Pay groups (design-people §8 PayGroups; style-guide §3.9 Settings; impl-people P22): the employers' pay groups,
     from mantle.humanres.PayrollSetupServices.find#Groups (a payroll reader's): Groups (each its employer, currency, frequency,
-    periods a year, pay date, proration, time basis, localization and readiness, preview only in this build with why); a group opened
+    periods a year, pay date, proration, time basis, localization and readiness, preview only or live, with why); a group opened
     (payrollGroupId) shows GroupTerms and Periods (its prepared pay periods with their pay dates, and the next ones previewed before
     they are prepared). A configuration holder (PAYROLL_EDIT and PAYROLL_CONFIGURE, which Mantle checks) adds a group (New pay group,
     the one primary: nothing is assumed, neither currency nor divisor nor pay date nor proration), changes its policy with a reason
     (audited; its currency, frequency and first period stay once periods exist), ends it, and prepares its next periods (once:
-    preparing again continues after the last). No group can be live: the readiness says so. Under Payroll beside Rates, payroll's
+    preparing again continues after the last). Under Payroll beside Rates, payroll's
     area (the P22 review's call of Nov 12, 2026). P28: Calculated, here or by an external processor (externalProcessing): such a group
     is never calculated here, its inputs exported and its results imported in Payroll exchange, and it may be live with no
-    localization once Accounting's payroll-origin projection is in place; changed only while none of its runs is open. -->
+    localization, while a group calculated here needs one that covers its country and none ships but the demonstration; changed only while none of its runs is open. -->
 <!-- hemp: mr-boss:outline/PayGroups -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay groups" default-menu-index="8">
@@ -229,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="GroupRows" condition="groupsFound">
             <widgets>
-                <label text="Each group's calendar and pay policy. Payroll is preview only here: no group can be live until a localization covers it."
+                <label text="Each group's calendar and pay policy. A group calculated here is preview only until a localization covers it; one an external processor calculates can be live."
                         type="p" style="text-caption m-muted"/>
                 <container-box>
                     <box-body-nopad>
@@ -308,7 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </default-field>
                                         </field>
                                         <!-- P27: the localization binding (its payee and the accounts its amounts post to) and live pay, which
-                                            only a group whose localization is real and covers today may have (none in this build) -->
+                                            only a group whose localization is real and covers today, or one an external processor calculates, may have -->
                                         <field name="localizationPayeePartyId">
                                             <default-field title="Localization payee" tooltip="Who is paid the localization's amounts">
                                                 <drop-down allow-empty="true">

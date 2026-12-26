@@ -361,7 +361,7 @@ function storeAssetMetadata(p) {
     checkRecord("asset", p.assetId, "adjust")
     // only the fields the form posted: one left out keeps its value
     const parameters = {assetId: p.assetId, expectedLastUpdatedStamp: p.expectedLastUpdatedStamp}
-    for (const name of ["assetName", "comments"]) if (p[name] !== undefined) parameters[name] = p[name]
+    for (const name of ["assetName", "comments"]) if (lib.given(p, name)) parameters[name] = p[name]
     call("mantle.product.AssetRecordServices.update#AssetMetadata", parameters)
     return {assetId: p.assetId}
 }

@@ -54,9 +54,9 @@ along with this software (see the LICENSE.md file). If not, see
             <form-single name="CaseMove" transition="../saveMove" map="moveValue">
                 <field name="caseWorkflowId"><default-field><hidden/></default-field></field>
                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
-                <field name="statusId"><conditional-field condition="isNew" title="From">
+                <field name="statusId"><conditional-field condition="isNew" title="From" required="true">
                     <drop-down required-manual-select="true"><list-options list="statusOptions" key="${statusId}" text="${agentLabel}"/></drop-down></conditional-field><default-field><hidden/></default-field></field>
-                <field name="toStatusId"><conditional-field condition="isNew" title="To">
+                <field name="toStatusId"><conditional-field condition="isNew" title="To" required="true">
                     <drop-down required-manual-select="true"><list-options list="statusOptions" key="${statusId}" text="${agentLabel}"/></drop-down></conditional-field><default-field><hidden/></default-field></field>
                 <field name="resolutionRequired"><default-field title="Needs a resolution"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field></field>
                 <field name="reasonRequired"><default-field title="Needs a reason"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field></field>

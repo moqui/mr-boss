@@ -173,7 +173,8 @@ feature(
             })
             const made = asUser(
                 users.agent,
-                () => invoke(C + "create#CaseFromMessage", {appRoot: "CustomerService", kind: "email", emailMessageId: mail}),
+                // as the Inbox's Create a case asks for it, by the create-from provider
+                () => invoke("ironstone.comms.ChatServices.create#FromChat", {kind: "case", emailMessageId: mail}),
                 false
             )
             state.mailCase = made.recordId

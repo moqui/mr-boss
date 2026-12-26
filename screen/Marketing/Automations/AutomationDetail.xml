@@ -209,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <option key="AtrStaff" text="Staff enrollment with evidence"/>
                                                     <option key="AtrOrderPlaced" text="Order placed"/>
                                                     <option key="AtrCartAbandoned" text="Cart abandoned"/>
-                                                    <option key="AtrFormSubmitted" text="Form answered"/>
+                                                    <option key="AtrFormSubmitted" text="Form submitted"/>
                                                     <option key="AtrRegistered" text="Registered for an event"/>
                                                     <option key="AtrAttended" text="Attended an event"/>
                                                 </drop-down>
@@ -323,7 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Trigger: ${automation.triggerText}${automation.triggerSegmentName ? ' · segment ' + automation.triggerSegmentName : ''}${automation.storeName ? ' · store ' + automation.storeName : ''}${automation.offerName ? ' · event ' + automation.offerName : ''}" type="p"/>
                         <label text="Topic: ${automation.topicName} · from ${automation.profileName || 'no sending profile yet'} · re-entry: ${automation.reentryText} · goal: ${automation.goalSegmentName || 'none'}" type="p"/>
                         <label text="${automation.description}" type="p" style="m-muted" condition="automation.description"/>
-                        <label text="It runs as the system for its organization: its segments read party, contact and engagement facts only, and no one's personal contact is enrolled." type="p" style="text-caption m-muted"/>
+                        <label text="It runs as its owner, who last activated or resumed it: its segments read what the owner may read, and another user's personal contact is never enrolled." type="p" style="text-caption m-muted"/>
                         <label text="Last admission ${automation.lastAdmissionText}" type="p" style="text-caption m-muted" condition="automation.lastAdmissionText"/>
                         <label text="${automation.admissionNote}" type="p" style="text-warning" condition="automation.admissionNote"/>
                         <section name="AutomationApprovalNeeds" condition="problemList.length &amp;&amp; automation.statusId === 'MaDraft'">

@@ -1110,7 +1110,7 @@ const choiceSources = {
             .map(row => ({value: row.wikiPageId, label: row.pagePath || row.wikiPageId}))
     },
     // P14: the content a campaign may link, of a kind (Mantle's store#CampaignContent checks each again): the blog posts the user may
-    // view, the landing pages of the campaign's organization, the campaign's files
+    // view, the wiki pages of their spaces, the landing pages of the campaign's organization, the campaign's files
     contentSources: (userScope, term, selected, p) => {
         const kind = p.contentKindEnumId
         const campaign = p.marketingCampaignId ? checkedOne(CAMPAIGN, {marketingCampaignId: p.marketingCampaignId}) : null
@@ -1124,6 +1124,29 @@ const choiceSources = {
                 value: post.wikiBlogId,
                 label: post.title + " · " + post.spaceName
             }))
+        }
+        if (kind === "CckWikiPage") {
+            const spaces = new Map(
+                Array.from(
+                    ec.service
+                        .sync()
+                        .name("org.moqui.resource.WikiServices.get#UserWikiSpaces")
+                        .parameters({userId: ec.user.userId})
+                        .call()?.wikiSpaceAndUserList || []
+                ).map(space => [space.wikiSpaceId, space.description || space.wikiSpaceId])
+            )
+            if (!spaces.size) return []
+            let query = find("moqui.resource.wiki.WikiPage")
+                .condition("wikiSpaceId", "in", Array.from(spaces.keys()))
+                .orderBy("wikiSpaceId,pagePath")
+                .limit(choiceLimit)
+            if (term) query = query.condition(textCondition(["pagePath"], term))
+            return Array.from(query.list())
+                .filter(row => row.restrictView !== "Y")
+                .map(row => ({
+                    value: row.wikiPageId,
+                    label: (row.pagePath || row.wikiPageId) + " · " + spaces.get(row.wikiSpaceId)
+                }))
         }
         if (!campaign || !covers(userScope, campaign.organizationPartyId)) return []
         if (kind === "CckSitePage") {

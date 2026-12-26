@@ -43,9 +43,10 @@ plan** and **Cancel campaign** with a reason. A cancelled campaign keeps what wa
 
 The boxes are Summary, People (managers and contributors with their dates; **Change organization** moves the campaign,
 ending the people of the old one, and is refused once it has costs, links or related campaigns), Budget and costs,
-Links (the lists and segments it plans with), Sends, Automations, Results, Content, Tracking links, Promotions, Events,
-Decisions (each request and decision with its revision, a self-approval marked, and those a later change ended),
-Activity and Files.
+Links (the lists and segments it plans with, and the promotions and events linked to it), Sends, Automations,
+Results, Content (blog posts, landing pages, wiki pages and files), Tracking links, Promotions, Events, Decisions
+(each request and decision with its revision, a self-approval marked, and those a later change ended), Activity and
+Files.
 
 ### Budget and costs
 
