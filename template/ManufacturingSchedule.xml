@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${movePreview.operationName} of ${movePreview.runName}: ${movePreview.fromFacilityName} ${movePreview.fromStartText} to ${movePreview.fromEndText}"
                                         type="p" style="m-muted"/>
                                 <label text="Preview: ${movePreview.facilityName} ${movePreview.startText} to ${movePreview.endText}${movePreview.endComputed ? ' (end from its hours)' : ''}"
-                                        type="p" style="text-weight-medium"/>
+                                        type="p" style="text-weight-medium" condition="movePreview.endText"/>
                                 <form-list name="MoveFindings" list="moveFindings" skip-form="true" paginate="false">
                                     <field name="kind">
                                         <default-field title="">
