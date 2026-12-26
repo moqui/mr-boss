@@ -192,7 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body>
                 <box-body-nopad>
                     <!-- hemp: mr-boss:outline/FlowMaps#ea5pq -->
-                    <form-list name="StepList" list="flowSteps" skip-form="true" paginate="false" views="lanes,list">
+                    <form-list name="StepList" list="flowSteps" skip-form="true" paginate="false" views="lanes,list" row-open-field="title">
                         <view-lanes lane-field="laneId" lane-order="${lanes.map(lane =&gt; lane.laneId)}" lane-labels="${laneTitles}" card-title-field="title"
                                 card-fields="waiting,open,measureText,stateText" next-field="nextIds" key-fields="stepId"/>
                         <field name="stepId"><default-field><hidden/></default-field></field>
@@ -201,7 +201,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="." text="${title}" link-type="anchor" parameter-map="Object.assign({stepId:stepId}, stepLink)"/>
                         </default-field></field>
                         <field name="laneTitle"><default-field title="Lane"><display/></default-field></field>
-                        <!-- an empty display where there is nothing to open: a card leaves that line out -->
+                        <!-- the default is the terminal's card, which shows it as text; where there is nothing it is empty and a card
+                            leaves that line out -->
                         <field name="waiting">
                             <conditional-field condition="countUrl" title="Waiting">
                                 <link url="${countUrl}" url-type="plain" text="${countTitle}: ${countText}" link-type="anchor"/>
@@ -209,14 +210,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <conditional-field condition="countText" title="Waiting">
                                 <display text="${countTitle}: ${countText}" style="text-warning"/>
                             </conditional-field>
-                            <default-field title="Waiting"><display/></default-field>
+                            <default-field title="Waiting"><display text="${countText ? countTitle + ': ' + countText : ''}"/></default-field>
                         </field>
                         <field name="stateText"><default-field title="State"><display/></default-field></field>
                         <field name="open">
                             <conditional-field condition="url" title="Opens">
                                 <link url="${url}" url-type="plain" text="${targetTitle}" link-type="anchor"/>
                             </conditional-field>
-                            <default-field title="Opens"><display/></default-field>
+                            <default-field title="Opens"><display text="${url ? targetTitle : ''}"/></default-field>
                         </field>
                         <field name="measureText"><default-field title="Measure"><display/></default-field></field>
                         <field name="nextText"><default-field title="Leads to"><display/></default-field></field>

@@ -697,9 +697,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <conditional-field condition="methodAccess.edit" title="">
                                     <link url="." text="Stage standards" parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,selectedOperationId:workEffortId,_openDialog:'RoutingOperationDialog'}" />
                                 </conditional-field>
-                                <!-- an empty display: a card leaves that line out -->
+                                <!-- the terminal's card shows it as text; empty for a reader, whose card leaves that line out -->
                                 <default-field title="">
-                                    <display />
+                                    <display text="${methodAccess.edit ? 'Stage standards' : ''}" />
                                 </default-field>
                             </field>
                             <!-- the cards' own: with no standard times shown, a card leaves their lines out -->
@@ -982,7 +982,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <link url="." text="${methodDraft === 'Y' ? 'Edit standards' : 'Stage standards'}" link-type="anchor"
                                                 parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,laneReason:laneReason,selectedOperationId:operationWorkEffortId,_openDialog:'RoutingOperationDialog'}"/>
                                     </conditional-field>
-                                    <default-field title=""><display/></default-field>
+                                    <default-field title=""><display text="${!methodAccess.edit ? '' : methodDraft === 'Y' ? 'Edit standards' : 'Stage standards'}"/></default-field>
                                 </field>
                                 <columns type="mobile">
                                     <column><field-ref name="sequenceNum"/></column>
