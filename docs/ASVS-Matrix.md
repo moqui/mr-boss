@@ -3,9 +3,9 @@
 BOSS's standing against the OWASP Application Security Verification Standard (ASVS) 5.0.0 at levels 1 to 3: BOSS
 here is mr-boss, the business applications, with the Mantle services its screens call. The framework's own matrix, how
 to read it and what the statuses mean are in mr-moqui's [security proofs](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/README.md);
-the plan is mr-moqui's [Proofs-Initial](https://github.com/moqui/mr-moqui/blob/master/plans/Proofs-Initial.md), phase P7.
+the plan is mr-moqui's [Proofs-Initial](https://github.com/moqui/mr-moqui/blob/master/plans/archive/Proofs-Initial.md), phase P7.
 
-Each row held open by a finding was read again on 2026-12-23, against the code and the register. The level 3 rows are one reading of 2026-12-23 (mr-moqui [Proofs-Complete](https://github.com/moqui/mr-moqui/blob/master/plans/Proofs-Complete.md)).
+Each row held open by a finding was read again on 2026-12-23, against the code and the register. The level 3 rows are one reading of 2026-12-23 (mr-moqui [Proofs-Complete](https://github.com/moqui/mr-moqui/blob/master/plans/archive/Proofs-Complete.md)).
 
 Status 2026-11-19: one reading of the code at mr-boss `bf02e40d`, mr-mantle `4314cc87` and mr-moqui `1d1594480`; the proofs
 of the rows BOSS meets are mr-boss `test/proofs` (black-box, `moqui test-client mr-boss --proofs`) and `test/InProcessProofs`,
