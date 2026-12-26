@@ -145,7 +145,27 @@ feature(
     {
         when() {
             const plan = {maintenanceScheduleId: ids.filterPlanId}
+            // an overdue plan counted from its last completion: one due date (after the report's period), to skip and never to combine
+            const store = values => as(users.planner, P + "store#MaintenanceSchedule", values)
+            const made = store({operationKey: "spec-plan-" + Date.now(), scheduleName: "Spec belt check", assetId: ids.airHandlerId,
+                triggerEnumId: "MstCalendar", cadenceEnumId: "MscCompletion", intervalQuantity: "1", intervalUomId: "TF_mon",
+                firstDueLocal: "2026-11-20 09:00", changeReason: "Spec"}).maintenanceScheduleId
+            const act = action => {
+                const read = as(users.planner, P + "get#MaintenanceSchedule", {maintenanceScheduleId: made})
+                const {maintenanceScheduleTermId, termRevision, scheduleRevision} = read.storedTerm || {}
+                store({maintenanceScheduleId: made, action, expectedRevision: read.schedule.revision, maintenanceScheduleTermId,
+                    termRevision, scheduleRevision, changeReason: "Spec"})
+            }
+            act("activate")
             const due = asUser(users.planner, () => page("Preventive/DueMaintenance", {lastStandalone: "true"}))
+            const missed = as(users.planner, P + "find#MaintenanceDue", {state: "attention"}).dueList
+                .filter(row => (row.due?.missed || []).length > 1).length
+            const skip = asUser(users.planner, () =>
+                page("Preventive/DueMaintenance/resolveDue", {maintenanceScheduleId: made, decision: "skip", changeReason: "Belt replaced"})
+            )
+            const skipped = as(users.planner, P + "find#MaintenanceOccurrences", {maintenanceScheduleId: made}).occurrenceList
+                .map(row => row.obligationKey + " " + row.statusId)
+            act("end")
             // the record's own level (a three-level area, F183), then each tab alone
             const detail = asUser(users.planner, () =>
                 page("Preventive/Plans/PlanDetail", Object.assign({lastStandalone: "-3"}, plan))
@@ -168,14 +188,18 @@ feature(
             const policy = asUser(users.admin, () =>
                 page("Settings/WorkPolicy", {lastStandalone: "true", organizationPartyId: ids.organizationId})
             )
-            return {due, detail, history, work, report, policy}
+            return {made, due, missed, skip, skipped, detail, history, work, report, policy}
         },
-        then({due, detail, history, work, report, policy}) {
+        then({made, due, missed, skip, skipped, detail, history, work, report, policy}) {
             due.errors.length == 0
             due.output.includes("Air handler AHU-2 filter change")
             due.output.includes("Make work for 2026-11-14 09:00 America/Chicago (ad hoc: no procedure)")
             due.output.includes("Generate due work")
-            due.output.includes("Resolve")
+            due.output.includes("Resolve_" + made)
+            // the choice of a catch-up is for the plans with two missed due dates or more
+            (due.output.match(/Coalesce the missed due dates into one catch-up/g) || []).length == missed
+            skip.errors.length == 0
+            skipped.length == 1 && skipped[0].includes("MocSkipped")
             detail.errors.length == 0
             detail.output.includes("Generate work")
             detail.output.includes("Make work for 2026-11-14 09:00 America/Chicago")

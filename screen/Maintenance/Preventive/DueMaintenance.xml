@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     list and a calendar of the dated obligations (a meter's are not placed), each titled overdue, due or forecast. For a planner or
     supervisor: GenerateWork (the preview of every row of the page, then one confirmed generation, a result per plan, through
     generate#MaintenanceWorkOrders), Generate on one row, the selection generated, and ResolveDue on a row: coalesce a calendar
-    plan's missed due dates into one catch-up or skip its next due date, with a reason (reconcile#MaintenanceSchedule), or, for a
+    plan's missed due dates (two or more) into one catch-up or skip its next due date, with a reason (reconcile#MaintenanceSchedule), or, for a
     resource administrator, record a meter's reading (record#MaintenanceMeter). The list says when it stops at its cap. No cost. P19: the list exports CSV
     (Admin's Exports lists it as maintenanceDueList, route maintenanceDue) and a dated row offers its next due as .ics (dueCalendarFile). -->
 <!-- hemp: mr-boss:outline/DueMaintenance -->
@@ -209,36 +209,42 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="dueCalendarFile" text=".ics" icon="sym_o_event" link-type="anchor" tooltip="Add the next due to a calendar"
                                     parameter-map="{maintenanceScheduleId:maintenanceScheduleId}" condition="!meter &amp;&amp; plannedDate"/>
                             <container-dialog id="Resolve_${maintenanceScheduleId}" button-text="Resolve" icon="sym_o_rule" title="Resolve ${scheduleName}"
-                                    width="560" condition="canPlan &amp;&amp; (meter || missedCount || dueState === 'due')">
+                                    width="560" condition="canPlan &amp;&amp; (meter || missedCount || ['due', 'overdue'].includes(dueState))">
                                 <section name="ResolveMeter" condition="meter">
                                     <widgets>
                                         <label text="${reasonText || 'The next threshold counts from the readings.'}" type="p" style="text-caption"/>
                                         <label text="A resource administrator records the reading; ask one for it." type="p" style="m-muted" condition="!can.resourceEdit"/>
-                                        <!-- hemp: mr-boss:outline/DueMaintenance#epdnl -->
-                                        <form-single name="RecordReading" transition="resolveDue"
-                                                map="{maintenanceScheduleId:maintenanceScheduleId, assetId:assetId, productMeterId:due.productMeterId, decision:'reading'}">
-                                            <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
-                                            <field name="assetId"><default-field><hidden/></default-field></field>
-                                            <field name="productMeterId"><default-field><hidden/></default-field></field>
-                                            <field name="decision"><default-field><hidden/></default-field></field>
-                                            <field name="meterValue"><default-field title="${due.meterName} reading"><text-line size="10" input-type="number"/></default-field></field>
-                                            <field name="submitButton"><default-field title="Record reading"><submit type="primary"/></default-field></field>
-                                        </form-single>
+                                        <section name="RecordReadingForm" condition="can.resourceEdit"><widgets>
+                                            <!-- hemp: mr-boss:outline/DueMaintenance#epdnl -->
+                                            <form-single name="RecordReading" transition="resolveDue"
+                                                    map="{maintenanceScheduleId:maintenanceScheduleId, assetId:assetId, productMeterId:due.productMeterId, decision:'reading'}">
+                                                <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
+                                                <field name="assetId"><default-field><hidden/></default-field></field>
+                                                <field name="productMeterId"><default-field><hidden/></default-field></field>
+                                                <field name="decision"><default-field><hidden/></default-field></field>
+                                                <field name="meterValue"><default-field title="${due.meterName} reading"><text-line size="10" input-type="number"/></default-field></field>
+                                                <field name="submitButton"><default-field title="Record reading"><submit type="primary"/></default-field></field>
+                                            </form-single>
+                                        </widgets></section>
                                     </widgets>
                                 </section>
                                 <section name="ResolveCalendar" condition="!meter">
                                     <widgets>
-                                        <label text="${missedCount} due date(s) passed without a completion. Coalesce them into one catch-up (late for each), or skip the next due date ${nextText}; either keeps its reason."
-                                                type="p" style="text-caption"/>
+                                        <label text="${missedCount} due dates passed without a completion. Coalesce them into one catch-up (late for each), or skip the next due date ${nextText}; either keeps its reason."
+                                                type="p" style="text-caption" condition="missedCount &gt; 1"/>
+                                        <label text="Skip the due date ${nextText}: the plan goes on to the one after it, and the reason is kept."
+                                                type="p" style="text-caption" condition="missedCount &lt; 2"/>
                                         <!-- hemp: mr-boss:outline/DueMaintenance#e8iky -->
                                         <form-single name="DecideDue" transition="resolveDue" map="{maintenanceScheduleId:maintenanceScheduleId,
                                                 decision:(missedCount &gt; 1 ? 'coalesce' : 'skip')}">
                                             <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
                                             <field name="decision">
-                                                <default-field title="Decision">
+                                                <!-- a catch-up is of two missed due dates or more -->
+                                                <conditional-field title="Decision" condition="missedCount &gt; 1">
                                                     <radio><option key="coalesce" text="Coalesce the missed due dates into one catch-up"/>
                                                         <option key="skip" text="Skip the next due date"/></radio>
-                                                </default-field>
+                                                </conditional-field>
+                                                <default-field><hidden/></default-field>
                                             </field>
                                             <field name="changeReason"><default-field title="Why"><text-area rows="2"/></default-field></field>
                                             <field name="submitButton"><default-field title="Decide"><submit type="primary"/></default-field></field>
