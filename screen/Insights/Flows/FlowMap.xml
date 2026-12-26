@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     its owner, what its worklist and count mean, its measure and report, and its procedure in Knowledge (ProcessStory). A link
     or count the viewer may not read is absent, with nothing named. A flow editor may copy the map for an organization
     (CopyMap) and edit their own. The map's text is shown as text only. Print (P12, design §14 Business map) is this page in
-    html-print: the same version, its lanes as columns (ProcessLanes, on paper only) and the ordered list. -->
+    html-print: the same version as the ordered list, each step with its lane and what it leads to. -->
 <!-- hemp: mr-boss:outline/FlowMaps -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Flow map" default-menu-index="1">
@@ -84,8 +84,8 @@ along with this software (see the LICENSE.md file). If not, see
                 counts:(flow?.countsShown === false ? 'N' : null)}"/>
         <set field="copyValues" from="{sourceDefinitionId:flowDoc?.definitionId, sourceVersion:flowDoc?.version,
                 copyTitle:flowDoc?.title, copyOrganizationPartyId:(flow?.organizationPartyId || null)}"/>
-        <!-- P12 (design §14 Business map): the same map version printed (html-print, to PDF where the server has one), with its
-            lanes in order and the ordered list of its steps, the links and counts the viewer reads -->
+        <!-- P12 (design §14 Business map): the same map version printed (html-print, to PDF where the server has one), as
+            the ordered list of its steps with their lanes, the links and counts the viewer reads -->
         <set field="printParameters" from="{definitionId:(flowDoc?.definitionId || ''), organizationPartyId:(flow?.organizationPartyId || ''),
                 counts:(flow?.countsShown === false ? 'N' : ''), stepId:(sel?.stepId || ''), renderMode:'html-print'}"/>
         <set field="factsText" from="flowDoc ? [flowDoc.kindText, flowDoc.organizationName, 'version ' + flowDoc.version,
@@ -181,35 +181,12 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </widgets></section>
 
-            <!-- ProcessLanes: on paper, where the lanes view is a list, each lane a column of its steps in order -->
-            <section name="PrintedLanes" condition="sri.getRenderMode() === 'html-print'"><widgets>
-                <container style="row q-col-gutter-md">
-                    <section-iterate name="ProcessLanes" list="lanes" entry="lane"><widgets>
-                        <container style="col-12 col-sm-6 col-md">
-                            <container-box>
-                                <box-header title="${lane.title}"/>
-                                <box-body>
-                                    <label text="No step yet." type="p" style="text-caption m-muted" condition="!lane.steps.length"/>
-                                    <section-iterate name="LaneSteps" list="lane.steps" entry="laneStep"><widgets>
-                                        <container style="q-mb-md">
-                                            <label text="${laneStep.position}. ${laneStep.title}" type="div" style="text-weight-medium"/>
-                                            <label text="${laneStep.countTitle}: ${laneStep.countText}" type="div" style="text-caption" condition="laneStep.countText"/>
-                                            <label text="${laneStep.stateText}" type="div" style="text-caption m-muted" condition="laneStep.stateText"/>
-                                            <label text="Then: ${laneStep.nextText}" type="div" style="text-caption m-muted" condition="laneStep.nextText"/>
-                                        </container>
-                                    </widgets></section-iterate>
-                                </box-body>
-                            </container-box>
-                        </container>
-                    </widgets></section-iterate>
-                </container>
-            </widgets></section>
-
             <!-- StepList: the steps in their lanes, or as one ordered list -->
             <container-box>
                 <box-header title="Steps in order"/>
                 <box-body>
-                    <label text="Choose a step to read what it means, where its work waits and its procedure." type="p" style="m-muted" condition="!sel"/>
+                    <label text="Choose a step to read what it means, where its work waits and its procedure." type="p" style="m-muted"
+                            condition="!sel &amp;&amp; sri.getRenderMode() !== 'html-print'"/>
                     <label text="${laneFactsText}" type="p" style="text-caption m-muted" condition="laneFactsText"/>
                     <label text="No step yet." type="p" style="m-muted" condition="!flowSteps.length"/>
                 </box-body>
@@ -234,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </conditional-field>
                             <default-field title="Waiting"><display/></default-field>
                         </field>
-                        <field name="stateText"><default-field title=""><display/></default-field></field>
+                        <field name="stateText"><default-field title="State"><display/></default-field></field>
                         <field name="open">
                             <conditional-field condition="url" title="Opens">
                                 <link url="${url}" url-type="plain" text="${targetTitle}" link-type="anchor"/>
@@ -248,7 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <column><field-ref name="title"/></column>
                             <column><field-ref name="laneTitle"/></column>
                             <column><field-ref name="waiting"/><field-ref name="stateText"/></column>
-                            <column><field-ref name="open"/></column>
+                            <column><field-ref name="open"/><field-ref name="measureText"/></column>
                             <column><field-ref name="nextText"/></column>
                         </columns>
                         <columns type="mobile">
