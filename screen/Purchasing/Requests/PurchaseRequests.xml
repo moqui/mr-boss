@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- PurchaseRequests (design-purchasing §4 Requests; style-guide §3.2 List; impl-purchasing P10): RequestFind and RequestList
     over ironstone.purchasing.RequestServices.find#PurchaseRequests (the purchase requests of the user's organizations, a
-    requester's own and assigned ones only, by view: My requests, Awaiting sourcing, Due, All; each with its requester,
-    organization, facility, due date, approval and the approved, sourced and remaining quantities), with saved finds;
+    requester's own and assigned ones only, by view: My requests, My open requests, Awaiting sourcing, Due, All; each with its
+    requester, organization, facility, due date, approval and the approved, sourced and remaining quantities), with saved finds;
     NewPurchaseRequest (New purchase request: mantle.request.RequestServices.create#PurchaseRequest, for the groups that file
     requests; it opens the draft in RequestDetail to add its lines); and, for a buyer, Source the selected requests, which
     opens RequestSourcing with them. -->
@@ -69,8 +69,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="purchasing.capabilities"/>
         <set field="newRequest" from="{organizationPartyId:purchasing.activeOrganizationPartyId
                 || purchasing.organizationPartyIds[0] || ''}"/>
-        <set field="viewLinks" from="(can.listRead ? [['', 'All'], ['mine', 'My requests'], ['sourcing', 'Awaiting sourcing'],
-                ['due', 'Due']] : [['', 'My requests'], ['sourcing', 'Awaiting sourcing'], ['due', 'Due']])
+        <set field="viewLinks" from="(can.listRead ? [['', 'All'], ['mine', 'My requests'], ['mineOpen', 'My open requests'],
+                ['sourcing', 'Awaiting sourcing'], ['due', 'Due']] : [['', 'My requests'], ['mineOpen', 'My open requests'],
+                ['sourcing', 'Awaiting sourcing'], ['due', 'Due']])
                 .map(([key, label]) =&gt; ({key, label, current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || statusId || facilityId || text)"/>
         <set field="emptyText" from="filtered ? 'No purchase request matches these filters.' : can.requestCreate

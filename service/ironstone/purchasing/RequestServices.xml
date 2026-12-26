@@ -21,10 +21,10 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="find" noun="PurchaseRequests" allow-remote="false">
         <description>The Requests list (design §4 RequestFind and RequestList): the purchase requests of the user's
             organizations (their organizationPartyId), a requester's own and assigned ones only, by view (mine: filed by
-            or assigned to the user; sourcing: approved with quantity left to source; due: open, wanted within a week or
-            overdue; all) and filters, newest first, at most 500 read (a warning past it); each with its requester,
-            organization, facility, due date, approval, lines and the approved, sourced and remaining quantity. Refuses a user
-            without Purchasing.</description>
+            or assigned to the user; mineOpen: those of them not completed or cancelled; sourcing: approved with quantity
+            left to source; due: open, wanted within a week or overdue; all) and filters, newest first, at most 500 read (a
+            warning past it); each with its requester, organization, facility, due date, approval, lines and the approved, sourced
+            and remaining quantity. Refuses a user without Purchasing.</description>
         <implements service="ironstone.purchasing.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="view"/>
