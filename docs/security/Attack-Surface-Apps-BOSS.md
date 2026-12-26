@@ -807,7 +807,9 @@ organization has records with the party; a system administrator's for an interna
 A merge (`DuplicateServices.merge#Parties`, `mantle/party/PartyMerge.js`; Contacts, Sales and Marble) by anyone but the system
 never takes the user's own party, and where one of the two has a user account it needs `ADMIN_IDENTITY_MANAGE`, an account that
 holds nothing the user does not, and an organization the user administers for each one an account would gain. The owner of a
-personal contact merges it only while it is no more than a contact.
+personal contact merges it only while it is no more than a contact. The kept party then owns the calendars, events and tasks of
+the merged one and has the calendars shared with it by party, so that whoever signs in with an account of either reads and
+changes them.
 
 **A party's files and typed content.** `PartyServices.create#PartyContent`, `update#PartyContent` and `save#PartyContentFile`
 (Marble's Files box, the photos of Contacts and My Account, a record's files) ask a person's call by
