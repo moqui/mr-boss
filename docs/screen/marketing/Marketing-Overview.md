@@ -93,13 +93,18 @@ or together with **Send these refunds again**.
   a payment that the provider has not settled yet: try again the next day.
 - **One whose outcome is not known**, for example because the provider did not answer, is not sent again. Accounting looks
   the payment up, or refunds it by hand. When the refund was made one way or the other, the button records it and sends
-  nothing. A refund by Accounting that still waits, for the provider or for an approval, is not made yet.
+  nothing.
+- **While another refund of the payment is not finished**, one that Accounting made or one of another place, nothing is sent
+  for a place whose own refund hangs on it. Its page says so. Once Accounting has finished that one, send what is left from
+  here.
 - **Never more than is left.** What was refunded of the payment besides, also by Accounting, is taken off, and the page says
   how much is sent now. When several places were paid together, a refund that Accounting made counts first for the one
   whose refund had failed, then for what the terms did not give of the cancelled ones, and only then for the others.
 - **Pressed twice, or by two people**, it is sent once. The history says who sent it again and what came of it. If it is
   declined again, you can send it again.
-- **A payment that was only authorized** is released, not refunded. When its release fails, Accounting finishes it.
+- **A payment that was only authorized**, also one whose capture was declined while its approval stands, is released, not
+  refunded, once all of its places are cancelled. Until then the page says **Refund requested**. If the payment is captured
+  after all, the cancelled places are refunded. When its release fails, Accounting finishes it.
 
 ### The campaign calendar
 

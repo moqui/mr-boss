@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.addMessage([
                     told(again.sentCount, registrationId ? 'The refund of ${amount} is sent again: the history says what comes of it.'
                         : '${count} refunds are sent again, ${amount} together.'),
-                    told(again.doneCount, registrationId ? 'It was refunded before: nothing is sent.' : '${count} were refunded before: nothing is sent for them.'),
+                    told(again.doneCount, registrationId ? 'Nothing needed to be sent: the history says why.' : '${count} needed nothing sent: their history says why.'),
                     told(again.underWayCount, registrationId ? 'It is being sent already.' : '${count} are being sent already.'),
                     told(again.keptCount, registrationId ? 'It is not sent again: Accounting finishes it.' : '${count} are not sent again: Accounting finishes them.'),
                     told(again.errorCount, '${count} could not be sent again now; the server log says why.'),

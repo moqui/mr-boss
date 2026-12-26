@@ -75,7 +75,9 @@ along with this software (see the LICENSE.md file). If not, see
                     released: 'The authorization of its payment was released, so nothing is to be refunded. Record it here; nothing is sent.',
                     empty: 'Nothing is left of its payment to refund. Record it here; nothing is sent.'
                 }[refund.because],
-                unknown: 'What became of the refund of ${decidedText} is not known yet, so it is not sent again. Accounting looks it up with the payment provider.',
+                unknown: refund.because === 'waits'
+                    ? 'Another refund of its payment is not finished yet, so nothing is sent now. Once Accounting has finished that one, what is still to be refunded can be sent from here.'
+                    : 'What became of the refund of ${decidedText} is not known yet, so it is not sent again. Accounting looks it up with the payment provider.',
                 accounting: 'The payment was only authorized, and its release was not confirmed. Accounting finishes it.'
             }[refund.state], '', refund)
             refundAgainAsk = ec.resource.expand(refundAgainAsk, '', refund || {})

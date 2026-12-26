@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                 refunds?.againCount ? words('${count} can be sent again, ${amount} together: the payment provider declined them, or they were never sent.',
                     {count: refunds.againCount, amount: refunds.againText}) : null,
                 refunds?.doneCount ? words('${count} need nothing sent: they were refunded after all, or nothing of their payment is left. They are recorded so.', {count: refunds.doneCount}) : null,
-                refunds?.unknownCount ? words('Of ${count} it is not known yet what became of them, so they are not sent again. Accounting looks them up with the payment provider.',
+                refunds?.unknownCount ? words('Not sent now: ${count}. It is not known yet what became of them, or another refund of their payment is not finished. Accounting finishes that first.',
                     {count: refunds.unknownCount}) : null,
                 refunds?.accountingCount ? words('${count} are of a payment that was only authorized, and its release was not confirmed. Accounting finishes them.',
                     {count: refunds.accountingCount}) : null,
