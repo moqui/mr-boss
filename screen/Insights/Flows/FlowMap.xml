@@ -194,7 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- hemp: mr-boss:outline/FlowMaps#ea5pq -->
                     <form-list name="StepList" list="flowSteps" skip-form="true" paginate="false" views="lanes,list" row-open-field="title">
                         <view-lanes lane-field="laneId" lane-order="${lanes.map(lane =&gt; lane.laneId)}" lane-labels="${laneTitles}" card-title-field="title"
-                                card-fields="waiting,open,measureText,stateText" next-field="nextIds" key-fields="stepId"/>
+                                card-fields="waiting,open,measureText,stateText" next-field="arrows" key-fields="stepId"/>
                         <field name="stepId"><default-field><hidden/></default-field></field>
                         <field name="position"><default-field title="#"><display/></default-field></field>
                         <field name="title"><default-field title="Step">

@@ -11,6 +11,8 @@ of the whole map, each in its lane, and an arrow leads to each step that follows
 steps are one list, each with its lane. The buttons above the map change between the lanes and a table of the same
 steps.
 
+A dotted arrow with a text on it is followed only in that case: **If an item is damaged**, for example.
+
 A step's card shows how much waits in its list, the list it opens and its measure. A count or a link you may not read is
 left out. **Information** says that the step has nothing for you to open. Choose a step's name to read what happens in
 it, what its list and count mean, and its procedure in Knowledge.
@@ -30,8 +32,9 @@ follow later changes of its source.
 
 - **A step's lane and place.** Drag its card to another lane or place, or choose the move in its menu. In the table, **Up**
   and **Down** move it within its lane, and **Edit** has the lane.
-- **Arrows.** Drag from a card's handle to another step to add one. Click an arrow to remove it, or open the arrows from the
-  step's menu. A step leads to at most eight others.
+- **Arrows.** Drag from a card's handle to another step to add one. Click an arrow to name or remove it, or open the arrows
+  from the step's menu. A name is the condition on which the arrow is followed, and the arrow is then drawn dotted. A step
+  leads to at most eight others.
 - **A step with no arrow of its own** leads to the next step of its lane, and that arrow is drawn too. When you remove
   a step's last arrow, the flow ends there. **The flow ends here** in the step's form says the same.
 - **A new step.** Use the plus of a lane, or **Add step** for a step with its list, count, measure, report and procedure.

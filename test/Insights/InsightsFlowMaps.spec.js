@@ -6,8 +6,8 @@
 // step as information, with no link, nothing run and the markup as text (FlowMap's one qvt render, its XML widgets); a link and a count are answered only
 // to a viewer who reads their owner's list; a step is moved to a place and given or relieved of an arrow at the version read,
 // one version each, within the map's limits and on the editor's own map alone (with FlowMapEditor's one qvt render); and a step's procedure is a Knowledge page its viewer reads, ProcessStory serving
-// Knowledge only to a user whose own grants open it (on the demo's Returns policy page). The
-// "usable when" scenario is the acceptance InsightsFlowMapsUsable.
+// Knowledge only to a user whose own grants open it (on the demo's Returns policy page); an arrow keeps its condition.
+// The "usable when" scenario is the acceptance InsightsFlowMapsUsable.
 // Run: ./moq test mr-boss --spec InsightsFlowMaps
 const lib = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page, screenRefusal} = lib
@@ -610,5 +610,54 @@ feature("an arrow is one step more or less that a step leads to, and the drawn m
         rendered.output.includes("Check stock")
         large.applied == true
         over.reasonCode == "MAP_TOO_LARGE"
+    }
+})
+
+feature("an arrow's condition is kept with the arrow, drawn with it, and goes with it", {
+    when() {
+        const arrow = (linkAction, stepId, nextStepId, nextCondition) =>
+            asUser(users.flow, () =>
+                invoke(F + "store#MapStep", {
+                    definitionId: copyId,
+                    expectedVersion: stored(copyId).version,
+                    stepId,
+                    linkAction,
+                    nextStepId,
+                    nextCondition
+                })
+            )
+        const next = () => stepOf(stored(copyId).body, "s2")
+        const read = () => stepOf(asUser(users.flow, () => invoke(F + "get#Map", {definitionId: copyId, counts: "N"})), "s2")
+        const added = arrow("add", "s2", "s9", "If it is damaged")
+        const drawn = read()
+        const afterAdd = next()
+        const renamed = arrow("update", "s2", "s9", "If it is lost")
+        const afterRename = next()
+        const cleared = arrow("update", "s2", "s9", "")
+        const afterClear = next()
+        arrow("update", "s2", "s9", "If it is lost")
+        const noArrow = arrow("update", "s2", "s20", "If it is late")
+        const tooLong = arrow("update", "s2", "s9", "x".repeat(81))
+        const removed = arrow("remove", "s2", "s9")
+        return {added, drawn, afterAdd, renamed, afterRename, cleared, afterClear, noArrow, tooLong, removed, afterRemove: next()}
+    },
+    then({added, drawn, afterAdd, renamed, afterRename, cleared, afterClear, noArrow, tooLong, removed, afterRemove}) {
+        added.applied == true
+        // s2 led to the next step of its lane, and still does, without a condition
+        afterAdd.next.join(",") == "s3,s9"
+        JSON.stringify(afterAdd.conditions) == '{"s9":"If it is damaged"}'
+        drawn.arrows.map(arrow => [arrow.id, arrow.label, arrow.style].filter(Boolean).join(" ")).join("; ") ==
+            "s3; s9 If it is damaged dotted"
+        drawn.nextText == "Step 3, Step 9 (If it is damaged)"
+        renamed.applied == true
+        afterRename.conditions.s9 == "If it is lost"
+        cleared.applied == true
+        afterClear.conditions == null
+        afterClear.next.join(",") == "s3,s9"
+        noArrow.reasonCode == "LINK_UNAVAILABLE"
+        tooLong.reasonCode == "TEXT_TOO_LONG"
+        removed.applied == true
+        afterRemove.next.join(",") == "s3"
+        afterRemove.conditions == null
     }
 })

@@ -12,6 +12,8 @@
 // - a map's text is an editor's and is only ever shown as text: nothing of a step is expanded or run, a link is built here
 //   from a registration's route and its checked parameters, never from a stored URL, and a stored key this module does not
 //   know is ignored;
+// - an arrow may carry its condition (conditions: the steps it leads to by id, each with a text), drawn dotted: the way the
+//   work goes in that case only;
 // - nothing here grants what an owner refuses: a worklist link is answered only when its route opens to the viewer's own
 //   groups (and they hold its permission), a count is its owner's count service called as the viewer through the attention
 //   board (Registry.js attention), a report link is its owner's catalogue's answer, and a Knowledge page only when the
@@ -146,6 +148,17 @@ function leadsTo(steps) {
         })
     )
 }
+// A step's arrows as the lanes view draws them: each step it leads to, with the condition of its arrow, dotted when it has one.
+const arrowsOf = (step, following) =>
+    following.map(stepId => {
+        const condition = step.conditions[stepId]
+        return condition ? {id: stepId, label: condition, style: "dotted"} : {id: stepId}
+    })
+// The same in words: "Record the damage (If an item is damaged), Ship".
+const leadsToText = (step, following, titles) =>
+    following
+        .map(stepId => titles.get(stepId) + (step.conditions[stepId] ? " (" + step.conditions[stepId] + ")" : ""))
+        .join(", ")
 const renumber = list => list.forEach((row, index) => (row.sequenceNum = index + 1))
 // A map body checked against the registrations. Answers the lanes and steps as this module reads them (known fields only,
 // ordered, each reference that does not hold cleared) and the problems, each with its reason code, the step and the field:
@@ -210,6 +223,7 @@ function checkBody(body, reg) {
             catalogEntryId: null,
             wikiPageId: null,
             next: Array.isArray(step.next) ? step.next.map(String) : [],
+            conditions: step.conditions && typeof step.conditions === "object" && !Array.isArray(step.conditions) ? step.conditions : {},
             ends: step.ends === true
         }
         // the worklist and its typed parameters
@@ -297,6 +311,15 @@ function checkBody(body, reg) {
         }
         step.next = next
         if (next.length) step.ends = false
+        // a condition is an arrow's: one of a step it does not lead to went with the arrow
+        const conditions = {}
+        for (const stepId of next) {
+            const text = Object.hasOwn(step.conditions, stepId)
+                ? textOf(step.conditions[stepId], limits.title, ec.l10n.localize("An arrow's condition"), step.stepId, "conditions")
+                : ""
+            if (text) conditions[stepId] = text
+        }
+        step.conditions = conditions
     }
     return {lanes, steps, problems}
 }
@@ -319,6 +342,7 @@ function bodyOf(facts, checked) {
                 if (step[field]) stored[field] = step[field]
             if (step.next.length) stored.next = step.next
             else if (step.ends) stored.ends = true
+            if (Object.keys(step.conditions).length) stored.conditions = step.conditions
             return stored
         })
     }
@@ -627,10 +651,8 @@ function getMap(p) {
             articleTitle: page ? page.title : "",
             articleUrl: page ? page.url : null,
             nextIds: following.get(step.stepId),
-            nextText: following
-                .get(step.stepId)
-                .map(stepId => titles.get(stepId))
-                .join(", "),
+            arrows: arrowsOf(step, following.get(step.stepId)),
+            nextText: leadsToText(step, following.get(step.stepId), titles),
             selectUrl:
                 mapUrl + "?definitionId=" + encodeURIComponent(definition.id) + "&stepId=" + encodeURIComponent(step.stepId)
         }
@@ -914,16 +936,26 @@ function putAfter(steps, step, previousStepId) {
     rest.splice(after + 1, 0, step)
     steps.splice(0, steps.length, ...rest)
 }
-// Add or remove one handoff of a step (nextStepId), as the map draws them (leadsTo): a step whose handoff was the order of its
-// lane keeps it beside one added, and one whose last handoff is removed ends the flow.
+// Add, remove or name one handoff of a step (nextStepId), as the map draws them (leadsTo): a step whose handoff was the order of
+// its lane keeps it beside one added, and one whose last handoff is removed ends the flow. nextCondition is the condition of the
+// one added or updated, empty for none; without it an arrow keeps its own.
 function link(steps, step, p) {
     const target = steps.find(other => other.stepId === String(p.nextStepId ?? ""))
     if (!target) denied("STEP_UNAVAILABLE", ec.l10n.localize("The step it leads to is not in the map"))
     if (target === step) denied("STEP_NEXT_INVALID", ec.l10n.localize("A step does not lead to itself"))
     const drawn = leadsTo(steps).get(step.stepId)
-    if (drawn.includes(target.stepId) === (p.linkAction === "add")) return
-    step.next = p.linkAction === "add" ? drawn.concat(target.stepId) : drawn.filter(stepId => stepId !== target.stepId)
-    step.ends = !step.next.length
+    const there = drawn.includes(target.stepId)
+    if (p.linkAction === "update" && !there) denied("LINK_UNAVAILABLE", ec.l10n.localize("That arrow is not in the map"))
+    if (p.linkAction === "remove" ? there : !there) {
+        step.next = there ? drawn.filter(stepId => stepId !== target.stepId) : drawn.concat(target.stepId)
+        step.ends = !step.next.length
+    }
+    if (p.linkAction === "remove" || p.nextCondition == null) return
+    const condition = String(p.nextCondition).trim()
+    if (condition === (step.conditions[target.stepId] || "")) return
+    // the arrow of the lane's order is written down with its condition
+    if (!step.next.length) step.next = drawn
+    step.conditions = Object.assign({}, step.conditions, {[target.stepId]: condition})
 }
 // store#MapStep: add a step (no stepId) at the end of its lane or at a place, change it, move it (up or down in its lane, or to
 // a place), add or remove one of its handoffs, or remove it (the steps that led to it no longer do). A move or a handoff that
@@ -968,8 +1000,8 @@ function storeMapStep(p) {
         // a step to go after with no place asked for, or a step to lead to with no action, is refused, not left out
         if (blank(p.move) ? !blank(p.previousStepId) : !["up", "down", "place"].includes(p.move))
             denied("MOVE_INVALID", ec.l10n.localize("Move a step up, down or to a place"))
-        if (blank(p.linkAction) ? !blank(p.nextStepId) : !["add", "remove"].includes(p.linkAction))
-            denied("LINK_INVALID", ec.l10n.localize("Add or remove an arrow of the step"))
+        if (blank(p.linkAction) ? !blank(p.nextStepId) || !blank(p.nextCondition) : !["add", "remove", "update"].includes(p.linkAction))
+            denied("LINK_INVALID", ec.l10n.localize("Add, name or remove an arrow of the step"))
         if (blank(p.expectedVersion) && (p.move === "place" || !blank(p.linkAction)))
             denied("VERSION_REQUIRED", ec.l10n.localize("Read the map and give the version you read"))
         let note
@@ -997,7 +1029,10 @@ function storeMapStep(p) {
                 if (unchanged()) return {definitionId: definition.id, version: Number(definition.version)}
                 note = blank(p.linkAction)
                     ? "Step moved: " + stepId
-                    : (p.linkAction === "add" ? "Arrow added: " : "Arrow removed: ") + stepId + " to " + p.nextStepId
+                    : {add: "Arrow added: ", remove: "Arrow removed: ", update: "Arrow named: "}[p.linkAction] +
+                      stepId +
+                      " to " +
+                      p.nextStepId
             } else {
                 // a step moved to another lane goes to that lane's end
                 const moved = String(p.laneId) !== step.laneId
@@ -1075,6 +1110,7 @@ const fieldWords = {
     catalogEntryId: "report",
     wikiPageId: "procedure",
     next: "leads to",
+    conditions: "conditions of its arrows",
     ends: "ends the flow"
 }
 // The steps of a stored body in their order, and which of them one body has in another place than the other: those outside the
@@ -1221,6 +1257,7 @@ function getMapEditor(p) {
             nextStepIds: step.next,
             // the handoffs as the map draws them, the one of the lane's order too
             nextIds: following.get(step.stepId),
+            arrows: arrowsOf(step, following.get(step.stepId)),
             problemText: problemsOf(step.stepId)
         })
     })
