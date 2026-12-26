@@ -142,7 +142,7 @@ feature("a statement session clears a line left unmatched with its reason, and i
     expect() {
         const page = treasuryPage()
         // the refusal of finishing is shown to the user as a notice, with the transition's error status
-        page.allowProblems(/BANK_LINES_UNCLEARED|STATEMENT_DIFFERENCE/)
+        page.allowProblems(/bank lines of the period are not cleared|The statement differs from its cleared lines/)
         page.allowProblems(/finishStatement/)
         const day = today(page)
         page.goto("/qapps/Accounting/Banking/Reconciliations?" + org).status == 200

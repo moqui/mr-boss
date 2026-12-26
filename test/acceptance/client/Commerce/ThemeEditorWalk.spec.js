@@ -169,7 +169,7 @@ feature("a preview whose host refuses the connection says it did not load, and R
 feature("a theme developer's script in a section is refused with its file and line, and a clean edit saves", {
     expect() {
         const page = browser.newPage({user: "commerce.developer", viewport: {width: 1440, height: 1000}, timeout: 30})
-        page.allowProblems(/userPhoto\?userId=|THEME_SOURCE_INVALID|422|Unprocessable/)
+        page.allowProblems(/userPhoto\?userId=|422|Unprocessable/)
         page.goto("/qapps/Commerce/Website/Themes").status == 200
         page.getByRole("link", {name: "Biziwork Retail theme"}).first().click()
         page.waitForURL(/ThemeDetail/)

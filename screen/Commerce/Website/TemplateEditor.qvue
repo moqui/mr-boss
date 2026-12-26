@@ -106,13 +106,13 @@ module.exports = {
         async request(name, params, post) {
             const r = await moqui.request(this.screenPath + '/' + name, {method: post ? 'POST' : 'GET', params});
             const out = r.json || {};
-            if (out.errors) throw new Error(typeof out.errors === 'string' ? out.errors : JSON.stringify(out.errors));
+            if (out.errors) throw Object.assign(new Error(typeof out.errors === 'string' ? out.errors : JSON.stringify(out.errors)), {reasonCodes: out.reasonCodes || []});
             return out;
         },
         languageOf(path) { return path.endsWith('.json') ? 'json' : path.endsWith('.css') ? 'css' : path.endsWith('.svg') ? 'xml' : 'html'; },
         // a refusal's "file:line message" parts as findings
         findingsOf(message) {
-            return String(message).replace(/^[A-Z_]+:\s*/, '').split(/;\s+/).map(part => {
+            return String(message).split(/;\s+/).map(part => {
                 const match = /^([A-Za-z0-9_./-]+):(\d+) (.*)$/.exec(part.trim());
                 return match ? {severity: 'error', file: match[1], line: Number(match[2]), message: match[3]} : {severity: 'error', file: '', line: 0, message: part};
             });
@@ -170,7 +170,7 @@ module.exports = {
                 if (op.kind === 'remove') { this.path = ''; this.text = ''; this.savedText = ''; } else await this.open(op.kind === 'add' ? op.path : op.toPath);
             } catch (e) {
                 const message = String(e.message || e);
-                if (message.startsWith('HAS_DEPENDENTS')) this.operation.dependents = message.replace(/^HAS_DEPENDENTS:\s*/, '');
+                if (e.reasonCodes?.includes('HAS_DEPENDENTS')) this.operation.dependents = message;
                 else { this.error = message; this.fileFindings = this.findingsOf(message); }
             } finally { this.busy = false; }
         },

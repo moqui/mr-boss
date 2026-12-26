@@ -86,7 +86,7 @@ feature("Zizi's invoice is final at pack, so reopening the package is refused an
         const page = pages[1280]
         // the refusal is the expected notification of a refused transition, answered 400: a refusal, not a fault
         // (impl-warehouse F418, mr-moqui MD5-5)
-        page.allowProblems(/INVOICE_FINALIZED/)
+        page.allowProblems(/the package stays closed/)
         page.allowProblems(/400 Bad Request .*reopenPackage/)
         page.goto("/qapps/Warehouse/Shipping/Pack?shipmentId=BOSS_WH_SHIP_PACK").status == 200
         waitForText(page, "Pack demo hinge")
@@ -96,7 +96,7 @@ feature("Zizi's invoice is final at pack, so reopening the package is refused an
         dialog.getByText("Take the contents out of this package").click()
         dialog.getByRole("button", {name: "Reopen package", exact: true}).click()
         // the refusal shows as a notification, outside the page
-        page.waitFor(() => /stays closed|INVOICE_FINALIZED/.test(document.body.innerText))
+        page.waitFor(() => /stays closed/.test(document.body.innerText))
         page.goto("/qapps/Warehouse/Shipping/Pack?shipmentId=BOSS_WH_SHIP_PACK").status == 200
         waitForText(page, "Packed · 4 packed, 0 left")
     }

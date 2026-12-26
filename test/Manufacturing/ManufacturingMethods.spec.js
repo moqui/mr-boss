@@ -145,10 +145,49 @@ feature(
                         "post"
                     )
                 const kept = JSON.parse(String(saved.output)).screenParameters.laneReason
-                return {cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, kept, end: read()}
+                const end = read()
+                // the form's box: ticked, refused beside a work center, and not ticked, which posts nothing but that it was there
+                const box = parameters =>
+                    post(
+                        workEffortId,
+                        "saveOperation",
+                        Object.assign({operationWorkEffortId: pack, centerNeedAsked: "Y", changeReason: "Need"}, parameters)
+                    )
+                const need = () => read().nextOperationRows.find(row => row.operationWorkEffortId === pack).notNeededText
+                const ticked = [box({methodWorkCenterId: "", methodWorkCenterNotNeeded: "Y"}), need()]
+                const both = box({methodWorkCenterId: "BOSS_MFG_LINE_B", methodWorkCenterNotNeeded: "Y"})
+                const unticked = [box({methodWorkCenterId: ""}), need()]
+                // a work center's lane takes the mark away
+                box({methodWorkCenterId: "", methodWorkCenterNotNeeded: "Y"})
+                const dragged = [
+                    post1("placeOperation", {
+                        operationWorkEffortId: pack,
+                        methodWorkCenterId: "BOSS_MFG_LINE_B",
+                        previousSiblingId: ""
+                    }),
+                    need()
+                ]
+                return {
+                    cut,
+                    pack,
+                    drawn,
+                    reader,
+                    placed,
+                    linked,
+                    changed,
+                    loop,
+                    noReason,
+                    none,
+                    kept,
+                    end,
+                    ticked,
+                    both,
+                    unticked,
+                    dragged
+                }
             })
         },
-        then({cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, kept, end}) {
+        then({cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, kept, end, ticked, both, unticked, dragged}) {
             drawn.mayPlace == true
             drawn.nextOperationRows.map(row => row.laneId).join() == "BOSS_MFG_LINE_A,_NONE_"
             drawn.nextLanes[0] == "BOSS_MFG_LINE_A"
@@ -173,6 +212,11 @@ feature(
             none == ""
             kept == "Balance"
             end.nextOperationRows[0].laneId == "_NONE_"
+            end.nextOperationRows[0].notNeededText == ""
+            ticked == ["", "Yes"]
+            both.includes("Take one of the two away")
+            unticked == ["", ""]
+            dragged == ["", ""]
         }
     }
 )

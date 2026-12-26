@@ -1,8 +1,8 @@
 // The JSON calls of Commerce's theme editors (ThemeEditor.qvue, TemplateEditor.qvue; impl-commerce P5): each transition calls
-// one mantle.public.ThemeServices service in its own transaction and answers its result, or the refusal in `errors` (the
-// reason code first) for the editor to show; the service checks the permission, the store and the draft revision.
-// `previewUrl` makes a preview's address on the site's preview host with this request's scheme and port, since the
-// authority's runtime serves both. CC0 1.0 Universal plus Grant of Patent License.
+// one mantle.public.ThemeServices service in its own transaction and answers its result, or the refusal in `errors` (its
+// code in `reasonCodes`, which the framework adds) for the editor to show; the service checks the permission, the store
+// and the draft revision. `previewUrl` makes a preview's address on the site's preview host with this request's scheme and
+// port, since the authority's runtime serves both. CC0 1.0 Universal plus Grant of Patent License.
 function probe(name, parameters) {
     ec.message.pushErrors()
     try {

@@ -35,7 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the routing as the next release would have it: the drafts, and the operations that stay as
                 released</shows>
             <interaction>a reason given, then a draft dragged to another work center or place, or an arrow drawn or
-                removed for what an operation waits for</interaction>
+                removed for what an operation waits for; a work center's lane takes the mark away that it needs none, and the
+                lane of none does not set it</interaction>
             <response>nothing changes on an operation as released, while the release is asked for, or where an
                 operation would wait for itself; where another person changed the routing first, nothing is
                 saved</response>
@@ -47,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e4s40" kind="table" label="Draft operations">
             <interaction>an operation with its instruction, times for setup and run, quantity of a batch, work
-                center and what it follows; the equipment, skills and people it needs</interaction>
+                center or that it needs none, and what it follows; the equipment, skills and people it needs</interaction>
             <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
             <link type="designs" ref="mr-mantle:story/DefineProduction#at0kb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#DraftRoutingOperations"/>
@@ -67,7 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eyuig" kind="form" label="Validate routing, Request release, Approve routing">
             <response>as for a method: checked, asked for, approved by someone else unless the organization allows
-                it, and in use from its date for new work orders</response>
+                it, and in use from its date for new work orders; refused while an operation has no work center and is not
+                marked as needing none, and those are named before to who asks and who approves</response>
             <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq"/>
             <link type="designs" ref="mr-mantle:story/DefineProduction#azr2r"/>
             <link type="designs" ref="mr-mantle:story/DefineProduction#a6216"/>

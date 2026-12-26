@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                 name: row.productName, beforeText: row.before ?? '', afterText: row.after ?? ''})).concat(
                 (amendment?.operationRows || []).map((row) =&gt; Object.assign({}, row, {kind: 'Operation',
                 name: row.workEffortName, beforeText: row.statusText || '', afterText: ''})))"/>
-        <set field="amendmentFindings" from="(amendment?.findings || []).map((row) =&gt; row.message).join(' ')"/>
+        <set field="amendmentFindings" from="(amendment?.findings || []).map((row) =&gt; row.message).join('; ')"/>
         <set field="canCloseOut" from="released &amp;&amp; !!manufacturing.capabilities.supervise"/>
         <if condition="canCloseOut">
             <service-call name="mantle.work.ProductionServices.preview#ProductionCancellation" out-map="cancellation"
@@ -172,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- hemp: mr-boss:outline/WorkOrderChanges#el5fe -->
                         <form-list name="AmendmentRequests" list="amendmentRows" skip-form="true" paginate="false">
                             <field name="summary"><default-field title="Amendment"><display/></default-field></field>
+                            <field name="findings"><default-field title="Findings"><display/></default-field></field>
                             <field name="reason"><default-field title="Reason"><display/></default-field></field>
                             <field name="reviewText"><default-field title="Reviews"><display/></default-field></field>
                             <field name="statusText">
@@ -203,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <columns type="mobile">
-                                <column><field-ref name="summary"/><field-ref name="reviewText"/></column>
+                                <column><field-ref name="summary"/><field-ref name="findings"/><field-ref name="reviewText"/></column>
                                 <column><field-ref name="statusText"/><field-ref name="actions"/></column>
                             </columns>
                         </form-list>

@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                         const made = generated.results.filter(row => row.outcome === 'generated')
                         if (made.length) ec.message.addMessage('Work orders made: ' + made.map(row => row.workEffortId + ' (' + row.scheduleName + ')').join(', '), 'success')
                         for (const row of generated.results.filter(row => row.outcome !== 'generated'))
-                            ec.message.addMessage((row.scheduleName || row.maintenanceScheduleId) + ': ' + row.message, row.outcome === 'failed' ? 'danger' : 'warning')
+                            ec.message.addMessage('Plan ' + (row.scheduleName || row.maintenanceScheduleId) + ': ' + row.message, row.outcome === 'failed' ? 'danger' : 'warning')
                     }
                 ]]></script>
             </else></if>

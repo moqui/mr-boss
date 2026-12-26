@@ -118,7 +118,7 @@ feature("closing a location that holds stock is refused, naming the stock", {
     expect() {
         const page = pages["warehouse.facility:1280"]
         // the refusal is the expected notification of a refused transition
-        page.allowProblems(/LOCATION_IN_USE/)
+        page.allowProblems(/cannot close until it is empty/)
         page.allowProblems(/400 Bad Request .*closeLocation/)
         page.goto("/qapps/Warehouse/Locations/FacilityDetail/Locations?facilityId=ZIRET_WH&text=01020301").status == 200
         waitForText(page, "01020301")

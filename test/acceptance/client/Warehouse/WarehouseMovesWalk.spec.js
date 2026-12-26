@@ -77,7 +77,7 @@ feature("a move of quarantined stock into a pick bin is refused", {
         const page = pages[390]
         // the refusal is the expected notification of a refused transition, answered 400: a refusal, not a fault
         // (impl-warehouse F418, mr-moqui MD5-5)
-        page.allowProblems(/HELD_STOCK/)
+        page.allowProblems(/releases held stock/)
         page.allowProblems(/400 Bad Request .*moveStock/)
         page.goto("/qapps/Warehouse/Handheld/Move?facilityId=ZIRET_WH").status == 200
         page.waitFor(() => !!document.querySelector("#HandheldMoveForm_assetId"))
@@ -87,7 +87,7 @@ feature("a move of quarantined stock into a pick bin is refused", {
         scan(page, "#HandheldMoveForm_toPlace", "01020301")
         page.waitFor(() => !!document.querySelector(".m-scan-confirm"))
         page.keyboard.press("Enter")
-        waitForText(page, /HELD_STOCK|is quarantined/)
+        waitForText(page, /releases held stock/)
     }
 })
 

@@ -247,15 +247,18 @@ feature("StatusCategories draws the workflow's moves, and an arrow's dialog adds
                 }),
             false
         )
+        // what the page is told of a save: the words of a refusal, and its codes beside them
         const save = (username, toStatusId, needs) =>
             asUser(username, () => {
                 const result = ec.screen
                     .makeTest()
                     .rootScreen("component://mr-boss/screen/CustomerService.xml")
+                    .header("Accept", "application/json")
                     .render("Settings/StatusCategories/saveMove", {caseWorkflowId, statusId: "ReqSubmitted", toStatusId, ...needs}, "post")
                 const errors = Array.from(result.errorMessages || []).join(" | ")
                 ec.message.clearErrors()
-                return errors
+                const answer = result.output ? JSON.parse(String(result.output)) : {}
+                return {errors: answer.errors || errors, reasonCodes: Array.from(answer.reasonCodes || [])}
             })
         // the dialog that an arrow opens
         const dialog = (username, statusId, toStatusId, linkAction) =>
@@ -314,14 +317,14 @@ feature("StatusCategories draws the workflow's moves, and an arrow's dialog adds
         missing.errors == []
         missing.output.includes("so it cannot be added") && !missing.output.includes("StatusCategories/saveMove")
         readOnly.output.includes("not yours to change") && !readOnly.output.includes("StatusCategories/saveMove")
-        added == ""
+        added.errors == ""
         afterAdd == ["ReqInProgress Y", "ReqOnHold Y"]
-        removed == ""
+        removed.errors == ""
         afterRemove == ["ReqOnHold Y"]
-        refused != ""
+        refused.errors != ""
         afterRefused == afterRemove
-        // the reason in words, without its code
-        noSuchMove.startsWith("A request does not move from ")
+        noSuchMove.errors.startsWith("A request does not move from ")
+        noSuchMove.reasonCodes == ["STATUS_FLOW_MISSING"]
         other.offered.includes("CwfDefault") && !other.offered.includes("BOSS_TEST_FLOW")
         other.isOther && !other.canChange
     }

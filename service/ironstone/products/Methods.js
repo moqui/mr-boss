@@ -376,6 +376,7 @@ function run(op, parameters) {
                     methodBatchQuantity: edited.methodBatchQuantity ?? edited.batchQuantity ?? 1,
                     methodQuantityUomId: edited.methodQuantityUomId || edited.quantityUomId || c.product?.amountUomId || "OTH_ea",
                     methodWorkCenterId: edited.methodWorkCenterId || edited.workCenterFacilityId || null,
+                    methodWorkCenterNotNeeded: edited.methodWorkCenterNotNeeded || edited.workCenterNotNeeded || null,
                     methodPredecessorIds: edited.methodPredecessorIds || edited.predecessorWorkEffortIds || "",
                     changeReason: ""
                 }
@@ -407,11 +408,13 @@ function run(op, parameters) {
                     name = resource.assetProductId ? equipmentNames.get(id) : skillNames.get(id)
                 return ec.l10n.localize(resource.kind || "Resource") + ": " + (name && name !== id ? name + " (" + id + ")" : id)
             },
-            describeResources = row => {
+            described = row => {
                 const resources = row.resources || [],
                     unit = {TF_min: "min", TF_hr: "h"}[row.timeUomId] ||
                         c.unitOptions.find(option => option.value === row.timeUomId)?.label || row.timeUomId || ""
                 return Object.assign({}, row, {
+                    notNeededText:
+                        (row.methodWorkCenterNotNeeded || row.workCenterNotNeeded) === "Y" ? ec.l10n.localize("Yes") : "",
                     resourcesText: resources.map(resource => {
                         const quantity = resource.assetProductId ? resource.estimatedQuantity : resource.estimatedNumPeople
                         return resourceLabel(resource) + (quantity == null ? "" : " × " + String(quantity))
@@ -420,9 +423,9 @@ function run(op, parameters) {
                         .map(resource => resourceLabel(resource) + ": " + String(resource.estimatedDuration) + " " + unit).join("; ") : ""
                 })
             }
-        result.operationRows = result.operationRows.map(describeResources)
-        result.releasedOperationRows = result.releasedOperationRows.map(describeResources)
-        Object.assign(result, routingLanes(result, out.nextOperationRows || []))
+        result.operationRows = result.operationRows.map(described)
+        result.releasedOperationRows = result.releasedOperationRows.map(described)
+        Object.assign(result, routingLanes(result, (out.nextOperationRows || []).map(described)))
         return result
     }
     // A refusal of the owner's service as one error in its own words, for the lanes that show it beside what they put back.

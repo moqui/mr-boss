@@ -113,7 +113,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="ImportRoutingCsvDialog" button-text="Import from CSV" icon="sym_o_table_view"
                             title="Import routings from CSV" width="720">
                         <label text="Columns: routingName, operationName, quantityUomId; optional sequenceNum, setupTime, runTime,
-                                machineSetupTime, machineRunTime, timeUomId, batchQuantity and workCenterId. Each routing imports whole or
+                                machineSetupTime, machineRunTime, timeUomId, batchQuantity, workCenterId and workCenterNotNeeded (Y for
+                                work that needs no work center). Each routing imports whole or
                                 not at all, as draft operations; a routing of the same name takes them. Preview checks without saving." type="p"/>
                         <!-- hemp: mr-boss:outline/MethodList#e5eu6 -->
                         <form-single name="ImportRoutingCsv" transition="importCsv" map="{organizationPartyId:organizationPartyId, preview:'true'}">
