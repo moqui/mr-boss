@@ -126,7 +126,7 @@ feature("a reader gets Not available; the record kind, the event's link and anot
     }
 })
 
-feature("the cancelled event's registrations are cancelled by its transition, in the background", {
+feature("the cancelled event's registrations are cancelled by its transition, in the background; none has a refund to send again", {
     when() {
         const registrationId = entered.completed.registrationIds[0]
         const parameters = {workEffortId: ids.webinarEventId, calledOffOfferId: "all", refundPercent: "", reason: "The speaker is ill"}
@@ -140,7 +140,8 @@ feature("the cancelled event's registrations are cancelled by its transition, in
                 invoke("mantle.record.BackgroundRunServices.get#LatestRun", {runKind: "EventCancellation", recordKey: ids.webinarEventId})
             )
         )
-        return {registrationId, reader, afterReader, asked, backgroundRun}
+        const again = asUser(users.events, () => page("Events/Registrations/sendRefundsAgain", {workEffortId: ids.webinarEventId}))
+        return {registrationId, reader, afterReader, asked, backgroundRun, again}
     },
     then(r) {
         r.reader.errors.join().includes("PERMISSION_DENIED") && r.afterReader == "EvrConfirmed"
@@ -148,6 +149,7 @@ feature("the cancelled event's registrations are cancelled by its transition, in
         r.backgroundRun.failureMessage == null
         r.backgroundRun.resultMessage == "1 registrations cancelled"
         !r.backgroundRun.failed && !r.backgroundRun.hasProblems
+        r.again.errors.length == 0
         stateOf(r.registrationId) == "EvrCancelled"
     }
 })

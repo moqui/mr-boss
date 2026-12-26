@@ -667,15 +667,16 @@ feature("the popover: the sync's time, repeat, room, join link and the answers; 
     },
 })
 
-feature("the search finds john.doe's events by name and place", {
+feature("the search finds john.doe's events by name and place, an all day one with its day", {
     when() {
         return { sync: get("searchEvents", { text: "sync" }).json.resultList || [], acme: get("searchEvents", { text: "Acme", calendarIds: "BOSS_DEMO_CAL_JD" }).json.resultList || [],
-            short: get("searchEvents", { text: "s" }).json.resultList || [] }
+            short: get("searchEvents", { text: "s" }).json.resultList || [], wholeDay: get("searchEvents", { text: "quick range same-day" }).json.resultList || [] }
     },
-    then({ sync, acme, short }) {
+    then({ sync, acme, short, wholeDay }) {
         sync.some((result) => result.workEffortId === "BOSS_DEMO_EV_SYNC" && result.recurring)
         acme.some((result) => result.workEffortId === "BOSS_DEMO_EV_WORKSHOP")
         short.length == 0
+        wholeDay.length == 1 && wholeDay[0].dayText == day(4) && wholeDay[0].whenText == ec.l10n.format(day(4), "EEE, MMM d, yyyy")
     },
 })
 

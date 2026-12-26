@@ -28,10 +28,17 @@ along with this software (see the LICENSE.md file). If not, see
                 cancelled, or may take place in another series</interaction>
             <response>each open registration is cancelled and paid back on its own, and its buyer is told that the
                 event does not take place. Who was checked in to a date that had begun keeps theirs. One that fails is
-                named and stays open; the same step takes what is left. A refund that fails is named, and is
-                Accounting's to finish</response>
+                named and stays open; the same step takes what is left. A refund that fails is counted</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#CancelEventRegistrations"/>
+        </element>
+        <element id="erf4n" kind="button" label="Send these refunds again">
+            <shows>only when refunds of the event failed: how many can be sent again and for how much together, how many
+                were made after all, and how many are left to Accounting, as nobody knows yet what became of them</shows>
+            <response>those that were declined, or never sent, are sent again; those that were made are recorded; the
+                others stay as they are</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#SendRefundsAgain"/>
         </element>
         <element id="eg7e6" kind="table" label="Attendees">
             <shows>each attendee with their ticket and state: held, paid, confirmed, on the waiting list, to be
@@ -51,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>several attendees selected; to cancel, the reason and the part of each paid place that is
                 paid back</interaction>
             <response>each is dealt with on its own: cancelled, with a refund of the part entered, or with none
-                entered of what the terms allow on that day, which can be nothing; or sent their ticket or state once
-                more</response>
+                entered of what the terms allow on that day, which can be nothing, or of all of it when the event is
+                cancelled; or sent their ticket or state once more</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchCancel"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchNotify"/>
@@ -82,11 +89,21 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#ReissueRegistrationCode"/>
         </element>
         <element id="e7ft0" kind="form" label="Cancel">
-            <response>the place is free again, and the attendee gets back what the terms they accepted say; another
-                part only with a reason</response>
+            <shows>what they get back now; for a date that had begun when it was cancelled, or that may take place in
+                another series, that the terms count and how to pay back all of it</shows>
+            <response>the place is free again, and the attendee gets back what the terms they accepted say, or all of
+                it when the event is cancelled; another part only with a reason</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a8ccu"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#CancelRegistration"/>
+        </element>
+        <element id="erf8d" kind="button" label="Send the refund again">
+            <shows>only when the refund was not confirmed: what is sent now and what was refunded besides; or that it
+                was made after all; or that Accounting finishes it, as nobody knows yet what became of it</shows>
+            <response>the refund is sent again, once however many ask, and the history says who asked and what came of
+                it</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#SendRefundAgain"/>
         </element>
         <element id="eo3yg" kind="table" label="History">
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>

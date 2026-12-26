@@ -1115,10 +1115,11 @@ along with this software (see the LICENSE.md file). If not, see
                     .filter(opens)
             const recurring = new Set(Array.from(eventRows.find('mantle.work.effort.WorkEffortRecurrence').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids)))
                     .selectField('workEffortId').list()).map((row) => row.workEffortId))
+            const {calendarDateText} = ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js')
             const items = rows.map((row) => {
                 const startMs = toMillis(row.actualStartDate || row.estimatedStartDate)
                 const allDay = startMs == null && row.allDayStart != null
-                const dayText = allDay ? String(row.allDayStart).substring(0, 10) : (startMs != null ? ec.l10n.format(String(startMs), 'yyyy-MM-dd') : null)
+                const dayText = allDay ? calendarDateText(row.allDayStart) : (startMs != null ? ec.l10n.format(String(startMs), 'yyyy-MM-dd') : null)
                 const sortMs = startMs != null ? startMs : (dayText ? Number(String(ec.l10n.parseTimestamp(dayText + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) : 0)
                 return {workEffortId: row.workEffortId, name: row.workEffortName || '(no title)', location: row.location || null, dayText: dayText,
                     whenText: allDay ? ec.l10n.format(dayText, 'EEE, MMM d, yyyy') : (startMs != null ? ec.l10n.format(String(startMs), 'EEE, MMM d, yyyy h:mm a') : ''),

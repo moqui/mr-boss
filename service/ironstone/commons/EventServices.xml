@@ -415,7 +415,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const series = eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', seriesId).one()
                 const startValue = series.actualStartDate || series.estimatedStartDate
                 const allDay = startValue == null && series.allDayStart != null
-                const startText = allDay ? String(series.allDayStart).substring(0, 10) : (startValue != null ? ec.l10n.format(startValue, 'yyyy-MM-dd HH:mm') : null)
+                const {calendarDateText} = ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js')
+                const startText = allDay ? calendarDateText(series.allDayStart) : (startValue != null ? ec.l10n.format(startValue, 'yyyy-MM-dd HH:mm') : null)
                 if (!startText) { ec.message.addError(L('Set the event\'s time before it repeats')); return }
                 rrule = ec.service.sync().name('ironstone.commons.CalendarServices.make#RRule').parameters({freq: freq, interval: interval, byDay: byDay,
                     monthlyBy: monthlyBy, ends: ends, untilDate: untilDate, count: count, startText: startText, allDay: allDay}).call()?.rrule || ''

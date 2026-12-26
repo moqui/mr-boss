@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     opens RegistrationDetail. A cancelled event, or cancelled dates of a recurring one, say how many registrations they left open
     (find#CalledOffRegistrations), each with a link to its own, and the step that cancels and refunds them
     (cancel#EventRegistrations, in the background). A date that had begun when it was cancelled, or that may take place in another
-    series, is taken only when chosen; who was checked in to one that had begun only from the list, which shows it. -->
+    series, is taken only when chosen; who was checked in to one that had begun only from the list, which shows it. The event's refunds
+    that failed say how many can be sent again, with the button that does (find#FailedRefunds, send#RefundsAgain). -->
 <!-- hemp: mr-boss:outline/EventRegistrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Registrations" default-menu-include="false">
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <transition-include name="enterRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="applyRegistrations" location="component://mr-boss/template/MarketingRegistrations.xml"/>
+    <transition-include name="sendRefundsAgain" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="cancelEventRegistrations" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <actions>
         <if condition="marketing.capabilities.registrationRead">
@@ -47,6 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <if condition="workEffortId || eventRegistrationOfferId">
                 <service-call name="mantle.work.EventRegistrationServices.find#CalledOffRegistrations" out-map="calledOffFound" transaction="force-new"
+                        ignore-error="true" in-map="{workEffortId:(workEffortId || null), eventRegistrationOfferId:(eventRegistrationOfferId || null)}"/>
+                <service-call name="mantle.work.EventRegistrationServices.find#FailedRefunds" out-map="refunds" transaction="force-new"
                         ignore-error="true" in-map="{workEffortId:(workEffortId || null), eventRegistrationOfferId:(eventRegistrationOfferId || null)}"/>
             </if>
             <script>ec.message.clearErrors()</script>
@@ -90,10 +94,22 @@ along with this software (see the LICENSE.md file). If not, see
                     row.cancelledCount ? words('${count} cancelled with it', {count: row.cancelledCount}) : null,
                     row.refundedCount ? words('${count} refunded', {count: row.refundedCount}) : null,
                     row.refundWaitingCount ? words('${count} refunds under way', {count: row.refundWaitingCount}) : null,
-                    row.refundFailedCount ? words('${count} refunds need Accounting', {count: row.refundFailedCount}) : null
+                    row.refundFailedCount ? words('${count} refunds not confirmed', {count: row.refundFailedCount}) : null
                 ].filter(Boolean).join(', ')
             }))
             calledOffWarns = calledOffOpen.some(row => !row.began) || calledOff.some(row => row.refundFailedCount > 0)
+            // the event's refunds that failed: how many can be sent again, and who finishes the others
+            refundLines = [
+                refunds?.againCount ? words('${count} can be sent again, ${amount} together: the payment provider declined them, or they were never sent.',
+                    {count: refunds.againCount, amount: refunds.againText}) : null,
+                refunds?.doneCount ? words('${count} need nothing sent: they were refunded after all, or nothing of their payment is left. They are recorded so.', {count: refunds.doneCount}) : null,
+                refunds?.unknownCount ? words('Not sent now: ${count}. It is not known yet what became of them, or another refund of their payment is not finished. Accounting finishes that first.',
+                    {count: refunds.unknownCount}) : null,
+                refunds?.accountingCount ? words('${count} are of a payment that was only authorized, and its release was not confirmed. Accounting finishes them.',
+                    {count: refunds.accountingCount}) : null,
+                refunds?.leftCount ? words('${count} more are looked at when these are done.', {count: refunds.leftCount}) : null
+            ].filter(Boolean).map(lineText => ({lineText}))
+            refundsAgain = !!(refunds?.againCount || refunds?.doneCount)
             calledOffAttended = calledOff.some(row => row.attendedCount > 0)
             calledOffEnded = calledOffOpen.some(row => row.kind === 'ended')
             calledOffBegan = calledOffOpen.some(row => row.began && row.kind !== 'ended')
@@ -184,7 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field><hidden/></default-field>
                                     </field>
                                     <field name="refundPercent">
-                                        <default-field title="Refund (%)" tooltip="Of each paid place's price and tax. A payment that was only authorized is released whole.">
+                                        <default-field title="Refund (%)" tooltip="Of each paid place's price and tax. Empty: all of it. A payment that was only authorized is released whole.">
                                             <text-line size="6" input-type="number"/>
                                         </default-field>
                                     </field>
@@ -197,6 +213,26 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                 </form-single>
                             </container-dialog>
+                        </widgets></section>
+                    </box-body>
+                </container-box>
+            </widgets></section>
+            <section name="FailedRefunds" condition="refundLines.length"><widgets>
+                <container-box type="warning">
+                    <box-header title="Refunds not confirmed"/>
+                    <box-body>
+                        <section-iterate name="FailedRefundLines" list="refundLines" entry="line">
+                            <widgets><label text="${line.lineText}" type="p" style="q-mb-xs"/></widgets>
+                        </section-iterate>
+                        <section name="RefundsAgain" condition="refundsAgain"><widgets>
+                            <!-- hemp: mr-boss:outline/EventRegistrations#erf4n -->
+                            <form-single name="SendRefundsAgain" transition="sendRefundsAgain" map="findValues">
+                                <field name="workEffortId"><default-field><hidden/></default-field></field>
+                                <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
+                                <field name="submitButton"><default-field title="">
+                                    <submit text="Send these refunds again" icon="sym_o_undo" confirmation="Send the declined refunds of this event again?"/>
+                                </default-field></field>
+                            </form-single>
                         </widgets></section>
                     </box-body>
                 </container-box>
@@ -234,11 +270,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="batch" from="'cancel'"><default-field><hidden/></default-field></field>
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
-                                    <field name="refundPercent"><default-field title="Refund (%)" tooltip="Of each paid place's price and tax; empty: what its own terms give now"><text-line size="6" input-type="number"/></default-field></field>
+                                    <field name="refundPercent"><default-field title="Refund (%)" tooltip="Of each paid place's price and tax. Empty: all of it when the calendar says that its date was cancelled before it began, else what its own terms give now"><text-line size="6" input-type="number"/></default-field></field>
                                     <field name="reason"><default-field title="Reason"><text-line size="30" maxlength="200"/></default-field></field>
                                     <field name="submitButton">
                                         <default-field title="Cancel">
-                                            <submit icon="sym_o_cancel" type="danger" confirmation="Cancel the selected registrations? Each releases its place and a paid one's refund goes to Accounting."/>
+                                            <submit icon="sym_o_cancel" type="danger" confirmation="Cancel the selected registrations? Each releases its place and a paid one's refund goes to Accounting. With the refund left empty, all of it is refunded when the calendar says that its date was cancelled before it began, else what its own terms give now. For all of it in any case, enter 100."/>
                                         </default-field>
                                     </field>
                                 </form-single>

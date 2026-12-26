@@ -13,6 +13,14 @@ not on the schedule, and the work order's Operations say so and what to do.
 A routing is released only when each of its operations has a work center or the new tick **Needs no work center**. How to find
 these orders and routings, and what to do with a release that waits for approval: mr-mantle `docs/Upgrading.md`.
 
+## All day events that repeat (December 2026)
+
+The repeat of an all day event was not made from the event's own day. Weekly with no weekday chosen repeated on Saturday, monthly on
+the 1st, or on the first or last Saturday. It is made from its day now, and what was saved before stays as it is. To find these, look
+in Tools, Data at `mantle.work.effort.WorkEffortAndRecurrence` with `allDayStart` not empty: an `rrule` with `BYDAY=SA`, `BYDAY=1SA`,
+`BYDAY=-1SA` or `BYMONTHDAY=1` may be one. Open the event and save its repeat again. For a weekly
+one, first choose the right weekday in place of Saturday.
+
 ## The registrations of a cancelled event (December 2026)
 
 **Cancel its registrations**, on the registrations of a cancelled event, runs in the background and needs a grant of its own

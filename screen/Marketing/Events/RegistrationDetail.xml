@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     organization (mantle.work.EventRegistrationServices.get#Registration; else "Not available", linking back). The record header: the
     attendee, the event and occurrence, the ticket and the state chip; the primary action by state (Confirm for a held free place or a
     place paid after its hold ended, given a seat where one is free), the rest under More (Correct or substitute, Send again, New entry
-    code, Cancel with the refund the accepted terms give or another percentage with the reason: follow-up 1).
+    code, Cancel with the refund the accepted terms give, all of it when the event is called off, or another percentage with the reason:
+    follow-up 1).
     The boxes: the registration (buyer, source, the terms it accepted in that revision's words, its order and payment, the refund,
     the entry code's revision, never the code), its answers (the shared response page) and its history (every action with who,
     when, the states, the code revision and the reason: check-ins from P18 join it). Each write is Mantle's at the revision read. -->
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="registrationId" required="true"/>
     <transition-include name="confirmRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="cancelRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
+    <transition-include name="sendRefundsAgain" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="correctRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="reissueRegistrationCode" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="applyRegistrations" location="component://mr-boss/template/MarketingRegistrations.xml"/>
@@ -48,9 +50,37 @@ along with this software (see the LICENSE.md file). If not, see
             actionList = Array.from(found.actions || [])
             captionText = [reg.offerTitle, reg.occurrenceText, reg.ticketName, reg.buyerName ? ec.resource.expand('bought by ${name}', '', {name: reg.buyerName}) : null].filter(Boolean).join(' · ')
             changeValues = {registrationId, expectedRevision: reg.revision}
-            // the refund the accepted terms give a cancellation now (follow-up 1); staff may name another with the reason
+            // the refund a cancellation gives now: the accepted terms' (follow-up 1), or all of it when the event is called off;
+            // staff may name another with the reason. The field stays empty: what was not typed is decided when it is cancelled
             termsRefundText = found.termsRefundPercent != null ? found.termsRefundPercent + '%' : ''
-            cancelValues = {registrationId, expectedRevision: reg.revision, refundPercent: found.termsRefundPercent}
+            cancelValues = {registrationId, expectedRevision: reg.revision}
+            // a date that is called off, or may be, and goes by the terms all the same
+            const termsWhy = {
+                began: 'Its date had begun when it was cancelled, so the terms apply. Enter 100 to refund all of it.',
+                ended: 'Its series ends before this date, and the calendar does not say that the date was cancelled, so the terms apply. If it does not take place, enter 100 to refund all of it.'
+            }[toNumber(found.termsRefundPercent ?? 100) < 100 ? found.termsWhy : null]
+            termsWhyText = termsWhy ? ec.l10n.localize(termsWhy) : null
+            // a refund that failed: whether it may be sent again, and with how much
+            const refund = found.failedRefund
+            refundAgainText = {again: 'Send the refund again', done: 'Record the refund'}[refund?.state] || null
+            refundAgainAsk = refund?.state === 'done' ? 'Record it as refunded? Nothing is sent.' : 'Send ${amountText} back to the buyer again?'
+            refundText = !refund ? null : ec.resource.expand({
+                again: refund.short
+                    ? 'The refund of ${decidedText} did not go through, and the history says why. The payment has only ${amountText} left, so that is sent now.'
+                    : refund.refundedBeforeText
+                    ? 'The refund of ${decidedText} did not go through, and the history says why. ${refundedBeforeText} was refunded besides, so ${amountText} is sent now.'
+                    : 'The refund of ${amountText} did not go through, and the history says why. It can be sent again.',
+                done: {
+                    refunded: '${amountText} was refunded after all. Record it here; nothing is sent.',
+                    released: 'The authorization of its payment was released, so nothing is to be refunded. Record it here; nothing is sent.',
+                    empty: 'Nothing is left of its payment to refund. Record it here; nothing is sent.'
+                }[refund.because],
+                unknown: refund.because === 'waits'
+                    ? 'Another refund of its payment is not finished yet, so nothing is sent now. Once Accounting has finished that one, what is still to be refunded can be sent from here.'
+                    : 'What became of the refund of ${decidedText} is not known yet, so it is not sent again. Accounting looks it up with the payment provider.',
+                accounting: 'The payment was only authorized, and its release was not confirmed. Accounting finishes it.'
+            }[refund.state], '', refund)
+            refundAgainAsk = ec.resource.expand(refundAgainAsk, '', refund || {})
             correctValues = {registrationId, expectedRevision: reg.revision, attendeeName: reg.attendeeName}
             batchValues = {registrationIds: registrationId, batch: 'notify'}
             listPath = sharedLinks['Events/Registrations']
@@ -150,12 +180,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="CancelDialog" button-text="Cancel registration" icon="sym_o_cancel" width="520"
                                     title="Cancel the registration of ${reg.attendeeName}" condition="found.canCancel">
                                 <label type="p" text="Its place is released once and its entry code stops working; a paid place's refund is handed to Accounting and shows pending until the provider's answer."/>
-                                <label type="p" text="The terms it accepted give a refund of ${termsRefundText} now. Another percentage is recorded with the reason." condition="termsRefundText"/>
+                                <label type="p" text="The terms it accepted give a refund of ${termsRefundText} now. Another percentage is recorded with the reason." condition="termsRefundText &amp;&amp; !found.calledOff"/>
+                                <label type="p" text="${termsWhyText}" condition="termsWhyText"/>
+                                <label type="p" text="Its event is cancelled, so what was paid is refunded in full, less anything refunded before. Another percentage is recorded with the reason." condition="found.calledOff"/>
                                 <!-- hemp: mr-boss:outline/EventRegistrations#e7ft0 -->
                                 <form-single name="CancelRegistration" transition="cancelRegistration" map="cancelValues">
                                     <field name="registrationId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
-                                    <field name="refundPercent"><default-field title="Refund (%)" tooltip="Of a paid place's price and tax; the terms' percentage unless you change it"><text-line size="6" input-type="number"/></default-field></field>
+                                    <field name="refundPercent"><default-field title="Refund (%)" tooltip="Of a paid place's price and tax. Empty: the refund named above"><text-line size="6" input-type="number"/></default-field></field>
                                     <field name="reason"><default-field title="Reason"><text-line size="40" maxlength="200"/></default-field></field>
                                     <field name="submitButton"><default-field title=""><submit text="Cancel registration" type="danger" confirmation="Cancel the registration of ${reg.attendeeName}?"/></default-field></field>
                                 </form-single>
@@ -166,6 +198,17 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <container style="row q-col-gutter-md">
                 <container style="col-12 col-md-6">
+                    <container-box type="warning" condition="refundText"><box-header title="The refund was not confirmed"/><box-body>
+                        <label text="${refundText}" type="p"/>
+                        <section name="RefundAgain" condition="refundAgainText"><widgets>
+                            <!-- hemp: mr-boss:outline/EventRegistrations#erf8d -->
+                            <form-single name="SendRefundAgain" transition="sendRefundsAgain" map="changeValues">
+                                <field name="registrationId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="submitButton"><default-field title=""><submit text="${refundAgainText}" icon="sym_o_undo" confirmation="${refundAgainAsk}"/></default-field></field>
+                            </form-single>
+                        </widgets></section>
+                    </box-body></container-box>
                     <container-box><box-header title="Registration"/><box-body>
                         <section-iterate name="RegistrationFacts" list="facts" entry="fact"><widgets>
                             <container style="row q-py-xs">
