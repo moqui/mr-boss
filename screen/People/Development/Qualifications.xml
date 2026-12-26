@@ -229,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             parameter-map="{partyQualificationId:partyQualificationId, decision:'verify', expectedRevision:revision}"/>
                                     <dynamic-dialog id="ShowNumber_${partyQualificationId}" button-text="Show number" title="Number" width="480"
                                             transition="../QualificationNumber" condition="canShowNumber"
-                                            parameter-map="{partyQualificationId:partyQualificationId, dialogId:'ShowNumber_' + partyQualificationId}"/>
+                                            parameter-map="{partyQualificationId:partyQualificationId}"/>
                                     <container-dialog id="Reject_${partyQualificationId}" button-text="Reject" icon="sym_o_block" type="default" width="520"
                                             title="Reject ${personName}'s ${typeText.toLowerCase()}" condition="canVerify &amp;&amp; verificationStatusId == 'QlVerPending'">
                                         <!-- hemp: mr-boss:outline/SkillsMatrix#e8tme -->

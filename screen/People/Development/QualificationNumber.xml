@@ -18,10 +18,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Number" default-menu-include="false" standalone="true" history="false" ai-opt-out="true">
     <parameter name="partyQualificationId"/>
-    <parameter name="dialogId"/>
+    <parameter name="asked"/>
     <transition-include name="confirmNumber" location="component://mr-mantle/template/party/WholeNumber.xml"/>
     <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <actions>
+        <set field="numberKeys" from="{partyQualificationId:partyQualificationId}"/>
         <service-call name="org.moqui.sso.RecentAuthServices.check#RecentAuth" out-map="signIn"/>
         <if condition="signIn?.recent">
             <service-call name="mantle.humanres.DevelopmentServices.get#QualificationNumber" out-map="context"

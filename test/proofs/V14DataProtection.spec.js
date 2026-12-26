@@ -60,7 +60,7 @@ feature("v5.0.0-14.2.6: an identity or bank account number is answered masked, a
         const page = "/apps/People/Development/"
         const list = s => s.get(page + "Qualifications", {params: {show: "all"}})
         const number = s =>
-            s.get(page + "QualificationNumber", {params: {partyQualificationId: "BOSS_PPL_QL_RAFAEL_PERMIT", dialogId: "D"}})
+            s.get(page + "QualificationNumber", {params: {partyQualificationId: "BOSS_PPL_QL_RAFAEL_PERMIT", asked: "Y"}})
         const hr = signedIn("people.hr"),
             develop = signedIn("people.develop"),
             admin = signedIn("john.doe")
