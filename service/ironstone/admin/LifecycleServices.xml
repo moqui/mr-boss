@@ -36,6 +36,17 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').execute('findOwnedResources', context))</script></actions>
     </service>
+    <service verb="find" noun="LeaverResources" authenticate="anonymous-all" allow-remote="false">
+        <description>What userId owns of each registered participant's, for the steps of a separation in People
+            (mantle.party.IdentityServices.read#LeaverResources, by the conf's mantle@leaver-resources-service). The system's call
+            alone (SYSTEM_ONLY otherwise): each owner is asked with the lookup find#OwnedResources makes, in the login of the
+            first of askUserIds who holds its permission and gets an answer. participantSteps with requiredPermission and the
+            organization of a thing where its owner names it, a pause only for an owner with something; unansweredList, the
+            participants nobody of askUserIds could ask. Only lookups run in that login: nothing is written, nobody is told,
+            and the log names the system as who asked.</description>
+        <implements service="mantle.party.IdentityServices.define#LeaverResources"/>
+        <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').execute('findLeaverResources', context))</script></actions>
+    </service>
     <service verb="transfer" noun="OwnedResource" allow-remote="false">
         <description>TransferOwnership (design §4 LifecycleDetail): a step waiting for a new owner, or failed, handed to toUserId, a
             staff identity in the caller's scope that is enabled: the step's service and resource parameter must be what its
@@ -61,7 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
         <description>Projects' participant lookup: the open assignments of userId's party, counted by kind (tasks: open Commons tasks
             outside a project; workItems: open tasks of a project; requests: open requests it is the assignee of), each a resource
             {resourceId (the kind), resourceName, resourceKind assignment, transferable, note}; counts only, never a task's name. The
-            caller's own, or an identity in the caller's scope with ADMIN_IDENTITY_VIEW.</description>
+            caller's own, or with ADMIN_IDENTITY_VIEW those of an identity in the caller's scope; of a person who works for no
+            organization any more, only until 90 days after the date of their separation from, or disable or removal by, an
+            organization in the caller's scope, one not withdrawn (else refused as not available).</description>
         <implements service="org.moqui.admin.IdentityServices.define#OwnedResourceLookup"/>
         <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').execute('findAssignments', context))</script></actions>
     </service>
@@ -70,8 +83,11 @@ along with this software (see the LICENSE.md file). If not, see
             fromUserId's party reassigned to toUserId's, each through its owner's service as the caller
             (ironstone.commons.TaskServices.reassign#Task, ironstone.projects.WorkItemServices.bulk#WorkItems assign,
             ironstone.commons.RequestServices.reassign#Request), which decide who may reassign it; each on its own, the ones refused
-            counted and the first reason named (an error, so the step stays to be retried for the rest). The caller's own, or an
-            identity in the caller's scope with ADMIN_IDENTITY_MANAGE.</description>
+            counted and the first reason named (an error, so the step stays to be retried for the rest). The caller's own, or
+            with ADMIN_IDENTITY_MANAGE those of an identity in the caller's scope; of a person who works for no organization any
+            more, only the kind for which a step of an operation of an organization in the caller's scope waits (else refused as
+            not available), so the right ends when that step is done. What of it the caller may move, the reassign services
+            decide.</description>
         <implements service="org.moqui.admin.IdentityServices.define#OwnedResourceTransfer"/>
         <in-parameters><parameter name="assignmentKind" required="true"/></in-parameters>
         <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').execute('transferAssignments', context))</script></actions>

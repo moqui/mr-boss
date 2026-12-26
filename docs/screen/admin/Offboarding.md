@@ -39,11 +39,20 @@ alerts are paused, at once or on the date the access ends, and wait for a new ow
 until its new owner resumes it.
 Personal drives, calendars, contact books and mail accounts are never handed on.
 
-The removal that a separation in People adds does not list what the person owned. For someone who owns things others rely
-on, start a **Disable** with the same date from their page before the separation takes effect: once the account is closed it
-can no longer be disabled.
+A separation in People does the same for its operation, by itself: what the person owns is looked up when HR records it, and
+again on its date for what they got since. You can hand each thing on from then on, before the date or after it, also once
+the account is closed. Schedules and alerts pause once the date has come and the access is ended.
 
-An app you may not read for this account shows in the review with its reason, and its resources stay with the account.
+- **The date changes** (HR withdraws the separation and records another): the things wait in the new operation, once each.
+- **HR withdraws it**, or the person is hired again: nothing waits any more. What you had handed on stays with its new owner.
+- **The person works for another of your organizations too**: only what belongs to the employer they leave waits. The rest
+  stays with them, and waits when they leave the last organization.
+- **A Disable of the person already lists a thing**, or is started later: it waits in one operation only, the Disable's.
+- **An app could not be asked**: the step **What they own** is **Failed** and names it. It is tried again each day, or with
+  **Retry**. Without an identity operator or Admin administrator of the organization who can sign in, nobody can be asked.
+
+An app you may not read for this account shows in the review with its reason, and its resources stay with the account. In an
+operation, a thing of such an app shows its kind without its name, and someone with access to it hands it on.
 
 ### Lifecycle operations
 
@@ -80,7 +89,9 @@ operator** on a People request, **On the date**, **Failed**, **Skipped**), attem
 - **Retry** runs a failed step again once its cause is fixed. A failed step never undoes the access already revoked.
 - **Transfer** hands a waiting resource to a **New owner**: someone of your organizations other than you who can sign
   in. The owning app checks that they may own it, and refuses with its reason otherwise. Some assignments can be moved
-  only by someone with authority in that app; the step then stays failed until such a person transfers it.
+  only by someone with authority in that app; the step then stays failed until such a person transfers it. The open tasks of
+  someone who works for none of your organizations any more can be read here for 90 days after they left, and moved while
+  their step waits.
 
 ### Who may do what
 
@@ -91,7 +102,9 @@ also works, or starts later, for another organization, those of them who may giv
 A separation tells those who may act
 on the leaver's account: for an administrator's account, or an organization without an identity operator, the members of
 `ADMIN` too. The HR officer reads on the employee's page, beside the separation, that access is still open and whom it waits
-for. When an organization has no identity operator, the members of `ADMIN` are told in their place. Of an operation set for a
+for, and which kinds of things the person owned wait for a new owner: the kinds alone, no names and no numbers. When an
+organization has no identity operator, the members of `ADMIN` are told in their place. Of an operation set for a
 later date, a pause of schedules or alerts included, those who may act on the account are told when a step of the date first
-fails and when it waits for an identity operator. No other notice is sent when an operation completes or needs attention:
+fails and when it waits for an identity operator, and when things of a leaver to hand on are found later than the
+separation. No other notice is sent when an operation completes or needs attention:
 check the Lifecycle tab.
