@@ -131,4 +131,10 @@ along with this software (see the LICENSE.md file). If not, see
             transition="createRecord" hook="create-from" permission="SALES_QUOTE_EDIT">
         <parameter name="emailMessageId"/><parameter name="communicationEventId"/><parameter name="kind" value="quoteRequest"/>
     </ext-action>
+    <!-- Customer Service P6: a case for the customer who sent a received mail, as on the message's own page (MessageDetail.xml) and
+        on a chat message, through the same provider (ChatServices.create#FromChat kind case); not on an internal message -->
+    <ext-action name="boss.createCase" slot="message-actions" sequence="30" label="Create a case" icon="sym_o_support_agent"
+            transition="createRecord" hook="create-from" permission="SUPPORT_CASE_EDIT" condition="emailMessageId">
+        <parameter name="emailMessageId"/><parameter name="kind" value="case"/>
+    </ext-action>
 </screen-extend>
