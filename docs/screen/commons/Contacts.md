@@ -74,8 +74,9 @@ by reason, book and **Minimum score**. Each pair is marked **Not a duplicate**, 
 
 **Compare and merge** shows both side by side. Choose which one to **Keep** and, for each field both have, which value
 to keep, then **Merge**. The kept contact gets the other's emails, phones, addresses, books, groups, relationships,
-tasks, requests and messages; the other is disabled. A merge cannot be undone, and is refused with its reason when the
-two are of different kinds or of different organizations.
+tasks, requests and messages; the other is disabled. An account that the other signs in with is the kept contact's from
+then on, and so are their calendars: a link to one of them ends once the kept contact has no open account any more. A
+merge cannot be undone, and is refused with its reason when the two are of different kinds or of different organizations.
 
 ### Who may change contacts
 

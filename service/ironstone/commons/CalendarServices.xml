@@ -1163,6 +1163,7 @@ along with this software (see the LICENSE.md file). If not, see
             mineList = []; subscriptionList = []; sharedList = []; shareList = []
             const cf = ec.entity.conditionFactory
             const links = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarLink.js')
+            const {opensFor} = ec.resource.script('component://mr-mantle/service/mantle/work/CalendarLinks.js')
             const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').call()
             if (ec.message.hasError()) return
             defaultCalendarId = out?.defaultCalendarId || null
@@ -1190,7 +1191,9 @@ along with this software (see the LICENSE.md file). If not, see
                     const shares = Array.from(ec.entity.find('mantle.work.calendar.CalendarShare').condition('calendarId', calendar.calendarId)
                             .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate').list())
                     entry.mayPublish = links.ownsLink(calendar.isOwner, calendar.ownerPartyId)
-                    const link = links.linkOf(shares)
+                    // a link that no longer opens, as the owner's account is closed, is none
+                    const current = links.linkOf(shares)
+                    const link = current && opensFor(calendar.ownerPartyId) ? current : null
                     if (link) {
                         entry.link = links.view(link)
                         names.push(L('anyone with its link'))

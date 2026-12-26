@@ -92,8 +92,9 @@ When a calendar is handed to a new owner, as after someone leaves, its link ends
 it to those who used the old one.
 
 The links of your own calendars also end when your account is closed for good: when it is disabled, or its end date comes. A lock
-for a while after wrong passwords ends nothing. If the account opens again, make new links. The link of an organization's calendar
-goes on, whoever made it.
+for a while after wrong passwords ends nothing. Someone else who manages your calendar then sees no link and cannot make one, until
+the calendar is handed to a new owner. If the account opens again, make new links. The link of an organization's calendar goes on,
+whoever made it.
 
 ### With Assist
 

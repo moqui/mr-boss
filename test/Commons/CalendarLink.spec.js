@@ -4,8 +4,9 @@
 // what it says; no message holds its address. Whose it is: another manager of a person's calendar sees that it is there and ends
 // it, and is refused its address and a change; who may only edit is refused all of it; whoever manages an organization's calendar
 // makes its link; a calendar handed to a new owner has no link until they make one; and the links of a person end with their
-// account, closed for good, not while it is locked. What the page and an agent's render of it hold is CalendarSettings'; the public
-// page PublishedCalendar's; the link's own rules Mantle's CalendarServices'. Standalone, with calendars and accounts of its own.
+// account, closed for good, not while it is locked, and a manager of such a calendar sees none and makes none. What the page and an
+// agent's render of it hold is CalendarSettings'; the public page PublishedCalendar's; the link's own rules Mantle's CalendarServices'.
+// Standalone, with calendars and accounts of its own.
 // Run: ./moq test mr-boss --spec CalendarLink
 const commons = "component://mr-boss/screen/Commons.xml"
 const C = "ironstone.commons.CalendarServices."
@@ -120,7 +121,7 @@ spec({
                 fromDate: 0
             })
             closers = {closing: account("Closing"), second: account("Second")}
-            calendar("closing", closers.closing.partyId, [])
+            calendar("closing", closers.closing.partyId, [[manager, "CalpManage"]])
             calendar("closingClub", organizationId, [[closers.closing, "CalpManage"]])
             as(closers.closing.username, () =>
                 call("mantle.work.EventServices.create#Event", {
@@ -311,8 +312,21 @@ feature("the links of a person's calendars end when their account is closed for 
         const next = linkOf(closing, calendarId)
         out.next = visit(next)
         // an end date that came
+        const managerSees = () => as(calendars.manager, () => {
+            const {link, hasPublishLink, sharedWithText} = settingsOf(calendarId)
+            return [link != null, hasPublishLink, sharedWithText.includes("anyone with its link")].join()
+        })
+        const seen = [managerSees()]
         account({userId, terminateDate: ec.user.nowTimestamp})
         out.dated = visit(next)
+        // a manager of the calendar sees no link then, and none is made
+        seen.push(managerSees())
+        out.seen = seen.join("|")
+        out.none = as(calendars.manager, () => sys(() => {
+            const {publishToken} = ec.service.sync().name("mantle.work.CalendarServices.share#Calendar")
+                .parameters({calendarId, publish: true, permissionEnumId: "CalpView"}).call() || {}
+            return ec.message.getErrorsString() + (publishToken || "")
+        }))
         account({userId, terminateDate: null})
         out.undated = visit(next)
         // and with a new account in place of the one whose end date came
@@ -327,6 +341,8 @@ feature("the links of a person's calendars end when their account is closed for 
         out.open === "Rehearsal"
         out.locked === "Rehearsal"
         out.otherOpen === "Rehearsal"
+        out.seen === "true,true,true|false,false,false"
+        out.none.trim() === "The account of this calendar's owner is closed, so a link would open nothing. Hand the calendar on first."
         out.closed === "ended"
         // an organization's calendar is the organization's
         out.club === ""

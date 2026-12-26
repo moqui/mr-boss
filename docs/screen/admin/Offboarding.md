@@ -62,8 +62,8 @@ again each day, up to 90 days after the date: a thing that somebody handed on in
 - **An app could not be asked**: the step **What they own** is **Failed** and names it. It is tried again each day for two
   weeks, or with **Retry**. From the date on you are told when it first fails and when it is tried no more. The apps answer
   the organization's identity operators and Admin administrators, and the members of `ADMIN` where these may not read
-  something, such as the assignments of a person who works for an organization they do not administer. When none of them can sign
-  in, nobody can be asked.
+  something, such as the assignments of a person who works for an organization they do not administer. When none of them
+  can sign in, nobody can be asked.
 
 An app you may not read for this account shows in the review with its reason, and its resources stay with the account. In an
 operation, a thing of such an app shows its kind without its name, and someone with access to it hands it on.
