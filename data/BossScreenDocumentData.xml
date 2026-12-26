@@ -310,6 +310,8 @@
             docTitle="Scheduled reports and the management digest" docLocation="component://mr-boss/docs/screen/insights/Scheduled-Reports.md"/>
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/ManagementDigest.xml" docIndex="200"
             docTitle="Scheduled reports and the management digest" docLocation="component://mr-boss/docs/screen/insights/Scheduled-Reports.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/Flows.xml" docIndex="200"
+            docTitle="Business flows" docLocation="component://mr-boss/docs/screen/insights/Business-Flows.md"/>
 
     <!-- Commons (docs/screen/commons) -->
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Home.xml" docIndex="200"

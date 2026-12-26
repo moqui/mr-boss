@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/ProcessStory.xml"/>
     <section id="s7wi4" title="Business flows">
         <element id="ea5pq" kind="label" label="Flow map">
-            <shows>a lane for each team with its steps in order, what each leads to, and how much waits there; also
-                as a list, and on paper</shows>
+            <shows>a lane for each team with its steps in order, an arrow to each step that follows, and how much
+                waits there; also as a list, and on paper</shows>
             <interaction>another map, organization, or without the counts</interaction>
             <response>a count or link the user may not read is left out</response>
             <link type="designs" ref="story/BuildInsights#a46l7"/>
