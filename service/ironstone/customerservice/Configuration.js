@@ -86,7 +86,7 @@ function serviceQueues(p) {
                 responsibleTeamPartyId: had?.responsibleTeamPartyId || null,
                 teamName: current?.responsibleTeamPartyId ? cs.partyName(current.responsibleTeamPartyId) : "",
                 offeredTypeEnumIds: listOf(had?.offeredTypeEnumIds).join(","),
-                offeredText: offered.length ? offered.map(cs.enumText).join(", ") : "Every service-enabled type",
+                offeredText: !current ? "" : offered.length ? offered.map(cs.enumText).join(", ") : "Every service-enabled type",
                 fallbackAssigneePartyId: had?.fallbackAssigneePartyId || null,
                 fallbackName: current?.fallbackAssigneePartyId ? cs.partyName(current.fallbackAssigneePartyId) : "",
                 fromText: dayText(current?.fromDate),

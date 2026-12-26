@@ -461,7 +461,7 @@ feature("the service administrator sees queue creation and editing with offered 
     },
     then(result) {
         result.dialog.includes("parentCategoryId") && result.dialog.includes(ids.privacyQueueId)
-        !result.ended.active && result.ended.visibilityText === "Not a service queue now"
+        !result.ended.active && result.ended.visibilityText === "Not a service queue now" && result.ended.offeredText === ""
         Object.entries(result.had)
             .filter(([name, value]) => result.ended[name] !== value)
             .join() === ""
