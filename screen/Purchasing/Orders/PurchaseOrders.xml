@@ -77,7 +77,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="statusOptions" from="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').statusOptions('purchaseOrder')
                 .filter((option) =&gt; !['OrderRequested', 'OrderProposed', 'OrderBeingChanged'].includes(option.value))"/>
         <set field="can" from="purchasing.capabilities"/>
-        <set field="canBulkApprove" from="!!(can.approve &amp;&amp; can.orderApprove)"/>
+        <!-- each selected order is decided by its own rules, and its result says who may not -->
+        <set field="canBulkApprove" from="!!can.approve"/>
         <set field="newOrder" from="{organizationPartyId:purchasing.activeOrganizationPartyId || purchasing.organizationPartyIds[0]
                 || ''}"/>
         <set field="releaseShown" from="!!can.buy"/>

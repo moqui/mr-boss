@@ -2,12 +2,15 @@
 // one render (html: Retail's demo steps by band and the preview of an amount over the first band, two steps with who may
 // take each), and the Today source of the approvals waiting for a purchase approver and none for a buyer. The rules (the
 // policies, steps, decisions, budget and supplier onboarding) are Mantle's (mr-mantle test/order/PurchaseApprovals); the
-// access cases are PurchasingRecordAccess's; the usable-when walk is the acceptance PurchasingApprovalsWalk.
+// access cases are PurchasingRecordAccess's; the usable-when walk is the acceptance PurchasingApprovalsWalk. And which approval
+// of an order is offered to whom.
 // Run: ./moq test mr-boss --spec PurchasingApprovals
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
 const {ids, users, asUser, invoke} = lib
 const P = "mantle.order.PurchaseServices."
 const state = {}
+// decides purchase approvals, but may not approve a purchase order
+const CHECKER = "SPEC_PUR_CHECK"
 
 spec({
     setupSpec() {
@@ -26,10 +29,22 @@ spec({
             },
             false
         )
+        lib.system(() => {
+            const make = (entity, values) => ec.entity.makeValue(entity).setAll(values).create()
+            const {userId} = ec.entity.find("moqui.security.UserAccount").condition("username", users.buyMatch).one()
+            const fromDate = "2000-01-01T00:00:00Z"
+            make("moqui.security.UserGroup", {userGroupId: CHECKER, description: "Purchase approvals spec"})
+            make("moqui.security.UserGroupPermission", {userGroupId: CHECKER, userPermissionId: "PURCHASE_APPROVE", fromDate})
+            make("moqui.security.UserGroupMember", {userGroupId: CHECKER, userId, fromDate})
+        })
     },
     cleanupSpec() {
         ec.message.clearErrors()
         login("john.doe")
+        lib.system(() => {
+            for (const entity of ["UserGroupMember", "UserGroupPermission", "UserGroup"])
+                ec.entity.find("moqui.security." + entity).condition("userGroupId", CHECKER).deleteAll()
+        })
         ec.artifactExecution.enableAuthz()
     }
 })
@@ -65,5 +80,41 @@ feature("Today lists the approval waiting for a purchase approver, opening its o
     then({approver, buyer}) {
         approver.some(item => item.url == "/qapps/Purchasing/Orders/OrderDetail?orderId=" + state.orderId)
         buyer.length == 0
+    }
+})
+
+feature("the last approval of a placed order is offered to who may also approve orders, and that of a changed revision to who decides", {
+    when() {
+        const {orderId} = state
+        const detail = user =>
+            asUser(user, () => {
+                const {purchaseOrder: po} = invoke("ironstone.purchasing.OrderServices.get#OrderDetail", {appRoot: "Purchasing", orderId})
+                return {approve: po.actions.approve, refuse: po.actions.refuse, last: po.lastApprovalText, revision: po.orderRevision}
+            })
+        const decide = user =>
+            asUser(
+                user,
+                () => lib.refusal(P + "decide#PurchaseApproval", {orderId, orderRevision: detail(user).revision, decision: "approve"}),
+                false
+            )
+        const placed = {checker: detail(users.buyMatch), approver: detail(users.approve), decided: decide(users.approve)}
+        asUser(
+            users.buyer,
+            () => {
+                const change = (name, values) =>
+                    invoke(`mantle.order.OrderServices.${name}#PurchaseRevision`, Object.assign({orderId, reason: "More of it"}, values))
+                change("start", {})
+                change("apply", {itemChanges: [{orderItemSeqId: "01", quantity: 2}]})
+            },
+            false
+        )
+        const revised = {checker: detail(users.buyMatch), decided: decide(users.buyMatch)}
+        return {placed, revised, statusId: ec.entity.find("mantle.order.OrderHeader").condition("orderId", orderId).disableAuthz().one().statusId}
+    },
+    then({placed, revised, statusId}) {
+        !placed.checker.approve && placed.checker.refuse && placed.checker.last != ""
+        placed.approver.approve && placed.approver.last == "" && placed.decided == ""
+        revised.checker.approve && revised.checker.refuse && revised.checker.last == ""
+        revised.decided == "" && statusId == "OrderApproved"
     }
 })

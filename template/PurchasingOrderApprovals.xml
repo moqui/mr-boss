@@ -81,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="${approval?.missing ? 'text-negative' : ''}"/>
                         <label text="${approval?.refusalText}" type="p" style="text-caption m-muted"
                                 condition="approval?.refusalText &amp;&amp; po.statusId === 'OrderPlaced'"/>
+                        <label text="${po.lastApprovalText}" type="p" style="text-caption m-muted" condition="po.lastApprovalText"/>
                         <label text="${ec.l10n.localize(budgetText)}" type="p" condition="budgetText"
                                 style="${approval?.budgetResult === 'STOP' ? 'text-negative' : approval?.budgetResult === 'WARN' ? 'text-warning' : ''}"/>
                     </box-body>

@@ -48,6 +48,10 @@ count, the first step is asked again, and a decision on the older revision is re
 changes by hand: revise it, or take it back to Placed, change it and have it approved again. Who changes a placed order is one of
 those who wrote it, so someone else approves it unless the step allows it.
 
+The last approval of a placed purchase order also approves the order, so it is given by someone who may approve purchase
+orders too; the earlier steps, a refusal and the approval of a changed revision need only the right to decide approvals.
+The approval section says so when the last approval is not yours to give.
+
 ### What a decision does
 
 - **Purchase order**: the last step approves it, and the buyer sends it; a refusal makes it Rejected, and nothing goes

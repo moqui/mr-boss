@@ -474,11 +474,15 @@ function detail(p) {
     const deciding =
         statusId === "OrderPlaced" ||
         ec.resource.script("component://mr-boss/service/ironstone/purchasing/Revisions.js").changeState(order).state === "applied"
+    // who decides the step waiting (PURCHASE_APPROVE), and gives this approval: the last one also approves an order that is placed
+    // then (approve#Order), which has a right of its own
+    const decides = deciding && !!can.approve && (!approval || approval.canDecide)
+    const approves = decides && (!approvesOrder(order, approval) || mantlePurchaseOrders().mayApprovePart(part))
     const actions = {
         edit: draft && !!can.buy,
         place: draft && !!can.buy && itemRows.length > 0,
-        approve: deciding && !!can.approve && !!can.orderApprove && (!approval || approval.canDecide),
-        refuse: deciding && !!can.approve && (!approval || approval.canDecide),
+        approve: approves,
+        refuse: decides,
         send: ["OrderApproved", "OrderSent"].includes(statusId) && !!can.buy,
         hold: ["OrderPlaced", "OrderProcessing", "OrderApproved", "OrderSent"].includes(statusId) && !!can.buy && !purchaseHold,
         release: !!purchaseHold && !!can.holdRelease,
@@ -524,6 +528,10 @@ function detail(p) {
         totalText: showAmounts ? money(order.grandTotal, currency) : ec.l10n.localize("Withheld"),
         lateText: facts.late ? lib.dateText(facts.late) : "",
         deciding,
+        lastApprovalText:
+            decides && !approves
+                ? ec.l10n.localize("This is the last approval: it is given by who may also approve purchase orders")
+                : "",
         purchaseHoldId: purchaseHold?.orderHoldReasonId || null,
         itemRows,
         holdRows,
@@ -664,6 +672,16 @@ function linkedKinds({agreements, sources, returns}, links) {
         .filter(kind => kind.total)
 }
 
+const mantlePurchaseOrders = () => ec.resource.script("component://mr-mantle/service/mantle/order/PurchaseOrders.js")
+// Whether the approval that waits also approves the order (Mantle's decide#PurchaseApproval): the last one of a placed order does,
+// and the last one of a changed revision whose order returns to Placed; another revision's order is approved as it was.
+function approvesOrder(order, approval) {
+    const open = Array.from(approval?.stepRows || []).filter(row => row.state !== "Done")
+    if (open.length > 1 || (open.length && Number(open[0].approvedCount || 0) + 1 < Number(open[0].quorum || 1))) return false
+    const revisions = ec.resource.script("component://mr-mantle/service/mantle/order/PurchaseRevisions.js")
+    const hold = revisions.awaitingApproval({order})
+    return !hold || revisions.statusAfterApproval(hold) === "OrderPlaced"
+}
 // The order's approval preview (mantle.order.PurchaseServices.preview#PurchaseApproval) as a probe: null for a user it
 // refuses or when it fails, which is logged.
 function approvalPreview(orderId, can) {

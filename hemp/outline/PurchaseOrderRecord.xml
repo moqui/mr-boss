@@ -43,7 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/OrderRecord"/>
         </element>
         <element id="euq60" kind="button" label="Place, Approve, Refuse, Send">
-            <shows>who has to approve it, who did, and for approvers the budget</shows>
+            <shows>who has to approve it, who did, and for approvers the budget; Approve for who may give the approval that
+                waits, the last one of a placed order by who may also approve purchase orders</shows>
             <response>a placed order waits for its approvers, who are others than those who wrote it, unless the
                 organization allows that; a refused order is ended; when sent, the supplier gets the PDF of this
                 revision by mail and a copy is kept</response>
