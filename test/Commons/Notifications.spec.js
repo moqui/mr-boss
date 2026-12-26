@@ -412,7 +412,7 @@ const apps = [
 ]
 // the topics this pass declared, each under the app that sends it
 const declaredUnder = {
-    Accounting: ["BillApproval", "BillHoldRelease", "BudgetOverride", "BudgetRevisionApproval", "BudgetRevisionEnded", "PaymentApproval", "PaymentRunApproval", "PaymentValidation", "PeriodClose"],
+    Accounting: ["BillApproval", "InvoiceApproval", "BillHoldRelease", "BudgetOverride", "BudgetRevisionApproval", "BudgetRevisionEnded", "PaymentApproval", "PaymentRunApproval", "PaymentValidation", "PeriodClose"],
     Purchasing: ["PurchaseOrderApproval", "PurchaseRequestApproval", "PurchaseAwardApproval", "PurchaseSupplierApproval"],
     Projects: ["MilestoneApproval", "MilestoneDecision"],
     Marketing: ["MarketingPageReview"],
@@ -432,6 +432,7 @@ const digestTopics = [
     "TimesheetApproval",
     "WorkProcessApproval",
     "BillApproval",
+    "InvoiceApproval",
     "BillHoldRelease",
     "PaymentRunApproval",
     "BudgetOverride",
@@ -452,6 +453,7 @@ const digestTopics = [
 // whose rule has an email channel of its own)
 const emailTopics = [
     "BillApproval",
+    "InvoiceApproval",
     "BillHoldRelease",
     "BomRelease",
     "BudgetOverride",

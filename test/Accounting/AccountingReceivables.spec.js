@@ -397,6 +397,7 @@ feature("an invoice's header colors its status, links its print and leaves the w
         draft.output.includes("Approve invoice")
         draft.output.includes("A finance approver must approve this invoice")
         !draft.output.includes("Finalize invoice")
+        draft.output.includes("Send for approval") && !finalized.output.includes("Send for approval")
         finalizedColored
         finalized.output.includes("/apps/Accounting/Receivables/InvoicePrint?invoiceId=" + ids.finalizedInvoiceId)
         finalized.output.includes("/fop/apps/Accounting/Receivables/InvoicePrint?invoiceId=" + ids.finalizedInvoiceId)

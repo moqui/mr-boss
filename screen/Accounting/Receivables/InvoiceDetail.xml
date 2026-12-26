@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- A customer invoice (style-guide §3.3 Detail): the header with the invoice, its customer, dates and status chip, the
-    action its status calls for (Approve or Finalize a draft, Send a finalized invoice), Print and the More menu (edit,
+    action its status calls for (Approve or Finalize a draft, Send for approval one its editor may not approve, Send a finalized invoice), Print and the More menu (edit,
     credit memo, reverse a draft, resume, cancel, PDF), its totals, and the tabs, each of which reads the invoice itself
     when the client loads it alone (ironstone.accounting.ReceivableServices.get#InvoiceContext). An invoice the user may
     not see is "not available". -->
@@ -29,6 +29,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="financeChangeStatus" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.change#InvoiceState" in-map="context" out-map="financeResult"/>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <transition name="requestApproval" method="post">
+        <actions>
+            <service-call name="mantle.account.InvoiceServices.request#InvoiceApproval" in-map="context"/>
+            <message type="success">Invoice ${invoiceId} sent for approval</message>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -185,6 +193,14 @@ along with this software (see the LICENSE.md file). If not, see
                                     disable-message="${receivable.approveRefusal || ''}"
                                     confirmation="Approve invoice ${invoiceId} for ${receivable.totalText}? ${receivable.issueChargeText}"
                                     parameter-map="Object.assign({action:'approve'}, statusParameters)"/>
+                            <link url="requestApproval"
+                                    text="Send for approval"
+                                    btn-type="primary"
+                                    link-type="hidden-form"
+                                    icon="sym_o_send"
+                                    condition="receivable.canRequestApproval"
+                                    confirmation="Send invoice ${invoiceId} for approval?"
+                                    parameter-map="statusParameters"/>
                             <link url="financeChangeStatus"
                                     text="Finalize invoice"
                                     btn-type="primary"

@@ -169,7 +169,7 @@ What the user sees is in [screen/accounting/Bill-Approval-Holds.md](screen/accou
   is new, both from `template/AccountingRecords.xml`: Invoice or Bill from order and Bill accepted receipts
   (`create#InvoiceFromSource`); under More, a purchase order's Upload supplier bill and Supplier bill link.
 - **Approvals** is Commons Notifications mounted with Accounting's topics (`notificationTopics`: `BillApproval`,
-  `BillHoldRelease`); each row opens its bill, where the decision is made, and the decision marks it read.
+  `InvoiceApproval`, `BillHoldRelease` and the others); each row opens its bill or invoice, where the decision is made, and the decision marks it read.
 - **Demo.** BOSS_ACCT_SUPPLIER on 30-day terms (BOSS_ACCT_NET30), BOSS_ACCT_BILL_REVIEW awaiting approval,
   BOSS_ACCT_BILL_HELD on hold, the approved purchase order BOSS_ACCT_PO, and BOSS_ACCT_PO_RECEIVED received into
   BOSS_ACCT_WH and waiting for its bill; BOSS_ACCT_ORG turns on `receiptInvoiceSelfBilledOnly` through

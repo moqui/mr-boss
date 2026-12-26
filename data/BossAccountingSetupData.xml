@@ -649,6 +649,8 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <moqui.security.user.NotificationTopic topic="BillApproval" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Payables/BillDetail?recordId=${invoiceId}"/>
+    <moqui.security.user.NotificationTopic topic="InvoiceApproval" digestDefault="Y"
+            linkTemplate="/qapps/Accounting/Receivables/InvoiceDetail?recordId=${invoiceId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="BillHoldRelease" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Payables/BillDetail/Holds?recordId=${invoiceId}"/>
     <moqui.security.user.NotificationTopic topic="BudgetOverride" digestDefault="Y"
