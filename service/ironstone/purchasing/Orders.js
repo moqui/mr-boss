@@ -674,10 +674,16 @@ function linkedKinds({agreements, sources, returns}, links) {
 
 const mantlePurchaseOrders = () => ec.resource.script("component://mr-mantle/service/mantle/order/PurchaseOrders.js")
 // Whether the approval that waits also approves the order (Mantle's decide#PurchaseApproval): the last one of a placed order does,
-// and the last one of a changed revision whose order returns to Placed; another revision's order is approved as it was.
+// and the last one of a changed revision whose order returns to Placed; another revision's order is approved as it was. One
+// decision counts for every step of the same sequence that the user may decide, so it is the last one when each open step is
+// such a step and needs no other approver.
 function approvesOrder(order, approval) {
     const open = Array.from(approval?.stepRows || []).filter(row => row.state !== "Done")
-    if (open.length > 1 || (open.length && Number(open[0].approvedCount || 0) + 1 < Number(open[0].quorum || 1))) return false
+    const decided = row =>
+        row.sequenceNum === open[0].sequenceNum &&
+        row.callerDecides &&
+        Number(row.approvedCount || 0) + 1 >= Number(row.quorum || 1)
+    if (!open.every(decided)) return false
     const revisions = ec.resource.script("component://mr-mantle/service/mantle/order/PurchaseRevisions.js")
     const hold = revisions.awaitingApproval({order})
     return !hold || revisions.statusAfterApproval(hold) === "OrderPlaced"

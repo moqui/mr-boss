@@ -9,26 +9,29 @@ const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSp
 const {ids, users, asUser, invoke} = lib
 const P = "mantle.order.PurchaseServices."
 const state = {}
+const CATEGORIES = ["SPEC_PUR_CAT_A", "SPEC_PUR_CAT_B"]
 // decides purchase approvals, but may not approve a purchase order
 const CHECKER = "SPEC_PUR_CHECK"
+const placedOrder = orderName =>
+    asUser(
+        users.buyer,
+        () => {
+            const orderId = invoke(P + "create#PurchaseOrder", {
+                organizationPartyId: ids.organizationId,
+                vendorPartyId: ids.sharedSupplierId,
+                orderName
+            }).orderId
+            invoke(P + "store#PurchaseOrderItem", {orderId, productId: "DEMO_1_1", quantity: 1})
+            invoke(P + "place#PurchaseOrder", {orderId})
+            return orderId
+        },
+        false
+    )
 
 spec({
     setupSpec() {
         // a placed order of Retail's from Ziddleman, waiting for a purchase approver
-        state.orderId = asUser(
-            users.buyer,
-            () => {
-                const orderId = invoke(P + "create#PurchaseOrder", {
-                    organizationPartyId: ids.organizationId,
-                    vendorPartyId: ids.sharedSupplierId,
-                    orderName: "Approvals spec order"
-                }).orderId
-                invoke(P + "store#PurchaseOrderItem", {orderId, productId: "DEMO_1_1", quantity: 1})
-                invoke(P + "place#PurchaseOrder", {orderId})
-                return orderId
-            },
-            false
-        )
+        state.orderId = placedOrder("Approvals spec order")
         lib.system(() => {
             const make = (entity, values) => ec.entity.makeValue(entity).setAll(values).create()
             const {userId} = ec.entity.find("moqui.security.UserAccount").condition("username", users.buyMatch).one()
@@ -116,5 +119,50 @@ feature("the last approval of a placed order is offered to who may also approve 
         placed.approver.approve && placed.approver.last == "" && placed.decided == ""
         revised.checker.approve && revised.checker.refuse && revised.checker.last == ""
         revised.decided == "" && statusId == "OrderApproved"
+    }
+})
+
+feature("one approval that takes every step of a sequence is the last one, and is offered to who may also approve orders", {
+    when() {
+        const {organizationId} = ids
+        // a step for each of two categories the product is in, both first
+        const rule = values =>
+            asUser(
+                users.admin,
+                () =>
+                    invoke(P + "store#PurchaseApprovalPolicy", {
+                        organizationPartyId: organizationId,
+                        sourceTypeEnumId: "PasOrder",
+                        changeReason: "Spec",
+                        ...values
+                    }).approvalPolicyId,
+                false
+            )
+        lib.system(() => {
+            const make = (entity, values) => ec.entity.makeValue("mantle.product.category." + entity).setAll(values).create()
+            for (const productCategoryId of CATEGORIES) {
+                make("ProductCategory", {
+                    productCategoryId,
+                    categoryName: productCategoryId,
+                    productCategoryTypeEnumId: "PctCatalog",
+                    ownerPartyId: organizationId
+                })
+                make("ProductCategoryMember", {productCategoryId, productId: "DEMO_1_1", fromDate: "2000-01-01T00:00:00Z"})
+            }
+        })
+        const policyIds = CATEGORIES.map(productCategoryId => rule({sequenceNum: 1, productCategoryId, description: productCategoryId}))
+        const orderId = placedOrder("Two categories spec order")
+        const offered = user =>
+            asUser(user, () => {
+                const {purchaseOrder: po} = invoke("ironstone.purchasing.OrderServices.get#OrderDetail", {appRoot: "Purchasing", orderId})
+                return {approve: po.actions.approve, refuse: po.actions.refuse, last: po.lastApprovalText}
+            })
+        const shown = {checker: offered(users.buyMatch), approver: offered(users.approve)}
+        for (const approvalPolicyId of policyIds) rule({approvalPolicyId, endPolicy: "Y"})
+        return shown
+    },
+    then({checker, approver}) {
+        !checker.approve && checker.refuse && checker.last != ""
+        approver.approve && approver.last == ""
     }
 })
