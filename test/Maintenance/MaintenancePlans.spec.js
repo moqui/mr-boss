@@ -147,16 +147,24 @@ feature(
             const plan = {maintenanceScheduleId: ids.filterPlanId}
             // an overdue plan counted from its last completion: one due date (after the report's period), to skip and never to combine
             const store = values => as(users.planner, P + "store#MaintenanceSchedule", values)
-            const made = store({operationKey: "spec-plan-" + Date.now(), scheduleName: "Spec belt check", assetId: ids.airHandlerId,
+            const planOf = scheduleName => store({operationKey: scheduleName + Date.now(), scheduleName, assetId: ids.airHandlerId,
                 triggerEnumId: "MstCalendar", cadenceEnumId: "MscCompletion", intervalQuantity: "1", intervalUomId: "TF_mon",
                 firstDueLocal: "2026-11-20 09:00", changeReason: "Spec"}).maintenanceScheduleId
-            const act = action => {
-                const read = as(users.planner, P + "get#MaintenanceSchedule", {maintenanceScheduleId: made})
+            const act = (action, maintenanceScheduleId = made) => {
+                const read = as(users.planner, P + "get#MaintenanceSchedule", {maintenanceScheduleId})
                 const {maintenanceScheduleTermId, termRevision, scheduleRevision} = read.storedTerm || {}
-                store({maintenanceScheduleId: made, action, expectedRevision: read.schedule.revision, maintenanceScheduleTermId,
+                store({maintenanceScheduleId, action, expectedRevision: read.schedule.revision, maintenanceScheduleTermId,
                     termRevision, scheduleRevision, changeReason: "Spec"})
             }
+            const made = planOf("Spec belt check")
             act("activate")
+            // another whose work order is open for its due date
+            const working = planOf("Spec belt change")
+            act("activate", working)
+            const workEffortId = as(users.planner, P + "generate#MaintenanceWorkOrders", {
+                maintenanceScheduleIds: [working],
+                operationKey: "spec-work-" + working
+            }).results[0].workEffortId
             const due = asUser(users.planner, () => page("Preventive/DueMaintenance", {lastStandalone: "true"}))
             const missed = as(users.planner, P + "find#MaintenanceDue", {state: "attention"}).dueList
                 .filter(row => (row.due?.missed || []).length > 1).length
@@ -166,6 +174,7 @@ feature(
             const skipped = as(users.planner, P + "find#MaintenanceOccurrences", {maintenanceScheduleId: made}).occurrenceList
                 .map(row => row.obligationKey + " " + row.statusId)
             act("end")
+            act("end", working)
             // the record's own level (a three-level area, F183), then each tab alone
             const detail = asUser(users.planner, () =>
                 page("Preventive/Plans/PlanDetail", Object.assign({lastStandalone: "-3"}, plan))
@@ -188,9 +197,9 @@ feature(
             const policy = asUser(users.admin, () =>
                 page("Settings/WorkPolicy", {lastStandalone: "true", organizationPartyId: ids.organizationId})
             )
-            return {made, due, missed, skip, skipped, detail, history, work, report, policy}
+            return {made, workEffortId, due, missed, skip, skipped, detail, history, work, report, policy}
         },
-        then({made, due, missed, skip, skipped, detail, history, work, report, policy}) {
+        then({made, workEffortId, due, missed, skip, skipped, detail, history, work, report, policy}) {
             due.errors.length == 0
             due.output.includes("Air handler AHU-2 filter change")
             due.output.includes("Make work for 2026-11-14 09:00 America/Chicago (ad hoc: no procedure)")
@@ -198,6 +207,8 @@ feature(
             due.output.includes("Resolve_" + made)
             // the choice of a catch-up is for the plans with two missed due dates or more
             (due.output.match(/Coalesce the missed due dates into one catch-up/g) || []).length == missed
+            // the skip is asked where it can be done: not of a due date whose work order is open
+            !!workEffortId && due.output.split("Work order " + workEffortId + " is open for 2026-11-20 09:00").length == 2
             skip.errors.length == 0
             skipped.length == 1 && skipped[0].includes("MocSkipped")
             detail.errors.length == 0
