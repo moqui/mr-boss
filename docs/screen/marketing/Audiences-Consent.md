@@ -13,14 +13,15 @@ list** subscribes no one, its creator included. **Import** and **Merge** open th
 A list's Subscription policy says whether it is offered on a published page, its purpose, and whether each person
 confirms each request or staff may accept with evidence. A new policy ends the one in effect, which stays in the
 history. **Edit list** in More sets whether its members are contacted once (the first send released to it uses it up).
-Templates binds the list's own notices. **Archive** takes no new members or sends; its history and unsubscribe links
-stay.
+Templates binds the list's own messages; the subscribe and unsubscribe notices are kept and not sent yet. **Archive**
+takes no new members or sends; its history and unsubscribe links stay.
 
 Members are Pending, Subscribed or Unsubscribed. **Add members** files a subscription request for each contact chosen,
-with the evidence: where it came from (staff, form, import or checkout), its date and its text. Each request waits for
-the person's confirmation unless a consent editor accepts it with the evidence. A request is refused when the person
-withdrew from the list or its purpose after the evidence's date. A member's page shows the membership, the requests and
-the consent history, with **Confirm with evidence** and **Withdraw**, which takes effect at once.
+with the evidence: where it came from (staff, form, import or checkout), its date and its text. Each request stays
+pending until a consent editor accepts it with the evidence, or the person subscribes on the list's published page and
+confirms; no message asks them to. A request is refused when the person withdrew from the list or its purpose after the
+evidence's date. A member's page shows the membership, the requests and the consent history, with **Confirm with
+evidence** and **Withdraw**, which takes effect at once.
 
 ### Import and merge
 

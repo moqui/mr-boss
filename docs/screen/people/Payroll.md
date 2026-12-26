@@ -47,7 +47,7 @@ run again. Nothing in these steps pays or posts anything. The run's **Finalize**
 live, so the run stays a preview.
 
 Approving or finalizing a run, approving a pay adjustment and changing a payroll bank account ask for your password when you
-signed in more than five minutes ago.
+signed in more than five minutes ago. Your own payroll bank account, as your own pay, is changed by another payroll editor.
 
 ### Payslips
 

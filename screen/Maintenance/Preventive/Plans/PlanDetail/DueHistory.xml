@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     first: the due date in the target's zone or the meter's threshold, its state (work made, completed, skipped, coalesced, open
     again; the catch-up named), its work order, when it was satisfied and whether on time, the catch-up it was coalesced into, who
     made its work (a planner, or the job) and a decision's reason and who. For a planner or supervisor of an active plan: the missed
-    due dates not yet acted on, coalesced into one catch-up or the next skipped, with a reason; and Correct on a completed one (the
+    due dates not yet acted on, two or more coalesced into one catch-up or the next skipped, with a reason; and Correct on a completed one (the
     obligation open again, its work order kept and named not counted), with a reason (reconcile#MaintenanceSchedule). Reads the
     plan itself, so it renders alone. -->
 <!-- hemp: mr-boss:outline/PreventivePlan -->
@@ -54,15 +54,19 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="DecideMissedDialog" button-text="Decide" icon="sym_o_rule" title="Missed due dates" width="560"
                                         condition="canReconcile">
                                     <label text="Coalesce them into one catch-up (its completion counts for each, late) or skip the next one. Either keeps its reason."
-                                            type="p" style="text-caption"/>
+                                            type="p" style="text-caption" condition="missedList.length &gt; 1"/>
+                                    <label text="Skip the due date missed: the plan goes on to the one after it, and the reason is kept."
+                                            type="p" style="text-caption" condition="missedList.length &lt; 2"/>
                                     <!-- hemp: mr-boss:outline/PreventivePlan#ek23l -->
                                     <form-single name="DecideMissed" transition="resolveDue"
                                             map="{maintenanceScheduleId:maintenanceScheduleId, decision:(missedList.length &gt; 1 ? 'coalesce' : 'skip')}">
                                         <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
                                         <field name="decision">
-                                            <default-field title="Decision">
+                                            <!-- a catch-up is of two missed due dates or more -->
+                                            <conditional-field title="Decision" condition="missedList.length &gt; 1">
                                                 <radio><option key="coalesce" text="Coalesce into one catch-up"/><option key="skip" text="Skip the next due date"/></radio>
-                                            </default-field>
+                                            </conditional-field>
+                                            <default-field><hidden/></default-field>
                                         </field>
                                         <field name="changeReason"><default-field title="Why"><text-area rows="2"/></default-field></field>
                                         <field name="submitButton"><default-field title="Decide"><submit type="primary"/></default-field></field>

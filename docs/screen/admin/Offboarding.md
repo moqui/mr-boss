@@ -35,8 +35,13 @@ named and left as they are.
 A disable, or a removal that leaves no organization, hands on what the person owned that others rely on. Shared drives,
 shared calendars, shared contact books and shared mail accounts wait for a new owner. Open project assignments, sales
 and maintenance work, marketing campaigns and People approvals wait to be reassigned. Report schedules and business
-alerts are paused at once and wait for a new owner; a transferred schedule stays paused until its new owner resumes it.
+alerts are paused, at once or on the date the access ends, and wait for a new owner; a transferred schedule stays paused
+until its new owner resumes it.
 Personal drives, calendars, contact books and mail accounts are never handed on.
+
+The removal that a separation in People adds does not list what the person owned. For someone who owns things others rely
+on, start a **Disable** with the same date from their page before the separation takes effect: once the account is closed it
+can no longer be disabled.
 
 An app you may not read for this account shows in the review with its reason, and its resources stay with the account.
 

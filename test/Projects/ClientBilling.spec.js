@@ -593,6 +593,33 @@ feature(
     }
 )
 
+// what the page offers its billing manager is what Mantle does: an issued invoice goes back to a draft, or is cancelled, only
+// while it is not posted, and the reason is Mantle's
+feature("a finalized project invoice is resumed or cancelled while it is not posted; a posted one says how it is corrected", {
+    when() {
+        const read = () => service("ironstone.projects.BillingServices.get#InvoiceDetail", {invoiceId: INV.finalized}).detail
+        const before = read()
+        const posted = {acctgTransId: "CBT_POSTED", invoiceId: INV.finalized, organizationPartyId: "ORG_ZIZI_SERVICES",
+            acctgTransTypeEnumId: "AttSalesInvoice", amountUomId: "USD", transactionDate: ec.user.nowTimestamp, isPosted: "Y"}
+        const after = sys(() => {
+            const row = ec.entity.makeValue("mantle.ledger.transaction.AcctgTrans").setFields(posted, true, null, null)
+            row.create()
+            try {
+                return read()
+            } finally {
+                row.delete()
+            }
+        })
+        return {before, after}
+    },
+    then({before, after}) {
+        before.canResume == true && before.canCancel == true && before.moveRefusal == ""
+        after.canResume == false && after.canCancel == false
+        after.offersResume == true && after.offersCancel == true
+        after.moveRefusal == "Correct a posted invoice with a linked credit"
+    }
+})
+
 feature("no write of InvoiceDetail works for a client, through the screen or the services", {
     when() {
         const before = emailIds("BOSS_PROJECT_INVOICE")

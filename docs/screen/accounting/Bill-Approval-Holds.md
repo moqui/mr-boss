@@ -60,6 +60,9 @@ as its bill, and Apply applies a paid advance to one of the employee's claims ap
 
 ### Approvals
 
-Approvals lists what is waiting for your decision in Accounting: bills to approve, holds whose release is asked for,
-payment runs to approve, spending a budget stop refused and orders held for credit. Opening a row opens its record,
-where the decision is made; the decision marks the row read.
+Approvals lists what is waiting for your decision in Accounting: bills to approve, customer invoices and credits sent
+for approval, holds whose release is asked for, payment runs to approve, spending a budget stop refused and orders held
+for credit. Opening a row opens its record, where the decision is made; the decision marks the row read.
+
+A customer invoice or credit that needs an approver has **Send for approval** on its page for an editor who may not
+approve it: the finance approvers are notified and the draft stays as it is until one of them approves it.

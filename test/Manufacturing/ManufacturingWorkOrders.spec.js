@@ -1,6 +1,6 @@
 // Manufacturing's work orders (impl-manufacturing P5a; design-manufacturing WorkOrders, WorkOrderDetail, Disassembly): a draft's
 // labels, traveler and pick sheet are links to their print documents in a new window (MFG-UI-003, MFG-UI-006); the board's
-// columns are in Manufacturing's words (b705a4df); Product360's Open runs link, the palette and record links open the work
+// columns are in Manufacturing's words (b705a4df), and a card that may not be moved answers why; Product360's Open runs link, the palette and record links open the work
 // order, the Manufacturing groups reading the catalog (F-P5a-3);
 // Disassembly takes a German user's half kit as 0,5 and reverses it, and opens without the kit after its last unit (MFG-UI-004,
 // MFG-UI-007). P5a's "usable when" (review, create and release; the staged release) is the acceptance
@@ -56,6 +56,22 @@ feature("a draft's labels, traveler and pick sheet are links to their print docu
             .concat(["Traveler", "PickSheet"].map(name => linkTo(detail.output, "WorkOrders/WorkOrderDetail/" + name)))
         printLinks.every(link => link.includes("renderMode=html-print") && link.includes('target="_blank"'))
         printLinks[1].includes("kind=secondary")
+    }
+})
+
+// a card that may not be moved says why, and nothing else
+feature("a card dropped where its work order may not go answers with the reason", {
+    when() {
+        const workEffortId = draft(1)
+        const run = () =>
+            system(() => ec.entity.find("mantle.work.production.WorkEffortAndProduction").condition({workEffortId}).one())
+        const revision = String(run().productionRevision || 0)
+        const move = user => asUser(user, () => lib.page("WorkOrders/Find/moveCard", {workEffortId, statusId: "WeInProgress", revision}))
+        return {reader: move(users.read), statusId: run().statusId, draftStatusId: "WeInPlanning"}
+    },
+    then({reader, statusId, draftStatusId}) {
+        reader.errors.length == 1 && reader.errors[0].includes("PERMISSION_DENIED")
+        statusId == draftStatusId
     }
 })
 

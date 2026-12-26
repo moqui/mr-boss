@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
                             <container-dialog id="AddMembersDialog" button-text="Add members" icon="sym_o_group_add" type="primary"
                                     title="Add members to ${list.contactListName}" width="760" condition="can.canRequest">
-                                <label text="Each person is asked to confirm before anything is sent, unless you accept with evidence. A withdrawal or a suppression is never cleared here."
+                                <label text="Each person stays pending, and the list sends them nothing, until their request is accepted with evidence or they subscribe and confirm themselves. No message asks them to. A withdrawal or a suppression is never cleared here."
                                         type="p" style="m-muted"/>
                                 <!-- hemp: mr-boss:outline/MailingListRecord#e6z2i -->
                                 <form-single name="AddMembers" transition="requestSubscriptions" map="requestValues">
@@ -147,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="evidenceText"><default-field title="Evidence" tooltip="What the person did or said, and where"><text-area rows="3" cols="60"/></default-field></field>
                                     <field name="accept">
                                         <conditional-field title="Accept now" condition="can.canAccept">
-                                            <check><option key="Y" text="Accept with this evidence instead of asking for confirmation"/></check>
+                                            <check><option key="Y" text="Accept with this evidence; otherwise they stay pending"/></check>
                                         </conditional-field>
                                         <default-field><hidden/></default-field>
                                     </field>
@@ -270,7 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="noticeEmailTemplateId">
-                                    <default-field title="Welcome notice">
+                                    <default-field title="Welcome notice" tooltip="Kept with the policy; not sent yet">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'emailTemplates', selected:policyValues.noticeEmailTemplateId}"/>
@@ -348,9 +348,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="emailTypeEnumId">
                                     <default-field title="Message">
                                         <drop-down>
-                                            <option key="CONT_SUB_NOT" text="Subscribe notification"/>
+                                            <option key="CONT_SUB_NOT" text="Subscribe notification (not sent yet)"/>
                                             <option key="CONT_UNSUB_VER" text="Unsubscribe verify"/>
-                                            <option key="CONT_UNSUB_NOT" text="Unsubscribe notification"/>
+                                            <option key="CONT_UNSUB_NOT" text="Unsubscribe notification (not sent yet)"/>
                                             <option key="CONT_EMAIL_TEMPLATE" text="Outgoing email"/>
                                         </drop-down>
                                     </default-field>
