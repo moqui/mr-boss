@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/PeriodClose.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/PeriodClose/Periods.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/PeriodClose/CloseProgress.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml"/>
     <section id="sutof" title="Close">
         <element id="efcsg" kind="table" label="Fiscal periods">
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ClosePeriod#ak9zw"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#ClosePeriod"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#closePeriod:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/CloseProgress.xml#state:get"/>
         </element>
         <element id="eafqq" kind="form" label="Close year">
             <response>the open months and quarters are closed in turn, each with its own checks, then the year with

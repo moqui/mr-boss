@@ -56,7 +56,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{contactListId:addToListId, partyIdList:[partyId], sourceEnumId:(sourceEnumId || null),
                         evidenceText:(evidenceText || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="info">${filed.pendingCount ? 'Filed a subscription request, pending the person\'s confirmation' : filed.existingCount ? 'Already on the list or waiting for confirmation' : 'Not filed: ' + filed.results.map(r =&gt; r.reasonCode).join(', ')}</message>
+                <message type="info">${filed.pendingCount ? 'Filed a subscription request' : filed.existingCount ? 'Already on the list or waiting for confirmation' : 'Not filed: ' + filed.results.map(r =&gt; r.reasonCode).join(', ')}</message>
+                <if condition="filed.askedCount"><message type="success">Asked to confirm by email</message></if>
+                <if condition="filed.notAskedCount"><message type="warning">Not asked to confirm. ${filed.notAskedText}.</message></if>
             </if>
         </actions>
         <default-response url="."><parameter name="partyId"/></default-response>
@@ -114,11 +116,11 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="submitButton">
                                     <default-field title=""><submit text="Add to list" icon="sym_o_playlist_add"
-                                            confirmation="File a subscription request? It waits for the person's confirmation."/></default-field>
+                                            confirmation="File a subscription request? Where the list has each person confirm, its confirmation message goes to them."/></default-field>
                                 </field>
                             </form-single>
                             <label type="p" style="text-caption m-muted"
-                                    text="The person is on the list once they confirm; a withdrawal or suppression is never cleared here."/>
+                                    text="The person is on the list once they confirm, or once staff accept the evidence where the list lets them. A withdrawal or a suppression is never cleared here."/>
                         </container-dialog>
                     </container>
                 </container>

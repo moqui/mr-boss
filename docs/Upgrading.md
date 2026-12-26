@@ -5,6 +5,26 @@ BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSet
 changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## The registrations of a cancelled event (December 2026)
+
+**Cancel its registrations**, on the registrations of a cancelled event, runs in the background and needs a grant of its own
+(`BOSS_SVC_MARKETING_EVENT_MANAGE`), for Marketing's events managers and its administrator. Without it the step says that it is
+not authorized and changes nothing. With the server stopped, load the two files:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupServiceGrantsData.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupZRoleRegistry.xml
+```
+
+They write their groups' grants as shipped, so redo a deployment's own changes to those rows afterwards.
+
+## Who confirms for a mailing list (December 2026)
+
+A list's setting **The person confirms each request** now holds for the people whom staff add, and for a list with no policy: staff
+accept nobody there, and the list's confirmation message asks them (mr-mantle `docs/Upgrading.md`). Look at each list's page after the
+upgrade: it says in its policy box what keeps it from asking. Choose **Staff may accept with evidence** on a list for which staff
+go on accepting. **Ask to confirm**, on a member's page, needs `BossSetupServiceGrantsData.xml` loaded, as above.
+
 ## A project's client and an organization's own settings (December 2026)
 
 A client's contacts in Projects find none of an organization's settings, campaigns, forms, messages, people's records and the

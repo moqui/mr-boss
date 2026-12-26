@@ -13,14 +13,14 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Approvals (design-accounting §14 Approvals; crosscut §3.15; impl-accounting §4 Oct 28 and F43): the Commons
-    Notifications list mounted with the approval topics Accounting owns, a bill to approve (BillApproval), a hold
-    whose release is asked for (BillHoldRelease), a payment run to approve (PaymentRunApproval), a single payment above the
-    organization's amount (PaymentApproval), spending a budget Stop
+    Notifications list mounted with the approval topics Accounting owns, a bill to approve (BillApproval), a customer's
+    invoice or credit to approve (InvoiceApproval), a hold whose release is asked for (BillHoldRelease), a payment run to
+    approve (PaymentRunApproval), a single payment above the organization's amount (PaymentApproval), spending a budget Stop
     refused (BudgetOverride, sent only to the organization's users holding BUDGET_OVERRIDE), a revision that raises an
     approved budget (BudgetRevisionApproval, to its approvers) and an order held for credit
     (CreditHoldRelease, to the organization's credit managers); later phases add theirs here.
-    Opening a row opens its bill, run, payment, budget, budget exception or order, where the decision is made (approve#Payable, with an
-    override reason for a Stop; release#InvoiceHold; release#CreditHold), which marks the notification read. -->
+    Opening a row opens its bill, invoice, run, payment, budget, budget exception or order, where the decision is made
+    (approve#Payable, with an override reason for a Stop; change#InvoiceState; release#InvoiceHold; release#CreditHold), which marks the notification read. -->
 <!-- hemp: mr-boss:outline/AccountingHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -30,8 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-index="9">
     <always-actions>
         <set field="notificationTopics"
-                from="['BillApproval', 'BillHoldRelease', 'PaymentRunApproval', 'PaymentApproval', 'BudgetOverride',
-                    'BudgetRevisionApproval', 'CreditHoldRelease']"/>
+                from="['BillApproval', 'InvoiceApproval', 'BillHoldRelease', 'PaymentRunApproval', 'PaymentApproval',
+                    'BudgetOverride', 'BudgetRevisionApproval', 'CreditHoldRelease']"/>
         <set field="notificationsTitle" value="Approvals"/>
     </always-actions>
     <subscreens default-item="Notifications" always-use-full-path="true">

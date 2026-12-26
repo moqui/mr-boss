@@ -4,7 +4,8 @@
 // owner's, a team's its members' through the team's group, the service-wide one of the user's organizations), and Comms
 // still listing the user's own and shared blocks; a reply's save through Comms' text block with its actions and their
 // refusals; the bulk reply's preview per case (its own recipient, another organization's case named Forbidden); the one
-// render (qvt) of AssignmentRules, SavedReplies, AgentTeams and BulkReply; and AgentTeams' Holidays saved alone.
+// render (qvt) of AssignmentRules, SavedReplies, AgentTeams, BulkReply and StatusCategories; AgentTeams' Holidays saved alone;
+// and the moves of a case workflow from StatusCategories' drawing and its dialog.
 // Run: ./moq test mr-boss --spec CustomerService/CustomerServiceAssignment
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke} = lib
@@ -229,6 +230,97 @@ feature("AssignmentRules, SavedReplies, AgentTeams and BulkReply render (qvt)", 
         bulk.errors == []
         bulk.output.includes("Thanks for your patience")
         bulk.output.includes("Send 1 replies")
+    }
+})
+
+feature("StatusCategories draws the workflow's moves, and an arrow's dialog adds and ends one; a manager changes none; a flow that is no case workflow is not offered", {
+    when() {
+        const TRANSITION = "mantle.request.support.CaseTransition"
+        const {caseWorkflowId} = asUser(
+            "john.doe",
+            () =>
+                invoke("mantle.request.SupportCaseServices.save#CaseWorkflow", {
+                    description: "BOSS_TEST drawn",
+                    statusId: "ReqSubmitted",
+                    toStatusId: "ReqInProgress",
+                    reasonRequired: "Y"
+                }),
+            false
+        )
+        const save = (username, toStatusId, needs) =>
+            asUser(username, () => {
+                const result = ec.screen
+                    .makeTest()
+                    .rootScreen("component://mr-boss/screen/CustomerService.xml")
+                    .render("Settings/StatusCategories/saveMove", {caseWorkflowId, statusId: "ReqSubmitted", toStatusId, ...needs}, "post")
+                const errors = Array.from(result.errorMessages || []).join(" | ")
+                ec.message.clearErrors()
+                return errors
+            })
+        // the dialog that an arrow opens
+        const dialog = (username, statusId, toStatusId, linkAction) =>
+            asUser(username, () => lib.page("Settings/StatusCategories/Move", {caseWorkflowId, statusId, toStatusId, linkAction, lastStandalone: "true"}))
+        // a status flow of requests that is made in Tools
+        const otherId = "BOSS_TEST_FLOW"
+        const settings = () =>
+            asUser(
+                "john.doe",
+                () => {
+                    invoke("create#moqui.basic.StatusFlow", {statusFlowId: otherId, statusTypeId: "Request", description: "BOSS_TEST other"})
+                    const found = invoke("ironstone.customerservice.ConfigurationServices.get#ServiceSettings", {
+                        appRoot: "CustomerService",
+                        caseWorkflowId: otherId
+                    }).settings
+                    return {offered: found.workflows.map(row => row.value), isOther: found.isOtherFlow, canChange: found.canChangeWorkflows}
+                },
+                false
+            )
+        const moves = () =>
+            system(() =>
+                Array.from(ec.entity.find(TRANSITION).condition({caseWorkflowId, thruDate: null}).orderBy("toStatusId").list())
+            ).map(row => row.toStatusId + " " + row.reasonRequired)
+        try {
+            return {
+                page: asUser("john.doe", () => lib.page("Settings/StatusCategories", {})),
+                edit: dialog("john.doe", "ReqSubmitted", "ReqInProgress", "update"),
+                missing: dialog("john.doe", "ReqDraft", "ReqReviewed", "add"),
+                readOnly: dialog(users.manager, "ReqSubmitted", "ReqInProgress", "update"),
+                added: save("john.doe", "ReqOnHold", {resolutionRequired: "N", reasonRequired: "Y", manageRequired: "N"}),
+                afterAdd: moves(),
+                removed: save("john.doe", "ReqInProgress", {end: "Y"}),
+                afterRemove: moves(),
+                refused: save(users.manager, "ReqReviewed", {reasonRequired: "Y"}),
+                afterRefused: moves(),
+                other: settings()
+            }
+        } finally {
+            system(() => {
+                ec.entity.find(TRANSITION).condition("caseWorkflowId", caseWorkflowId).deleteAll()
+                for (const entityName of ["StatusFlowTransition", "StatusFlowItem", "StatusFlow"])
+                    ec.entity
+                        .find("moqui.basic." + entityName)
+                        .condition("statusFlowId", "in", [caseWorkflowId, otherId])
+                        .deleteAll()
+            })
+        }
+    },
+    then({page, edit, missing, readOnly, added, afterAdd, removed, afterRemove, refused, afterRefused, other}) {
+        page.status == 200
+        page.errors == []
+        page.output.includes("StatusCategories/Move")
+        edit.errors == []
+        edit.output.includes("StatusCategories/saveMove") && edit.output.includes("Remove the move from")
+        missing.errors == []
+        missing.output.includes("so it cannot be added") && !missing.output.includes("StatusCategories/saveMove")
+        readOnly.output.includes("not yours to change") && !readOnly.output.includes("StatusCategories/saveMove")
+        added == ""
+        afterAdd == ["ReqInProgress Y", "ReqOnHold Y"]
+        removed == ""
+        afterRemove == ["ReqOnHold Y"]
+        refused != ""
+        afterRefused == afterRemove
+        other.offered.includes("CwfDefault") && !other.offered.includes("BOSS_TEST_FLOW")
+        other.isOther && !other.canChange
     }
 })
 

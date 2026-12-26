@@ -35,10 +35,28 @@ named and left as they are.
 A disable, or a removal that leaves no organization, hands on what the person owned that others rely on. Shared drives,
 shared calendars, shared contact books and shared mail accounts wait for a new owner. Open project assignments, sales
 and maintenance work, marketing campaigns and People approvals wait to be reassigned. Report schedules and business
-alerts are paused at once and wait for a new owner; a transferred schedule stays paused until its new owner resumes it.
+alerts are paused, at once or on the date the access ends, and wait for a new owner; a transferred schedule stays paused
+until its new owner resumes it.
 Personal drives, calendars, contact books and mail accounts are never handed on.
 
-An app you may not read for this account shows in the review with its reason, and its resources stay with the account.
+A separation in People does the same for its operation, by itself: what the person owns is looked up when HR records it, and
+again on its date for what they got since. You can hand each thing on from then on, before the date or after it, also once
+the account is closed. Schedules and alerts pause once the date has come and the access is ended. What waits is looked at
+again each day, up to 90 days after the date: a thing that somebody handed on in its own app waits no more.
+
+- **The date changes** (HR withdraws the separation and records another): the things wait in the new operation, once each.
+- **HR withdraws it**, or the person is hired again: nothing waits any more. What you had handed on stays with its new owner.
+  When the new job comes to nothing, the rest waits again.
+- **The person works for another of your organizations too**: only what belongs to the employer they leave waits. The rest
+  stays with them, and waits when they leave the last organization.
+- **A Disable of the person already lists a thing**, or is started later: it waits in one operation only, the Disable's.
+- **Only an app's own staff may move it**, as maintenance work and equipment: it waits under a name that says who moves it.
+- **An app could not be asked**: the step **What they own** is **Failed** and names it. It is tried again each day for two
+  weeks, or with **Retry**. From the date on you are told when it first fails and when it is tried no more. Without an
+  identity operator or Admin administrator of the organization who can sign in, nobody can be asked.
+
+An app you may not read for this account shows in the review with its reason, and its resources stay with the account. In an
+operation, a thing of such an app shows its kind without its name, and someone with access to it hands it on.
 
 ### Lifecycle operations
 
@@ -54,8 +72,8 @@ when the term had ended before anybody was told, and for someone who may act on 
 dates. States:
 
 - **Scheduled**: the date has not come yet.
-- **Needs attention**: a step failed or a resource waits for a new owner. A step that failed on its date is tried again each
-  day by the daily job, for two weeks; then it waits for you, and you are told.
+- **Needs attention**: a step failed or a resource waits for a new owner. You are told when a step fails on its date. It is
+  tried again each day by the daily job, for two weeks; then it waits for you, and you are told again.
 - **Completed**: its date has come and no step failed or waits.
 - **Withdrawn**: HR withdrew the separation before its date, or a fixed term was extended or ended by a separation, and the
   steps not done are skipped. When the account had closed before the term was extended, you are told: **Restore** it. When the
@@ -74,8 +92,11 @@ operator** on a People request, **On the date**, **Failed**, **Skipped**), attem
   `ADMIN` or a holder of `ADMIN_IDENTITY_GLOBAL`.
 - **Retry** runs a failed step again once its cause is fixed. A failed step never undoes the access already revoked.
 - **Transfer** hands a waiting resource to a **New owner**: someone of your organizations other than you who can sign
-  in. The owning app checks that they may own it, and refuses with its reason otherwise. Some assignments can be moved
-  only by someone with authority in that app; the step then stays failed until such a person transfers it.
+  in. The owning app checks that they may own it, and refuses with its reason otherwise. The outcome says what else changed:
+  the link by which anyone could read a calendar ends, and the new owner can make a new one. Some assignments can be moved
+  only by someone with authority in that app; the step then stays failed until such a person transfers it. The open tasks of
+  someone who works for none of your organizations any more can be read here for 90 days after they left, and moved while
+  their step waits.
 
 ### Who may do what
 
@@ -83,8 +104,11 @@ Lifecycle operations are for identity operators and the Admin administrator, for
 administer. Disabling or restoring an account that also works elsewhere needs instance-wide identity authority. The
 identity operators of the organization are notified when a People hire waits for them; when the person has an account and
 also works, or starts later, for another organization, those of them who may give it access, else the members of `ADMIN`.
-A separation tells those who may act
-on the leaver's account: for an administrator's account, or an organization without an identity operator, the members of
-`ADMIN` too. The HR officer reads on the employee's page, beside the separation, that access is still open and whom it waits
-for. When an organization has no identity operator, the members of `ADMIN` are told in their place. No other notice is sent when an operation completes or needs attention: check the
-Lifecycle tab.
+A separation tells those who may act on the leaver's account: for an administrator's account, or an organization without an
+identity operator, the members of `ADMIN` too. The HR officer reads on the employee's page, beside the separation, that access
+is still open and whom it waits for, and which kinds of things the person owned wait for a new owner: the kinds alone, no names
+and no numbers. The page also says when not all of it could be looked up. When an organization has no identity operator, the
+members of `ADMIN` are told in their place. Of an operation set for a later date, a pause of schedules or alerts included,
+those who may act on the account are told when a step of the date first fails and when it waits for an identity operator, and
+when things of a leaver to hand on are found later than the separation or could not be looked up. No other notice is sent when
+an operation completes or needs attention: check the Lifecycle tab.

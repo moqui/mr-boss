@@ -14,8 +14,10 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Insights › Business flows › Edit map (design-insights §9 FlowMapEditor; impl-insights P9): a flow editor's own map
     (ironstone.insights.FlowMapServices get#MapEditor; INSIGHTS_FLOW_EDIT, checked by each service). MapIdentity: its name,
-    description and the group it is shared with (its organization is the copy's and stays). Lanes and Steps: ordered lists
-    edited in place, a row at a time (store#MapLane, store#MapStep): a step's worklist, count, measure and report are chosen
+    description and the group it is shared with (its organization is the copy's and stays). Steps: the map drawn (the
+    framework's lanes view, view-lanes), where a step is dragged to a lane and a place, an arrow is added and removed and a step
+    is added, each one version of the map (placeStep, linkStep, createStep); its other view is the ordered list. Lanes, and a
+    step's form, are edited a row at a time (store#MapLane, store#MapStep): a step's worklist, count, measure and report are chosen
     from the registrations, its link parameters are those its worklist takes, and its procedure is a Knowledge page the
     editor reads; each save is validated against the registrations and refused with what is wrong, and carries the version
     read, so a second editor's stale save is refused. MapVersions: the report engine's versions of the map, what one changed
@@ -60,13 +62,36 @@ along with this software (see the LICENSE.md file). If not, see
                         title:stepTitle, description:stepDescription, targetRegistrationId:(targetRegistrationId || null),
                         targetParametersText:(targetParametersText || null), countProviderKey:(countProviderKey || null),
                         countMetricId:(countMetricId || null), catalogEntryId:(catalogEntryId || null), wikiPageId:(wikiPageId || null),
-                        nextStepIds:nextIds.join(','), move:(move || null), remove:(remove === 'true')}"/>
+                        nextStepIds:nextIds.join(','), ends:(ends === 'true'), move:(move || null), remove:(remove === 'true')}"/>
             <script>ec.message.addMessage(saved.applied ? ec.l10n.localize('Steps saved') : saved.reason, saved.applied ? 'success' : 'danger')</script>
             <!-- a refused change opens the step's dialog again; a saved one closes it -->
             <set field="editStepId" from="saved.applied || move || remove === 'true' ? null : (storeStepId || null)"/>
             <set field="_openDialog" from="editStepId ? 'EditStep' : null"/>
         </actions>
         <default-response url="."><parameter name="editStepId"/><parameter name="_openDialog"/></default-response>
+    </transition>
+    <!-- what the drawn map posts (view-lanes): a step in another place, an arrow added or removed, a step added. Each has the
+        version the list was read with, and a refusal is an error, so the map goes back to what is stored -->
+    <!-- hemp: mr-boss:outline/FlowMapEditor#ew4mp -->
+    <transition name="placeStep" method="post">
+        <service-call name="ironstone.insights.FlowMapServices.store#MapStep" out-map="saved" in-map="{definitionId:definitionId,
+                expectedVersion:expectedVersion, stepId:stepId, move:'place', laneId:laneId, previousStepId:previousSiblingId}"/>
+        <actions><if condition="!saved.applied"><script>ec.message.addError(saved.reason)</script></if></actions>
+        <default-response url="."><parameter name="definitionId"/></default-response>
+    </transition>
+    <!-- hemp: mr-boss:outline/FlowMapEditor#ew4mp -->
+    <transition name="linkStep" method="post">
+        <service-call name="ironstone.insights.FlowMapServices.store#MapStep" out-map="saved" in-map="{definitionId:definitionId,
+                expectedVersion:expectedVersion, stepId:stepId, linkAction:linkAction, nextStepId:nextStepId}"/>
+        <actions><if condition="!saved.applied"><script>ec.message.addError(saved.reason)</script></if></actions>
+        <default-response url="."><parameter name="definitionId"/></default-response>
+    </transition>
+    <!-- hemp: mr-boss:outline/FlowMapEditor#ew4mp -->
+    <transition name="createStep" method="post">
+        <service-call name="ironstone.insights.FlowMapServices.store#MapStep" out-map="saved" in-map="{definitionId:definitionId,
+                expectedVersion:expectedVersion, title:title, move:'place', laneId:laneId, previousStepId:previousSiblingId}"/>
+        <actions><if condition="!saved.applied"><script>ec.message.addError(saved.reason)</script></if></actions>
+        <default-response url="."><parameter name="definitionId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/FlowMapEditor#esiz1 -->
     <transition name="restoreVersion" method="post">
@@ -106,7 +131,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="expectedVersion" from="flowDoc?.version"/>
         <set field="laneRows" from="editor?.lanes || []"/>
         <set field="stepRows" from="Array.from(editor?.steps || []).map(row =&gt; Object.assign({}, row, {storeStepId:row.stepId, stepTitle:row.title,
-                stepDescription:row.description}))"/>
+                stepDescription:row.description, ends:(row.ends ? 'true' : null)}))"/>
+        <set field="laneTitles" from="Object.fromEntries(laneRows.map(lane =&gt; [lane.laneId, lane.title]))"/>
         <set field="problems" from="editor?.problems || []"/>
         <set field="options" from="editor?.options || {}"/>
         <set field="versionRows" from="editor?.versions || []"/>
@@ -125,8 +151,8 @@ along with this software (see the LICENSE.md file). If not, see
 
         <section name="EditorBody" condition="flowDoc"><widgets>
             <container style="row items-center q-col-gutter-sm q-mb-sm">
-                <container style="col"><label text="${flowDoc.title}" type="h5"/></container>
-                <container style="col-auto row q-gutter-sm">
+                <container style="col-12 col-md"><label text="${flowDoc.title}" type="h5"/></container>
+                <container style="col-12 col-md-auto row q-gutter-sm">
                     <link url="../FlowMap" text="View map" link-type="anchor-button" icon="sym_o_account_tree" parameter-map="{definitionId:flowDoc.definitionId}"/>
                     <link url="deleteMap" link-type="hidden-form" text="Remove map" btn-type="danger" condition="canEdit"
                             confirmation="Remove ${flowDoc.title} of ${flowDoc.organizationName} with its versions? This cannot be undone."
@@ -158,27 +184,126 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </widgets></section>
 
-            <!-- MapIdentity -->
-            <section name="MapIdentityBox" condition="canEdit"><widgets>
-                <container-box>
-                    <box-header title="Name and sharing"/>
-                    <box-body>
-                        <!-- hemp: mr-boss:outline/FlowMapEditor#ez4qg -->
-                        <form-single name="MapIdentity" transition="storeIdentity" map="identityValues">
+            <!-- Steps -->
+            <container-box>
+                <box-header title="Steps"/>
+                <box-toolbar>
+                    <container-dialog id="AddStep" button-text="Add step" type="primary" width="700" condition="canEdit &amp;&amp; laneRows.length">
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
+                        <form-single name="AddStepForm" transition="storeStep" map="newStepValues">
                             <field name="expectedVersion"><default-field><hidden/></default-field></field>
-                            <field name="mapTitle"><default-field title="Name"><text-line size="50"/></default-field></field>
-                            <field name="mapDescription"><default-field title="Description"><text-area rows="3"/></default-field></field>
-                            <field name="organization"><default-field title="Organization" tooltip="A map stays with its organization; copy it for another.">
-                                <display text="${flowDoc.organizationName}"/>
+                            <field name="laneId"><default-field title="Lane">
+                                <drop-down><list-options list="options.lanes" key="${value}" text="${label}"/></drop-down>
                             </default-field></field>
-                            <field name="mapUserGroupId"><default-field title="Share with" tooltip="One of your groups; its members who see the organization read the map. Empty keeps it private.">
-                                <drop-down allow-empty="true"><list-options list="options.groups" key="${value}" text="${label}"/></drop-down>
+                            <field name="stepTitle"><default-field title="Name"><text-line size="50"/></default-field></field>
+                            <field name="stepDescription"><default-field title="What happens"><text-area rows="3"/></default-field></field>
+                            <field name="targetRegistrationId"><default-field title="Worklist" tooltip="The registered list this step's work waits in. Without one the step is information.">
+                                <drop-down allow-empty="true"><list-options list="options.targets" key="${value}" text="${label}"/></drop-down>
                             </default-field></field>
-                            <field name="save"><default-field><submit text="Save name and sharing"/></default-field></field>
+                            <field name="targetParametersText"><default-field title="Opened with" tooltip="The worklist's own parameters, as name=value joined with &amp;; those each worklist takes are listed under Worklist parameters.">
+                                <text-line size="50"/>
+                            </default-field></field>
+                            <field name="countProviderKey"><default-field title="Count" tooltip="A registered count: its owner's own count of the list it opens.">
+                                <drop-down allow-empty="true"><list-options list="options.providers" key="${value}" text="${label}"/></drop-down>
+                            </default-field></field>
+                            <field name="countMetricId"><default-field title="Measure">
+                                <drop-down allow-empty="true"><list-options list="options.metrics" key="${value}" text="${label}"/></drop-down>
+                            </default-field></field>
+                            <field name="catalogEntryId"><default-field title="Report">
+                                <drop-down allow-empty="true"><list-options list="options.entries" key="${value}" text="${label}"/></drop-down>
+                            </default-field></field>
+                            <field name="wikiPageId"><default-field title="Procedure" tooltip="A Knowledge page you read. The map links it; who may read the page stays Knowledge's.">
+                                <drop-down allow-empty="true"><dynamic-options transition="pageChoices" server-search="true" min-length="0"/></drop-down>
+                            </default-field></field>
+                            <field name="nextStepIds"><default-field title="Leads to" tooltip="Empty: the next step of its lane.">
+                                <drop-down allow-multiple="true" allow-empty="true"><list-options list="options.steps" key="${value}" text="${label}"/></drop-down>
+                            </default-field></field>
+                            <field name="ends"><default-field title="" tooltip="For a step that leads to none, though another follows it in its lane.">
+                                <check><option key="true" text="The flow ends here"/></check>
+                            </default-field></field>
+                            <field name="save"><default-field><submit text="Save step"/></default-field></field>
+                            <field-layout>
+                                <field-row><field-ref name="laneId"/><field-ref name="stepTitle"/></field-row>
+                                <field-ref name="stepDescription"/>
+                                <field-row><field-ref name="targetRegistrationId"/><field-ref name="targetParametersText"/></field-row>
+                                <field-row><field-ref name="countProviderKey"/><field-ref name="countMetricId"/></field-row>
+                                <field-row><field-ref name="catalogEntryId"/><field-ref name="wikiPageId"/></field-row>
+                                <field-row><field-ref name="nextStepIds"/><field-ref name="ends"/></field-row>
+                                <field-ref name="save"/>
+                            </field-layout>
                         </form-single>
-                    </box-body>
-                </container-box>
-            </widgets></section>
+                    </container-dialog>
+                    <!-- the selected step's form: one dialog for the list, opened by a row's Edit -->
+                    <container-dialog id="EditStep" button-text="Edit ${editStep?.title}" title="Edit step ${editStep?.title}" width="700"
+                            condition="canEdit &amp;&amp; editStep">
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
+                        <form-single name="EditStepForm" extends="AddStepForm" transition="storeStep" map="editStep">
+                            <field name="storeStepId"><default-field><hidden/></default-field></field>
+                        </form-single>
+                    </container-dialog>
+                </box-toolbar>
+                <box-body>
+                    <label text="Add a lane first, then its steps." type="p" style="m-muted" condition="!laneRows.length"/>
+                    <label text="Drag a step to another lane or place, or from its handle to another step for an arrow; the step's menu does the same. Click an arrow to remove it. Each change is a version of the map."
+                            type="p" style="m-muted" condition="canEdit &amp;&amp; stepRows.length &amp;&amp; sri.getRenderMode() === 'qvt'"/>
+                </box-body>
+                <box-body-nopad>
+                    <section name="StepsSection" condition="laneRows.length">
+                        <widgets>
+                            <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
+                            <form-list name="Steps" list="stepRows" skip-form="true" paginate="false" views="lanes,list">
+                                <hidden-parameters><parameter name="definitionId"/><parameter name="expectedVersion"/></hidden-parameters>
+                                <!-- hemp: mr-boss:outline/FlowMapEditor#ew4mp -->
+                                <view-lanes lane-field="laneId" lane-order="${laneRows.map(lane =&gt; lane.laneId)}" lane-labels="${laneTitles}" card-title-field="title"
+                                        card-fields="opensText,problemText,remove" next-field="nextIds" key-fields="stepId"
+                                        transition="placeStep" link-transition="linkStep" link-parameter-name="nextStepId" create-transition="createStep"
+                                        move-condition="canEdit"/>
+                                <field name="stepId"><default-field><hidden/></default-field></field>
+                                <field name="sequenceNum"><default-field title="#"><display/></default-field></field>
+                                <field name="laneTitle"><default-field title="Lane"><display/></default-field></field>
+                                <field name="title"><default-field title="Step">
+                                    <link url="." text="${title}" link-type="anchor" condition="canEdit"
+                                            parameter-map="{definitionId:definitionId, editStepId:stepId, _openDialog:'EditStep'}"/>
+                                    <label text="${title}" condition="!canEdit"/>
+                                </default-field></field>
+                                <field name="referenceText"><default-field title="Opens and counts"><display/></default-field></field>
+                                <!-- an empty display where nothing is wrong: a card leaves that line out -->
+                                <field name="problemText"><default-field title="To fix"><display style="text-negative"/></default-field></field>
+                                <field name="actions"><default-field title="">
+                                    <link url="." text="Edit" link-type="anchor" condition="canEdit"
+                                            parameter-map="{definitionId:definitionId, editStepId:stepId, _openDialog:'EditStep'}"/>
+                                    <link url="storeStep" link-type="hidden-form" text="Up" condition="canEdit"
+                                            parameter-map="{storeStepId:stepId, move:'up', expectedVersion:expectedVersion}"/>
+                                    <link url="storeStep" link-type="hidden-form" text="Down" condition="canEdit"
+                                            parameter-map="{storeStepId:stepId, move:'down', expectedVersion:expectedVersion}"/>
+                                    <link url="storeStep" link-type="hidden-form" text="Remove" condition="canEdit"
+                                            confirmation="Remove the step ${title} from ${laneTitle}?"
+                                            parameter-map="{storeStepId:stepId, remove:'true', expectedVersion:expectedVersion}"/>
+                                </default-field></field>
+                                <!-- the drawn map's: a step's card has its menu for its place and arrows, and its name opens its form -->
+                                <field name="opensText" from="referenceText"><default-field title=""><display/></default-field></field>
+                                <field name="remove"><default-field title="">
+                                    <link url="storeStep" link-type="hidden-form-link" text="Remove" condition="canEdit"
+                                            confirmation="Remove the step ${title} from ${laneTitle}?"
+                                            parameter-map="{storeStepId:stepId, remove:'true', expectedVersion:expectedVersion}"/>
+                                </default-field></field>
+                                <columns>
+                                    <column><field-ref name="sequenceNum"/></column>
+                                    <column><field-ref name="laneTitle"/></column>
+                                    <column><field-ref name="title"/></column>
+                                    <column><field-ref name="referenceText"/></column>
+                                    <column><field-ref name="problemText"/></column>
+                                    <column><field-ref name="actions"/></column>
+                                </columns>
+                                <columns type="mobile">
+                                    <column><field-ref name="title"/><field-ref name="laneTitle"/></column>
+                                    <column><field-ref name="problemText"/><field-ref name="actions"/></column>
+                                </columns>
+                            </form-list>
+                        </widgets>
+                    </section>
+                </box-body-nopad>
+            </container-box>
 
             <!-- Lanes -->
             <container-box>
@@ -227,95 +352,27 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body-nopad>
             </container-box>
 
-            <!-- Steps -->
-            <container-box>
-                <box-header title="Steps"/>
-                <box-toolbar>
-                    <container-dialog id="AddStep" button-text="Add step" type="primary" width="700" condition="canEdit &amp;&amp; laneRows.length">
-                        <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
-                        <form-single name="AddStepForm" transition="storeStep" map="newStepValues">
+            <!-- MapIdentity -->
+            <section name="MapIdentityBox" condition="canEdit"><widgets>
+                <container-box>
+                    <box-header title="Name and sharing"/>
+                    <box-body>
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#ez4qg -->
+                        <form-single name="MapIdentity" transition="storeIdentity" map="identityValues">
                             <field name="expectedVersion"><default-field><hidden/></default-field></field>
-                            <field name="laneId"><default-field title="Lane">
-                                <drop-down><list-options list="options.lanes" key="${value}" text="${label}"/></drop-down>
+                            <field name="mapTitle"><default-field title="Name"><text-line size="50"/></default-field></field>
+                            <field name="mapDescription"><default-field title="Description"><text-area rows="3"/></default-field></field>
+                            <field name="organization"><default-field title="Organization" tooltip="A map stays with its organization; copy it for another.">
+                                <display text="${flowDoc.organizationName}"/>
                             </default-field></field>
-                            <field name="stepTitle"><default-field title="Name"><text-line size="50"/></default-field></field>
-                            <field name="stepDescription"><default-field title="What happens"><text-area rows="3"/></default-field></field>
-                            <field name="targetRegistrationId"><default-field title="Worklist" tooltip="The registered list this step's work waits in. Without one the step is information.">
-                                <drop-down allow-empty="true"><list-options list="options.targets" key="${value}" text="${label}"/></drop-down>
+                            <field name="mapUserGroupId"><default-field title="Share with" tooltip="One of your groups; its members who see the organization read the map. Empty keeps it private.">
+                                <drop-down allow-empty="true"><list-options list="options.groups" key="${value}" text="${label}"/></drop-down>
                             </default-field></field>
-                            <field name="targetParametersText"><default-field title="Opened with" tooltip="The worklist's own parameters, as name=value joined with &amp;; those each worklist takes are listed under Worklist parameters.">
-                                <text-line size="50"/>
-                            </default-field></field>
-                            <field name="countProviderKey"><default-field title="Count" tooltip="A registered count: its owner's own count of the list it opens.">
-                                <drop-down allow-empty="true"><list-options list="options.providers" key="${value}" text="${label}"/></drop-down>
-                            </default-field></field>
-                            <field name="countMetricId"><default-field title="Measure">
-                                <drop-down allow-empty="true"><list-options list="options.metrics" key="${value}" text="${label}"/></drop-down>
-                            </default-field></field>
-                            <field name="catalogEntryId"><default-field title="Report">
-                                <drop-down allow-empty="true"><list-options list="options.entries" key="${value}" text="${label}"/></drop-down>
-                            </default-field></field>
-                            <field name="wikiPageId"><default-field title="Procedure" tooltip="A Knowledge page you read. The map links it; who may read the page stays Knowledge's.">
-                                <drop-down allow-empty="true"><dynamic-options transition="pageChoices" server-search="true" min-length="0"/></drop-down>
-                            </default-field></field>
-                            <field name="nextStepIds"><default-field title="Leads to" tooltip="Empty: the next step of its lane.">
-                                <drop-down allow-multiple="true" allow-empty="true"><list-options list="options.steps" key="${value}" text="${label}"/></drop-down>
-                            </default-field></field>
-                            <field name="save"><default-field><submit text="Save step"/></default-field></field>
-                            <field-layout>
-                                <field-row><field-ref name="laneId"/><field-ref name="stepTitle"/></field-row>
-                                <field-ref name="stepDescription"/>
-                                <field-row><field-ref name="targetRegistrationId"/><field-ref name="targetParametersText"/></field-row>
-                                <field-row><field-ref name="countProviderKey"/><field-ref name="countMetricId"/></field-row>
-                                <field-row><field-ref name="catalogEntryId"/><field-ref name="wikiPageId"/></field-row>
-                                <field-ref name="nextStepIds"/>
-                                <field-ref name="save"/>
-                            </field-layout>
+                            <field name="save"><default-field><submit text="Save name and sharing"/></default-field></field>
                         </form-single>
-                    </container-dialog>
-                    <!-- the selected step's form: one dialog for the list, opened by a row's Edit -->
-                    <container-dialog id="EditStep" button-text="Edit ${editStep?.title}" title="Edit step ${editStep?.title}" width="700"
-                            condition="canEdit &amp;&amp; editStep">
-                        <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
-                        <form-single name="EditStepForm" extends="AddStepForm" transition="storeStep" map="editStep">
-                            <field name="storeStepId"><default-field><hidden/></default-field></field>
-                        </form-single>
-                    </container-dialog>
-                </box-toolbar>
-                <box-body>
-                    <label text="Add a lane first, then its steps." type="p" style="m-muted" condition="!laneRows.length"/>
-                </box-body>
-                <box-body-nopad>
-                    <section name="StepsSection" condition="stepRows.length">
-                        <widgets>
-                            <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
-                            <form-list name="Steps" list="stepRows" skip-form="true" paginate="false">
-                                <field name="laneTitle"><default-field title="Lane"><display/></default-field></field>
-                                <field name="title"><default-field title="Step"><display/></default-field></field>
-                                <field name="referenceText"><default-field title="Opens and counts"><display/></default-field></field>
-                                <field name="problemText"><default-field title="To fix">
-                                    <label text="${problemText}" style="text-negative" condition="problemText"/>
-                                </default-field></field>
-                                <field name="actions"><default-field title="">
-                                    <link url="." text="Edit" link-type="anchor" condition="canEdit"
-                                            parameter-map="{definitionId:definitionId, editStepId:stepId, _openDialog:'EditStep'}"/>
-                                    <link url="storeStep" link-type="hidden-form" text="Up" condition="canEdit"
-                                            parameter-map="{storeStepId:stepId, move:'up', expectedVersion:expectedVersion}"/>
-                                    <link url="storeStep" link-type="hidden-form" text="Down" condition="canEdit"
-                                            parameter-map="{storeStepId:stepId, move:'down', expectedVersion:expectedVersion}"/>
-                                    <link url="storeStep" link-type="hidden-form" text="Remove" condition="canEdit"
-                                            confirmation="Remove the step ${title} from ${laneTitle}?"
-                                            parameter-map="{storeStepId:stepId, remove:'true', expectedVersion:expectedVersion}"/>
-                                </default-field></field>
-                                <columns type="mobile">
-                                    <column><field-ref name="title"/><field-ref name="laneTitle"/></column>
-                                    <column><field-ref name="problemText"/><field-ref name="actions"/></column>
-                                </columns>
-                            </form-list>
-                        </widgets>
-                    </section>
-                </box-body-nopad>
-            </container-box>
+                    </box-body>
+                </container-box>
+            </widgets></section>
 
             <section name="WorklistParameters" condition="canEdit &amp;&amp; parameterRows.length"><widgets>
                 <container-box>

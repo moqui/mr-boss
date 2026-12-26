@@ -1,0 +1,46 @@
+## Business flows
+
+A flow map shows how work passes through the organization: who does each step, where its work waits and what follows. A
+map explains and links. Nothing is done on it, and an arrow is the usual next step, not a promise that every case takes
+it.
+
+### Reading a map
+
+**Flow map** shows the map as lanes, one column for each team or app. The steps stand one below the other in the order
+of the whole map, each in its lane, and an arrow leads to each step that follows. On a phone and in the terminal the
+steps are one list, each with its lane. The buttons above the map change between the lanes and a table of the same
+steps.
+
+A step's card shows how much waits in its list, the list it opens and its measure. A count or a link you may not read is
+left out. **Information** says that the step has nothing for you to open. Choose a step's name to read what happens in
+it, what its list and count mean, and its procedure in Knowledge.
+
+**Map** chooses another map, **Counts for** the organization a suite template counts for, and **Counts** whether counts
+show. **Print** opens the map for paper. **Open here by default** makes the map the one you start with.
+
+### Copying a map
+
+The maps of the suite are templates and are read only. **Copy for an organization**, for flow editors, makes a map of
+your own from one: give it a name and an organization, and share it with a group if others are to read it. A copy does not
+follow later changes of its source.
+
+### Changing a map
+
+**Edit map** is for the map's owner. Another flow editor may read a shared map, not change it.
+
+- **A step's lane and place.** Drag its card to another lane or place, or choose the move in its menu. In the table, **Up**
+  and **Down** move it within its lane, and **Edit** has the lane.
+- **Arrows.** Drag from a card's handle to another step to add one. Click an arrow to remove it, or open the arrows from the
+  step's menu. A step leads to at most eight others.
+- **A step with no arrow of its own** leads to the next step of its lane, and that arrow is drawn too. When you remove
+  a step's last arrow, the flow ends there. **The flow ends here** in the step's form says the same.
+- **A new step.** Use the plus of a lane, or **Add step** for a step with its list, count, measure, report and procedure.
+- **What a step names.** Choose its name on the card, or **Edit**. Only lists, counts and reports that the apps offer for
+  this can be chosen. **To fix** names a step whose list, count or report no longer exists; on the map that step only
+  explains.
+- **Lanes.** Add, name, order and remove them under **Lanes**. A lane can be removed once it has no steps. A map has at
+  most 12 lanes and 100 steps.
+
+Each change is a version of the map. **Versions** shows what each one changed and restores an earlier one as the newest.
+If someone else changed the map after you opened it, your change is refused and nothing is saved. Load the page again to
+see the map as it is now.

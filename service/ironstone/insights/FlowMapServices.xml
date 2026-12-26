@@ -157,7 +157,9 @@ along with this software (see the LICENSE.md file). If not, see
             template, MAP_NOT_OWNED for another's, MAP_CHANGED for a stale expectedVersion): with title, the name, description
             and sharing together (userGroupId one of the caller's own groups, none: private); with lanes or steps, the whole
             list ({laneId, title, description, sequenceNum}; {stepId, laneId, title, description, sequenceNum,
-            targetRegistrationId, targetParameters, countProviderKey, countMetricId, catalogEntryId, wikiPageId, next}). The
+            targetRegistrationId, targetParameters, countProviderKey, countMetricId, catalogEntryId, wikiPageId, next, ends}).
+            A step's sequenceNum is its place in the whole map, across the lanes; where one repeats, they count in each lane.
+            next is the ids of the steps it leads to; without any it leads to the next step of its lane, unless ends is true. The
             body is validated as validate#Map does and refused with its first problem; a Knowledge page newly named must be one
             the caller reads (PAGE_UNAVAILABLE). The organization is not changed (ORGANIZATION_FIXED). Saved through the report
             engine as a new version.</description>
@@ -219,9 +221,12 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="store" noun="MapStep" allow-remote="false">
         <description>One step of the caller's own map: added at the end of its lane (no stepId; its id is made from its title and never
-            changes), changed (its lane, name, description, registered worklist with its parameters as a map or as
+            changes) or at a place, changed (its lane, name, description, registered worklist with its parameters as a map or as
             name=value&amp;name=value text, registered count, measure and report, Knowledge page and the steps it leads to),
-            moved up or down within its lane (move), or removed. The same checks and refusals as store#Map.</description>
+            moved (move), given or relieved of one of the steps it leads to (linkAction), or removed. The same checks and
+            refusals as store#Map; a move or an arrow that leaves the map as it is makes no version. A place and an arrow need the
+            version read (VERSION_REQUIRED), and previousStepId without a move and nextStepId without a linkAction are refused
+            (MOVE_INVALID, LINK_INVALID).</description>
         <in-parameters>
             <parameter name="definitionId"/>
             <parameter name="expectedVersion" type="Integer"/>
@@ -236,8 +241,17 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="countMetricId"/>
             <parameter name="catalogEntryId"/>
             <parameter name="wikiPageId"/>
-            <parameter name="nextStepIds"/>
-            <parameter name="move"/>
+            <parameter name="nextStepIds"><description>All the steps it leads to, for a change of the whole step: none, the next step
+                of its lane</description></parameter>
+            <parameter name="ends" type="Boolean"><description>With no nextStepIds: it leads nowhere, also where a step follows it in
+                its lane</description></parameter>
+            <parameter name="move"><description>up or down, within its lane; place, to laneId (its own without one) right after
+                previousStepId. Nothing else of the step changes</description></parameter>
+            <parameter name="previousStepId"><description>The step of the map a place comes after, in whatever lane; none, the
+                first of the map</description></parameter>
+            <parameter name="linkAction"><description>add or remove: one arrow, to nextStepId. A step that led to the next step
+                of its lane still does beside one added; one whose last arrow is removed ends the flow</description></parameter>
+            <parameter name="nextStepId"/>
             <parameter name="remove" type="Boolean"/>
         </in-parameters>
         <out-parameters>

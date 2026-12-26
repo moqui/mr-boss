@@ -1,8 +1,8 @@
 // Customer Service's channel reads and hooks (impl-customer-service P6, CS-CHANNELS, CS-STACK L8; design-customer-service §3
-// ChannelSessions, §9 ChannelRouting, §1 Stack contributions; ChannelServices.xml): what ChannelRouting and ChannelSessions
-// show, each limited by CustomerService.js's scope, and the Comms hooks (a case from a mail, a chat message or a voicemail;
-// the call-context provider with the caller's open cases). The rules and writes are Mantle's mantle.request
-// SupportCaseServices (save#ServiceRoute, preview#ServiceRoute, log#CaseCall, review#HeldRequest) and
+// ChannelSessions, §9 ChannelRouting, §1 Stack contributions; ChannelServices.xml): what ChannelRouting, the held requests under
+// Cases and ChannelSessions show, each limited by CustomerService.js's scope, and the Comms hooks (a case from a mail, a chat
+// message or a voicemail; the call-context provider with the caller's open cases). The rules and writes are Mantle's
+// mantle.request SupportCaseServices (save#ServiceRoute, preview#ServiceRoute, log#CaseCall, review#HeldRequest) and
 // RequestServices (create#IntakeToken, remove#IntakeToken), which check their own permission and organization; a hook checks
 // the message is the user's to read and its sender a customer the user serves before it calls them.
 const recordNotes = ec.resource.script("component://mr-mantle/service/mantle/record/RecordNotes.js")
@@ -40,6 +40,87 @@ function mantle(name, parameters) {
         throw Object.assign(new Error(message), mark)
     }
     return out
+}
+
+// ===== the requests held for review: Channel routing's list and the one under Cases =====
+const heldLimit = 50
+// Who decides what is held in a queue the user may not work in, or what to do first so that someone can
+function heldWaitText(requestCategoryId) {
+    const say = (text, teamName) => ec.resource.expand(text, "", {teamName})
+    const latest = rows("mantle.request.support.ServiceQueue", {requestCategoryId})
+        .filter(row => row.fromDate)
+        .sort((a, b) => ms(b.fromDate) - ms(a.fromDate))[0]
+    const teamPartyId = latest?.responsibleTeamPartyId
+    const teamName = teamPartyId ? cs.partyName(teamPartyId) : ""
+    if (!latest || !lib.active(latest))
+        return say(
+            "This queue has ended: start it again in Queues, restricted and with its team ${teamName}, who then decide it",
+            teamName
+        )
+    if (!teamPartyId) return L("This queue has no team: choose one in Queues, who then decide it")
+    const someone = rows("mantle.party.PartyRelationship", {toPartyId: teamPartyId, relationshipTypeEnumId: "PrtServiceTeam"})
+        .filter(row => lib.active(row))
+        .some(row => rows("moqui.security.UserAccount", {partyId: row.fromPartyId}).some(account => account.disabled !== "Y"))
+    return someone
+        ? say("Waits for ${teamName}, who alone read and decide it", teamName)
+        : say("Waits for ${teamName}, where nobody can sign in: add someone in Agent teams, who then decides it", teamName)
+}
+// The held requests of the queues, newest first. What waits in a queue the user may not work in (a restricted one whose team they
+// are not on) says only that it does, since when and for whom: nothing of the message or its sender leaves here.
+function heldRows(queueIds, caseEdit, withMessage = false) {
+    const queues = new Map()
+    const queueOf = requestCategoryId => {
+        if (!queues.has(requestCategoryId)) {
+            const mine = mantleChannels.decidesHeldIn(requestCategoryId)
+            queues.set(requestCategoryId, {mine, waitText: mine ? "" : heldWaitText(requestCategoryId)})
+        }
+        return queues.get(requestCategoryId)
+    }
+    return mantleChannels.heldRequests(queueIds, heldLimit).map(row => {
+        const {mine, waitText} = queueOf(row.requestCategoryId)
+        const shown = {
+            requestId: "",
+            requestName: "",
+            fromText: "",
+            reasonText: "",
+            queueText: cs.queueName(row.requestCategoryId),
+            channelText: cs.enumText(row.salesChannelEnumId),
+            dateText: stampText(row.requestDate),
+            waitText,
+            canDecide: mine && !!caseEdit
+        }
+        if (!mine) return shown
+        // the sender: a held forum request's poster (its Customer party), else the reporter, as review#HeldRequest takes it
+        const parties = rows("mantle.request.RequestParty", {requestId: row.requestId}).filter(r => lib.active(r))
+        const reporter = parties.find(r => r.roleTypeId === "Customer") || parties.find(r => r.roleTypeId === "Reporter") || null
+        // A forum transcript is a comment too. Prefer the explicit hold reason, then the original imported remark.
+        const notes = recordNotes.list("mantle.request.Request", row.requestId)
+        const note =
+            notes.find(({communicationEventId}) =>
+                one("mantle.party.communication.CommunicationEventPurpose", {
+                    communicationEventId,
+                    purposeEnumId: "CpServiceHoldReason"
+                })
+            ) || notes.find(item => String(item.body).startsWith(L("Held for review") + ": "))
+        return Object.assign(shown, {
+            requestId: row.requestId,
+            requestName: row.requestName || row.requestId,
+            fromText: reporter ? cs.partyName(reporter.partyId) : "",
+            reasonText: note ? String(note.body || "").replace(/^Held for review: /, "") : "",
+            // what was sent, as the text it was filed with: no picture, link or file of it opens here
+            ...(withMessage ? {messageText: String(row.description || "").trim()} : {})
+        })
+    })
+}
+// find#HeldRequests: what is held in the queues the user works, for who decides it; every row is theirs to decide
+function findHeld(p) {
+    const userScope = cs.required()
+    if (!userScope.capabilities.caseEdit) denied("PERMISSION_DENIED", "SUPPORT_CASE_EDIT is required")
+    const queueIds = userScope.queueIds.filter(mantleChannels.decidesHeldIn)
+    return {
+        heldCount: mantleChannels.heldCount(queueIds),
+        held: p.countOnly ? [] : heldRows(queueIds, true, true)
+    }
 }
 
 // ===== find#ServiceRoutes: ChannelRouting IntakeRoutes =====
@@ -118,25 +199,7 @@ function findRoutes(p) {
             stateText: active ? L("On until") + " " + dayText(active.thruDate) : L("Off")
         }
     })
-    const held = mantleChannels.heldRequests([organizationPartyId], 50).map(row => {
-        // the sender: a held forum request's poster (its Customer party), else the reporter, as review#HeldRequest takes it
-        const parties = rows("mantle.request.RequestParty", {requestId: row.requestId}).filter(r => lib.active(r))
-        const reporter = parties.find(r => r.roleTypeId === "Customer") || parties.find(r => r.roleTypeId === "Reporter") || null
-        // A forum transcript is a comment too. Prefer the explicit hold reason, then the original imported remark.
-        const notes = recordNotes.list("mantle.request.Request", row.requestId)
-        const note = notes.find(({communicationEventId}) =>
-            one("mantle.party.communication.CommunicationEventPurpose", {communicationEventId, purposeEnumId: "CpServiceHoldReason"})
-        ) || notes.find(item => String(item.body).startsWith(L("Held for review") + ": "))
-        return {
-            requestId: row.requestId,
-            requestName: row.requestName || row.requestId,
-            queueText: cs.queueName(row.requestCategoryId),
-            fromText: reporter ? cs.partyName(reporter.partyId) : "",
-            reasonText: note ? String(note.body || "").replace(/^Held for review: /, "") : "",
-            channelText: cs.enumText(row.salesChannelEnumId),
-            dateText: stampText(row.requestDate)
-        }
-    })
+    const held = heldRows(queueIds.concat(mantleChannels.endedHeldQueueIds(organizationPartyId)), can.caseEdit)
     const accounts = Array.from(
         find("moqui.basic.email.EmailAccount").condition("statusId", "not-equals", "EasRemoved").limit(100).list()
     )
@@ -665,7 +728,7 @@ function caseForumTopic(p) {
     return {topic: {siteId: link.siteId, rootCommEventId: link.rootCommEventId, title: root?.subject || ""}}
 }
 
-const operations = {findRoutes, findSessions, callContext, caseFromMessage, caseForumTopic}
+const operations = {findRoutes, findHeld, findSessions, callContext, caseFromMessage, caseForumTopic}
 ;({
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Customer Service channel operation " + op)

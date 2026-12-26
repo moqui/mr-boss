@@ -1,6 +1,7 @@
 // Manufacturing's methods (impl-manufacturing P2), the checks of its fixed findings: a replayed demo standard keeps the
 // routing's approval and its dependency at the release boundary (f7978c8e); Copy operations offers the operation templates
-// (fd119ab1); New BOM is shown to a reader disabled with the access it needs, with no dialog (edd77f0b). P2's "usable when"
+// (fd119ab1); New BOM is shown to a reader disabled with the access it needs, with no dialog (edd77f0b). RoutingDetail's lanes:
+// what they draw of a routing, and what a moved operation and an arrow post. P2's "usable when"
 // is the acceptance ManufacturingMethodsUsable; the rules are mr-mantle's, the refusals ManufacturingAccess's.
 // Run: ./moq test mr-boss --spec ManufacturingMethods
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
@@ -62,6 +63,119 @@ feature("Copy operations offers the operation templates for a new routing", {
         ids.templateIds.every(id => sources.includes(id))
     }
 })
+
+feature(
+    "a routing's lanes are its work centers, its arrows the predecessors or, dotted, the sequence; a move and an arrow change the draft",
+    {
+        when() {
+            const get = "ironstone.products.MethodServices.get#RoutingDetail"
+            const post = (workEffortId, transition, parameters) => {
+                ec.message.clearErrors()
+                const rendered = ec.screen
+                    .makeTest()
+                    .rootScreen("component://webroot/screen/webroot.xml")
+                    .render(
+                        "apps/Manufacturing/Routings/RoutingDetail/" + transition,
+                        Object.assign({workEffortId}, parameters),
+                        "post"
+                    )
+                const errors = rendered.errorMessages.join(" | ")
+                ec.message.clearErrors()
+                return errors
+            }
+            return as(users.method, () => {
+                const workEffortId = invoke(R + "store#Routing", {
+                    organizationPartyId: "ORG_ZIZI_RETAIL",
+                    workEffortName: "Spec lanes routing",
+                    changeReason: "Spec lanes"
+                }).routing.workEffortId
+                const add = (workEffortName, sequenceNum, methodWorkCenterId) =>
+                    invoke(R + "store#RoutingOperation", {
+                        workEffortId,
+                        workEffortName,
+                        sequenceNum,
+                        methodWorkCenterId,
+                        estimatedWorkTime: 0.5,
+                        changeReason: "Spec lanes"
+                    }).operationWorkEffortId
+                const cut = add("Cut", 10, "BOSS_MFG_LINE_A"),
+                    pack = add("Pack", 20, null)
+                const read = (user = users.method) => as(user, () => invoke(get, {workEffortId, appRoot: "Manufacturing"}))
+                const drawn = read(),
+                    reader = read(users.read)
+                const post1 = (transition, parameters) =>
+                    post(
+                        workEffortId,
+                        transition,
+                        Object.assign({expectedRevision: read().routingExpectedRevision, laneReason: "Balance"}, parameters)
+                    )
+                // Pack first, in line B; then Cut waits for Pack: the arrow starts at Pack and leads to Cut
+                const placed = post1("placeOperation", {
+                    operationWorkEffortId: pack,
+                    methodWorkCenterId: "BOSS_MFG_LINE_B",
+                    previousSiblingId: ""
+                })
+                const linked = post1("linkOperation", {operationWorkEffortId: pack, nextId: cut, linkAction: "add"})
+                const changed = read()
+                const loop = post1("linkOperation", {operationWorkEffortId: cut, nextId: pack, linkAction: "add"})
+                const noReason = post1("placeOperation", {
+                    operationWorkEffortId: pack,
+                    methodWorkCenterId: "_NONE_",
+                    laneReason: ""
+                })
+                const none = post1("placeOperation", {
+                    operationWorkEffortId: pack,
+                    methodWorkCenterId: "_NONE_",
+                    previousSiblingId: ""
+                })
+                // the operation's form keeps the reason in use for the lanes
+                const saved = ec.screen
+                    .makeTest()
+                    .rootScreen("component://webroot/screen/webroot.xml")
+                    .renderMode("tui")
+                    .render(
+                        "apps/Manufacturing/Routings/RoutingDetail/saveOperation",
+                        {
+                            workEffortId,
+                            operationWorkEffortId: cut,
+                            description: "Cut to length",
+                            changeReason: "Instruction",
+                            laneReason: "Balance"
+                        },
+                        "post"
+                    )
+                const kept = JSON.parse(String(saved.output)).screenParameters.laneReason
+                return {cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, kept, end: read()}
+            })
+        },
+        then({cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, kept, end}) {
+            drawn.mayPlace == true
+            drawn.nextOperationRows.map(row => row.laneId).join() == "BOSS_MFG_LINE_A,_NONE_"
+            drawn.nextLanes[0] == "BOSS_MFG_LINE_A"
+            drawn.nextLanes.includes("BOSS_MFG_LINE_B")
+            drawn.nextLanes.at(-1) == "_NONE_"
+            drawn.nextOrderOnly == true
+            JSON.stringify(drawn.nextOperationRows[1].previous) == JSON.stringify([{id: cut, style: "dotted"}])
+            drawn.nextOperationRows[0].laborText == "0.5 h a batch"
+            // a reader without cost sees no standard times on the cards, and only the work centers in use
+            reader.mayPlace == false
+            reader.nextOperationRows[0].laborText == ""
+            reader.nextLanes.join() == "BOSS_MFG_LINE_A,_NONE_"
+            placed == ""
+            linked == ""
+            changed.nextOperationRows.map(row => row.operationWorkEffortId + " " + row.laneId).join() ==
+                pack + " BOSS_MFG_LINE_B," + cut + " BOSS_MFG_LINE_A"
+            changed.nextOrderOnly == false
+            JSON.stringify(changed.nextOperationRows.map(row => row.previous)) == JSON.stringify([[], [{id: pack}]])
+            // a refusal is one error in the service's own words
+            loop == "Pack would wait for itself; its predecessors make a loop"
+            noReason.includes("change reason")
+            none == ""
+            kept == "Balance"
+            end.nextOperationRows[0].laneId == "_NONE_"
+        }
+    }
+)
 
 feature("New BOM is shown to a reader disabled with the access it needs, with no dialog", {
     when() {

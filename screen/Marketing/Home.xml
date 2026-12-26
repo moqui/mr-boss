@@ -61,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                 marketingLists: sharedLinks['Audiences/Lists'], marketingSends: can.sends ? sharedLinks['Sends/Sends'] : null,
                 marketingSend: sharedLinks['Sends/SendDetail'], marketingDelivery: sharedLinks['Sends/CampaignDelivery'],
                 marketingEvents: sharedLinks['Events/Events'], marketingEvent: sharedLinks['Events/EventDetail'],
+                marketingRegistrations: marketing.capabilities.registrationRead ? sharedLinks['Events/Registrations'] : null,
                 marketingContent: sharedLinks['Content/ContentDetail'], marketingReports: marketing.capabilities.reports ? sharedLinks['Reports/Catalog'] : null}"/>
         <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null)}"/>
         <set field="stateText" from="{available: 'Available', notAvailable: 'Not available', failed: 'Could not be read'}"/>

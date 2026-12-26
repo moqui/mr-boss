@@ -40,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the approval of a second person, above the organization's amount -->
+    <!-- hemp: mr-boss:outline/PaymentRecord#ev4kt -->
     <transition name="requestPaymentApproval" method="post">
         <actions>
             <service-call name="mantle.account.PaymentServices.request#PaymentApproval"
@@ -49,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRecord#ev4kt -->
     <transition name="approvePayment" method="post">
         <actions>
             <service-call name="mantle.account.PaymentServices.approve#Payment" out-map="approved"
@@ -60,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRecord#ev4kt -->
     <transition name="deliverRefund" method="post">
         <actions>
             <service-call name="mantle.account.PaymentServices.deliver#RefundPayment"

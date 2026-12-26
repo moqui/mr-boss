@@ -37,10 +37,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#createType:post"/>
         </element>
         <element id="en068" kind="table" label="Workflows">
-            <shows>how many projects use each flow</shows>
+            <shows>how many projects use each flow; the flow chosen as a drawing, its states with an arrow for each move, and as
+                a list</shows>
             <interaction>the flows projects choose among, from which state an item may go to which and who may move it, which facts it must have or keeps as they are in a state and for whom that does not hold, where a new item starts, and the name and color of each state</interaction>
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#FlowList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#FlowDrawing"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Workflows.xml#linkMove:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#FlowMatrix"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#NewFlow"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#RenameFlow"/>

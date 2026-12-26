@@ -12,7 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- A move of a status flow (design-projects.md §12 Workflows), the dialog of Add a move and Edit on Workflows: from and to (chosen for a
+<!-- A move of a status flow (design-projects.md §12 Workflows), the dialog of Add a move and Edit on Workflows, and of an arrow's Edit (view-lanes link-screen): from and to (chosen for a
     new one), its name, which is the button's, and in a flow of the projects' own the roles it is kept for; none chosen: whoever may
     change the item. Services: ironstone.projects.ProjectServices get#FlowMove; saved by the page's storeTransition. -->
 <!-- hemp: mr-boss:outline/WorkItemSettings -->

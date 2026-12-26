@@ -289,7 +289,8 @@ along with this software (see the LICENSE.md file). If not, see
                     : row.changeKindEnumId === 'EckLeave' ? (row.returnDateText ? 'Returns ' + row.returnDateText : '')
                     : [row.departmentName, row.positionName, row.managerName ? 'manager ' + row.managerName : '', row.facilityName]
                         .filter(Boolean).join(' · '),
-                waitingText: row.approval?.waitingText || (row.accessFailure ? 'Access request failed: ' + row.accessFailure : row.accessWaitsText || ''),
+                waitingText: row.approval?.waitingText || (row.accessFailure ? 'Access request failed: ' + row.accessFailure
+                    : [row.accessWaitsText, row.resourcesWaitText].filter(Boolean).join(' · ')),
                 approvalId: row.approval?.approvalId || null,
                 // P17: the change's lifecycle letter, HR's under People (the print of its preview is People's route)
                 canIssueLetter: !!row.letterOffered && !row.letterIssued && !!sharedLinks?.['Employees/EmploymentLetter']
@@ -857,8 +858,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <columns type="mobile">
-                                        <column><field-ref name="changeText"/><field-ref name="effectiveDateText"/><field-ref name="termsText"/></column>
-                                        <column><field-ref name="statusText"/><field-ref name="actions"/></column>
+                                        <column><field-ref name="changeText"/><field-ref name="effectiveDateText"/><field-ref name="termsText"/>
+                                            <field-ref name="waitingText"/><field-ref name="statusText"/><field-ref name="actions"/></column>
                                     </columns>
                                 </form-list>
                             </box-body-nopad>

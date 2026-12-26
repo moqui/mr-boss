@@ -238,6 +238,20 @@ along with this software (see the LICENSE.md file). If not, see
         <implements service="ironstone.products.MethodServices.define#MethodParameters"/>
         <out-parameters>
             <parameter name="standardTimesShown" type="Boolean"/>
+            <parameter name="nextOperationRows" type="List"><description>The operations as the next release would have them,
+                with what the lanes draw of each: laneId, previous (the arrows to it), laborText, machineText, batchText and
+                stateText. releasedOperationRows have the same.</description></parameter>
+            <parameter name="releasedLanes" type="List"/>
+            <parameter name="nextLanes" type="List"><description>The work centers in use, and every one where the operations may
+                be placed; _NONE_ is the lane of none</description></parameter>
+            <parameter name="laneLabels" type="Map"/>
+            <parameter name="releasedOrderOnly" type="Boolean"><description>No operation names a predecessor, so the arrows are
+                the sequence (dotted)</description></parameter>
+            <parameter name="nextOrderOnly" type="Boolean"/>
+            <parameter name="otherCentersHidden" type="Boolean"/>
+            <parameter name="mayPlace" type="Boolean"><description>The viewer may place and link the draft's operations
+                here</description></parameter>
+            <parameter name="placeHeldReason"/>
         </out-parameters>
         <actions>
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Methods.js').execute('routing',context))</script>
@@ -250,7 +264,15 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
     <service verb="store" noun="RoutingOperation" allow-remote="false">
+        <description>mantle.work.RoutingServices.store#RoutingOperation for the routing of this method: an operation's form, or its
+            place or one predecessor as the lanes change it.</description>
         <implements service="ironstone.products.MethodServices.define#MethodParameters"/>
+        <in-parameters>
+            <parameter name="place" type="Boolean"/>
+            <parameter name="previousOperationId"/>
+            <parameter name="linkAction"/>
+            <parameter name="predecessorWorkEffortId"/>
+        </in-parameters>
         <actions>
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Methods.js').execute('storeOperation',context))</script>
         </actions>

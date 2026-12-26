@@ -57,12 +57,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/AccountingSetup"/>
         </element>
         <element id="erumk" kind="link" label="Approvals">
-            <shows>the messages that ask the user for a decision: a bill, a hold, a payment run, an order over the
-                budget or a customer over the limit. A customer invoice or credit that waits for an approval is not
-                among them; it is found in the list of invoices</shows>
+            <shows>the messages that ask the user for a decision: a bill, a customer invoice or credit sent for approval,
+                a hold, a payment run, an order over the budget or a customer over the limit</shows>
             <response>the record opens, and the decision is made there</response>
             <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
             <link type="designs" ref="mr-mantle:story/PayBills#an70q"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
             <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
             <link type="designs" ref="mr-mantle:story/CollectPayments#amr73"/>
             <link type="designs" ref="mr-mantle:story/PayBills#a22dh"/>

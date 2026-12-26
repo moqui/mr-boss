@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6zfe" kind="table" label="What would happen">
             <shows>for each person whether they are carried over, wait unconfirmed or stay out</shows>
             <response>consent goes along only if it is on record and was given for the same purpose; who left stays
-                out</response>
+                out, and on a list where each person confirms everyone else waits and is asked</response>
             <link type="designs" ref="mr-mantle:story/KeepLists#a41wp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceMerge.xml#MergeMembers"/>
         </element>

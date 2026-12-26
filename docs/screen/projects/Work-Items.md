@@ -53,11 +53,15 @@ Completing an item completes its duplicates right after it, with the same resolu
 repeats, or that you may not change stays open, and the message names it as a duplicate and says why. A client contact, or someone in a public issue
 tracker, is told only that other work is still open.
 
-Settings › Workflows (managers) shows the flows that projects take, with how many use each, and the moves of the one chosen:
+Settings › Workflows (managers) shows the flows that projects take, with how many use each. The one chosen is drawn: its statuses in
+order, with an arrow for each move and the move's name beside it. Below the drawing the same moves are a list.
 
 - **New flow** makes one with the moves of another. A project then chooses it in its Settings. **Offer no more** ends a flow:
   projects that have it keep it.
-- **Add a move**, **Edit** and **Remove** change its moves. **Who may** keeps a move for roles on the project (a quality lead) or
+- In the drawing, drag from the handle at a status's corner to another status to add a move, and click an arrow to rename or remove
+  it, or to choose **Edit** and say who may make the move. Anyone who may change the item may make a move just drawn. A status with no
+  move yet is there too, for its first one. With the keyboard, choose a status and press A for its arrows.
+- **Add a move**, **Edit** and **Remove** change the moves in the list. **Who may** keeps a move for roles on the project (a quality lead) or
   on the item (its reporter, assignee or owner). The managers of the project may make every move of the flow. Others are not
   offered the move, and a commit or merge request of theirs does not make it. The flow itself holds for everybody. It limits the
   one move, not the status: the dialog names the other moves to it that anyone may make.
@@ -76,7 +80,8 @@ Settings › Workflows (managers) shows the flows that projects take, with how m
 All organizations on the server share the statuses and flows, and the labels of no organization: where there are several, a
 Projects administrator who is not limited to one of them makes and changes them, and the pages leave the buttons out for
 others. The Default flow is other work's too: an administrator of Projects changes its moves, and it has no roles, rules of
-fields or first statuses of its own. The flows of another app are changed in Tools.
+fields or first statuses of its own. The flow of another app is not changed here. Tools › Status Flows shows it and makes copies, and
+changes the flows that are the server's own.
 
 ### Required and read-only fields
 

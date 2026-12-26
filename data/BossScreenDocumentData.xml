@@ -310,6 +310,8 @@
             docTitle="Scheduled reports and the management digest" docLocation="component://mr-boss/docs/screen/insights/Scheduled-Reports.md"/>
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/ManagementDigest.xml" docIndex="200"
             docTitle="Scheduled reports and the management digest" docLocation="component://mr-boss/docs/screen/insights/Scheduled-Reports.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/Flows.xml" docIndex="200"
+            docTitle="Business flows" docLocation="component://mr-boss/docs/screen/insights/Business-Flows.md"/>
 
     <!-- Commons (docs/screen/commons) -->
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Home.xml" docIndex="200"
@@ -361,6 +363,9 @@
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml" docIndex="200"
             docTitle="Return authorization and policy" docLocation="component://mr-boss/docs/screen/customer-service/Customer-Returns.md"/>
 
+    <!-- Routings, in Manufacturing, Products and Purchasing -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/RoutingDetail.xml" docIndex="200"
+            docTitle="Routings" docLocation="component://mr-boss/docs/screen/manufacturing/Routings.md"/>
     <!-- Manufacturing work order statuses -->
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml" docIndex="200"
             docTitle="Work order statuses" docLocation="component://mr-boss/docs/screen/manufacturing/Work-Order-Status.md"/>

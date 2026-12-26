@@ -93,6 +93,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="viewLinks" from="found?.views || []"/>
         <set field="viewText" from="found?.viewText || ''"/>
         <set field="can" from="customerService.capabilities"/>
+        <!-- what waits for review before it is a case, for who decides it -->
+        <set field="heldCount" from="0"/>
+        <if condition="can.caseEdit">
+            <service-call name="ironstone.customerservice.ChannelServices.find#HeldRequests" out-map="heldOut" transaction="force-new"
+                    ignore-error="true" in-map="{appRoot:appRoot, countOnly:true}"/>
+            <script>ec.message.clearErrors()</script>
+            <set field="heldCount" from="Number(heldOut?.heldCount || 0)"/>
+        </if>
         <!-- the board's columns and the row's moves: the default workflow's statuses in order, draft left out -->
         <service-call name="mantle.request.SupportCaseServices.get#CaseStatusMappings" out-map="workflow"/>
         <set field="statusOptions" from="Array.from(workflow.mappingList || []).filter((row) =&gt; row.statusId !== 'ReqDraft')
@@ -128,6 +136,8 @@ along with this software (see the LICENSE.md file). If not, see
                             condition="!viewLink.current"/>
                 </widgets>
             </section-iterate>
+            <link url="../HeldRequests" text="Held for review (${heldCount})" link-type="anchor-button" icon="sym_o_mark_email_unread"
+                    condition="heldCount"/>
         </container>
         <container-box>
             <box-body-nopad>

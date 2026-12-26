@@ -265,6 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.marketing.AudienceServices.store#SubscriptionPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.AudienceServices.store#ContactListEmail" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.AudienceServices.request#Subscriptions" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.marketing.AudienceServices.ask#Subscription" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.AudienceServices.preview#ListMerge" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.AudienceServices.merge#Lists" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.marketing.SegmentServices.store#Segment" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
@@ -349,6 +350,20 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="SVC_MARKETING_CONFIGURE_1" userGroupId="BOSS_MARKETING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+    </artifactGroups>
+    <!-- the step of a cancelled event, which runs in the background with no screen above it -->
+    <artifactGroups artifactGroupId="BOSS_SVC_MARKETING_EVENT_MANAGE">
+        <artifacts artifactName="mantle.work.EventRegistrationServices.cancel#EventRegistrations" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_MARKETING_EVENT_MANAGE_0" userGroupId="BOSS_MARKETING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="SVC_MARKETING_EVENT_MANAGE_1" userGroupId="BOSS_MARKETING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="SVC_MARKETING_EVENT_MANAGE_2" userGroupId="BOSS_MARKETING_EVENTS" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_MARKETING_SEND_EDIT">

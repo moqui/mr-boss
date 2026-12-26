@@ -54,6 +54,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/KeepLists#axjbu"/>
         </element>
         <element id="e6kip" kind="table" label="Lists">
+            <shows>each list with where the contact stands on it. To subscribe them is offered only where the list lets
+                staff accept; elsewhere it says that the person confirms</shows>
             <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
             <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1"/>
         </element>

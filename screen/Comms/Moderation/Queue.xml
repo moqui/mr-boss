@@ -29,9 +29,20 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.comms.ModerationServices.decide#Reviews').parameters({
                 siteId: String(scope || '').split('|')[0], reviewIdList: ids, decision, reason}).call()
             if (ec.message.hasError()) return
-            const failed = (out.resultList || []).filter((r) => !r.ok).length
+            const refused = (out.resultList || []).filter((r) => !r.ok), failed = refused.length
             ec.message.addMessage(ec.resource.expand('${done} decided${failed ? ", " + failed + " not changed" : ""}', '',
                 {done: (out.resultList || []).length - failed, failed}), failed ? 'warning' : 'success')
+            // each item not decided, by what it concerns, with the forum's reason
+            for (const row of refused) {
+                let item = {}
+                // one that is gone or not the reader's is named by its ID
+                try {
+                    item = ec.service.sync().name('ironstone.comms.ModerationServices.get#Review').parameters({
+                        siteId: String(scope || '').split('|')[0], reviewId: row.reviewId}).requireNewTransaction(true).call() || {}
+                } catch (e) { item = {} }
+                ec.message.clearErrors()
+                ec.message.addMessage((item.post?.title || item.review?.targetType || row.reviewId) + ': ' + ec.l10n.localize(row.error || ''), 'warning')
+            }
         ]]></script></actions>
         <default-response url="." parameter-map="{scope:scope}"/>
     </transition>
@@ -76,6 +87,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- hemp: mr-boss:outline/ForumModeration#e8h4l -->
                             <form-single name="BulkDecide" transition="decideReviews">
                                 <field name="scope"><default-field><hidden default-value="${scope}"/></default-field></field>
+                                <field name="appealNote"><conditional-field condition="reviewList.some(row =&gt; row.reasonFamily === 'appeal' &amp;&amp; !row.ownPost)">
+                                    <label type="p" text="Approving an appeal shows its post again."/></conditional-field></field>
                                 <field name="decision"><default-field title="Decision">
                                     <drop-down allow-empty="false"><option key="approved" text="Approve"/><option key="rejected" text="Reject"/><option key="dismissed" text="Dismiss"/></drop-down></default-field></field>
                                 <field name="reason"><default-field title="Reason"><text-line size="50"/></default-field></field>

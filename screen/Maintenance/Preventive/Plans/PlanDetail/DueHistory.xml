@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     first: the due date in the target's zone or the meter's threshold, its state (work made, completed, skipped, coalesced, open
     again; the catch-up named), its work order, when it was satisfied and whether on time, the catch-up it was coalesced into, who
     made its work (a planner, or the job) and a decision's reason and who. For a planner or supervisor of an active plan: the missed
-    due dates not yet acted on, coalesced into one catch-up or the next skipped, with a reason; and Correct on a completed one (the
+    due dates not yet acted on, two or more coalesced into one catch-up or the next skipped, unless its work order is open, with a reason; and Correct on a completed one (the
     obligation open again, its work order kept and named not counted), with a reason (reconcile#MaintenanceSchedule). Reads the
     plan itself, so it renders alone. -->
 <!-- hemp: mr-boss:outline/PreventivePlan -->
@@ -40,6 +40,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="occurrenceListPageRangeLow" from="history?.occurrenceListPageRangeLow"/>
         <set field="occurrenceListPageRangeHigh" from="history?.occurrenceListPageRangeHigh"/>
         <set field="missedList" from="history?.missedList || []"/>
+        <set field="missedCount" from="missedList.length"/>
+        <set field="nextText" from="missedList[0]?.dueText || ''"/>
+        <set field="openWorkEffortId" from="history?.openWorkEffortId"/>
+        <set field="openWorkForDue" from="!!history?.openWorkForDue"/>
         <set field="missedText" from="missedList.map(row =&gt; row.dueText).join(', ')"/>
         <set field="canReconcile" from="!!history?.canReconcile"/>
     </actions>
@@ -54,19 +58,32 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="DecideMissedDialog" button-text="Decide" icon="sym_o_rule" title="Missed due dates" width="560"
                                         condition="canReconcile">
                                     <label text="Coalesce them into one catch-up (its completion counts for each, late) or skip the next one. Either keeps its reason."
-                                            type="p" style="text-caption"/>
-                                    <!-- hemp: mr-boss:outline/PreventivePlan#ek23l -->
-                                    <form-single name="DecideMissed" transition="resolveDue"
-                                            map="{maintenanceScheduleId:maintenanceScheduleId, decision:(missedList.length &gt; 1 ? 'coalesce' : 'skip')}">
-                                        <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
-                                        <field name="decision">
-                                            <default-field title="Decision">
-                                                <radio><option key="coalesce" text="Coalesce into one catch-up"/><option key="skip" text="Skip the next due date"/></radio>
-                                            </default-field>
-                                        </field>
-                                        <field name="changeReason"><default-field title="Why"><text-area rows="2"/></default-field></field>
-                                        <field name="submitButton"><default-field title="Decide"><submit type="primary"/></default-field></field>
-                                    </form-single>
+                                            type="p" style="text-caption" condition="missedCount &gt; 1 &amp;&amp; !openWorkForDue"/>
+                                    <label text="${missedCount} due dates passed without a completion, and work order ${openWorkEffortId} is open for ${nextText}. Coalesce them into one catch-up, done by that work order (late for each); the reason is kept."
+                                            type="p" style="text-caption" condition="missedCount &gt; 1 &amp;&amp; openWorkForDue"/>
+                                    <label text="Skip the due date missed: the plan goes on to the one after it, and the reason is kept."
+                                            type="p" style="text-caption" condition="missedCount &lt; 2 &amp;&amp; !openWorkForDue"/>
+                                    <section name="WorkOpenForDue" condition="missedCount &lt; 2 &amp;&amp; openWorkForDue"><widgets>
+                                        <label text="Work order ${openWorkEffortId} is open for ${nextText}: finish or cancel it first." type="p" style="text-caption"/>
+                                        <link url="${sharedLinks['WorkOrders/WorkOrderDetail']}" text="Open ${openWorkEffortId}" link-type="anchor"
+                                                parameter-map="{workEffortId:openWorkEffortId}"/>
+                                    </widgets></section>
+                                    <section name="DecideMissedForm" condition="missedCount &gt; 1 || !openWorkForDue"><widgets>
+                                        <!-- hemp: mr-boss:outline/PreventivePlan#ek23l -->
+                                        <form-single name="DecideMissed" transition="resolveDue"
+                                                map="{maintenanceScheduleId:maintenanceScheduleId, decision:(missedCount &gt; 1 ? 'coalesce' : 'skip')}">
+                                            <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
+                                            <field name="decision">
+                                                <!-- a catch-up is of two missed due dates or more; the next one is skipped only when its work order is not open -->
+                                                <conditional-field title="Decision" condition="missedCount &gt; 1 &amp;&amp; !openWorkForDue">
+                                                    <radio><option key="coalesce" text="Coalesce into one catch-up"/><option key="skip" text="Skip the next due date"/></radio>
+                                                </conditional-field>
+                                                <default-field><hidden/></default-field>
+                                            </field>
+                                            <field name="changeReason"><default-field title="Why"><text-area rows="2"/></default-field></field>
+                                            <field name="submitButton"><default-field title="Decide"><submit type="primary"/></default-field></field>
+                                        </form-single>
+                                    </widgets></section>
                                 </container-dialog>
                             </box-toolbar>
                             <box-body>

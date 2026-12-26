@@ -4,7 +4,8 @@
 // refused, and a step is saved only with a registered worklist and the parameters it takes; a map saved through the report
 // engine (as Tools saves one) with an unregistered target, a stored URL, an expression and markup in its text renders that
 // step as information, with no link, nothing run and the markup as text (FlowMap's one qvt render, its XML widgets); a link and a count are answered only
-// to a viewer who reads their owner's list; and a step's procedure is a Knowledge page its viewer reads, ProcessStory serving
+// to a viewer who reads their owner's list; a step is moved to a place and given or relieved of an arrow at the version read,
+// one version each, within the map's limits and on the editor's own map alone (with FlowMapEditor's one qvt render); and a step's procedure is a Knowledge page its viewer reads, ProcessStory serving
 // Knowledge only to a user whose own grants open it (on the demo's Returns policy page). The
 // "usable when" scenario is the acceptance InsightsFlowMapsUsable.
 // Run: ./moq test mr-boss --spec InsightsFlowMaps
@@ -452,3 +453,162 @@ feature(
         }
     }
 )
+
+feature("a step moves to a lane and a place of the whole map, one version a move; an older version, a place that is none and a read only map are refused", {
+    when() {
+        const before = stored(copyId).version
+        // with the version as it is now, unless one is given
+        const change = extra => {
+            const step = Object.assign({definitionId: copyId, expectedVersion: stored(copyId).version}, extra)
+            return asUser(users.flow, () => invoke(F + "store#MapStep", step))
+        }
+        const place = extra => change(Object.assign({stepId: "ship", move: "place"}, extra))
+        const order = () => stored(copyId).body.steps.map(step => step.stepId)
+        const moved = place({expectedVersion: before, laneId: "money", previousStepId: "quote"})
+        const afterMove = {order: order(), ship: stepOf(stored(copyId).body, "ship")}
+        const again = place({expectedVersion: before + 1, laneId: "money", previousStepId: "quote"})
+        const first = place({expectedVersion: before + 1, stepId: "return", previousStepId: ""})
+        const afterFirst = order()
+        const last = place({expectedVersion: before + 2, stepId: "return", laneId: "care", previousStepId: "case"})
+        return {
+            before,
+            moved,
+            afterMove,
+            again,
+            first,
+            afterFirst,
+            last,
+            afterLast: order(),
+            stale: place({expectedVersion: before, laneId: "care", previousStepId: ""}),
+            noLane: place({laneId: "nowhere", previousStepId: ""}),
+            noStep: place({laneId: "care", previousStepId: "nothing"}),
+            up: asUser(users.flow, () => invoke(F + "store#MapStep", {definitionId: copyId, stepId: "find-us", move: "up"})),
+            added: change({title: "Check stock", laneId: "fulfilment", move: "place", previousStepId: "order"}),
+            afterAdd: order(),
+            // called without the page: a place needs the version read, and a step to go after needs the move
+            unread: place({expectedVersion: null, laneId: "care", previousStepId: ""}),
+            noMove: change({stepId: "ship", laneId: "care", title: "Ship", previousStepId: "order"}),
+            template: place({definitionId: templates[0], laneId: "money", previousStepId: ""}),
+            // another person's map, shared with a group of the editor
+            other: place({definitionId: toolsMapId, stepId: "cases", previousStepId: ""}),
+            // what the move changed, as the versions tell it: the lane, and the place by the step before it
+            changes: asUser(users.flow, () => invoke(F + "get#MapEditor", {definitionId: copyId, diffVersion: before + 1})).changes
+        }
+    },
+    then(found) {
+        const {before, moved, afterMove, again, first, afterFirst, last, afterLast, stale, noLane, noStep, up} = found
+        const {added, afterAdd, unread, noMove, template, other, changes} = found
+        moved.version == before + 1
+        afterMove.order.slice(0, 5).join(",") == "find-us,quote,ship,shop,order"
+        afterMove.ship.laneId == "money"
+        afterMove.ship.sequenceNum == 3
+        again.applied == true
+        again.version == before + 1
+        first.version == before + 2
+        afterFirst[0] == "return"
+        last.version == before + 3
+        afterLast[afterLast.length - 1] == "return"
+        stale.reasonCode == "MAP_CHANGED"
+        noLane.reasonCode == "LANE_UNAVAILABLE"
+        noStep.reasonCode == "STEP_UNAVAILABLE"
+        up.version == before + 3
+        added.version == before + 4
+        afterAdd[afterAdd.indexOf("order") + 1] == "check-stock"
+        unread.reasonCode == "VERSION_REQUIRED"
+        noMove.reasonCode == "MOVE_INVALID"
+        template.reasonCode == "MAP_READ_ONLY"
+        other.reasonCode == "MAP_NOT_OWNED"
+        changes.map(row => row.path + " " + row.oldText + " > " + row.newText).join("; ") ==
+            "Step Ship: lane fulfilment > money; Step Ship: order after Pick and pack > after Quote and negotiate"
+    }
+})
+
+feature("an arrow is one step more or less that a step leads to, and the drawn map shows the arrows there are", {
+    when() {
+        const save = extra => {
+            const step = Object.assign({definitionId: copyId, expectedVersion: stored(copyId).version}, extra)
+            return asUser(users.flow, () => invoke(F + "store#MapStep", step))
+        }
+        const arrow = (linkAction, stepId, nextStepId, extra) => save(Object.assign({stepId, linkAction, nextStepId}, extra))
+        const next = stepId => stepOf(stored(copyId).body, stepId)
+        const drawn = stepId =>
+            Array.from(stepOf(asUser(users.flow, () => invoke(F + "get#Map", {definitionId: copyId, counts: "N"})), stepId).nextIds).join(",")
+        const before = stored(copyId).version
+        const lanesOrder = drawn("pick")
+        const added = arrow("add", "pick", "invoice", {expectedVersion: before})
+        const both = next("pick").next
+        const twice = arrow("add", "pick", "invoice")
+        const stale = arrow("remove", "pick", "invoice", {expectedVersion: before})
+        const unread = arrow("add", "pick", "paid", {expectedVersion: null})
+        const noAction = save({stepId: "pick", laneId: "fulfilment", title: "Pick", nextStepId: "paid"})
+        const removed = [arrow("remove", "pick", "invoice"), arrow("remove", "pick", lanesOrder)]
+        const ended = {stored: next("pick"), drawn: drawn("pick")}
+        const others = stored(copyId).body.steps.map(step => step.stepId).filter(stepId => stepId !== "pick")
+        const full = save({stepId: "pick", laneId: "fulfilment", title: "Picked", nextStepIds: others.slice(0, 8).join(",")})
+        const tooMany = arrow("add", "pick", others[8])
+        const rendered = asUser(users.flow, () => page("Flows/FlowMapEditor", {definitionId: copyId}))
+        // a map of a hundred steps takes no other
+        const hundred = Array.from({length: 100}, (unused, index) => ({stepId: "s" + index, laneId: "care", title: "Step " + index}))
+        const large = asUser(users.flow, () => invoke(F + "store#Map", {definitionId: copyId, steps: hundred}))
+        return {
+            before,
+            lanesOrder,
+            added,
+            both,
+            twice,
+            stale,
+            unread,
+            noAction,
+            removed,
+            ended,
+            itself: arrow("add", "s1", "s1"),
+            full,
+            tooMany,
+            rendered,
+            large,
+            over: save({title: "One more", laneId: "care", move: "place", previousStepId: "s4"})
+        }
+    },
+    then({
+        before,
+        lanesOrder,
+        added,
+        both,
+        twice,
+        stale,
+        unread,
+        noAction,
+        removed,
+        ended,
+        itself,
+        full,
+        tooMany,
+        rendered,
+        large,
+        over
+    }) {
+        // with no arrow of its own a step leads to the next of its lane, and still does beside one added
+        lanesOrder == "returned-goods"
+        added.version == before + 1
+        both.join(",") == "returned-goods,invoice"
+        twice.version == before + 1
+        stale.reasonCode == "MAP_CHANGED"
+        unread.reasonCode == "VERSION_REQUIRED"
+        noAction.reasonCode == "LINK_INVALID"
+        removed.map(row => row.version).join(",") == before + 2 + "," + (before + 3)
+        // the last arrow removed: the flow ends there, though a step follows in its lane
+        ended.stored.next == null
+        ended.stored.ends == true
+        ended.drawn == ""
+        itself.reasonCode == "STEP_NEXT_INVALID"
+        full.applied == true
+        tooMany.reasonCode == "STEP_NEXT_INVALID"
+        rendered.status == 200
+        rendered.errors.join(" | ") == ""
+        rendered.output.includes("FlowMapEditor/placeStep")
+        rendered.output.includes("FlowMapEditor/linkStep")
+        rendered.output.includes("Check stock")
+        large.applied == true
+        over.reasonCode == "MAP_TOO_LARGE"
+    }
+})

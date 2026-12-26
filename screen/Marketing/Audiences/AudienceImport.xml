@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Marketing › Audiences › AudienceImport (design-marketing §4 AudienceImport: ImportFile, ImportEvidence, ImportMatches,
     ImportResults; §18 the error rows; style-guide §3.9 Wizard; impl-marketing P4): contacts for a Marketing list from a file, with their
     consent evidence. Without an import: 1. File and evidence (the list, the file, the evidence source, date and text or the column
-    that gives each row's, accept with the evidence for a consent editor) and the recent imports of the user's organizations
+    that gives each row's, accept with the evidence for a consent editor where the list lets staff) and the recent imports of the user's organizations
     (find#AudienceImportRuns). With one (audienceImportId; Admin's Imports opens a run here): its header and counts; 2. Mapping and
     evidence again while it is previewed; 3. Rows, each with the proposed action, the matched contact, the address masked and its
     exclusion or note, then its outcome; Apply (at the revision read), Retry failures and the error rows' download. Everything is
@@ -80,8 +80,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="captionText" from="importFound ? [imported.listName, imported.organizationName, 'staged ' + imported.stagedText + (imported.stagedBy ? ' by ' + imported.stagedBy : ''),
                 imported.appliedText ? 'applied ' + imported.appliedText + (imported.appliedBy ? ' by ' + imported.appliedBy : '') : null,
                 imported.purged ? 'file removed' : 'file kept until ' + imported.expireText].filter(Boolean).join(' · ') : ''"/>
+        <set field="asking" from="detail?.asking || {}"/>
         <set field="evidenceSummary" from="importFound ? [imported.sourceText, imported.evidenceDateText, imported.evidenceColumn ? 'the evidence of each row from ' + imported.evidenceColumn : null,
-                imported.acceptEvidence === 'Y' ? 'accepted with the evidence' : 'each person confirms'].filter(Boolean).join(' · ') : ''"/>
+                imported.acceptEvidence === 'Y' ? 'accepted with the evidence' : asking.required ? 'each person confirms' : 'pending until staff accept'].filter(Boolean).join(' · ') : ''"/>
     </actions>
     <widgets>
         <label text="You do not read audiences in Marketing." type="p" style="m-muted" condition="!can.audienceRead"/>
@@ -100,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="1. File and evidence"/>
                     <box-body>
-                        <label text="Choosing a list is not consent: give the evidence of what the people did or said, or the column that gives each row's. Each request waits for the person's confirmation unless a consent editor accepts with the evidence; a withdrawal or a suppression is never cleared."
+                        <label text="Choosing a list is not consent: give the evidence of what the people did or said, or the column that gives each row's. Where a list has each person confirm, its confirmation message asks them after the import; on another list a consent editor accepts with the evidence. A withdrawal or a suppression is never cleared."
                                 type="p" style="m-muted"/>
                         <!-- hemp: mr-boss:outline/AudienceImport#ex4bd -->
                         <form-single name="ImportFile" transition="previewImport" map="fileValues">
@@ -138,8 +139,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="evidenceColumn"><default-field title="Evidence column" tooltip="The file's column with each row's own evidence, if any"><text-line size="30"/></default-field></field>
                             <field name="evidenceDateColumn"><default-field title="Evidence date column" tooltip="The file's column with each row's own evidence date, if any"><text-line size="30"/></default-field></field>
                             <field name="accept">
-                                <conditional-field title="Accept now" condition="can.consentEdit">
-                                    <check><option key="Y" text="Accept with this evidence instead of asking for confirmation"/></check>
+                                <conditional-field title="Accept now" condition="can.consentEdit" tooltip="Refused for a list whose policy has each person confirm">
+                                    <check><option key="Y" text="Accept with this evidence, on a list where staff may"/></check>
                                 </conditional-field>
                                 <default-field><hidden/></default-field>
                             </field>
@@ -225,8 +226,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
                             <container-dialog id="ApplyImportDialog" button-text="Apply" icon="sym_o_playlist_add_check" type="primary"
                                     title="Apply import ${audienceImportId}" width="560" condition="importCan.canApply">
-                                <label text="Each row not yet applied files one subscription request, ${imported.acceptEvidence === 'Y' ? 'accepted with the evidence' : 'pending until the person confirms'}. A withdrawal after the evidence is refused; a suppressed address stays suppressed. A row that fails does not stop the others."
+                                <label text="Each row not yet applied files one subscription request, ${imported.acceptEvidence === 'Y' ? 'accepted with the evidence' : asking.required ? 'pending until the person confirms' : 'pending until staff accept it'}. A withdrawal after the evidence is refused; a suppressed address stays suppressed. A row that fails does not stop the others."
                                         type="p"/>
+                                <label text="Each is asked by the list's confirmation message. The messages wait in the queue: up to 200 go out every two minutes, within the hourly limit and quiet hours of the sending profile. Who left before or has a suppressed address is not asked."
+                                        type="p" style="m-muted" condition="asking.required &amp;&amp; asking.canAsk"/>
+                                <label text="This list asks nobody to confirm yet, so they get nothing. ${asking.reasonText}." type="p" style="text-warning"
+                                        condition="asking.required &amp;&amp; !asking.canAsk"/>
                                 <!-- hemp: mr-boss:outline/AudienceImport#eurgx -->
                                 <form-single name="ApplyImport" transition="applyImport" map="applyValues">
                                     <field name="audienceImportId"><default-field><hidden/></default-field></field>
@@ -281,7 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="evidenceText"><default-field title="Evidence"><text-area rows="2" cols="60"/></default-field></field>
                             <field name="accept">
                                 <conditional-field title="Accept now" condition="importCan.canAccept">
-                                    <check><option key="Y" text="Accept with this evidence instead of asking for confirmation"/></check>
+                                    <check><option key="Y" text="Accept with this evidence; otherwise they stay pending"/></check>
                                 </conditional-field>
                                 <default-field><hidden/></default-field>
                             </field>

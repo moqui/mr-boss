@@ -1,8 +1,9 @@
 // The status flows of work items that Projects' settings make and change (Settings › Workflows; ProjectServices.xml), and those that a
-// project may take. mr-mantle's WorkRules.js holds the items to them. The projects' own flows are those of WorkFlow; another app's (a
-// production run's, a work order's) is changed in the Tools app's Status Flows alone, and Default, which other work follows too,
-// by an administrator of Projects. Statuses and flows have no owner: every organization's projects use them, so only those who
-// change what all share change them (sharedRefusal). CC0 plus patent grant.
+// project may take. mr-mantle's WorkRules.js holds the items to them. What is changed here are the projects' own flows, those of WorkFlow
+// (Development, which mr-mantle ships, too), and Default, which other work follows too, by an administrator of Projects. No other flow is,
+// whoever keeps it: a component (StatusFlow.managedBy: a production run's, a work order's), or the instance, whose own are changed in the
+// Tools app's Status Flows. Statuses and flows have no owner: every organization's projects use them, so only those who change what all
+// share change them (sharedRefusal). CC0 plus patent grant.
 const {find, one, blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const access = ec.resource.script("component://mr-mantle/service/mantle/Access.js")
 const rules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js")
@@ -27,6 +28,8 @@ const refuse = (text, parameters) => {
     ec.message.addError(L(text, parameters))
     return {}
 }
+// A localized field as it was typed: a script's read gives the text in the user's language, which is not to be written back.
+const typed = (row, field) => row?.getOriginalDbValue(field) || null
 // Past the grants of the user, whom the callers here have answered for: these are the server's configuration.
 const write = (name, parameters) => ec.service.sync().name(name).parameters(parameters).disableAuthz().call() || {}
 
@@ -48,7 +51,10 @@ function flowRefusal(statusFlowId) {
     if (statusFlowId === "Default")
         return access.areaAdmin("PROJECTS") ? null : L("Other work follows the Default flow too, so an administrator changes it")
     if (one(WORK_FLOW, {statusFlowId}) && !storedRows(MOVE, {statusFlowId}).some(move => move.userPermissionId)) return null
-    return L("Flow ${statusFlowId} is not one of the projects' own; an administrator changes it in Tools", {statusFlowId})
+    const component = one(FLOW, {statusFlowId})?.managedBy
+    return component
+        ? L("Flow ${statusFlowId} is not one of the projects' own; the component ${component} keeps it", {statusFlowId, component})
+        : L("Flow ${statusFlowId} is not one of the projects' own; an administrator changes it in Tools", {statusFlowId})
 }
 /* why the flow may not gain the move, or null: Default's moves are every work's, so one kept for a permission is not opened there */
 function moveRefusal(statusFlowId, statusId, toStatusId) {
@@ -212,9 +218,11 @@ function page(statusFlowId) {
             .parameters({statusIdList: statuses.map(status => status.statusId)})
             .call()?.colors || {}
     const stops = inFlow.filter(id => !DONE.includes(id) && !moves.some(move => move.statusId === id))
+    const lockedText = flowRefusal(flowId)
     return {
         statusFlowId: flowId,
-        flowName: shown.description,
+        // the names are as they were typed for who changes them here
+        flowName: (shown.isOwn && !lockedText && typed(one(FLOW, {statusFlowId: flowId}), "description")) || shown.description,
         flowIsOwn: shown.isOwn,
         flowEnded: shown.ended,
         flowList: flows,
@@ -224,7 +232,7 @@ function page(statusFlowId) {
             toStatusId: move.toStatusId,
             fromText: statusName(move.statusId),
             toText: statusName(move.toStatusId),
-            transitionName: move.transitionName || "",
+            transitionName: (lockedText ? move.transitionName : typed(move, "transitionName")) || "",
             whoText: whoText(rolesOf(move)),
             leftText: leftBehind(move, moves)
         })),
@@ -242,7 +250,7 @@ function page(statusFlowId) {
         fieldRuleList: shown.isOwn ? ruleList(flowId) : [],
         stopText: stops.length ? L("No move leads out of: ${statuses}", {statuses: stops.map(statusName).join(", ")}) : null,
         canChangeStatuses: !sharedRefusal(),
-        lockedText: flowRefusal(flowId)
+        lockedText
     }
 }
 /* what the form of a move shows (get#FlowMove); openText names the flow's other moves to the same status that anyone may make */
@@ -257,7 +265,7 @@ function move(key) {
         openText: open.length ? L("Anyone who may change the item can also move it to ${to} from: ${statuses}", words) : null,
         lockedText: flowRefusal(key.statusFlowId),
         flowIsOwn: !!one(WORK_FLOW, {statusFlowId: key.statusFlowId}),
-        transitionName: (key.statusId && one(MOVE, key)?.transitionName) || "",
+        transitionName: (key.statusId && typed(one(MOVE, key), "transitionName")) || "",
         roles: key.statusId ? rolesOf(key).map(roleKey) : [],
         roleOptions: roleOptions(),
         statusOptions: Array.from(find(STATUS, {statusTypeId: "WorkEffort"}).orderBy("sequenceNum").list(), ({statusId}) => ({
@@ -306,14 +314,16 @@ const createFlow = ({description, fromFlowId}) =>
         if (!rules.isChoice(from) || (from !== "Default" && isEnded(one(WORK_FLOW, {statusFlowId: from})))) return refuse("${statusFlowId} is not a status flow that projects take", {statusFlowId: from})
         const name = named(description, otherFlows())
         if (!name) return {}
-        const {statusFlowId} = write("create#" + FLOW, {statusTypeId: "WorkEffort", description: name})
+        const {statusFlowId} = write("create#" + FLOW, {statusTypeId: "WorkEffort", description: name, managedBy: "mr-boss"})
         write("create#" + WORK_FLOW, {statusFlowId})
         const isWork = statusId => one(STATUS, {statusId})?.statusTypeId === "WorkEffort"
         const moves = storedRows(MOVE, {statusFlowId: from}).filter(
             move => !move.userPermissionId && isWork(move.statusId) && isWork(move.toStatusId)
         )
-        for (const {statusId, toStatusId, transitionName, transitionSequence} of moves)
-            write("create#" + MOVE, {statusFlowId, statusId, toStatusId, transitionName, transitionSequence})
+        for (const move of moves) {
+            const {statusId, toStatusId, transitionSequence} = move
+            write("create#" + MOVE, {statusFlowId, statusId, toStatusId, transitionName: typed(move, "transitionName"), transitionSequence})
+        }
         for (const {statusId, toStatusId, roleOfEnumId, roleTypeId} of storedRows(MOVE_ROLE, {statusFlowId: from}))
             write("create#" + MOVE_ROLE, {statusFlowId, statusId, toStatusId, roleOfEnumId, roleTypeId})
         for (const {workFieldRuleId: ofRule, statusId, purposeEnumId, fieldName, ruleEnumId} of storedRows(FIELD_RULE, {statusFlowId: from})) {
@@ -376,7 +386,7 @@ const storeMove = ({statusFlowId, statusId, toStatusId, transitionName, roles, r
             if (roles != null && !wanted) return {}
             if (wanted?.length && !one(WORK_FLOW, {statusFlowId}))
                 return refuse("Other work follows the Default flow too, so its moves are kept for no role: make a flow for projects")
-            const name = String(transitionName ?? "").trim() || one(MOVE, key)?.transitionName || to.description
+            const name = String(transitionName ?? "").trim() || typed(one(MOVE, key), "transitionName") || typed(to, "description")
             if (name.length > NAME_LENGTH || /[<>$]/.test(name)) return refuse("A name has no <, > or $, and at most ${length} characters", {length: NAME_LENGTH})
             write("store#" + MOVE, {...key, transitionName: name})
             if (wanted) {

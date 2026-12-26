@@ -174,7 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="submitButton">
                                             <default-field title="Add to list">
-                                                <submit icon="sym_o_playlist_add" confirmation="File a subscription request for each contact of the selected leads? Each waits for the person's confirmation."/>
+                                                <submit icon="sym_o_playlist_add" confirmation="File a subscription request for each contact of the selected leads? Where the list has each person confirm, its confirmation message goes to them."/>
                                             </default-field>
                                         </field>
                                     </form-single>

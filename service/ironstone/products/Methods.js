@@ -6,7 +6,10 @@ function run(op, parameters) {
         policy = ec.resource.script("component://mr-mantle/service/mantle/product/MethodPolicy.js"),
         {rows, rowsIn, map, dateText} = lib
     const S = "mantle.product.BomServices.",
-        R = "mantle.work.RoutingServices."
+        R = "mantle.work.RoutingServices.",
+        // the lane of a routing's operations with no work center, and the most work centers drawn as empty lanes
+        NO_CENTER = "_NONE_",
+        MAX_LANES = 12
     const call = (name, p = {}) => policy.call(name, p)
     // The product, its method organization and BOM, and the user's method access: what a write needs to be authorized.
     function method(p) {
@@ -419,7 +422,98 @@ function run(op, parameters) {
             }
         result.operationRows = result.operationRows.map(describeResources)
         result.releasedOperationRows = result.releasedOperationRows.map(describeResources)
+        Object.assign(result, routingLanes(result, out.nextOperationRows || []))
         return result
+    }
+    // A refusal of the owner's service as one error in its own words, for the lanes that show it beside what they put back.
+    function refusedInWords(action) {
+        try {
+            return action()
+        } catch (error) {
+            const words = String(error.message || error).split("\n")[0].replace(/^(Error: )+/, "")
+            ec.message.clearErrors()
+            ec.message.addError(words)
+            return {}
+        }
+    }
+    // The operations drawn as lanes (RoutingDetail's two lists): a lane for each work center, one for operations with none. An
+    // arrow comes from each predecessor written. Where no operation names one the schedule holds none back, and only the in-process
+    // inspections go by the sequence (Mantle ProductionSchedule.js, ProductionQuality.js), so the order is drawn dotted.
+    // The draft is drawn as the next release would have it; one who may place its operations gets every work center as a lane.
+    function routingLanes(result, next) {
+        const labels = new Map(result.facilityOptions.map(option => [option.value, option.label])),
+            unitLabels = new Map(result.unitOptions.map(option => [option.value, option.label])),
+            timeUnit = id => ({TF_min: "min", TF_hr: "h"})[id] || unitLabels.get(id) || id || "",
+            // a quantity without the zeros of its column's scale; none for zero
+            number = value =>
+                value == null || toDecimal(value).isZero() ? null : String(toDecimal(value)).replace(/\.0+$|(\.\d*?[1-9])0+$/, "$1"),
+            timesOf = (setup, run, unit) =>
+                [
+                    number(setup) && ec.resource.expand("${setup} ${unit} setup", null, {setup: number(setup), unit}),
+                    number(run) && ec.resource.expand("${run} ${unit} a batch", null, {run: number(run), unit})
+                ]
+                    .filter(Boolean)
+                    .join(", ")
+        const drawn = rows => {
+            const operations = rows.map(row => {
+                const unit = timeUnit(row.timeUomId),
+                    batch = number(row.batchQuantity ?? row.methodBatchQuantity),
+                    batchUnit = row.quantityUomId || row.methodQuantityUomId
+                return Object.assign({}, row, {
+                    operationWorkEffortId: row.workEffortId,
+                    laneId: row.workCenterFacilityId || row.methodWorkCenterId || NO_CENTER,
+                    previous: String(row.predecessorWorkEffortIds || row.methodPredecessorIds || "")
+                        .split(",")
+                        .filter(Boolean)
+                        .map(id => ({id})),
+                    // a row whose standard times are withheld has none of these fields
+                    laborText: timesOf(row.setupTime ?? row.estimatedSetupTime, row.runTime ?? row.estimatedWorkTime, unit),
+                    machineText: timesOf(
+                        row.machineSetupTime ?? row.methodMachineSetupTime,
+                        row.machineRunTime ?? row.methodMachineRunTime,
+                        unit
+                    ),
+                    batchText: batch && batch !== "1" ? batch + " " + (unitLabels.get(batchUnit) || batchUnit || "") : "",
+                    stateText: row.methodDraft === "Y" ? ec.l10n.localize("Draft") : ec.l10n.localize("As released")
+                })
+            })
+            if (operations.some(row => row.previous.length)) return operations
+            let before = [],
+                same = []
+            for (const row of operations) {
+                if (same.length && Number(same[0].sequenceNum || 0) !== Number(row.sequenceNum || 0)) {
+                    before = same
+                    same = []
+                }
+                row.previous = before.map(other => ({id: other.workEffortId, style: "dotted"}))
+                same.push(row)
+            }
+            return operations
+        }
+        const lanesOf = rows => [...new Set(rows.map(row => row.laneId))],
+            releasedOperationRows = drawn(result.releasedOperationRows),
+            nextOperationRows = drawn(next),
+            mayPlace = !!result.methodAccess.edit && !!result.placeAllowed && local.access().appRoot === "Manufacturing",
+            centers = result.centerOptions.map(option => option.value),
+            used = lanesOf(nextOperationRows)
+        let nextLanes = used
+        if (mayPlace)
+            nextLanes = [...new Set([...used.filter(id => id !== NO_CENTER), ...(centers.length > MAX_LANES ? [] : centers), NO_CENTER])]
+        const isOrder = rows => rows.some(row => row.previous.some(from => from.style))
+        return {
+            releasedOperationRows,
+            nextOperationRows,
+            releasedLanes: lanesOf(releasedOperationRows),
+            nextLanes,
+            laneLabels: Object.assign(
+                Object.fromEntries([...lanesOf(releasedOperationRows), ...nextLanes].map(id => [id, labels.get(id) || id])),
+                {[NO_CENTER]: ec.l10n.localize("No work center")}
+            ),
+            releasedOrderOnly: isOrder(releasedOperationRows),
+            nextOrderOnly: isOrder(nextOperationRows),
+            otherCentersHidden: mayPlace && centers.length > MAX_LANES,
+            mayPlace
+        }
     }
     function execute(op, p) {
         p = lib.blankToNull(p, [
@@ -491,6 +585,7 @@ function run(op, parameters) {
         }
         if (!route[op]) throw new Error("Unknown method operation " + op)
         const [name, need] = route[op]
+        if (op === "storeOperation") return refusedInWords(() => native(p, name, requireAccess(method(p), need)))
         const found = requireAccess(method(p), need || "read")
         // a routing stored with no workEffortId is a new one (RoutingDetail's New routing), never the method's routing
         if (op === "storeRouting" && !p.workEffortId) found.workEffortId = null

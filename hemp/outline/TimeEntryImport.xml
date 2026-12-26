@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/Import/Preview.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/Import/Result.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/ImportProgress.xml"/>
+    <link type="code" file="service/ironstone/commons/Progress.js"/>
     <section id="saq9d" title="Import time">
         <element id="efxsb" kind="form" label="Source">
             <interaction>the file, and whose time it is where a row names no one: one's own, or of someone whose
@@ -47,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportFailures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportWarnings"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Result.xml#runImport:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/ImportProgress.xml#state:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Result.xml#failuresCsv:post"/>
         </element>
     </section>

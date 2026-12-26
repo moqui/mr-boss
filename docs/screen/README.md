@@ -18,6 +18,7 @@ also says how a document is written.
   [transfers and stock requests](warehouse/Transfers-Requests.md), [stock policies](warehouse/Stock-Policies.md),
   [adjustments](warehouse/Adjustments.md)
 - **Manufacturing:** [prints and exports](manufacturing/Manufacturing-Outputs.md),
+  [routings](manufacturing/Routings.md) (also under Products and Purchasing),
   [work order statuses](manufacturing/Work-Order-Status.md)
 - **Products:** [product import](products/Product-Import.md)
 - **Commons:** [overview](commons/Commons-Overview.md), [notifications and approvals](commons/Notifications-Approvals.md)
@@ -29,7 +30,8 @@ also says how a document is written.
   [offboarding](admin/Offboarding.md), [groups and access](admin/Groups-Access.md),
   [custom fields](admin/Custom-Fields.md) (also on every app's Settings › Custom fields)
 - **Insights:** [overview](insights/Insights-Overview.md), [dashboards](insights/Dashboards.md),
-  [report builder](insights/Report-Builder.md), [scheduled reports](insights/Scheduled-Reports.md)
+  [report builder](insights/Report-Builder.md), [scheduled reports](insights/Scheduled-Reports.md),
+  [business flows](insights/Business-Flows.md)
 - **Projects:** [overview](projects/Projects-Overview.md), [projects](projects/Projects-Lifecycle.md),
   [work items](projects/Work-Items.md), [time and timesheets](projects/Time-Timesheets.md) (also under People)
 - **People:** [overview](people/People-Overview.md), [self-service](people/Self-Service.md),

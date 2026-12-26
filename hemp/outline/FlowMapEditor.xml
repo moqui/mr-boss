@@ -31,9 +31,22 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#EditLaneForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#storeLane:post"/>
         </element>
+        <element id="ew4mp" kind="table" label="Map as lanes">
+            <shows>a column for each lane, the steps one below the other in their order, and an arrow to each step
+                that follows</shows>
+            <interaction>a step dragged to another lane or place, an arrow drawn or removed, a step added in a
+                lane; or by the step's menu</interaction>
+            <response>each change is a version of the map; where another person changed the map first, nothing is
+                saved and the map shows as it is stored</response>
+            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#Steps"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#placeStep:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#linkStep:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#createStep:post"/>
+        </element>
         <element id="eoyy0" kind="table" label="Steps">
             <interaction>what happens, the list the work waits in, its count, measure and report, the page that
-                describes the procedure, and what it leads to</interaction>
+                describes the procedure, and what it leads to or that the flow ends there</interaction>
             <response>only lists, counts and reports the apps offer for this can be chosen</response>
             <link type="designs" ref="story/BuildInsights#ay7jo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#Steps"/>

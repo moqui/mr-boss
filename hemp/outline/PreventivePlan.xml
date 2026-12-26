@@ -58,6 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ek23l" kind="form" label="Due dates missed">
             <interaction>for a plan by the calendar: one work order for all of them, if there are two or more, or
                 the next one skipped, with the reason</interaction>
+            <response>the next one is not skipped while its work order is open: with two or more missed that work order
+                may make up for them all, otherwise it shows in place of the form</response>
             <link type="designs" ref="mr-mantle:story/PlanMaintenance#ateu1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/DueHistory.xml#DecideMissed"/>
         </element>

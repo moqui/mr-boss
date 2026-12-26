@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#EditList"/>
         </element>
         <element id="e98rp" kind="form" label="Subscription policy">
-            <interaction>whether anyone may sign up, on which site and from when until when; whether they must
-                confirm; and what the offer and the messages about it say</interaction>
+            <interaction>whether anyone may sign up, on which site and from when until when; whether each person
+                confirms or staff may accept with evidence; and what the offer and the messages about it say</interaction>
             <response>the new terms hold from now; the earlier ones stay on record with the consent that was given
                 under them</response>
             <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
@@ -32,7 +32,9 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e1j6a" kind="table" label="Messages of the list">
             <interaction>which template is used for mail to the list, and to have someone confirm that they leave;
-                one to welcome and one to say goodbye can be named, but are not sent yet</interaction>
+                one to welcome who joins, and one to say goodbye</interaction>
+            <response>who joins or leaves gets the one named for it, once; for one that cannot be sent it says
+                why</response>
             <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#BindTemplate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#ListTemplates"/>
@@ -48,9 +50,10 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sjfy3" title="Members">
         <element id="e6z2i" kind="form" label="Add members">
             <interaction>people, and what they agreed to, when and how</interaction>
-            <response>each waits as unconfirmed and gets nothing: they are not written to. The subscription begins
-                when someone who may edit consent accepts what was recorded, or when the person signs up themselves; who
-                left the list or is blocked stays so</response>
+            <response>each waits as unconfirmed. Where the list has each person confirm, they are asked by its
+                message and the subscription begins when they do; nobody accepts for them. Where it does not, it begins
+                when someone who may edit consent accepts what was recorded. Who left the list or is blocked is not
+                asked, and a list without a message to ask with says so</response>
             <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#AddMembers"/>
         </element>

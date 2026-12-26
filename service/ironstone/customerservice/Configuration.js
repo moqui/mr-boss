@@ -15,11 +15,15 @@ const listOf = value =>
               .split(",")
               .map(s => s.trim())
               .filter(Boolean)
-// The current row and the drafts (no from date) of a dated setting.
+// The current row and the drafts (no from date) of a dated setting, and the last that was in effect when none is now.
 function datedRows(entity, conditions) {
     const all = rows(entity, conditions)
     const current = lib.rowInEffect(all.filter(row => row.fromDate))
-    return {current, drafts: all.filter(row => !row.fromDate && !row.thruDate)}
+    const now = ms(ec.user.nowTimestamp)
+    const ended = all
+        .filter(row => row.fromDate && row.thruDate && ms(row.thruDate) <= now)
+        .sort((a, b) => ms(b.thruDate) - ms(a.thruDate) || ms(b.fromDate) - ms(a.fromDate))
+    return {current, last: current ? null : ended[0] || null, drafts: all.filter(row => !row.fromDate && !row.thruDate)}
 }
 
 // The organizations whose settings the user works on: of the user's service organizations, those Mantle's saves take
@@ -44,7 +48,8 @@ const organizationOptions = userScope => settingsIds(userScope).map(partyId => (
 
 // ===== find#ServiceQueues =====
 // The organization's queues as a tree (parents first, each with its depth) with their current service row: visibility,
-// team, offered types, fallback assignee, since when; a draft row and an ended queue say so.
+// team, offered types, fallback assignee, since when; a draft row and an ended queue say so. The IDs of an ended queue are
+// those it had last, which Edit offers, so that starting it again opens its cases and messages to nobody new.
 function serviceQueues(p) {
     const userScope = cs.required()
     const organizationPartyId = organizationOf(userScope, p.organizationPartyId)
@@ -62,9 +67,10 @@ function serviceQueues(p) {
         for (const category of (byParent.get(parentId) || []).sort((a, b) =>
             String(a.description).localeCompare(String(b.description))
         )) {
-            const {current, drafts} = datedRows("mantle.request.support.ServiceQueue", {
+            const {current, last, drafts} = datedRows("mantle.request.support.ServiceQueue", {
                 requestCategoryId: category.requestCategoryId
             })
+            const had = current || last
             const offered = listOf(current?.offeredTypeEnumIds)
             queues.push({
                 requestCategoryId: category.requestCategoryId,
@@ -75,13 +81,13 @@ function serviceQueues(p) {
                 responsiblePartyId: category.responsiblePartyId || null,
                 active: !!current,
                 serviceQueueId: current?.serviceQueueId || null,
-                visibilityEnumId: current?.visibilityEnumId || null,
+                visibilityEnumId: had?.visibilityEnumId || null,
                 visibilityText: current ? cs.enumText(current.visibilityEnumId) : "Not a service queue now",
-                responsibleTeamPartyId: current?.responsibleTeamPartyId || null,
+                responsibleTeamPartyId: had?.responsibleTeamPartyId || null,
                 teamName: current?.responsibleTeamPartyId ? cs.partyName(current.responsibleTeamPartyId) : "",
-                offeredTypeEnumIds: offered.join(","),
+                offeredTypeEnumIds: listOf(had?.offeredTypeEnumIds).join(","),
                 offeredText: offered.length ? offered.map(cs.enumText).join(", ") : "Every service-enabled type",
-                fallbackAssigneePartyId: current?.fallbackAssigneePartyId || null,
+                fallbackAssigneePartyId: had?.fallbackAssigneePartyId || null,
                 fallbackName: current?.fallbackAssigneePartyId ? cs.partyName(current.fallbackAssigneePartyId) : "",
                 fromText: dayText(current?.fromDate),
                 draftCount: drafts.length
@@ -201,6 +207,9 @@ function serviceSettings(p) {
             }
         })
     const caseWorkflowId = p.caseWorkflowId || policy?.caseWorkflowId || "CwfDefault"
+    const mantleCases = ec.resource.script("component://mr-mantle/service/mantle/request/SupportCases.js")
+    const flows = rows("moqui.basic.StatusFlow", {statusTypeId: "Request"})
+    const isOtherFlow = !mantleCases.isWorkflow(flows.find(row => row.statusFlowId === caseWorkflowId))
     const mapped = lib.call("mantle.request.SupportCaseServices.get#CaseStatusMappings", {caseWorkflowId})
     const mappings = Array.from(mapped.mappingList || []).map(row =>
         Object.assign({}, row, {
@@ -289,14 +298,14 @@ function serviceSettings(p) {
             })),
         mappings,
         transitions,
+        // a setting from before may name a flow that is no case workflow (Mantle's SupportCases.js): it is read and not changed here
+        isOtherFlow,
         // all organizations share the statuses and moves (Mantle's SupportCases.js)
-        canChangeWorkflows: ec.resource
-            .script("component://mr-mantle/service/mantle/request/SupportCases.js")
-            .changesWorkflows(),
+        canChangeWorkflows: !isOtherFlow && mantleCases.changesWorkflows(),
         readiness,
-        // the case workflows: the StatusFlows of the Request statuses, not the system's Default flow (M9)
-        workflows: rows("moqui.basic.StatusFlow", {statusTypeId: "Request"})
-            .filter(row => row.statusFlowId !== "Default")
+        // the case workflows (M9), with the flow that the policy names now
+        workflows: flows
+            .filter(row => mantleCases.isWorkflow(row) || row.statusFlowId === policy?.caseWorkflowId)
             .map(row => ({
                 value: row.statusFlowId,
                 label: row.description || row.statusFlowId

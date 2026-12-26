@@ -25,16 +25,19 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/AccountingDocuments.xml"/>
     <link type="code" file="service/ironstone/accounting/Receivables.js"/>
     <section id="s9s2a" title="Stages">
-        <element id="ehsew" kind="button" label="Finalize invoice, Approve invoice">
+        <element id="ehsew" kind="button" label="Finalize invoice, Send for approval, Approve invoice">
             <shows>Approve only where the organization wants invoices approved, or for a credit larger than may be
-                written off: for a finance approver who neither wrote nor changed it. Its confirmation says what is charged and to
-                which card, when the order's authorized payments pay the invoice</shows>
-            <response>once all who must approve did, it counts in the books, and its lines are not changed any
-                more</response>
+                written off: for a finance approver who neither wrote nor changed it. Whoever edits the draft sends it
+                for approval. The confirmation says what is charged and to which card, when the order's authorized
+                payments pay the invoice</shows>
+            <response>those who may approve are told that it waits for them, or whoever sent it is told that no one who
+                works for the organization may; once all who must approve did, it counts in the books, and its lines are
+                not changed any more</response>
             <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
             <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
             <link type="designs" ref="mr-mantle:story/CollectPayments#agc4f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeChangeStatus:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#requestApproval:post"/>
         </element>
         <element id="ealms" kind="form" label="Finalize and send, Send">
             <interaction>the recipients, a message and which of its files go with it</interaction>

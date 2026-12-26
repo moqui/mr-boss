@@ -349,6 +349,7 @@ function routeFixtures() {
         // P6: the channel sessions and the channel routing
         "Cases/ChannelSessions": {parameters: {}, text: "Channel sessions"},
         "Settings/ChannelRouting": {parameters: {}, text: "Channel routing"},
+        "Cases/HeldRequests": {parameters: {}, text: "Held for review"},
         // P8: merge and split, opened from a case
         "Cases/MergeCases": {parameters: {requestId: ids.thermostatCaseId}, text: "Merge cases"},
         "Cases/SplitCase": {parameters: {requestId: ids.thermostatCaseId}, text: "Split case"},
