@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/Import/Preview.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/Import/Result.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/ImportProgress.xml"/>
+    <link type="code" file="service/ironstone/commons/Progress.js"/>
     <section id="sjuie" title="Import contacts">
         <element id="el6kc" kind="form" label="The file">
             <interaction>a vCard file, or a file of comma-separated values from Google, Outlook or a
@@ -59,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#ImportRun"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#runImport:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/ImportProgress.xml#state:get"/>
         </element>
         <element id="er0dr" kind="table" label="Imported, Rows that failed">
             <shows>how many were created, updated and left out, and each failed row with its reason</shows>

@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     <description>For those who look after the directory. A contact only one user sees is never compared.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/Duplicates.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/Compare.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/ScanProgress.xml"/>
     <section id="s0nqt" title="Duplicate contacts">
         <element id="eywkn" kind="button" label="Run the scan">
             <response>the directory is searched for contacts with the same email, phone, name, address or
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
                 done</response>
             <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#runScan:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/ScanProgress.xml#state:get"/>
         </element>
         <element id="emq55" kind="table" label="Possible duplicates">
             <shows>each pair with what they have in common and how much speaks for it, grouped by the reason</shows>

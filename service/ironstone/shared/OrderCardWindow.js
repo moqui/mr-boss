@@ -1,6 +1,7 @@
 // In the window where a customer's new card is typed (OrderCards.js), the only script of ours. It tells the page that opened the window
 // that this page is shown, returned or closed; what became of the card that page asks the server. It never sees a card number: the
 // fields are the gateway's, in a frame of its site, and give a token.
+// hemp: mr-boss:outline/OrderRecord
 ;(() => {
     const config = JSON.parse(document.getElementById("card-config").textContent)
     const {entryId, words} = config

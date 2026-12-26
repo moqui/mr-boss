@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/ImportProgress.xml"/>
+    <link type="code" file="service/ironstone/commons/Progress.js"/>
     <section id="siqb9" title="Import work items">
         <element id="exgdi" kind="form" label="Source">
             <interaction>the file, where it comes from and into which project</interaction>
@@ -63,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportFailures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportWarnings"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#runImport:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/ImportProgress.xml#state:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#failuresCsv:post"/>
         </element>
     </section>

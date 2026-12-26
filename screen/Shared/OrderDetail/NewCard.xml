@@ -30,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').answer('options', context)</script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/OrderRecord#eq7nc -->
     <transition name="openCard" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').answer('open', context)</script></actions>
         <default-response type="none"/>
@@ -42,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').answer('store', context)</script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/OrderRecord#eq7nc -->
     <transition name="cardWindow" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderCards.js').page('window', context)</script></actions>
         <default-response type="none"/>
