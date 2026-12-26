@@ -1188,8 +1188,17 @@ function storyAsMap(story) {
     return {lanes, steps}
 }
 const readStory = p => apart(H + "get#Story", {component: String(p.component ?? ""), story: String(p.story ?? "")})
+// The components that hold no business application, by the directory of their set (runtime/components/components.xml): the
+// framework's own, those for development and those for tests.
+const frameworkSets = ["base", "dev", "test"]
+function frameworkComponents() {
+    const locations = ec.factory.getComponentBaseLocations() || {}
+    const setOf = name => String(locations[name]).split(/[\\/]+/).filter(Boolean).at(-2)
+    return new Set(Object.keys(locations).filter(name => frameworkSets.includes(setOf(name))))
+}
 // find#ProcessStories: the stories to choose from, by title, one page of them; each with its counts and whether a map can be made
-// of it, and one that cannot be read with why. emptyText says why there is none.
+// of it, and one that cannot be read with why. Those of the framework's components are listed when asked for (includeFramework,
+// or one of them as component), else leftOutText counts those the find left out. emptyText says why there is none.
 function findStories(p) {
     editor()
     let found
@@ -1200,6 +1209,8 @@ function findStories(p) {
         if (!code) throw error
         return Object.assign(lib.pageList([], p, "stories"), {
             components: [],
+            leftOutCount: 0,
+            leftOutText: "",
             emptyText: String(error.message).replace(/^(Error:\s*)?[A-Z][A-Z0-9_]+:\s*/, "")
         })
     }
@@ -1207,9 +1218,14 @@ function findStories(p) {
     const text = String(p.text || "")
         .trim()
         .toLowerCase()
-    const listed = all
+    const framework = frameworkComponents()
+    const offered = story => p.includeFramework === true || !framework.has(story.component) || story.component === p.component
+    const matching = all
         .filter(story => blank(p.component) || story.component === p.component)
         .filter(story => !text || String(story.title).toLowerCase().includes(text))
+    const leftOutCount = matching.filter(story => !offered(story)).length
+    const listed = matching
+        .filter(offered)
         .sort((a, b) => a.title.localeCompare(b.title) || a.component.localeCompare(b.component))
         .map(story => {
             const refused = story.problem ? null : storyRefusal(story)
@@ -1231,7 +1247,17 @@ function findStories(p) {
             }
         })
     return Object.assign(lib.pageList(listed, p, "stories"), {
-        components: [...new Set(all.map(story => story.component))].sort().map(value => ({value, label: value})),
+        components: [...new Set(all.filter(offered).map(story => story.component))].sort().map(value => ({value, label: value})),
+        leftOutCount,
+        leftOutText: !leftOutCount
+            ? ""
+            : ec.resource.expand(
+                  text
+                      ? "Matching stories of the framework and development components, not listed: ${count}."
+                      : "Stories of the framework and development components, not listed: ${count}.",
+                  "",
+                  {count: leftOutCount}
+              ),
         emptyText: listed.length
             ? ""
             : all.length

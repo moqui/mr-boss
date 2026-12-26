@@ -155,13 +155,16 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="find" noun="ProcessStories" allow-remote="false">
         <description>The process stories of the server's components that a flow map may be made from, for a flow editor
-            (FLOW_EDIT_REQUIRED), a page of them by title: those of component, those with text in their title. Each with its counts of
-            steps and lanes, whether a map can be made of it (ready: a map's limits) and, when not, stateText. One whose file cannot
-            be read is among them, with why. emptyText says why there is none: no match, a server whose package has no stories, or
+            (FLOW_EDIT_REQUIRED), a page of them by title: those of component, those with text in their title. The stories of
+            the framework's components, and of those for development and tests, are listed with includeFramework or when component is
+            one of them; else leftOutCount and leftOutText say how many of the find they are. Each with its counts of steps and
+            lanes, whether a map can be made of it (ready: a map's limits) and, when not, stateText. One whose file cannot be read
+            is among them, with why. emptyText says why there is none: no match, a server whose package has no stories, or
             the permission to read them (HEMP_STORY_VIEW, asked by org.moqui.hemp.StoryServices) that the caller lacks.</description>
         <in-parameters>
             <parameter name="component"/>
-            <parameter name="text"/>
+            <parameter name="text" allow-html="any"/>
+            <parameter name="includeFramework" type="Boolean" default="false"/>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
         </in-parameters>
@@ -174,6 +177,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="storiesPageRangeLow" type="Integer"/>
             <parameter name="storiesPageRangeHigh" type="Integer"/>
             <parameter name="components" type="List"/>
+            <parameter name="leftOutCount" type="Integer"/>
+            <parameter name="leftOutText"/>
             <parameter name="emptyText"/>
         </out-parameters>
         <actions>

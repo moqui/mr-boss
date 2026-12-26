@@ -31,7 +31,9 @@ follow later changes of its source.
 The applications come with process stories: how people work with them, told step by step. A flow editor can start a map from
 one of them. In **Maps**, choose **New from a process story**.
 
-1. Find a story by its title, or by the component it belongs to. The list shows how many steps and lanes each one has.
+1. Find a story by its title, or by the component it belongs to. The list shows how many steps and lanes each one has. It
+   has the stories of the business applications. Those of the framework and development components are counted above it:
+   choose **Show them**, or **Include framework and development components**, to list them too.
 2. Choose it to see it as a map: a lane for each person or role who starts a step, in the order they come, and the steps with
    their arrows. A dotted arrow leads into an alternate flow: it has the condition the story gives, or the words Alternate
    flow. Nothing is made yet.

@@ -8,7 +8,8 @@
 // one version each, within the map's limits and on the editor's own map alone (with FlowMapEditor's one qvt render); and a step's procedure is a Knowledge page its viewer reads, ProcessStory serving
 // Knowledge only to a user whose own grants open it (on the demo's Returns policy page); an arrow keeps its condition; a text
 // with a "<" is stored and shown as written; a flow editor makes a map from a process story (mr-boss' own, by its name, with
-// NewFromStory's one qvt render), and none from one over a map's limits. The "usable when" scenario is the acceptance InsightsFlowMapsUsable.
+// NewFromStory's one qvt render), and none from one over a map's limits; and the stories of the framework's components are
+// listed when asked for. The "usable when" scenario is the acceptance InsightsFlowMapsUsable.
 // Run: ./moq test mr-boss --spec InsightsFlowMaps
 const lib = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page, screenRefusal} = lib
@@ -709,6 +710,10 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         const make = extra => own(() => invoke(F + "create#MapFromStory", input(extra)))
         const made = make({})
         const refusedSize = make({story: "RunSuite", storyHash: null})
+        // a story of the framework's: a find leaves it out and says so, and shows it when asked for
+        const framework = extra => own(() => invoke(F + "find#ProcessStories", Object.assign({pageSize: 100}, extra)))
+        const everywhere = framework({includeFramework: true})
+        const frameworkStory = everywhere.stories.find(row => row.component === "framework" && row.readable)
         // a file of a story that is none, for as long as it is read
         const unreadable = ec.resource.getLocationReference("component://mr-boss/hemp/story/InsightsFlowMapsSpec.xml")
         let notRead = null
@@ -731,6 +736,13 @@ feature("a flow editor makes a map from a process story, a copy that says which 
             unknown: make({story: "NoSuchStory", storyHash: null}),
             notThere: own(() => invoke(F + "get#ProcessStory", {component, story: "NoSuchStory", answerRefusal: true})),
             notRead,
+            first: framework({}),
+            everywhere,
+            frameworkStory,
+            byTitle: framework({text: frameworkStory.title}),
+            byTitleAll: framework({text: frameworkStory.title, includeFramework: true}),
+            ofFramework: framework({component: "framework"}),
+            frameworkRead: own(() => invoke(F + "get#ProcessStory", {component: "framework", story: frameworkStory.story})),
             noOrganization: make({organizationPartyId: null}),
             otherOrganization: make({organizationPartyId: ids.otherOrganizationId}),
             readerList: asUser(users.reader, () => refusal(F + "find#ProcessStories", {component})),
@@ -743,6 +755,7 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         const {list, large, read, made, saved, shown, tooLarge, refusedSize, changed, unknown, noOrganization} = found
         const {otherOrganization, readerList, readerRead, readerMake, rendered, notThere, notRead} = found
         const chooseAnother = rendered.output.replace(/&amp;/g, "&").match(/href="[^"]*Flows\/NewFromStory(\?[^"]*)?"/g) || []
+        const {first, everywhere, frameworkStory, byTitle, byTitleAll, ofFramework, frameworkRead} = found
         list.stories.map(row => row.story).join(",") == "BuildInsights"
         list.stories[0].ready == true
         list.stories[0].stepCount == read.steps.length
@@ -785,6 +798,21 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         notThere.refusalCode == "STORY_UNAVAILABLE"
         notRead.story == null
         notRead.refusalCode == "STORY_UNREADABLE"
+        // the business components' stories first; the others counted, listed when asked for, and opened by name in any case
+        first.stories.length > 0
+        first.stories.every(row => !["framework", "tools", "webroot", "dev-aide", "demo"].includes(row.component))
+        first.components.every(option => option.value !== "framework")
+        first.leftOutCount == everywhere.storiesCount - first.storiesCount
+        first.leftOutText.endsWith(": " + first.leftOutCount + ".")
+        everywhere.leftOutText == ""
+        everywhere.components.some(option => option.value === "framework")
+        byTitle.stories.every(row => row.component !== "framework")
+        byTitle.leftOutCount > 0
+        byTitle.leftOutText.startsWith("Matching stories")
+        byTitleAll.stories.some(row => row.story === frameworkStory.story)
+        ofFramework.stories.every(row => row.component === "framework")
+        ofFramework.leftOutText == ""
+        frameworkRead.story.title == frameworkStory.title
         noOrganization.reasonCode == "ORGANIZATION_REQUIRED"
         otherOrganization.reasonCode == "ORGANIZATION_UNAVAILABLE"
         readerList.includes("FLOW_EDIT_REQUIRED")

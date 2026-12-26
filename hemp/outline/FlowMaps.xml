@@ -70,8 +70,10 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="s8k2m" title="New from a process story">
         <element id="e2r6d" kind="table" label="Process stories">
-            <shows>the stories the applications come with, each with how many steps and lanes it has</shows>
-            <interaction>found by title or component; one chosen</interaction>
+            <shows>the stories the business applications come with, each with how many steps and lanes it has, and how many
+                of the framework and development components are not listed</shows>
+            <interaction>found by title or component, those of the framework and development components too when asked
+                for; one chosen</interaction>
             <response>for those who may edit flow maps; one too large for a map says so, and a server without stories
                 says why there are none</response>
             <link type="designs" ref="story/BuildInsights#ay7jo"/>
