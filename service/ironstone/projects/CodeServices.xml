@@ -187,7 +187,10 @@ along with this software (see the LICENSE.md file). If not, see
                 try { urls = ec.service.sync().name('org.moqui.git.GitServices.get#GitCloneUrls').parameters({repositoryId: row.repositoryId}).call() || {} }
                 catch (err) { ec.logger.warn(`Repositories: no clone URLs of ${row.repositoryId}: ${err}`) }
                 finally { ec.message.clearErrors(); ec.message.popErrors() }
-                rowList.push(Object.assign(row, {kindLabel: row.repositoryKind === 'db' ? L('Database') : row.repositoryKind === 'remote' ? L('Mirror') : L('Disk'),
+                // a mirror set's repository has a number for an id: where it is mirrored from says which it is
+                const source = row.mirrorSetId ? (row.repositoryPath || '').replace(/^mirror\//, '') : ''
+                rowList.push(Object.assign(row, {description: [source, row.description].filter((part) => part).join(' · '),
+                    kindLabel: row.repositoryKind === 'db' ? L('Database') : row.repositoryKind === 'remote' ? L('Mirror') : L('Disk'),
                     branch: row.branch || 'main', projectsText: row.projectList.map((project) => project.workEffortName).join(', '),
                     lastText: row.lastUpdateDate ? ec.l10n.format(row.lastUpdateDate, 'MMM d, yyyy') : '',
                     openMergeRequestCount: row.openMergeRequestCount || 0, httpsUrl: urls.httpsUrl || '', sshUrl: isClient ? '' : (urls.sshUrl || '')}))
