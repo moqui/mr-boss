@@ -21,6 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId" />
     <parameter name="asOfDate" />
     <parameter name="selectedOperationId" />
+    <!-- the change reason given for what is moved or linked in the drawn draft (LanesReason) -->
+    <parameter name="laneReason" />
     <always-actions>
         <service-call name="ironstone.products.CatalogServices.get#SharedContext" in-map="{appRoot:appRoot}" out-map="sharedMountContext"/>
         <script>if(!sharedMountContext.capabilities.read)throw new Error('Catalog read access is required')</script>
@@ -57,6 +59,45 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productBomId" />
             <parameter name="organizationPartyId" />
             <parameter name="workEffortId" />
+            <parameter name="asOfDate" from="''" />
+        </default-response>
+        <error-response url="." />
+    </transition>
+    <!-- what the drawn draft posts (view-lanes): an operation in another work center or place, or one predecessor more or less
+        of the operation an arrow leads to. The service decides; a refusal is an error, so the lanes go back to what is stored -->
+    <!-- hemp: mr-boss:outline/Routing#elane -->
+    <transition name="placeOperation" method="post">
+        <actions>
+            <service-call name="ironstone.products.MethodServices.store#RoutingOperation" in-map="{productId:productId,
+                    productBomId:productBomId, organizationPartyId:organizationPartyId, workEffortId:workEffortId, asOfDate:asOfDate,
+                    expectedRevision:expectedRevision, changeReason:laneReason, operationWorkEffortId:operationWorkEffortId, place:true,
+                    methodWorkCenterId:(methodWorkCenterId === '_NONE_' ? '' : methodWorkCenterId), previousOperationId:previousSiblingId}"/>
+        </actions>
+        <default-response url=".">
+            <parameter name="productId" />
+            <parameter name="productBomId" />
+            <parameter name="organizationPartyId" />
+            <parameter name="workEffortId" />
+            <parameter name="laneReason" />
+            <parameter name="asOfDate" from="''" />
+        </default-response>
+        <error-response url="." />
+    </transition>
+    <!-- hemp: mr-boss:outline/Routing#elane -->
+    <transition name="linkOperation" method="post">
+        <actions>
+            <!-- the arrow starts at operationWorkEffortId and leads to nextId, which waits for it -->
+            <service-call name="ironstone.products.MethodServices.store#RoutingOperation" in-map="{productId:productId,
+                    productBomId:productBomId, organizationPartyId:organizationPartyId, workEffortId:workEffortId, asOfDate:asOfDate,
+                    expectedRevision:expectedRevision, changeReason:laneReason, operationWorkEffortId:nextId,
+                    linkAction:linkAction, predecessorWorkEffortId:operationWorkEffortId}"/>
+        </actions>
+        <default-response url=".">
+            <parameter name="productId" />
+            <parameter name="productBomId" />
+            <parameter name="organizationPartyId" />
+            <parameter name="workEffortId" />
+            <parameter name="laneReason" />
             <parameter name="asOfDate" from="''" />
         </default-response>
         <error-response url="." />
@@ -171,7 +212,12 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <actions>
+        <!-- the date the page was asked for; the service answers the date it read as asOfDate -->
+        <set field="lanesAsOfDate" from="asOfDate"/>
         <service-call name="ironstone.products.MethodServices.get#RoutingDetail" in-map="context" out-map="context" />
+        <!-- the lanes are the browser's and the terminal's; the other modes have the tables -->
+        <set field="lanesDrawn" from="['qvt', 'tui'].includes(sri.getRenderMode())"/>
+        <set field="lanesMayMove" from="!!mayPlace &amp;&amp; !!String(laneReason || '').trim()"/>
     </actions>
     <widgets>
         <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm q-mb-sm">
@@ -581,8 +627,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Released operations" />
                     <box-body>
+                        <label text="A dotted arrow is the sequence only: no operation names a predecessor, so the schedule holds none back for another." type="p"
+                                style="m-muted" condition="releasedOrderOnly &amp;&amp; lanesDrawn"/>
                         <!-- hemp: mr-boss:outline/Routing#ean2q -->
-                        <form-list name="ReleasedRoutingOperations" list="releasedOperationRows" skip-form="true" paginate="false" show-csv-button="true">
+                        <form-list name="ReleasedRoutingOperations" list="releasedOperationRows" skip-form="true" paginate="false" show-csv-button="true" views="lanes,list">
+                            <view-lanes lane-field="laneId" lane-order="${releasedLanes}" lane-labels="${laneLabels}" card-title-field="workEffortName"
+                                    card-fields="laborText,machineText,batchText,resourcesText,editOperation" previous-field="previous" key-fields="workEffortId"/>
                             <field name="workEffortId">
                                 <default-field title="Operation">
                                     <display />
@@ -644,10 +694,33 @@ along with this software (see the LICENSE.md file). If not, see
                                 </conditional-field>
                             </field>
                             <field name="editOperation">
+                                <conditional-field condition="methodAccess.edit" title="">
+                                    <link url="." text="Stage standards" parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,selectedOperationId:workEffortId,_openDialog:'RoutingOperationDialog'}" />
+                                </conditional-field>
+                                <!-- an empty display: a card leaves that line out -->
                                 <default-field title="">
-                                    <link url="." text="Stage standards" condition="methodAccess.edit" parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,selectedOperationId:workEffortId,_openDialog:'RoutingOperationDialog'}" />
+                                    <display />
                                 </default-field>
                             </field>
+                            <!-- the cards' own: with no standard times shown, a card leaves their lines out -->
+                            <field name="laborText"><default-field title="Labor"><display /></default-field></field>
+                            <field name="machineText"><default-field title="Machine"><display /></default-field></field>
+                            <field name="batchText"><default-field title="Batch"><display /></default-field></field>
+                            <columns>
+                                <column><field-ref name="workEffortId"/></column>
+                                <column><field-ref name="workEffortName"/></column>
+                                <column><field-ref name="sequenceNum"/></column>
+                                <column><field-ref name="setupTime"/></column>
+                                <column><field-ref name="runTime"/></column>
+                                <column><field-ref name="timeUomId"/></column>
+                                <column><field-ref name="batchQuantity"/></column>
+                                <column><field-ref name="quantityUomId"/></column>
+                                <column><field-ref name="workCenterFacilityId"/></column>
+                                <column><field-ref name="predecessorWorkEffortIds"/></column>
+                                <column><field-ref name="resourcesText"/></column>
+                                <column><field-ref name="resourceDurationsText"/></column>
+                                <column><field-ref name="editOperation"/></column>
+                            </columns>
                             <columns type="mobile">
                                 <column><field-ref name="workEffortId"/></column>
                                 <column><field-ref name="workEffortName"/><field-ref name="resourcesText"/></column>
@@ -855,7 +928,69 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets>
                         </section>
                     </box-toolbar>
+                    <!-- NextRelease: the draft drawn as the next release would have it, with the operations that stay as released. It
+                        moves and links the drafts once a change reason is given; the table below has the drafts and their forms -->
                     <box-body>
+                        <section name="NextRelease" condition="lanesDrawn &amp;&amp; operationRows.length &amp;&amp; nextOperationRows.length"><widgets>
+                            <label text="${placeHeldReason}." type="p" style="text-warning" condition="methodAccess.edit &amp;&amp; placeHeldReason"/>
+                            <section name="LanesReasonSection" condition="mayPlace"><widgets>
+                                <!-- hemp: mr-boss:outline/Routing#elane -->
+                                <form-single name="LanesReason" transition=".">
+                                    <field name="productId" from="productId || null"><default-field><hidden/></default-field></field>
+                                    <field name="productBomId" from="productBomId || null"><default-field><hidden/></default-field></field>
+                                    <field name="workEffortId" from="workEffortId || null"><default-field><hidden/></default-field></field>
+                                    <field name="laneReason"><default-field title="Change reason" tooltip="Saved with each operation you move or link below.">
+                                        <text-line size="40" maxlength="255"/>
+                                    </default-field></field>
+                                    <field name="useReason"><default-field title="Use this reason"><submit/></default-field></field>
+                                    <field-layout><field-row><field-ref name="laneReason"/><field-ref name="useReason"/></field-row></field-layout>
+                                </form-single>
+                                <label text="Give a change reason to move and link the operations here." type="p" style="m-muted" condition="!lanesMayMove"/>
+                                <label text="Drag an operation to another work center or place, or from its handle to one that waits for it; the operation's menu does the same. Click an arrow to remove it."
+                                        type="p" style="m-muted" condition="lanesMayMove &amp;&amp; sri.getRenderMode() === 'qvt'"/>
+                                <label text="An operation as released moves once its standards are staged." type="p" style="m-muted"
+                                        condition="lanesMayMove &amp;&amp; nextOperationRows.some(row =&gt; row.methodDraft !== 'Y')"/>
+                                <label text="Only the work centers in use are drawn; choose another in the operation's form." type="p" style="m-muted"
+                                        condition="lanesMayMove &amp;&amp; otherCentersHidden"/>
+                            </widgets></section>
+                            <label text="A dotted arrow is the sequence only: no operation names a predecessor, so the schedule holds none back for another." type="p"
+                                    style="m-muted" condition="nextOrderOnly"/>
+                            <form-list name="NextRoutingOperations" list="nextOperationRows" skip-form="true" paginate="false" views="lanes,list">
+                                <hidden-parameters>
+                                    <parameter name="productId"/><parameter name="productBomId"/><parameter name="organizationPartyId"/>
+                                    <parameter name="workEffortId" from="routing.workEffortId"/>
+                                    <parameter name="asOfDate" from="lanesAsOfDate"/>
+                                    <parameter name="expectedRevision" from="routingExpectedRevision"/>
+                                    <parameter name="laneReason"/>
+                                </hidden-parameters>
+                                <!-- hemp: mr-boss:outline/Routing#elane -->
+                                <view-lanes lane-field="laneId" lane-order="${nextLanes}" lane-labels="${laneLabels}" card-title-field="workEffortName"
+                                        card-fields="stateText,laborText,machineText,batchText,editOperation" previous-field="previous"
+                                        key-fields="operationWorkEffortId" transition="placeOperation" parameter-name="methodWorkCenterId"
+                                        link-transition="linkOperation" move-condition="lanesMayMove"/>
+                                <field name="operationWorkEffortId"><default-field title="Operation"><display/></default-field></field>
+                                <field name="workEffortName"><default-field title="Name"><display/></default-field></field>
+                                <field name="sequenceNum"><default-field title="Sequence"><display/></default-field></field>
+                                <field name="workCenterText" from="laneLabels[laneId]"><default-field title="Work center"><display/></default-field></field>
+                                <field name="methodPredecessorIds"><default-field title="Predecessors"><display/></default-field></field>
+                                <field name="stateText"><default-field title="State"><display/></default-field></field>
+                                <field name="laborText"><default-field title="Labor"><display/></default-field></field>
+                                <field name="machineText"><default-field title="Machine"><display/></default-field></field>
+                                <field name="batchText"><default-field title="Batch"><display/></default-field></field>
+                                <field name="editOperation">
+                                    <conditional-field condition="methodAccess.edit" title="">
+                                        <link url="." text="${methodDraft === 'Y' ? 'Edit standards' : 'Stage standards'}" link-type="anchor"
+                                                parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,laneReason:laneReason,selectedOperationId:operationWorkEffortId,_openDialog:'RoutingOperationDialog'}"/>
+                                    </conditional-field>
+                                    <default-field title=""><display/></default-field>
+                                </field>
+                                <columns type="mobile">
+                                    <column><field-ref name="sequenceNum"/></column>
+                                    <column><field-ref name="workEffortName"/><field-ref name="workCenterText"/><field-ref name="stateText"/></column>
+                                    <column><field-ref name="editOperation"/></column>
+                                </columns>
+                            </form-list>
+                        </widgets></section>
                         <!-- hemp: mr-boss:outline/Routing#e4s40 -->
                         <form-list name="DraftRoutingOperations" list="operationRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="workEffortId">

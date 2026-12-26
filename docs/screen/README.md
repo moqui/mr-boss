@@ -18,6 +18,7 @@ also says how a document is written.
   [transfers and stock requests](warehouse/Transfers-Requests.md), [stock policies](warehouse/Stock-Policies.md),
   [adjustments](warehouse/Adjustments.md)
 - **Manufacturing:** [prints and exports](manufacturing/Manufacturing-Outputs.md),
+  [routings](manufacturing/Routings.md) (also under Products and Purchasing),
   [work order statuses](manufacturing/Work-Order-Status.md)
 - **Products:** [product import](products/Product-Import.md)
 - **Commons:** [overview](commons/Commons-Overview.md), [notifications and approvals](commons/Notifications-Approvals.md)

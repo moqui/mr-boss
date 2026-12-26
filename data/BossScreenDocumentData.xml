@@ -363,6 +363,9 @@
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml" docIndex="200"
             docTitle="Return authorization and policy" docLocation="component://mr-boss/docs/screen/customer-service/Customer-Returns.md"/>
 
+    <!-- Routings, in Manufacturing, Products and Purchasing -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/RoutingDetail.xml" docIndex="200"
+            docTitle="Routings" docLocation="component://mr-boss/docs/screen/manufacturing/Routings.md"/>
     <!-- Manufacturing work order statuses -->
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml" docIndex="200"
             docTitle="Work order statuses" docLocation="component://mr-boss/docs/screen/manufacturing/Work-Order-Status.md"/>

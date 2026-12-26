@@ -219,6 +219,14 @@ feature("Manufacturing owned #path renders in Products read only in #mode", {
             result.output.includes("Review assembly skill")
             if (mode === "html") !result.output.includes("Resource durations")
             else result.output.includes("Resource durations")
+            // the released operations and the draft as lanes, in the browser and the terminal; read only here
+            if (mode === "qvt") {
+                result.output.includes("ReleasedRoutingOperations_views")
+                result.output.includes("NextRoutingOperations_views")
+                result.output.includes("No work center")
+            } else if (mode === "html") !result.output.includes("NextRoutingOperations")
+            !result.output.includes("placeOperation")
+            !result.output.includes("LanesReason")
         }
     }
 })
