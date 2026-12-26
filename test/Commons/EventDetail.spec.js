@@ -185,7 +185,7 @@ feature("recurrence save redirects follow the changed occurrence and consecutive
     },
 })
 
-feature("the repeat editor: weekly on Monday and Wednesday until a day, then five times monthly on the same weekday, then none", {
+feature("the repeat editor: weekly on Monday and Wednesday until a day, then five times monthly on the same weekday, then none; an all day event on its own day", {
     when() {
         const id = quickEvent("BOSS_TEST repeat", day(1) + " 07:00", day(1) + " 07:30")
         const weekly = detailPost("saveRecurrence", { workEffortId: id, freq: "WEEKLY", interval: "2", byDay: ["MO", "WE"], ends: "until", untilDate: day(60) })
@@ -196,10 +196,15 @@ feature("the repeat editor: weekly on Monday and Wednesday until a day, then fiv
         const monthlyRule = (one("mantle.work.effort.WorkEffortRecurrence", { workEffortId: id }) || {}).rrule
         const none = detailPost("saveRecurrence", { workEffortId: id, freq: "NONE" })
         const bad = detailPost("saveRecurrence", { workEffortId: id, freq: "WEEKLY", ends: "count", count: "0" })
-        return { weekly, weeklyRule, weeklyText, parsed, monthly, monthlyRule, none, bad, after: one("mantle.work.effort.WorkEffortRecurrence", { workEffortId: id }),
+        const wholeDay = quickEvent("BOSS_TEST repeat all day", day(1), day(1), { allDay: "Y" })
+        const ofDay = [{ freq: "WEEKLY" }, { freq: "MONTHLY", monthlyBy: "day" }].map((repeat) => {
+            const saved = detailPost("saveRecurrence", { workEffortId: wholeDay, ...repeat })
+            return saved.errors || one("mantle.work.effort.WorkEffortRecurrence", { workEffortId: wholeDay }).rrule
+        })
+        return { ofDay, weekly, weeklyRule, weeklyText, parsed, monthly, monthlyRule, none, bad, after: one("mantle.work.effort.WorkEffortRecurrence", { workEffortId: id }),
             nth: Math.ceil(Number(day(1).substring(8, 10)) / 7) }
     },
-    then({ weekly, weeklyRule, weeklyText, parsed, monthly, monthlyRule, none, bad, after, nth }) {
+    then({ ofDay, weekly, weeklyRule, weeklyText, parsed, monthly, monthlyRule, none, bad, after, nth }) {
         weekly.errors == ""
         weeklyText.startsWith("Every 2 weeks on Monday and Wednesday until")
         weeklyRule.startsWith("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;UNTIL=")
@@ -213,6 +218,9 @@ feature("the repeat editor: weekly on Monday and Wednesday until a day, then fiv
         none.errors == ""
         after == null
         bad.errors.includes("1 to 999")
+        const [year, month, date] = day(1).split("-").map(Number)
+        ofDay[0] == "FREQ=WEEKLY;BYDAY=" + ["SU", "MO", "TU", "WE", "TH", "FR", "SA"][new Date(Date.UTC(year, month - 1, date)).getUTCDay()]
+        ofDay[1] == "FREQ=MONTHLY;BYMONTHDAY=" + date
     },
 })
 
