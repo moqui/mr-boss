@@ -708,7 +708,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </conditional-field>
                                 <!-- the terminal's card shows it as text; empty for a reader, whose card leaves that line out -->
                                 <default-field title="">
-                                    <display text="${methodAccess.edit ? 'Stage standards' : ''}" />
+                                    <display text="${methodAccess.edit ? ec.l10n.localize('Stage standards') : ''}" />
                                 </default-field>
                             </field>
                             <!-- the cards' own: with no standard times shown, a card leaves their lines out -->
@@ -992,10 +992,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="batchText"><default-field title="Batch"><display/></default-field></field>
                                 <field name="editOperation">
                                     <conditional-field condition="methodAccess.edit" title="">
-                                        <link url="." text="${methodDraft === 'Y' ? 'Edit standards' : 'Stage standards'}" link-type="anchor"
+                                        <link url="." text="${ec.l10n.localize(methodDraft === 'Y' ? 'Edit standards' : 'Stage standards')}" link-type="anchor"
                                                 parameter-map="{productId:productId,productBomId:productBomId,workEffortId:routing.workEffortId,laneReason:(laneReason || null),selectedOperationId:operationWorkEffortId,_openDialog:'RoutingOperationDialog'}"/>
                                     </conditional-field>
-                                    <default-field title=""><display text="${!methodAccess.edit ? '' : methodDraft === 'Y' ? 'Edit standards' : 'Stage standards'}"/></default-field>
+                                    <default-field title=""><display text="${!methodAccess.edit ? '' : ec.l10n.localize(methodDraft === 'Y' ? 'Edit standards' : 'Stage standards')}"/></default-field>
                                 </field>
                                 <columns type="mobile">
                                     <column><field-ref name="sequenceNum"/></column>
