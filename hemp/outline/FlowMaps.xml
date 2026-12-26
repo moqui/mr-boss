@@ -85,14 +85,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#DetailedStories"/>
         </element>
         <element id="e9n5x" kind="table" label="As a map">
-            <shows>a lane for each actor who comes first in a step, the steps in order with their arrows, before
-                anything is made</shows>
+            <shows>a lane for each actor who comes first in a step, the steps in order with their arrows, those
+                into an alternate flow dotted with a condition or the words for one, before anything is made</shows>
             <link type="designs" ref="story/BuildInsights#ay7jo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#StorySteps"/>
         </element>
         <element id="e4t9w" kind="form" label="New map">
             <interaction>a name, the organization, and a group to share it with</interaction>
-            <response>an own map that says which story it was made from and does not follow its later changes</response>
+            <response>an own map that says which story it was made from and does not follow its later changes; for a story
+                that changed since it was read, the story as it is now, with what was typed kept</response>
             <link type="designs" ref="story/BuildInsights#ay7jo"/>
             <link type="target" ref="outline/FlowMapEditor"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#NewMap"/>

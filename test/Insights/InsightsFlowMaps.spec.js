@@ -6,9 +6,9 @@
 // step as information, with no link, nothing run and the markup as text (FlowMap's one qvt render, its XML widgets); a link and a count are answered only
 // to a viewer who reads their owner's list; a step is moved to a place and given or relieved of an arrow at the version read,
 // one version each, within the map's limits and on the editor's own map alone (with FlowMapEditor's one qvt render); and a step's procedure is a Knowledge page its viewer reads, ProcessStory serving
-// Knowledge only to a user whose own grants open it (on the demo's Returns policy page); an arrow keeps its condition; a flow
-// editor makes a map from a process story (mr-boss' own, by its name, with NewFromStory's one qvt render), and none from one over
-// a map's limits. The "usable when" scenario is the acceptance InsightsFlowMapsUsable.
+// Knowledge only to a user whose own grants open it (on the demo's Returns policy page); an arrow keeps its condition; a text
+// with a "<" is stored and shown as written; a flow editor makes a map from a process story (mr-boss' own, by its name, with
+// NewFromStory's one qvt render), and none from one over a map's limits. The "usable when" scenario is the acceptance InsightsFlowMapsUsable.
 // Run: ./moq test mr-boss --spec InsightsFlowMaps
 const lib = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page, screenRefusal} = lib
@@ -709,6 +709,15 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         const make = extra => own(() => invoke(F + "create#MapFromStory", input(extra)))
         const made = make({})
         const refusedSize = make({story: "RunSuite", storyHash: null})
+        // a file of a story that is none, for as long as it is read
+        const unreadable = ec.resource.getLocationReference("component://mr-boss/hemp/story/InsightsFlowMapsSpec.xml")
+        let notRead = null
+        try {
+            unreadable.putText("<process-story title=\"Not a whole")
+            notRead = own(() => invoke(F + "get#ProcessStory", {component, story: "InsightsFlowMapsSpec", answerRefusal: true}))
+        } finally {
+            unreadable.delete()
+        }
         return {
             list,
             large,
@@ -720,6 +729,8 @@ feature("a flow editor makes a map from a process story, a copy that says which 
             refusedSize,
             changed: make({storyHash: "0".repeat(64)}),
             unknown: make({story: "NoSuchStory", storyHash: null}),
+            notThere: own(() => invoke(F + "get#ProcessStory", {component, story: "NoSuchStory", answerRefusal: true})),
+            notRead,
             noOrganization: make({organizationPartyId: null}),
             otherOrganization: make({organizationPartyId: ids.otherOrganizationId}),
             readerList: asUser(users.reader, () => refusal(F + "find#ProcessStories", {component})),
@@ -730,7 +741,8 @@ feature("a flow editor makes a map from a process story, a copy that says which 
     },
     then(found) {
         const {list, large, read, made, saved, shown, tooLarge, refusedSize, changed, unknown, noOrganization} = found
-        const {otherOrganization, readerList, readerRead, readerMake, rendered} = found
+        const {otherOrganization, readerList, readerRead, readerMake, rendered, notThere, notRead} = found
+        const chooseAnother = rendered.output.replace(/&amp;/g, "&").match(/href="[^"]*Flows\/NewFromStory(\?[^"]*)?"/g) || []
         list.stories.map(row => row.story).join(",") == "BuildInsights"
         list.stories[0].ready == true
         list.stories[0].stepCount == read.steps.length
@@ -759,7 +771,8 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         shown.map.canEdit == true
         shown.problemCount == 0
         tooLarge.story.ready == false
-        tooLarge.story.refusalText.includes(large.laneCount + " lanes")
+        tooLarge.story.refusalText.includes("Lanes: " + large.laneCount + " (at most 12)")
+        tooLarge.story.refusalText.endsWith("Choose one of its detailed stories.")
         tooLarge.steps.length == 0
         tooLarge.detailedStories.length > 0
         refusedSize.applied == false
@@ -767,6 +780,11 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         refusedSize.reason == tooLarge.story.refusalText
         changed.reasonCode == "STORY_CHANGED"
         unknown.reasonCode == "STORY_UNAVAILABLE"
+        // a refused read answers why, and no story
+        notThere.story == null
+        notThere.refusalCode == "STORY_UNAVAILABLE"
+        notRead.story == null
+        notRead.refusalCode == "STORY_UNREADABLE"
         noOrganization.reasonCode == "ORGANIZATION_REQUIRED"
         otherOrganization.reasonCode == "ORGANIZATION_UNAVAILABLE"
         readerList.includes("FLOW_EDIT_REQUIRED")
@@ -776,14 +794,19 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         rendered.errors.join(" | ") == ""
         rendered.output.includes("Make map")
         rendered.output.includes(read.steps[0].title)
+        // the way back to the list names no story
+        chooseAnother.length > 0
+        chooseAnother.every(url => !/[?&](component|story)=[^&"]/.test(url))
     }
 })
 
-feature("an alternate flow of a story is a dotted arrow with its condition and one back; a long action is cut at a word", {
+feature("an alternate flow of a story is a dotted arrow with its condition, or the words for one, and one back; a long action is cut at a word", {
     when() {
         const step = (stepId, extra) =>
             Object.assign({stepId, laneId: "a:Packer", condition: "", action: stepId, sentence: "Packer " + stepId + ".", period: "", alternate: false, leadsTo: []}, extra)
         const lead = (key, alternate = false) => ({key, alternate})
+        // a hundred characters with no space but one near the start, the 79th of them one that takes two places
+        const chinese = "仓库 " + "清点每一件商品".repeat(10) + "放入纸箱内" + "\u{20BB7}" + "并记录数量".repeat(4)
         const long = "counts every item of the shipment against the packing list and puts each of them in the box"
         return ec.resource.script("component://mr-boss/service/ironstone/insights/FlowMaps.js").storyAsMap({
             title: "Packing",
@@ -792,8 +815,16 @@ feature("an alternate flow of a story is a dotted arrow with its condition and o
                 {laneId: "b:Packer", title: "Packer (b)"}
             ],
             steps: [
-                step("count", {action: long, sentence: "Packer " + long + ".", leadsTo: [lead("ship"), lead("report", true)]}),
+                step("count", {action: long, sentence: "Packer " + long + ".", leadsTo: [lead("ship"), lead("report", true), lead("recount", true)]}),
                 step("report", {laneId: "b:Packer", condition: "If an item is damaged", alternate: true, leadsTo: [lead("ship", true)]}),
+                step("recount", {
+                    action: chinese,
+                    sentence: chinese,
+                    alternate: true,
+                    leadsTo: [lead("ship", true)],
+                    period: "x".repeat(1200),
+                    detail: {component: "mr-mantle", story: "Recount", title: "y".repeat(1200), loaded: true}
+                }),
                 step("ship", {detail: {component: "mr-mantle", story: "Ship", title: "Shipper ships", loaded: true}, period: "each evening"})
             ]
         })
@@ -804,11 +835,18 @@ feature("an alternate flow of a story is a dotted arrow with its condition and o
         steps[1].laneId == lanes[1].laneId
         steps[0].title == "Counts every item of the shipment against the packing list and puts each of…"
         steps[0].description == "Packer counts every item of the shipment against the packing list and puts each of them in the box."
-        steps[0].next.join(",") == "ship,report"
-        JSON.stringify(steps[0].conditions) == '{"report":"If an item is damaged"}'
+        steps[0].next.join(",") == "ship,report,recount"
+        // an alternate flow whose first step has no condition is told apart by the words for one
+        JSON.stringify(steps[0].conditions) == '{"report":"If an item is damaged","recount":"Alternate flow"}'
         steps[1].next.join(",") == "ship"
         JSON.stringify(steps[1].conditions) == "{}"
-        steps[2].description == "Packer ship. Period: each evening. In detail: the process story Shipper ships (mr-mantle)."
-        steps[2].ends == true
+        // a text without spaces is cut where it is full, and not inside a character
+        steps[2].title == "仓库 " + "清点每一件商品".repeat(10) + "放入纸箱内…"
+        JSON.stringify(steps[2].conditions) == "{}"
+        // a long period and a long title of its detailed story leave the description within a map's limit
+        steps[2].description.length <= 1000
+        steps[2].description.includes("(mr-mantle)")
+        steps[3].description == "Packer ship. Period: each evening. In detail: the process story Shipper ships (mr-mantle)."
+        steps[3].ends == true
     }
 })

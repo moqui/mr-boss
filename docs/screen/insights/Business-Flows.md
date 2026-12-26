@@ -33,8 +33,10 @@ one of them. In **Maps**, choose **New from a process story**.
 
 1. Find a story by its title, or by the component it belongs to. The list shows how many steps and lanes each one has.
 2. Choose it to see it as a map: a lane for each person or role who starts a step, in the order they come, and the steps with
-   their arrows. Nothing is made yet.
+   their arrows. A dotted arrow leads into an alternate flow: it has the condition the story gives, or the words Alternate
+   flow. Nothing is made yet.
 3. Give the map a name and an organization, and share it with a group if others are to read it. Then choose **Make map**.
+   If the story changed in the meantime, you see it as it is now, and what you typed stays.
 
 Each step has a short name, and the whole sentence of the story as its description. Where another story tells a step in
 detail, the description names it. The map opens in **Edit map**, where you link its steps to the lists where the work waits.

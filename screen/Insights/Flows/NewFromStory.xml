@@ -40,7 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="definitionId" from="made.definitionId"/>
         </actions>
         <conditional-response url="../FlowMapEditor" condition="made?.applied"><parameter name="definitionId"/></conditional-response>
-        <default-response url="."><parameter name="component"/><parameter name="story"/></default-response>
+        <!-- refused: the story is read again, and the form keeps what was typed -->
+        <default-response url="."><parameter name="component"/><parameter name="story"/><parameter name="mapTitle"/>
+            <parameter name="mapOrganizationPartyId"/><parameter name="mapUserGroupId"/></default-response>
     </transition>
 
     <actions>
@@ -63,8 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="laneTitles" from="Object.fromEntries(laneRows.map(lane =&gt; [lane.laneId, lane.title]))"/>
         <set field="scopeOptions" from="read?.organizations || []"/>
         <set field="groupOptions" from="read?.groups || []"/>
-        <set field="mapValues" from="{component:component, story:story, storyHash:picked?.hash, mapTitle:picked?.mapTitle,
-                mapOrganizationPartyId:read?.organizationPartyId}"/>
+        <set field="mapValues" from="{component:component, story:story, storyHash:picked?.hash, mapTitle:(mapTitle || picked?.mapTitle),
+                mapOrganizationPartyId:(mapOrganizationPartyId || read?.organizationPartyId), mapUserGroupId:(mapUserGroupId || null)}"/>
         <set field="stories" from="found?.stories || []"/>
         <set field="storiesCount" from="found?.storiesCount"/>
         <set field="storiesPageIndex" from="found?.storiesPageIndex"/>
@@ -131,13 +133,13 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="StoryNotAvailable" condition="mayMake &amp;&amp; component &amp;&amp; story &amp;&amp; !picked"><widgets>
             <label text="New map from a process story" type="h5"/>
             <label text="${read?.refusal || ec.l10n.localize('This process story is not available.')}" type="p"/>
-            <link url="." text="Choose another story" link-type="anchor" parameter-map="{component:null, story:null}"/>
+            <link url="." text="Choose another story" link-type="anchor" parameter-map="{component:'', story:''}"/>
         </widgets></section>
         <section name="StorySection" condition="picked"><widgets>
             <container style="row items-center q-col-gutter-sm q-mb-sm">
                 <container style="col-12 col-md"><label text="${picked.title}" type="h5"/></container>
                 <container style="col-12 col-md-auto">
-                    <link url="." text="Choose another story" link-type="anchor-button" icon="sym_o_arrow_back" parameter-map="{component:null, story:null}"/>
+                    <link url="." text="Choose another story" link-type="anchor-button" icon="sym_o_arrow_back" parameter-map="{component:'', story:''}"/>
                 </container>
             </container>
             <label type="p" style="m-muted" text="Process story of ${picked.component} · Steps: ${picked.stepCount} · Lanes: ${picked.laneCount}"/>

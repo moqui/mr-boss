@@ -185,7 +185,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A process story as the flow map it makes, for a flow editor (FLOW_EDIT_REQUIRED) to look at first: its lanes, its
             steps with their arrows, and the organizations and groups a map may be for. The component and the story are named, as
             find#ProcessStories gives them (STORY_UNAVAILABLE for any other name, STORY_UNREADABLE). A story over a map's limits, or with no
-            step, has no lanes and steps here but refusalText, with its counts, and its detailedStories.</description>
+            step, has no lanes and steps here but refusalText, with its counts, and its detailedStories; ready is false for it and
+            for one whose map a save would refuse, with refusalText.</description>
         <in-parameters>
             <parameter name="component" required="true"/>
             <parameter name="story" required="true"/>
@@ -212,8 +213,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A flow editor's own map made from a process story, for one of their organizations (ORGANIZATION_REQUIRED,
             ORGANIZATION_UNAVAILABLE), under a name of its own, private or shared with one of their groups
             (SHARE_GROUP_UNAVAILABLE): a lane for each actor who comes first in a step, a step for each activity in order, an arrow to
-            each that follows, and an alternate flow from its activity with its condition and back. Refused over a map's limits
-            (STORY_TOO_LARGE, with the counts), with no step (STORY_EMPTY), and when storyHash is given and the story reads otherwise
+            each that follows, and an alternate flow from its activity, with its condition (or the words Alternate flow), and back.
+            Refused over a map's limits (STORY_TOO_LARGE, with the counts), with no step (STORY_EMPTY), and when storyHash is given and the story reads otherwise
             now (STORY_CHANGED). The map records the component, the story, its title and the hash of what was read, and is a copy
             from then on: a later change of the story leaves it as it is.</description>
         <in-parameters>
