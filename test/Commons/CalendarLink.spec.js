@@ -3,14 +3,16 @@
 // makes it, with what it shows, a password and a last day, changes it, gives it a new address and ends it, and a visitor reads
 // what it says; no message holds its address. Whose it is: another manager of a person's calendar sees that it is there and ends
 // it, and is refused its address and a change; who may only edit is refused all of it; whoever manages an organization's calendar
-// makes its link. What the page and an agent's render of it hold is CalendarSettings'; the public page PublishedCalendar's; the
-// link's own rules Mantle's CalendarServices'. Standalone, with calendars and accounts of its own.
+// makes its link; a calendar handed to a new owner has no link until they make one. What the page and an agent's render of it hold is
+// CalendarSettings'; the public page PublishedCalendar's; the link's own rules Mantle's CalendarServices'. Standalone, with calendars
+// and accounts of its own.
 // Run: ./moq test mr-boss --spec CalendarLink
 const commons = "component://mr-boss/screen/Commons.xml"
 const C = "ironstone.commons.CalendarServices."
 const run = String(Date.now()).slice(-7)
 const calendars = {}
 let organizationId
+let userIds
 
 const sys = action => {
     const wasDisabled = ec.artifactExecution.disableAuthz()
@@ -109,6 +111,14 @@ spec({
             }
             calendar("own", ec.user.userAccount.partyId, [[manager, "CalpManage"], [editor, "CalpEdit"]])
             calendar("club", organizationId, [[manager, "CalpManage"], [editor, "CalpEdit"]])
+            calendar("handed", ec.user.userAccount.partyId, [])
+            make("mantle.party.PartyRelationship", {
+                relationshipTypeEnumId: "PrtMember",
+                fromPartyId: editor.partyId,
+                toPartyId: organizationId,
+                fromDate: 0
+            })
+            userIds = {manager: manager.userId, editor: editor.userId}
             calendars.manager = manager.username
             calendars.editor = editor.username
             call("mantle.work.EventServices.create#Event", {
@@ -219,5 +229,39 @@ feature("whoever manages an organization's calendar makes its link, as the organ
     then({made, path, may}) {
         made === true && may
         /^\/cal\/[A-Za-z0-9_-]{40}$/.test(path)
+    }
+})
+
+feature("a calendar handed to a new owner has no link in their Settings, and they can make one", {
+    when() {
+        // a person's own calendar, and one an organization owns, whose manager made a link above
+        const handOn = (calendarId, username, toUserId) => {
+            const make = () => sys(() => call(C + "store#CalendarLink", {calendarId, permissionEnumId: "CalpView"}))
+            const from = as(username, () => {
+                make()
+                const linked = !!settingsOf(calendarId).link
+                const out = sys(() =>
+                    call("mantle.work.CalendarServices.transfer#CalendarOwner", {calendarId, fromUserId: ec.user.userId, toUserId})
+                )
+                return {linked, transferred: out.transferred, note: out.note}
+            })
+            const newOwner = toUserId === userIds.manager ? calendars.manager : calendars.editor
+            const to = as(newOwner, () => {
+                const before = settingsOf(calendarId)
+                make()
+                return {link: before.link, may: before.mayPublish, made: !!settingsOf(calendarId).link}
+            })
+            return {from, to}
+        }
+        const own = handOn(calendars.handed, "john.doe", userIds.manager)
+        const club = handOn(calendars.club, calendars.manager, userIds.editor)
+        return {own, club}
+    },
+    then({own, club}) {
+        own.from.linked && own.from.transferred
+        own.from.note.includes("The new owner can make a new one")
+        own.to.link == null && own.to.may && own.to.made
+        club.from.linked && club.from.transferred
+        club.to.link == null && club.to.may && club.to.made
     }
 })

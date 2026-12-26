@@ -88,6 +88,9 @@ Only the owner of a calendar makes, changes and copies its link. For an organiza
 it. Someone else who manages your calendar sees that it has a link and may end it, but does not see the address. Who may
 only edit the calendar sees nothing of it. A link that a program made shows here too.
 
+When a calendar is handed to a new owner, as after someone leaves, its link ends. The new owner can make a new one and send
+it to those who used the old one.
+
 ### With Assist
 
 Assist works this calendar with you: ask what is on, when three people and a room are free for an hour, or to make,

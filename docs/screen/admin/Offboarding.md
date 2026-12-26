@@ -92,7 +92,8 @@ operator** on a People request, **On the date**, **Failed**, **Skipped**), attem
   `ADMIN` or a holder of `ADMIN_IDENTITY_GLOBAL`.
 - **Retry** runs a failed step again once its cause is fixed. A failed step never undoes the access already revoked.
 - **Transfer** hands a waiting resource to a **New owner**: someone of your organizations other than you who can sign
-  in. The owning app checks that they may own it, and refuses with its reason otherwise. Some assignments can be moved
+  in. The owning app checks that they may own it, and refuses with its reason otherwise. The outcome says what else changed:
+  the link by which anyone could read a calendar ends, and the new owner can make a new one. Some assignments can be moved
   only by someone with authority in that app; the step then stays failed until such a person transfers it. The open tasks of
   someone who works for none of your organizations any more can be read here for 90 days after they left, and moved while
   their step waits.

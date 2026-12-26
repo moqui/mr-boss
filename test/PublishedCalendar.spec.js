@@ -156,6 +156,8 @@ feature("a free/busy link shows Busy, and an ended link reaches the page only to
         titles(busy).includes("Busy")
         !titles(busy).includes("Mary's birthday")
         busy.json.eventList.every((event) => !event.location)
+        // the busy times alone, in the data as on the page
+        busy.json.eventList.every((event) => event.start && event.workEffortTypeEnumId == null && event.statusId == null)
         ended.valid
         ended.routeContext.expired
         ended.routeContext.calendarName == null
