@@ -272,8 +272,8 @@ feature("a map saved through Tools with an unregistered target renders that step
         const body = {
             kind: "flowmap",
             organizationPartyId: ids.organizationId,
-            description: "Saved outside ${ec.user.username} Insights",
-            lanes: [{laneId: "lane", title: "Spec lane", sequenceNum: 1}],
+            description: "Saved outside ${ec.user.username} Insights, for stock < 10",
+            lanes: [{laneId: "lane", title: "Spec lane < 10", sequenceNum: 1}],
             steps: [
                 {
                     stepId: "rogue",
@@ -327,7 +327,9 @@ feature("a map saved through Tools with an unregistered target renders that step
         rendered.status == 200
         rendered.errors.join(" | ") == ""
         rendered.output.includes("Spec tools map")
-        rendered.output.includes("Spec lane")
+        // a text with a "<" is shown as written
+        rendered.output.includes("Insights, for stock &lt; 10")
+        rendered.output.includes("Spec lane &lt; 10")
         rendered.output.includes("Steps in order")
         // Print is a screen link to this map's print view, with its step, in a new window, not a literal /apps URL
         const printLink = /<[^<>]*href="[^"]*\/Flows\/FlowMap\?[^"]*renderMode=html-print[^"]*"[^<>]*>/
@@ -660,6 +662,35 @@ feature("an arrow's condition is kept with the arrow, drawn with it, and goes wi
         removed.applied == true
         afterRemove.next.join(",") == "s3"
         afterRemove.conditions == null
+    }
+})
+
+feature("a text of a map with a < in it is stored and answered as written", {
+    when() {
+        const own = (service, extra) =>
+            asUser(users.flow, () => invoke(F + service, Object.assign({definitionId: copyId, expectedVersion: stored(copyId).version}, extra)))
+        const text = what => what + " < 10 & <b>more</b>"
+        const saved = [
+            own("store#Map", {title: text("Map"), description: text("About")}),
+            own("store#MapLane", {laneId: "care", title: text("Lane"), description: text("Of the lane")}),
+            own("store#MapStep", {stepId: "s2", laneId: "care", title: text("Step"), description: text("What is done")}),
+            own("store#MapStep", {stepId: "s2", linkAction: "add", nextStepId: "s9", nextCondition: text("If stock")})
+        ]
+        const read = asUser(users.flow, () => invoke(F + "get#Map", {definitionId: copyId, counts: "N"}))
+        const found = asUser(users.flow, () => invoke(F + "find#Maps", {text: "map < 10"}))
+        return {saved, body: stored(copyId).body, read, step: stepOf(read, "s2"), found}
+    },
+    then({saved, body, read, step, found}) {
+        saved.every(row => row.applied === true)
+        body.steps.find(row => row.stepId === "s2").title == "Step < 10 & <b>more</b>"
+        body.lanes.find(row => row.laneId === "care").title == "Lane < 10 & <b>more</b>"
+        read.map.title == "Map < 10 & <b>more</b>"
+        read.map.description == "About < 10 & <b>more</b>"
+        read.lanes.find(row => row.laneId === "care").description == "Of the lane < 10 & <b>more</b>"
+        step.title == "Step < 10 & <b>more</b>"
+        step.description == "What is done < 10 & <b>more</b>"
+        step.arrows.find(arrow => arrow.id === "s9").label == "If stock < 10 & <b>more</b>"
+        found.maps.map(row => row.definitionId).join(",") == copyId
     }
 })
 

@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="organizationPartyId"/>
             <parameter name="kind"/>
-            <parameter name="text"/>
+            <parameter name="text" allow-html="any"/>
         </in-parameters>
         <out-parameters>
             <parameter name="maps" type="List"/>
@@ -133,7 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="sourceDefinitionId"/>
             <parameter name="sourceVersion" type="Integer"/>
             <parameter name="organizationPartyId"/>
-            <parameter name="title"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
             <parameter name="userGroupId"/>
         </in-parameters>
         <out-parameters>
@@ -220,7 +221,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="story"/>
             <parameter name="storyHash"/>
             <parameter name="organizationPartyId"/>
-            <parameter name="title"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
             <parameter name="userGroupId"/>
         </in-parameters>
         <out-parameters>
@@ -250,12 +252,13 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="definitionId"/>
             <parameter name="expectedVersion" type="Integer"/>
-            <parameter name="title"/>
-            <parameter name="description"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="organizationPartyId"/>
             <parameter name="userGroupId"/>
-            <parameter name="lanes" type="List"/>
-            <parameter name="steps" type="List"/>
+            <parameter name="lanes" type="List" allow-html="any"/>
+            <parameter name="steps" type="List" allow-html="any"/>
             <parameter name="versionNote"/>
         </in-parameters>
         <out-parameters>
@@ -282,8 +285,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="definitionId"/>
             <parameter name="expectedVersion" type="Integer"/>
             <parameter name="laneId"/>
-            <parameter name="title"/>
-            <parameter name="description"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="move"/>
             <parameter name="remove" type="Boolean"/>
         </in-parameters>
@@ -317,8 +321,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="expectedVersion" type="Integer"/>
             <parameter name="stepId"/>
             <parameter name="laneId"/>
-            <parameter name="title"/>
-            <parameter name="description"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="targetRegistrationId"/>
             <parameter name="targetParameters" type="Map"/>
             <parameter name="targetParametersText"/>
@@ -337,7 +342,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="linkAction"><description>add, remove or update: one arrow, to nextStepId. A step that led to the next
                 step of its lane still does beside one added; one whose last arrow is removed ends the flow</description></parameter>
             <parameter name="nextStepId"/>
-            <parameter name="nextCondition"><description>With add and update, the condition of the arrow; empty, none. Not
+            <parameter name="nextCondition" allow-html="any"><description>With add and update, the condition of the arrow; empty, none. Not
                 given, an arrow keeps its own</description></parameter>
             <parameter name="remove" type="Boolean"/>
         </in-parameters>
