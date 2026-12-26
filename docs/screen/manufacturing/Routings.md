@@ -47,3 +47,8 @@ else changed the routing after you opened it, your change is refused and the lan
 
 **Request release** checks the draft and tells the method approvers. **Approve routing** releases it from now or a later
 date. The one who wrote or asked for it does not release it, unless the organization allows that.
+
+A work order runs only where its release says: at the operation's work center or an alternate of it. A draft changes no
+released order. Both forms name the operations without a work center. That is right for work a supplier does. Give the others
+one, or a scheduler has to choose it on each work order, with **Reschedule** on its Operations. Until then the operation is not
+on the schedule. A released order takes a later release with an amendment, under its Changes.

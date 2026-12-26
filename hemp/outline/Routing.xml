@@ -67,7 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eyuig" kind="form" label="Validate routing, Request release, Approve routing">
             <response>as for a method: checked, asked for, approved by someone else unless the organization allows
-                it, and in use from its date for new work orders</response>
+                it, and in use from its date for new work orders; operations without a work center are named to
+                who asks and who approves</response>
             <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq"/>
             <link type="designs" ref="mr-mantle:story/DefineProduction#azr2r"/>
             <link type="designs" ref="mr-mantle:story/DefineProduction#a6216"/>

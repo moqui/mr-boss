@@ -45,8 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eheiz" kind="form" label="Request override">
             <interaction>a reason, if the move is needed in spite of a conflict</interaction>
-            <response>a work center the routing does not name, or work that has started, is never moved this
-                way</response>
+            <response>a work center that the routing's release does not name, while it names another, or work that has
+                started, is never moved this way</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
         </element>

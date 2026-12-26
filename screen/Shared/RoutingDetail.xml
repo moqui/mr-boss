@@ -223,6 +223,9 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the lanes are the browser's and the terminal's; the other modes have the tables -->
         <set field="lanesDrawn" from="['qvt', 'tui'].includes(sri.getRenderMode())"/>
         <set field="lanesMayMove" from="!!mayPlace &amp;&amp; !!String(laneReason || '').trim()"/>
+        <!-- what the next release would leave without a work center, for who asks for it and who approves it -->
+        <set field="withoutCenter" from="(nextOperationRows || []).filter(row =&gt; row.laneId === '_NONE_')
+                .map(row =&gt; row.workEffortName).join(', ')"/>
     </actions>
     <widgets>
         <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm q-mb-sm">
@@ -240,6 +243,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ApproveRouting" condition="!!workEffortId &amp;&amp; methodAccess.approve">
                     <widgets>
                         <container-dialog id="RoutingReleaseDialog" button-text="Approve routing" type="primary" icon="sym_o_verified" title="Approve routing" width="720">
+                            <label text="No work center: ${withoutCenter}. That is right for work a supplier does. Give the others one: a work order runs only where its release says, so they stay off the schedule until a scheduler chooses a work center."
+                                    type="p" style="text-warning" condition="withoutCenter"/>
                             <!-- hemp: mr-boss:outline/Routing#eyuig -->
                             <form-single name="RoutingRelease" transition="releaseRouting">
                                 <field name="productId" from="productId || null">
@@ -290,6 +295,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <container-dialog id="RoutingRequestDialog" button-text="Request release" type="primary" icon="sym_o_send" title="Request release of this routing" width="720">
                             <label text="The draft's checks run first. The method approvers are notified and release it on this routing." type="p"/>
+                            <label text="No work center: ${withoutCenter}. That is right for work a supplier does. Give the others one: a work order runs only where its release says, so they stay off the schedule until a scheduler chooses a work center."
+                                    type="p" style="text-warning" condition="withoutCenter"/>
                             <!-- hemp: mr-boss:outline/Routing#eyuig -->
                             <form-single name="RoutingRequest" transition="requestRoutingRelease">
                                 <field name="productId" from="productId || null">

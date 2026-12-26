@@ -5,6 +5,12 @@ BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSet
 changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## Work orders without a work center (December 2026)
+
+A work order's operation is no longer scheduled at a work center that only the routing's draft names. One without a work center is
+not on the schedule, and the work order's Operations say so and what to do. How to find these orders and releases: mr-mantle
+`docs/Upgrading.md`.
+
 ## The registrations of a cancelled event (December 2026)
 
 **Cancel its registrations**, on the registrations of a cancelled event, runs in the background and needs a grant of its own
