@@ -75,6 +75,7 @@ feature("the settings index and each page render for a manager; the team is deni
         pages.WorkItemTypes.output.includes("Stop offering")
         pages.Workflows.output.includes("In Review")
         pages.Workflows.output.includes("Work statuses")
+        pages.Workflows.output.includes("Workflows/linkMove")
         pages.Labels.output.includes("Services")
         pages.Templates.output.includes("Client web site")
         joe.status != 200 || joe.errors != "" || !joe.output.includes("Work item labels")
@@ -174,6 +175,13 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
         for (const id of ["WeApproved", "WeInProgress", "WeOnHold", "WeInReview", "WeInTesting", statusId]) errors.push(go("setFirst", { statusFlowId, statusId: id, isFirst: "N" }).errors)
         const shown = page(statusFlowId)
         const form = render("apps/Projects/Settings/Workflows/Move", { statusFlowId, statusId: "WeInReview", toStatusId: "WeComplete" })
+        // from the drawing: a move is added and taken out, and one kept for roles takes another name and stays theirs
+        const link = (linkAction, from, to, transitionName) => go("linkMove", { linkAction, statusFlowId, statusId: from, toStatusId: to, ...(transitionName == null ? {} : { transitionName }) }).errors
+        const drawn = { errors: [link("add", "WeInTesting", "WeOnHold", "Park"), link("update", "WeInReview", "WeComplete", "Finish")], flow: one("moqui.basic.StatusFlow", { statusFlowId }) }
+        const drawnMove = (from, to) => page(statusFlowId).transitionList.find((move) => move.statusId === from && move.toStatusId === to)
+        drawn.moves = [drawnMove("WeInTesting", "WeOnHold").transitionName, drawnMove("WeInReview", "WeComplete").transitionName, drawnMove("WeInReview", "WeComplete").whoText]
+        drawn.errors.push(link("remove", "WeInTesting", "WeOnHold"))
+        drawn.removed = drawnMove("WeInTesting", "WeOnHold") == null
         // the last move out of a status that an item is in: told before and after it is taken out, and the item goes on
         const waiting_ = sys(() => {
             call("create#mantle.work.effort.WorkTypeFlow", { workEffortId: "IRON", purposeEnumId: "WepResearch", statusFlowId })
@@ -221,14 +229,18 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
                 ec.entity.find(entity).condition("statusFlowId", statusFlowId).deleteAll()
             ec.entity.find("moqui.basic.StatusItem").condition("statusId", statusId).deleteAll()
         })
-        return { leftBefore, statusId, last, goesOn, made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone: one("moqui.basic.StatusItem", { statusId: unused }) == null }
+        return { drawn, leftBefore, statusId, last, goesOn, made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone: one("moqui.basic.StatusItem", { statusId: unused }) == null }
     },
-    then({ leftBefore, statusId, last, goesOn, made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone }) {
+    then({ drawn, leftBefore, statusId, last, goesOn, made, statusFlowId, waiting, errors, stops, shown, form, statusForm, refused, joe, ended, offered, taken, kept, gone }) {
         made.errors == ""
         waiting == ""
         errors.filter((error) => error) == []
         stops == "No move leads out of: BOSS_TEST Waiting"
         shown.stopText == null
+        drawn.flow.managedBy == "mr-boss"
+        drawn.errors == ["", "", ""]
+        drawn.moves == ["Park", "Finish", "Quality Lead on the project, Reporter of the item"]
+        drawn.removed
         leftBefore == [`${statusId} Open items in BOSS_TEST Waiting: 1. With no move out of it each can go to any open status of the flow`]
         last.includes("BOSS_TEST Waiting to In Progress taken out. Open items in BOSS_TEST Waiting: 1.")
         goesOn == "WeInProgress"

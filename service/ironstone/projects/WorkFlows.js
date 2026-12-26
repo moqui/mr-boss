@@ -1,8 +1,9 @@
 // The status flows of work items that Projects' settings make and change (Settings › Workflows; ProjectServices.xml), and those that a
-// project may take. mr-mantle's WorkRules.js holds the items to them. The projects' own flows are those of WorkFlow; another app's (a
-// production run's, a work order's) is changed in the Tools app's Status Flows alone, and Default, which other work follows too,
-// by an administrator of Projects. Statuses and flows have no owner: every organization's projects use them, so only those who
-// change what all share change them (sharedRefusal). CC0 plus patent grant.
+// project may take. mr-mantle's WorkRules.js holds the items to them. The projects' own flows are those of WorkFlow. One that another
+// component keeps (StatusFlow.managedBy: a production run's, a work order's) is not changed here; one of the instance's own is changed
+// in the Tools app's Status Flows, and Default, which other work follows too, by an administrator of Projects. Statuses and flows have
+// no owner: every organization's projects use them, so only those who change what all share change them (sharedRefusal). CC0 plus patent
+// grant.
 const {find, one, blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const access = ec.resource.script("component://mr-mantle/service/mantle/Access.js")
 const rules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js")
@@ -48,7 +49,10 @@ function flowRefusal(statusFlowId) {
     if (statusFlowId === "Default")
         return access.areaAdmin("PROJECTS") ? null : L("Other work follows the Default flow too, so an administrator changes it")
     if (one(WORK_FLOW, {statusFlowId}) && !storedRows(MOVE, {statusFlowId}).some(move => move.userPermissionId)) return null
-    return L("Flow ${statusFlowId} is not one of the projects' own; an administrator changes it in Tools", {statusFlowId})
+    const component = one(FLOW, {statusFlowId})?.managedBy
+    return component
+        ? L("Flow ${statusFlowId} is not one of the projects' own; the component ${component} keeps it", {statusFlowId, component})
+        : L("Flow ${statusFlowId} is not one of the projects' own; an administrator changes it in Tools", {statusFlowId})
 }
 /* why the flow may not gain the move, or null: Default's moves are every work's, so one kept for a permission is not opened there */
 function moveRefusal(statusFlowId, statusId, toStatusId) {
@@ -306,7 +310,7 @@ const createFlow = ({description, fromFlowId}) =>
         if (!rules.isChoice(from) || (from !== "Default" && isEnded(one(WORK_FLOW, {statusFlowId: from})))) return refuse("${statusFlowId} is not a status flow that projects take", {statusFlowId: from})
         const name = named(description, otherFlows())
         if (!name) return {}
-        const {statusFlowId} = write("create#" + FLOW, {statusTypeId: "WorkEffort", description: name})
+        const {statusFlowId} = write("create#" + FLOW, {statusTypeId: "WorkEffort", description: name, managedBy: "mr-boss"})
         write("create#" + WORK_FLOW, {statusFlowId})
         const isWork = statusId => one(STATUS, {statusId})?.statusTypeId === "WorkEffort"
         const moves = storedRows(MOVE, {statusFlowId: from}).filter(
