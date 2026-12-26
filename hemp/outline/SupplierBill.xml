@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="service/ironstone/accounting/Payables.js"/>
     <section id="s3knu" title="Stages">
         <element id="etjqx" kind="button" label="Send for approval">
-            <response>those who may approve it hear of it, or whoever sent it is told that no one who works for the
-                organization may; it waits either way</response>
+            <response>those who may approve it hear of it, or whoever sent it is told that no one else who works for
+                the organization may; it waits either way</response>
             <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#requestApproval:post"/>

@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="approvalRequest?.notifiedCount">
                 <message type="success">Payment run ${paymentRunId} sent for approval</message>
                 <else>
-                    <message type="warning">No one was told: nobody who works for this organization may approve payment run ${paymentRunId}. Ask someone who may.</message>
+                    <message type="warning">No one was told: nobody else who works for this organization may approve payment run ${paymentRunId}. Ask someone who may.</message>
                 </else>
             </if>
         </actions>
