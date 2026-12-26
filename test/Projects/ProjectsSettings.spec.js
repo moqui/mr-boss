@@ -76,6 +76,7 @@ feature("the settings index and each page render for a manager; the team is deni
         pages.Workflows.output.includes("In Review")
         pages.Workflows.output.includes("Work statuses")
         pages.Workflows.output.includes("Workflows/linkMove")
+        pages.Workflows.output.includes("Workflows/Move")
         pages.Labels.output.includes("Services")
         pages.Templates.output.includes("Client web site")
         joe.status != 200 || joe.errors != "" || !joe.output.includes("Work item labels")

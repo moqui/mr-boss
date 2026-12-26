@@ -59,8 +59,8 @@ order, with an arrow for each move and the move's name beside it. Below the draw
 - **New flow** makes one with the moves of another. A project then chooses it in its Settings. **Offer no more** ends a flow:
   projects that have it keep it.
 - In the drawing, drag from the handle at a status's corner to another status to add a move, and click an arrow to rename or remove
-  it. A status with no move yet is there too, for its first one. With the keyboard, choose a status and press A for its arrows. Who may
-  make a move stays as it is there: set it in the list.
+  it, or to choose **Edit** and say who may make the move. Anyone who may change the item may make a move just drawn. A status with no
+  move yet is there too, for its first one. With the keyboard, choose a status and press A for its arrows.
 - **Add a move**, **Edit** and **Remove** change the moves in the list. **Who may** keeps a move for roles on the project (a quality lead) or
   on the item (its reporter, assignee or owner). The managers of the project may make every move of the flow. Others are not
   offered the move, and a commit or merge request of theirs does not make it. The flow itself holds for everybody. It limits the

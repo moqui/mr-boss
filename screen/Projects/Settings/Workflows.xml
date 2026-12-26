@@ -57,7 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="statusFlowId"/></default-response>
         <error-response url="."/>
     </transition>
-    <!-- an arrow of the drawing (view-lanes): linkAction is add, update for its name, or remove. Who may make the move stays as it is. -->
+    <!-- an arrow of the drawing (view-lanes): linkAction is add, update for its name, or remove. Who may make the move stays as it is, and
+        is in the arrow's Edit (Move.xml); a new one is made by anyone who may change the item, as one of Add a move is by default. -->
     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
     <transition name="linkMove" method="post">
         <service-call name="ironstone.projects.ProjectServices.store#FlowTransition" in-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId,
@@ -183,7 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <status-chip text="${description ?? ''}" color="${colorShown}"/></default-field></field>
                         <field name="placeText"><default-field title=""><display/></default-field></field>
                         <field name="moves" from="next.map((move) => move.label).join(', ')"><default-field title="Moves"><display/></default-field></field>
-                        <view-lanes card-title-field="description" card-fields="placeText" next-field="next" key-fields="statusId" link-transition="linkMove"
+                        <view-lanes card-title-field="description" card-fields="placeText" next-field="next" key-fields="statusId" link-transition="linkMove" link-screen="Move"
                                 link-parameter-name="toStatusId" link-label-name="transitionName" move-condition="!lockedText"/>
                     </form-list>
                     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
