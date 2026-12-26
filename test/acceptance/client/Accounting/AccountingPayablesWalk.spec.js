@@ -66,7 +66,7 @@ feature("AP uploads and holds a bill, the approver releases and approves it, and
         const billId = ap.evaluate(() => new URL(location.href).searchParams.get("recordId"))
         waitText(ap, reference)
         // the same supplier reference again is refused, naming the first bill
-        ap.allowProblems(/BILL_DUPLICATE|uploadBill/)
+        ap.allowProblems(/is already recorded as|uploadBill/)
         uploadBill(ap, reference)
         ap.waitFor(text => document.body.innerText.includes(text), {arg: "already recorded as " + billId})
 

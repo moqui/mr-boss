@@ -191,17 +191,6 @@ function denied(text) {
     const message = ec.l10n.localize(text)
     throw Object.assign(new Error(message), ec.message.errorMark("unauthorized"), reason ? {reason} : {})
 }
-// A page's action through its service, whose refusal its user reads in words: without the reason code ("Error: CODE: text" is
-// "text"), which is for callers. A field's own error keeps its place in the form.
-function callInWords(name, parameters) {
-    const out = ec.service.sync().name(name).parameters(parameters).call()
-    if (!ec.message.hasError() || Array.from(ec.message.validationErrors || []).length) return out
-    const texts = Array.from(ec.message.errors)
-    const errorClass = ec.message.errorClass()
-    ec.message.clearErrors()
-    for (const text of texts) ec.message.addError(String(text).replace(/^(Error: )?[A-Z][A-Z0-9_]+: /, ""), errorClass)
-    return out
-}
 // A screen's or a service's guard: refused (denied) unless granted.
 function guard(granted, text) {
     if (!granted) denied(text)
@@ -217,6 +206,5 @@ function guard(granted, text) {
     mayOpen,
     activeOrganizationRows,
     denied,
-    callInWords,
     guard
 })

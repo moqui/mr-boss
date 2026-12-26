@@ -62,7 +62,7 @@ feature("a backdated adjustment into a closed period is refused", {
         const page = pages["warehouse.adjust"]
         // the refusal is the expected notification of a refused transition, answered 400: a refusal, not a fault
         // (impl-warehouse F418, mr-moqui MD5-5)
-        page.allowProblems(/PERIOD_CLOSED/)
+        page.allowProblems(/fiscal period of 2024-06-15 is closed/)
         page.allowProblems(/400 Bad Request .*adjustStock/)
         const query =
             "facilityId=ZIRET_WH&productId=BOSS_WH_LOTTED&locationSeqId=01020301&lotId=BOSS_WH_LOT_A&mode=count&quantity=5" +
@@ -73,7 +73,7 @@ feature("a backdated adjustment into a closed period is refused", {
         page.settle()
         acceptConfirm(page)
         page.getByRole("button", {name: "Post adjustment"}).click()
-        waitForText(page, /PERIOD_CLOSED|fiscal period of 2024-06-15 is closed/)
+        waitForText(page, /fiscal period of 2024-06-15 is closed/)
     }
 })
 

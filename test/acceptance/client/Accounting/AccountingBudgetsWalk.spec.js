@@ -89,7 +89,7 @@ feature("a GL user starts a draft budget, adds an account, and revises the appro
 feature("an approver's over-budget bill is stopped, then approved over budget with a reason", {
     expect() {
         const approver = financePage("finance.approve")
-        approver.allowProblems(/BUDGET_EXCEEDED|approveBill/)
+        approver.allowProblems(/an override needs a reason|approveBill/)
         approver.goto("/qapps/Accounting/Payables/BillDetail?organizationPartyId=BOSS_ACCT_ORG&recordId=BOSS_ACCT_BILL_OVER")
             .status == 200
         confirmDialogs(approver)

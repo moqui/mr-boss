@@ -127,7 +127,7 @@ feature("the scheduler's drag of an operation to line B previews its conflict, a
         dropped.json.preview.conflictText.includes(run2.test)
         dropped.json.preview.canApply == false
         refused.json.failed == true
-        refused.json.messageInfos[0].message.includes("SCHEDULE_CONFLICT")
+        refused.json.reasonCodes == ["SCHEDULE_CONFLICT"]
         preview.json.preview.conflicts.length == 0
         preview.json.preview.canApply == true
         applied.json.result.resultCode == "SCHEDULED"
@@ -188,7 +188,7 @@ feature(
         },
         then(r) {
             r.override.json.failed == true
-            r.override.json.messageInfos[0].message.includes("OVERRIDE_NOT_PERMITTED")
+            r.override.json.reasonCodes == ["OVERRIDE_NOT_PERMITTED"]
             r.requested.json.result.resultCode == "REQUESTED"
             r.supervisorRead.json.schedule.requestList.some(row => row.canDecide && row.reason == "Rush for a customer")
             r.supervisorRead.json.schedule.canOverride == true
