@@ -594,7 +594,7 @@ choiceSources.purchaseOrders = {
             .find("mantle.order.OrderHeaderAndPart", {customerPartyId: organizationPartyId})
             .condition("statusId", "in", ["OrderApproved", "OrderSent", "OrderProcessing", "OrderCompleted"])
         if (parameters.partyId) query = query.condition("vendorPartyId", parameters.partyId)
-        return query.orderBy("-orderDate")
+        return query.orderBy("-placedDate,-orderId")
     },
     fields: ["orderId", "orderName"],
     value: row => row.orderId,
