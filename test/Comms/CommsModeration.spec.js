@@ -10,7 +10,7 @@ const S = 'mantle.public.SiteServices.',
     B = 'ironstone.comms.ModerationServices.'
 const op = () => ec.user.randomString(32)
 const party = {}
-let siteId, categoryId, rootId, reviewId
+let siteId, categoryId, rootId, reviewId, appeals
 function sys(work) {
     const old = ec.artifactExecution.disableAuthz()
     try {
@@ -191,6 +191,19 @@ feature(
             sys(() => ec.entity.find('mantle.forum.ForumPostState').condition('communicationEventId', ivys.postId).updateAll({statusId: 'FpsApproved'}))
             as('boss.mod.pat', () =>
                 run('mantle.forum.ModerationServices.flag#Post', {siteId, postId: ivys.postId, reason: 'Rude', operationId: op()}))
+            // two more of Pat's, refused and appealed; retention took the text of the second
+            appeals = ['Opening hours', 'Lost parcel'].map((title) => {
+                sys(() => ec.entity.find('mantle.forum.ForumMemberState').condition({ siteId, partyId: party.pat }).updateAll({ lastPostedDate: null }))
+                const {postId} = as('boss.mod.pat', () =>
+                    run(F + 'publish#Post', {siteId, contactListId: categoryId, title, body: '<p>Asked twice</p>', operationId: op()}))
+                const first = () => sys(() => Array.from(ec.entity.find('mantle.forum.ForumReviewItem').condition({ siteId, targetRecordId: postId }).list()))[0]
+                as('boss.mod.ivy', () => boss('decide#Review', {siteId, reviewId: first().forumReviewItemId,
+                    expectedRevision: Number(first().revision), decision: 'rejected', reason: 'Asked before'}))
+                const appeal = as('boss.mod.pat', () => run('mantle.forum.ModerationServices.appeal#Review',
+                    {siteId, reviewId: first().forumReviewItemId, reason: 'It is not', operationId: op()}))
+                return { postId, reviewId: appeal.reviewId }
+            })
+            sys(() => ec.entity.find('mantle.forum.ForumPostState').condition('communicationEventId', appeals[1].postId).updateAll({ textRemovedDate: at }))
             const scopes = as('boss.mod.ivy', () => boss('find#Scopes'))
             const menu = as('boss.mod.ivy', commsMenu)
             const scope = scopes.scopeList[0]?.key
@@ -254,6 +267,9 @@ feature(
                     r.targetId === rootId && r.title === 'First question here',
             )
             !page.broken && page.output.includes('First question here')
+            // an appeal waits in the queue; the item opened is none
+            page.output.includes('Approving an appeal shows its post again.')
+            !detail.output.includes('Approving the appeal')
             queue.some((r) => r.targetId === ivys.postId && r.ownPost && r.stateText.includes('decides on it'))
             page.output.includes('This is your own post')
             page.output.includes(dates.queued)
@@ -270,6 +286,32 @@ feature(
         },
     },
 )
+feature('several appeals approved at once show their posts again, and one that cannot come back is named with the reason', {
+    when() {
+        const out = as('boss.mod.ivy', () => {
+            const decided = ec.screen.makeTest().rootScreen(webroot).render('apps/Comms/Moderation/Queue/decideReviews', {
+                scope: siteId + '|' + categoryId,
+                // and one that is not there
+                selectedReviewIds: appeals.map((row) => row.reviewId).concat('NO_REVIEW').join(','),
+                decision: 'approved',
+                reason: 'Fine',
+            }, 'post')
+            const said = Array.from(ec.message.messages || []).map(String)
+            ec.message.clearAll()
+            return { errors: Array.from(decided.errorMessages || []).join(' | '), said }
+        })
+        const statusOf = (row) => sys(() => ec.entity.find('mantle.forum.ForumPostState').condition('communicationEventId', row.postId).one().statusId)
+        return { ...out, states: appeals.map(statusOf) }
+    },
+    then({ errors, said, states }) {
+        errors === ''
+        said.some((text) => text.includes('1 decided, 2 not changed'))
+        said.some((text) => text.startsWith('NO_REVIEW: '))
+        said.some((text) => text.startsWith('Lost parcel: ') && text.includes('Retention removed'))
+        !said.some((text) => text.includes('Opening hours'))
+        states == ['FpsApproved', 'FpsRejected']
+    },
+})
 feature(
     'an internal user who moderates nothing, and a public moderator, have no Comms moderation',
     {
