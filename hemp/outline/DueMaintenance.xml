@@ -48,8 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e8iky" kind="form" label="Resolve">
             <interaction>for a plan by the calendar: two or more dates missed made up for by one work order, or the
                 next one skipped, with the reason</interaction>
-            <response>for planners and supervisors; the reason is kept with the plan. A date whose work order is
-                open is not skipped: the work order shows in place of the form</response>
+            <response>for planners and supervisors; the reason is kept with the plan. The next date is not
+                skipped while its work order is open: with two or more dates missed that work order may make up for them
+                all, otherwise it shows in place of the form</response>
             <link type="designs" ref="mr-mantle:story/PlanMaintenance#ateu1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#DecideDue"/>
         </element>

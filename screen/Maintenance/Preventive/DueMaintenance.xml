@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     list and a calendar of the dated obligations (a meter's are not placed), each titled overdue, due or forecast. For a planner or
     supervisor: GenerateWork (the preview of every row of the page, then one confirmed generation, a result per plan, through
     generate#MaintenanceWorkOrders), Generate on one row, the selection generated, and ResolveDue on a row: coalesce a calendar
-    plan's missed due dates (two or more) into one catch-up or skip its next due date, with a reason (reconcile#MaintenanceSchedule), or, for a
+    plan's missed due dates (two or more) into one catch-up or skip its next due date, unless that one's work order is open, with a
+    reason (reconcile#MaintenanceSchedule), or, for a
     resource administrator, record a meter's reading (record#MaintenanceMeter). The list says when it stops at its cap. No cost. P19: the list exports CSV
     (Admin's Exports lists it as maintenanceDueList, route maintenanceDue) and a dated row offers its next due as .ics (dueCalendarFile). -->
 <!-- hemp: mr-boss:outline/DueMaintenance -->
@@ -231,7 +232,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="ResolveCalendar" condition="!meter">
                                     <widgets>
                                         <label text="${missedCount} due dates passed without a completion. Coalesce them into one catch-up (late for each), or skip the next due date ${nextText}; either keeps its reason."
-                                                type="p" style="text-caption" condition="missedCount &gt; 1"/>
+                                                type="p" style="text-caption" condition="missedCount &gt; 1 &amp;&amp; !openWorkForDue"/>
+                                        <label text="${missedCount} due dates passed without a completion, and work order ${openWorkEffortId} is open for ${nextText}. Coalesce them into one catch-up, done by that work order (late for each); the reason is kept."
+                                                type="p" style="text-caption" condition="missedCount &gt; 1 &amp;&amp; openWorkForDue"/>
                                         <label text="Skip the due date ${nextText}: the plan goes on to the one after it, and the reason is kept."
                                                 type="p" style="text-caption" condition="missedCount &lt; 2 &amp;&amp; !openWorkForDue"/>
                                         <section name="WorkOpenForDue" condition="missedCount &lt; 2 &amp;&amp; openWorkForDue"><widgets>
@@ -245,8 +248,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                     decision:(missedCount &gt; 1 ? 'coalesce' : 'skip')}">
                                                 <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
                                                 <field name="decision">
-                                                    <!-- a catch-up is of two missed due dates or more -->
-                                                    <conditional-field title="Decision" condition="missedCount &gt; 1">
+                                                    <!-- a catch-up is of two missed due dates or more; the next one is skipped only when its work order is not open -->
+                                                    <conditional-field title="Decision" condition="missedCount &gt; 1 &amp;&amp; !openWorkForDue">
                                                         <radio><option key="coalesce" text="Coalesce the missed due dates into one catch-up"/>
                                                             <option key="skip" text="Skip the next due date"/></radio>
                                                     </conditional-field>
