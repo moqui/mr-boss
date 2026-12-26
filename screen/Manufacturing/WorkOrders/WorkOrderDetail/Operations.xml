@@ -42,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
         </if>
         <set field="operationRows" from="(operationsFound?.operationRows || []).map((row) =&gt; Object.assign({}, row, {
+                workCenterName: row.workCenterName || (row.workCenterNotNeeded ? ec.l10n.localize('Needs no work center') : ''),
                 readyColor: row.ready ? 'positive' : (row.readinessText === 'Done' ? 'teal' : 'warning'),
                 selected: !!selectedOperationId &amp;&amp; row.workEffortId === selectedOperationId,
                 canReschedule: !!manufacturing.capabilities.schedule &amp;&amp; !!row.workEffortId &amp;&amp; !row.actualStartDate
@@ -50,11 +51,11 @@ along with this software (see the LICENSE.md file). If not, see
                     moveStart: row.estimatedStartDate ? ec.l10n.format(row.estimatedStartDate, 'yyyy-MM-dd HH:mm') : null}}))"/>
         <set field="routed" from="!!operationsFound?.routed"/>
         <set field="draftOperations" from="!!operationsFound?.draft"/>
-        <!-- those of a routing, still to start, that neither its release nor a scheduler gave a work center; none of an order that
-            is over, whose cancelled operations leave its routing's here -->
+        <!-- those of a routing, still to start, that neither its release nor a scheduler gave a work center, and of which that
+            release, an older one, does not say that they need none; none of an order that is over -->
         <set field="withoutCenter" from="['WeComplete', 'WeClosed', 'WeCancelled'].includes(operationsFound?.statusId) ? ''
                 : operationRows.filter(row =&gt; row.routingOperationWorkEffortId
-                &amp;&amp; !row.workCenterFacilityId &amp;&amp; !row.actualStartDate
+                &amp;&amp; !row.workCenterFacilityId &amp;&amp; !row.workCenterNotNeeded &amp;&amp; !row.actualStartDate
                 &amp;&amp; !['WeInProgress', 'WeComplete', 'WeClosed', 'WeCancelled'].includes(row.statusId))
                 .map(row =&gt; row.workEffortName).join(', ')"/>
     </actions>

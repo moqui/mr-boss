@@ -126,7 +126,8 @@ feature("routing resource summaries distinguish current drafts from retained rel
                 workEffortName: "Resource readback", changeReason: "Resource readback fixture"}).routing.workEffortId
             const op = call(R + "store#RoutingOperation", {workEffortId: resourceRoutingId,
                 workEffortName: "Resource operation", timeUomId: "TF_min", methodBatchQuantity: 1,
-                methodQuantityUomId: "OTH_ea", changeReason: "Resource operation fixture"}).operationWorkEffortId
+                methodQuantityUomId: "OTH_ea", methodWorkCenterId: "BOSS_MFG_LINE_A",
+                changeReason: "Resource operation fixture"}).operationWorkEffortId
             call(R + "store#RoutingResource", {operationWorkEffortId: op, assetProductId,
                 estimatedQuantity: 2, estimatedDuration: 30, changeReason: "Released equipment requirement"})
             call(R + "store#RoutingResource", {operationWorkEffortId: op, skillTypeEnumId,

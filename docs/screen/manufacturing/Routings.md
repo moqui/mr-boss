@@ -16,8 +16,8 @@ every value. On a phone and in the terminal the operations are one list, each wi
 - **A dotted arrow** is the sequence only. It is drawn when no operation of the routing names a predecessor. The schedule then
   holds none back for another, so give predecessors where the order matters.
 
-A card shows the labor and machine time, the batch where it is more than one, and the equipment and skills. Times are left
-out for those who may not see standard costs.
+A card shows the labor and machine time, the batch where it is more than one, the equipment and skills, and whether the
+operation needs no work center. Times are left out for those who may not see standard costs.
 
 ### Changing operations
 
@@ -39,6 +39,11 @@ The forms ask for a reason of their own. Then:
 **Edit standards** opens the form with everything else: times, batch, instruction, predecessors, and **Removal proposal** to
 leave the operation out of the next release.
 
+Every operation needs a work center, or a tick at **Needs no work center**. Tick that for work a supplier does, or waiting: a
+work order's operation then stays off the schedule. It is one or the other, so take the work center away before you tick it.
+On the lanes, a work center takes the tick away. The lane **No work center** does not set it, since nobody has said yet that
+the operation needs none. An operation template and an import from CSV (`workCenterNotNeeded`, `Y` or `N`) have the same.
+
 An operation as released does not move until its standards are staged. While a release waits for approval nothing moves on
 the lanes. A change in an operation's form is still taken: it ends the request, and you ask for the release again. If someone
 else changed the routing after you opened it, your change is refused and the lanes show what is stored.
@@ -49,6 +54,9 @@ else changed the routing after you opened it, your change is refused and the lan
 date. The one who wrote or asked for it does not release it, unless the organization allows that.
 
 A work order runs only where its release says: at the operation's work center or an alternate of it. A draft changes no
-released order. Both forms name the operations without a work center. That is right for work a supplier does. Give the others
-one, or a scheduler has to choose it on each work order, with **Reschedule** on its Operations. Until then the operation is not
-on the schedule. A released order takes a later release with an amendment, under its Changes.
+released order. A release is refused while an operation has neither a work center nor the tick at **Needs no work center**.
+Both forms name these operations before, and **Validate routing** does too.
+
+A released order takes a later release with an amendment, under its Changes. Where that release says that an operation needs no
+work center, the amendment takes away the one it had, and the preview says so. A scheduler can still choose one on a work order,
+with **Reschedule** on its Operations, when work that a supplier did is done in house.

@@ -53,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="methodBatchQuantity" type="BigDecimal"/>
             <parameter name="methodQuantityUomId" type="String"/>
             <parameter name="methodWorkCenterId" type="String"/>
+            <parameter name="methodWorkCenterNotNeeded" type="String"/>
             <parameter name="methodPredecessorIds" type="String"/>
             <parameter name="methodRemoved" type="String"/>
             <parameter name="assetProductId" type="String"/>
@@ -239,8 +240,9 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters>
             <parameter name="standardTimesShown" type="Boolean"/>
             <parameter name="nextOperationRows" type="List"><description>The operations as the next release would have them,
-                with what the lanes draw of each: laneId, previous (the arrows to it), laborText, machineText, batchText and
-                stateText. releasedOperationRows have the same.</description></parameter>
+                with what the lanes draw of each: laneId, previous (the arrows to it), laborText, machineText, batchText,
+                stateText and notNeededText (Yes where it needs no work center). releasedOperationRows have the
+                same.</description></parameter>
             <parameter name="releasedLanes" type="List"/>
             <parameter name="nextLanes" type="List"><description>The work centers in use, and every one where the operations may
                 be placed; _NONE_ is the lane of none</description></parameter>

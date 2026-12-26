@@ -168,7 +168,11 @@ function templateList(p) {
     )
     const shown = row =>
         Object.assign({}, row, {
-            centerText: row.methodWorkCenterId ? centers.get(row.methodWorkCenterId) || row.methodWorkCenterId : "",
+            centerText: row.methodWorkCenterId
+                ? centers.get(row.methodWorkCenterId) || row.methodWorkCenterId
+                : row.methodWorkCenterNotNeeded === "Y"
+                  ? ec.l10n.localize("Needs no work center")
+                  : "",
             instructionText: row.instruction
                 ? (row.instruction.description || "Instruction") +
                   " · from " +

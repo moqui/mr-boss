@@ -35,6 +35,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                         in-map="{recordType:'routing', recordId:workEffortId, capability:'methodEdit'}"/>
             </if>
+            <!-- a box that is not ticked posts nothing, so the form says that it had the box -->
+            <if condition="centerNeedAsked">
+                <set field="methodWorkCenterNotNeeded" from="methodWorkCenterNotNeeded === 'Y' ? 'Y' : 'N'"/>
+            </if>
             <service-call name="mantle.work.RoutingServices.store#OperationTemplate" in-map="context" out-map="stored"/>
             <set field="workEffortId" from="stored?.template?.workEffortId || workEffortId"/>
         </actions>
@@ -157,6 +161,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 </drop-down>
                             </default-field>
                         </field>
+                        <field name="centerNeedAsked" from="'Y'"><default-field><hidden/></default-field></field>
+                        <field name="methodWorkCenterNotNeeded">
+                            <default-field title=" " tooltip="For work a supplier does, or waiting. A work order's operation then stays off the schedule.">
+                                <check><option key="Y" text="Needs no work center"/></check>
+                            </default-field>
+                        </field>
                         <field name="methodRequiredEvidence">
                             <default-field title="Required evidence" tooltip="What the operator records to complete it">
                                 <text-line size="40"/>
@@ -184,6 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-row>
                                 <field-ref name="workEffortName"/>
                                 <field-ref name="methodWorkCenterId"/>
+                                <field-ref name="methodWorkCenterNotNeeded"/>
                             </field-row>
                             <field-ref name="description"/>
                             <field-row>
