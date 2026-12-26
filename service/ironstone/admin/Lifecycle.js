@@ -181,8 +181,9 @@ function findOwnedResources(p) {
 // What userId owns, for the steps of a separation, a fixed term's end or a hand-over. The owners answer the user or a holder of their
 // permission, never nobody, so the system asks in the login of one of askUserIds (the organization's identity operators, then ADMIN's
 // members): each owner the first of them who holds its permission, and the next when that one gets no answer, as an operator who does
-// not administer whom the leaver works for gets none of the assignments. Only the lookups run there: nothing is written or told, and
-// the log says it was the system that asked. Refused for a user.
+// not administer whom the leaver works for gets none of the assignments. They answer for every organization of theirs, whichever they
+// have chosen to work in. Only the lookups run there: nothing is written or told, and the log says it was the system that asked.
+// Refused for a user.
 function findLeaverResources(p) {
     if (ec.user.userId || !ec.artifactExecution.authzDisabled())
         denied("SYSTEM_ONLY", ec.l10n.localize("What a leaver owns is looked up by the system"))
@@ -199,7 +200,11 @@ function findLeaverResources(p) {
         try {
             lib.inLogin(
                 askUserId,
-                () => inUsersArea(() => theirs.forEach(row => answer(row, askUserId))),
+                () => {
+                    // of every organization of theirs: the one they have chosen to work in would leave out things without a word
+                    ec.user.context.queuedActiveOrgId = ""
+                    inUsersArea(() => theirs.forEach(row => answer(row, askUserId)))
+                },
                 () => null
             )
         } catch (error) {

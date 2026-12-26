@@ -7,8 +7,9 @@
 // operator reads and moves then: for 90 days, and only the kind a step waits for. Of a fixed term that ended while the person works on
 // for Services, Retail's own things alone are handed on, and Retail's HR reads their kinds beside the employment. A third organization's
 // operator, who administers no other, hands on what is theirs, and then the hand-over is done; ADMIN answers for the assignments, and
-// for Services, which has no identity operator. The rules of the steps
-// (a date changed, withdrawn, a rehire, a second organization, a disable) are Mantle's EmploymentLeaverThings. Run: ./moq test mr-boss --spec PeopleLeaverThings
+// for Services, which has no identity operator; whoever is asked answers for all of their organizations. The rules of the steps (a date
+// changed, withdrawn, a rehire, a second organization, a disable) are Mantle's EmploymentLeaverThings.
+// Run: ./moq test mr-boss --spec PeopleLeaverThings
 const people = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
 const admin = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke} = admin
@@ -96,6 +97,19 @@ const operationsOf = ({userId}) =>
         text: [row.kindEnumId, row.statusId, steps(row.userLifecycleOperationId).join()].join("|")
     }))
 const at = (who, organizationPartyId) => operationsOf(who).filter(row => row.organizationPartyId === organizationPartyId)
+const text = (who, organizationPartyId) =>
+    at(who, organizationPartyId)
+        .map(row => row.text)
+        .join(" + ")
+// a separation from the organization, its access end asked for, and the next day's job
+const separatedFrom = (who, organizationPartyId) => {
+    const employmentChangeId = separate(who, organizationPartyId)
+    system(() => invoke("mantle.party.IdentityServices.request#AccessEnd", {employmentChangeId}))
+    daily(who)
+}
+// a third organization and its identity operator
+let third
+let thirdOperator
 let operatorId
 let custodyId
 let leaver
@@ -386,34 +400,25 @@ feature(
     "a third organization's hand-over is done once its calendar is handed on; where no operator reads the assignments of a person who works for others too, ADMIN is asked",
     {
         when() {
-            const third = "PPLT" + run
-            const text = (who, organizationPartyId) =>
-                at(who, organizationPartyId)
-                    .map(row => row.text)
-                    .join(" + ")
+            third = "PPLT" + run
             // an organization with an operator of its own, who administers no other, and a colleague
             system(() => {
                 make("mantle.party.Party", {partyId: third, partyTypeEnumId: "PtyOrganization", ownerPartyId: third})
                 make("mantle.party.Organization", {partyId: third, organizationName: "Riverside Trust " + run})
                 make("mantle.party.PartyRole", {partyId: third, roleTypeId: "OrgInternal"})
             })
-            const operator = personAt("Orla", [third])
+            thirdOperator = personAt("Orla", [third])
             const colleague = personAt("Hugo", [third])
             for (const userGroupId of ["BOSS_ADMIN", "BOSS_ADMIN_IDENTITY"])
-                make("moqui.security.UserGroupMember", {userGroupId, userId: operator.userId, fromDate: 0})
+                make("moqui.security.UserGroupMember", {userGroupId, userId: thirdOperator.userId, fromDate: 0})
             // the demo users' password, as asUser signs in with
             system(() =>
                 invoke("update#moqui.security.UserAccount", {
-                    userId: operator.userId,
+                    userId: thirdOperator.userId,
                     currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394",
                     passwordHashType: "SHA"
                 })
             )
-            const separatedFrom = (who, organizationPartyId) => {
-                const employmentChangeId = separate(who, organizationPartyId)
-                system(() => invoke("mantle.party.IdentityServices.request#AccessEnd", {employmentChangeId}))
-                daily(who)
-            }
             const out = {}
 
             const una = personAt("Una", [ids.organizationId])
@@ -421,7 +426,7 @@ feature(
             separatedFrom(una, ids.organizationId)
             out.third = text(una, third)
             const [{operationId: thirdId}] = at(una, third)
-            asUser(operator.username, () =>
+            asUser(thirdOperator.username, () =>
                 invoke(L + "transfer#OwnedResource", {
                     operationId: thirdId,
                     stepSeqId: step(thirdId, "commons.calendars").stepSeqId,
@@ -430,7 +435,7 @@ feature(
             )
             daily(una)
             out.handedOn = text(una, third)
-            out.told = rows("moqui.security.user.NotificationMessageUser", {userId: operator.userId})
+            out.told = rows("moqui.security.user.NotificationMessageUser", {userId: thirdOperator.userId})
                 .map(row => one("moqui.security.user.NotificationMessage", {notificationMessageId: row.notificationMessageId}))
                 .filter(row => row.topic === "IdentityOperatorRequest" && row.messageJson.includes(thirdId)).length
 
@@ -467,6 +472,45 @@ feature(
         }
     }
 )
+
+feature("whoever is asked answers for each of their organizations, also when they have chosen another one to work in", {
+    when() {
+        // the members of ADMIN, who answer for Services, and the third organization's operator, who works for Retail too
+        make("mantle.party.PartyRelationship", {
+            relationshipTypeEnumId: "PrtAgent",
+            fromPartyId: thirdOperator.partyId,
+            toPartyId: ids.organizationId,
+            toRoleTypeId: "OrgInternal",
+            fromDate: 0
+        })
+        const members = rows("moqui.security.UserGroupMember", {userGroupId: "ADMIN"}).map(row => row.userId)
+        const choice = userId => ({userId, preferenceKey: "ACTIVE_ORGANIZATION"})
+        const choosers = Array.from(new Set(members.concat(thirdOperator.userId)))
+        const before = choosers.flatMap(userId => rows("moqui.security.UserPreference", choice(userId)).map(row => row.getMap()))
+        const forget = () =>
+            system(() =>
+                choosers.forEach(userId => ec.entity.find("moqui.security.UserPreference").condition(choice(userId)).deleteAll())
+            )
+        forget()
+        try {
+            for (const userId of choosers)
+                make("moqui.security.UserPreference", {...choice(userId), preferenceValue: ids.organizationId})
+            const [kim, ola] = [personAt("Kim", [ids.otherOrganizationId]), personAt("Ola", [third])]
+            managed(kim, ids.otherOrganizationId, "Bus plan")
+            separatedFrom(kim, ids.otherOrganizationId)
+            managed(ola, third, "Boat plan")
+            separatedFrom(ola, third)
+            return {ofAdmin: text(kim, ids.otherOrganizationId), ofOperator: text(ola, third)}
+        } finally {
+            forget()
+            for (const fields of before) make("moqui.security.UserPreference", fields)
+        }
+    },
+    then({ofAdmin, ofOperator}) {
+        ofAdmin === "UlkOrgRemoval|UlopAttention|transfer commons.calendars Waiting"
+        ofOperator === ofAdmin
+    }
+})
 
 feature("the owners are asked for a separation by the system alone: an operator who calls it is refused", {
     when() {
