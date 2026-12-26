@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="placeStep" method="post">
         <service-call name="ironstone.insights.FlowMapServices.store#MapStep" out-map="saved" in-map="{definitionId:definitionId,
                 expectedVersion:expectedVersion, stepId:stepId, move:'place', laneId:laneId, previousStepId:previousSiblingId}"/>
-        <actions><if condition="!saved.applied"><script>ec.message.addError(saved.reason)</script></if></actions>
+        <actions><if condition="saved?.reason"><script>ec.message.addError(saved.reason)</script></if></actions>
         <default-response url="."><parameter name="definitionId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/FlowMapEditor#ew4mp -->
@@ -84,14 +84,14 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.insights.FlowMapServices.store#MapStep" out-map="saved" in-map="{definitionId:definitionId,
                 expectedVersion:expectedVersion, stepId:stepId, linkAction:linkAction, nextStepId:nextStepId,
                 nextCondition:nextCondition}"/>
-        <actions><if condition="!saved.applied"><script>ec.message.addError(saved.reason)</script></if></actions>
+        <actions><if condition="saved?.reason"><script>ec.message.addError(saved.reason)</script></if></actions>
         <default-response url="."><parameter name="definitionId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/FlowMapEditor#ew4mp -->
     <transition name="createStep" method="post">
         <service-call name="ironstone.insights.FlowMapServices.store#MapStep" out-map="saved" in-map="{definitionId:definitionId,
                 expectedVersion:expectedVersion, title:title, move:'place', laneId:laneId, previousStepId:previousSiblingId}"/>
-        <actions><if condition="!saved.applied"><script>ec.message.addError(saved.reason)</script></if></actions>
+        <actions><if condition="saved?.reason"><script>ec.message.addError(saved.reason)</script></if></actions>
         <default-response url="."><parameter name="definitionId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/FlowMapEditor#esiz1 -->

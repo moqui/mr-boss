@@ -1110,32 +1110,33 @@ function storeDefaultMap(p) {
 // editors, after editor() here. A map made from one is a copy: it keeps where it came from and what was read (sourceStory), and
 // nothing reads the file for it again.
 const H = "org.moqui.hemp.StoryServices."
-// Text as it is shown, cut at a word when it is longer than max.
+// Text as it is shown, cut when it is longer than max: at a word, or at a character where no space is near the end (a text in
+// Chinese or Japanese), never inside a character that takes two places.
 function cut(value, max) {
     const whole = shown(value, 100000)
     if (whole.length <= max) return whole
-    const head = whole.slice(0, max - 1)
-    const at = whole[max - 1] === " " ? head.length : head.lastIndexOf(" ")
-    return (at > 0 ? head.slice(0, at) : head).replace(/[\s,;:.(-]+$/, "") + "…"
+    let head = whole.slice(0, max - 1)
+    if (/[\uD800-\uDBFF]$/.test(head)) head = head.slice(0, -1)
+    const at = whole[head.length] === " " ? head.length : head.lastIndexOf(" ")
+    return (at > Math.max(0, max - 30) ? head.slice(0, at) : head).replace(/[\s,;:.(，、；：。（-]+$/, "") + "…"
 }
 const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 // Why a story makes no map, from its counts, or null: a map's own limits.
 function storyRefusal(story) {
     if (!story.stepCount) return {code: "STORY_EMPTY", text: ec.l10n.localize("This story has no step yet.")}
     if (story.laneCount <= limits.lanes && story.stepCount <= limits.steps) return null
-    return {
-        code: "STORY_TOO_LARGE",
-        text: ec.resource.expand(
-            "This story has ${laneCount} lanes and ${stepCount} steps; a map has at most ${maxLanes} lanes and ${maxSteps} steps. Choose one of its detailed stories.",
-            "",
-            {laneCount: story.laneCount, stepCount: story.stepCount, maxLanes: limits.lanes, maxSteps: limits.steps}
-        )
-    }
+    const size = ec.resource.expand(
+        "This story is too large for a map. Lanes: ${laneCount} (at most ${maxLanes}). Steps: ${stepCount} (at most ${maxSteps}).",
+        "",
+        {laneCount: story.laneCount, stepCount: story.stepCount, maxLanes: limits.lanes, maxSteps: limits.steps}
+    )
+    const detailed = (story.steps || []).some(step => step.detail && step.detail.loaded)
+    return {code: "STORY_TOO_LARGE", text: detailed ? size + " " + ec.l10n.localize("Choose one of its detailed stories.") : size}
 }
 // A story's lanes and steps as a map's: a lane for each actor who comes first in a step, a step for each activity in the order of
 // the story with its action as its name and the whole sentence as its description, which also says a time flow's period and which
 // story tells a high-level step in detail. Each arrow is written, and ends on each last step, so none is drawn that the story does
-// not have; the way into an alternate flow has the condition of its first step.
+// not have; the way into an alternate flow has the condition of its first step, or says that it is one.
 function storyAsMap(story) {
     const laneIds = new Map()
     const lanes = story.lanes.map((lane, index) => {
@@ -1153,10 +1154,10 @@ function storyAsMap(story) {
     const byKey = new Map(story.steps.map(step => [step.stepId, step]))
     const steps = story.steps.map((step, index) => {
         const more = [
-            step.period ? ec.resource.expand("Period: ${period}.", "", {period: step.period}) : "",
+            step.period ? ec.resource.expand("Period: ${period}.", "", {period: cut(step.period, limits.title)}) : "",
             step.detail
                 ? ec.resource.expand("In detail: the process story ${title} (${component}).", "", {
-                      title: step.detail.title,
+                      title: cut(step.detail.title, 200),
                       component: step.detail.component
                   })
                 : ""
@@ -1170,12 +1171,13 @@ function storyAsMap(story) {
             next.push(stepId)
             const target = byKey.get(lead.key)
             // into an alternate flow, not back from one
-            if (lead.alternate && target.alternate && target.condition) conditions[stepId] = cut(target.condition, limits.title)
+            if (lead.alternate && target.alternate)
+                conditions[stepId] = cut(target.condition, limits.title) || ec.l10n.localize("Alternate flow")
         }
         return {
             stepId: stepIds.get(step.stepId),
             laneId: laneIds.get(step.laneId),
-            title: capital(cut(step.action || step.sentence || step.stepId, limits.title)),
+            title: cut(capital(step.action || step.sentence || step.stepId), limits.title),
             description: [cut(step.sentence, limits.description - more.length - 1), more].filter(Boolean).join(" "),
             sequenceNum: index + 1,
             next,
@@ -1186,8 +1188,17 @@ function storyAsMap(story) {
     return {lanes, steps}
 }
 const readStory = p => apart(H + "get#Story", {component: String(p.component ?? ""), story: String(p.story ?? "")})
+// The components that hold no business application, by the directory of their set (runtime/components/components.xml): the
+// framework's own, those for development and those for tests.
+const frameworkSets = ["base", "dev", "test"]
+function frameworkComponents() {
+    const locations = ec.factory.getComponentBaseLocations() || {}
+    const setOf = name => String(locations[name]).split(/[\\/]+/).filter(Boolean).at(-2)
+    return new Set(Object.keys(locations).filter(name => frameworkSets.includes(setOf(name))))
+}
 // find#ProcessStories: the stories to choose from, by title, one page of them; each with its counts and whether a map can be made
-// of it, and one that cannot be read with why. emptyText says why there is none.
+// of it, and one that cannot be read with why. Those of the framework's components are listed when asked for (includeFramework,
+// or one of them as component), else leftOutText counts those the find left out. emptyText says why there is none.
 function findStories(p) {
     editor()
     let found
@@ -1198,6 +1209,8 @@ function findStories(p) {
         if (!code) throw error
         return Object.assign(lib.pageList([], p, "stories"), {
             components: [],
+            leftOutCount: 0,
+            leftOutText: "",
             emptyText: String(error.message).replace(/^(Error:\s*)?[A-Z][A-Z0-9_]+:\s*/, "")
         })
     }
@@ -1205,9 +1218,14 @@ function findStories(p) {
     const text = String(p.text || "")
         .trim()
         .toLowerCase()
-    const listed = all
+    const framework = frameworkComponents()
+    const offered = story => p.includeFramework === true || !framework.has(story.component) || story.component === p.component
+    const matching = all
         .filter(story => blank(p.component) || story.component === p.component)
         .filter(story => !text || String(story.title).toLowerCase().includes(text))
+    const leftOutCount = matching.filter(story => !offered(story)).length
+    const listed = matching
+        .filter(offered)
         .sort((a, b) => a.title.localeCompare(b.title) || a.component.localeCompare(b.component))
         .map(story => {
             const refused = story.problem ? null : storyRefusal(story)
@@ -1229,7 +1247,17 @@ function findStories(p) {
             }
         })
     return Object.assign(lib.pageList(listed, p, "stories"), {
-        components: [...new Set(all.map(story => story.component))].sort().map(value => ({value, label: value})),
+        components: [...new Set(all.filter(offered).map(story => story.component))].sort().map(value => ({value, label: value})),
+        leftOutCount,
+        leftOutText: !leftOutCount
+            ? ""
+            : ec.resource.expand(
+                  text
+                      ? "Matching stories of the framework and development components, not listed: ${count}."
+                      : "Stories of the framework and development components, not listed: ${count}.",
+                  "",
+                  {count: leftOutCount}
+              ),
         emptyText: listed.length
             ? ""
             : all.length
@@ -1243,12 +1271,15 @@ function findStories(p) {
 }
 // get#ProcessStory: a story as the map it makes, to look at before making it, with the choices the map needs; or why it makes none
 // and the detailed stories to choose from.
-const getStory = p => insights.answering(p, () => storyPreview(p))
+// A refusal has no story: without the null the answer would have the name asked for, a parameter of the same name.
+const getStory = p => Object.assign({story: null}, insights.answering(p, () => storyPreview(p)))
 function storyPreview(p) {
     const userScope = editor()
     const story = readStory(p)
     const refused = storyRefusal(story)
     const {lanes, steps} = refused ? {lanes: [], steps: []} : storyAsMap(story)
+    // what a save would refuse is said here, before the map is made
+    const problem = refused ? null : checkBody({kind: KIND, lanes, steps}, {}).problems[0]
     const laneTitles = new Map(lanes.map(lane => [lane.laneId, lane.title]))
     const titles = new Map(steps.map(step => [step.stepId, step.title]))
     const detailOf = step => (step.detail ? Object.assign({}, step.detail, {title: shown(step.detail.title, 200)}) : null)
@@ -1265,8 +1296,8 @@ function storyPreview(p) {
             hash: story.hash,
             stepCount: story.stepCount,
             laneCount: story.laneCount,
-            ready: !refused,
-            refusalText: refused ? refused.text : ""
+            ready: !refused && !problem,
+            refusalText: refused ? refused.text : problem ? problem.message : ""
         },
         lanes,
         steps: steps.map((step, index) => {

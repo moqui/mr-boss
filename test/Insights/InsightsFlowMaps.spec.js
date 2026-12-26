@@ -6,9 +6,10 @@
 // step as information, with no link, nothing run and the markup as text (FlowMap's one qvt render, its XML widgets); a link and a count are answered only
 // to a viewer who reads their owner's list; a step is moved to a place and given or relieved of an arrow at the version read,
 // one version each, within the map's limits and on the editor's own map alone (with FlowMapEditor's one qvt render); and a step's procedure is a Knowledge page its viewer reads, ProcessStory serving
-// Knowledge only to a user whose own grants open it (on the demo's Returns policy page); an arrow keeps its condition; a flow
-// editor makes a map from a process story (mr-boss' own, by its name, with NewFromStory's one qvt render), and none from one over
-// a map's limits. The "usable when" scenario is the acceptance InsightsFlowMapsUsable.
+// Knowledge only to a user whose own grants open it (on the demo's Returns policy page); an arrow keeps its condition; a text
+// with a "<" is stored and shown as written; a flow editor makes a map from a process story (mr-boss' own, by its name, with
+// NewFromStory's one qvt render), and none from one over a map's limits; and the stories of the framework's components are
+// listed when asked for. The "usable when" scenario is the acceptance InsightsFlowMapsUsable.
 // Run: ./moq test mr-boss --spec InsightsFlowMaps
 const lib = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page, screenRefusal} = lib
@@ -272,8 +273,8 @@ feature("a map saved through Tools with an unregistered target renders that step
         const body = {
             kind: "flowmap",
             organizationPartyId: ids.organizationId,
-            description: "Saved outside ${ec.user.username} Insights",
-            lanes: [{laneId: "lane", title: "Spec lane", sequenceNum: 1}],
+            description: "Saved outside ${ec.user.username} Insights, for stock < 10",
+            lanes: [{laneId: "lane", title: "Spec lane < 10", sequenceNum: 1}],
             steps: [
                 {
                     stepId: "rogue",
@@ -327,7 +328,9 @@ feature("a map saved through Tools with an unregistered target renders that step
         rendered.status == 200
         rendered.errors.join(" | ") == ""
         rendered.output.includes("Spec tools map")
-        rendered.output.includes("Spec lane")
+        // a text with a "<" is shown as written
+        rendered.output.includes("Insights, for stock &lt; 10")
+        rendered.output.includes("Spec lane &lt; 10")
         rendered.output.includes("Steps in order")
         // Print is a screen link to this map's print view, with its step, in a new window, not a literal /apps URL
         const printLink = /<[^<>]*href="[^"]*\/Flows\/FlowMap\?[^"]*renderMode=html-print[^"]*"[^<>]*>/
@@ -663,6 +666,35 @@ feature("an arrow's condition is kept with the arrow, drawn with it, and goes wi
     }
 })
 
+feature("a text of a map with a < in it is stored and answered as written", {
+    when() {
+        const own = (service, extra) =>
+            asUser(users.flow, () => invoke(F + service, Object.assign({definitionId: copyId, expectedVersion: stored(copyId).version}, extra)))
+        const text = what => what + " < 10 & <b>more</b>"
+        const saved = [
+            own("store#Map", {title: text("Map"), description: text("About")}),
+            own("store#MapLane", {laneId: "care", title: text("Lane"), description: text("Of the lane")}),
+            own("store#MapStep", {stepId: "s2", laneId: "care", title: text("Step"), description: text("What is done")}),
+            own("store#MapStep", {stepId: "s2", linkAction: "add", nextStepId: "s9", nextCondition: text("If stock")})
+        ]
+        const read = asUser(users.flow, () => invoke(F + "get#Map", {definitionId: copyId, counts: "N"}))
+        const found = asUser(users.flow, () => invoke(F + "find#Maps", {text: "map < 10"}))
+        return {saved, body: stored(copyId).body, read, step: stepOf(read, "s2"), found}
+    },
+    then({saved, body, read, step, found}) {
+        saved.every(row => row.applied === true)
+        body.steps.find(row => row.stepId === "s2").title == "Step < 10 & <b>more</b>"
+        body.lanes.find(row => row.laneId === "care").title == "Lane < 10 & <b>more</b>"
+        read.map.title == "Map < 10 & <b>more</b>"
+        read.map.description == "About < 10 & <b>more</b>"
+        read.lanes.find(row => row.laneId === "care").description == "Of the lane < 10 & <b>more</b>"
+        step.title == "Step < 10 & <b>more</b>"
+        step.description == "What is done < 10 & <b>more</b>"
+        step.arrows.find(arrow => arrow.id === "s9").label == "If stock < 10 & <b>more</b>"
+        found.maps.map(row => row.definitionId).join(",") == copyId
+    }
+})
+
 feature("a flow editor makes a map from a process story, a copy that says which one; a reader and a story too large make none", {
     when() {
         const component = "mr-boss"
@@ -678,6 +710,19 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         const make = extra => own(() => invoke(F + "create#MapFromStory", input(extra)))
         const made = make({})
         const refusedSize = make({story: "RunSuite", storyHash: null})
+        // a story of the framework's: a find leaves it out and says so, and shows it when asked for
+        const framework = extra => own(() => invoke(F + "find#ProcessStories", Object.assign({pageSize: 100}, extra)))
+        const everywhere = framework({includeFramework: true})
+        const frameworkStory = everywhere.stories.find(row => row.component === "framework" && row.readable)
+        // a file of a story that is none, for as long as it is read
+        const unreadable = ec.resource.getLocationReference("component://mr-boss/hemp/story/InsightsFlowMapsSpec.xml")
+        let notRead = null
+        try {
+            unreadable.putText("<process-story title=\"Not a whole")
+            notRead = own(() => invoke(F + "get#ProcessStory", {component, story: "InsightsFlowMapsSpec", answerRefusal: true}))
+        } finally {
+            unreadable.delete()
+        }
         return {
             list,
             large,
@@ -689,6 +734,15 @@ feature("a flow editor makes a map from a process story, a copy that says which 
             refusedSize,
             changed: make({storyHash: "0".repeat(64)}),
             unknown: make({story: "NoSuchStory", storyHash: null}),
+            notThere: own(() => invoke(F + "get#ProcessStory", {component, story: "NoSuchStory", answerRefusal: true})),
+            notRead,
+            first: framework({}),
+            everywhere,
+            frameworkStory,
+            byTitle: framework({text: frameworkStory.title}),
+            byTitleAll: framework({text: frameworkStory.title, includeFramework: true}),
+            ofFramework: framework({component: "framework"}),
+            frameworkRead: own(() => invoke(F + "get#ProcessStory", {component: "framework", story: frameworkStory.story})),
             noOrganization: make({organizationPartyId: null}),
             otherOrganization: make({organizationPartyId: ids.otherOrganizationId}),
             readerList: asUser(users.reader, () => refusal(F + "find#ProcessStories", {component})),
@@ -699,7 +753,9 @@ feature("a flow editor makes a map from a process story, a copy that says which 
     },
     then(found) {
         const {list, large, read, made, saved, shown, tooLarge, refusedSize, changed, unknown, noOrganization} = found
-        const {otherOrganization, readerList, readerRead, readerMake, rendered} = found
+        const {otherOrganization, readerList, readerRead, readerMake, rendered, notThere, notRead} = found
+        const chooseAnother = rendered.output.replace(/&amp;/g, "&").match(/href="[^"]*Flows\/NewFromStory(\?[^"]*)?"/g) || []
+        const {first, everywhere, frameworkStory, byTitle, byTitleAll, ofFramework, frameworkRead} = found
         list.stories.map(row => row.story).join(",") == "BuildInsights"
         list.stories[0].ready == true
         list.stories[0].stepCount == read.steps.length
@@ -728,7 +784,8 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         shown.map.canEdit == true
         shown.problemCount == 0
         tooLarge.story.ready == false
-        tooLarge.story.refusalText.includes(large.laneCount + " lanes")
+        tooLarge.story.refusalText.includes("Lanes: " + large.laneCount + " (at most 12)")
+        tooLarge.story.refusalText.endsWith("Choose one of its detailed stories.")
         tooLarge.steps.length == 0
         tooLarge.detailedStories.length > 0
         refusedSize.applied == false
@@ -736,6 +793,26 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         refusedSize.reason == tooLarge.story.refusalText
         changed.reasonCode == "STORY_CHANGED"
         unknown.reasonCode == "STORY_UNAVAILABLE"
+        // a refused read answers why, and no story
+        notThere.story == null
+        notThere.refusalCode == "STORY_UNAVAILABLE"
+        notRead.story == null
+        notRead.refusalCode == "STORY_UNREADABLE"
+        // the business components' stories first; the others counted, listed when asked for, and opened by name in any case
+        first.stories.length > 0
+        first.stories.every(row => !["framework", "tools", "webroot", "dev-aide", "demo"].includes(row.component))
+        first.components.every(option => option.value !== "framework")
+        first.leftOutCount == everywhere.storiesCount - first.storiesCount
+        first.leftOutText.endsWith(": " + first.leftOutCount + ".")
+        everywhere.leftOutText == ""
+        everywhere.components.some(option => option.value === "framework")
+        byTitle.stories.every(row => row.component !== "framework")
+        byTitle.leftOutCount > 0
+        byTitle.leftOutText.startsWith("Matching stories")
+        byTitleAll.stories.some(row => row.story === frameworkStory.story)
+        ofFramework.stories.every(row => row.component === "framework")
+        ofFramework.leftOutText == ""
+        frameworkRead.story.title == frameworkStory.title
         noOrganization.reasonCode == "ORGANIZATION_REQUIRED"
         otherOrganization.reasonCode == "ORGANIZATION_UNAVAILABLE"
         readerList.includes("FLOW_EDIT_REQUIRED")
@@ -745,14 +822,19 @@ feature("a flow editor makes a map from a process story, a copy that says which 
         rendered.errors.join(" | ") == ""
         rendered.output.includes("Make map")
         rendered.output.includes(read.steps[0].title)
+        // the way back to the list names no story
+        chooseAnother.length > 0
+        chooseAnother.every(url => !/[?&](component|story)=[^&"]/.test(url))
     }
 })
 
-feature("an alternate flow of a story is a dotted arrow with its condition and one back; a long action is cut at a word", {
+feature("an alternate flow of a story is a dotted arrow with its condition, or the words for one, and one back; a long action is cut at a word", {
     when() {
         const step = (stepId, extra) =>
             Object.assign({stepId, laneId: "a:Packer", condition: "", action: stepId, sentence: "Packer " + stepId + ".", period: "", alternate: false, leadsTo: []}, extra)
         const lead = (key, alternate = false) => ({key, alternate})
+        // a hundred characters with no space but one near the start, the 79th of them one that takes two places
+        const chinese = "仓库 " + "清点每一件商品".repeat(10) + "放入纸箱内" + "\u{20BB7}" + "并记录数量".repeat(4)
         const long = "counts every item of the shipment against the packing list and puts each of them in the box"
         return ec.resource.script("component://mr-boss/service/ironstone/insights/FlowMaps.js").storyAsMap({
             title: "Packing",
@@ -761,8 +843,16 @@ feature("an alternate flow of a story is a dotted arrow with its condition and o
                 {laneId: "b:Packer", title: "Packer (b)"}
             ],
             steps: [
-                step("count", {action: long, sentence: "Packer " + long + ".", leadsTo: [lead("ship"), lead("report", true)]}),
+                step("count", {action: long, sentence: "Packer " + long + ".", leadsTo: [lead("ship"), lead("report", true), lead("recount", true)]}),
                 step("report", {laneId: "b:Packer", condition: "If an item is damaged", alternate: true, leadsTo: [lead("ship", true)]}),
+                step("recount", {
+                    action: chinese,
+                    sentence: chinese,
+                    alternate: true,
+                    leadsTo: [lead("ship", true)],
+                    period: "x".repeat(1200),
+                    detail: {component: "mr-mantle", story: "Recount", title: "y".repeat(1200), loaded: true}
+                }),
                 step("ship", {detail: {component: "mr-mantle", story: "Ship", title: "Shipper ships", loaded: true}, period: "each evening"})
             ]
         })
@@ -773,11 +863,18 @@ feature("an alternate flow of a story is a dotted arrow with its condition and o
         steps[1].laneId == lanes[1].laneId
         steps[0].title == "Counts every item of the shipment against the packing list and puts each of…"
         steps[0].description == "Packer counts every item of the shipment against the packing list and puts each of them in the box."
-        steps[0].next.join(",") == "ship,report"
-        JSON.stringify(steps[0].conditions) == '{"report":"If an item is damaged"}'
+        steps[0].next.join(",") == "ship,report,recount"
+        // an alternate flow whose first step has no condition is told apart by the words for one
+        JSON.stringify(steps[0].conditions) == '{"report":"If an item is damaged","recount":"Alternate flow"}'
         steps[1].next.join(",") == "ship"
         JSON.stringify(steps[1].conditions) == "{}"
-        steps[2].description == "Packer ship. Period: each evening. In detail: the process story Shipper ships (mr-mantle)."
-        steps[2].ends == true
+        // a text without spaces is cut where it is full, and not inside a character
+        steps[2].title == "仓库 " + "清点每一件商品".repeat(10) + "放入纸箱内…"
+        JSON.stringify(steps[2].conditions) == "{}"
+        // a long period and a long title of its detailed story leave the description within a map's limit
+        steps[2].description.length <= 1000
+        steps[2].description.includes("(mr-mantle)")
+        steps[3].description == "Packer ship. Period: each evening. In detail: the process story Shipper ships (mr-mantle)."
+        steps[3].ends == true
     }
 })

@@ -15,9 +15,10 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Insights › Business flows › Maps › New from a process story (design-insights §9 NewFromStory; mr-moqui plans/Dev-HEMP.md H40):
     a flow editor (INSIGHTS_FLOW_EDIT, checked by each service) makes a map of their own from a process story of the server's
     components (ironstone.insights.FlowMapServices find#ProcessStories, get#ProcessStory, create#MapFromStory). Stories lists them
-    by title with their counts; one chosen shows as the map it makes, in lanes, read only, over the name, the organization and
-    the sharing of the map (NewMap). One over a map's limits shows its counts and its detailed stories instead. The map is a copy
-    from then on: it records the story it was made from, and a later change of the story leaves it as it is. -->
+    by title with their counts, those of the framework and development components when asked for; one chosen shows as the map
+    it makes, in lanes, read only, over the name, the organization and the sharing of the map (NewMap). One over a map's
+    limits shows its counts and its detailed stories instead. The map is a copy from then on: it records the story it was made
+    from, and a later change of the story leaves it as it is. -->
 <!-- hemp: mr-boss:outline/FlowMaps -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New from a process story" default-menu-include="false">
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the find -->
     <parameter name="findComponent"/>
     <parameter name="text"/>
+    <parameter name="includeFramework"/>
 
     <!-- hemp: mr-boss:outline/FlowMaps#e4t9w -->
     <transition name="createMap" method="post">
@@ -40,7 +42,9 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="definitionId" from="made.definitionId"/>
         </actions>
         <conditional-response url="../FlowMapEditor" condition="made?.applied"><parameter name="definitionId"/></conditional-response>
-        <default-response url="."><parameter name="component"/><parameter name="story"/></default-response>
+        <!-- refused: the story is read again, and the form keeps what was typed -->
+        <default-response url="."><parameter name="component"/><parameter name="story"/><parameter name="mapTitle"/>
+            <parameter name="mapOrganizationPartyId"/><parameter name="mapUserGroupId"/></default-response>
     </transition>
 
     <actions>
@@ -52,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             </then>
             <else-if condition="mayMake">
                 <service-call name="ironstone.insights.FlowMapServices.find#ProcessStories" out-map="found" transaction="force-new" ignore-error="true"
-                        in-map="{component:(findComponent || null), text:(text || null), pageIndex:pageIndex, pageSize:pageSize}"/>
+                        in-map="{component:(findComponent || null), text:(text || null), includeFramework:(includeFramework === 'Y'), pageIndex:pageIndex, pageSize:pageSize}"/>
             </else-if>
         </if>
         <script>ec.message.clearErrors()</script>
@@ -63,8 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="laneTitles" from="Object.fromEntries(laneRows.map(lane =&gt; [lane.laneId, lane.title]))"/>
         <set field="scopeOptions" from="read?.organizations || []"/>
         <set field="groupOptions" from="read?.groups || []"/>
-        <set field="mapValues" from="{component:component, story:story, storyHash:picked?.hash, mapTitle:picked?.mapTitle,
-                mapOrganizationPartyId:read?.organizationPartyId}"/>
+        <set field="mapValues" from="{component:component, story:story, storyHash:picked?.hash, mapTitle:(mapTitle || picked?.mapTitle),
+                mapOrganizationPartyId:(mapOrganizationPartyId || read?.organizationPartyId), mapUserGroupId:(mapUserGroupId || null)}"/>
         <set field="stories" from="found?.stories || []"/>
         <set field="storiesCount" from="found?.storiesCount"/>
         <set field="storiesPageIndex" from="found?.storiesPageIndex"/>
@@ -73,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="storiesPageRangeLow" from="found?.storiesPageRangeLow"/>
         <set field="storiesPageRangeHigh" from="found?.storiesPageRangeHigh"/>
         <set field="componentOptions" from="found?.components || []"/>
-        <set field="findValues" from="{findComponent:findComponent, text:text}"/>
+        <set field="findValues" from="{findComponent:findComponent, text:text, includeFramework:includeFramework}"/>
     </actions>
     <widgets>
         <section name="NotAnEditor" condition="!mayMake"><widgets>
@@ -95,10 +99,19 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="findComponent"><default-field title="Component">
                     <drop-down allow-empty="true"><list-options list="componentOptions" key="${value}" text="${label}"/></drop-down>
                 </default-field></field>
+                <field name="includeFramework"><default-field title=" ">
+                    <check><option key="Y" text="Include framework and development components"/></check>
+                </default-field></field>
                 <field name="apply"><default-field><submit text="Find"/></default-field></field>
-                <field-layout><field-row-big><field-ref name="text"/><field-ref name="findComponent"/><field-ref name="apply"/></field-row-big></field-layout>
+                <field-layout><field-row-big><field-ref name="text"/><field-ref name="findComponent"/><field-ref name="includeFramework"/><field-ref name="apply"/></field-row-big></field-layout>
             </form-single>
             <label text="${found?.emptyText}" type="p" style="m-muted" condition="found?.emptyText"/>
+            <section name="LeftOutSection" condition="found?.leftOutText"><widgets>
+                <container style="q-mb-sm">
+                    <label text="${found.leftOutText}" style="m-muted q-mr-sm"/>
+                    <link url="." text="Show them" link-type="anchor" parameter-map="{includeFramework:'Y'}"/>
+                </container>
+            </widgets></section>
             <section name="StoryListSection" condition="stories.length"><widgets>
                 <!-- hemp: mr-boss:outline/FlowMaps#e2r6d -->
                 <form-list name="Stories" list="stories" skip-form="true" paginate="true">
@@ -131,13 +144,13 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="StoryNotAvailable" condition="mayMake &amp;&amp; component &amp;&amp; story &amp;&amp; !picked"><widgets>
             <label text="New map from a process story" type="h5"/>
             <label text="${read?.refusal || ec.l10n.localize('This process story is not available.')}" type="p"/>
-            <link url="." text="Choose another story" link-type="anchor" parameter-map="{component:null, story:null}"/>
+            <link url="." text="Choose another story" link-type="anchor" parameter-map="{component:'', story:''}"/>
         </widgets></section>
         <section name="StorySection" condition="picked"><widgets>
             <container style="row items-center q-col-gutter-sm q-mb-sm">
                 <container style="col-12 col-md"><label text="${picked.title}" type="h5"/></container>
                 <container style="col-12 col-md-auto">
-                    <link url="." text="Choose another story" link-type="anchor-button" icon="sym_o_arrow_back" parameter-map="{component:null, story:null}"/>
+                    <link url="." text="Choose another story" link-type="anchor-button" icon="sym_o_arrow_back" parameter-map="{component:'', story:''}"/>
                 </container>
             </container>
             <label type="p" style="m-muted" text="Process story of ${picked.component} · Steps: ${picked.stepCount} · Lanes: ${picked.laneCount}"/>

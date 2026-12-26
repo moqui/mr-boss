@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="organizationPartyId"/>
             <parameter name="kind"/>
-            <parameter name="text"/>
+            <parameter name="text" allow-html="any"/>
         </in-parameters>
         <out-parameters>
             <parameter name="maps" type="List"/>
@@ -133,7 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="sourceDefinitionId"/>
             <parameter name="sourceVersion" type="Integer"/>
             <parameter name="organizationPartyId"/>
-            <parameter name="title"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
             <parameter name="userGroupId"/>
         </in-parameters>
         <out-parameters>
@@ -154,13 +155,16 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="find" noun="ProcessStories" allow-remote="false">
         <description>The process stories of the server's components that a flow map may be made from, for a flow editor
-            (FLOW_EDIT_REQUIRED), a page of them by title: those of component, those with text in their title. Each with its counts of
-            steps and lanes, whether a map can be made of it (ready: a map's limits) and, when not, stateText. One whose file cannot
-            be read is among them, with why. emptyText says why there is none: no match, a server whose package has no stories, or
+            (FLOW_EDIT_REQUIRED), a page of them by title: those of component, those with text in their title. The stories of
+            the framework's components, and of those for development and tests, are listed with includeFramework or when component is
+            one of them; else leftOutCount and leftOutText say how many of the find they are. Each with its counts of steps and
+            lanes, whether a map can be made of it (ready: a map's limits) and, when not, stateText. One whose file cannot be read
+            is among them, with why. emptyText says why there is none: no match, a server whose package has no stories, or
             the permission to read them (HEMP_STORY_VIEW, asked by org.moqui.hemp.StoryServices) that the caller lacks.</description>
         <in-parameters>
             <parameter name="component"/>
-            <parameter name="text"/>
+            <parameter name="text" allow-html="any"/>
+            <parameter name="includeFramework" type="Boolean" default="false"/>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
         </in-parameters>
@@ -173,6 +177,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="storiesPageRangeLow" type="Integer"/>
             <parameter name="storiesPageRangeHigh" type="Integer"/>
             <parameter name="components" type="List"/>
+            <parameter name="leftOutCount" type="Integer"/>
+            <parameter name="leftOutText"/>
             <parameter name="emptyText"/>
         </out-parameters>
         <actions>
@@ -184,7 +190,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A process story as the flow map it makes, for a flow editor (FLOW_EDIT_REQUIRED) to look at first: its lanes, its
             steps with their arrows, and the organizations and groups a map may be for. The component and the story are named, as
             find#ProcessStories gives them (STORY_UNAVAILABLE for any other name, STORY_UNREADABLE). A story over a map's limits, or with no
-            step, has no lanes and steps here but refusalText, with its counts, and its detailedStories.</description>
+            step, has no lanes and steps here but refusalText, with its counts, and its detailedStories; ready is false for it and
+            for one whose map a save would refuse, with refusalText.</description>
         <in-parameters>
             <parameter name="component" required="true"/>
             <parameter name="story" required="true"/>
@@ -211,8 +218,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A flow editor's own map made from a process story, for one of their organizations (ORGANIZATION_REQUIRED,
             ORGANIZATION_UNAVAILABLE), under a name of its own, private or shared with one of their groups
             (SHARE_GROUP_UNAVAILABLE): a lane for each actor who comes first in a step, a step for each activity in order, an arrow to
-            each that follows, and an alternate flow from its activity with its condition and back. Refused over a map's limits
-            (STORY_TOO_LARGE, with the counts), with no step (STORY_EMPTY), and when storyHash is given and the story reads otherwise
+            each that follows, and an alternate flow from its activity, with its condition (or the words Alternate flow), and back.
+            Refused over a map's limits (STORY_TOO_LARGE, with the counts), with no step (STORY_EMPTY), and when storyHash is given and the story reads otherwise
             now (STORY_CHANGED). The map records the component, the story, its title and the hash of what was read, and is a copy
             from then on: a later change of the story leaves it as it is.</description>
         <in-parameters>
@@ -220,7 +227,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="story"/>
             <parameter name="storyHash"/>
             <parameter name="organizationPartyId"/>
-            <parameter name="title"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
             <parameter name="userGroupId"/>
         </in-parameters>
         <out-parameters>
@@ -250,12 +258,13 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="definitionId"/>
             <parameter name="expectedVersion" type="Integer"/>
-            <parameter name="title"/>
-            <parameter name="description"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="organizationPartyId"/>
             <parameter name="userGroupId"/>
-            <parameter name="lanes" type="List"/>
-            <parameter name="steps" type="List"/>
+            <parameter name="lanes" type="List" allow-html="any"/>
+            <parameter name="steps" type="List" allow-html="any"/>
             <parameter name="versionNote"/>
         </in-parameters>
         <out-parameters>
@@ -282,8 +291,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="definitionId"/>
             <parameter name="expectedVersion" type="Integer"/>
             <parameter name="laneId"/>
-            <parameter name="title"/>
-            <parameter name="description"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="move"/>
             <parameter name="remove" type="Boolean"/>
         </in-parameters>
@@ -317,8 +327,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="expectedVersion" type="Integer"/>
             <parameter name="stepId"/>
             <parameter name="laneId"/>
-            <parameter name="title"/>
-            <parameter name="description"/>
+            <!-- text as written, encoded where it is shown -->
+            <parameter name="title" allow-html="any"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="targetRegistrationId"/>
             <parameter name="targetParameters" type="Map"/>
             <parameter name="targetParametersText"/>
@@ -337,7 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="linkAction"><description>add, remove or update: one arrow, to nextStepId. A step that led to the next
                 step of its lane still does beside one added; one whose last arrow is removed ends the flow</description></parameter>
             <parameter name="nextStepId"/>
-            <parameter name="nextCondition"><description>With add and update, the condition of the arrow; empty, none. Not
+            <parameter name="nextCondition" allow-html="any"><description>With add and update, the condition of the arrow; empty, none. Not
                 given, an arrow keeps its own</description></parameter>
             <parameter name="remove" type="Boolean"/>
         </in-parameters>
