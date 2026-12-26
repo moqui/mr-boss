@@ -102,9 +102,11 @@ or together with **Send these refunds again**.
   whose refund had failed, then for what the terms did not give of the cancelled ones, and only then for the others.
 - **Pressed twice, or by two people**, it is sent once. The history says who sent it again and what came of it. If it is
   declined again, you can send it again.
-- **A payment that was only authorized**, also one whose capture was declined while its approval stands, is released, not
-  refunded, once all of its places are cancelled. Until then the page says **Refund requested**. If the payment is captured
-  after all, the cancelled places are refunded. When its release fails, Accounting finishes it.
+- **A payment that was only authorized**, also one whose capture was declined, is released, not refunded, once all of its
+  places are cancelled. Until then the page says **Refund requested**, also after the approval expires. If the payment is
+  captured after all, the cancelled places are refunded. Capture it whole: what is captured goes back to those places first.
+  When its release fails, Accounting finishes it. If the order was paid another way after the declined capture, the history
+  names that payment, and Accounting refunds it.
 
 ### The campaign calendar
 

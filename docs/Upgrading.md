@@ -10,7 +10,8 @@ changed gets the change only by loading its file. A new database needs nothing. 
 The repeat of an all day event was not made from the event's own day. Weekly with no weekday chosen repeated on Saturday, monthly on
 the 1st, or on the first or last Saturday. It is made from its day now, and what was saved before stays as it is. To find these, look
 in Tools, Data at `mantle.work.effort.WorkEffortAndRecurrence` with `allDayStart` not empty: an `rrule` with `BYDAY=SA`, `BYDAY=1SA`,
-`BYDAY=-1SA` or `BYMONTHDAY=1` may be one. Open the event and save its repeat again.
+`BYDAY=-1SA` or `BYMONTHDAY=1` may be one. Open the event and save its repeat again. For a weekly
+one, first choose the right weekday in place of Saturday.
 
 ## The registrations of a cancelled event (December 2026)
 
