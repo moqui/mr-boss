@@ -89,6 +89,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#ReissueRegistrationCode"/>
         </element>
         <element id="e7ft0" kind="form" label="Cancel">
+            <shows>what they get back now; for a date that had begun when it was cancelled, or that may take place in
+                another series, that the terms count and how to pay back all of it</shows>
             <response>the place is free again, and the attendee gets back what the terms they accepted say, or all of
                 it when the event is cancelled; another part only with a reason</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>

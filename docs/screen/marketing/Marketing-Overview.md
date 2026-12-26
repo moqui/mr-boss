@@ -57,8 +57,10 @@ second one.
   nothing twice.
 - **Who cancels by themselves meanwhile** gets a full refund too. The buyer's page says so and lets them cancel at any
   time, whatever the terms say. The same goes for registrations that you cancel in the list or on their page with the
-  refund left empty; a percentage you enter counts, also 0. This holds for a date that was cancelled before it began. For
-  one that had begun, and for an event that was restored, the terms count again.
+  refund left empty; a percentage you enter counts, also 0. This holds for a date that the calendar says was cancelled
+  before it began. For one that had begun, one after the end of a series that was not cancelled there (see **A recurring
+  event** below), and an event that was restored, the terms count. The **Cancel registration** dialog says so: enter 100
+  there to refund all of it.
 - **A full refund** is what was paid less what was refunded before.
 - **A refund that is not confirmed** leaves its registration cancelled. See below.
 - **A date that had begun when it was cancelled** may have been held, as when you cancel a whole series in the middle of
@@ -73,8 +75,10 @@ second one.
   cancelled by the step while the payment was out, it is refunded by itself. When its hold had ended before, the place is
   under review and the event shows an open registration again: run the step again to refund it.
 - **A recurring event**: only the registrations of the cancelled dates count, and each date has its own link to its open
-  registrations. A date after the end of the series may have been cancelled with those that follow, or moved to a series
-  of its own. Look at the calendar first; the step takes such a date only when you choose it.
+  registrations. Dates cancelled in the calendar with **This and following events** count too. A date after the end of
+  the series for another reason is different: it was moved to a series of its own, or the end of the repeat was changed.
+  The same goes for a series that was ended before the upgrade of December 2026, or changed again after it was ended. The
+  calendar does not say whether such a date takes place. Look there first; the step takes it only when you choose it.
 - **An event restored** later gets no registration back, and no refund is undone; the restore says so. Its registration
   is open again if it was published.
 
@@ -84,13 +88,15 @@ A registration whose refund did not go through, or may not have, says so on its 
 count them under **Refunds not confirmed**. Events managers can send them again, one by one with **Send the refund again**
 or together with **Send these refunds again**.
 
-- **Only a refund that was certainly not made is sent again**: the payment provider declined it, or it was never sent. The
-  registration's history says which, and why. A common reason is a part of a payment that the provider has not settled
-  yet: try again the next day.
+- **Only a refund that was certainly not made is sent again**: the payment provider declined it, also when it only
+  turned out later, or it was never sent. The registration's history says which, and why. A common reason is a part of
+  a payment that the provider has not settled yet: try again the next day.
 - **One whose outcome is not known**, for example because the provider did not answer, is not sent again. Accounting looks
-  the payment up. When it turns out that the refund was made, the button records it and sends nothing.
+  the payment up, or refunds it by hand. When the refund was made one way or the other, the button records it and sends
+  nothing. A refund by Accounting that still waits, for the provider or for an approval, is not made yet.
 - **Never more than is left.** What was refunded of the payment besides, also by Accounting, is taken off, and the page says
-  how much is sent now.
+  how much is sent now. When several places were paid together, a refund that Accounting made counts first for the one
+  whose refund had failed, then for what the terms did not give of the cancelled ones, and only then for the others.
 - **Pressed twice, or by two people**, it is sent once. The history says who sent it again and what came of it. If it is
   declined again, you can send it again.
 - **A payment that was only authorized** is released, not refunded. When its release fails, Accounting finishes it.
