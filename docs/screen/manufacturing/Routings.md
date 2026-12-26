@@ -57,6 +57,6 @@ A work order runs only where its release says: at the operation's work center or
 released order. A release is refused while an operation has neither a work center nor the tick at **Needs no work center**.
 Both forms name these operations before, and **Validate routing** does too.
 
-A released order takes a later release with an amendment, under its Changes. Where that release says that an operation needs no
-work center, the amendment takes away the one it had, and the preview says so. A scheduler can still choose one on a work order,
-with **Reschedule** on its Operations, when work that a supplier did is done in house.
+A released order takes a later release with an amendment, under its Changes. Where that release is the first to say that an
+operation needs no work center, the amendment takes away the one it had, and the preview says so. A scheduler can still choose one
+on a work order, with **Reschedule** on its Operations, when work that a supplier did is done in house; later amendments leave it.
