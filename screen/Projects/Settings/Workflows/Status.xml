@@ -24,7 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="status" from="null"/>
         <if condition="statusId"><entity-find-one entity-name="moqui.basic.StatusItem" value-field="status"/></if>
-        <set field="statusValue" from="{statusFlowId, statusId, description:(status?.description || ''), sequenceNum:(status?.sequenceNum ?? '4'), statusColor:(status?.statusColor || '')}"/>
+        <!-- the name as it was typed, not in the user's language: the form writes it back -->
+        <set field="statusValue" from="{statusFlowId, statusId, description:(status?.getOriginalDbValue('description') || ''), sequenceNum:(status?.sequenceNum ?? '4'), statusColor:(status?.statusColor || '')}"/>
     </actions>
 
     <widgets>

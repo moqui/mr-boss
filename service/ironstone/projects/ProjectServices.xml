@@ -1495,7 +1495,8 @@ along with this software (see the LICENSE.md file). If not, see
             the projects' own when none is given, its moves between WorkEffort statuses (from, to, name, who makes it, and how many items the last move out of a status would leave: leftText) and what is
             amiss with it (stopText); and the WorkEffort statuses with their sequence and color, whether the flow has each and new
             items start in it, and whether a flow or work uses it. lockedText says why the user does not change the flow, empty when
-            they do; canChangeStatuses whether they change the statuses and make flows (WorkFlows.js).</description>
+            they do, and the names of the flow and its moves are then as they were typed, not in the user's language; canChangeStatuses
+            whether they change the statuses and make flows (WorkFlows.js).</description>
         <in-parameters><parameter name="statusFlowId"/></in-parameters>
         <out-parameters>
             <parameter name="statusFlowId"/>
