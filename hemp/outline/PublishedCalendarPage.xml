@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <screen-outline title="Published calendar" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
-    <description>No page of BOSS makes or ends the link of a calendar yet.</description>
+    <description>The calendar's owner makes the link in Calendars and sharing.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/PublishedCalendar.xml"/>
     <section id="s4hjh" title="Published calendar">
         <element id="eeqzg" kind="form" label="Password">

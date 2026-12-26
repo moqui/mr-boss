@@ -41,6 +41,20 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#shareCalendar:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#unshareCalendar:post"/>
         </element>
+        <element id="ek4wd" kind="form" label="Link for anyone">
+            <shows>whether a calendar has a link by which anyone reads it, what the link shows, whether it has a password,
+                and its last day; its address to the owner of the calendar alone</shows>
+            <interaction>make the link, for all the details or only when the owner is busy, with a password and a last
+                day if wanted; change it; copy it; give it a new address; end it</interaction>
+            <response>the address before a new one, and a link that is ended, open nothing from then on. Someone else
+                who manages the calendar can end the link, not make or change it</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aam47"/>
+            <link type="target" ref="outline/PublishedCalendarPage"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#CalendarLinkForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#storeLink:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#renewLink:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#endLink:post"/>
+        </element>
         <element id="ey0e3" kind="form" label="Subscribe">
             <interaction>the address of a calendar kept elsewhere, such as holidays or a school's</interaction>
             <response>it is read again at set times and cannot be changed here; if that fails, the reason is
