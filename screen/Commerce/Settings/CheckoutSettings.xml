@@ -66,9 +66,9 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="parts" from="String(carrierAndMethod || (carrierPartyId + ':' + shipmentMethodEnumId)).split(':')"/>
             <service-call name="mantle.product.StoreAdminServices.store#ShippingOption"
                     in-map="{productStoreId:productStoreId, carrierPartyId:parts[0], shipmentMethodEnumId:parts[1], sequenceNum:(sequenceNum || null),
-                        markupPercent:(markupPercent || null), markupAmount:(markupAmount || null), remove:(remove == 'Y'),
+                        markupPercent:(markupPercent || null), markupAmount:(markupAmount || null), remove:(remove === 'Y'),
                         changeReason:(changeReason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${remove == 'Y' ? 'Removed' : 'Saved'} the ship option</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${remove === 'Y' ? 'Removed' : 'Saved'} the ship option</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
@@ -79,9 +79,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StoreAdminServices.store#StoreShippingGateway"
                     in-map="{productStoreId:productStoreId, carrierPartyId:carrierPartyId, shippingGatewayConfigId:(shippingGatewayConfigId || null),
                         billingType:(billingType || null), billingAccount:(billingAccount || null), billingZip:(billingZip || null),
-                        billingCountry:(billingCountry || null), insurancePercent:(insurancePercent || null), remove:(remove == 'Y'),
+                        billingCountry:(billingCountry || null), insurancePercent:(insurancePercent || null), remove:(remove === 'Y'),
                         changeReason:(changeReason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${remove == 'Y' ? 'Removed' : 'Saved'} the shipping gateway</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${remove === 'Y' ? 'Removed' : 'Saved'} the shipping gateway</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
@@ -90,16 +90,16 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveRate" method="post">
         <actions>
             <set field="parts" from="carrierAndMethod ? String(carrierAndMethod).split(':') : [null, null]"/>
-            <set field="rateIn" from="{productStoreId:productStoreId, shippingRateId:(shippingRateId || null), end:(end == 'Y'),
+            <set field="rateIn" from="{productStoreId:productStoreId, shippingRateId:(shippingRateId || null), end:(end === 'Y'),
                     changeReason:(changeReason || null), fromDate:(fromDate || null), thruDate:(thruDate || null)}"/>
-            <if condition="end != 'Y'">
+            <if condition="end !== 'Y'">
                 <script>Object.assign(rateIn, {geoId:geoId, fromWeight:(fromWeight ?? null), thruWeight:(thruWeight ?? null),
                     weightUomId:(weightUomId || null), fromAmount:(fromAmount ?? null), thruAmount:(thruAmount ?? null), shippingAmount:shippingAmount,
                     currencyUomId:(currencyUomId || null), priority:(priority ?? null), description:(description ?? null)})
                 if (!shippingRateId) Object.assign(rateIn, {carrierPartyId:parts[0], shipmentMethodEnumId:parts[1]})</script>
             </if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreShippingRate" in-map="rateIn"/>
-            <if condition="!ec.message.hasError()"><message type="success">${end == 'Y' ? 'Ended' : 'Saved'} the local rate</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${end === 'Y' ? 'Ended' : 'Saved'} the local rate</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
@@ -109,8 +109,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StorePaymentGateway"
                     in-map="{productStoreId:productStoreId, paymentInstrumentEnumId:paymentInstrumentEnumId,
-                        paymentGatewayConfigId:(paymentGatewayConfigId || null), remove:(remove == 'Y'), changeReason:(changeReason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${remove == 'Y' ? 'Removed' : 'Saved'} the payment gateway</message></if>
+                        paymentGatewayConfigId:(paymentGatewayConfigId || null), remove:(remove === 'Y'), changeReason:(changeReason || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${remove === 'Y' ? 'Removed' : 'Saved'} the payment gateway</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StoreAdminServices.store#CartRecoveryPolicy" out-map="saved"
                     in-map="{productStoreId:productStoreId, scheduleRevision:scheduleRevision, enabled:enabled, delayMinutes:delayMinutes, sender:sender, maxSends:maxSends,
                         retentionDays:retentionDays, newsListId:(newsListId ?? ''),
-                        checkoutOptIns:(checkoutOptIns == null ? '' : typeof checkoutOptIns == 'string' ? checkoutOptIns : Array.from(checkoutOptIns).join(',')),
+                        checkoutOptIns:(checkoutOptIns == null ? '' : typeof checkoutOptIns === 'string' ? checkoutOptIns : Array.from(checkoutOptIns).join(',')),
                         fromDate:(fromDate || null), changeReason:changeReason}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the recovery policy (${saved.changed.length} changed)</message></if>
         </actions>
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{productStoreId:productStoreId, offerId:(offerId || null), productId:(productId || null), offerName:(offerName ?? null),
                         priceAmount:(priceAmount || null), autoRenew:(autoRenew || null), termsVersion:(termsVersion ?? null),
                         retryDays:(retryDays || null), fromDate:(fromDate || null), ended:(ended || null), expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${ended == 'Y' ? 'Ended' : 'Saved'} the subscription offer</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${ended === 'Y' ? 'Ended' : 'Saved'} the subscription offer</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
@@ -190,11 +190,11 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="checkoutAreas" from="['payments', 'delivery', 'tax', 'support']"/>
             <set field="checkoutKeys" from="['payments', 'delivery', 'localRates', 'tax', 'terms', 'supportQueue', 'supportMount']"/>
             <set field="findings" from="(readyOut?.findings || []).filter((row) =&gt; checkoutKeys.includes(row.key)).map((row) =&gt;
-                    Object.assign({}, row, {stateText: row.ready ? 'Ready' : row.severity == 'warning' ? 'Check' : 'To fix',
-                        stateColor: row.ready ? 'positive' : row.severity == 'warning' ? 'warning' : 'negative'}))
+                    Object.assign({}, row, {stateText: row.ready ? 'Ready' : row.severity === 'warning' ? 'Check' : 'To fix',
+                        stateColor: row.ready ? 'positive' : row.severity === 'warning' ? 'warning' : 'negative'}))
                     .sort((a, b) =&gt; Number(a.ready) - Number(b.ready))"/>
-            <set field="blockers" from="findings.filter((row) =&gt; !row.ready &amp;&amp; row.severity == 'blocking').length"/>
-            <set field="readinessText" from="!readyOut ? 'Readiness not checked' : blockers ? blockers + (blockers == 1 ? ' thing' : ' things') + ' to fix' : 'Ready for checkout'"/>
+            <set field="blockers" from="findings.filter((row) =&gt; !row.ready &amp;&amp; row.severity === 'blocking').length"/>
+            <set field="readinessText" from="!readyOut ? 'Readiness not checked' : blockers ? blockers + (blockers === 1 ? ' thing' : ' things') + ' to fix' : 'Ready for checkout'"/>
             <set field="readinessColor" from="!readyOut ? 'grey-7' : blockers ? 'warning' : 'positive'"/>
             <set field="policy" from="settings.policy"/>
             <set field="policyValues" from="{productStoreId:productStoreId, scheduleRevision:policy.scheduleRevision, accountMode:policy.accountMode, destinations:policy.destinations,
@@ -727,8 +727,8 @@ along with this software (see the LICENSE.md file). If not, see
                         </field-layout>
                     </form-single>
                     <label type="p" style="text-negative" condition="taxError" text="${taxError}"/>
-                    <label type="p" condition="taxOut &amp;&amp; taxOut.reasonCode != 'OK'" text="${taxOut?.message}"/>
-                    <label type="p" condition="taxOut &amp;&amp; taxOut.reasonCode == 'OK'" text="${taxOut?.displayText}${taxOut?.message ? ' (' + taxOut.message + ')' : ''}"/>
+                    <label type="p" condition="taxOut &amp;&amp; taxOut.reasonCode !== 'OK'" text="${taxOut?.message}"/>
+                    <label type="p" condition="taxOut &amp;&amp; taxOut.reasonCode === 'OK'" text="${taxOut?.displayText}${taxOut?.message ? ' (' + taxOut.message + ')' : ''}"/>
                 </box-body>
                 <box-body-nopad>
                     <!-- hemp: mr-boss:outline/CheckoutSettings#e7ojq -->

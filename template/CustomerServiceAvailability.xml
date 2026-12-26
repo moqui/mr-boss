@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <widgets>
-        <section name="CustomerServiceStockAtDate" condition="appRoot == 'CustomerService'">
+        <section name="CustomerServiceStockAtDate" condition="appRoot === 'CustomerService'">
             <widgets>
                 <form-single name="ServiceStockDateFind" transition="." map="options">
                     <field name="productId">

@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                 separation: ec.l10n.localize('Ends on')}[changeKind] || ec.l10n.localize('From')
             currentText = [now.departmentName, now.positionName, now.managerName ? ec.resource.expand('manager ${name}', '', {name: now.managerName}) : '',
                 now.facilityName].filter(Boolean).join(' · ') || ec.l10n.localize('No department, position or manager')
-            reasonRequired = changeKind == 'transfer' || changeKind == 'separation'
+            reasonRequired = changeKind === 'transfer' || changeKind === 'separation'
         ]]></script>
     </actions>
     <widgets>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="changeKind"><default-field><hidden/></default-field></field>
                     <field name="effectiveDate"><default-field title="${effectiveTitle}"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                     <field name="departmentPartyId">
-                        <conditional-field condition="changeKind == 'transfer'" title="Department">
+                        <conditional-field condition="changeKind === 'transfer'" title="Department">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'departments', choiceOrganizationPartyId:organizationPartyId,
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field><ignored/></default-field>
                     </field>
                     <field name="emplPositionId">
-                        <conditional-field condition="changeKind == 'transfer'" title="Position">
+                        <conditional-field condition="changeKind === 'transfer'" title="Position">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0" depends-optional="true"
                                         parameter-map="{choice:'positions', choiceOrganizationPartyId:organizationPartyId,
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field><ignored/></default-field>
                     </field>
                     <field name="managerPartyId">
-                        <conditional-field condition="changeKind == 'transfer' || changeKind == 'manager'" title="Manager">
+                        <conditional-field condition="changeKind === 'transfer' || changeKind === 'manager'" title="Manager">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'employees', choiceOrganizationPartyId:organizationPartyId,
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field><ignored/></default-field>
                     </field>
                     <field name="facilityId">
-                        <conditional-field condition="changeKind == 'transfer'" title="Work location">
+                        <conditional-field condition="changeKind === 'transfer'" title="Work location">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'workLocations', choiceOrganizationPartyId:organizationPartyId,
@@ -137,13 +137,13 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field><ignored/></default-field>
                     </field>
                     <field name="returnDate">
-                        <conditional-field condition="changeKind == 'leave'" title="Returns on" tooltip="Empty when not known yet">
+                        <conditional-field condition="changeKind === 'leave'" title="Returns on" tooltip="Empty when not known yet">
                             <date-time type="date" format="yyyy-MM-dd"/>
                         </conditional-field>
                         <default-field><ignored/></default-field>
                     </field>
                     <field name="terminationTypeEnumId">
-                        <conditional-field condition="changeKind == 'separation'" title="Type">
+                        <conditional-field condition="changeKind === 'separation'" title="Type">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'terminationTypes', selected:change.terminationTypeEnumId}"/>
@@ -152,7 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field><ignored/></default-field>
                     </field>
                     <field name="terminationReasonEnumId">
-                        <conditional-field condition="changeKind == 'separation'" title="Reason for leaving">
+                        <conditional-field condition="changeKind === 'separation'" title="Reason for leaving">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'terminationReasons', selected:change.terminationReasonEnumId}"/>
@@ -161,7 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field><ignored/></default-field>
                     </field>
                     <field name="closeAccount">
-                        <conditional-field condition="changeKind == 'separation'" title="Account"
+                        <conditional-field condition="changeKind === 'separation'" title="Account"
                                 tooltip="On the date the account is disabled and its sessions, keys, app passwords, SSH keys and phones end. It stays open for a person who works for another of our organizations. Leave it off for someone who keeps signing in, such as a customer's contact">
                             <check><option key="Y" text="Close their account"/></check>
                         </conditional-field>

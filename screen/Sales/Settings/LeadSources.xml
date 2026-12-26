@@ -38,10 +38,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.sales.OpportunityServices.store#LeadSource"
                     in-map="{dataSourceId:(dataSourceId || null), description:(description ?? null), dataSourceTypeEnumId:(dataSourceTypeEnumId || null),
                         salesLeadSourceBindingId:(salesLeadSourceBindingId || null),
-                        organizationPartyId:(organizationPartyId || null), bind:(offer == 'Y'), unbind:(offer == 'N'),
+                        organizationPartyId:(organizationPartyId || null), bind:(offer === 'Y'), unbind:(offer === 'N'),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${offer == 'Y' ? 'Source offered' : offer == 'N' ? 'Source no longer offered' : 'Source saved'}</message>
+                <message type="success">${offer === 'Y' ? 'Source offered' : offer === 'N' ? 'Source no longer offered' : 'Source saved'}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -54,9 +54,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.sales.OpportunityServices.store#LeadSourceMapping"
                     in-map="{salesLeadSourceMapId:(salesLeadSourceMapId || null), organizationPartyId:(organizationPartyId || null),
                         utmSource:(utmSource || null), utmMedium:(utmMedium || null), dataSourceId:(dataSourceId || null),
-                        end:(end == 'Y'), expectedRevision:(expectedRevision || null)}"/>
+                        end:(end === 'Y'), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${end == 'Y' ? 'Mapping ended' : 'Mapping added'}</message>
+                <message type="success">${end === 'Y' ? 'Mapping ended' : 'Mapping added'}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -111,9 +111,9 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
             <script>ec.message.clearErrors()</script>
         </if>
-        <set field="utmSourceOptions" from="(vocabulary?.vocabularyList || []).filter(row =&gt; row.vocabularyKindEnumId == 'MvkUtmSource')
+        <set field="utmSourceOptions" from="(vocabulary?.vocabularyList || []).filter(row =&gt; row.vocabularyKindEnumId === 'MvkUtmSource')
                 .map(row =&gt; ({value: row.value, label: row.label ? row.label + ' (' + row.value + ')' : row.value}))"/>
-        <set field="utmMediumOptions" from="(vocabulary?.vocabularyList || []).filter(row =&gt; row.vocabularyKindEnumId == 'MvkUtmMedium')
+        <set field="utmMediumOptions" from="(vocabulary?.vocabularyList || []).filter(row =&gt; row.vocabularyKindEnumId === 'MvkUtmMedium')
                 .map(row =&gt; ({value: row.value, label: row.label ? row.label + ' (' + row.value + ')' : row.value}))"/>
     </actions>
     <widgets>
@@ -165,10 +165,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="actions">
                         <default-field title="">
                             <link url="storeSource" text="Offer" icon="sym_o_add_circle" link-type="hidden-form" btn-type="default"
-                                    condition="!offered &amp;&amp; offeredText == 'Not offered'"
+                                    condition="!offered &amp;&amp; offeredText === 'Not offered'"
                                     parameter-map="{organizationPartyId:organizationPartyId, dataSourceId:dataSourceId, offer:'Y'}"/>
                             <link url="storeSource" text="Stop offering" icon="sym_o_remove_circle" link-type="hidden-form" btn-type="default"
-                                    condition="offeredText != 'Not offered'" confirmation="Stop offering ${description} here? Leads that name it keep it."
+                                    condition="offeredText !== 'Not offered'" confirmation="Stop offering ${description} here? Leads that name it keep it."
                                     parameter-map="{organizationPartyId:organizationPartyId, dataSourceId:dataSourceId, salesLeadSourceBindingId:salesLeadSourceBindingId, offer:'N'}"/>
                             <container-dialog id="EditSource_${dataSourceId}" button-text="Rename" icon="sym_o_edit" type="default" width="520"
                                     title="Rename ${description}" condition="canRename">

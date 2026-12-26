@@ -392,7 +392,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${dueText || ''}" type="span" style="text-no-wrap ${overdue ? 'text-warning' : 'm-muted'}"/></default-field></field>
                         <field name="startTimer" align="right"><default-field title="">
                             <link url="startTimer" link-type="hidden-form-link" icon="sym_o_play_circle" text="" tooltip="Start timer" style="m-btn-flat"
-                                    parameter-map="{workEffortId:workEffortId}" condition="!timer || timer.workEffortId != workEffortId"/></default-field></field>
+                                    parameter-map="{workEffortId:workEffortId}" condition="!timer || timer.workEffortId !== workEffortId"/></default-field></field>
                         <columns type="mobile">
                             <column><field-ref name="workEffortId"/><field-ref name="workEffortName"/></column>
                             <column><field-ref name="statusLabel"/><field-ref name="dueText"/></column>

@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agreements" default-menu-index="9">
     <condition>
-        <expression>appRoot == 'Purchasing'</expression>
+        <expression>appRoot === 'Purchasing'</expression>
     </condition>
     <actions>
         <service-call name="ironstone.purchasing.AgreementServices.find#Agreements" out-map="supplierAgreementsOut"

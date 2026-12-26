@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
     <transition name="closeMergeRequest" method="post">
         <actions>
-            <service-call name="ironstone.projects.CodeServices.close#MergeRequestBoss" out-map="closeOut" in-map="{mergeRequestId:mergeRequestId, reopen:(reopen == 'Y')}"/>
+            <service-call name="ironstone.projects.CodeServices.close#MergeRequestBoss" out-map="closeOut" in-map="{mergeRequestId:mergeRequestId, reopen:(reopen === 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(closeOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="mergeRequestId"/></default-response>
@@ -181,11 +181,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <render-mode><text type="qvt"><![CDATA[${chipsHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(chipsTui)}]]></text></render-mode>
                     </container>
                     <container style="col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions m-mr-actions">
-                        <section name="PrimaryReady" condition="primaryAction == 'ready'"><widgets>
+                        <section name="PrimaryReady" condition="primaryAction === 'ready'"><widgets>
                             <link url="markReady" link-type="hidden-form" text="Mark ready" btn-type="primary" icon="sym_o_done_all"
                                     confirmation="Mark ${mr.numText} ready for review? Its reviewers are told." parameter-map="{mergeRequestId:mergeRequestId, draft:'N'}"/>
                         </widgets></section>
-                        <section name="PrimaryMerge" condition="primaryAction == 'merge'"><widgets>
+                        <section name="PrimaryMerge" condition="primaryAction === 'merge'"><widgets>
                             <container-dialog id="MergeDialog" button-text="Merge" icon="sym_o_call_merge" type="primary" width="560" title="Merge ${mr.numText} into ${mr.targetRef}">
                                 <!-- hemp: mr-boss:outline/MergeRequestRecord#el6fa -->
                                 <form-single name="MergeHeader" transition="mergeMergeRequest" map="mergeValue">
@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                         </widgets></section>
-                        <section name="PrimaryReview" condition="primaryAction == 'review'"><widgets>
+                        <section name="PrimaryReview" condition="primaryAction === 'review'"><widgets>
                             <link url="Changes" text="Review" btn-type="primary" icon="sym_o_rate_review" parameter-map="{mergeRequestId:mergeRequestId, review:'true'}"/>
                         </widgets></section>
                         <button-menu text="More" icon="more_horiz" style="q-ml-xs">
@@ -241,12 +241,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                                 <label type="p" text="Line comments are made on Changes." style="text-caption m-muted q-mb-none"/>
                             </container-dialog>
-                            <link url="markReady" link-type="hidden-form-link" text="Mark as draft" icon="sym_o_draft" condition="detail.canEdit &amp;&amp; mr.statusId == 'GmrOpen'"
+                            <link url="markReady" link-type="hidden-form-link" text="Mark as draft" icon="sym_o_draft" condition="detail.canEdit &amp;&amp; mr.statusId === 'GmrOpen'"
                                     confirmation="Make ${mr.numText} a draft? It does not merge until marked ready." parameter-map="{mergeRequestId:mergeRequestId, draft:'Y'}"/>
                             <link url="closeMergeRequest" link-type="hidden-form-link" text="Close" icon="sym_o_cancel" btn-type="danger" condition="detail.canEdit"
                                     confirmation="Close ${mr.numText} without merging it?" parameter-map="{mergeRequestId:mergeRequestId, reopen:'N'}"/>
                             <link url="closeMergeRequest" link-type="hidden-form-link" text="Reopen" icon="sym_o_undo"
-                                    condition="mr.statusId == 'GmrClosed' &amp;&amp; (canPush || mr.authorUserId == ec.user.userId) &amp;&amp; !detail.archived &amp;&amp; !clientUser"
+                                    condition="mr.statusId === 'GmrClosed' &amp;&amp; (canPush || mr.authorUserId === ec.user.userId) &amp;&amp; !detail.archived &amp;&amp; !clientUser"
                                     confirmation="Reopen ${mr.numText}?" parameter-map="{mergeRequestId:mergeRequestId, reopen:'Y'}"/>
                             <container-dialog id="CheckoutDialog" button-text="Checkout commands" icon="sym_o_terminal" width="520" title="Check out ${mr.sourceRef}">
                                 <label text="${detail.checkoutText}" type="pre" style="text-mono q-mb-none"/>

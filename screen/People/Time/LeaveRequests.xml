@@ -78,13 +78,13 @@ along with this software (see the LICENSE.md file). If not, see
             leaveLast = leaveRange.thru == null ? null : new Date(millis(leaveRange.thru) - 1)
         ]]></script>
         <service-call name="mantle.humanres.LeaveServices.find#Requests" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), partyId:(partyId || null), statusId:(statusId || null),
+                in-map="{mine:(showing === 'mine'), toDecide:(showing === 'decide'), partyId:(partyId || null), statusId:(statusId || null),
                     leaveTypeEnumId:(leaveTypeEnumId || null), fromDate:leaveRange.from, thruDate:leaveLast, pageIndex:(pageIndex || 0)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="previewed" from="null"/>
         <!-- the preview of the request's terms (the second step) -->
         <set field="previewError" from="null"/>
-        <if condition="request == 'Y' &amp;&amp; rqTypeEnumId &amp;&amp; rqFromDate">
+        <if condition="request === 'Y' &amp;&amp; rqTypeEnumId &amp;&amp; rqFromDate">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.humanres.LeaveServices.preview#Request').requireNewTransaction(true)
@@ -139,14 +139,14 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <container style="col-auto row q-gutter-sm">
                 <link url="." text="Request leave" icon="sym_o_add" link-type="anchor-button" btn-type="primary" parameter-map="{request:'Y'}"
-                        condition="request != 'Y'"/>
+                        condition="request !== 'Y'"/>
                 <link url="${calendarUrl}" text="Team calendar" icon="sym_o_calendar_month" link-type="anchor-button"
                         condition="calendarUrl"/>
             </container>
         </container>
 
         <!-- RequestLeave, step one: the type and the days (and an HR editor's employee) -->
-        <section name="RequestTerms" condition="request == 'Y'">
+        <section name="RequestTerms" condition="request === 'Y'">
             <widgets>
                 <container-box>
                     <box-header title="Request leave"/>
@@ -208,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
 
         <!-- RequestLeave, step two: the preview, the reason and the request -->
-        <section name="RequestPreview" condition="request == 'Y' &amp;&amp; (preview || previewError)">
+        <section name="RequestPreview" condition="request === 'Y' &amp;&amp; (preview || previewError)">
             <widgets>
                 <label type="p" style="text-negative" text="${previewError}" condition="previewError"/>
                 <section name="PreviewShown" condition="preview">
@@ -368,8 +368,8 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </widgets>
                 </section>
-                <label type="p" style="q-pa-md m-muted" condition="!requests.length &amp;&amp; showing == 'decide'" text="No leave waits for your decision."/>
-                <label type="p" style="q-pa-md m-muted" condition="!requests.length &amp;&amp; showing != 'decide'"
+                <label type="p" style="q-pa-md m-muted" condition="!requests.length &amp;&amp; showing === 'decide'" text="No leave waits for your decision."/>
+                <label type="p" style="q-pa-md m-muted" condition="!requests.length &amp;&amp; showing !== 'decide'"
                         text="No leave request yet: Request leave asks for time off."/>
             </box-body-nopad>
         </container-box>

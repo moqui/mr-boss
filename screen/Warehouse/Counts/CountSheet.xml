@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true" in-map="{physicalInventoryId:physicalInventoryId, pageNoLimit:'true'}"/>
         <set field="recordFound" from="!!count?.physicalInventoryId"/>
         <set field="lines" from="lines || []"/>
-        <set field="varianceSheet" from="sheet == 'variance' &amp;&amp; !!expectedShown"/>
+        <set field="varianceSheet" from="sheet === 'variance' &amp;&amp; !!expectedShown"/>
     </actions>
     <widgets>
         <label text="Count ${physicalInventoryId} is not available." type="p" condition="!recordFound"/>

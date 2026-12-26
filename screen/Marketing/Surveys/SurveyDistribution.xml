@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sendLink" from="sharedLinks?.['Sends/SendDetail']"/>
         <!-- P13: a lead form's rule and its handoffs (MarketingFormServices get#LeadRule and get#LeadHandoffs), the rule opened in
             LeadRuleDetail for a content author or the administrator -->
-        <set field="isLeadForm" from="publication?.purposeEnumId == 'FppLead'"/>
+        <set field="isLeadForm" from="publication?.purposeEnumId === 'FppLead'"/>
         <if condition="isLeadForm &amp;&amp; marketing.capabilities.leadRuleRead">
             <service-call name="mantle.marketing.MarketingFormServices.get#LeadRule" out-map="leadFound" transaction="force-new" ignore-error="true"
                     in-map="{publicationId:publicationId}"/>
@@ -363,7 +363,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </columns>
                                 </form-list>
                                 <label type="p" style="q-pa-sm m-muted q-mb-none" condition="!sendRows.length"
-                                        text="${publication.accessEnumId == 'FpaInvited' ? 'No invitation send yet. Each recipient a send admits gets a link of their own that answers once.' : 'This publication is answered on its page, without invitations.'}"/>
+                                        text="${publication.accessEnumId === 'FpaInvited' ? 'No invitation send yet. Each recipient a send admits gets a link of their own that answers once.' : 'This publication is answered on its page, without invitations.'}"/>
                             </box-body-nopad>
                         </container-box>
                     </row-col>
@@ -384,7 +384,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </widgets>
                                 </section>
                                 <label type="p" condition="!publication.pageUrl"
-                                        text="${publication.accessEnumId == 'FpaInvited' ? 'By invitation only: each recipient opens it from their own link.' : 'No public page yet: choose a site whose Marketing pages serve the organization.'}"/>
+                                        text="${publication.accessEnumId === 'FpaInvited' ? 'By invitation only: each recipient opens it from their own link.' : 'No public page yet: choose a site whose Marketing pages serve the organization.'}"/>
                             </box-body>
                         </container-box>
                         <!-- P13: a lead form's handoff to Sales -->

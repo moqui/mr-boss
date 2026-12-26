@@ -46,9 +46,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="viewLabel" from="found?.viewLabel || 'Unacknowledged'"/>
         <set field="can" from="purchasing.capabilities"/>
         <set field="viewLinks" from="[['unacknowledged', 'Unacknowledged'], ['changed', 'Changed promise'], ['overdue', 'Overdue'],
-                ['all', 'All sent']].map(([key, label]) =&gt; ({key, label, current: currentView == key}))"/>
-        <set field="emptyText" from="currentView == 'unacknowledged' ? 'Every sent purchase order is acknowledged at its current revision.'
-                : currentView == 'overdue' ? 'No acknowledgement is overdue.' : currentView == 'changed'
+                ['all', 'All sent']].map(([key, label]) =&gt; ({key, label, current: currentView === key}))"/>
+        <set field="emptyText" from="currentView === 'unacknowledged' ? 'Every sent purchase order is acknowledged at its current revision.'
+                : currentView === 'overdue' ? 'No acknowledgement is overdue.' : currentView === 'changed'
                 ? 'No supplier changed or refused a revision, or promised later than required.' : 'No purchase order is out with its supplier.'"/>
         <set field="ackKey" from="'po-ack-' + ec.user.randomString(20)"/>
     </actions>

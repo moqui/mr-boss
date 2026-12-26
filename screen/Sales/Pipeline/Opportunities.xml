@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="applyBatch" location="component://mr-boss/template/SalesOpportunities.xml"/>
     <actions>
         <set field="can" from="sales.capabilities"/>
-        <set field="statusFilter" from="statusId == 'all' ? null : (statusId || 'SalesOppOpen')"/>
+        <set field="statusFilter" from="statusId === 'all' ? null : (statusId || 'SalesOppOpen')"/>
         <!-- the Expected close period of the find (a date-period field), or its from and thru days: [from, thru); Mantle's find
             takes Dates, the first time and a closeThru it adds a day to (that day included), so the range's end less a day -->
         <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="detailPath" from="sales.sharedLinks['Pipeline/OpportunityDetail'] || null"/>
         <set field="canEdit" from="!!can.opportunityEdit"/>
         <set field="filtered" from="!!(text || organizationPartyId || ownerPartyId || mine || teamPartyId || salesPipelineId || opportunityStageId
-                || (statusId &amp;&amp; statusId != 'SalesOppOpen') || closeRange.from || closeRange.thru || accountPartyId || dataSourceId || marketingCampaignId)"/>
+                || (statusId &amp;&amp; statusId !== 'SalesOppOpen') || closeRange.from || closeRange.thru || accountPartyId || dataSourceId || marketingCampaignId)"/>
         <set field="emptyText" from="filtered ? 'No opportunity matches these filters.' : 'No open opportunities' + (canEdit ? ' · Create one with New opportunity.' : '.')"/>
         <!-- follow-up 5: the list's own filters, posted with Change stage and the batch, so the list keeps them after the move -->
         <set field="listFilters" from="JSON.stringify({text, organizationPartyId, ownerPartyId, mine, teamPartyId, salesPipelineId,
@@ -276,7 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions" align="right">
                                 <default-field title="">
                                     <container-dialog id="ChangeStage_${salesOpportunityId}" button-text="Change stage" icon="sym_o_swap_horiz"
-                                            title="Change the stage of ${opportunityName}" width="520" condition="canEdit &amp;&amp; statusId == 'SalesOppOpen'">
+                                            title="Change the stage of ${opportunityName}" width="520" condition="canEdit &amp;&amp; statusId === 'SalesOppOpen'">
                                         <!-- hemp: mr-boss:outline/Opportunities#ejz3c -->
                                         <form-single name="ChangeStage" transition="changeStage"
                                                 map="{salesOpportunityId:salesOpportunityId, expectedRevision:revision, opportunityStageId:opportunityStageId,

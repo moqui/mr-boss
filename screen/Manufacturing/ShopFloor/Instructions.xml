@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                         stepTypeEnumId:stepTypeEnumId || 'IstAcknowledge', workEffortContentId:workEffortContentId || null,
                         valueText:valueText || null, valueUomId:valueUomId || null, comments:comments || null}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${recorded.result?.resultCode == 'EVIDENCE_RECORDED' ? 'Evidence recorded' : 'Acknowledged'}</message>
+                <message type="success">${recorded.result?.resultCode === 'EVIDENCE_RECORDED' ? 'Evidence recorded' : 'Acknowledged'}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         style="text-caption m-muted"/>
                                 <label text="${step.acknowledgedText}" type="p" style="${step.acknowledged ? 'text-positive' : 'text-caption'}"/>
                                 <section name="AcknowledgeStep"
-                                        condition="currentStep?.workEffortContentId == step.workEffortContentId &amp;&amp; instructions.canRecord">
+                                        condition="(currentStep?.workEffortContentId ?? null) === step.workEffortContentId &amp;&amp; instructions.canRecord">
                                     <widgets>
                                         <!-- hemp: mr-boss:outline/OperationInstructions#e28ct -->
                                         <form-single name="AcknowledgeForm" transition="recordStep" map="step">

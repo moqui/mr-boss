@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId}"/>
             <service-call name="mantle.work.ProductionPlanningServices.store#WorkCenterOffline" out-map="recorded"
                     in-map="{action:'apply', facilityId:facilityId, fromDate:offlineFrom, thruDate:offlineThru, reason:offlineReason,
-                        moveOperations:moveOperations == 'Y', operationKey:operationKey}"/>
+                        moveOperations:moveOperations === 'Y', operationKey:operationKey}"/>
             <message type="success">${recorded.result?.message}</message>
             <set field="offlineFrom" from="null"/>
             <set field="offlineThru" from="null"/>
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId, capability:'methodResources'}"/>
             <service-call name="mantle.work.RoutingServices.store#WorkCenterRate" in-map="{facilityId:facilityId, componentTypeEnumId:componentTypeEnumId, rateAmount:rateAmount, priceUomId:priceUomId,
-                        fromDate:fromDate, approve:approve == 'Y', changeReason:changeReason}"/>
+                        fromDate:fromDate, approve:approve === 'Y', changeReason:changeReason}"/>
         </actions>
         <default-response url=".">
             <parameter name="facilityId"/>
@@ -134,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Manufacturing's tab (a direct render with no app root shows its not-available state) -->
-    <condition><expression>!appRoot || appRoot == 'Manufacturing'</expression></condition>
+    <condition><expression>!appRoot || appRoot === 'Manufacturing'</expression></condition>
     <actions>
         <set field="center" from="null"/>
         <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -176,7 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                 .filter((r) =&gt; r[1] !== '' &amp;&amp; r[1] != null).map((r) =&gt; ({label: r[0], value: String(r[1])})) : []"/>
         <set field="canOffline" from="!!(manufacturing.capabilities.schedule || manufacturing.capabilities.methodResources)"/>
         <set field="offlineRows" from="(load?.offlineList || []).map((row, index) =&gt; Object.assign({}, row, {
-                withdrawKey: 'offline-' + row.sourceId + '-' + index, canWithdraw: row.kind == 'planned' &amp;&amp; canOffline}))"/>
+                withdrawKey: 'offline-' + row.sourceId + '-' + index, canWithdraw: row.kind === 'planned' &amp;&amp; canOffline}))"/>
         <set field="offlineValues" from="{facilityId: facilityId, offlineFrom: offlineFrom, offlineThru: offlineThru,
                 offlineReason: offlineReason}"/>
         <set field="capacityList" from="center?.capacityList || []"/>

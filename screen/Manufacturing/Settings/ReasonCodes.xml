@@ -44,9 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.ProductionServices.store#ProductionReasons" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId || null, changeReason:changeReason,
-                        reasons:[active == 'N' ? {reasonCode:reasonCode, active:'N',
+                        reasons:[active === 'N' ? {reasonCode:reasonCode, active:'N',
                             productionReasonId:productionReasonId || null, expectedRevision:expectedRevision || null, scheduleRevision:scheduleRevision || null} : {reasonCode:reasonCode, productionReasonId, expectedRevision, scheduleRevision}]}"/>
-            <message type="success">Reason ${reasonCode} ${active == 'N' ? 'deactivated' : 'reactivated'}</message>
+            <message type="success">Reason ${reasonCode} ${active === 'N' ? 'deactivated' : 'reactivated'}</message>
         </actions>
         <default-response url=".">
             <parameter name="organizationPartyId"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.work.ProductionServices.find#ProductionReasons" out-map="found" transaction="force-new"
                 ignore-error="true"
-                in-map="{organizationPartyId:organizationPartyId || null, includeInactive:includeInactive == 'true'}"/>
+                in-map="{organizationPartyId:organizationPartyId || null, includeInactive:includeInactive === 'true'}"/>
         <set field="reasonsAvailable" from="!!found?.organizationPartyId"/>
         <set field="reasonRows" from="found?.reasons || []"/>
         <set field="canEdit" from="!!found?.canEdit"/>

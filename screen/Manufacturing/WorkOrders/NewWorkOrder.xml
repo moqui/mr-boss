@@ -82,11 +82,11 @@ along with this software (see the LICENSE.md file). If not, see
                 sourceOrderId:sourceOrderId || '', orderItemSeqId:orderItemSeqId || '', requirementId:requirementId || '',
                 productBomId:productBomId || '', methodDate:methodDate || ''}"/>
         <set field="identityReady" from="!!(productId &amp;&amp; quantity &amp;&amp; Number(quantity) &gt; 0 &amp;&amp; facilityId)"/>
-        <if condition="step != 'identity' &amp;&amp; !identityReady">
+        <if condition="step !== 'identity' &amp;&amp; !identityReady">
             <set field="step" value="identity"/>
             <message type="warning">Choose the product, a quantity above zero and the line or plant first.</message>
         </if>
-        <if condition="step != 'identity'">
+        <if condition="step !== 'identity'">
             <!-- the facility is the user's, and its owner is the run's organization -->
             <service-call name="ironstone.manufacturing.AccessServices.check#Record" out-map="facilityCheck"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:facilityId}" transaction="force-new"
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
             </entity-find-one>
             <set field="organizationPartyId" from="facility?.ownerPartyId"/>
             <!-- the stock a run on a line nets against is its plant's (F16) -->
-            <set field="stockFacilityId" from="facility?.facilityTypeEnumId == 'FcTpLine' &amp;&amp; facility?.parentFacilityId
+            <set field="stockFacilityId" from="facility?.facilityTypeEnumId === 'FcTpLine' &amp;&amp; facility?.parentFacilityId
                     ? facility.parentFacilityId : facilityId"/>
             <set field="explosion" from="null"/>
             <!-- the BOM: the one chosen, else the product's MAIN released one, else its only one -->
@@ -174,14 +174,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <section-iterate name="StepTitles" list="stepTitles" entry="stepTitle">
                         <widgets>
                             <!-- the current step is strong, which the terminal shows too (a style is the browser's only) -->
-                            <label text="${stepTitle.text}" type="strong" style="text-primary" condition="stepTitle.key == step"/>
-                            <label text="${stepTitle.text}" type="span" style="m-muted" condition="stepTitle.key != step"/>
+                            <label text="${stepTitle.text}" type="strong" style="text-primary" condition="stepTitle.key === step"/>
+                            <label text="${stepTitle.text}" type="span" style="m-muted" condition="stepTitle.key !== step"/>
                         </widgets>
                     </section-iterate>
                 </container>
 
                 <!-- 1. Identity -->
-                <section name="IdentityStep" condition="step == 'identity'">
+                <section name="IdentityStep" condition="step === 'identity'">
                     <widgets>
                         <container-box>
                             <box-header title="What to make, where and for what demand"/>
@@ -253,7 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- 2. Method -->
-                <section name="MethodStep" condition="step == 'method'">
+                <section name="MethodStep" condition="step === 'method'">
                     <widgets>
                         <container-box>
                             <box-header title="The method of ${product?.productName || productId}"/>
@@ -306,7 +306,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- 3. Review -->
-                <section name="ReviewStep" condition="step == 'review'">
+                <section name="ReviewStep" condition="step === 'review'">
                     <widgets>
                         <dashboard min-width="150" style="q-mb-sm">
                             <number-card title="To make" value="${quantity}" icon="sym_o_precision_manufacturing" size="sm"/>

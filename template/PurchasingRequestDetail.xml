@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.request.RequestServices.decide#PurchaseRequestApproval" out-map="decided"
                     in-map="{requestId:requestId, sourceRevision:(sourceRevision || null), decision:(decision || 'approve'),
                         reason:(reason || null), budgetOverrideReason:(budgetOverrideReason || null), operationKey:operationKey}"/>
-            <script>if (!ec.message.hasError()) ec.message.addMessage(decision == 'refuse' ? 'Refused request ' + requestId
+            <script>if (!ec.message.hasError()) ec.message.addMessage(decision === 'refuse' ? 'Refused request ' + requestId
                 : decided.pendingStepText ? 'Approved; waiting for ' + decided.pendingStepText : 'Approved request ' + requestId
                     + '; its lines are ready to source', 'success')</script>
         </actions>
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="PurchasingRequest" condition="appRoot == 'Purchasing'">
+        <section name="PurchasingRequest" condition="appRoot === 'Purchasing'">
             <actions>
                 <service-call name="ironstone.purchasing.RequestServices.get#RequestDetail" out-map="purchaseDetail"
                         in-map="{appRoot:appRoot, requestId:requestId}" transaction="force-new" ignore-error="true"/>
@@ -177,12 +177,12 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                             <container style="row items-center q-gutter-sm m-record-foot m-record-actions">
                                 <link url="submitPurchaseRequest" text="Submit for approval" link-type="hidden-form"
-                                        btn-type="primary" icon="sym_o_send" condition="prPrimary == 'submit'"
+                                        btn-type="primary" icon="sym_o_send" condition="prPrimary === 'submit'"
                                         parameter-map="{requestId:requestId}"
                                         confirmation="Submit purchase request ${requestId} for approval?"/>
                                 <container-dialog id="PurchaseRequestApprove" button-text="Approve" icon="sym_o_approval"
                                         type="primary" width="520" title="Approve purchase request ${requestId}"
-                                        condition="prPrimary == 'approve'">
+                                        condition="prPrimary === 'approve'">
                                     <form-single name="ApprovePurchaseRequest" transition="decidePurchaseRequest"
                                             map="prDecision">
                                         <field name="requestId"><default-field><hidden/></default-field></field>
@@ -202,7 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <link url="${sharedLinks['Requests/RequestSourcing']}" text="Create purchase order"
                                         link-type="anchor-button" btn-type="primary" icon="sym_o_receipt_long"
-                                        condition="prPrimary == 'source'" parameter-map="{requestId:requestId}"/>
+                                        condition="prPrimary === 'source'" parameter-map="{requestId:requestId}"/>
                                 <button-menu text="More" icon="more_horiz" condition="pr.approval.canDecide || pr.canCancel || pr.canComplete">
                                     <container-dialog id="PurchaseRequestRefuse" button-text="Refuse" icon="sym_o_block"
                                             width="520" title="Refuse purchase request ${requestId}"
@@ -274,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets>
                         </section-iterate>
                         <label type="p" style="m-muted" text="${pr.approval.stateText}${pr.approval.refusalText ? ' · '
-                                + pr.approval.refusalText : ''}" condition="pr.statusId == 'ReqSubmitted'"/>
+                                + pr.approval.refusalText : ''}" condition="pr.statusId === 'ReqSubmitted'"/>
                         <!-- Lines, with the sourcing progress of each -->
                         <container-box>
                             <box-header title="Lines · ${pr.itemRows.length}"/>
@@ -346,7 +346,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="Product">
                                             <label text="${productName || description}" type="div"/>
                                             <label text="${description}" type="div" style="text-caption m-muted"
-                                                    condition="productName &amp;&amp; description &amp;&amp; description != productName"/>
+                                                    condition="productName &amp;&amp; description &amp;&amp; description !== productName"/>
                                         </default-field>
                                     </field>
                                     <field name="quantityText" align="right">

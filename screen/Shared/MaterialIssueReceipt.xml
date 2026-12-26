@@ -47,10 +47,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/MaterialWork#ezzxp -->
     <transition name="materialAction" method="post">
         <actions>
-            <if condition="appRoot != 'Warehouse' &amp;&amp; appRoot != 'Manufacturing' &amp;&amp; appRoot != 'Maintenance'">
+            <if condition="appRoot !== 'Warehouse' &amp;&amp; appRoot !== 'Manufacturing' &amp;&amp; appRoot !== 'Maintenance'">
                 <return error="true" message="This material work is not available here"/>
             </if>
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <service-call name="ironstone.manufacturing.MaterialServices.get#MaterialAction" out-map="action"
                         in-map="{workEffortId:workEffortId || sourceId, lineKey:lineKey || null, quantity:quantity || null,
                             operationKey:operationKey, actionKind:actionKind || null, assetId:assetId || null,
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                         in-map="{appRoot:appRoot, recordType:action.recordType, recordId:action.recordId,
                             capability:action.capability}"/>
                 <!-- Maintenance (P9): the work order, or the step a line is planned on -->
-                <else-if condition="appRoot == 'Maintenance'">
+                <else-if condition="appRoot === 'Maintenance'">
                     <service-call name="ironstone.maintenance.MaterialServices.get#MaterialAction" out-map="action"
                             in-map="{workEffortId:workEffortId || sourceId, lineKey:lineKey || null, quantity:quantity || null,
                                 operationKey:operationKey, actionKind:actionKind || null, assetId:assetId || null,
@@ -95,13 +95,13 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="material" from="null"/>
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.PackingServices.get#MaterialSource" out-map="material"
                     transaction="force-new" ignore-error="true"
                     in-map="{sourceType:sourceType || 'shipmentAssembly', sourceId:sourceId || null}"/>
         </if>
         <!-- Manufacturing: WorkOrderDetail's run, checked again here for a tab rendered on its own -->
-        <if condition="appRoot == 'Manufacturing' &amp;&amp; workEffortId">
+        <if condition="appRoot === 'Manufacturing' &amp;&amp; workEffortId">
             <service-call name="ironstone.manufacturing.AccessServices.check#Record" out-map="materialRunCheck"
                     transaction="force-new" ignore-error="true"
                     in-map="{appRoot:appRoot, recordType:'run', recordId:workEffortId}"/>
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
         </if>
         <!-- Maintenance (P9): the work order, checked again here for the screen opened on its own -->
-        <if condition="appRoot == 'Maintenance' &amp;&amp; workEffortId">
+        <if condition="appRoot === 'Maintenance' &amp;&amp; workEffortId">
             <service-call name="ironstone.maintenance.AccessServices.check#Record" out-map="materialWorkCheck"
                     transaction="force-new" ignore-error="true"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
@@ -121,8 +121,8 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <script>ec.message.clearErrors()</script>
         </if>
-        <set field="manufacturingRoot" from="appRoot == 'Manufacturing'"/>
-        <set field="maintenanceRoot" from="appRoot == 'Maintenance'"/>
+        <set field="manufacturingRoot" from="appRoot === 'Manufacturing'"/>
+        <set field="maintenanceRoot" from="appRoot === 'Maintenance'"/>
         <set field="backflush" from="material?.backflush || null"/>
         <set field="backflushRows" from="backflush?.lineRows || []"/>
         <set field="recordFound" from="!!material?.found"/>
@@ -143,9 +143,9 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="This material work is not available." type="p"/>
                 <link url="${sharedLinks['Shipping/Pack']}" text="Open Pack" link-type="anchor-button" icon="sym_o_inventory_2"
-                        condition="appRoot == 'Warehouse'"/>
+                        condition="appRoot === 'Warehouse'"/>
                 <link url="${sharedLinks['WorkOrders/Find']}" text="Back to the work orders" link-type="anchor"
-                        condition="appRoot == 'Manufacturing' || appRoot == 'Maintenance'"/>
+                        condition="appRoot === 'Manufacturing' || appRoot === 'Maintenance'"/>
             </widgets>
         </section>
         <section name="MaterialWork" condition="recordFound">
@@ -276,7 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                             <field name="assetId">
-                                                <conditional-field condition="actionField != 'asset'">
+                                                <conditional-field condition="actionField !== 'asset'">
                                                     <ignored/>
                                                 </conditional-field>
                                                 <default-field title="From stock">
@@ -291,7 +291,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                             <field name="shipmentPackageSeqId">
-                                                <conditional-field condition="actionField != 'package'">
+                                                <conditional-field condition="actionField !== 'package'">
                                                     <ignored/>
                                                 </conditional-field>
                                                 <default-field title="Package" tooltip="Empty starts the first package">
@@ -392,7 +392,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <section name="ProductionOutput" condition="material.sourceType == 'productionRun'">
+                <section name="ProductionOutput" condition="material.sourceType === 'productionRun'">
                     <widgets>
                         <container-box>
                             <box-header title="Output · ${outputRows.length}"/>
@@ -550,7 +550,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
                 <!-- a production run's and a maintenance work order's issues with something left to return (P9) -->
-                <section name="UnusedReturnsSection" condition="material.sourceType == 'productionRun' || material.sourceType == 'maintenanceWork'">
+                <section name="UnusedReturnsSection" condition="material.sourceType === 'productionRun' || material.sourceType === 'maintenanceWork'">
                     <widgets>
                         <container-box>
                             <box-header title="Unused returns · ${returnRows.length}"/>

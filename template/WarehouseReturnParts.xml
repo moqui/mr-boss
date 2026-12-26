@@ -40,8 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="newReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
-            <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
-            <if condition="direction == 'supplier'">
+            <if condition="appRoot !== 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
+            <if condition="direction === 'supplier'">
                 <then>
                     <if condition="!vendorPartyId || !facilityId">
                         <return error="true" message="Choose the supplier and the facility the goods go back from"/>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <set field="receivingOwner" from="ec.entity.find('mantle.facility.Facility').condition('facilityId', facilityId)
                             .disableAuthz().one()?.ownerPartyId"/>
                     <set field="returnUserOrgIds" from="Array.from(ec.service.sync().name('mantle.party.PartyServices.get#PartyOrganizationInfo').call()?.userOrgIds || [])"/>
-                    <if condition="!returnedPart || !(returnedPart.facilityId == facilityId || returnedPart.vendorPartyId == receivingOwner
+                    <if condition="!returnedPart || !(returnedPart.facilityId === facilityId || returnedPart.vendorPartyId === receivingOwner
                             || returnUserOrgIds.includes(returnedPart.vendorPartyId))">
                         <return error="true" message="RECORD_UNAVAILABLE: Order ${partKey[0]} is not a sale of this facility's organization"/>
                     </if>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="addReturnItem" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
-            <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
+            <if condition="appRoot !== 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'return', recordId:returnId, capability:assetReceiptId ? 'qualityDispose' : 'receive'}"/>
             <if condition="assetReceiptId">
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="requestReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
-            <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
+            <if condition="appRoot !== 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record" in-map="{recordType:'return', recordId:returnId,
                     capability:warehouse.capabilities.receive ? 'receive' : 'qualityDispose'}"/>
             <service-call name="mantle.order.ReturnServices.request#Return" in-map="{returnId:returnId}"/>
@@ -138,12 +138,12 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createReturnShipment" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
-            <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
+            <if condition="appRoot !== 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record" in-map="{recordType:'return', recordId:returnId,
                     capability:warehouse.capabilities.receive ? 'receive' : 'qualityDispose'}"/>
             <set field="header" from="ec.entity.find('mantle.order.return.ReturnHeader').condition('returnId', returnId)
                     .disableAuthz().one()"/>
-            <if condition="header?.statusId != 'ReturnApproved'">
+            <if condition="header?.statusId !== 'ReturnApproved'">
                 <return error="true" message="Return ${returnId} is not approved"/>
             </if>
             <service-call name="mantle.order.ReturnServices.create#ReturnShipment" out-map="shipped"
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="receiveReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
-            <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
+            <if condition="appRoot !== 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'receive'}"/>
             <set field="serials" from="String(serialNumbers || '').split(/[\r\n,]+/).map(s =&gt; s.trim()).filter(Boolean)"/>
@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                             rejectionReasonEnumId:rejectionReasonEnumId || null, lotNumber:lotNumber || null,
                             serialNumbers:serials.length ? serials : null}]}"/>
             <set field="receivedText" from="'Received ' + received.result.quantityAccepted + ' into quarantine at '
-                    + (received.result.locationSeqId || 'the dock') + (received.result.quantityRejected != '0'
+                    + (received.result.locationSeqId || 'the dock') + (String(received.result.quantityRejected) !== '0'
                         ? ', ' + received.result.quantityRejected + ' rejected at the dock' : '')
                     + (received.result.qualityInspectionIds.length ? '; inspection '
                         + received.result.qualityInspectionIds.join(', ') + ' waits' : '')"/>
@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="issueSupplierReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
-            <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
+            <if condition="appRoot !== 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record" in-map="{recordType:'shipment',
                     recordId:shipmentId, capability:warehouse.capabilities.qualityDispose ? 'qualityDispose' : 'issue'}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.issue#SupplierReturnStock" out-map="issued"
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="shipSupplierReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
-            <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
+            <if condition="appRoot !== 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.ship#SupplierReturn" out-map="shipped"

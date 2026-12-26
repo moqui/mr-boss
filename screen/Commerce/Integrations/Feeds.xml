@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="feedsPageRangeLow" from="found?.feedsPageRangeLow || 0"/>
         <set field="feedsPageRangeHigh" from="found?.feedsPageRangeHigh || 0"/>
         <set field="stateOptions" from="[{value:'current', label:'Current'}, {value:'ended', label:'Ended'}, {value:'all', label:'All'}]"/>
-        <set field="filtered" from="!!(productStoreId || siteId || formatEnumId || (state &amp;&amp; state != 'current'))"/>
+        <set field="filtered" from="!!(productStoreId || siteId || formatEnumId || (state &amp;&amp; state !== 'current'))"/>
         <set field="findValues" from="{productStoreId:productStoreId, siteId:siteId, formatEnumId:formatEnumId, state:state || 'current'}"/>
         <set field="firstStore" from="(commerce.storeOptions || [])[0]?.value || null"/>
         <set field="newFeed" from="{newProductStoreId:(productStoreId || firstStore), newFormatEnumId:'PsffGoogleXml', scheduleEnumId:'PsfsManual',

@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payment details" default-menu-index="7">
     <condition>
-        <expression>appRoot == 'Purchasing' &amp;&amp; !!purchasingCapabilities?.financeRead</expression>
+        <expression>appRoot === 'Purchasing' &amp;&amp; !!purchasingCapabilities?.financeRead</expression>
     </condition>
     <actions>
         <service-call name="mantle.party.SupplierServices.get#SupplierFinance" out-map="finance" transaction="force-new"

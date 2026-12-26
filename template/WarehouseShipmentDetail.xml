@@ -25,11 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
-        <section name="WarehouseOutbound" condition="appRoot == 'Warehouse' &amp;&amp; outboundFound">
+        <section name="WarehouseOutbound" condition="appRoot === 'Warehouse' &amp;&amp; outboundFound">
             <actions>
                 <!-- Un-ship's operation key: a render token, so a double submit answers the first -->
                 <set field="unshipOperationKey" from="'unship-' + ec.user.randomString(24)"/>
-                <set field="unshipDelivered" from="outbound.statusId == 'ShipDelivered'"/>
+                <set field="unshipDelivered" from="outbound.statusId === 'ShipDelivered'"/>
             </actions>
             <widgets>
                 <context record-entity="mantle.shipment.Shipment" record-id="${shipmentId}"
@@ -61,11 +61,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- P13: Ship a packed shipment, and its tracking once shipped -->
                         <link url="${sharedLinks['Shipping/Ship']}" text="Ship" link-type="anchor-button" btn-type="primary"
                                 icon="sym_o_local_shipping" parameter-map="{shipmentId:shipmentId}"
-                                condition="warehouse.capabilities.ship &amp;&amp; outbound.statusId == 'ShipPacked' &amp;&amp;
+                                condition="warehouse.capabilities.ship &amp;&amp; outbound.statusId === 'ShipPacked' &amp;&amp;
                                     !outbound.canPack"/>
                         <link url="${sharedLinks['Shipping/Ship']}" text="Ship" link-type="anchor-button"
                                 icon="sym_o_local_shipping" parameter-map="{shipmentId:shipmentId}"
-                                condition="warehouse.capabilities.ship &amp;&amp; outbound.statusId == 'ShipPacked' &amp;&amp;
+                                condition="warehouse.capabilities.ship &amp;&amp; outbound.statusId === 'ShipPacked' &amp;&amp;
                                     outbound.canPack"/>
                         <link url="${sharedLinks['Shipping/PackageTracking']}" text="Tracking" link-type="anchor-button"
                                 icon="sym_o_track_changes" parameter-map="{shipmentId:shipmentId, show:'all'}"

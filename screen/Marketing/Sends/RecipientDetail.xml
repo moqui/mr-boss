@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
                             <status-chip text="${stateText}"
-                                color="${recipient.uncertain ? 'warning' : recipient.deliveryStatusId == 'MdsSent' ? 'positive' : recipient.deliveryStatusId == 'MdsFailed' ? 'negative' : 'grey-7'}"
+                                color="${recipient.uncertain ? 'warning' : recipient.deliveryStatusId === 'MdsSent' ? 'positive' : recipient.deliveryStatusId === 'MdsFailed' ? 'negative' : 'grey-7'}"
                                 size="md"/>
                         </container>
                     </container>

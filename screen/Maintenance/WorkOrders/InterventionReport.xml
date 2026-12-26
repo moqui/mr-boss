@@ -29,10 +29,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
             <service-call name="mantle.work.MaintenanceServices.get#InterventionReport" out-map="report"
-                    in-map="{workEffortId:workEffortId, pdf:(stored != 'true')}"/>
+                    in-map="{workEffortId:workEffortId, pdf:(stored !== 'true')}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
-                if (stored == 'true' && report.stored?.contentLocation)
+                if (stored === 'true' && report.stored?.contentLocation)
                     ec.web.sendResourceResponse(report.stored.contentLocation, true, report.stored.contentLocation.split('/').pop())
                 else ec.web.sendBytesResponse(report.pdfBytes, 'application/pdf', true, report.fileName)
             ]]></script>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="printBody" from="report?.printHtml ? String(report.printHtml).replace(/^[\s\S]*&lt;body[^&gt;]*&gt;/i, '')
                 .replace(/&lt;\/body&gt;[\s\S]*$/i, '') : ''"/>
-        <set field="printing" from="String(ec.web?.requestParameters?.renderMode || context.renderMode || '') == 'html-print'"/>
+        <set field="printing" from="String(ec.web?.requestParameters?.renderMode || context.renderMode || '') === 'html-print'"/>
         <set field="workOrder" from="workOrderDetail?.workOrder || {}"/>
         <set field="caps" from="maintenance?.capabilities || {}"/>
         <!-- the store is the work's planner's, supervisor's or assigned technician's, on completed or closed work (Mantle checks it again) -->

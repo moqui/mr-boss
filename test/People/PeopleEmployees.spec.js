@@ -87,6 +87,8 @@ feature(
             rendered.output.includes("Store Operations")
             rendered.output.includes("Sales associate 1")
             rendered.output.includes("Change employment")
+            // his records kept past their days (template/RecordHold.xml), HR's
+            rendered.output.includes("Keep records")
             rendered.output.includes("mantle.humanres.employment.Employment")
             // P7: the equipment the person holds (Tomas holds none)
             rendered.output.includes("Assigned equipment")

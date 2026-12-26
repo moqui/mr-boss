@@ -21,8 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
     editor's for someone; it waits for verification); a row has Verify, Reject and Revoke for a verifier who is not the person (an HR
     editor, or a development editor for a type that is not restricted; verify#Qualification at the revision read, a rejection or
     revocation with its reason), Change for one waiting or rejected, Renew for the person's verified one, and Files: the
-    qualification's content host (PartyQualification, PE-01), the person's and HR's alone, shown below the list. The number is opted
-    out of AI wherever it shows (ai-opt-out, PE-21). Every People user's and a self-service employee's (the area's own grant,
+    qualification's content host (PartyQualification, PE-01), the person's and HR's alone, shown below the list. An identity
+    document's or work permit's number shows masked, whole in a dialog of its own after a recent sign-in (QualificationNumber). The
+    number is opted out of AI wherever it shows (ai-opt-out, PE-21). Every People user's and a self-service employee's (the area's own grant,
     BOSS_PPL_DEVELOPMENT). -->
 <!-- hemp: mr-boss:outline/SkillsMatrix -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -58,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{partyQualificationId:partyQualificationId, decision:(decision || 'verify'), reason:(reason || null),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${decision == 'reject' ? 'Qualification rejected' : decision == 'revoke' ? 'Qualification revoked' : 'Qualification verified'}</message></if>
+                <message type="success">${decision === 'reject' ? 'Qualification rejected' : decision === 'revoke' ? 'Qualification revoked' : 'Qualification verified'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -67,10 +68,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="caps" from="people?.capabilities || {}"/>
         <set field="readsOthers" from="!!(caps.staff || caps.team)"/>
         <set field="editor" from="!!((caps.hrView &amp;&amp; caps.hrEdit) || (caps.developView &amp;&amp; caps.developEdit))"/>
-        <set field="showing" from="readsOthers &amp;&amp; show != 'mine' ? 'all' : 'mine'"/>
+        <set field="showing" from="readsOthers &amp;&amp; show !== 'mine' ? 'all' : 'mine'"/>
         <set field="stateShown" from="['waiting', 'valid', 'expiring', 'expired', 'attention'].includes(state) ? state : 'all'"/>
         <service-call name="mantle.humanres.DevelopmentServices.find#Qualifications" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{mine:(showing == 'mine'), qualificationTypeEnumId:(qualificationTypeEnumId || null), show:stateShown,
+                in-map="{mine:(showing === 'mine'), qualificationTypeEnumId:(qualificationTypeEnumId || null), show:stateShown,
                     term:(term || null), pageIndex:(pageIndex || 0)}"/>
         <script>ec.message.clearErrors()</script>
         <if condition="partyQualificationId">
@@ -223,11 +224,14 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="actions">
                                 <default-field title="">
-                                    <link url="verifyQualification" link-type="hidden-form-link" text="Verify" icon="sym_o_verified" condition="canVerify &amp;&amp; verificationStatusId == 'QlVerPending'"
+                                    <link url="verifyQualification" link-type="hidden-form-link" text="Verify" icon="sym_o_verified" condition="canVerify &amp;&amp; verificationStatusId === 'QlVerPending'"
                                             confirmation="Verify ${personName}'s ${typeText.toLowerCase()}?"
                                             parameter-map="{partyQualificationId:partyQualificationId, decision:'verify', expectedRevision:revision}"/>
+                                    <dynamic-dialog id="ShowNumber_${partyQualificationId}" button-text="Show number" title="Number" width="480"
+                                            transition="../QualificationNumber" condition="canShowNumber"
+                                            parameter-map="{partyQualificationId:partyQualificationId}"/>
                                     <container-dialog id="Reject_${partyQualificationId}" button-text="Reject" icon="sym_o_block" type="default" width="520"
-                                            title="Reject ${personName}'s ${typeText.toLowerCase()}" condition="canVerify &amp;&amp; verificationStatusId == 'QlVerPending'">
+                                            title="Reject ${personName}'s ${typeText.toLowerCase()}" condition="canVerify &amp;&amp; verificationStatusId === 'QlVerPending'">
                                         <!-- hemp: mr-boss:outline/SkillsMatrix#e8tme -->
                                         <form-single name="RejectQualification" transition="verifyQualification"
                                                 map="{partyQualificationId:partyQualificationId, decision:'reject', expectedRevision:revision}">
@@ -239,7 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                     </container-dialog>
                                     <container-dialog id="Revoke_${partyQualificationId}" button-text="Revoke" icon="sym_o_cancel" type="default" width="520"
-                                            title="Revoke ${personName}'s ${typeText.toLowerCase()}" condition="canVerify &amp;&amp; verificationStatusId == 'QlVerVerified'">
+                                            title="Revoke ${personName}'s ${typeText.toLowerCase()}" condition="canVerify &amp;&amp; verificationStatusId === 'QlVerVerified'">
                                         <label type="p" text="A revoked qualification meets no requirement; the record and its files are kept."/>
                                         <!-- hemp: mr-boss:outline/SkillsMatrix#e8tme -->
                                         <form-single name="RevokeQualification" transition="verifyQualification"
@@ -258,7 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w -->
                                         <form-single name="ChangeQualification" transition="storeQualification"
                                                 map="{partyQualificationId:partyQualificationId, expectedRevision:revision, qualificationTypeEnumId:qualificationTypeEnumId,
-                                                    title:title, issuerName:issuerName, referenceNumber:referenceNumber, fromDate:fromDateText, thruDate:thruDateText,
+                                                    title:title, issuerName:issuerName, referenceNumber:(restricted ? '' : referenceNumber), fromDate:fromDateText, thruDate:thruDateText,
                                                     comments:comments}">
                                             <field name="partyQualificationId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -267,7 +271,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="title"><default-field title="Name"><text-line size="40"/></default-field></field>
                                             <field name="issuerName"><default-field title="Issued by"><text-line size="40"/></default-field></field>
-                                            <field name="referenceNumber" ai-opt-out="true"><default-field title="Number"><text-line size="30"/></default-field></field>
+                                            <field name="referenceNumber" ai-opt-out="true">
+                                                <conditional-field condition="restricted" title="Number" tooltip="Leave empty to keep the stored number">
+                                                    <text-line size="30"/></conditional-field>
+                                                <default-field title="Number"><text-line size="30"/></default-field>
+                                            </field>
                                             <field name="fromDate"><default-field title="Issued"><date-time type="date"/></default-field></field>
                                             <field name="thruDate"><default-field title="Expires"><date-time type="date"/></default-field></field>
                                             <field name="comments"><default-field title="Comments"><text-area rows="2"/></default-field></field>
@@ -275,7 +283,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                     </container-dialog>
                                     <container-dialog id="Renew_${partyQualificationId}" button-text="Renew" icon="sym_o_autorenew" type="default" width="720"
-                                            title="Renew ${typeText.toLowerCase()}" condition="canReadFiles &amp;&amp; verificationStatusId == 'QlVerVerified' &amp;&amp; partyId == people?.partyId">
+                                            title="Renew ${typeText.toLowerCase()}" condition="canReadFiles &amp;&amp; verificationStatusId === 'QlVerVerified' &amp;&amp; partyId === (people?.partyId ?? null)">
                                         <label type="p" text="The renewal is a new qualification that waits for verification; this one and its files are kept."/>
                                         <!-- hemp: mr-boss:outline/SkillsMatrix#em29y -->
                                         <form-single name="RenewQualification" transition="storeQualification"
@@ -302,9 +310,9 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </widgets>
                 </section>
-                <label type="p" style="q-pa-md m-muted" condition="!qualifications.length &amp;&amp; showing == 'mine'"
+                <label type="p" style="q-pa-md m-muted" condition="!qualifications.length &amp;&amp; showing === 'mine'"
                         text="You have no qualification here yet.${canSubmitOwn ? ' Add qualification submits a certificate, licence or document for verification.' : ''}"/>
-                <label type="p" style="q-pa-md m-muted" condition="!qualifications.length &amp;&amp; showing != 'mine'"
+                <label type="p" style="q-pa-md m-muted" condition="!qualifications.length &amp;&amp; showing !== 'mine'"
                         text="No qualification matches."/>
             </box-body-nopad>
         </container-box>

@@ -41,8 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
                 {statusColor:statusColors[row.status], fixPath:(row.status === 'ok' ? null : fixPaths[row.code] || null)}))"/>
         <set field="summaryText" from="readiness.activated ? 'Accounting is active.'
                 : readiness.ready ? 'Ready to activate' + (readiness.warningCount ? ': check ' + readiness.warningCount
-                    + (readiness.warningCount == 1 ? ' item first.' : ' items first.') : '.')
-                : readiness.blockerCount + (readiness.blockerCount == 1 ? ' check blocks' : ' checks block') + ' activation.'"/>
+                    + (readiness.warningCount === 1 ? ' item first.' : ' items first.') : '.')
+                : readiness.blockerCount + (readiness.blockerCount === 1 ? ' check blocks' : ' checks block') + ' activation.'"/>
     </actions>
     <widgets>
         <container-box>

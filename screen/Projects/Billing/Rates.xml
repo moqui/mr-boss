@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/HourRates#esn3h -->
     <transition name="people" method="get" read-only="true">
         <actions>
-            <if condition="appRoot == 'People'">
+            <if condition="appRoot === 'People'">
                 <service-call name="ironstone.people.ContextServices.get#Choices" out-map="found"
                         in-map="{appRoot:appRoot, choice:'employees', term:(term || null), selected:(selected || null)}"/>
                 <script>ec.web.sendJsonResponse(found.options || [])</script>
@@ -330,9 +330,9 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets></section>
             </box-body-nopad></container-box>
             <label type="p" text="A time entry finds its rate when it is logged: a rate on its work item, else on its project, else on no project; a person's own rate when it is the greater; the closest work type and position. Rates change only the time logged in their dates." style="text-caption m-muted q-mt-sm"
-                    condition="purpose != 'RaprCost'"/>
+                    condition="purpose !== 'RaprCost'"/>
             <label type="p" text="Labor costing rates price approved hours by position and work type for cost reports, never a person's pay. Finance administration sets them in Accounting's Costing policies." style="text-caption m-muted q-mt-sm"
-                    condition="purpose == 'RaprCost'"/>
+                    condition="purpose === 'RaprCost'"/>
         </widgets></section>
     </widgets>
 </screen>

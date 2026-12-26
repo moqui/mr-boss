@@ -27,14 +27,14 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{organizationPartyId:(organizationPartyId || null), fromDay:(fromDay || null), days:(Number(days) || null)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="roster" from="found?.roster || null"/>
-        <set field="employerText" from="roster?.organizationPartyId ? ((roster.organizationOptions || []).find((option) =&gt; option.value == roster.organizationPartyId)?.label || roster.organizationPartyId) + ' · ' : ''"/>
+        <set field="employerText" from="roster?.organizationPartyId ? ((roster.organizationOptions || []).find((option) =&gt; option.value === roster.organizationPartyId)?.label || roster.organizationPartyId) + ' · ' : ''"/>
     </actions>
     <widgets>
         <section name="RosterPrintFound" condition="roster">
             <widgets>
                 <label text="Shift roster" type="h5"/>
                 <label text="${employerText}${roster.fromDay} to ${roster.thruDay} · as of ${roster.nowText} (${roster.timeZone || ec.user.timeZone || 'server time'})" type="p"/>
-                <label text="${(roster.shifts || []).length} ${(roster.shifts || []).length == 1 ? 'shift' : 'shifts'}, ${roster.draftCount} not published${roster.truncated ? '; only the first 200 people' : ''}" type="p"
+                <label text="${(roster.shifts || []).length} ${(roster.shifts || []).length === 1 ? 'shift' : 'shifts'}, ${roster.draftCount} not published${roster.truncated ? '; only the first 200 people' : ''}" type="p"
                         style="m-muted"/>
                 <section-include name="RosterWeeks" location="component://mr-boss/template/PeopleRoster.xml"/>
             </widgets>

@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="approvalStateText" from="!approval ? '' : approval.missing ? approval.missingMessage
                         : approval.refused ? ec.l10n.localize('Refused at revision') + ' ' + approval.sourceRevision
                         : approval.complete ? ec.l10n.localize('Approved at revision') + ' ' + approval.sourceRevision
-                        : (po.statusId == 'OrderPlaced' || po.actions.approve || po.actions.refuse)
+                        : (po.statusId === 'OrderPlaced' || po.actions.approve || po.actions.refuse)
                             ? ec.resource.expand('Waiting for $' + '{step} of revision $' + '{revision}', '', {step: approval.currentStepText, revision: approval.sourceRevision})
                         : ''"/>
                 <set field="budgetText" from="!approval ? '' : {OK:'Within budget', WARN:'Over budget: the approval warns',
@@ -80,9 +80,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${approvalStateText}" type="p" condition="approvalStateText"
                                 style="${approval?.missing ? 'text-negative' : ''}"/>
                         <label text="${approval?.refusalText}" type="p" style="text-caption m-muted"
-                                condition="approval?.refusalText &amp;&amp; po.statusId == 'OrderPlaced'"/>
+                                condition="approval?.refusalText &amp;&amp; po.statusId === 'OrderPlaced'"/>
                         <label text="${ec.l10n.localize(budgetText)}" type="p" condition="budgetText"
-                                style="${approval?.budgetResult == 'STOP' ? 'text-negative' : approval?.budgetResult == 'WARN' ? 'text-warning' : ''}"/>
+                                style="${approval?.budgetResult === 'STOP' ? 'text-negative' : approval?.budgetResult === 'WARN' ? 'text-warning' : ''}"/>
                     </box-body>
                     <box-body-nopad>
                         <section name="PurchaseOrderApprovalSteps" condition="approvalStepRows.length">

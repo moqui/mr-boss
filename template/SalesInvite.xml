@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="partyId"/><parameter name="customerPartyId"/></error-response>
     </transition>
     <widgets>
-        <section name="SalesInviteSection" condition="appRoot == 'Sales' &amp;&amp; !!sales?.capabilities?.customerInvite">
+        <section name="SalesInviteSection" condition="appRoot === 'Sales' &amp;&amp; !!sales?.capabilities?.customerInvite">
             <actions>
                 <service-call name="mantle.sales.AccountServices.get#SalesInvite" out-map="salesInvite" transaction="force-new"
                         ignore-error="true" in-map="salesInviteFor"/>

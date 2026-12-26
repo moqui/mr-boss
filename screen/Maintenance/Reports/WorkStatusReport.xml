@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <else>
                 <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport',
                         Object.assign({}, filters, {fromDate:statusFrom, thruDate:statusAsOf, measure:measure || null, groupKey:groupKey || null, pageIndex:pageIndex, pageSize:pageSize,
-                            pageNoLimit:pageNoLimit == 'true' || pageNoLimit === true}), 'This report is not available to you.')"/>
+                            pageNoLimit:pageNoLimit === 'true' || pageNoLimit === true}), 'This report is not available to you.')"/>
             </else>
         </if>
         <set field="report" from="called.out"/>
@@ -84,8 +84,8 @@ along with this software (see the LICENSE.md file). If not, see
             context['statusList' + key] = report['statusList' + key]</script>
         <set field="groupOptions" from="[{value:'team', label:'Team'}, {value:'state', label:'State'}, {value:'resource', label:'Resource'},
                 {value:'source', label:'Source'}, {value:'kind', label:'Kind'}, {value:'none', label:'No grouping'}]"/>
-        <set field="measureText" from="measure ? (measureRows.find(row =&gt; row.key == measure)?.label || measure) : null"/>
-        <set field="groupText" from="groupKey ? (groupRows.find(row =&gt; row.groupKey == groupKey)?.groupText || groupKey) : null"/>
+        <set field="measureText" from="measure ? (measureRows.find(row =&gt; row.key === measure)?.label || measure) : null"/>
+        <set field="groupText" from="groupKey ? (groupRows.find(row =&gt; row.groupKey === groupKey)?.groupText || groupKey) : null"/>
         <set field="rowsTitle" from="'Work orders' + (measureText ? ': ' + measureText : '') + (groupText ? ' · ' + groupText : '')"/>
         <set field="linkOptions" from="Object.fromEntries(Object.entries(options).filter(([, value]) =&gt; value != null &amp;&amp; value !== ''))"/>
         <set field="printParameters" from="Object.assign({}, linkOptions, {measure: measure || '', groupKey: groupKey || '', pageIndex: '', pageSize: '',
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- an export (CSV, XLSX) is StatusRows alone, not the totals' lists before it (review R2) -->
         <set field="exporting" from="['csv', 'xlsx'].includes(sri.getRenderMode())"/>
         <set field="optionsText" from="'From ' + (summary.fromText || '') + ' to ' + (summary.asOfText || '') + ' · grouped by ' +
-                (groupOptions.find(row =&gt; row.value == (groupBy || 'team'))?.label || groupBy).toLowerCase()"/>
+                (groupOptions.find(row =&gt; row.value === (groupBy || 'team'))?.label || groupBy).toLowerCase()"/>
         <!-- last: a service is not run while the request has an error -->
         <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(statusRange)</script>
     </actions>
@@ -199,7 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="GroupsFound" condition="groupRows.length">
                             <widgets>
                                 <container-box>
-                                    <box-header title="By ${(groupOptions.find(row =&gt; row.value == (groupBy || 'team'))?.label || '').toLowerCase()}"/>
+                                    <box-header title="By ${(groupOptions.find(row =&gt; row.value === (groupBy || 'team'))?.label || '').toLowerCase()}"/>
                                     <box-body-nopad>
                                         <!-- hemp: mr-boss:outline/MaintenanceReports#e6xk9 -->
                                         <form-list name="StatusTotals" list="groupRows" skip-form="true" paginate="false">

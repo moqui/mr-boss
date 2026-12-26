@@ -34,11 +34,11 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{salesPipelineId:(salesPipelineId || null), organizationPartyId:(organizationPartyId || null),
                         pipelineName:(pipelineName ?? null), description:(description ?? null),
                         teamPartyId:(salesPipelineId ? (teamPartyId || '') : (teamPartyId || null)),
-                        defaultFlag:(defaultFlag ?? (salesPipelineId ? null : 'N')), end:(endPipeline == 'Y'),
+                        defaultFlag:(defaultFlag ?? (salesPipelineId ? null : 'N')), end:(endPipeline === 'Y'),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
                 <set field="salesPipelineId" from="stored.salesPipelineId"/>
-                <message type="success">${endPipeline == 'Y' ? 'Pipeline ended' : 'Pipeline saved'}</message>
+                <message type="success">${endPipeline === 'Y' ? 'Pipeline ended' : 'Pipeline saved'}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="salesPipelineId"/></default-response>
@@ -51,9 +51,9 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{opportunityStageId:(opportunityStageId || null), salesPipelineId:(salesPipelineId || null),
                         description:(description ?? null), defaultProbability:(defaultProbability ?? null), sequenceNum:(sequenceNum ?? null),
                         foldFlag:(opportunityStageId ? (foldFlag ?? null) : (foldFlag || 'N')), move:(move || null),
-                        retire:(retireStage == 'Y'), reassignStageId:(reassignStageId || null), expectedRevision:(expectedRevision || null)}"/>
+                        retire:(retireStage === 'Y'), reassignStageId:(reassignStageId || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${retireStage == 'Y' ? 'Stage retired' + (stored.moved ? ', ' + stored.moved + ' open deals moved' : '') : move ? 'Stage moved' : 'Stage saved'}</message>
+                <message type="success">${retireStage === 'Y' ? 'Stage retired' + (stored.moved ? ', ' + stored.moved + ' open deals moved' : '') : move ? 'Stage moved' : 'Stage saved'}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="salesPipelineId"/></default-response>
@@ -67,15 +67,15 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
         <if condition="can.configure &amp;&amp; organizationPartyId">
             <service-call name="mantle.sales.OpportunityServices.get#SalesSetup" out-map="setup" transaction="force-new"
-                    ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded == 'Y')}"/>
+                    ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y')}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="setupFound" from="!!setup?.organizationPartyId"/>
         <set field="pipelineList" from="(setup?.pipelines || []).map(row =&gt; Object.assign({}, row, {
                 teamText: row.teamName || 'Every team', ownerText: row.shared ? 'Shared by every organization' : row.organizationName,
                 defaultText: row.isDefault ? 'Default' : '', stageCount: row.stages.filter(stage =&gt; !stage.ended).length}))"/>
-        <set field="pipeline" from="pipelineList.find(row =&gt; row.salesPipelineId == salesPipelineId)
-                || pipelineList.find(row =&gt; row.salesPipelineId == setup?.defaultPipelineId) || pipelineList[0] || null"/>
+        <set field="pipeline" from="pipelineList.find(row =&gt; row.salesPipelineId === salesPipelineId)
+                || pipelineList.find(row =&gt; row.salesPipelineId === (setup?.defaultPipelineId ?? null)) || pipelineList[0] || null"/>
         <set field="salesPipelineId" from="pipeline?.salesPipelineId || null"/>
         <set field="stageList" from="(pipeline?.stages || []).map(row =&gt; Object.assign({}, row, {
                 probabilityText: row.defaultProbability == null ? '' : row.defaultProbability + ' %', foldText: row.folded ? 'Folded' : '',

@@ -23,12 +23,12 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <!-- EquipmentDetail's actions read the equipment when it renders with the tab; alone (a reloaded tab, the terminal) it
             reads it here, under Maintenance only -->
-        <if condition="appRoot == 'Maintenance' &amp;&amp; maintenanceEquipment == null">
+        <if condition="appRoot === 'Maintenance' &amp;&amp; maintenanceEquipment == null">
             <service-call name="ironstone.maintenance.EquipmentServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="maintenanceEquipment" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
         </if>
-        <set field="found" from="appRoot == 'Maintenance' ? maintenanceEquipment : null"/>
+        <set field="found" from="appRoot === 'Maintenance' ? maintenanceEquipment : null"/>
     </actions>
     <widgets>
         <section name="EquipmentBook" condition="found?.asset">

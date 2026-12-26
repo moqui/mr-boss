@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <!-- the choices' selected values: those of a submit that failed, else the form's -->
                 <set field="draftChoice"
-                        from="ec.web.errorParameters?.moquiFormName == 'PaymentDraft' ? ec.web.errorParameters
+                        from="ec.web.errorParameters?.moquiFormName === 'PaymentDraft' ? ec.web.errorParameters
                             : paymentDraftValue"/>
             </actions>
             <widgets>
@@ -226,7 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="PaymentStateDialog">
             <actions>
                 <set field="stateChoice"
-                        from="ec.web.errorParameters?.moquiFormName == 'PaymentState' ? ec.web.errorParameters : {}"/>
+                        from="ec.web.errorParameters?.moquiFormName === 'PaymentState' ? ec.web.errorParameters : {}"/>
                 <set field="dialogType" from="stateAction.primary ? 'primary' : stateAction.danger ? 'danger' : 'default'"/>
             </actions>
             <widgets>
@@ -344,7 +344,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="InternalTransferForm">
             <actions>
                 <set field="transferChoice"
-                        from="ec.web.errorParameters?.moquiFormName == 'InternalTransfer' ? ec.web.errorParameters
+                        from="ec.web.errorParameters?.moquiFormName === 'InternalTransfer' ? ec.web.errorParameters
                             : transferValue"/>
             </actions>
             <widgets>

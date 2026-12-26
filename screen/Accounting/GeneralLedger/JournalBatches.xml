@@ -116,8 +116,8 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="isPosted">
                 <default-field title="State">
-                    <status-chip text="${isPosted == 'Y' ? 'Posted' : 'Open'}"
-                        color="${isPosted == 'Y' ? 'positive' : 'warning'}"/>
+                    <status-chip text="${isPosted === 'Y' ? 'Posted' : 'Open'}"
+                        color="${isPosted === 'Y' ? 'positive' : 'warning'}"/>
                 </default-field>
             </field>
             <field name="batchActions">
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                             link-type="hidden-form-link"
                             text="Review"
                             icon="sym_o_fact_check"
-                            condition="isPosted != 'Y' &amp;&amp; accounting.capabilities.glPost"
+                            condition="isPosted !== 'Y' &amp;&amp; accounting.capabilities.glPost"
                             parameter-map="{organizationPartyId:organizationPartyId, glJournalId:glJournalId}"/>
                 </default-field>
             </field>

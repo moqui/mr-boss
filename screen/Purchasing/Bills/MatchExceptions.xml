@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.BillServices.reevaluate#Matches" out-map="evaluated"
                     in-map="{appRoot:appRoot, invoiceIds:selectedIds}"/>
             <script>if (evaluated?.summary) ec.message.addMessage(evaluated.summary,
-                evaluated.results.some((row) =&gt; row.resultCode != 'DONE') ? 'warning' : 'success')</script>
+                evaluated.results.some((row) =&gt; row.resultCode !== 'DONE') ? 'warning' : 'success')</script>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -126,12 +126,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="purchasing.capabilities"/>
         <set field="viewLinks" from="[['held', 'Held bills'], ['variance', 'Match variances'],
                 ['receivedNotBilled', 'Received, not billed'], ['billedNotReceived', 'Billed, not received']]
-                .map(([key, label]) =&gt; ({key, label, current: currentView == key}))"/>
+                .map(([key, label]) =&gt; ({key, label, current: currentView === key}))"/>
         <set field="findValue" from="{view:currentView, vendorPartyId:vendorPartyId, orderId:orderId}"/>
         <!-- the legacy match backfill (F26): a match operator's, for one of their organizations -->
         <set field="legacyOrganizationPartyId" from="organizationPartyId || purchasing.activeOrganizationPartyId
                 || purchasing.organizationPartyIds[0] || null"/>
-        <if condition="can.match &amp;&amp; legacyPreview == 'Y' &amp;&amp; legacyOrganizationPartyId">
+        <if condition="can.match &amp;&amp; legacyPreview === 'Y' &amp;&amp; legacyOrganizationPartyId">
             <service-call name="mantle.account.InvoiceMatchServices.preview#LegacyMatches" out-map="legacy"
                     transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:legacyOrganizationPartyId, supplierPartyId:vendorPartyId || null,
@@ -308,7 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </columns>
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!billRows.length"
-                                text="${currentView == 'held' ? 'No bill of your organizations is held.' : 'No match has a variance to resolve.'}"/>
+                                text="${currentView === 'held' ? 'No bill of your organizations is held.' : 'No match has a variance to resolve.'}"/>
                     </box-body-nopad>
                 </container-box>
             </widgets>
@@ -373,7 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </columns>
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!lineRows.length"
-                                text="${currentView == 'receivedNotBilled' ? 'Every accepted receipt of your approved orders is billed.'
+                                text="${currentView === 'receivedNotBilled' ? 'Every accepted receipt of your approved orders is billed.'
                                     : 'No bill covers more than was accepted.'}"/>
                     </box-body-nopad>
                 </container-box>

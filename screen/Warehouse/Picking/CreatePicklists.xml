@@ -16,8 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     facility, the orders, or a carrier and method of the approved orders there, orders per picklist), LoadPreview
     (mantle.work.ShipmentWorkServices.preview#ShipmentLoadsForOrders, read only: the groups with their staging bins, and the
     excluded orders with their reason and shortfall) and LoadCreate (create#ShipmentLoadsForOrders with the page's operation
-    key and the previewed groups; each group is checked again under its locks and answers its own result, a failed group
-    named and the others created). Short of stock (shortOfStock=Y, Home's picking backorder link), for anyone in Picking:
+    key and the previewed groups, in the background, which Picklists follows; each group is checked again under its locks and
+    answers its own result, a failed group named and the others created). Short of stock (shortOfStock=Y, Home's picking backorder link), for anyone in Picking:
     the facility's approved order parts with reservations not available, by line and product reserved with what is still
     reserved and what is short (ironstone.warehouse.PickingServices.get#ShortOfStock; its refusal or error shown in place
     of the list, and a note when there are more lines than are read). -->
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const probed = ec.service.sync().name('mantle.work.ShipmentWorkServices.preview#ShipmentLoadsForOrders').requireNewTransaction(true)
                         .parameters({facilityId:waveFacilityId, workEffortName:selection.workEffortName,
                         ordersPerPicklist:selection.ordersPerPicklist, orderParts:orderPartList.length ? orderPartList : null,
-                        inputFieldsMap:searchInputs, excludeNotPickLoc:selection.excludeNotPickLoc == 'N' ? 'false' : 'true'}).call()
+                        inputFieldsMap:searchInputs, excludeNotPickLoc:selection.excludeNotPickLoc === 'N' ? 'false' : 'true'}).call()
                 if (probed != null) previewed = Object.assign({}, probed)
             }</script>
             <set field="previewError" from="ec.message.getErrorsString() || null"/>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script>ec.context.putAll({shortRowsCount: 0, shortRowsPageIndex: 0, shortRowsPageSize: 20, shortRowsPageMaxIndex: 0,
             shortRowsPageRangeLow: 0, shortRowsPageRangeHigh: 0, shortRowsTruncated: false, shortPartCount: 0})</script>
         <set field="shortError" from="null"/>
-        <if condition="shortOfStock == 'Y' &amp;&amp; waveFacilityId">
+        <if condition="shortOfStock === 'Y' &amp;&amp; waveFacilityId">
             <!-- as the preview: in a transaction of its own, its refusal or error shown on the list, never as an empty one -->
             <script>{
                 const found = ec.service.sync().name('ironstone.warehouse.PickingServices.get#ShortOfStock').requireNewTransaction(true)
@@ -91,12 +91,12 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-gutter-sm q-mb-sm">
             <label text="Create picklists" type="h5"/>
             <link url="." text="Short of stock" icon="sym_o_production_quantity_limits" link-type="anchor-button"
-                    parameter-map="{shortOfStock:'Y', facilityId:waveFacilityId}" condition="shortOfStock != 'Y'"/>
+                    parameter-map="{shortOfStock:'Y', facilityId:waveFacilityId}" condition="shortOfStock !== 'Y'"/>
             <link url="." text="Hide short of stock" link-type="anchor-button"
-                    parameter-map="{shortOfStock:'', facilityId:waveFacilityId}" condition="shortOfStock == 'Y'"/>
+                    parameter-map="{shortOfStock:'', facilityId:waveFacilityId}" condition="shortOfStock === 'Y'"/>
         </container>
         <!-- ShortOfStock: the approved order parts whose reservations are not available, which a picklist leaves out -->
-        <section name="ShortOfStock" condition="shortOfStock == 'Y'">
+        <section name="ShortOfStock" condition="shortOfStock === 'Y'">
             <widgets>
                 <container-box>
                     <box-header title="Short of stock${shortFound ? ' · ' + shortPartCount + ' order parts' : ''}"/>

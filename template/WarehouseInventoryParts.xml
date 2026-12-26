@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <iterate list="changed.results" entry="row">
                 <!-- each order item that was reserved on the asset: reserved again on other stock, or backordered -->
                 <set field="movedText" from="Array.from(row.result?.reservations || []).map(item =&gt; 'order ' + item.orderId +
-                        ' item ' + item.orderItemSeqId + (item.outcome == 'backordered' ? ' is backordered' : ' is reserved on other stock'))
+                        ' item ' + item.orderItemSeqId + (item.outcome === 'backordered' ? ' is backordered' : ' is reserved on other stock'))
                         .join('; ')"/>
                 <if condition="row.ok">
                     <then><message type="${movedText.includes('backordered') ? 'warning' : 'success'}">${row.key}:

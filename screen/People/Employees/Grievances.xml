@@ -138,9 +138,9 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </widgets>
                 </section>
-                <label type="p" style="q-pa-md m-muted" condition="!cases.length &amp;&amp; showing == 'open'"
+                <label type="p" style="q-pa-md m-muted" condition="!cases.length &amp;&amp; showing === 'open'"
                         text="You have no open case.${canFile ? ' Raise a concern files one, in confidence, with the case handlers of your employer.' : ''}"/>
-                <label type="p" style="q-pa-md m-muted" condition="!cases.length &amp;&amp; showing != 'open'" text="No case here."/>
+                <label type="p" style="q-pa-md m-muted" condition="!cases.length &amp;&amp; showing !== 'open'" text="No case here."/>
             </box-body-nopad>
         </container-box>
     </widgets>

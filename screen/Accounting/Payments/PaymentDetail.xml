@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.PaymentServices.approve#Payment" out-map="approved"
                     in-map="{paymentId:paymentId, organizationPartyId:organizationPartyId, approvalVersion:approvalVersion}"/>
             <set field="approvedText" from="!approved.complete ? 'approved, and waits for another approver'
-                    : approved.isSelfApproved == 'Y' ? 'approved (self-approved)' : 'approved'"/>
+                    : approved.isSelfApproved === 'Y' ? 'approved (self-approved)' : 'approved'"/>
             <message type="success">Payment ${paymentId} ${approvedText}</message>
         </actions>
         <default-response url="."/>
@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     entry="stateAction"
                                     condition="!reviewOpen">
                                 <widgets>
-                                    <section name="PrimaryStateDialog" condition="stateAction.placement == 'primary'">
+                                    <section name="PrimaryStateDialog" condition="stateAction.placement === 'primary'">
                                         <widgets>
                                             <section-include name="PaymentStateDialog"
                                                     location="component://mr-boss/template/AccountingPayments.xml"/>
@@ -178,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     entry="gatewayAction"
                                     condition="!reviewOpen">
                                 <widgets>
-                                    <section name="PrimaryGatewayDialog" condition="gatewayAction.placement == 'primary'">
+                                    <section name="PrimaryGatewayDialog" condition="gatewayAction.placement === 'primary'">
                                         <widgets>
                                             <section-include name="PaymentGatewayDialog"
                                                     location="component://mr-boss/template/AccountingPayments.xml"/>
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         entry="stateAction"
                                         condition="!reviewOpen">
                                     <widgets>
-                                        <section name="MoreStateDialog" condition="stateAction.placement == 'more'">
+                                        <section name="MoreStateDialog" condition="stateAction.placement === 'more'">
                                             <widgets>
                                                 <section-include name="PaymentStateDialog"
                                                         location="component://mr-boss/template/AccountingPayments.xml"/>
@@ -214,7 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         entry="gatewayAction"
                                         condition="!reviewOpen">
                                     <widgets>
-                                        <section name="MoreGatewayDialog" condition="gatewayAction.placement == 'more'">
+                                        <section name="MoreGatewayDialog" condition="gatewayAction.placement === 'more'">
                                             <widgets>
                                                 <section-include name="PaymentGatewayDialog"
                                                         location="component://mr-boss/template/AccountingPayments.xml"/>

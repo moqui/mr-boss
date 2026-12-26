@@ -65,8 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.StoreAdminServices.clone#Store" out-map="cloned"
                     in-map="{baseProductStoreId:productStoreId, storeName:cloneStoreName, organizationPartyId:(cloneOrganizationPartyId || null),
-                        copyCategories:(copyCategories == 'Y'), copyEmails:(copyEmails == 'Y'), copyFacilities:(copyFacilities == 'Y'),
-                        copyStaff:(copyStaff == 'Y'), copySettings:(copySettings == 'Y'), approveReferences:(approveReferences == 'Y'),
+                        copyCategories:(copyCategories === 'Y'), copyEmails:(copyEmails === 'Y'), copyFacilities:(copyFacilities === 'Y'),
+                        copyStaff:(copyStaff === 'Y'), copySettings:(copySettings === 'Y'), approveReferences:(approveReferences === 'Y'),
                         expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null), operationKey:operationKey}"/>
             <if condition="!ec.message.hasError()">
                 <set field="productStoreId" from="cloned.productStoreId"/>
@@ -84,8 +84,8 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
             <script>ec.message.clearErrors()</script>
             <set field="store" from="storeOut.store"/>
-            <set field="toFix" from="(readinessOut?.findings || []).filter((row) =&gt; !row.ready &amp;&amp; row.severity == 'blocking').length"/>
-            <set field="readinessText" from="!readinessOut ? 'Readiness not checked' : toFix ? toFix + (toFix == 1 ? ' thing' : ' things') + ' to fix' : 'Ready to sell'"/>
+            <set field="toFix" from="(readinessOut?.findings || []).filter((row) =&gt; !row.ready &amp;&amp; row.severity === 'blocking').length"/>
+            <set field="readinessText" from="!readinessOut ? 'Readiness not checked' : toFix ? toFix + (toFix === 1 ? ' thing' : ' things') + ' to fix' : 'Ready to sell'"/>
             <set field="readinessColor" from="!readinessOut ? 'grey-7' : toFix ? 'warning' : 'positive'"/>
             <set field="captionText" from="[store.organizationName, store.channelText, store.defaultCurrencyUomId, store.defaultLocale]
                     .filter((part) =&gt; part).join(' · ')"/>

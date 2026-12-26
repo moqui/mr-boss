@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 transaction="force-new" ignore-error="true"
                 in-map="{unavailabilityKindEnumId:'RukPlanned', assetId:assetId || null, facilityId:facilityId || null,
                     unavailabilityReasonEnumId:unavailabilityReasonEnumId || null,
-                    fromDate:(show == 'all' ? null : ec.user.nowTimestamp), pageIndex:pageIndex || 0}"/>
+                    fromDate:(show === 'all' ? null : ec.user.nowTimestamp), pageIndex:pageIndex || 0}"/>
         <script>ec.message.clearErrors()</script>
         <set field="blocksAvailable" from="outageList != null"/>
         <set field="blockList" from="outageList || []"/>

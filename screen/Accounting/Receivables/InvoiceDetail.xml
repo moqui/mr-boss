@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <!-- each chosen supporting file is invoiceContentId~version, the version the sender saw -->
             <set field="attachmentTokens"
-                    from="!reviewedAttachmentList ? [] : typeof reviewedAttachmentList != 'string'
+                    from="!reviewedAttachmentList ? [] : typeof reviewedAttachmentList !== 'string'
                         ? Array.from(reviewedAttachmentList).map(String) : reviewedAttachmentList.trim().startsWith('[')
                         ? JSON.parse(reviewedAttachmentList) : [reviewedAttachmentList]"/>
             <set field="attachmentContentIdList" from="attachmentTokens.map((token) =&gt; token.split('~')[0])"/>
@@ -58,12 +58,12 @@ along with this software (see the LICENSE.md file). If not, see
                         operationKey:operationKey, toAddresses:toAddresses, note:note,
                         attachmentContentIdList:attachmentContentIdList, attachmentVersions:attachmentVersions}"/>
             <iterate list="financeResult.recipientResults ?? []" entry="recipient">
-                <if condition="recipient.status == 'failed'">
+                <if condition="recipient.status === 'failed'">
                     <then>
                         <message type="warning">${recipient.recipient}: ${recipient.errorMessage}</message>
                     </then>
                     <else>
-                        <set field="recipientOutcome" from="recipient.status == 'queued' ? 'Queued for delivery' : 'Sent'"/>
+                        <set field="recipientOutcome" from="recipient.status === 'queued' ? 'Queued for delivery' : 'Sent'"/>
                         <message type="success">${recipient.recipient}: ${recipientOutcome}</message>
                     </else>
                 </if>

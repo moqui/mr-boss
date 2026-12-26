@@ -89,8 +89,8 @@ along with this software (see the LICENSE.md file). If not, see
                         publicationRevision:(publicationRevision || null), publishAction:(publishAction || 'publish'), fromDate:(fromDate || null), thruDate:(thruDate || null),
                         expectedRevision:expectedRevision, changeReason:(changeReason || null), operationKey:operationKey}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${published.state == 'scheduled' ? 'It waits for its date; it is checked again then.'
-                    : published.state == 'withdrawn' ? 'Withdrawn from the site.' : 'Published: the site shows it now.'}</message>
+                <message type="success">${published.state === 'scheduled' ? 'It waits for its date; it is checked again then.'
+                    : published.state === 'withdrawn' ? 'Withdrawn from the site.' : 'Published: the site shows it now.'}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="siteId"/><parameter name="navigationId"/></default-response>
@@ -129,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="redirects" from="found?.redirects || []"/>
         <set field="canEdit" from="!!found?.canEdit"/>
         <set field="canPublish" from="!!found?.canPublish"/>
-        <set field="menu" from="menus.find((row) =&gt; row.navigationId == navigationId) || menus[0] || null"/>
+        <set field="menu" from="menus.find((row) =&gt; row.navigationId === navigationId) || menus[0] || null"/>
         <set field="navigationId" from="menu?.navigationId || null"/>
         <set field="items" from="(menu?.items || []).map((row) =&gt; Object.assign({}, row, {siteId:siteId, navigationId:navigationId,
                 expectedRevision:menu.draftRevision, destinationText:(['SdtPath', 'SdtExternal'].includes(row.destinationTypeEnumId) ? row.destinationValue : ''),
@@ -181,7 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section-iterate name="MenuLinks" list="menus" entry="menuLink">
                             <widgets>
                                 <link url="." text="${menuLink.name}${menuLink.locale ? ' (' + menuLink.locale + ')' : ''}" link-type="anchor-button"
-                                        btn-type="${menuLink.navigationId == navigationId ? 'primary' : 'default'}"
+                                        btn-type="${menuLink.navigationId === navigationId ? 'primary' : 'default'}"
                                         parameter-map="{siteId:siteId, navigationId:menuLink.navigationId}"/>
                             </widgets>
                         </section-iterate>
@@ -274,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <status-chip text="${checkText}" color="${problem ? 'negative' : 'positive'}"/>
                                         </default-field>
                                     </field>
-                                    <field name="visible"><default-field title="Shown"><display text="${visible == 'N' ? 'Hidden' : 'Shown'}"/></default-field></field>
+                                    <field name="visible"><default-field title="Shown"><display text="${visible === 'N' ? 'Hidden' : 'Shown'}"/></default-field></field>
                                     <field name="rowActions">
                                         <default-field title="">
                                             <link url="moveItem" text="" icon="sym_o_arrow_upward" tooltip="Move up" link-type="hidden-form-link" condition="canEdit"

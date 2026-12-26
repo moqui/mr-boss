@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{carrierPartyId:carrierPartyId, shipmentBoxTypeId:shipmentBoxTypeId,
                         packagingTypeCode:packagingTypeCode || null, oversizeCode:oversizeCode || null,
                         remove:remove || null}"/>
-            <message type="success">${remove == 'Y' ? 'Carrier code removed' : 'Carrier code saved'}</message>
+            <message type="success">${remove === 'Y' ? 'Carrier code removed' : 'Carrier code saved'}</message>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -156,8 +156,8 @@ along with this software (see the LICENSE.md file). If not, see
                     </field-layout>
                 </form-single>
             </container-dialog>
-            <link url="." text="${showRetired == 'Y' ? 'Hide retired' : 'Show retired'}" link-type="anchor-button"
-                    icon="sym_o_history" parameter-map="{showRetired:showRetired == 'Y' ? null : 'Y'}"/>
+            <link url="." text="${showRetired === 'Y' ? 'Hide retired' : 'Show retired'}" link-type="anchor-button"
+                    icon="sym_o_history" parameter-map="{showRetired:showRetired === 'Y' ? null : 'Y'}"/>
             <link url="${sharedLinks['Locations/FacilityDetail']}" text="This facility's box types" link-type="anchor-button"
                     icon="sym_o_warehouse" condition="facilityLinkId" parameter-map="{facilityId:facilityLinkId}"/>
         </container>

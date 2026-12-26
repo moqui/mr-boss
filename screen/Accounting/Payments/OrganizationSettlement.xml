@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.accounting.PaymentScreenServices.get#OrganizationSettlementContext" in-map="context"
                 out-map="context"/>
         <set field="reportParameters" from="{organizationPartyId:settlement.organizationPartyId, thruDate:settlement.thruDate}"/>
-        <set field="settlementChoice" from="ec.web.errorParameters?.moquiFormName == 'SettleOrganizations' ? ec.web.errorParameters : {}"/>
+        <set field="settlementChoice" from="ec.web.errorParameters?.moquiFormName === 'SettleOrganizations' ? ec.web.errorParameters : {}"/>
     </actions>
     <widgets>
         <link url="${sharedLinks['Reports/OrganizationBalances']}"

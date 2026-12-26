@@ -58,9 +58,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="campaignListPageRangeHigh" from="found?.campaignListPageRangeHigh"/>
         <set field="detailPath" from="sharedLinks['Campaigns/CampaignDetail'] || null"/>
         <set field="canEdit" from="!!can.campaignEdit"/>
-        <set field="filtered" from="!!(text || organizationPartyId || (statusId &amp;&amp; statusId != 'open') || parentCampaignId || runningRange.from || runningRange.thru || mine)"/>
+        <set field="filtered" from="!!(text || organizationPartyId || (statusId &amp;&amp; statusId !== 'open') || parentCampaignId || runningRange.from || runningRange.thru || mine)"/>
         <set field="emptyText" from="filtered ? 'No campaign matches these filters.' : 'No open campaigns' + (canEdit ? ' · Plan one with New campaign.' : '.')"/>
-        <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)}"/>
+        <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null)}"/>
         <set field="boardColumns" from="['Planned', 'Approved', 'In progress', 'Completed', 'Cancelled']"/>
         <set field="savedFinds" from="[{key:'mine', text:'Mine', icon:'sym_o_person', parameters:{mine:'Y'}},
                 {key:'all', text:'Every status', icon:'sym_o_view_list', parameters:{statusId:'all'}}]"/>

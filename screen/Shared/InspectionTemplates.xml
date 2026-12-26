@@ -46,9 +46,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <actions>
-        <set field="warehouseContext" from="appRoot == 'Warehouse'"/>
-        <set field="manufacturingContext" from="appRoot == 'Manufacturing'"/>
-        <set field="purchasingContext" from="appRoot == 'Purchasing'"/>
+        <set field="warehouseContext" from="appRoot === 'Warehouse'"/>
+        <set field="manufacturingContext" from="appRoot === 'Manufacturing'"/>
+        <set field="purchasingContext" from="appRoot === 'Purchasing'"/>
         <set field="templatesContext" from="warehouseContext || manufacturingContext || purchasingContext"/>
         <if condition="manufacturingContext">
             <service-call name="ironstone.manufacturing.QualityServices.get#TemplateList" out-map="list"
@@ -637,7 +637,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="Characteristics" list="itemRows" skip-form="true" paginate="false">
                             <field name="characteristicName">
                                 <default-field title="Characteristic">
-                                    <display text="${characteristicName}${mandatory == 'N' ? ' (optional)' : ''}"/>
+                                    <display text="${characteristicName}${mandatory === 'N' ? ' (optional)' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="readingTypeText">
@@ -756,8 +756,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Sampling and applicability"/>
                     <box-body>
-                        <label text="Sample: ${template.samplePolicyText}${template.samplePolicyEnumId == 'QspFixed' ? ', ' +
-                                template.sampleSize + ' units' : template.samplePolicyEnumId == 'QspPercent' ? ', ' +
+                        <label text="Sample: ${template.samplePolicyText}${template.samplePolicyEnumId === 'QspFixed' ? ', ' +
+                                template.sampleSize + ' units' : template.samplePolicyEnumId === 'QspPercent' ? ', ' +
                                 template.samplePercent + '%' : ''}" type="p"/>
                         <label text="Applies to ${[template.productName || (template.productId ? template.productId : ''),
                                 template.categoryName ? 'category ' + template.categoryName : '', template.facilityName ?

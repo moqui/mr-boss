@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
-        <section name="WarehouseOrder" condition="appRoot == 'Warehouse'">
+        <section name="WarehouseOrder" condition="appRoot === 'Warehouse'">
             <widgets>
                 <section name="WarehouseOrderMissing" condition="!orderFound">
                     <widgets>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                                 <container style="col-12 col-md m-record-title">
                                     <container style="row items-center q-gutter-x-sm">
-                                        <label text="${ec.l10n.localize(order.direction == 'in' ? 'Purchase order' : 'Order')} ${orderId}" type="h5"/>
+                                        <label text="${ec.l10n.localize(order.direction === 'in' ? 'Purchase order' : 'Order')} ${orderId}" type="h5"/>
                                         <label text="${order.orderName}" type="span" style="text-subtitle1" condition="order.orderName"/>
                                     </container>
                                     <label text="${order.otherPartyName}" type="span"/>
@@ -85,15 +85,15 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box type="warning">
                                     <box-header title="On hold"/>
                                     <box-body>
-                                        <label type="p" condition="order.direction == 'out'"
+                                        <label type="p" condition="order.direction === 'out'"
                                                 text="${order.holdText || ec.l10n.localize('This order is on hold.')} It gets no new shipment; its reservations stay."/>
-                                        <label type="p" condition="order.direction == 'in'" text="${order.holdText || ec.l10n.localize('This order is on hold.')}"/>
+                                        <label type="p" condition="order.direction === 'in'" text="${order.holdText || ec.l10n.localize('This order is on hold.')}"/>
                                     </box-body>
                                 </container-box>
                             </widgets>
                         </section>
                         <container-box>
-                            <box-header title="${order.direction == 'in' ? ec.l10n.localize('Receiving') : ec.l10n.localize('Fulfillment')}"/>
+                            <box-header title="${order.direction === 'in' ? ec.l10n.localize('Receiving') : ec.l10n.localize('Fulfillment')}"/>
                             <box-body-nopad>
                                 <form-list name="WarehouseOrderItems" list="itemRows" skip-form="true" paginate="false">
                                     <field name="orderItemSeqId">
@@ -111,32 +111,32 @@ along with this software (see the LICENSE.md file). If not, see
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
-                                    <field name="reserved" align="right" hide="order.direction == 'in'">
+                                    <field name="reserved" align="right" hide="order.direction === 'in'">
                                         <default-field title="Reserved">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
                                     <field name="onShipments" align="right">
-                                        <default-field title="${order.direction == 'in' ? ec.l10n.localize('On receipts') : ec.l10n.localize('On shipments')}">
+                                        <default-field title="${order.direction === 'in' ? ec.l10n.localize('On receipts') : ec.l10n.localize('On shipments')}">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
-                                    <field name="picked" align="right" hide="order.direction == 'in'">
+                                    <field name="picked" align="right" hide="order.direction === 'in'">
                                         <default-field title="Picked">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
-                                    <field name="shipped" align="right" hide="order.direction == 'in'">
+                                    <field name="shipped" align="right" hide="order.direction === 'in'">
                                         <default-field title="Shipped">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
-                                    <field name="received" align="right" hide="order.direction == 'out'">
+                                    <field name="received" align="right" hide="order.direction === 'out'">
                                         <default-field title="Received">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
-                                    <field name="rejected" align="right" hide="order.direction == 'out'">
+                                    <field name="rejected" align="right" hide="order.direction === 'out'">
                                         <default-field title="Rejected">
                                             <display format="#,##0.###"/>
                                         </default-field>
@@ -164,12 +164,12 @@ along with this software (see the LICENSE.md file). If not, see
                             </box-body-nopad>
                         </container-box>
                         <container-box>
-                            <box-header title="${ec.l10n.localize(order.direction == 'in' ? 'Receipts' : 'Shipments')} · ${shipmentRows.length}"/>
+                            <box-header title="${ec.l10n.localize(order.direction === 'in' ? 'Receipts' : 'Shipments')} · ${shipmentRows.length}"/>
                             <box-body-nopad>
                                 <form-list name="WarehouseOrderShipments" list="shipmentRows" skip-form="true" paginate="false">
                                     <field name="shipmentId">
-                                        <default-field title="${order.direction == 'in' ? ec.l10n.localize('Receipt##Inventory') : ec.l10n.localize('Shipment')}">
-                                            <link url="${sharedLinks[order.direction == 'in' ? 'Receiving/ReceiptDetail' : 'Shipping/ShipmentDetail']}" text="${shipmentId}"
+                                        <default-field title="${order.direction === 'in' ? ec.l10n.localize('Receipt##Inventory') : ec.l10n.localize('Shipment')}">
+                                            <link url="${sharedLinks[order.direction === 'in' ? 'Receiving/ReceiptDetail' : 'Shipping/ShipmentDetail']}" text="${shipmentId}"
                                                     link-type="anchor" parameter-map="{shipmentId:shipmentId}"/>
                                         </default-field>
                                     </field>
@@ -178,14 +178,14 @@ along with this software (see the LICENSE.md file). If not, see
                                             <display/>
                                         </default-field>
                                     </field>
-                                    <field name="loadId" hide="order.direction == 'in'">
+                                    <field name="loadId" hide="order.direction === 'in'">
                                         <default-field title="Picklist">
                                             <display/>
                                         </default-field>
                                     </field>
                                 </form-list>
                                 <label type="p" style="m-muted q-pa-sm" condition="!shipmentRows.length"
-                                        text="${order.direction == 'in' ? ec.l10n.localize('No receipt yet.') : ec.l10n.localize('No shipment yet.')}"/>
+                                        text="${order.direction === 'in' ? ec.l10n.localize('No receipt yet.') : ec.l10n.localize('No shipment yet.')}"/>
                             </box-body-nopad>
                         </container-box>
                     </widgets>

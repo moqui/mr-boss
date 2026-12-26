@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
-            <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
+            <if condition="appRoot === 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
                 <service-call name="mantle.product.CatalogRecordServices.store#CategoryParent" in-map="context"/>
             </else></if>
         </actions>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
-            <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
+            <if condition="appRoot === 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
                 <service-call name="mantle.product.CatalogRecordServices.store#CategoryParent" in-map="{productCategoryRollupId:productCategoryRollupId || null, productCategoryId:childProductCategoryId,parentProductCategoryId:productCategoryId,fromDate:fromDate,thruDate:thruDate,sequenceNum:sequenceNum}"/>
             </else></if>
         </actions>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
-            <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
+            <if condition="appRoot === 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
                 <service-call name="mantle.product.CatalogRecordServices.move#CategoryParent" in-map="context"/>
             </else></if>
         </actions>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
-            <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
+            <if condition="appRoot === 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
                 <service-call name="mantle.product.CatalogRecordServices.expire#CategoryParent" in-map="context"/>
             </else></if>
         </actions>
@@ -66,12 +66,12 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <!-- F65: Commerce changes the taxonomy in Store categories, not here -->
-        <set field="canEdit" from="canEdit &amp;&amp; appRoot != 'Commerce'"/>
+        <set field="canEdit" from="canEdit &amp;&amp; appRoot !== 'Commerce'"/>
         <set field="childRows" from="detail ? detail.children.map(row =&gt; Object.assign({},row,{childProductCategoryId:row.productCategoryId})) : []"/>
     </actions>
     <widgets>
         <label text="Change this category's place and products in Store categories." type="p" style="text-caption m-muted"
-                condition="appRoot == 'Commerce' &amp;&amp; detail?.canEdit"/>
+                condition="appRoot === 'Commerce' &amp;&amp; detail?.canEdit"/>
         <section name="Available" condition="recordFound">
             <widgets>
                 <container-box>

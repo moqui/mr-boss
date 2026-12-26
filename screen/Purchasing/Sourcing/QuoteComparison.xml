@@ -132,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="basisValue" from="comparison.basis"/>
             <set field="demandRows" from="comparison.demandRows"/>
             <set field="chosenSeqId" from="requestItemSeqId || demandRows[0]?.requestItemSeqId || null"/>
-            <set field="chosenDemand" from="demandRows.find((row) =&gt; row.requestItemSeqId == chosenSeqId) || null"/>
+            <set field="chosenDemand" from="demandRows.find((row) =&gt; row.requestItemSeqId === chosenSeqId) || null"/>
             <!-- the chosen line again at the compared quantity given -->
             <if condition="chosenDemand &amp;&amp; quantity">
                 <service-call name="mantle.order.SourcingServices.compare#SupplierQuotes" out-map="chosenComparison"
@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>ec.message.clearErrors()</script>
             </if>
             <set field="offerRows" from="(chosenComparison?.offerRows || comparison.offerRows)
-                    .filter((row) =&gt; row.requestItemSeqId == chosenSeqId)"/>
+                    .filter((row) =&gt; row.requestItemSeqId === chosenSeqId)"/>
             <set field="selectRows" from="offerRows.filter((row) =&gt; row.canSelect)"/>
             <!-- the award so far: each line's demanded, selected and remaining quantity from the allocations -->
             <script><![CDATA[
@@ -150,13 +150,13 @@ along with this software (see the LICENSE.md file). If not, see
                     .map((entry) => entry.split(':'))
                 const allOffers = comparison.offerRows
                 const allocationRows = entries.map((fields) => {
-                    const offer = allOffers.find((row) => row.orderId == fields[0] && row.orderItemSeqId == fields[1]) || {}
+                    const offer = allOffers.find((row) => row.orderId === fields[0] && row.orderItemSeqId === fields[1]) || {}
                     return {orderId: fields[0], orderItemSeqId: fields[1], requestItemSeqId: fields[2], quantityText: fields[3],
                         supplierName: offer.supplierName || fields[0], productText: offer.productText || '',
                         substituteText: fields[4] === 'S' ? ec.l10n.localize('Substitute accepted') : ''}
                 })
                 const awardDemandRows = demandRows.map((row) => {
-                    const selected = entries.filter((fields) => fields[2] == row.requestItemSeqId)
+                    const selected = entries.filter((fields) => fields[2] === row.requestItemSeqId)
                         .reduce((total, fields) => total + Number(fields[3] || 0), 0)
                     const remaining = Number(row.remaining || 0) - selected
                     return {requestItemSeqId: row.requestItemSeqId, productText: row.productText,
@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                 })
                 const quoteRevisions = [...new Set(allOffers.map((row) => row.orderId + ':' + row.orderRevision))].join(',')
                 const choices = selectRows.map((row) => Object.assign({}, row, {allocateQuantity: (entries.find((fields) =>
-                    fields[0] == row.orderId && fields[1] == row.orderItemSeqId) || [])[3] || ''}))
+                    fields[0] === row.orderId && fields[1] === row.orderItemSeqId) || [])[3] || ''}))
                 ec.context.putAll({allocationRows, awardDemandRows, quoteRevisions, selectRows: choices})
             ]]></script>
             <set field="basisFormValue" from="{requestId:requestId, requestItemSeqId:chosenSeqId, allocationsText:allocationsText || '',
@@ -266,8 +266,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                     parameter-map="{requestId:requestId, requestItemSeqId:requestItemSeqId,
                                                         displayCurrencyUomId:basisValue.displayCurrencyUomId, fxDate:basisValue.fxDay,
                                                         allocationsText:allocationsText || ''}"/>
-                                            <label text="${requestItemSeqId == chosenSeqId ? 'Shown' : ''}" type="div"
-                                                    style="text-caption text-primary" condition="requestItemSeqId == chosenSeqId"/>
+                                            <label text="${requestItemSeqId === chosenSeqId ? 'Shown' : ''}" type="div"
+                                                    style="text-caption text-primary" condition="requestItemSeqId === chosenSeqId"/>
                                         </default-field>
                                     </field>
                                     <field name="remainingText" align="right">

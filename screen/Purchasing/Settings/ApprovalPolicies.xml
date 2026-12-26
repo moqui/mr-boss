@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="found" from="null"/>
         <service-call name="ironstone.purchasing.ApprovalServices.find#PurchaseApprovalPolicies" out-map="found"
                 transaction="force-new" ignore-error="true"
-                in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId || null, inEffect:(inEffect == 'N' ? 'N' : 'Y')}"/>
+                in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId || null, inEffect:(inEffect === 'N' ? 'N' : 'Y')}"/>
         <set field="policiesFound" from="!!found?.organizationPartyId"/>
         <set field="policyRows" from="found?.policyRows || []"/>
         <set field="newStepValue" from="{organizationPartyId:found?.organizationPartyId, sourceTypeEnumId:'PasOrder', sequenceNum:'1',

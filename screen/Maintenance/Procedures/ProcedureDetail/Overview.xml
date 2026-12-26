@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="EditProcedure" button-text="Edit" icon="sym_o_edit" title="Edit procedure ${workEffortId}"
                                 width="640" condition="procedureDetail.canEdit">
                             <label text="An approved procedure goes back to Draft when it is changed; work made earlier keeps its own."
-                                    type="p" style="text-caption m-muted" condition="procedure.statusId == 'WeApproved'"/>
+                                    type="p" style="text-caption m-muted" condition="procedure.statusId === 'WeApproved'"/>
                             <!-- hemp: mr-boss:outline/ProcedureRecord#etj8d -->
                             <form-single name="ProcessHeaderEdit" transition="storeProcedure" map="headerValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>

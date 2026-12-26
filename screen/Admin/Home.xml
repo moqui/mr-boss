@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="Attention" list="attention" skip-form="true" paginate="false">
                             <field name="providerTitle"><default-field title="Source"><display/></default-field></field>
                             <field name="message">
-                                <default-field title="Summary"><display text="${message}${subject != 'Instance' ? ' (' + subject + ')' : ''}"/></default-field>
+                                <default-field title="Summary"><display text="${message}${subject !== 'Instance' ? ' (' + subject + ')' : ''}"/></default-field>
                             </field>
                             <field name="stateName">
                                 <default-field title="Severity">

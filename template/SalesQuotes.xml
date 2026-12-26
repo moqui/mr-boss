@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()"><message type="success">Quote ${created.orderId} created</message></if>
             <!-- P12: a template's line with no price for this customer, or not usable for them, waits for the rep -->
             <if condition="!ec.message.hasError() &amp;&amp; created.warnings?.length">
-                <message type="warning">${created.warnings.length} line(s) of the template need your attention: ${created.warnings.map(row =&gt; row.productId + (row.reasonCode == 'PRICE_UNAVAILABLE' ? ' has no price for this customer' : ' is not sold to this customer')).join('; ')}</message></if>
+                <message type="warning">${created.warnings.length} line(s) of the template need your attention: ${created.warnings.map(row =&gt; row.productId + (row.reasonCode === 'PRICE_UNAVAILABLE' ? ' has no price for this customer' : ' is not sold to this customer')).join('; ')}</message></if>
         </actions>
         <conditional-response url="${detailPath}"><condition><expression>detailPath</expression></condition>
             <parameter name="orderId" from="created.orderId"/></conditional-response>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.SalesApprovalServices.decide#Quote"
                     in-map="{orderId:orderId, orderRevision:orderRevision, approvalPolicyId:(approvalPolicyId || null),
                         decision:(decision || 'approve'), reason:(reason || null), operationKey:(operationKey || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decision == 'refuse' ? 'Refused' : 'Approved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${decision === 'refuse' ? 'Refused' : 'Approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                         contactPartyId:(contactPartyId || null), otherPartyOrderId:(otherPartyOrderId || null),
                         evidenceOrderContentId:(evidenceOrderContentId || null), reason:(reason || null), operationKey:operationKey}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${responseType == 'decline' ? 'Decline recorded · quote cancelled' : 'Acceptance recorded · order ' + responded.orderId + ' ' + responded.outcome}</message>
+                <message type="success">${responseType === 'decline' ? 'Decline recorded · quote cancelled' : 'Acceptance recorded · order ' + responded.orderId + ' ' + responded.outcome}</message>
             </if>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>

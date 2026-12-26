@@ -46,16 +46,16 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="OrderDropShip" condition="dropShip?.kind == 'sales'">
+        <section name="OrderDropShip" condition="dropShip?.kind === 'sales'">
             <actions>
                 <set field="dropShipLines" from="dropShip.lines.map((row) =&gt; Object.assign({}, row, {
-                        purchaseUrl: row.purchaseOrderId ? (appRoot == 'Purchasing' ? null : ec.service.sync()
+                        purchaseUrl: row.purchaseOrderId ? (appRoot === 'Purchasing' ? null : ec.service.sync()
                             .name('ironstone.commons.PaletteServices.get#RecordLink').parameters({
                             recordEntityName: 'mantle.order.OrderHeader', id: row.purchaseOrderId}).disableAuthz().call()?.url || null) : null}))"/>
-                <set field="dropShipCount" from="dropShipLines.filter((row) =&gt; row.state != 'warehouse').length"/>
+                <set field="dropShipCount" from="dropShipLines.filter((row) =&gt; row.state !== 'warehouse').length"/>
             </actions>
             <widgets>
-                <section name="OrderDropShipTitle" condition="appRoot == 'Purchasing'">
+                <section name="OrderDropShipTitle" condition="appRoot === 'Purchasing'">
                     <widgets>
                         <container style="m-record-header">
                             <container style="m-record-title">
@@ -85,11 +85,11 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="Purchase order">
                                     <link url="${sharedLinks['Orders/OrderDetail']}" text="${purchaseOrderId}" link-type="anchor"
                                             parameter-map="{orderId:purchaseOrderId}"
-                                            condition="purchaseOrderId &amp;&amp; appRoot == 'Purchasing'"/>
+                                            condition="purchaseOrderId &amp;&amp; appRoot === 'Purchasing'"/>
                                     <link url="${purchaseUrl}" url-type="plain" text="${purchaseOrderId}" link-type="anchor"
                                             condition="purchaseOrderId &amp;&amp; purchaseUrl"/>
                                     <label text="${purchaseOrderId}" type="span"
-                                            condition="purchaseOrderId &amp;&amp; !purchaseUrl &amp;&amp; appRoot != 'Purchasing'"/>
+                                            condition="purchaseOrderId &amp;&amp; !purchaseUrl &amp;&amp; appRoot !== 'Purchasing'"/>
                                 </default-field>
                             </field>
                             <field name="actions">
@@ -123,7 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
 
-        <section name="PurchasingOrderDropShip" condition="appRoot == 'Purchasing' &amp;&amp; dropShip?.kind == 'purchase'">
+        <section name="PurchasingOrderDropShip" condition="appRoot === 'Purchasing' &amp;&amp; dropShip?.kind === 'purchase'">
             <actions>
                 <set field="dropShipConfirm" from="{orderId:orderId, trackingCode:''}"/>
             </actions>
@@ -164,7 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="ConfirmDropShipLine_${orderItemSeqId}" button-text="Confirm line"
                                             icon="sym_o_done" width="480" title="Confirm the delivery of line ${orderItemSeqId}"
-                                            condition="dropShip.canConfirm &amp;&amp; remaining != '0'">
+                                            condition="dropShip.canConfirm &amp;&amp; String(remaining) !== '0'">
                                         <form-single name="ConfirmDropShipLineForm" transition="confirmDelivery">
                                             <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
                                             <field name="orderItemSeqId"><default-field><hidden/></default-field></field>

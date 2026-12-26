@@ -34,13 +34,13 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="inspectionChoices" method="get" read-only="true">
         <actions>
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.QualityServices.get#InspectionChoices" in-map="context"
                             out-map="found"/>
                 </then>
                 <!-- Purchasing (impl-purchasing P5): its readers' status filters, else Warehouse's choices -->
-                <else-if condition="appRoot == 'Purchasing'">
+                <else-if condition="appRoot === 'Purchasing'">
                     <service-call name="ironstone.purchasing.ReceiptServices.get#InspectionChoices" in-map="context"
                             out-map="found"/>
                 </else-if>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="assignInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                             in-map="{appRoot:appRoot, recordType:'inspection', recordId:qualityInspectionId}"/>
@@ -76,13 +76,13 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="moveInspection" method="post">
         <actions>
-            <if condition="groupField != 'inspectorPartyId' &amp;&amp; groupField">
+            <if condition="groupField !== 'inspectorPartyId' &amp;&amp; groupField">
                 <set field="moveRefused" value="A card moves between inspectors: the status changes only by submitting,
                         verifying or disposing the inspection"/>
                 <return error="true" message="${moveRefused}"/>
             </if>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                             in-map="{appRoot:appRoot, recordType:'inspection', recordId:qualityInspectionId}"/>
@@ -123,14 +123,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveReading" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                             in-map="{appRoot:appRoot, recordType:'inspection', recordId:qualityInspectionId, capability:'inspect'}"/>
                 </then>
                 <!-- Customer Service's customer return inspections (impl-customer-service P9, F38): the borrowed W capability
                     on an inspection of a return the user works with, without the Warehouse root -->
-                <else-if condition="appRoot == 'CustomerService'">
+                <else-if condition="appRoot === 'CustomerService'">
                     <service-call name="ironstone.customerservice.ReturnServices.check#ReturnInspection"
                             in-map="{appRoot:appRoot, qualityInspectionId:qualityInspectionId, capability:'inspect'}"/>
                 </else-if>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{qualityInspectionId:qualityInspectionId, inspectionTemplateItemId:inspectionTemplateItemId,
                         sampleNumber:sampleNumber || null, numericValue:numericValue || null,
                         passed:passed || null, textValue:textValue || null, comments:comments || null}"/>
-            <message type="success">Reading saved${saved.passed == 'N' ? ': out of limits' : ''}</message>
+            <message type="success">Reading saved${saved.passed === 'N' ? ': out of limits' : ''}</message>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -151,14 +151,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="submitInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                             in-map="{appRoot:appRoot, recordType:'inspection', recordId:qualityInspectionId, capability:'inspect'}"/>
                 </then>
                 <!-- Customer Service's customer return inspections (impl-customer-service P9, F38): the borrowed W capability
                     on an inspection of a return the user works with, without the Warehouse root -->
-                <else-if condition="appRoot == 'CustomerService'">
+                <else-if condition="appRoot === 'CustomerService'">
                     <service-call name="ironstone.customerservice.ReturnServices.check#ReturnInspection"
                             in-map="{appRoot:appRoot, qualityInspectionId:qualityInspectionId, capability:'inspect'}"/>
                 </else-if>
@@ -178,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="verifyInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                             in-map="{appRoot:appRoot, recordType:'inspection', recordId:qualityInspectionId, capability:'qualityVerify'}"/>
@@ -191,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.QualityServices.verify#Inspection" out-map="verified"
                     in-map="{qualityInspectionId:qualityInspectionId, approve:approve || 'true',
                         verificationComments:verificationComments || null}"/>
-            <message type="success">Inspection ${qualityInspectionId} ${verified.statusId == 'QiVerified' ? 'verified'
+            <message type="success">Inspection ${qualityInspectionId} ${verified.statusId === 'QiVerified' ? 'verified'
                 : 'returned to its inspector'}</message>
         </actions>
         <default-response url="."/>
@@ -200,14 +200,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="disposeInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                             in-map="{appRoot:appRoot, recordType:'inspection', recordId:qualityInspectionId, capability:'qualityDispose'}"/>
                 </then>
                 <!-- Customer Service's customer return inspections (impl-customer-service P9, F38): the borrowed W capability
                     on an inspection of a return the user works with, without the Warehouse root -->
-                <else-if condition="appRoot == 'CustomerService'">
+                <else-if condition="appRoot === 'CustomerService'">
                     <service-call name="ironstone.customerservice.ReturnServices.check#ReturnInspection"
                             in-map="{appRoot:appRoot, qualityInspectionId:qualityInspectionId, capability:'dispose'}"/>
                 </else-if>
@@ -221,8 +221,8 @@ along with this software (see the LICENSE.md file). If not, see
                         dispositionEnumId:dispositionEnumId, quantity:quantity, toLocationSeqId:toLocationSeqId || null,
                         varianceReasonEnumId:varianceReasonEnumId || null, reason:reason || null}"/>
             <message type="success">${disposed.result.quantity} of inspection ${qualityInspectionId} disposed:
-                ${disposed.result.productionLossId ? 'scrapped back to its work order' : disposed.result.statusId ==
-                    'AstAvailable' ? 'released' : disposed.result.statusId == 'AstMorgue' ? 'scrapped' : 'kept in quarantine'}${disposed.result.reservedOrderId ? ', reserved to order '
+                ${disposed.result.productionLossId ? 'scrapped back to its work order' : disposed.result.statusId ===
+                    'AstAvailable' ? 'released' : disposed.result.statusId === 'AstMorgue' ? 'scrapped' : 'kept in quarantine'}${disposed.result.reservedOrderId ? ', reserved to order '
                     + disposed.result.reservedOrderId : ''}</message>
         </actions>
         <default-response url="."/>
@@ -232,14 +232,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="reinspectInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                             in-map="{appRoot:appRoot, recordType:'inspection', recordId:qualityInspectionId, capability:'inspect'}"/>
                 </then>
                 <!-- Customer Service's customer return inspections (impl-customer-service P9, F38): the borrowed W capability
                     on an inspection of a return the user works with, without the Warehouse root -->
-                <else-if condition="appRoot == 'CustomerService'">
+                <else-if condition="appRoot === 'CustomerService'">
                     <service-call name="ironstone.customerservice.ReturnServices.check#ReturnInspection"
                             in-map="{appRoot:appRoot, qualityInspectionId:qualityInspectionId, capability:'inspect'}"/>
                 </else-if>
@@ -261,7 +261,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="cancelInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
-            <if condition="appRoot == 'Manufacturing'">
+            <if condition="appRoot === 'Manufacturing'">
                 <then>
                     <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                             in-map="{appRoot:appRoot, recordType:'inspection', recordId:qualityInspectionId}"/>
@@ -284,7 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
                     inspectionTemplateItemId || null, characteristicName:characteristicName || null,
                     readingTypeEnumId:readingTypeEnumId || null, lowerLimit:lowerLimit ?? '',
                     upperLimit:upperLimit ?? '', targetValue:targetValue ?? '', mandatory:mandatory || 'Y',
-                    sequenceNum:sequenceNum || null, remove:removeItem == 'Y'}] : []"/>
+                    sequenceNum:sequenceNum || null, remove:removeItem === 'Y'}] : []"/>
             <service-call name="mantle.product.QualityServices.store#InspectionTemplate" out-map="stored"
                     in-map="{inspectionTemplateId:inspectionTemplateId || null, templateName:templateName || null,
                         description:description || null, inspectionContextEnumId:inspectionContextEnumId || null,
@@ -293,12 +293,12 @@ along with this software (see the LICENSE.md file). If not, see
                         sampleSize:sampleSize || null, samplePercent:samplePercent || null, itemList:itemChange,
                         action:templateAction || null, changeReason:changeReason || null,
                         organizationPartyId:organizationPartyId || null,
-                        productionApplicability:appRoot == 'Manufacturing' &amp;&amp; templateName ? 'Y' : null,
+                        productionApplicability:appRoot === 'Manufacturing' &amp;&amp; templateName ? 'Y' : null,
                         productionStageEnumId:productionStageEnumId || null, sampleBasisEnumId:sampleBasisEnumId || null,
                         productBomId:productBomId || null, operationWorkEffortId:templateOperationId || null}"/>
             <set field="inspectionTemplateId" from="stored.inspectionTemplateId"/>
-            <message type="success">Template ${inspectionTemplateId} saved${templateAction == 'publish' ? ' and published'
-                : templateAction == 'retire' ? ' and retired' : ''}</message>
+            <message type="success">Template ${inspectionTemplateId} saved${templateAction === 'publish' ? ' and published'
+                : templateAction === 'retire' ? ' and retired' : ''}</message>
         </actions>
         <default-response url=".">
             <parameter name="inspectionTemplateId"/>

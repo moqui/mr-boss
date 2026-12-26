@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="hrEditor" from="!!caps.expenseManage"/>
         <set field="showing" from="['mine', 'decide', 'all'].includes(show) ? show : (canDecide ? 'decide' : (seesOthers ? 'all' : 'mine'))"/>
         <service-call name="mantle.humanres.ExpenseServices.find#Claims" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), stage:(stage || null),
+                in-map="{mine:(showing === 'mine'), toDecide:(showing === 'decide'), stage:(stage || null),
                     pageIndex:(pageIndex || 0)}"/>
         <script>ec.message.clearErrors()</script>
         <service-call name="mantle.humanres.ExpenseServices.get#ClaimOptions" out-map="options" transaction="force-new" ignore-error="true"/>
@@ -93,14 +93,14 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <container style="col-auto row q-gutter-sm">
                 <link url="." text="New claim" icon="sym_o_add" link-type="anchor-button" btn-type="primary" parameter-map="{newClaim:'Y'}"
-                        condition="newClaim != 'Y' &amp;&amp; canClaim"/>
+                        condition="newClaim !== 'Y' &amp;&amp; canClaim"/>
                 <link url="${advancesUrl}" text="Advances" icon="sym_o_payments" link-type="anchor-button"
                         condition="advancesUrl"/>
             </container>
         </container>
 
         <!-- NewClaim: the employer (or HR's employee), an optional project, the day and the purpose -->
-        <section name="NewClaim" condition="newClaim == 'Y' &amp;&amp; canClaim">
+        <section name="NewClaim" condition="newClaim === 'Y' &amp;&amp; canClaim">
             <widgets>
                 <container-box>
                     <box-header title="New claim"/>
@@ -229,8 +229,8 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </widgets>
                 </section>
-                <label type="p" style="q-pa-md m-muted" condition="!claims.length &amp;&amp; showing == 'decide'" text="No claim waits for your decision."/>
-                <label type="p" style="q-pa-md m-muted" condition="!claims.length &amp;&amp; showing != 'decide'"
+                <label type="p" style="q-pa-md m-muted" condition="!claims.length &amp;&amp; showing === 'decide'" text="No claim waits for your decision."/>
+                <label type="p" style="q-pa-md m-muted" condition="!claims.length &amp;&amp; showing !== 'decide'"
                         text="No expense claim yet: New claim starts one, then add each expense with its receipt."/>
             </box-body-nopad>
         </container-box>

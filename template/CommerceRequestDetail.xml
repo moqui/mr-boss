@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="CommerceRequest" condition="appRoot == 'Commerce'">
+        <section name="CommerceRequest" condition="appRoot === 'Commerce'">
             <widgets>
                 <section name="CommerceRequestMissing" condition="!storeRequest">
                     <widgets>

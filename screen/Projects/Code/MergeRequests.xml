@@ -196,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="NoMergeRequests" condition="!mergeRequestRows.length"><widgets>
                     <container style="q-pa-sm">
                         <label type="p" text="${emptyText}" style="m-muted q-mb-xs"/>
-                        <section name="NoMergeRequestsOpen" condition="list == 'waiting'"><widgets>
+                        <section name="NoMergeRequestsOpen" condition="list === 'waiting'"><widgets>
                             <link url="." link-type="anchor" text="See the open merge requests" parameter-map="{list:'open', repositoryId:repositoryId}"/>
                         </widgets></section>
                     </container>

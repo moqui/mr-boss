@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="can" from="maintenance.capabilities"/>
-        <set field="symbology" from="codeKind == 'DataMatrix' ? 'DataMatrix' : 'QR'"/>
-        <set field="large" from="labelSize == 'large'"/>
+        <set field="symbology" from="codeKind === 'DataMatrix' ? 'DataMatrix' : 'QR'"/>
+        <set field="large" from="labelSize === 'large'"/>
         <script><![CDATA[
             const wanted = String(assetIds || '').split(',').map(id => id.trim()).filter(Boolean).slice(0, 60)
             let root = ''
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <render-mode>
                     <text type="html-print"><![CDATA[<style>.m-tag{display:inline-block;border:1px solid #888;margin:2mm;padding:2mm;vertical-align:top;width:${large ? '90mm' : '60mm'}}</style>]]></text>
                 </render-mode>
-                <section name="TagOptions" condition="sri.getRenderMode() != 'html-print'">
+                <section name="TagOptions" condition="sri.getRenderMode() !== 'html-print'">
                     <widgets>
                         <container style="row items-center q-col-gutter-sm">
                             <container style="col">

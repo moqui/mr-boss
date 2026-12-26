@@ -279,7 +279,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="generateInvoice"
                                             text="Make draft now"
                                             link-type="hidden-form"
-                                            condition="recurringCapabilities.canEdit &amp;&amp; statusId != 'IschEnded'"
+                                            condition="recurringCapabilities.canEdit &amp;&amp; statusId !== 'IschEnded'"
                                             confirmation="Make the draft for ${nextDateText} of ${description
                                                 || invoiceScheduleId}?"
                                             parameter-map="{organizationPartyId:organizationPartyId,
@@ -303,7 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 text="End"
                                                 link-type="hidden-form"
                                                 btn-type="danger"
-                                                condition="statusId != 'IschEnded'"
+                                                condition="statusId !== 'IschEnded'"
                                                 confirmation="End the schedule ${description || invoiceScheduleId}? No more drafts
                                                     are made."
                                                 parameter-map="{organizationPartyId:organizationPartyId,

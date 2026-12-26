@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{workEffortId:project.workEffortId}"/>
                         </widgets></section-iterate></default-field></field>
                     <field name="kindLabel"><default-field title="Storage">
-                        <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${repositoryKind == 'remote' ? 'info' : 'grey-8'}">${WebUtilities.encodeHtml(kindLabel ?? '')}</q-chip>${archived ? ' <q-chip dense square class="q-ma-none q-ml-xs m-tonal text-warning">' + WebUtilities.encodeHtml(ec.l10n.localize('Archived')) + '</q-chip>' : ''}]]></text>
+                        <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${repositoryKind === 'remote' ? 'info' : 'grey-8'}">${WebUtilities.encodeHtml(kindLabel ?? '')}</q-chip>${archived ? ' <q-chip dense square class="q-ma-none q-ml-xs m-tonal text-warning">' + WebUtilities.encodeHtml(ec.l10n.localize('Archived')) + '</q-chip>' : ''}]]></text>
                             <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify((kindLabel ?? "") + (archived ? " · " + ec.l10n.localize("Archived") : ""))}}]]></text></render-mode>
                     </default-field></field>
                     <field name="branch"><default-field title="Default branch"><label text="${branch}" type="span" style="text-mono"/></default-field></field>

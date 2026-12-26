@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="assignCaseHandler" method="post">
         <actions>
             <service-call name="mantle.request.RequestServices.assign#PeopleCaseHandler" out-map="assigned"
-                    in-map="{requestId:requestId, partyId:handlerPartyId, remove:(remove == 'true' || remove == 'Y'),
+                    in-map="{requestId:requestId, partyId:handlerPartyId, remove:(remove === 'true' || remove === 'Y'),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${assigned.removed ? 'The handler is off the case' : 'The handler is on the case'}</message></if>
         </actions>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="PeopleCase" condition="appRoot == 'People'">
+        <section name="PeopleCase" condition="appRoot === 'People'">
             <widgets>
                 <section name="PeopleCaseMissing" condition="!peopleCaseFound">
                     <widgets>

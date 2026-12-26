@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.marketing.CampaignServices.decide#MarketingApproval" out-map="decided"
                     in-map="{targetKind:'automation', targetId:marketingAutomationId, targetRevision:targetRevision, decision:decision, reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decision == 'approve' ? 'Approved: a dispatcher activates it' : 'Refused'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${decision === 'approve' ? 'Approved: a dispatcher activates it' : 'Refused'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

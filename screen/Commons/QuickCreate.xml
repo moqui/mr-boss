@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <econdition field-name="lastName" operator="like" value="%${term}%" ignore-case="true"/>
                     <econdition field-name="pseudoId" operator="like" value="%${term}%" ignore-case="true"/>
                 </econditions>
-                <econdition field-name="partyTypeEnumId" value="PtyOrganization" ignore="organizationsOnly != 'Y'"/>
+                <econdition field-name="partyTypeEnumId" value="PtyOrganization" ignore="organizationsOnly !== 'Y'"/>
                 <econdition field-name="disabled" operator="not-equals" value="Y" or-null="true"/>
                 <econdition field-name="privateOwnerUserId" from="ec.user.userId" or-null="true"/>
                 <order-by field-name="^organizationName,^firstName,^lastName"/>
@@ -176,13 +176,13 @@ along with this software (see the LICENSE.md file). If not, see
                 contact: L('New contact'), request: L('New request')}
         ]]></script>
         <!-- the user's calendars to put an event in, and the books for a contact -->
-        <if condition="kind == 'event'">
+        <if condition="kind === 'event'">
             <service-call name="mantle.work.CalendarServices.get#UserCalendars" out-map="calendarsOut"/>
             <set field="calendarOptions" from="Array.from(calendarsOut.calendarList || []).filter((calendar) => ['CalpEdit', 'CalpManage'].includes(calendar.permissionEnumId)
-                    &amp;&amp; calendar.calendarKindEnumId != 'CalkSubscription')"/>
+                    &amp;&amp; calendar.calendarKindEnumId !== 'CalkSubscription')"/>
             <set field="calendarId" from="calendarsOut.defaultCalendarId"/>
         </if>
-        <if condition="kind == 'contact'">
+        <if condition="kind === 'contact'">
             <service-call name="mantle.party.ContactBookServices.ensure#UserDefaultContactBook" out-map="bookOut"/>
             <service-call name="mantle.party.ContactBookServices.get#UserContactBooks" out-map="booksOut"/>
             <set field="bookOptions" from="Array.from(booksOut.contactBookList || []).filter((book) => book.isOwner).map((book) => ({key: book.contactBookId,
@@ -196,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="RecordChip" condition="hasRecord"><widgets>
             <render-mode><text type="qvt"><![CDATA[<q-chip dense square icon="sym_o_link" class="q-ml-none q-mb-sm">]]></text><text type="tui" template="false">[]</text></render-mode>
             <label type="span" text="Linked to ${recordLabel}"/>
-            <section name="RecordChipRemove" condition="kind != 'activity'"><widgets>
+            <section name="RecordChipRemove" condition="kind !== 'activity'"><widgets>
                 <render-mode><text type="qvt"><![CDATA[<span class="q-mx-xs">&#183;</span>]]></text><text type="tui" template="false">[]</text></render-mode>
                 <link url="." link-type="anchor" text="remove" dynamic-load-id="m-quick-create-body"
                         parameter-map="{kind:kind, recordEntity:'', recordId:'', recordTitle:''}"/>
@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- task -->
-        <section name="TaskKind" condition="kind == 'task'"><widgets>
+        <section name="TaskKind" condition="kind === 'task'"><widgets>
             <!-- hemp: mr-boss:outline/QuickCreate#esh2v -->
             <form-single name="QuickTask" transition="createTask" focus-field="workEffortName">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
@@ -231,7 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- activity: a call, email, to-do or meeting on the record -->
-        <section name="ActivityKind" condition="kind == 'activity'"><widgets>
+        <section name="ActivityKind" condition="kind === 'activity'"><widgets>
             <section name="ActivityOnRecord" condition="hasRecord"><widgets>
                 <!-- hemp: mr-boss:outline/QuickCreate#em87t -->
                 <form-single name="QuickActivity" transition="createActivity" focus-field="workEffortName">
@@ -260,7 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- event -->
-        <section name="EventKind" condition="kind == 'event'"><widgets>
+        <section name="EventKind" condition="kind === 'event'"><widgets>
             <!-- hemp: mr-boss:outline/QuickCreate#ewgsc -->
             <form-single name="QuickEvent" transition="createEvent" focus-field="workEffortName">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
@@ -286,7 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- note: on the record's Chatter, or in the user's notes -->
-        <section name="NoteKind" condition="kind == 'note'"><widgets>
+        <section name="NoteKind" condition="kind === 'note'"><widgets>
             <label type="p" text="${hasRecord ? 'A note on ' + recordLabel + ', with its other notes and messages.' : 'Saved in your notes, which only you see.'}" style="m-muted"/>
             <!-- hemp: mr-boss:outline/QuickCreate#e5lb9 -->
             <form-single name="QuickNote" transition="createNote" focus-field="noteText">
@@ -306,7 +306,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- contact: personal by default, or in the directory -->
-        <section name="ContactKind" condition="kind == 'contact'"><widgets>
+        <section name="ContactKind" condition="kind === 'contact'"><widgets>
             <!-- hemp: mr-boss:outline/QuickCreate#edvk7 -->
             <form-single name="QuickContact" transition="createContact" focus-field="contactName">
                 <field name="openAfter"><default-field><hidden/></default-field></field>
@@ -333,7 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- request -->
-        <section name="RequestKind" condition="kind == 'request'"><widgets>
+        <section name="RequestKind" condition="kind === 'request'"><widgets>
             <!-- hemp: mr-boss:outline/QuickCreate#eu5ix -->
             <form-single name="QuickRequest" transition="createRequest" focus-field="requestName">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>

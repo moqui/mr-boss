@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PeopleServices.preview#Hire" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:hireDraft.organizationPartyId, partyId:hireDraft.partyId, firstName:hireDraft.firstName,
                         lastName:hireDraft.lastName, preferredName:hireDraft.preferredName, workEmail:hireDraft.workEmail,
-                        confirmNewPerson:(hireDraft.confirmNewPerson == 'Y'), fromDate:hireDraft.fromDate, thruDate:hireDraft.thruDate,
+                        confirmNewPerson:(hireDraft.confirmNewPerson === 'Y'), fromDate:hireDraft.fromDate, thruDate:hireDraft.thruDate,
                         departmentPartyId:hireDraft.departmentPartyId, emplPositionId:hireDraft.emplPositionId,
                         managerPartyId:hireDraft.managerPartyId, facilityId:hireDraft.facilityId,
                         employmentOfferId:(hireDraft.employmentOfferId || null)}"/>

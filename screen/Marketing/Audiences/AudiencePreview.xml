@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             bucketCards = {}
             for (const entry of bucketList) bucketCards[entry.bucket] = {value: String(entry.count), link: '../AudiencePreview?' + query + '&bucket=' + entry.bucket}
         ]]></script>
-        <set field="bucketLabel" from="bucket ? (bucketList.find(entry =&gt; entry.bucket == bucket)?.label || bucket) : 'Everyone'"/>
+        <set field="bucketLabel" from="bucket ? (bucketList.find(entry =&gt; entry.bucket === bucket)?.label || bucket) : 'Everyone'"/>
         <set field="summaryText" from="preview ? preview.matchedCount + ' people matched (' + preview.membershipCount + ' memberships' +
                 (preview.excludedCount ? ', ' + preview.excludedCount + ' left out by your exclusions' : '') + '): ' + preview.eligibleCount +
                 ' eligible, ' + preview.untrackedEligibleCount + ' of them untracked · ' + preview.topic.contactListName + ' · ' +

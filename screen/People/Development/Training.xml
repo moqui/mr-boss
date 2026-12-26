@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{trainingClassId:(trainingClassId || null), organizationPartyId:(organizationPartyId || null), title:(title ?? null),
                         trainingClassTypeEnumId:(trainingClassTypeEnumId ?? null), description:(description ?? null),
                         qualificationTypeEnumId:(qualificationTypeEnumId ?? null), validityMonths:(validityMonths ?? null),
-                        assessmentRequired:(assessmentRequired == 'Y' ? 'Y' : 'N'), assessmentFormId:(assessmentFormId ?? null),
+                        assessmentRequired:(assessmentRequired === 'Y' ? 'Y' : 'N'), assessmentFormId:(assessmentFormId ?? null),
                         end:(end || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${end ? 'Course ended' : 'Course saved'}</message></if>
         </actions>
@@ -94,9 +94,9 @@ along with this software (see the LICENSE.md file). If not, see
             stateColors = {scheduled: 'primary', running: 'warning', ended: 'grey-8', cancelled: 'negative'}
             findValues = {show: showing, trainingClassId: trainingClassId || null}
             newCourse = {organizationPartyId: people?.defaultOrganizationPartyId || null}
-            emptyText = showing == 'mine' ? ec.l10n.localize('You hold no training place yet. Upcoming lists the sessions you may ask for.')
-                : showing == 'training' ? ec.l10n.localize('You train no session.')
-                : showing == 'past' ? ec.l10n.localize('No past session.')
+            emptyText = showing === 'mine' ? ec.l10n.localize('You hold no training place yet. Upcoming lists the sessions you may ask for.')
+                : showing === 'training' ? ec.l10n.localize('You train no session.')
+                : showing === 'past' ? ec.l10n.localize('No past session.')
                 : canSchedule ? ec.l10n.localize('No session is scheduled. Schedule session plans one of a course; add the course first under Courses.')
                 : ec.l10n.localize('No session is scheduled for you yet.')
         ]]></script>
@@ -209,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <render-mode>
                                         <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
                                     WebUtilities.encodeHtml(stateText)}</q-chip>${myStatusText ? '<q-chip dense square class="q-ma-none q-ml-xs m-tonal text-' +
-                                    (myStatusId == 'PtsEnrolled' || myStatusId == 'PtsCompleted' ? 'positive' : 'grey-8') + '">' +
+                                    (myStatusId === 'PtsEnrolled' || myStatusId === 'PtsCompleted' ? 'positive' : 'grey-8') + '">' +
                                     WebUtilities.encodeHtml('You: ' + myStatusText) + '</q-chip>' : ''}${isTrainer ? '<q-chip dense square class="q-ma-none q-ml-xs m-tonal text-primary">You train</q-chip>' : ''}]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText + (myStatusText ? " · You: " + myStatusText : "") + (isTrainer ? " · You train" : "")})}]]></text>
                                         <text type="html">${WebUtilities.encodeHtml(stateText)}${WebUtilities.encodeHtml(myStatusText ? ' · You: ' + myStatusText : '')}${isTrainer ? ' · You train' : ''}</text>

@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <actions>
-        <set field="noteOrderId" from="orderId || (entityName == 'mantle.order.OrderHeader' ? recordId : null)"/>
+        <set field="noteOrderId" from="orderId || (entityName === 'mantle.order.OrderHeader' ? recordId : null)"/>
         <set field="noteValues" from="{orderId:noteOrderId, noteText:''}"/>
     </actions>
     <widgets>

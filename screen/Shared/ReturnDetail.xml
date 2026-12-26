@@ -62,26 +62,26 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="csSettleReturn" location="component://mr-boss/template/CustomerServiceReturnDetail.xml"/>
     <transition-include name="csSendRma" location="component://mr-boss/template/CustomerServiceReturnDetail.xml"/>
     <actions>
-        <if condition="appRoot == 'Accounting'">
+        <if condition="appRoot === 'Accounting'">
             <service-call name="ironstone.accounting.ReturnScreenServices.get#ReturnContext"
                     in-map="{returnId:returnId, organizationPartyId:organizationPartyId}"
                     out-map="context"
                     transaction="force-new"
                     ignore-error="true"/>
         </if>
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.ReturnServices.get#ReturnDetail" in-map="{returnId:returnId}"
                     out-map="context" transaction="force-new" ignore-error="true"/>
             <set field="returnFound" from="!!returnFound"/>
         </if>
-        <if condition="appRoot == 'CustomerService'">
+        <if condition="appRoot === 'CustomerService'">
             <service-call name="ironstone.customerservice.ReturnServices.get#ReturnDetail"
                     in-map="{appRoot:appRoot, returnId:returnId}" out-map="context" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
             <set field="returnFound" from="!!returnFound"/>
         </if>
         <!-- Commerce (impl-commerce P8): a return of the user's stores' orders, read only -->
-        <if condition="appRoot == 'Commerce'">
+        <if condition="appRoot === 'Commerce'">
             <service-call name="mantle.order.StoreOperationsServices.get#StoreReturn" in-map="{returnId:returnId}"
                     out-map="storeReturn" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
             <set field="operationLinks" from="linksOut?.links || {}"/>
         </if>
-        <if condition="appRoot == 'Purchasing'">
+        <if condition="appRoot === 'Purchasing'">
             <service-call name="ironstone.purchasing.ReturnServices.get#ReturnDetail"
                     in-map="{appRoot:appRoot, returnId:returnId}" out-map="context" transaction="force-new" ignore-error="true"/>
             <set field="returnFound" from="!!returnFound"/>
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="CustomerServiceReturn" location="component://mr-boss/template/CustomerServiceReturnDetail.xml"/>
         <section-include name="CommerceReturn" location="component://mr-boss/template/CommerceReturnDetail.xml"/>
         <label text="This return is not available in this app." type="p"
-                condition="appRoot != 'Accounting' &amp;&amp; appRoot != 'Warehouse' &amp;&amp; appRoot != 'Purchasing'
-                    &amp;&amp; appRoot != 'CustomerService' &amp;&amp; appRoot != 'Commerce'"/>
+                condition="appRoot !== 'Accounting' &amp;&amp; appRoot !== 'Warehouse' &amp;&amp; appRoot !== 'Purchasing'
+                    &amp;&amp; appRoot !== 'CustomerService' &amp;&amp; appRoot !== 'Commerce'"/>
     </widgets>
 </screen>

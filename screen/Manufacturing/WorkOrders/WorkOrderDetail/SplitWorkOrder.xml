@@ -51,11 +51,11 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, expectedRevision:expectedRevision,
                         mode:mode || 'split', quantity:quantity || null, facilityId:facilityId || null,
                         estimatedCompletionDate:estimatedCompletionDate || null, previewKey:previewKey,
-                        complete:complete == 'true', acceptMaterialVariance:acceptMaterialVariance == 'true', reason:reason}"/>
+                        complete:complete === 'true', acceptMaterialVariance:acceptMaterialVariance === 'true', reason:reason}"/>
             <set field="newWorkEffortId" from="splitOut.result?.newWorkEffortId"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
-                    const backorder = splitOut.result?.resultCode == 'BACKORDERED'
+                    const backorder = splitOut.result?.resultCode === 'BACKORDERED'
                     const completed = !!splitOut.result?.completed
                     const template = backorder
                         ? (completed ? 'Backorder ${newWorkEffortId} made for ${quantity}; work order ${workEffortId} completed'
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="step" from="['allocation', 'disposition', 'confirm'].includes(step) ? step : 'allocation'"/>
-        <set field="mode" from="mode == 'backorder' ? 'backorder' : 'split'"/>
+        <set field="mode" from="mode === 'backorder' ? 'backorder' : 'split'"/>
         <set field="operationKey" from="operationKey || ('split-wo-' + ec.user.randomString(24))"/>
         <set field="canPlan" from="!!manufacturing.capabilities.plan"/>
         <set field="carried" from="{workEffortId:workEffortId, operationKey:operationKey, mode:mode, quantity:quantity || '',
@@ -84,19 +84,19 @@ along with this software (see the LICENSE.md file). If not, see
                 complete:complete || '', acceptMaterialVariance:acceptMaterialVariance || ''}"/>
         <set field="stepTitles" from="[{key:'allocation', text:'1. Allocation'}, {key:'disposition', text:'2. Disposition'},
                 {key:'confirm', text:'3. Confirm'}]"/>
-        <if condition="step != 'allocation' &amp;&amp; (!reason || (mode == 'split' &amp;&amp; !quantity))">
+        <if condition="step !== 'allocation' &amp;&amp; (!reason || (mode === 'split' &amp;&amp; !quantity))">
             <set field="step" value="allocation"/>
             <message type="warning">Give the quantity and the reason first.</message>
         </if>
         <set field="previewOut" from="null"/>
         <set field="previewError" from="null"/>
-        <if condition="recordFound &amp;&amp; step != 'allocation' &amp;&amp; canPlan">
+        <if condition="recordFound &amp;&amp; step !== 'allocation' &amp;&amp; canPlan">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.work.ProductionServices.preview#ProductionSplit').requireNewTransaction(true)
                         .parameters({workEffortId:workEffortId, mode:mode, quantity:quantity || null, facilityId:facilityId || null,
-                        estimatedCompletionDate:estimatedCompletionDate || null, complete:complete == 'true',
-                        acceptMaterialVariance:acceptMaterialVariance == 'true', reason:reason || null}).call()
+                        estimatedCompletionDate:estimatedCompletionDate || null, complete:complete === 'true',
+                        acceptMaterialVariance:acceptMaterialVariance === 'true', reason:reason || null}).call()
                 if (probed != null) previewOut = Object.assign({}, probed)
             }</script>
             <set field="previewError" from="ec.message.getErrorsString() || ''"/>
@@ -114,11 +114,11 @@ along with this software (see the LICENSE.md file). If not, see
                     <section-iterate name="StepTitles" list="stepTitles" entry="stepTitle">
                         <widgets>
                             <label text="${stepTitle.text}" type="span"
-                                    style="${stepTitle.key == step ? 'text-weight-bold text-primary' : 'm-muted'}"/>
+                                    style="${stepTitle.key === step ? 'text-weight-bold text-primary' : 'm-muted'}"/>
                         </widgets>
                     </section-iterate>
                 </container>
-                <section name="AllocationStep" condition="step == 'allocation'">
+                <section name="AllocationStep" condition="step === 'allocation'">
                     <widgets>
                         <container-box>
                             <box-header title="Allocate what is left of work order ${workEffortId}"/>
@@ -176,7 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <section name="PreviewRefused" condition="step != 'allocation' &amp;&amp; !split">
+                <section name="PreviewRefused" condition="step !== 'allocation' &amp;&amp; !split">
                     <widgets>
                         <container-box type="warning">
                             <box-header title="This split cannot be made"/>
@@ -188,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <section name="DispositionStep" condition="step == 'disposition' &amp;&amp; split">
+                <section name="DispositionStep" condition="step === 'disposition' &amp;&amp; split">
                     <widgets>
                         <container-box>
                             <box-header title="What moves: ${split.quantity} of ${split.remaining} left; this work order keeps ${split.sourceTarget}"/>
@@ -241,10 +241,10 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <section name="ConfirmStep" condition="step == 'confirm' &amp;&amp; split">
+                <section name="ConfirmStep" condition="step === 'confirm' &amp;&amp; split">
                     <widgets>
                         <container-box>
-                            <box-header title="Confirm the ${mode == 'backorder' ? 'backorder' : 'split'} of ${split.quantity}"/>
+                            <box-header title="Confirm the ${mode === 'backorder' ? 'backorder' : 'split'} of ${split.quantity}"/>
                             <box-body>
                                 <label text="Work order ${workEffortId} keeps ${split.sourceTarget} with its receipts, issues, time and WIP; the new work order takes ${split.quantity} (${split.newStatusText})."
                                         type="p"/>
@@ -266,7 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="previewKey"><default-field><hidden/></default-field></field>
                                     <field name="submit">
                                         <default-field title="">
-                                            <submit text="Confirm ${mode == 'backorder' ? 'backorder' : 'split'}" type="primary"
+                                            <submit text="Confirm ${mode === 'backorder' ? 'backorder' : 'split'}" type="primary"
                                                     confirmation="Move ${split.quantity} of work order ${workEffortId} to a new work order?"/>
                                         </default-field>
                                     </field>

@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ShipmentRecord mr-boss:outline/ServiceOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
-        <section name="CustomerServiceShipment" condition="appRoot == 'CustomerService'">
+        <section name="CustomerServiceShipment" condition="appRoot === 'CustomerService'">
             <widgets>
                 <section name="ServiceShipmentMissing" condition="!serviceShipment">
                     <widgets>

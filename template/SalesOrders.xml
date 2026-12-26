@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 keptFind = {}
                 try {
-                    keptFind = Object.fromEntries(Object.entries(JSON.parse(keep || '{}') || {}).filter(([, value]) => typeof value == 'string'))
+                    keptFind = Object.fromEntries(Object.entries(JSON.parse(keep || '{}') || {}).filter(([, value]) => typeof value === 'string'))
                 } catch (error) { ec.logger.info('A find to return to is not a map: ' + error.message) }
             ]]></script>
             <!-- the revision of each order the list showed (orderRevisionsText), so that one changed since is refused -->
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const verb = {approve: 'Approved', close: 'Closed', hold: 'Held', release: 'Released'}[batch] || 'Done'
                     // an order that did not end as the operation leaves it, such as one held by its credit check, or by another hold still
                     const usual = {approve: 'approved', hold: 'held', release: null}[batch]
-                    const outcomeOf = row => row.outcome && row.outcome != usual && (batch != 'release' || row.outcome == 'held') ? ' (' + row.outcome + ')' : ''
+                    const outcomeOf = row => row.outcome && row.outcome !== usual && (batch !== 'release' || row.outcome === 'held') ? ' (' + row.outcome + ')' : ''
                     if (batchOut.successCount) ec.message.addMessage(verb + ' ' + batchOut.successCount + ' of ' + batchOut.results.length + ': '
                             + batchOut.results.filter(row => row.ok).map(row => row.orderId + outcomeOf(row)).join(', '), 'success')
                     for (const row of batchOut.results.filter(row => !row.ok))

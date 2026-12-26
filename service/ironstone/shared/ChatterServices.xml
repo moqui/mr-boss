@@ -1089,7 +1089,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{recordEntityName:recordEntityName, recordId:recordId, requireVisible:true}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <!-- a confidential case (impl-people P21): its conversation is its people's notes; no message from it goes to anyone else -->
-            <if condition="recordOut.info.recordEntityName == 'mantle.request.Request' &amp;&amp;
+            <if condition="recordOut.info.recordEntityName === 'mantle.request.Request' &amp;&amp;
                     ec.resource.script('component://mr-mantle/service/mantle/request/PeopleCases.js').isCase(recordId)">
                 <return error="true" message="A confidential case's conversation is its notes: write a note for its people"/></if>
             <service-call name="ironstone.shared.ChatterServices.get#UserIdsParties" in-map="{userIds:toUserIds}" out-map="toOut"/>
@@ -1200,7 +1200,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.shared.ChatterServices.get#RecordInfo" out-map="recordOut"
                     in-map="{recordEntityName:recordEntityName, recordId:recordId, requireVisible:true}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="recordOut.info.recordEntityName == 'mantle.work.effort.WorkEffort' &amp;&amp;
+            <if condition="recordOut.info.recordEntityName === 'mantle.work.effort.WorkEffort' &amp;&amp;
                     ec.resource.script('component://mr-mantle/service/mantle/work/PrivateNotes.js').one(recordId, parentCommEventId)">
                 <service-call name="ironstone.shared.ChatterServices.log#Note" out-map="context" in-map="{recordEntityName:recordEntityName,
                         recordId:recordId, body:body, parentCommEventId:parentCommEventId, recordUrl:recordUrl}"/>
@@ -1283,10 +1283,10 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="myPartyId" from="ec.user.userAccount?.partyId"/>
             <!-- another user's message stays unless the owning app's rule, or the user's own grant, lets them change the record (SEC-BAP-95) -->
             <set field="mayChange" from="false"/>
-            <if condition="!(myPartyId &amp;&amp; eventOut.commEvent.fromPartyId == myPartyId)">
+            <if condition="!(myPartyId &amp;&amp; eventOut.commEvent.fromPartyId === myPartyId)">
                 <service-call name="ironstone.shared.ChatterServices.check#MayChangeRecord" out-map="changeOut" in-map="{info:recordOut.info, recordId:recordId}"/>
                 <set field="mayChange" from="!!changeOut.mayChange"/></if>
-            <if condition="!(myPartyId &amp;&amp; eventOut.commEvent.fromPartyId == myPartyId) &amp;&amp; !mayChange">
+            <if condition="!(myPartyId &amp;&amp; eventOut.commEvent.fromPartyId === myPartyId) &amp;&amp; !mayChange">
                 <return error="true" message="You may not take this message off ${recordOut.typeLabel} ${recordOut.title}"/></if>
             <service-call name="mantle.party.CommunicationServices.unlink#CommunicationEventRecord" out-map="unlinkOut"
                     in-map="{communicationEventId:communicationEventId, recordEntityName:recordOut.info.recordEntityName, recordId:recordId}"/>
@@ -1616,15 +1616,15 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="followerUserId" from="userId || ec.user.userId"/>
             <!-- another follower is removed only under the owning app's rule, or the user's own grant (SEC-BAP-95) -->
             <set field="mayChange" from="false"/>
-            <if condition="followerUserId != ec.user.userId">
+            <if condition="followerUserId !== ec.user.userId">
                 <service-call name="ironstone.shared.ChatterServices.check#MayChangeRecord" out-map="changeOut" in-map="{info:recordOut.info, recordId:recordId}"/>
                 <set field="mayChange" from="!!changeOut.mayChange"/></if>
-            <if condition="followerUserId != ec.user.userId &amp;&amp; !mayChange">
+            <if condition="followerUserId !== ec.user.userId &amp;&amp; !mayChange">
                 <return error="true" message="You may not remove followers of ${recordOut.title}"/></if>
             <service-call name="mantle.party.CommunicationServices.unfollow#Record" in-map="{recordEntityName:recordOut.info.recordEntityName,
                     recordId:recordId, userId:followerUserId}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <set field="message" from="followerUserId == ec.user.userId ? ec.resource.expand('You no longer follow ${recordName}', '', {recordName:recordOut.title})
+            <set field="message" from="followerUserId === ec.user.userId ? ec.resource.expand('You no longer follow ${recordName}', '', {recordName:recordOut.title})
                     : ec.l10n.localize('Follower removed')"/>
         </actions>
     </service>

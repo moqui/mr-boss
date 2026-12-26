@@ -76,6 +76,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- P8: an emergency contact added, changed or ended (the person and an HR editor of their employer; Mantle checks) -->
     <transition-include name="storeEmergencyContact" location="component://mr-boss/template/PeopleEmergencyContacts.xml"/>
+    <!-- the person's records kept past their days (template/RecordHold.xml) -->
+    <transition-include name="holdRecords" location="component://mr-boss/template/RecordHold.xml"/>
+    <transition-include name="endRecordHold" location="component://mr-boss/template/RecordHold.xml"/>
     <!-- the custom fields of the record (template/RecordFields.xml) -->
     <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
     <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
@@ -89,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{employmentChangeId:employmentChangeId, approvalId:(approvalId || null),
                         decision:(decision || 'approve'), reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${decided.applied ? 'Approved and applied' :
-                decision == 'refuse' ? 'Refused' : 'Approved'}</message></if>
+                decision === 'refuse' ? 'Refused' : 'Approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></default-response>
         <error-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></error-response>
@@ -130,8 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.DevelopmentServices.store#ResumeLine"
                     in-map="{partyResumeId:(partyResumeId || null), partyId:partyId, resumeLineTypeEnumId:(resumeLineTypeEnumId || null),
                         organizationName:(organizationName ?? null), title:(title ?? null), fromDate:(fromDate || null), thruDate:(thruDate || null),
-                        description:(description ?? null), remove:(remove == 'true')}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${remove == 'true' ? 'Resume line removed' : 'Resume saved'}</message></if>
+                        description:(description ?? null), remove:(remove === 'true')}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${remove === 'true' ? 'Resume line removed' : 'Resume saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></default-response>
         <error-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></error-response>
@@ -140,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
     <transition name="requestAccess" method="post">
         <actions>
-            <if condition="changeKindEnumId == 'EckHire'"><then>
+            <if condition="changeKindEnumId === 'EckHire'"><then>
                 <service-call name="ironstone.admin.LifecycleServices.request#Provisioning" out-map="requested"
                         in-map="{employmentChangeId:employmentChangeId}"/>
             </then><else>
@@ -230,12 +233,12 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
         </if>
         <!-- Maintenance (impl-maintenance P2, F62): the equipment the person holds that the user's maintenance scope reads -->
-        <if condition="recordFound &amp;&amp; appRoot == 'Maintenance'">
+        <if condition="recordFound &amp;&amp; appRoot === 'Maintenance'">
             <service-call name="ironstone.maintenance.EquipmentServices.get#AssignedEquipment" out-map="equipmentFound"
                     transaction="force-new" ignore-error="true" in-map="{partyId:partyId}"/>
             <script>ec.message.clearErrors()</script>
         </if>
-        <set field="equipmentDetailLink" from="sharedLinks?.[appRoot == 'Maintenance' ? 'Equipment/EquipmentDetail' : 'Employees/EquipmentDetail']"/>
+        <set field="equipmentDetailLink" from="sharedLinks?.[appRoot === 'Maintenance' ? 'Equipment/EquipmentDetail' : 'Employees/EquipmentDetail']"/>
         <!-- P18: skills, qualifications and resume (People's mount): Mantle answers each reader their part, or nothing -->
         <if condition="recordFound &amp;&amp; employee?.showsDevelopment">
             <service-call name="mantle.humanres.DevelopmentServices.get#PersonDevelopment" out-map="developmentFound" transaction="force-new"
@@ -249,7 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
         </if>
         <!-- P30: the opened employment's clocking badge, an HR editor's under People (Mantle answers its state alone) -->
-        <if condition="recordFound &amp;&amp; appRoot == 'People' &amp;&amp; employee?.canChangeEmployment &amp;&amp; record.partyRelationshipId">
+        <if condition="recordFound &amp;&amp; appRoot === 'People' &amp;&amp; employee?.canChangeEmployment &amp;&amp; record.partyRelationshipId">
             <service-call name="mantle.humanres.AttendanceServices.get#KioskBadge" out-map="badgeFound" transaction="force-new"
                     ignore-error="true" in-map="{partyRelationshipId:record.partyRelationshipId}"/>
             <script>ec.message.clearErrors()</script>
@@ -263,7 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
                 .shown('mantle.humanres.employment.Employment', appRoot, recordFound ? record.hostEmploymentId : null)"/>
         <set field="employmentTitle" from="ec.resource.expand('Other details of the employment at ${organization}', '', {organization:
-                (overview.employments || []).find(row =&gt; row.partyRelationshipId == record.hostEmploymentId)?.organizationName || ''})"/>
+                (overview.employments || []).find(row =&gt; row.partyRelationshipId === record.hostEmploymentId)?.organizationName || ''})"/>
         <script><![CDATA[
             const employments = Array.from(overview.employments || [])
             const opened = employments.find(row => row.partyRelationshipId && row.partyRelationshipId === record.partyRelationshipId) || employments[0] || null
@@ -278,12 +281,12 @@ along with this software (see the LICENSE.md file). If not, see
             assignmentRows = Array.from(historyFound?.assignments || [])
             // P6: the employment changes the user may see, the waiting ones first, and what each changes as text
             changeRows = Array.from(changesFound?.changes || []).slice(0, 10).map(row => Object.assign({}, row, {
-                termsText: row.changeKindEnumId == 'EckSeparation'
+                termsText: row.changeKindEnumId === 'EckSeparation'
                     ? [row.terminationType, row.terminationReason, row.closeAccount ? ec.l10n.localize('The account closes') : '']
                         .filter(Boolean).join(' · ')
                     // a pay change's salary is opted out of AI (the user's call of Nov 12, 2026): an agent's render names none
                     : row.isPayChange ? (row.salaryText && !sri.isAgentRender() ? 'Salary ' + row.salaryText : 'A new salary')
-                    : row.changeKindEnumId == 'EckLeave' ? (row.returnDateText ? 'Returns ' + row.returnDateText : '')
+                    : row.changeKindEnumId === 'EckLeave' ? (row.returnDateText ? 'Returns ' + row.returnDateText : '')
                     : [row.departmentName, row.positionName, row.managerName ? 'manager ' + row.managerName : '', row.facilityName]
                         .filter(Boolean).join(' · '),
                 waitingText: row.approval?.waitingText || (row.accessFailure ? 'Access request failed: ' + row.accessFailure : row.accessWaitsText || ''),
@@ -320,7 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Pay rate', Array.from(compensation.rates || []).map(row => row.rateText).join(', ')],
                 ['Pay assignment', compensation.primary ? compensation.primary.structureName + ' · ' + compensation.primary.groupName +
                     ' (' + compensation.primary.stateText + ')' : ec.l10n.localize('None')],
-                ['Benefits', payBenefitRows.filter(row => row.state != 'ended').map(row => row.benefitText).join(', ')],
+                ['Benefits', payBenefitRows.filter(row => row.state !== 'ended').map(row => row.benefitText).join(', ')],
                 ['Tax profile', compensation.profile ? (compensation.profile.hasProfile ? compensation.profile.localizationName + ', from ' +
                     compensation.profile.fromDateText : 'None for ' + compensation.profile.localizationName) : ''],
                 [ec.l10n.localize('Readiness'), compensation.readiness?.message]
@@ -340,12 +343,13 @@ along with this software (see the LICENSE.md file). If not, see
             badgePrintable = !!kioskBadge?.canPrint
             badgeValues = {partyId, partyRelationshipId: record.partyRelationshipId || null, kioskBadgeId: kioskBadge?.kioskBadgeId || null}
             ratesUrl = sharedLinks?.['Payroll/Rates'] || null
-            canChangeEmployment = !!employee?.canChangeEmployment && !!record.partyRelationshipId && opened?.state != 'ended'
+            canChangeEmployment = !!employee?.canChangeEmployment && !!record.partyRelationshipId && opened?.state !== 'ended'
             changeEmploymentId = record.partyRelationshipId || null
             identificationRows = Array.from(personal.identifications || [])
             canEdit = editable.length > 0
             // P8: the emergency contacts, in Personal information: changed by whom may change the personal information there
             contactOwnerPartyId = partyId
+            holdPartyId = partyId
             contactOwnerName = overview.personName
             contactOpenedEmploymentId = record.partyRelationshipId || null
             contactRows = Array.from(personal.emergencyContacts || [])
@@ -389,7 +393,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${overview.preferredName ? overview.personName + ' (' + overview.preferredName + ')' : overview.personName}" type="h5"/>
                             <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none" condition="captionText"/>
                             <label text="Read only, as People shows it to you." type="p" style="text-caption m-muted q-mb-none"
-                                    condition="appRoot == 'Insights'"/>
+                                    condition="appRoot === 'Insights'"/>
                         </container>
                         <section name="EmploymentState" condition="openedState">
                             <widgets>
@@ -406,11 +410,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
                             <link url="${sharedLinks['Drill']}" text="${employee.returnLabel}" link-type="anchor-button" btn-type="primary"
                                     icon="sym_o_arrow_back" parameter-map="insightsReturn"
-                                    condition="appRoot == 'Insights' &amp;&amp; insightsReturn.definitionId"/>
+                                    condition="appRoot === 'Insights' &amp;&amp; insightsReturn.definitionId"/>
                             <link url="${ownerLink.url}" url-type="plain" text="Open ${ownerLink.label.toLowerCase()}" link-type="anchor-button"
-                                    condition="appRoot == 'Insights' &amp;&amp; ownerLink?.url"/>
+                                    condition="appRoot === 'Insights' &amp;&amp; ownerLink?.url"/>
                             <link url="${employee.returnPath}" text="${employee.returnLabel}" link-type="anchor-button" icon="sym_o_arrow_back"
-                                    condition="appRoot != 'Insights' &amp;&amp; employee.returnPath"/>
+                                    condition="appRoot !== 'Insights' &amp;&amp; employee.returnPath"/>
                             <!-- P6: the employment changes of the opened employment, HR's -->
                             <button-menu text="Change employment" icon="sym_o_swap_horiz" condition="canChangeEmployment">
                                 <link url="${sharedLinks['Employees/EmploymentChange']}" text="Transfer" icon="sym_o_move_up"
@@ -505,6 +509,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field-layout>
                                 </form-single>
                             </container-dialog>
+                            <section-include name="RecordHold" location="component://mr-boss/template/RecordHold.xml"/>
                         </container>
                     </container>
                 </container>
@@ -513,9 +518,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <section-iterate name="EmploymentChoices" list="employmentChoices" entry="choice">
                     <widgets>
                         <label text="${choice.organizationName} · ${choice.stateText}" type="span" style="q-mr-md text-weight-bold"
-                                condition="choice.partyRelationshipId == record.partyRelationshipId"/>
+                                condition="choice.partyRelationshipId === record.partyRelationshipId"/>
                         <link url="." link-type="anchor" text="${choice.organizationName} · ${choice.stateText}" style="q-mr-md"
-                                condition="choice.partyRelationshipId != record.partyRelationshipId"
+                                condition="choice.partyRelationshipId !== record.partyRelationshipId"
                                 parameter-map="{partyId:partyId, partyRelationshipId:choice.partyRelationshipId}"/>
                     </widgets>
                 </section-iterate>
@@ -535,7 +540,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- View map (design-crosscut §3.32) of the work address, the public work identity's: the app's LocalMap
                             with Mantle's party adapter on the purpose PostalWork (Choose location to the adapter's editors); not under
                             Insights, which mounts no LocalMap -->
-                        <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${overview.personName}" width="760" condition="overview.workAddress &amp;&amp; appRoot != 'Insights'"
+                        <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${overview.personName}" width="760" condition="overview.workAddress &amp;&amp; appRoot !== 'Insights'"
                                 transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'party', recordKey: JSON.stringify({partyId: partyId}), addressPurpose: 'PostalWork'}"/>
                         <label text="No work contact is recorded." type="p" style="m-muted" condition="!workRows.length"/>
                         <section name="EmploymentsSection" condition="employmentRows.length">
@@ -611,9 +616,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Skills and reviews"/>
                             <box-toolbar>
                                 <link url="${qualificationsUrl}" text="Qualifications" link-type="anchor" condition="qualificationsUrl"
-                                        parameter-map="{show: record.partyId == people?.partyId ? 'mine' : 'all', term: overview.personName}"/>
+                                        parameter-map="{show: record.partyId === (people?.partyId ?? null) ? 'mine' : 'all', term: overview.personName}"/>
                                 <link url="${skillsMatrixUrl}" text="Skills matrix" link-type="anchor"
-                                        condition="skillsMatrixUrl &amp;&amp; development.showsSkills &amp;&amp; record.partyId != people?.partyId"
+                                        condition="skillsMatrixUrl &amp;&amp; development.showsSkills &amp;&amp; record.partyId !== (people?.partyId ?? null)"
                                         parameter-map="{term: overview.personName}"/>
                             </box-toolbar>
                             <box-body>
@@ -801,7 +806,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     type="danger" width="520" title="${withdrawText}: the ${changeText.toLowerCase()} of ${overview.personName}"
                                                     condition="canWithdraw">
                                                 <label type="p" text="${changeText} from ${effectiveDateText} never takes effect; the employment stays as it is now."/>
-                                                <label type="p" condition="changeKindEnumId == 'EckSeparation'" text="An invitation to an account that the separation ended is not given back: if they still need one, invite them again from Admin's Invitations."/>
+                                                <label type="p" condition="changeKindEnumId === 'EckSeparation'" text="An invitation to an account that the separation ended is not given back: if they still need one, invite them again from Admin's Invitations."/>
                                                 <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
                                                 <form-single name="WithdrawChange" transition="withdrawChange"
                                                         map="{partyId:partyId, partyRelationshipId:record.partyRelationshipId, employmentChangeId:employmentChangeId}">
@@ -878,9 +883,9 @@ along with this software (see the LICENSE.md file). If not, see
                                         </render-mode>
                                     </widgets>
                                 </section>
-                                <container-dialog id="IssueBadgeDialog" button-text="${kioskBadge &amp;&amp; kioskBadge.state != 'revoked' ? 'Issue a new badge' : 'Issue badge'}"
+                                <container-dialog id="IssueBadgeDialog" button-text="${kioskBadge &amp;&amp; kioskBadge.state !== 'revoked' ? 'Issue a new badge' : 'Issue badge'}"
                                         icon="sym_o_badge" width="520" title="Issue a clocking badge to ${overview.personName}" condition="badgeFound?.canIssue">
-                                    <label type="p" text="${kioskBadge &amp;&amp; kioskBadge.state != 'revoked' ? 'The badge in use is revoked when the new one is issued. ' : ''}Print the badge within 15 minutes of issuing it; its number is not shown again. The badge works at a kiosk once ${overview.personName} sets their own PIN in self-service."/>
+                                    <label type="p" text="${kioskBadge &amp;&amp; kioskBadge.state !== 'revoked' ? 'The badge in use is revoked when the new one is issued. ' : ''}Print the badge within 15 minutes of issuing it; its number is not shown again. The badge works at a kiosk once ${overview.personName} sets their own PIN in self-service."/>
                                     <!-- hemp: mr-boss:outline/EmployeeRecord#e7ytn -->
                                     <form-single name="IssueBadge" transition="issueBadge" map="badgeValues">
                                         <field name="partyId"><default-field><hidden/></default-field></field>
@@ -1089,7 +1094,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     reader): Mantle's party adapter on PostalHome reads it only for the person, their personal contact's
                                     owner and an HR reader People admits them to (PEOPLE_HR_VIEW), and offers Choose location to the
                                     person alone -->
-                                <dynamic-dialog id="LocalMapHomeDialog" button-text="View map" icon="sym_o_map" title="${overview.personName}" width="760" condition="personal.homeAddress &amp;&amp; appRoot != 'Insights'"
+                                <dynamic-dialog id="LocalMapHomeDialog" button-text="View map" icon="sym_o_map" title="${overview.personName}" width="760" condition="personal.homeAddress &amp;&amp; appRoot !== 'Insights'"
                                         transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'party', recordKey: JSON.stringify({partyId: partyId}), addressPurpose: 'PostalHome', dialogId: 'LocalMapHomeDialog'}"/>
                                 <label text="No personal contact is recorded." type="p" style="m-muted" condition="!personalRows.length"/>
                                 <section name="IdentificationsSection" condition="identificationRows.length">

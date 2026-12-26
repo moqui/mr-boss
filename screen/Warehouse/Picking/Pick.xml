@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/PickStock#evhdm -->
     <transition name="pickCurrent" method="post">
         <actions>
-            <if condition="scannedProductId &amp;&amp; scannedProductId != productId">
+            <if condition="scannedProductId &amp;&amp; scannedProductId !== productId">
                 <return error="true" message="PRODUCT_MISMATCH: Scanned ${scannedProductId}, but this line is ${productId}"/>
             </if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -75,10 +75,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="putBackRows" from="putBackRows || []"/>
         <!-- a line chosen from the list, else the first with something left to pick -->
         <set field="line"
-                from="(lineId &amp;&amp; lines.find(row =&gt; row.shipmentItemSourceId == lineId &amp;&amp; row.pickable))
+                from="(lineId &amp;&amp; lines.find(row =&gt; row.shipmentItemSourceId === lineId &amp;&amp; row.pickable))
                 || currentLine || null"/>
         <set field="nextLine" from="line ? lines.filter(row =&gt; row.pickable &amp;&amp; row.open &gt; 0)
-                .find(row =&gt; row.shipmentItemSourceId != line.shipmentItemSourceId) : null"/>
+                .find(row =&gt; row.shipmentItemSourceId !== line.shipmentItemSourceId) : null"/>
         <set field="reasonOptions" from="shortReasons || []"/>
         <set field="resolutionOptions" from="resolutions || []"/>
         <set field="finishOptions" from="(finishable || []).map(id =&gt; ({value: id, label: id}))"/>

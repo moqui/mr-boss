@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="stateFilter" from="state || 'attention'"/>
         <service-call name="mantle.work.MaintenancePlanServices.find#MaintenanceDue" out-map="found" transaction="force-new"
                 ignore-error="true" in-map="{organizationPartyId:organizationPartyId, assetId:assetId, facilityId:facilityId,
-                    state:(stateFilter == 'all' ? null : stateFilter), thruDate:thruDate, pageIndex:pageIndex, pageSize:pageSize}"/>
+                    state:(stateFilter === 'all' ? null : stateFilter), thruDate:thruDate, pageIndex:pageIndex, pageSize:pageSize}"/>
         <script>ec.message.clearErrors()</script>
         <set field="dueList" from="(found?.dueList || []).map(row =&gt; Object.assign(row, {
                 nextText: row.nextDueText || '', plannedText: row.due?.moved ? row.due.plannedDateText : '',
@@ -209,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="dueCalendarFile" text=".ics" icon="sym_o_event" link-type="anchor" tooltip="Add the next due to a calendar"
                                     parameter-map="{maintenanceScheduleId:maintenanceScheduleId}" condition="!meter &amp;&amp; plannedDate"/>
                             <container-dialog id="Resolve_${maintenanceScheduleId}" button-text="Resolve" icon="sym_o_rule" title="Resolve ${scheduleName}"
-                                    width="560" condition="canPlan &amp;&amp; (meter || missedCount || dueState == 'due')">
+                                    width="560" condition="canPlan &amp;&amp; (meter || missedCount || dueState === 'due')">
                                 <section name="ResolveMeter" condition="meter">
                                     <widgets>
                                         <label text="${reasonText || 'The next threshold counts from the readings.'}" type="p" style="text-caption"/>

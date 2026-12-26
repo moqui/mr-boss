@@ -218,7 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="reorderMethodText">
                                 <default-field title="Order">
-                                    <display text="${reorderMethodText}${reorderQuantity &amp;&amp; reorderMethodEnumId == 'RdmFixedQuantity' ? ' ' + reorderQuantity : ''}"/>
+                                    <display text="${reorderMethodText}${reorderQuantity &amp;&amp; reorderMethodEnumId === 'RdmFixedQuantity' ? ' ' + reorderQuantity : ''}"/>
                                 </default-field>
                             </field>
                             <field name="availableQuantity" align="right">

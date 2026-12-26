@@ -2,7 +2,7 @@
 <#-- The IronStone suite on the App List in the html render mode, as AppList.qvt.fancy; ${} is HTML escaped. -->
 <#assign named = suite.groups.flatMap(function (group) { return group.names })>
 <#assign more = suite.items.filter(function (item) { return !named.includes(item.name) })>
-<#assign shown = suite.groups.map(function (group) { return Object.assign({}, group, {items: group.names.map(function (name) { return suite.items.find(function (item) { return item.name == name }) }).filter(Boolean)}) }).concat(more.length ? [{name: 'More', title: 'More', items: more}] : []).filter(function (group) { return group.items.length })>
+<#assign shown = suite.groups.map(function (group) { return Object.assign({}, group, {items: group.names.map(function (name) { return suite.items.find(function (item) { return item.name === name }) }).filter(Boolean)}) }).concat(more.length ? [{name: 'More', title: 'More', items: more}] : []).filter(function (group) { return group.items.length })>
 <section data-app-section data-app-suite>
     <h3>${ec.l10n.localize(suite.title)}</h3>
     <div data-app-groups>

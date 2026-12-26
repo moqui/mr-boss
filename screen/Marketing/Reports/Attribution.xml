@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." save-parameters="true"/>
     </transition>
     <actions>
-        <set field="organizationPartyId" from="organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)"/>
+        <set field="organizationPartyId" from="organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null)"/>
         <set field="optionValues" from="{organizationPartyId, marketingCampaignId: marketingCampaignId || null, includeChildren: includeChildren || null}"/>
         <!-- the placed dates of the orders: the request's, else the days Insights opens the report with (fromDate and
             thruDate, thru inclusive), else the last 30 days; the service's thruDate is exclusive -->

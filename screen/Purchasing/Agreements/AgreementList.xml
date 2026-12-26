@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <service-call name="mantle.party.AgreementServices.store#PurchaseAgreement" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, otherPartyId:otherPartyId || null,
-                        templateAgreementId:templateAgreementId || null, isTemplate:isTemplate == 'Y' ? 'Y' : 'N',
+                        templateAgreementId:templateAgreementId || null, isTemplate:isTemplate === 'Y' ? 'Y' : 'N',
                         description:description || null, fromDate:fromDate || null, thruDate:thruDate || null,
                         currencyUomId:currencyUomId || null}"/>
             <set field="agreementId" from="stored.agreementId"/>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                 || purchasing.organizationPartyIds[0] || '', isTemplate:'N'}"/>
         <set field="viewLinks" from="[['', 'All'], ['active', 'Active'], ['expiring', 'Expiring'], ['exhausted', 'Exhausted'],
                 ['approval', 'Awaiting approval'], ['templates', 'Templates'], ['closed', 'Ended']]
-                .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
+                .map(([key, label]) =&gt; ({key, label, current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || statusId || vendorPartyId || text)"/>
         <set field="emptyText" from="filtered ? 'No agreement matches these filters.' : (can.buy
                 ? 'No agreement yet. Start a blanket agreement or a template with New agreement.'

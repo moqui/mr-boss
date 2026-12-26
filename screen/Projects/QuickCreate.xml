@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
 
     <widgets>
-        <section name="RecordChip" condition="linkRecord &amp;&amp; kind == 'workItem'"><widgets>
+        <section name="RecordChip" condition="linkRecord &amp;&amp; kind === 'workItem'"><widgets>
             <render-mode><text type="qvt"><![CDATA[<q-chip dense square icon="sym_o_link" class="q-ml-none q-mb-sm">]]></text><text type="tui" template="false">[]</text></render-mode>
             <label type="span" text="Linked to ${recordLabel}"/>
             <render-mode><text type="qvt"><![CDATA[<span class="q-mx-xs">&#183;</span>]]></text><text type="tui" template="false">[]</text></render-mode>
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- a work item -->
-        <section name="WorkItemKind" condition="kind == 'workItem'"><widgets>
+        <section name="WorkItemKind" condition="kind === 'workItem'"><widgets>
             <section name="WorkItemProjects" condition="projectOptions.length"><widgets>
                 <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ewog6 -->
                 <form-single name="QuickWorkItem" transition="createWorkItem" focus-field="workEffortName">
@@ -177,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- time (impl-projects.md P6a) -->
-        <section name="TimeKind" condition="kind == 'time'"><widgets>
+        <section name="TimeKind" condition="kind === 'time'"><widgets>
             <!-- hemp: mr-boss:outline/ProjectsQuickCreate#eoo5z -->
             <form-single name="QuickTime" transition="createTime" focus-field="hours">
                 <field name="timeWorkEffortId" from="defaultTimeItem"><default-field title="Work item">
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <!-- project: the managers' screen -->
-        <section name="ProjectKind" condition="kind == 'project'"><widgets>
+        <section name="ProjectKind" condition="kind === 'project'"><widgets>
             <section name="ProjectForManagers" condition="isProjectsManager"><widgets>
                 <link url="../QuickProject" link-type="anchor" text="Open the new project form"/>
             </widgets><fail-widgets>

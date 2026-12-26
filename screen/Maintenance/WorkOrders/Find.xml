@@ -65,13 +65,13 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <set field="workEffortIds" from="Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(',').filter(Boolean)"/>
             <!-- P8: assign's team and technicians, schedule's window (the fields the form posts; a field not posted is left as it is) -->
-            <set field="assigneeIds" from="bulk == 'assign' &amp;&amp; assigneePartyIds ? (Array.isArray(assigneePartyIds) ? assigneePartyIds
+            <set field="assigneeIds" from="bulk === 'assign' &amp;&amp; assigneePartyIds ? (Array.isArray(assigneePartyIds) ? assigneePartyIds
                     : String(assigneePartyIds).split(',')).map(id =&gt; String(id).trim()).filter(Boolean) : null"/>
             <service-call name="mantle.work.MaintenanceServices.act#MaintenanceWorkOrders" out-map="bulkOut"
                     in-map="{workEffortIds:workEffortIds, action:bulk, cancelReasonEnumId:cancelReasonEnumId,
-                        teamPartyId:(bulk == 'assign' ? teamPartyId || null : null), assigneePartyIds:assigneeIds,
-                        estimatedStartDate:(bulk == 'schedule' ? estimatedStartDate || null : null),
-                        estimatedCompletionDate:(bulk == 'schedule' ? estimatedCompletionDate || null : null)}"/>
+                        teamPartyId:(bulk === 'assign' ? teamPartyId || null : null), assigneePartyIds:assigneeIds,
+                        estimatedStartDate:(bulk === 'schedule' ? estimatedStartDate || null : null),
+                        estimatedCompletionDate:(bulk === 'schedule' ? estimatedCompletionDate || null : null)}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
                     const verb = {approve: 'Approved', cancel: 'Cancelled', assign: 'Assigned', schedule: 'Scheduled'}[bulk] || 'Done'

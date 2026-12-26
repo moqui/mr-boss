@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                     allowForcePush:(allowForcePush || 'N'), allowDelete:(allowDelete || 'N'), requireMergeRequest:(requireMergeRequest || 'N'),
                     requiredApprovals:(requiredApprovals || 0), dismissStaleApprovals:(dismissStaleApprovals || 'N'),
                     excludePusherApprovals:(excludePusherApprovals || 'N'), requiredStatusContexts:(requiredStatusContexts || null),
-                    allowedMergeMethods:(allowedMergeMethods ? (allowedMergeMethods instanceof Array || (typeof allowedMergeMethods == 'object' &amp;&amp; allowedMergeMethods.length != null) ? Array.from(allowedMergeMethods).join(',') : allowedMergeMethods) : null),
+                    allowedMergeMethods:(allowedMergeMethods ? (allowedMergeMethods instanceof Array || (typeof allowedMergeMethods === 'object' &amp;&amp; allowedMergeMethods.length != null) ? Array.from(allowedMergeMethods).join(',') : allowedMergeMethods) : null),
                     pushUserGroupId:(pushUserGroupId || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize('Branch rule saved'), 'success')</script></if>
         </actions>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storeWebhook" method="post">
         <actions>
             <service-call name="org.moqui.git.GitServices.store#GitWebhook" in-map="{webhookId:(webhookId || null), repositoryId:repositoryId, url:url,
-                    events:(events ? (typeof events == 'object' &amp;&amp; events.length != null ? Array.from(events).join(',') : events) : null),
+                    events:(events ? (typeof events === 'object' &amp;&amp; events.length != null ? Array.from(events).join(',') : events) : null),
                     secret:(secret || null), active:(active || 'N'), description:(description || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize('Webhook saved'), 'success')</script></if>
         </actions>
@@ -123,8 +123,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (row == null || row.repositoryKind !== 'remote') { ec.message.addError(ec.l10n.localize('Not a mirror')); return }
             if (!/^(https?|ssh|file):\/\//.test(String(remoteUrl || '').trim())) { ec.message.addError(ec.l10n.localize('A mirror URL is https, ssh or file')); return }
             // a credential in the URL is kept in clear: it goes in the username and access token (as create#Drive has it)
-            const userinfo = (/^[a-z][a-z0-9+.-]*:\/\/([^\/?#]*)@/i.exec(String(remoteUrl).trim()) || [])[1]
-            if (userinfo != null && (userinfo.includes(':') || /^https?:/i.test(String(remoteUrl).trim()))) {
+            const address = WebUtilities.urlParts(String(remoteUrl).trim())
+            if (!address) { ec.message.addError(ec.l10n.localize('A mirror URL is https, ssh or file')); return }
+            if (address.userInfo != null && (address.userInfo.includes(':') || address.scheme.startsWith('http'))) {
                 ec.message.addError(ec.l10n.localize('A mirror URL has no user or password in it: give them as the username and access token')); return }
             const fields = {repositoryId: repositoryId, remoteUrl: String(remoteUrl).trim(), username: username || null,
                 fetchIntervalMinutes: fetchIntervalMinutes ? Number(fetchIntervalMinutes) : null}
@@ -153,9 +154,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators collect a repository'))</script>
             <if condition="!ec.message.hasError()">
-                <service-call name="org.moqui.git.GitServices.gc#GitRepositories" out-map="gcOut" in-map="{repositoryId:repositoryId, dryRun:(dryRun == 'Y')}"/>
+                <service-call name="org.moqui.git.GitServices.gc#GitRepositories" out-map="gcOut" in-map="{repositoryId:repositoryId, dryRun:(dryRun === 'Y')}"/>
                 <script>const result = Array.from(gcOut?.results || [])[0] || {}
-                    if (!ec.message.hasError()) ec.message.addMessage(result.error ? result.error : (dryRun == 'Y' ? ec.l10n.localize('Dry run: ') : '') + (result.summary || ec.l10n.localize('Collected')),
+                    if (!ec.message.hasError()) ec.message.addMessage(result.error ? result.error : (dryRun === 'Y' ? ec.l10n.localize('Dry run: ') : '') + (result.summary || ec.l10n.localize('Collected')),
                         result.error ? 'warning' : 'success')</script>
             </if>
         </actions>
@@ -374,7 +375,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="BranchRules" list="ruleList" skip-form="true" paginate="false">
                             <field name="refPattern"><default-field title="Branch"><label text="${refPattern}" type="span" style="text-mono text-weight-medium"/></default-field></field>
                             <field name="summary"><default-field title="Protection">
-                                <label text="${[allowForcePush == 'Y' ? ec.l10n.localize('force pushes allowed') : ec.l10n.localize('no force push'), allowDelete == 'Y' ? ec.l10n.localize('may be deleted') : ec.l10n.localize('no delete'), requireMergeRequest == 'Y' ? ec.l10n.localize('merge requests only') : '', requiredApprovals == 1 ? ec.l10n.localize('1 approval') : requiredApprovals ? ec.resource.expand('$' + '{count} approvals', '', {count: requiredApprovals}) : '', dismissStaleApprovals == 'Y' ? ec.l10n.localize('stale approvals dismissed') : '', excludePusherApprovals == 'Y' ? ec.l10n.localize('pushers need another approval') : '', requiredStatusContexts ? ec.resource.expand('checks: $' + '{value}', '', {value: requiredStatusContexts}) : '', allowedMergeMethods ? ec.resource.expand('methods: $' + '{value}', '', {value: allowedMergeMethods}) : '', pushUserGroupId ? ec.resource.expand('pushes: $' + '{value}', '', {value: pushUserGroupId}) : ''].filter((part) => part).join(' · ')}" type="span" style="text-caption"/>
+                                <label text="${[allowForcePush === 'Y' ? ec.l10n.localize('force pushes allowed') : ec.l10n.localize('no force push'), allowDelete === 'Y' ? ec.l10n.localize('may be deleted') : ec.l10n.localize('no delete'), requireMergeRequest === 'Y' ? ec.l10n.localize('merge requests only') : '', requiredApprovals === 1 ? ec.l10n.localize('1 approval') : requiredApprovals ? ec.resource.expand('$' + '{count} approvals', '', {count: requiredApprovals}) : '', dismissStaleApprovals === 'Y' ? ec.l10n.localize('stale approvals dismissed') : '', excludePusherApprovals === 'Y' ? ec.l10n.localize('pushers need another approval') : '', requiredStatusContexts ? ec.resource.expand('checks: $' + '{value}', '', {value: requiredStatusContexts}) : '', allowedMergeMethods ? ec.resource.expand('methods: $' + '{value}', '', {value: allowedMergeMethods}) : '', pushUserGroupId ? ec.resource.expand('pushes: $' + '{value}', '', {value: pushUserGroupId}) : ''].filter((part) => part).join(' · ')}" type="span" style="text-caption"/>
                             </default-field></field>
                             <field name="actions"><default-field title="">
                                 <container-dialog id="EditRuleDialog" button-text="Edit" icon="sym_o_edit" width="600" title="The branch rule ${refPattern}">
@@ -426,7 +427,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="Webhooks" list="webhookList" skip-form="true" paginate="false">
                             <field name="url"><default-field title="URL">
                                 <label text="${url}" type="div" style="text-mono text-caption ellipsis"/>
-                                <label text="${[description, eventsText, active == 'Y' ? '' : 'inactive', hasSecret ? 'signed' : ''].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
+                                <label text="${[description, eventsText, active === 'Y' ? '' : 'inactive', hasSecret ? 'signed' : ''].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
                             </default-field></field>
                             <field name="lastText"><default-field title="Last delivery"><display/></default-field></field>
                             <field name="actions"><default-field title="">
@@ -436,7 +437,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-list name="WebhookDeliveries" list="deliveryList" skip-form="true" paginate="false">
                                         <field name="whenText"><default-field title="When"><display/></default-field></field>
                                         <field name="event"><default-field title="Event"><display/></default-field></field>
-                                        <field name="statusId"><default-field title="State"><display text="${statusId == 'SmsgSent' ? 'Delivered' : statusId == 'SmsgError' ? 'Given up' : statusId == 'SmsgCancelled' ? 'Cancelled' : 'Retrying'} ${httpStatus}"/></default-field></field>
+                                        <field name="statusId"><default-field title="State"><display text="${statusId === 'SmsgSent' ? 'Delivered' : statusId === 'SmsgError' ? 'Given up' : statusId === 'SmsgCancelled' ? 'Cancelled' : 'Retrying'} ${httpStatus}"/></default-field></field>
                                         <field name="errorText"><default-field title="Error"><label text="${errorText}" type="span" style="text-caption text-negative"/></default-field></field>
                                     </form-list>
                                 </container-dialog>

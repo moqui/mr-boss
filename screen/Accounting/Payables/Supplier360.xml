@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md m-record-title">
                             <label text="${supplierDetail.supplierName}" type="h5"/>
                             <label text="Supplier · ${supplierDetail.profile?.termText || 'Default terms'}${
-                                    supplierDetail.profile?.isSelfBilling == 'Y' ? ' · Self-billed' : ''}"
+                                    supplierDetail.profile?.isSelfBilling === 'Y' ? ' · Self-billed' : ''}"
                                     type="p"
                                     style="text-caption m-muted"/>
                         </container>

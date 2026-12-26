@@ -25,14 +25,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="createSend" location="component://mr-boss/template/MarketingSends.xml"/>
     <actions>
         <!-- the page's campaign, fixed only when Marketing shows it to the user -->
-        <if condition="marketing.capabilities.sendEdit &amp;&amp; recordEntity == 'mantle.marketing.campaign.MarketingCampaign' &amp;&amp; recordId">
+        <if condition="marketing.capabilities.sendEdit &amp;&amp; recordEntity === 'mantle.marketing.campaign.MarketingCampaign' &amp;&amp; recordId">
             <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="hostCampaign" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'campaign', recordId:recordId}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="newSendValues" from="hostCampaign?.recordId
                 ? {marketingCampaignId: hostCampaign.recordId, organizationPartyId: hostCampaign.organizationPartyId, campaignFixed: true}
-                : {organizationPartyId: marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)}"/>
+                : {organizationPartyId: marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null)}"/>
         <set field="hostText" from="hostCampaign?.recordId ? 'A send of the campaign ' + hostCampaign.label + '.' : ''"/>
     </actions>
     <widgets>

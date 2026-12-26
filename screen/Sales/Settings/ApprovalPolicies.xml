@@ -37,10 +37,10 @@ along with this software (see the LICENSE.md file). If not, see
                         organizationPartyId:(organizationPartyId || null), purposeEnumId:(purposeEnumId || null),
                         ruleTypeEnumId:(ruleTypeEnumId || null), thresholdAmount:(thresholdAmount ?? null), currencyUomId:(currencyUomId ?? null),
                         discountPercent:(discountPercent ?? null), floorMarginPercent:(floorMarginPercent ?? null),
-                        approverUserGroupId:(approverUserGroupId ?? null), selfApprovalAllowed:(selfApprovalAllowed == 'Y' ? 'Y' : 'N'),
-                        description:(description ?? null), fromDate:(fromDate || null), endPolicy:(endPolicy == 'Y' ? 'Y' : null),
+                        approverUserGroupId:(approverUserGroupId ?? null), selfApprovalAllowed:(selfApprovalAllowed === 'Y' ? 'Y' : 'N'),
+                        description:(description ?? null), fromDate:(fromDate || null), endPolicy:(endPolicy === 'Y' ? 'Y' : null),
                         changeReason:(changeReason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endPolicy == 'Y' ? 'Rule ended' : 'Rule saved'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${endPolicy === 'Y' ? 'Rule ended' : 'Rule saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="includeEnded"/></default-response>
         <error-response url="."><parameter name="organizationPartyId"/><parameter name="includeEnded"/></error-response>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="found" from="null"/>
         <if condition="organizationPartyId">
             <service-call name="mantle.order.SalesApprovalServices.find#SalesApprovalPolicies" out-map="found" transaction="force-new"
-                    ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded == 'Y' ? 'Y' : null)}"/>
+                    ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y' ? 'Y' : null)}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="rulesFound" from="!!found?.organizationPartyId"/>
@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="approverText">
                         <default-field title="Approvers">
                             <label text="${approverText}" type="span"/>
-                            <label text="The author may approve" type="div" style="text-caption m-muted" condition="selfApprovalAllowed == 'Y'"/>
+                            <label text="The author may approve" type="div" style="text-caption m-muted" condition="selfApprovalAllowed === 'Y'"/>
                         </default-field>
                     </field>
                     <field name="stateText"><default-field title="State"><display/></default-field></field>
@@ -205,15 +205,15 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="revision"><default-field><hidden/></default-field></field>
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="discountPercent">
-                                        <conditional-field title="Discount %" condition="ruleTypeEnumId == 'SarDiscount'"><text-line size="6"/></conditional-field>
+                                        <conditional-field title="Discount %" condition="ruleTypeEnumId === 'SarDiscount'"><text-line size="6"/></conditional-field>
                                         <default-field><ignored/></default-field>
                                     </field>
                                     <field name="thresholdAmount">
-                                        <conditional-field title="Amount" condition="ruleTypeEnumId == 'SarAmount'"><text-line size="10"/></conditional-field>
+                                        <conditional-field title="Amount" condition="ruleTypeEnumId === 'SarAmount'"><text-line size="10"/></conditional-field>
                                         <default-field><ignored/></default-field>
                                     </field>
                                     <field name="currencyUomId">
-                                        <conditional-field title="Currency" condition="ruleTypeEnumId == 'SarAmount'">
+                                        <conditional-field title="Currency" condition="ruleTypeEnumId === 'SarAmount'">
                                             <drop-down allow-empty="false">
                                                 <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'currencies', selected:currencyUomId}"/>
                                             </drop-down>
@@ -221,7 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field><ignored/></default-field>
                                     </field>
                                     <field name="floorMarginPercent">
-                                        <conditional-field title="Margin over cost %" condition="ruleTypeEnumId == 'SarPriceFloor'"><text-line size="6"/></conditional-field>
+                                        <conditional-field title="Margin over cost %" condition="ruleTypeEnumId === 'SarPriceFloor'"><text-line size="6"/></conditional-field>
                                         <default-field><ignored/></default-field>
                                     </field>
                                     <field name="approverUserGroupId">

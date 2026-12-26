@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
             </dashboard>
 
             <container style="row q-col-gutter-sm">
-                <container style="${appRoot == 'People' ? 'col-12' : 'col-12 col-lg-8'}">
+                <container style="${appRoot === 'People' ? 'col-12' : 'col-12 col-lg-8'}">
                     <container-box><box-header title="Entries by day · ${entryRowsCount}"/><box-body-nopad>
                         <!-- hemp: mr-boss:outline/Timesheets#e310m -->
                         <form-list name="TimesheetEntries" list="entryRows" skip-form="true" paginate="false">
@@ -162,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-list name="TimesheetByProject" list="projectRows" skip-form="true" paginate="false">
                                     <field name="workEffortName"><default-field title="Work item">
                                         <label text="${workEffortId ? workEffortId + ' ' : ''}${workEffortName}" type="span"/>
-                                        <label text="${projectName}" type="div" style="text-caption m-muted" condition="projectName &amp;&amp; workEffortId != rootWorkEffortId"/></default-field></field>
+                                        <label text="${projectName}" type="div" style="text-caption m-muted" condition="projectName &amp;&amp; workEffortId !== rootWorkEffortId"/></default-field></field>
                                     <field name="hoursText" align="right"><default-field title="Hours"><display/></default-field></field>
                                     <field name="billableText" align="right"><default-field title="Billable"><display/></default-field></field>
                                 </form-list>
@@ -193,7 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-row>
                 </container>
                 <!-- People does not serve Timesheet panels. Keep its own access checks in place. -->
-                <section name="TimesheetConversation" condition="appRoot != 'People'"><widgets>
+                <section name="TimesheetConversation" condition="appRoot !== 'People'"><widgets>
                     <container style="col-12 col-lg-4">
                         <chatter id="TimesheetChatter" record-entity="mantle.work.time.Timesheet" record-id="${timesheetId}" default-tab="log"/>
                     </container>

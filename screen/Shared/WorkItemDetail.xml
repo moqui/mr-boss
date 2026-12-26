@@ -154,14 +154,14 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
     <transition name="changePerson" method="post">
         <actions>
-            <set field="asFollower" from="roleTypeId == 'Follower' &amp;&amp; remove != 'Y'"/>
+            <set field="asFollower" from="roleTypeId === 'Follower' &amp;&amp; remove !== 'Y'"/>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot,
                     part:(asFollower ? 'watch' : 'edit')}"/>
             <if condition="asFollower">
                 <service-call name="ironstone.projects.WorkItemServices.add#WorkItemFollower" out-map="answer" in-map="{workEffortId, partyId}"/>
             <else>
                 <service-call name="ironstone.projects.WorkItemServices.change#WorkItemPerson" out-map="answer" in-map="{workEffortId, partyId, roleTypeId,
-                        remove:(remove == 'Y'), app:itemContext.app}"/>
+                        remove:(remove === 'Y'), app:itemContext.app}"/>
             </else></if>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
         </actions>
@@ -173,10 +173,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="watch" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'watch'}"/>
-            <if condition="choose == 'Y' &amp;&amp; !kinds?.length">
+            <if condition="choose === 'Y' &amp;&amp; !kinds?.length">
                 <script>ec.message.addError(ec.l10n.localize('Choose at least one, or stop following'))</script></if>
             <service-call name="ironstone.shared.ChatterServices.follow#Record" out-map="answer" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId,
-                    kinds:(choose == 'Y' ? kinds : null)}"/>
+                    kinds:(choose === 'Y' ? kinds : null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
         </actions>
         <default-response url="."/>
@@ -219,7 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="addSubItem" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'addSubItem'}"/>
-            <if condition="itemContext.app == 'projects'"><then>
+            <if condition="itemContext.app === 'projects'"><then>
                 <service-call name="ironstone.projects.WorkItemServices.create#WorkItem" out-map="answer" in-map="{values:{parent:workEffortId,
                         title:workEffortName, type:purposeEnumId, assignees:assignToPartyId, estimate:estimatedWorkTime}}"/>
             </then><else>
@@ -236,9 +236,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="placeSubItem" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'addSubItem',
-                    itemId:(remove == 'Y' ? subItemId : null)}"/>
+                    itemId:(remove === 'Y' ? subItemId : null)}"/>
             <service-call name="ironstone.projects.WorkItemServices.update#WorkItemField" out-map="answer" in-map="{workEffortId:subItemId, field:'parent',
-                    value:(remove == 'Y' ? '' : workEffortId), app:itemContext.app}"/>
+                    value:(remove === 'Y' ? '' : workEffortId), app:itemContext.app}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
         </actions>
         <default-response url="."/>
@@ -407,10 +407,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Insights (design-insights §10): read only, in place of the owners' page. The condition fails for it, so none of the actions
         and widgets below runs, and the fail-widgets show template/InsightsRecord.xml: the record as the admitted datasets the viewer
         reads show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
         <service-call name="ironstone.projects.WorkItemServices.get#WorkItemPage" out-map="workItem" in-map="{workEffortId, appRoot,
-                peek:(peek == 'true'), shownSubItems}"/>
+                peek:(peek === 'true'), shownSubItems}"/>
         <script><![CDATA[
             ;({item, shows, may, subItems, rules} = workItem)
             compact = peek === 'true'
@@ -488,8 +488,8 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the way back to what the item is work of, or in Projects the path to it: the project, then each item above it -->
             <section name="WorkItemBack" condition="backLink"><widgets>
                 <container style="q-mb-xs">
-                    <link url="${backLink.url}" url-type="plain" link-type="anchor" text="${workItem.back.text}" icon="arrow_back" condition="backLink.type == 'plain'"/>
-                    <link url="${backLink.url}" link-type="anchor" text="${workItem.back.text}" icon="arrow_back" parameter-map="backLink.parameters" condition="backLink.type != 'plain'"/>
+                    <link url="${backLink.url}" url-type="plain" link-type="anchor" text="${workItem.back.text}" icon="arrow_back" condition="backLink.type === 'plain'"/>
+                    <link url="${backLink.url}" link-type="anchor" text="${workItem.back.text}" icon="arrow_back" parameter-map="backLink.parameters" condition="backLink.type !== 'plain'"/>
                 </container>
             </widgets></section>
             <section name="WorkItemPath" condition="workItem.path.length &amp;&amp; !compact"><widgets>
@@ -607,19 +607,19 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container style="m-field-text ${fact.empty ? 'm-empty' : ''}">
                                         <label type="span" text="${fact.label}" style="m-field-text-label"/>
                                         <container style="m-field-text-value ${fact.warn ? 'text-warning text-weight-medium' : ''}">
-                                            <section name="FactSelect" condition="fact.widget == 'select'"><widgets>
+                                            <section name="FactSelect" condition="fact.widget === 'select'"><widgets>
                                                 <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="select" parameter-map="{workEffortId, field:fact.field, shownSubItems, taskListFind}">
                                                     <editable-load transition="fieldValue" parameter-map="{workEffortId, field:fact.field}"/></editable>
                                             </widgets></section>
-                                            <section name="FactDate" condition="fact.widget == 'date'"><widgets>
+                                            <section name="FactDate" condition="fact.widget === 'date'"><widgets>
                                                 <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="date" parameter-map="{workEffortId, field:fact.field}">
                                                     <editable-load transition="fieldValue" parameter-map="{workEffortId, field:fact.field}"/></editable>
                                             </widgets></section>
-                                            <section name="FactText" condition="fact.widget == 'text'"><widgets>
+                                            <section name="FactText" condition="fact.widget === 'text'"><widgets>
                                                 <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="text-line" parameter-map="{workEffortId, field:fact.field}">
                                                     <editable-load transition="fieldValue" parameter-map="{workEffortId, field:fact.field}"/></editable>
                                             </widgets></section>
-                                            <section name="FactForm" condition="fact.widget == 'form'"><widgets>
+                                            <section name="FactForm" condition="fact.widget === 'form'"><widgets>
                                                 <label text="${fact.text}" type="span"/>
                                                 <dynamic-dialog id="Fact_${fact.field}Dialog" button-text="Change" icon="sym_o_edit" title="${fact.label}" button-style="m-btn-flat text-caption" transition="Edit" width="640"
                                                         parameter-map="{workEffortId, ...(fact.focus ? {focus: fact.field} : {fields: fact.field})}"/>
@@ -676,7 +676,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </box-toolbar>
                         <box-body-nopad>
                             <container style="m-name-wraps">
-                            <section name="SubItemsPlain" condition="workItem.app != 'projects'"><widgets>
+                            <section name="SubItemsPlain" condition="workItem.app !== 'projects'"><widgets>
                             <form-list name="SubItemList" list="subItems.list" skip-form="true" paginate="false">
                                 <field name="subItemId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName"><default-field title="Item">
@@ -704,7 +704,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </columns>
                             </form-list>
                             </widgets></section>
-                            <section name="SubItemsTree" condition="workItem.app == 'projects'"><widgets>
+                            <section name="SubItemsTree" condition="workItem.app === 'projects'"><widgets>
                             <form-list name="SubItems" extends="SubItemList" views="tree,list">
                                 <view-tree parent-field="parentWorkEffortId" children-transition="subItemLevel" child-count-field="childCount" key-fields="subItemId"
                                         rollup-fields="totalEstimatedText,totalRemainingText,doneOfTotal" transition="moveSubItem"/>
@@ -791,7 +791,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="m-record-side">
                 <section-include name="ManufacturingWorkItemContext" location="component://mr-boss/template/ManufacturingRequestParts.xml"/>
                 <section-include name="PeopleWorkItemContext" location="component://mr-boss/template/PeopleWorkItem.xml"/>
-                <section name="MaintenanceWorkItemContext" condition="appRoot == 'Maintenance'"><widgets>
+                <section name="MaintenanceWorkItemContext" condition="appRoot === 'Maintenance'"><widgets>
                     <container-box><box-header title="Work orders"/><box-body>
                         <section-iterate name="MaintenanceOrders" list="workItem.own.orderRows" entry="orderRow"><widgets>
                             <container style="row items-center q-gutter-x-sm">
@@ -802,7 +802,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="This task follows up the work; the work order's steps are worked and completed there." type="div" style="text-caption m-muted"/>
                     </box-body></container-box>
                 </widgets></section>
-                <section name="SalesWorkItemContext" condition="appRoot == 'Sales'"><widgets>
+                <section name="SalesWorkItemContext" condition="appRoot === 'Sales'"><widgets>
                     <container-box><box-header title="Deals"/><box-body>
                         <section-iterate name="SalesDeals" list="workItem.own.opportunityRows" entry="dealRow"><widgets>
                             <container style="row items-center q-gutter-x-sm">

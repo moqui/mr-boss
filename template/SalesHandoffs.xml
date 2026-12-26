@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="SalesShipment" condition="appRoot == 'Sales'">
+        <section name="SalesShipment" condition="appRoot === 'Sales'">
             <widgets>
                 <section name="SalesShipmentMissing" condition="!salesShipment">
                     <widgets>
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
 
-        <section name="SalesInvoice" condition="appRoot == 'Sales'">
+        <section name="SalesInvoice" condition="appRoot === 'Sales'">
             <widgets>
                 <section name="SalesInvoiceMissing" condition="!salesInvoice">
                     <widgets>

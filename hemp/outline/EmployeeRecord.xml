@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
         pay only for payroll.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Employee360.xml"/>
     <link type="code" file="template/PeopleEmergencyContacts.xml"/>
+    <link type="code" file="template/RecordHold.xml"/>
     <section id="saihf" title="At work">
         <element id="ehk2p" kind="table" label="Overview">
             <shows>how to reach the person at work, and their employer, title, department and since when</shows>
@@ -47,6 +48,11 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
     </section>
     <section id="spt6t" title="Employment">
+        <element id="ehr4k" kind="form" label="Keep records">
+            <interaction>why the records of the person are kept however old they are, such as for a claim; or the end of
+                that</interaction>
+            <response>nothing of theirs is removed until the hold ends</response>
+        </element>
         <element id="enji8" kind="table" label="Employment changes">
             <shows>each change with its day, what changes, why and for whom it waits; for a separation also that the person's
                 access is still open and which administrators it waits for</shows>

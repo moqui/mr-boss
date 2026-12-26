@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <if condition="recordFound">
             <service-call name="mantle.product.StoreAdminServices.get#StoreSites" out-map="sitesOut" in-map="{productStoreId:productStoreId}"/>
-            <set field="sites" from="(sitesOut.sites || []).map((row) =&gt; Object.assign({}, row, {servedColor: row.readinessText == 'Served' ? 'positive' : 'warning'}))"/>
+            <set field="sites" from="(sitesOut.sites || []).map((row) =&gt; Object.assign({}, row, {servedColor: row.readinessText === 'Served' ? 'positive' : 'warning'}))"/>
         </if>
     </actions>
     <widgets>

@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
             reviewerOptions = memberIds.length ? Array.from(ec.entity.find('moqui.security.UserAccount').condition('partyId', 'in', memberIds).disableAuthz().list())
                     .filter((account) => account.userId !== ec.user.userId && account.disabled !== 'Y')
                     .map((account) => ({key: account.userId, text: account.userFullName || account.username})).sort((a, b) => String(a.text).localeCompare(String(b.text))) : []
-            summaryText = comparison ? [comparison.aheadBy + ' ' + (comparison.aheadBy == 1 ? L('commit') : L('commits')), comparison.fileCount + ' ' + (comparison.fileCount == 1 ? L('file') : L('files')),
+            summaryText = comparison ? [comparison.aheadBy + ' ' + (comparison.aheadBy === 1 ? L('commit') : L('commits')), comparison.fileCount + ' ' + (comparison.fileCount === 1 ? L('file') : L('files')),
                 '+' + comparison.insertions, '−' + comparison.deletions, comparison.behindBy ? comparison.behindBy + ' ' + L('behind') : ''].filter((part) => part).join(' · ') : ''
             mergeText = !comparison ? '' : comparison.alreadyMerged ? L('Already merged') : comparison.mergeable ? (comparison.fastForward ? L('Able to merge (fast-forward)') : L('Able to merge'))
                 : ec.resource.expand('Conflicts in ${count} files: ${paths}', '', {count: comparison.conflictPaths.length, paths: comparison.conflictPaths.join(', ')})
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ChooseHead" condition="!head"><widgets>
                     <label type="p" text="Choose the branch to compare with ${base}: its commits and changes show here, and a merge request can be opened from them." style="m-muted q-mt-sm q-mb-none"/>
                 </widgets></section>
-                <section name="NothingToCompare" condition="head &amp;&amp; comparison &amp;&amp; comparison.aheadBy == 0"><widgets>
+                <section name="NothingToCompare" condition="head &amp;&amp; comparison &amp;&amp; comparison.aheadBy === 0"><widgets>
                     <label type="p" text="${head} has nothing that ${base} lacks." style="m-muted q-mt-sm q-mb-none"/>
                 </widgets></section>
                 <section name="CompareFailed" condition="head &amp;&amp; !comparison"><widgets>

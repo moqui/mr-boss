@@ -203,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="rowTimer" method="post">
         <actions>
             <script>keptFind = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').kept(keep)</script>
-            <if condition="timer == 'stop'">
+            <if condition="timer === 'stop'">
                 <service-call name="ironstone.commons.TaskServices.clockOut#Task" in-map="{workEffortId:timedId, app:'projects'}" out-map="answer"/>
                 <else><service-call name="ironstone.commons.TaskServices.clockIn#Task" in-map="{workEffortId:timedId, app:'projects'}" out-map="answer"/></else></if>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>

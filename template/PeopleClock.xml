@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{partyRelationshipId:(partyRelationshipId || null), directionEnumId:(directionEnumId || null),
                         operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; punched?.attendancePunchId">
-                <message type="success">${punched.directionEnumId == 'AtdIn' ? 'Clocked in' : 'Clocked out'} at ${punched.punchDateText}</message>
+                <message type="success">${punched.directionEnumId === 'AtdIn' ? 'Clocked in' : 'Clocked out'} at ${punched.punchDateText}</message>
             </if>
         </actions>
         <default-response url="."/>

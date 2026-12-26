@@ -77,11 +77,11 @@ along with this software (see the LICENSE.md file). If not, see
             // each decision opens where it is decided: a position's activation on PositionDetail, an employment change on the
             // person's record
             decisionRows = Array.from(decisionsFound?.dueWork || []).map(row => Object.assign({}, row,
-                row.approvalKindEnumId == 'PakPosition'
+                row.approvalKindEnumId === 'PakPosition'
                     ? {openPath: sharedLinks['Staffing/PositionDetail'], openParameters: {emplPositionId: row.sourceId}}
-                    : row.approvalKindEnumId == 'PakLeave'
+                    : row.approvalKindEnumId === 'PakLeave'
                     ? {openPath: sharedLinks['Time/LeaveRequestDetail'], openParameters: {leaveRequestId: row.sourceId}}
-                    : row.approvalKindEnumId == 'PakReview' && sharedLinks['Performance/ReviewDetail']
+                    : row.approvalKindEnumId === 'PakReview' && sharedLinks['Performance/ReviewDetail']
                     ? {openPath: sharedLinks['Performance/ReviewDetail'], openParameters: {performanceReviewId: row.sourceId}}
                     : row.partyId ? {openPath: sharedLinks['Employees/Employee360'], openParameters: {partyId: row.partyId}}
                     : {openPath: sharedLinks['Approvals'], openParameters: {}}))

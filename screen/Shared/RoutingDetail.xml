@@ -327,7 +327,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <button-menu text="More" icon="more_horiz" condition="!!workEffortId || methodAccess.resources">
                     <link url="." text="Print" icon="sym_o_print" target-window="_blank" condition="!!workEffortId"
                             parameter-map="{productId:productId,productBomId:productBomId,workEffortId:workEffortId,asOfDate:asOfDate || '',renderMode:'html-print'}"/>
-                    <section name="CopyOperations" condition="!!workEffortId &amp;&amp; methodAccess.edit &amp;&amp; appRoot == 'Manufacturing'">
+                    <section name="CopyOperations" condition="!!workEffortId &amp;&amp; methodAccess.edit &amp;&amp; appRoot === 'Manufacturing'">
                         <widgets>
                             <container-dialog id="CopyOperationsDialog" button-text="Copy operations" icon="sym_o_content_copy" title="Copy operations into this routing" width="720">
                                 <label text="Copies become draft operations of this routing, after its operations. The templates and the other routings stay as they are." type="p"/>

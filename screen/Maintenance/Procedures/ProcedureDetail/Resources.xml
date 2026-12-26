@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 kindText: {product: 'Part', asset: 'Equipment', skill: 'Skill'}[row.kind] || row.kind,
                 quantityText: row.quantity != null ? String(row.quantity) : '',
                 durationText: row.duration != null ? row.duration + ' h' : '',
-                termsText: row.kind == 'skill' ? [row.minimumSkillLevel != null ? 'Level ' + row.minimumSkillLevel : '',
+                termsText: row.kind === 'skill' ? [row.minimumSkillLevel != null ? 'Level ' + row.minimumSkillLevel : '',
                     row.qualificationTypeEnumId ? 'proved by ' + (ec.entity.find('moqui.basic.Enumeration').condition('enumId', row.qualificationTypeEnumId).one()?.description || row.qualificationTypeEnumId) : ''].filter(Boolean).join(', ') : ''}))"/>
         <set field="newRequirement" from="{rootWorkEffortId: workEffortId, kind: 'product', estimatedQuantity: 1}"/>
     </actions>

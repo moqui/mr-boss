@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="customerPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <transition-include name="createQuote" location="component://mr-boss/template/SalesQuotes.xml"/>
-    <condition><expression>appRoot == 'Sales' &amp;&amp; !!sales?.capabilities?.anyRead</expression></condition>
+    <condition><expression>appRoot === 'Sales' &amp;&amp; !!sales?.capabilities?.anyRead</expression></condition>
     <actions>
         <if condition="customerFound">
             <service-call name="mantle.order.SalesQuoteServices.find#Quotes" out-map="accountQuotes" transaction="force-new" ignore-error="true"
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusText">
                         <default-field title="State">
                             <status-chip text="${statusText}"
-                                color="${statusId == 'OrderOpen' ? 'secondary' : statusId == 'OrderCancelled' ? 'grey-7' : 'primary'}"/>
+                                color="${statusId === 'OrderOpen' ? 'secondary' : statusId === 'OrderCancelled' ? 'grey-7' : 'primary'}"/>
                         </default-field>
                     </field>
                     <field name="validThruText"><default-field title="Valid through"><display/></default-field></field>

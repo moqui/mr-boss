@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!ec.message.hasError()) ec.message.addMessage(ec.l10n.localize('Contacts merged'), 'success')
             mergedPartyId = keepPartyId
         ]]></script></actions>
-        <conditional-response url="../Duplicates" condition="returnTo == 'duplicates'"/>
+        <conditional-response url="../Duplicates" condition="returnTo === 'duplicates'"/>
         <default-response url="../List"><parameter name="partyId" from="mergedPartyId"/></default-response>
         <error-response url="."/>
     </transition>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body></container-box>
         </widgets></section>
         <section name="CompareFound" condition="pairFound"><widgets>
-            <label type="h5" text="Compare and merge" style="q-mt-none q-mb-sm" condition="returnTo != 'duplicates'"/>
+            <label type="h5" text="Compare and merge" style="q-mt-none q-mb-sm" condition="returnTo !== 'duplicates'"/>
             <container style="row q-col-gutter-sm q-mb-sm">
                 <container style="col-12 col-sm-6">
                     <render-mode><text type="qvt"><![CDATA[<q-card flat bordered class="q-pa-sm row items-center no-wrap">${leftCardHtml}<q-space></q-space>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(leftCardHtml ?? "").replace(/<[^>]*>/g, " ").replace(/&#123;/g, "{").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()})}]]></text></render-mode>

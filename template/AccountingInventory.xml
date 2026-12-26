@@ -13,7 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Accounting's context of the shared inventory screens (design-accounting §10 InventoryValuation, §14 Product360):
-    - repairCost: cost data repair (mantle.ledger.AssetBookServices.repair#ProductAcquireCost, finance administration);
+    - repairCost: cost data repair (mantle.ledger.AssetBookServices.repair#ProductAcquireCost, finance administration), in the
+      background, which the page follows;
     - storeProductGl: a product's or its category's GL mapping (mantle.ledger.SetupServices.store#PostingDefault);
     - AccountingInventoryValuation: the valuation report of InventoryValuation (InventoryReportServices.run#InventoryValuation),
       its results in InventoryValuationResults, which Warehouse's context of InventoryValuation shows too;
@@ -22,16 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/AccountingRecords mr-boss:outline/ProductRecord mr-boss:outline/StockValue -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="repairCost" method="post">
+    <transition name="repairCost" method="post" begin-transaction="false">
         <actions>
             <!-- the Accounting context only: another app's mount of the shared screen has no such action -->
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
-            <service-call name="mantle.ledger.AssetBookServices.repair#ProductAcquireCost"
-                    in-map="{organizationPartyId:organizationPartyId, productId:repairProductId,
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'CostRepair', parameters:{organizationPartyId:organizationPartyId, productId:repairProductId,
                         facilityId:repairFacilityId, acquireCost:acquireCost, changeReason:changeReason,
-                        operationKey:operationKey}"
-                    out-map="repaired"/>
-            <message type="success">Repaired the cost of ${repaired.repairedCount} assets and reposted their history</message>
+                        operationKey:operationKey}}"/>
         </actions>
         <default-response url=".">
             <parameter name="organizationPartyId"/>
@@ -43,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.ledger.SetupServices.store#PostingDefault"
                     in-map="{organizationPartyId:organizationPartyId, mappingKind:mappingKind,
-                        mapping:{productId:mappingKind == 'product' ? productId : null,
-                            productCategoryId:mappingKind == 'category' ? productCategoryId : null,
+                        mapping:{productId:mappingKind === 'product' ? productId : null,
+                            productCategoryId:mappingKind === 'category' ? productCategoryId : null,
                             glAccountTypeEnumId:glAccountTypeEnumId, glAccountId:glAccountId,
                             contraGlAccountId:contraGlAccountId},
                         changeReason:changeReason, lastUpdatedStamp:lastUpdatedStamp}"/>
@@ -57,8 +56,9 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="AccountingInventoryValuation" condition="appRoot == 'Accounting'">
+        <section name="AccountingInventoryValuation" condition="appRoot === 'Accounting'">
             <widgets>
+                <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
@@ -267,7 +267,7 @@ along with this software (see the LICENSE.md file). If not, see
                             are a part of it. Narrow it by facility or product."
                                 type="p"
                                 style="text-warning"
-                                condition="complete == false"/>
+                                condition="complete === false"/>
                         <label text="Some stock is costed in another currency and is left out of the stock value."
                                 type="p"
                                 style="text-warning"
@@ -443,7 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-header title="Open WIP by run"/>
                                     <box-body-nopad>
                                         <label text="More runs hold WIP than are listed." type="p" style="q-pa-md text-warning"
-                                                condition="wipComplete == false"/>
+                                                condition="wipComplete === false"/>
                                         <form-list name="ValuationWip" list="wipRows" skip-form="true" paginate="false">
                                             <field name="workEffortName">
                                                 <default-field title="Run">
@@ -477,7 +477,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
             </widgets>
         </section>
-        <section name="AccountingProduct" condition="appRoot == 'Accounting'">
+        <section name="AccountingProduct" condition="appRoot === 'Accounting'">
             <widgets>
                 <section name="AccountingProductMissing" condition="!productFound">
                     <widgets>

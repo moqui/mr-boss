@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         Accounting's (its organizations, fiscal periods and currencies) -->
     <transition name="analysisChoices" method="get" read-only="true">
         <actions>
-            <if condition="appRoot == 'Accounting'">
+            <if condition="appRoot === 'Accounting'">
                 <service-call name="ironstone.accounting.AccessServices.get#Choices" out-map="found"
                         in-map="{choice:choice, term:(term || null), selected:(selected || null),
                             organizationPartyId:(organizationPartyId || null)}"/>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <actions>
-        <set field="underAccounting" from="appRoot == 'Accounting'"/>
+        <set field="underAccounting" from="appRoot === 'Accounting'"/>
         <set field="organizationPartyId" from="organizationPartyId || (underAccounting ? null
                 : (sales?.defaultOrganizationPartyId || (sales?.organizationPartyIds || [])[0] || null))"/>
         <set field="groupBy" from="['product', 'customer', 'customerClass'].includes(groupBy) ? groupBy : 'product'"/>

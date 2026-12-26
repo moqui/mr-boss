@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col">
                 <label text="${digest ? digest.title : 'Management digest'}" type="h5"/>
                 <label type="p" style="text-caption m-muted q-mb-none" condition="digest"
-                        text="${digest?.periodText} · ${digest?.dashboardCount} ${digest?.dashboardCount == 1 ? 'dashboard' : 'dashboards'} · ${digest?.sharedText}${digest?.isDefault ? ' · on your Home' : ''}"/>
+                        text="${digest?.periodText} · ${digest?.dashboardCount} ${digest?.dashboardCount === 1 ? 'dashboard' : 'dashboards'} · ${digest?.sharedText}${digest?.isDefault ? ' · on your Home' : ''}"/>
             </container>
             <container style="col-auto row q-gutter-sm">
                 <link url="${sharedLinks['ScheduledReports/Schedules']}" text="Schedule" link-type="anchor-button" btn-type="primary" icon="sym_o_schedule"
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" style="m-muted" text="The digest as you read it now, for ${digest?.periodText.toLowerCase()}. Each person it is delivered to is checked to read the same."/>
                     <label type="p" text="${digest?.commentary}" condition="digest?.commentary"/>
                     <label type="p" style="text-warning" condition="found.missingCount"
-                            text="${found.missingCount} ${found.missingCount == 1 ? 'section is' : 'sections are'} not shown: you may not read ${found.missingCount == 1 ? 'it' : 'them'}."/>
+                            text="${found.missingCount} ${found.missingCount === 1 ? 'section is' : 'sections are'} not shown: you may not read ${found.missingCount === 1 ? 'it' : 'them'}."/>
                     <section-iterate name="DigestSections" list="digestSections" entry="digestSection"><widgets>
                         <label text="${digestSection.title}" type="h6"/>
                         <section-iterate name="DigestPreview" list="digestSection.panels" entry="digestPanel"><widgets>

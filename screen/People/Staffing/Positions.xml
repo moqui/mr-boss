@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.PositionServices.find#Positions" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{term:(term || null), organizationPartyId:(organizationPartyId || null), departmentPartyId:(departmentPartyId || null),
                     emplPositionClassId:(emplPositionClassId || null), statusId:(statusId || null), vacancy:(vacancy || null),
-                    includeEnded:(includeEnded == 'Y'), asOfDate:(asOfDate || null), pageIndex:(pageIndex || 0),
+                    includeEnded:(includeEnded === 'Y'), asOfDate:(asOfDate || null), pageIndex:(pageIndex || 0),
                     pageSize:(pageSize || null), pageNoLimit:(pageNoLimit || null)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="positionsFound" from="!!found?.positions"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="positionsPageRangeLow" from="found?.positionsPageRangeLow || 0"/>
         <set field="positionsPageRangeHigh" from="found?.positionsPageRangeHigh || 0"/>
         <set field="vacantCount" from="found?.vacantCount || 0"/>
-        <set field="filtered" from="!!(term || organizationPartyId || departmentPartyId || emplPositionClassId || statusId || vacancy || includeEnded == 'Y')"/>
+        <set field="filtered" from="!!(term || organizationPartyId || departmentPartyId || emplPositionClassId || statusId || vacancy || includeEnded === 'Y')"/>
         <set field="findValues" from="{term: term || null, organizationPartyId: organizationPartyId || null,
                 departmentPartyId: departmentPartyId || null, emplPositionClassId: emplPositionClassId || null, statusId: statusId || null,
                 vacancy: vacancy || null, includeEnded: includeEnded || null, asOfDate: asOfDate || null}"/>

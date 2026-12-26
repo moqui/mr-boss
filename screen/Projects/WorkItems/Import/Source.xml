@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <if condition="fresh == 'Y'"><set field="importId" from="null"/></if>
+        <if condition="fresh === 'Y'"><set field="importId" from="null"/></if>
         <service-call name="ironstone.projects.WorkItemImportServices.get#ImportDraft" in-map="{importId:importId}" out-map="draftOut"/>
         <service-call name="ironstone.projects.WorkItemImportServices.get#ImportProjectOptions" out-map="projectsOut"/>
         <script><![CDATA[
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box><box-header title="The file"/><box-body>
             <label type="p" text="A CSV file exported from Jira (Filters, Export, CSV all fields), Redmine (the issues list, CSV), GitHub (a project's issues as CSV) or a spreadsheet with a header line. Nothing is imported until the last step." style="m-muted"/>
             <section name="CurrentFile" condition="hasFile"><widgets>
-                <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount == 1 ? 'row' : 'rows'}, ${presetLabel}). Choose another file to replace it, or go on."/>
+                <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount === 1 ? 'row' : 'rows'}, ${presetLabel}). Choose another file to replace it, or go on."/>
             </widgets></section>
             <!-- hemp: mr-boss:outline/WorkItemImport#exgdi -->
             <form-single name="ImportSource" transition="saveSource" map="source">

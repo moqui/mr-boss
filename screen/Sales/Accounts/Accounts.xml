@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="customer360Path" from="sharedLinks['Accounts/Customer360'] || null"/>
         <!-- Marketing's Customer360 opens only a contact of its audiences (check#Record contact): a row links when it is one -->
         <set field="linkedPartyIds" from="null"/>
-        <if condition="appRoot == 'Marketing' &amp;&amp; customer360Path &amp;&amp; accountList.length">
+        <if condition="appRoot === 'Marketing' &amp;&amp; customer360Path &amp;&amp; accountList.length">
             <service-call name="ironstone.marketing.ContextServices.check#Contacts" out-map="contactsOut"
                     in-map="{appRoot:appRoot, partyIds:accountList.map(account => account.partyId)}"/>
             <set field="linkedPartyIds" from="Array.from(contactsOut.contactPartyIds || [])"/>
@@ -141,7 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </header-field>
                         <default-field title="Role">
-                            <status-chip text="${roleText}" color="${roleTypeId == 'Customer' ? 'primary' : 'secondary'}"/>
+                            <status-chip text="${roleText}" color="${roleTypeId === 'Customer' ? 'primary' : 'secondary'}"/>
                         </default-field>
                     </field>
                     <field name="partyTypeEnumId">

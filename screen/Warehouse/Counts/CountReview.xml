@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                     pageSize:pageSize, pageNoLimit:pageNoLimit}"/>
         <set field="recordFound" from="!!count?.physicalInventoryId"/>
         <set field="lines" from="lines || []"/>
-        <set field="inReview" from="recordFound &amp;&amp; count.statusId == 'PIInValidation'"/>
+        <set field="inReview" from="recordFound &amp;&amp; count.statusId === 'PIInValidation'"/>
         <set field="approvedCount" from="(lineTotals?.PicApproved || 0) + (lineTotals?.PicFailed || 0)"/>
         <set field="conflictCount" from="lineTotals?.PicConflict || 0"/>
         <!-- the operation key of this page's post, so a double submit posts once (a token, not a record id) -->
@@ -206,8 +206,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="resolve">
                                 <default-field title="">
                                     <container-dialog id="ResolveConflict_${physicalInventoryCountId}"
-                                            condition="actions.canReview &amp;&amp; (statusId == 'PicConflict'
-                                                || statusId == 'PicFailed')"
+                                            condition="actions.canReview &amp;&amp; (statusId === 'PicConflict'
+                                                || statusId === 'PicFailed')"
                                             button-text="Resolve" title="Resolve line ${physicalInventoryCountId}" width="560">
                                         <label text="${resultText}" type="p"/>
                                         <label text="Movements since the snapshot: ${movementText}" type="p"

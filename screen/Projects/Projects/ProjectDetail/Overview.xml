@@ -149,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="TimeBudgetBox" condition="timeBudget"><widgets>
                             <container-box><box-header title="Time and budget"/><box-body>
                                 <section name="TimeFlag" condition="timeBudget.flagText"><widgets>
-                                    <label text="${timeBudget.flagText}" type="p" style="${timeBudget.flag == 'danger' ? 'text-negative' : 'text-warning'} text-weight-medium q-mb-xs"/>
+                                    <label text="${timeBudget.flagText}" type="p" style="${timeBudget.flag === 'danger' ? 'text-negative' : 'text-warning'} text-weight-medium q-mb-xs"/>
                                 </widgets></section>
                                 <render-mode><text type="qvt"><![CDATA[<div class="row q-col-gutter-md q-mb-sm">
                                     <div class="col-auto"><div class="text-caption m-muted">${ec.l10n.localize('Estimated')}</div><div>${WebUtilities.encodeHtml(timeBudget.estimatedText)}</div></div>
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <div class="col-auto"><div class="text-caption m-muted">${ec.l10n.localize('Hours budget')}</div><div>${WebUtilities.encodeHtml(timeBudget.budgetText)}</div></div>
                                     ${timeBudget.clientBudgetText ? '<div class="col-auto"><div class="text-caption m-muted">' + ec.l10n.localize('Client budget') + '</div><div>' + WebUtilities.encodeHtml(timeBudget.clientBudgetText) + (timeBudget.clientUsedText ? ' · ' + WebUtilities.encodeHtml(timeBudget.clientUsedText) + ' ' + ec.l10n.localize('used') : '') + '</div></div>' : ''}
                                     ${timeBudget.profitText ? '<div class="col-auto"><div class="text-caption m-muted">' + ec.l10n.localize('Profit') + '</div><div>' + WebUtilities.encodeHtml(timeBudget.profitText) + '</div></div>' : ''}
-                                    </div>${timeBudget.hasBudget ? '<div class="text-caption m-muted">' + ec.l10n.localize('Hours of the budget: actual, and actual with remaining') + '</div><q-linear-progress rounded size="8px" :value="' + (timeBudget.hoursPercent / 100) + '" :buffer="' + (timeBudget.forecastPercent / 100) + '" color="' + (timeBudget.flag == 'danger' ? 'negative' : 'primary') + '" track-color="grey-3"></q-linear-progress>' : ''}]]></text>
+                                    </div>${timeBudget.hasBudget ? '<div class="text-caption m-muted">' + ec.l10n.localize('Hours of the budget: actual, and actual with remaining') + '</div><q-linear-progress rounded size="8px" :value="' + (timeBudget.hoursPercent / 100) + '" :buffer="' + (timeBudget.forecastPercent / 100) + '" color="' + (timeBudget.flag === 'danger' ? 'negative' : 'primary') + '" track-color="grey-3"></q-linear-progress>' : ''}]]></text>
                                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "TimeBudget", text: [timeBudget.estimatedText + " estimated", timeBudget.actualText + " actual", timeBudget.remainingText + " remaining", timeBudget.budgetText].join(" · ")})}]]></text></render-mode>
                             </box-body></container-box>
                         </widgets></section>

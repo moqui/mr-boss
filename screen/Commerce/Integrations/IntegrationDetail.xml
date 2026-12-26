@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()">
                 <message type="success">${retried.alreadyApplied ? 'Already retried: ' : ''}${retried.message}</message>
                 <iterate list="retried.results" entry="result">
-                    <message type="${result.ok ? 'success' : 'warning'}">${result.kind == 'ediDocument' ? 'EDI document' : 'Message'} ${result.id}: ${result.ok ? (result.stateText + (result.orderId ? ', order ' + result.orderId : '')) : (result.message || result.stateText || 'not retried')}</message>
+                    <message type="${result.ok ? 'success' : 'warning'}">${result.kind === 'ediDocument' ? 'EDI document' : 'Message'} ${result.id}: ${result.ok ? (result.stateText + (result.orderId ? ', order ' + result.orderId : '')) : (result.message || result.stateText || 'not retried')}</message>
                 </iterate>
             </if>
         </actions>
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="ediDocuments" from="found?.ediDocuments || []"/>
         <set field="ediInterchanges" from="found?.ediInterchanges || []"/>
         <set field="managed" from="!!integration?.managed"/>
-        <set field="takesCustomer" from="parameterFields.some((field) =&gt; field.name == 'customerPartyId')"/>
+        <set field="takesCustomer" from="parameterFields.some((field) =&gt; field.name === 'customerPartyId')"/>
         <set field="messagesFound" from="null"/>
         <set field="messagesFailure" from="null"/>
         <if condition="integration">
@@ -161,7 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <container style="col-auto">
                             <label text="${integration.healthText}" type="span"
-                                    style="${integration.healthKey == 'failing' ? 'text-negative' : integration.healthKey == 'ok' ? 'text-positive' : 'text-warning'}"/>
+                                    style="${integration.healthKey === 'failing' ? 'text-negative' : integration.healthKey === 'ok' ? 'text-positive' : 'text-warning'}"/>
                         </container>
                     </container>
                     <label type="div" style="text-caption m-muted"
@@ -351,7 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="stateText">
                                 <default-field title="State">
                                     <label text="${stateText}" type="span"
-                                            style="${stateKey == 'failed' || stateKey == 'rejected' ? 'text-negative' : stateKey == 'conflict' ? 'text-warning' : ''}"/>
+                                            style="${stateKey === 'failed' || stateKey === 'rejected' ? 'text-negative' : stateKey === 'conflict' ? 'text-warning' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="attempts" align="right"><default-field title="Attempts"><display/></default-field></field>

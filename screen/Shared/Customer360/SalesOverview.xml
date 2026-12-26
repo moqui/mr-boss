@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1">
     <parameter name="customerPartyId"/>
-    <condition><expression>appRoot == 'Sales'</expression></condition>
+    <condition><expression>appRoot === 'Sales'</expression></condition>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <transition-include name="setAccountManager" location="component://mr-boss/template/SalesAccounts.xml"/>
     <!-- the custom fields of the record (template/RecordFields.xml) -->

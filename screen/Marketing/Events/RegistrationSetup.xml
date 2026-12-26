@@ -213,7 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- P18: the offer's door (CheckIn), once it is published -->
                             <link url="${sharedLinks['Events/CheckIn']}" text="Check in" icon="sym_o_qr_code_scanner" link-type="anchor"
                                     parameter-map="{eventRegistrationOfferId:offer?.eventRegistrationOfferId}"
-                                    condition="offer &amp;&amp; (offer.statusId == 'EroPublished' || offer.statusId == 'EroClosed') &amp;&amp; sharedLinks['Events/CheckIn']"/>
+                                    condition="offer &amp;&amp; (offer.statusId === 'EroPublished' || offer.statusId === 'EroClosed') &amp;&amp; sharedLinks['Events/CheckIn']"/>
                             <container-dialog id="CloseOfferDialog" button-text="Close registration" icon="sym_o_block" width="480"
                                     title="Close the registration for ${offer.occurrenceText}" condition="offer &amp;&amp; offer.canClose">
                                 <!-- hemp: mr-boss:outline/EventRegistrationSetup#e63ic -->
@@ -248,7 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Offer"/>
                             <box-body>
                                 <label type="p" text="${offer.occurrenceText} (${offer.timeZone})"/>
-                                <label type="p" style="text-caption m-muted" text="Registration: ${offer.windowText} · seats ${offer.seatsText || 'not set'} · ${offer.waitlistedCount} waitlisted · hold ${offer.holdMinutes} minutes · waitlist ${offer.waitlistEnabled == 'Y' ? 'on' : 'off'}"/>
+                                <label type="p" style="text-caption m-muted" text="Registration: ${offer.windowText} · seats ${offer.seatsText || 'not set'} · ${offer.waitlistedCount} waitlisted · hold ${offer.holdMinutes} minutes · waitlist ${offer.waitlistEnabled === 'Y' ? 'on' : 'off'}"/>
                                 <label type="p" style="text-caption" text="Cancellation: ${offer.cancelRuleText}"/>
                                 <label type="p" style="text-caption m-muted" text="Site: ${offer.siteName || 'none'} · ${offer.storeName ? 'store ' + offer.storeName : 'storeless orders'} · terms revision ${offer.termsRevision}"/>
                                 <label type="p" style="text-caption m-muted" text="${offer.publishedText ? 'Published ' + offer.publishedText : 'Not published'}"/>
@@ -388,7 +388,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body>
-                        <label type="p" text="${offer.formName ? offer.formName + ', asked of ' + (offer.questionScopeEnumId == 'ErqBuyer' ? 'the buyer once' : 'each attendee') : 'No questions: a registration asks only the attendee details.'}"/>
+                        <label type="p" text="${offer.formName ? offer.formName + ', asked of ' + (offer.questionScopeEnumId === 'ErqBuyer' ? 'the buyer once' : 'each attendee') : 'No questions: a registration asks only the attendee details.'}"/>
                         <label type="p" style="text-caption m-muted" text="Consent: ${offer.consentText}" condition="offer.consentText"/>
                     </box-body>
                 </container-box>

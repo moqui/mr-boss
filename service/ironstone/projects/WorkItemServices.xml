@@ -1137,7 +1137,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="otherId" from="String(otherWorkEffortId).trim()"/>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:otherId, need:'view', app:'projects'}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="otherId == workEffortId"><return error="true" message="A work item is not linked to itself"/></if>
+            <if condition="otherId === workEffortId"><return error="true" message="A work item is not linked to itself"/></if>
             <script><![CDATA[
                 // kind: [assoc type, this item is the assoc's workEffortId]
                 const kinds = {blockedBy: ['WeatDependsOn', true], blocks: ['WeatDependsOn', false], relatesTo: ['WeatRelatesTo', true],
@@ -1186,13 +1186,13 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="fromWorkEffortId != workEffortId &amp;&amp; toWorkEffortId != workEffortId"><return error="true" message="Not a link of ${workEffortId}"/></if>
+            <if condition="fromWorkEffortId !== workEffortId &amp;&amp; toWorkEffortId !== workEffortId"><return error="true" message="Not a link of ${workEffortId}"/></if>
             <entity-find entity-name="mantle.work.effort.WorkEffortAssoc" list="assocList">
                 <date-filter/><econdition field-name="workEffortAssocId"/><econdition field-name="workEffortId" from="fromWorkEffortId"/><econdition field-name="toWorkEffortId"/>
                 <econdition field-name="workEffortAssocTypeEnumId"/></entity-find>
             <if condition="!assocList.length || !['WeatDependsOn', 'WeatRelatesTo', 'WeatDuplicates', 'WeatCausedBy', 'WeatClone', 'WeatBasedOn', 'WeatIndependentOf'].includes(workEffortAssocTypeEnumId)">
                 <return error="true" message="Reload the work item link"/></if>
-            <if condition="workEffortAssocTypeEnumId == 'WeatDependsOn'">
+            <if condition="workEffortAssocTypeEnumId === 'WeatDependsOn'">
                 <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:fromWorkEffortId, need:'update', app:'projects'}"/>
                 <if condition="ec.message.hasError()"><return/></if>
                 <service-call name="mantle.work.TaskServices.remove#TaskDependency"

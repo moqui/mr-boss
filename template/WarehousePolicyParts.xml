@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                             capability:productId ? 'policyPlan' : 'policyManage'}"/>
             </if>
             <!-- a new exception for a product that has one at that scope is refused by name, not as a stale form -->
-            <if condition="addException == 'true' &amp;&amp; productId">
+            <if condition="addException === 'true' &amp;&amp; productId">
                 <service-call name="mantle.facility.WarehousePolicyServices.resolve#WarehousePolicy" out-map="existing"
                         in-map="{organizationPartyId:organizationPartyId || null, facilityId:facilityId || '_NA_',
                             productId:productId}"/>

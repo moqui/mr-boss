@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                         managerPartyId:(managerPartyId ?? null), facilityId:(facilityId ?? null), workingScheduleId:(workingScheduleId ?? null),
                         fromDate:(fromDate ?? null), thruDate:(thruDate ?? null), expireDate:(expireDate ?? null), note:(note ?? null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${stored.changed ? (stored.statusId == 'OfrDraft' ? 'Terms saved; the offer is a draft to submit' : 'Terms saved') : 'Nothing changed'}</message></if>
+                <message type="success">${stored.changed ? (stored.statusId === 'OfrDraft' ? 'Terms saved; the offer is a draft to submit' : 'Terms saved') : 'Nothing changed'}</message></if>
         </actions>
         <default-response url="."><parameter name="employmentOfferId"/></default-response>
         <error-response url="."><parameter name="employmentOfferId"/></error-response>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.send#OfferLetter" out-map="sent"
                     in-map="{employmentOfferId:employmentOfferId}"/>
-            <if condition="!ec.message.hasError() &amp;&amp; sent.letterSendStatus == 'failed'">
+            <if condition="!ec.message.hasError() &amp;&amp; sent.letterSendStatus === 'failed'">
                 <then><message type="warning">${sent.letterSendText}</message></then>
                 <else-if condition="!ec.message.hasError()"><message type="success">${sent.letterSendText}</message></else-if></if>
         </actions>
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Work location', offer.facilityName], [ec.l10n.localize('Working schedule'), offer.scheduleName], ['Starts', offer.fromDateText],
                 ['Ends', offer.thruDateText || 'Open-ended'], [ec.l10n.localize('Open until'), offer.expireDateText], ['Pay', payShown],
                 [ec.l10n.localize('Note for the letter'), offer.note]].filter(([, value]) => value).map(([label, value]) => ({label, value})) : []
-            answerRows = offer && offer.responseDateText ? [[offer.statusId == 'OfrDeclined' ? 'Declined' : 'Accepted', offer.responseDateText],
+            answerRows = offer && offer.responseDateText ? [[offer.statusId === 'OfrDeclined' ? 'Declined' : 'Accepted', offer.responseDateText],
                 ['Note', offer.responseNote]].filter(([, value]) => value).map(([label, value]) => ({label, value})) : []
             approval = offer?.approval || null
             stepRows = Array.from(approval?.steps || [])
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
             hireUrl = offer?.canHire ? (sharedLinks?.['Employees/HireEmployee'] || null) : null
             employeeUrl = offer?.hiredPartyRelationshipId ? sharedLinks?.['Employees/Employee360'] || null : null
             sendRows = offer?.letterSendStatus ? [['Emailed', offer.letterSendText + (offer.letterSendDateText ? ', ' + offer.letterSendDateText : '')],
-                ['To', offer.letterSentTo], ['Why', offer.letterSendStatus == 'failed' ? offer.letterSendError : '']]
+                ['To', offer.letterSentTo], ['Why', offer.letterSendStatus === 'failed' ? offer.letterSendError : '']]
                 .filter(([, value]) => value).map(([label, value]) => ({label, value})) : []
             letterPreviewShown = !!(offer && !offer.letterIssued)
         ]]></script>
@@ -181,7 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{employmentApplicationId:offer.employmentApplicationId}" condition="applicationUrl"/>
                             <link url="${employeeUrl}" text="Hired ${offer.hiredDateText}" link-type="anchor" icon="sym_o_badge"
                                     parameter-map="{partyId:offer.partyId, partyRelationshipId:offer.hiredPartyRelationshipId}" condition="employeeUrl"/>
-                            <label text="${offer.statusId == 'OfrWithdrawn' ? 'Withdrawn' : 'Not approved'}: ${offer.decisionReason}" type="span"
+                            <label text="${offer.statusId === 'OfrWithdrawn' ? 'Withdrawn' : 'Not approved'}: ${offer.decisionReason}" type="span"
                                     style="text-caption text-warning" condition="offer.decisionReason"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
@@ -252,7 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="EditTermsDialog" button-text="Edit terms" icon="sym_o_edit" width="720"
                                         title="The terms of the offer to ${offer.applicantName}" condition="offer.canEdit">
-                                    <label type="p" style="text-caption m-muted" condition="offer.statusId != 'OfrDraft'"
+                                    <label type="p" style="text-caption m-muted" condition="offer.statusId !== 'OfrDraft'"
                                             text="Changed terms make the offer a draft again: it is submitted for approval again."/>
                                     <!-- hemp: mr-boss:outline/JobOffer#eii4v -->
                                     <form-single name="OfferTerms" transition="storeTerms" map="termValues">

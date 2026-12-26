@@ -150,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="campaignResults" from="(resultsFound?.campaignRows || [])[0] || null"/>
         <set field="performancePath" from="marketing.capabilities.reports ? (sharedLinks['Reports/CampaignPerformance'] || null) : null"/>
         <!-- P19: the campaign's store promotions (design §3 CampaignDetail's Promotions, §7): its current CakPromotion links -->
-        <set field="campaignPromotionList" from="associationList.filter(link =&gt; link.associationKindEnumId == 'CakPromotion')"/>
+        <set field="campaignPromotionList" from="associationList.filter(link =&gt; link.associationKindEnumId === 'CakPromotion')"/>
         <set field="promotionPath" from="marketing.capabilities.promotionRead ? (sharedLinks['Promotions/PromotionDetail'] || null) : null"/>
     </actions>
     <widgets>
@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${factsText}" type="div" style="text-caption m-muted"/>
                             <label text="Awaiting approval" type="div" style="text-caption text-warning" condition="detail.awaitingApproval"/>
                             <label text="Before approval: ${problemsText}" type="div" style="text-caption m-muted"
-                                    condition="problemsText &amp;&amp; campaign.statusId == 'MKTG_CAMP_PLANNED'"/>
+                                    condition="problemsText &amp;&amp; campaign.statusId === 'MKTG_CAMP_PLANNED'"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
                             <status-chip text="${campaign.statusText}" color="${campaign.statusColor}" size="md"/>
@@ -396,7 +396,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions" align="right">
                                 <default-field title="">
                                     <container-dialog id="EndParty_${roleTypeId}_${partyId}" button-text="End" icon="sym_o_person_remove"
-                                            title="End ${partyName} as ${roleText}" width="440" condition="can.canEdit &amp;&amp; roleTypeId != 'MarketingOrganization'">
+                                            title="End ${partyName} as ${roleText}" width="440" condition="can.canEdit &amp;&amp; roleTypeId !== 'MarketingOrganization'">
                                         <!-- hemp: mr-boss:outline/CampaignRecord#e9hvs -->
                                         <form-single name="EndParty" transition="storeParty"
                                                 map="{marketingCampaignId:marketingCampaignId, expectedRevision:campaign.revision, roleTypeId:roleTypeId,

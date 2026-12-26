@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.marketing.AudienceServices.preview#ListMerge').requireNewTransaction(true)
-                        .parameters({contactListId:contactListId, sourceListIdList:sourceListIdList, archiveSources:(archiveSources == 'Y'), pageIndex:pageIndex}).call()
+                        .parameters({contactListId:contactListId, sourceListIdList:sourceListIdList, archiveSources:(archiveSources === 'Y'), pageIndex:pageIndex}).call()
                 if (probed != null) preview = Object.assign({}, probed)
             }</script>
             <set field="previewFailure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>

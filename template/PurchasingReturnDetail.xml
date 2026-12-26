@@ -54,8 +54,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'supplierReturn', recordId:returnId, capability:'returnAuthorize'}"/>
             <service-call name="mantle.order.ReturnServices.authorize#SupplierReturn" out-map="authorized"
                     in-map="{returnId:returnId, supplierRmaId:supplierRmaId || null}"/>
-            <set field="authorizedText" from="authorized.result.resultCode == 'AUTHORIZED' ? 'Return ' + returnId
-                    + ' is authorized; the warehouse sends it back' : authorized.result.resultCode == 'RMA_RECORDED'
+            <set field="authorizedText" from="authorized.result.resultCode === 'AUTHORIZED' ? 'Return ' + returnId
+                    + ' is authorized; the warehouse sends it back' : authorized.result.resultCode === 'RMA_RECORDED'
                     ? 'Recorded the supplier RMA ' + authorized.result.supplierRmaId : 'Return ' + returnId
                     + ' was already authorized'"/>
             <message type="success">${authorizedText}</message>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="PurchasingReturn" condition="appRoot == 'Purchasing'">
+        <section name="PurchasingReturn" condition="appRoot === 'Purchasing'">
             <widgets>
                 <section name="PurchasingReturnMissing" condition="!returnFound">
                     <widgets>
@@ -349,7 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Outbound shipment"/>
                             <box-body-nopad>
                                 <label type="p" style="q-pa-sm m-muted" condition="!shipmentRows.length"
-                                        text="${rh.canAuthorize || rh.statusId == 'ReturnCreated' || rh.statusId == 'ReturnRequested'
+                                        text="${rh.canAuthorize || rh.statusId === 'ReturnCreated' || rh.statusId === 'ReturnRequested'
                                             ? 'Authorizing the return makes its shipment; the warehouse then sends it back.'
                                             : 'No shipment.'}"/>
                                 <form-list name="PurchasingReturnShipments" list="shipmentRows" skip-form="true"

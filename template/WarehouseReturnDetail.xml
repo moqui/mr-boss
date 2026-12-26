@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
-        <section name="WarehouseReturn" condition="appRoot == 'Warehouse'">
+        <section name="WarehouseReturn" condition="appRoot === 'Warehouse'">
             <widgets>
                 <section name="WarehouseReturnMissing" condition="!returnFound">
                     <widgets>
@@ -356,7 +356,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
 
-        <section name="WarehouseReturnShipment" condition="appRoot == 'Warehouse' &amp;&amp; returnShipmentFound">
+        <section name="WarehouseReturnShipment" condition="appRoot === 'Warehouse' &amp;&amp; returnShipmentFound">
             <actions>
                 <set field="rs" from="returnShipment"/>
                 <set field="returnOpKey" from="'return-shipment-' + ec.user.randomString(24)"/>

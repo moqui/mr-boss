@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                         ruleName:(ruleName ?? ''), teamPartyId:(teamPartyId ?? ''), dataSourceId:(dataSourceId ?? ''),
                         nameFieldName:(nameFieldName ?? ''), organizationFieldName:(organizationFieldName ?? ''), emailFieldName:(emailFieldName ?? ''),
                         phoneFieldName:(phoneFieldName ?? ''),
-                        noteFieldNames:(noteFieldNames == null ? '' : typeof noteFieldNames == 'string' ? noteFieldNames : Array.from(noteFieldNames).join(',')),
+                        noteFieldNames:(noteFieldNames == null ? '' : typeof noteFieldNames === 'string' ? noteFieldNames : Array.from(noteFieldNames).join(',')),
                         conditionFieldName:(conditionFieldName ?? ''), conditionValue:(conditionValue ?? ''), noticeText:(noticeText ?? '')}"/>
             <message type="success">${stored.created ? 'Made the lead rule: the form\'s answers go to the team\'s queue' : 'Saved: the changed rule applies from now'}</message>
         </actions>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/LeadRules#e1pte -->
     <transition name="processLeadCaptures" method="post">
         <actions>
-            <set field="captureIds" from="selectedKeys == null ? [] : typeof selectedKeys == 'string' ? selectedKeys.split(',') : Array.from(selectedKeys)"/>
+            <set field="captureIds" from="selectedKeys == null ? [] : typeof selectedKeys === 'string' ? selectedKeys.split(',') : Array.from(selectedKeys)"/>
             <service-call name="mantle.marketing.MarketingFormServices.process#LeadCaptures" out-map="processed"
                     in-map="{leadCaptureIds:captureIds, reason:(reason || null)}"/>
             <message type="success">Handed off ${processed.handedOff}, failed again ${processed.failed}, left as they were ${processed.unchanged}</message>
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                             <label text="${captionText}" type="div" style="text-caption m-muted"/>
                             <label text="Lead form: ${publication.formName} · ${publication.state}" type="div" style="text-caption m-muted" condition="!offer"/>
-                            <label text="Event: ${offer?.offerText} · ${offer?.whenText} · when they ${offer?.triggerEnumId == 'MltAttended' ? 'attend' : 'register'}" type="div"
+                            <label text="Event: ${offer?.offerText} · ${offer?.whenText} · when they ${offer?.triggerEnumId === 'MltAttended' ? 'attend' : 'register'}" type="div"
                                     style="text-caption m-muted" condition="offer"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">

@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.RecruitingServices.create#Application" out-map="made"
                     in-map="{jobOpeningId:jobOpeningId, applicantPartyId:(applicantPartyId || null), firstName:(firstName || null),
                         lastName:(lastName || null), emailAddress:(emailAddress || null), referredByEnumId:(referredByEnumId || null),
-                        referredByPartyId:(referredByPartyId || null), contactAllowed:(contactAllowed == 'Y' ? 'Y' : 'N'),
+                        referredByPartyId:(referredByPartyId || null), contactAllowed:(contactAllowed === 'Y' ? 'Y' : 'N'),
                         comments:(comments || null)}"/>
             <if condition="contentFile != null &amp;&amp; contentFile.size &gt; 0">
                 <service-call name="mantle.humanres.RecruitingServices.create#ApplicationContent"
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canEdit" from="!!(can.recruitView &amp;&amp; can.recruitEdit)"/>
         <service-call name="mantle.humanres.RecruitingServices.find#Applications" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{jobOpeningId:(jobOpeningId || null), statusId:(statusId || null), term:(term || null),
-                    includeClosed:(includeClosed == 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null), pageNoLimit:(pageNoLimit || null)}"/>
+                    includeClosed:(includeClosed === 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null), pageNoLimit:(pageNoLimit || null)}"/>
         <script>ec.message.clearErrors()</script>
         <set field="applicationsFound" from="!!found?.applications"/>
         <set field="applications" from="found?.applications || []"/>
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="applicationsPageRangeLow" from="found?.applicationsPageRangeLow || 0"/>
         <set field="applicationsPageRangeHigh" from="found?.applicationsPageRangeHigh || 0"/>
         <set field="stageCounts" from="(found?.stages || []).map((stage) =&gt; stage.stageText + ' ' + stage.count).join(' · ')"/>
-        <set field="filtered" from="!!(jobOpeningId || statusId || term || includeClosed == 'Y')"/>
+        <set field="filtered" from="!!(jobOpeningId || statusId || term || includeClosed === 'Y')"/>
         <set field="findValues" from="{jobOpeningId: jobOpeningId || null, statusId: statusId || null, term: term || null,
                 includeClosed: includeClosed || null}"/>
         <set field="newApplication" from="{jobOpeningId: jobOpeningId || null, contactAllowed: 'N'}"/>

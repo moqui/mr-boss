@@ -53,8 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveSetting" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#ThemeSettings"
-                    in-map="{themeId:themeId, expectedRevision:expectedRevision, template:(scope == 'theme' ? null : template),
-                        sectionId:(scope == 'theme' ? null : sectionId), settings:{[settingId]: (value === '' ? null : value)}}"/>
+                    in-map="{themeId:themeId, expectedRevision:expectedRevision, template:(scope === 'theme' ? null : template),
+                        sectionId:(scope === 'theme' ? null : sectionId), settings:{[settingId]: (value === '' ? null : value)}}"/>
         </actions>
         <default-response url="."><parameter name="themeId"/><parameter name="template"/><parameter name="sectionId"/></default-response>
         <error-response url="."/>

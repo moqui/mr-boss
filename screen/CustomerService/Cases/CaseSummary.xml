@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="requestId"/></error-response>
     </transition>
     <actions>
-        <set field="summaryAudience" from="audience == 'internal' ? 'internal' : 'customer'"/>
+        <set field="summaryAudience" from="audience === 'internal' ? 'internal' : 'customer'"/>
         <set field="checked" from="null"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
@@ -63,11 +63,11 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="printBody" from="printed?.printHtml ? String(printed.printHtml).replace(/^[\s\S]*&lt;body[^&gt;]*&gt;/i, '')
                 .replace(/&lt;\/body&gt;[\s\S]*$/i, '') : ''"/>
-        <set field="printing" from="String(ec.web?.requestParameters?.renderMode || context.renderMode || '') == 'html-print'"/>
+        <set field="printing" from="String(ec.web?.requestParameters?.renderMode || context.renderMode || '') === 'html-print'"/>
         <!-- a send writes to the case: the rule of every case change, the agent's own or an unassigned case, any for a manager -->
         <set field="canSend" from="caseFound &amp;&amp; printBody &amp;&amp; !printing &amp;&amp; !!customerService?.capabilities?.caseEdit
                 &amp;&amp; (!!customerService.capabilities.caseManage || !checked.assigneePartyId
-                    || checked.assigneePartyId == ec.user.userAccount?.partyId)"/>
+                    || checked.assigneePartyId === (ec.user.userAccount?.partyId ?? null))"/>
         <if condition="canSend">
             <script><![CDATA[
                 const orders = ec.resource.script('component://mr-boss/service/ironstone/customerservice/Orders.js')
@@ -92,9 +92,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="row items-center q-gutter-xs q-mb-sm">
                             <link url="../CaseDetail" text="Back to the case" link-type="anchor" icon="arrow_back" parameter-map="{requestId:requestId}"/>
                             <link url="." text="Customer copy" link-type="anchor-button" parameter-map="{requestId:requestId, audience:'customer'}"
-                                    condition="summaryAudience == 'internal'"/>
+                                    condition="summaryAudience === 'internal'"/>
                             <link url="." text="Internal summary" link-type="anchor-button" parameter-map="{requestId:requestId, audience:'internal'}"
-                                    condition="summaryAudience == 'customer'"/>
+                                    condition="summaryAudience === 'customer'"/>
                             <link url="." text="Print" link-type="anchor-button" icon="sym_o_print" target-window="_blank"
                                     parameter-map="{requestId:requestId, audience:summaryAudience, renderMode:'html-print'}"/>
                             <container-dialog id="SendCaseSummary" button-text="Send to the customer" icon="sym_o_send" width="560"
@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <render-mode>
                     <text type="html,html-print,qvt"><![CDATA[<div class="m-print-document" v-pre>${printBody}</div>]]></text>
-                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: ec.resource.expand(summaryAudience == 'internal' ? 'Internal summary of case $' + '{requestId}: print it from the browser' : 'Customer copy of case $' + '{requestId}: print it from the browser', '', {requestId: requestId})})}]]></text>
+                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: ec.resource.expand(summaryAudience === 'internal' ? 'Internal summary of case $' + '{requestId}: print it from the browser' : 'Customer copy of case $' + '{requestId}: print it from the browser', '', {requestId: requestId})})}]]></text>
                 </render-mode>
             </widgets>
         </section>

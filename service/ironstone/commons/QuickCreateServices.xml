@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <service-call name="ironstone.commons.QuickCreateServices.check#Assignee" in-map="{partyId:assignToPartyId}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="activityType == 'meeting'"><then>
+            <if condition="activityType === 'meeting'"><then>
                 <service-call name="mantle.work.CalendarServices.ensure#UserDefaultCalendar" out-map="calendarOut"/>
                 <set field="startMillis" from="Number(String(dueDate))"/>
                 <set field="endDate" from="endDate || new Date(startMillis + 1800000)"/>
@@ -313,7 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
             ]]></script>
             <if condition="isDirectory"><then>
                 <service-call name="mantle.party.ContactBookServices.store#ContactParty" out-map="storeOut"
-                        in-map="{contact:contact, roleTypeId:(partyTypeEnumId == 'PtyOrganization' ? 'Account' : 'Contact')}"/>
+                        in-map="{contact:contact, roleTypeId:(partyTypeEnumId === 'PtyOrganization' ? 'Account' : 'Contact')}"/>
                 <if condition="ec.message.hasError()"><return/></if>
                 <set field="partyId" from="storeOut.partyId"/>
                 <set field="contactBookId" from="null"/>

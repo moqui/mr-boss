@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/AdminConstitution#e23ue -->
     <transition name="applyEdit" method="post">
         <actions>
-            <set field="global" from="scope == 'global'"/>
+            <set field="global" from="scope === 'global'"/>
             <if condition="global"><then>
                 <if condition="!admin?.capabilities?.settingsManage">
                     <return error="true" message="Changing the instance Constitution needs ADMIN_SETTINGS_MANAGE and ADMIN_CONSTITUTION_GLOBAL"/></if>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                             in-map="{organizationPartyId:scope, documentText:edited.documentText, expectedHash:expectedHash}"/>
                 </else></if>
             </if>
-            <if condition="!ec.message.hasError() &amp;&amp; edited?.newId &amp;&amp; operation == 'addRule'"><set field="ruleId" from="edited.newId"/></if>
+            <if condition="!ec.message.hasError() &amp;&amp; edited?.newId &amp;&amp; operation === 'addRule'"><set field="ruleId" from="edited.newId"/></if>
             <if condition="!ec.message.hasError()"><message type="success">Constitution saved; agent runs that start from now use it</message></if>
         </actions>
         <default-response url="."><parameter name="scope"/><parameter name="locale"/><parameter name="ruleId"/></default-response>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/AdminConstitution#e4jqk -->
     <transition name="customize" method="post">
         <actions>
-            <if condition="scope == 'global'"><then>
+            <if condition="scope === 'global'"><then>
                 <if condition="!admin?.capabilities?.settingsManage">
                     <return error="true" message="Changing the instance Constitution needs ADMIN_SETTINGS_MANAGE and ADMIN_CONSTITUTION_GLOBAL"/></if>
                 <service-call name="org.moqui.admin.ConstitutionServices.create#ConstitutionCustomization"/>
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/AdminConstitution#e4jqk -->
     <transition name="reset" method="post">
         <actions>
-            <if condition="scope == 'global'"><then>
+            <if condition="scope === 'global'"><then>
                 <if condition="!admin?.capabilities?.settingsManage">
                     <return error="true" message="Changing the instance Constitution needs ADMIN_SETTINGS_MANAGE and ADMIN_CONSTITUTION_GLOBAL"/></if>
                 <service-call name="org.moqui.admin.ConstitutionServices.reset#Constitution" in-map="{expectedHash:expectedHash}"/>
@@ -173,9 +173,9 @@ along with this software (see the LICENSE.md file). If not, see
             // where the document comes from: an organization's own, else what it inherits; with its hash and last change
             const change = Array.from(changeList)[0]
             const changedBy = change?.userId ? (ec.entity.find('moqui.security.UserAccount').condition('userId', change.userId).disableAuthz().one()?.userFullName || change.userId) : ''
-            customized = isGlobal ? cons.customized == 'Y' : !!orgCons?.customized
-            const which = ec.l10n.localize(cons.customized == 'Y' ? "the instance's own" : 'the shipped one')
-            sourceText = cons.available != 'Y' ? ec.l10n.localize('No Constitution is available.')
+            customized = isGlobal ? cons.customized === 'Y' : !!orgCons?.customized
+            const which = ec.l10n.localize(cons.customized === 'Y' ? "the instance's own" : 'the shipped one')
+            sourceText = cons.available !== 'Y' ? ec.l10n.localize('No Constitution is available.')
                 : !isGlobal ? (customized ? ec.resource.expand('${name} has its own Constitution; it replaces the instance Constitution for its members.', '', {name: scopeRow?.name || scope})
                     : ec.resource.expand('${name} uses the instance Constitution (${which}); a change saves its own copy.', '', {name: scopeRow?.name || scope, which: which}))
                 : ''
@@ -187,13 +187,13 @@ along with this software (see the LICENSE.md file). If not, see
             const known = new Map()
             for (const lcl of ec.l10n.getAvailableLocales()) known.set(String(lcl.locale).replace('-', '_'), String(lcl.name))
             const inDocument = (cons.localeList || []).map(String)
-            languageOptions = inDocument.map(code => ({code, name: (known.get(code) || code) + (code == cons.defaultLocale ? ' (default)' : '') + ' • in the document'}))
+            languageOptions = inDocument.map(code => ({code, name: (known.get(code) || code) + (code === cons.defaultLocale ? ' (default)' : '') + ' • in the document'}))
             for (const [code, name] of known) if (!inDocument.includes(code)) languageOptions.push({code, name})
             scopeValues = {scope, locale}
             // the reading view (no agent instructions), for m-constitution-view and the terminal
             view = {title: cons.title, titleLocale: cons.titleLocale, provenance: cons.provenance, locale: cons.locale, source: cons.source,
                 organizationPartyId: isGlobal ? null : scope, organizationName: scopeRow?.name || null,
-                scopeLabel: !isGlobal && customized ? (scopeRow?.name || scope) : cons.customized == 'Y' ? 'This instance' : 'Shipped default',
+                scopeLabel: !isGlobal && customized ? (scopeRow?.name || scope) : cons.customized === 'Y' ? 'This instance' : 'Shipped default',
                 groupList: cons.groupList || [],
                 ruleList: (cons.ruleList || []).map(rule => ({ruleId: rule.ruleId, groupId: rule.groupId, enforcement: rule.enforcement,
                     title: rule.title, titleLocale: rule.titleLocale, description: rule.description, descriptionLocale: rule.descriptionLocale,
@@ -205,11 +205,11 @@ along with this software (see the LICENSE.md file). If not, see
             const levels = {hold: ec.l10n.localize('Hold##ConstitutionLevel'), note: ec.l10n.localize('Note##ConstitutionLevel')}
             const legend = [['hold', 'An agent leaves an action that goes against this rule undone until you name the rule and tell it to go ahead.'],
                 ['note', 'An agent says once that a request goes against this rule, then follows your decision.']]
-                .filter(([code]) => (cons.ruleList || []).some(rule => rule.enforcement == code))
+                .filter(([code]) => (cons.ruleList || []).some(rule => rule.enforcement === code))
                 .map(([code, meaning]) => levels[code] + ': ' + ec.l10n.localize(meaning)).join('\n')
             let groupShown = null
             readingText = (legend ? legend + '\n\n' : '') + (cons.ruleList || []).map(rule => {
-                const heading = rule.groupId && rule.groupId != groupShown && groupTitles.has(rule.groupId) ? groupTitles.get(rule.groupId) + '\n\n' : ''
+                const heading = rule.groupId && rule.groupId !== groupShown && groupTitles.has(rule.groupId) ? groupTitles.get(rule.groupId) + '\n\n' : ''
                 groupShown = rule.groupId
                 return heading + rule.ruleId + ' — ' + (rule.title || '') + (levels[rule.enforcement] ? ' [' + levels[rule.enforcement] + ']' : '') +
                     '\n' + (rule.description || '') + (rule.referenceList || []).map(ref => '\n  • ' + (ref.title || '') + ': ' + ref.url).join('')
@@ -220,37 +220,37 @@ along with this software (see the LICENSE.md file). If not, see
             const defaultLocale = cons.defaultLocale || 'en'
             const own = map => {
                 if (!map) return ''
-                for (const key of Object.keys(map)) if (key.replace('-', '_').toLowerCase() == String(locale).toLowerCase()) return map[key]
+                for (const key of Object.keys(map)) if (key.replace('-', '_').toLowerCase() === String(locale).toLowerCase()) return map[key]
                 return ''
             }
             const shown = map => (map ? own(map) || map[String(locale).split('_')[0]] || map[defaultLocale] || '' : '')
-            isDefaultLocale = String(locale) == defaultLocale
+            isDefaultLocale = String(locale) === defaultLocale
             documentValues = {scope, locale, expectedHash, title: own(doc.title), provenance: own(doc.provenance), instructions: own(doc.instructions)}
             // the groups the rules come under, each title in this language (empty when it falls back), as System › Constitution › Edit
             const groupList = doc.groups || []
             groupRows = groupList.map((group, index) => ({groupId: group.id, title: own(group.title), titleShown: shown(group.title),
-                ruleCount: (doc.rules || []).filter(rule => rule.group == group.id).length, first: index == 0, last: index == groupList.length - 1}))
+                ruleCount: (doc.rules || []).filter(rule => rule.group === group.id).length, first: index === 0, last: index === groupList.length - 1}))
             groupOptions = groupRows.map(row => ({groupId: row.groupId, label: row.titleShown || row.groupId}))
-            const groupTitle = id => (groupRows.find(row => row.groupId == id) || {}).titleShown || ''
+            const groupTitle = id => (groupRows.find(row => row.groupId === id) || {}).titleShown || ''
             ruleRows = (doc.rules || []).map((rule, index, rules) => ({ruleId: rule.id, title: own(rule.title), titleShown: shown(rule.title),
                 description: own(rule.description), instructions: own(rule.instructions),
                 groupId: rule.group || '', groupShown: groupTitle(rule.group), enforcement: rule.enforcement || '',
                 levelShown: levels[rule.enforcement || 'hold'] + (rule.enforcement ? '' : ' (' + ec.l10n.localize('not set') + ')'),
                 fallback: own(rule.title) && own(rule.description) && own(rule.instructions) ? '' : 'Falls back',
                 referenceCount: (rule.references || []).length, noteCount: Object.keys(rule.applications || {}).length,
-                first: index == 0, last: index == rules.length - 1}))
+                first: index === 0, last: index === rules.length - 1}))
             if (canEdit && !ruleId && ruleRows.length) ruleId = ruleRows[0].ruleId
-            const rule = (doc.rules || []).find(candidate => candidate.id == ruleId)
+            const rule = (doc.rules || []).find(candidate => candidate.id === ruleId)
             selectedRuleTitle = rule ? shown(rule.title) : ''
-            const trustedOf = referenceId => ((cons.ruleList || []).find(row => row.ruleId == ruleId)?.referenceList || [])
-                .find(row => row.referenceId == referenceId)?.trusted == 'Y'
+            const trustedOf = referenceId => ((cons.ruleList || []).find(row => row.ruleId === ruleId)?.referenceList || [])
+                .find(row => row.referenceId === referenceId)?.trusted === 'Y'
             referenceRows = rule ? (rule.references || []).map((ref, index, refs) => ({referenceId: ref.id, title: own(ref.title), titleShown: shown(ref.title),
-                url: ref.url, first: index == 0, last: index == refs.length - 1, trusted: trustedOf(ref.id) ? 'Trusted' : 'Not trusted'})) : []
+                url: ref.url, first: index === 0, last: index === refs.length - 1, trusted: trustedOf(ref.id) ? 'Trusted' : 'Not trusted'})) : []
             // the selected rule's application notes: how it applies in a kind of work, by domain, in this language
             applicationRows = rule ? Object.keys(rule.applications || {}).map(domain => ({domain,
                 text: own(rule.applications[domain]), textShown: shown(rule.applications[domain]),
                 fallback: own(rule.applications[domain]) ? '' : 'Falls back'})) : []
-            otherLocales = (cons.localeList || []).filter(code => code != defaultLocale).map(code => ({code}))
+            otherLocales = (cons.localeList || []).filter(code => code !== defaultLocale).map(code => ({code}))
             docLocaleOptions = (cons.localeList || []).map(code => ({code}))
             fallbackList = preview?.fallbackList || []
             originsOpens = !!admin?.capabilities?.system
@@ -325,7 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <label type="p" style="text-caption m-muted" condition="!canEdit"
                                 text="${isGlobal ? 'Changing the instance Constitution needs ADMIN_SETTINGS_MANAGE and ADMIN_CONSTITUTION_GLOBAL.' : 'Changing the Constitution of this organization needs ADMIN_SETTINGS_MANAGE and ORG_CONSTITUTION_EDIT in it.'}"/>
-                        <section name="ReadingSection" condition="cons.available == 'Y'"><widgets>
+                        <section name="ReadingSection" condition="cons.available === 'Y'"><widgets>
                             <render-mode>
                                 <text type="qvt"><![CDATA[<m-constitution-view :doc="${WebUtilities.encodeHtml(JSON.stringify(view))}"${isGlobal ? '' : ' organization-party-id="' + WebUtilities.encodeHtml(scope) + '"'}></m-constitution-view>]]></text>
                                 <text type="tui"><![CDATA[${JSON.stringify({t: 'text', id: 'ConstitutionText', style: 'pre', text: (cons.provenance ? cons.provenance + '\n\n' : '') + readingText})}]]></text>

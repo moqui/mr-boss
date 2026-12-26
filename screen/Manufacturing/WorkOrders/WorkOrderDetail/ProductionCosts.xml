@@ -256,8 +256,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="ledgerText">
                                         <default-field title="State">
                                             <status-chip
-                                                text="${valuationStatusId == 'PcvUnvalued' ? valuationText : ledgerText}"
-                                                color="${valuationStatusId == 'PcvUnvalued' || ledgerStatusId == 'PclNotPosted' ? 'warning' : 'positive'}"/>
+                                                text="${valuationStatusId === 'PcvUnvalued' ? valuationText : ledgerText}"
+                                                color="${valuationStatusId === 'PcvUnvalued' || ledgerStatusId === 'PclNotPosted' ? 'warning' : 'positive'}"/>
                                         </default-field>
                                     </field>
                                     <field name="amount" align="right" hide="!financialRead">

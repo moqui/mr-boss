@@ -46,7 +46,7 @@ const userGroupIds = () => Array.from(ec.user.getUserGroupIdSet() || [])
 function names(row, location) {
     if (row.nameIsPattern !== "Y") return row.artifactName === location
     try {
-        return new RegExp("^(?:" + row.artifactName + ")$").test(location)
+        return StringUtilities.regexTest("^(?:" + row.artifactName + ")$", location)
     } catch (error) {
         ec.logger.error(
             `Screen authorization ${row.artifactAuthzId} (${row.authzTypeEnumId}) has a name pattern that does not compile, ` +

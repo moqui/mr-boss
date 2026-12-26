@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.ScheduleServices.publish#Shifts" out-map="published"
                     in-map="{fromDay:(fromDay || null), days:(Number(days) || 7), organizationPartyId:(organizationPartyId || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${published.publishedCount} ${published.publishedCount == 1 ? 'shift' : 'shifts'} published</message>
+                <message type="success">${published.publishedCount} ${published.publishedCount === 1 ? 'shift' : 'shifts'} published</message>
                 <iterate list="published.skipped || []" entry="skippedRow">
                     <message type="warning">${skippedRow.personName} ${skippedRow.whenText}: ${skippedRow.message}</message>
                 </iterate>

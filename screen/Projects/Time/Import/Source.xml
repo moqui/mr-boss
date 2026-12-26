@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <if condition="fresh == 'Y'"><set field="importId" from="null"/></if>
+        <if condition="fresh === 'Y'"><set field="importId" from="null"/></if>
         <service-call name="ironstone.projects.TimeImportServices.get#ImportDraft" in-map="{importId:importId}" out-map="draftOut"/>
         <service-call name="ironstone.projects.TimeServices.get#TimePeople" out-map="peopleOut"/>
         <script><![CDATA[
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="A CSV file with a header line and a row per entry: date (yyyy-MM-dd), person (email or user name), work item or project key, hours (or start and end times), work type, billable (yes or no) and comment. Detailed exports of Toggl, Harvest and Clockify read with at most a column renamed. Nothing is imported until the last step." style="m-muted"/>
             <link url="template" text="Download the template" icon="sym_o_download" link-type="anchor" style="q-mb-sm"/>
             <section name="CurrentFile" condition="hasFile"><widgets>
-                <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount == 1 ? 'row' : 'rows'}). Choose another file to replace it, or go on."/>
+                <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount === 1 ? 'row' : 'rows'}). Choose another file to replace it, or go on."/>
             </widgets></section>
             <!-- hemp: mr-boss:outline/TimeEntryImport#efxsb -->
             <form-single name="TimeImportSource" transition="saveSource" map="source">

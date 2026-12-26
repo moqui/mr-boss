@@ -178,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body-nopad>
         </container-box>
         <!-- custody at supplier: the organization's stock held in vendor-custody facilities -->
-        <section name="CustodyStockBox" condition="custody == 'Y'">
+        <section name="CustodyStockBox" condition="custody === 'Y'">
             <widgets>
                 <container-box>
                     <box-header title="Stock at suppliers · ${custodyRows.length}"/>

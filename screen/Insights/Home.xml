@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" style="m-muted" text="Your management digest · ${homeDigest.periodText}. Your own result, as of now."/>
                     <label type="p" text="${homeDigest.commentary}" condition="homeDigest.commentary"/>
                     <label type="p" style="text-warning" condition="digestPreview.missingCount"
-                            text="${digestPreview.missingCount} ${digestPreview.missingCount == 1 ? 'section is' : 'sections are'} not shown: you may not read ${digestPreview.missingCount == 1 ? 'it' : 'them'}."/>
+                            text="${digestPreview.missingCount} ${digestPreview.missingCount === 1 ? 'section is' : 'sections are'} not shown: you may not read ${digestPreview.missingCount === 1 ? 'it' : 'them'}."/>
                     <section-iterate name="HomeDigestSections" list="homeDigestSections" entry="digestSection"><widgets>
                         <section-iterate name="DigestPreview" list="digestSection.panels" entry="digestPanel"><widgets>
                             <report-embed definition-id="${digestPanel.definitionId}" panel-id="${digestPanel.panelId}"

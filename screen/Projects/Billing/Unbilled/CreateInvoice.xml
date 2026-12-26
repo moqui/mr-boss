@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="${draft.clientName}: ${draft.readyHoursText} h approved, ${draft.readyAmountText}." style="text-body2 q-mb-xs"/>
             <label type="p" text="Milestone shares due: ${draft.milestoneDueText}." style="text-body2 q-mb-xs" condition="draft.milestoneDueText"/>
             <label type="p" text="${draft.waitingHoursText} h more wait for approval and are not invoiced yet." style="text-caption m-muted q-mb-xs"
-                    condition="draft.waitingHoursText &amp;&amp; draft.waitingHoursText != '0'"/>
+                    condition="draft.waitingHoursText &amp;&amp; draft.waitingHoursText !== '0'"/>
             <label type="p" text="${missingRates} entries have no client rate and cannot be invoiced: add a rate (Billing, Rates), then Update rates on the project's Time tab."
                     style="text-caption text-warning q-mb-xs" condition="missingRates"/>
             <label type="p" text="${draft.cannotReason}" style="text-warning" condition="!entryOptions.length &amp;&amp; !milestoneOptions.length"/>

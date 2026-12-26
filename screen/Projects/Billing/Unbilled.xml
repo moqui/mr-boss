@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="q-mb-xs"><link url="." link-type="anchor" text="Clear filters" parameter-map="clearParams"/></container>
             </widgets></section>
 
-            <section name="MilestonesDue" condition="list == 'milestones'"><widgets>
+            <section name="MilestonesDue" condition="list === 'milestones'"><widgets>
             <container-box><box-header title="Milestones due · ${dueRows.length}${dueTotalText ? ' · ' + dueTotalText : ''}"/><box-body-nopad>
                 <!-- hemp: mr-boss:outline/UnbilledWork#e6ven -->
                 <form-list name="MilestonesDueList" list="dueRows" skip-form="true" paginate="false" show-csv-button="true">
@@ -141,7 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body-nopad></container-box>
             </widgets></section>
 
-            <section name="ClientBilling" condition="list != 'milestones'"><widgets>
+            <section name="ClientBilling" condition="list !== 'milestones'"><widgets>
             <container-box><box-header title="Client billing · ${unbilledRowsCount}"/><box-body-nopad>
                 <!-- hemp: mr-boss:outline/UnbilledWork#euyqp -->
                 <form-list name="UnbilledList" list="unbilledRows" skip-form="true" paginate="false" header-dialog="true" select-columns="true" show-csv-button="true">

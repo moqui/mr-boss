@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new" ignore-error="true" in-map="{organizationPartyId:policy.organizationPartyId}"/>
         </if>
         <set field="costingText" from="costing?.policy ? 'Overhead ' + costing.policy.overheadBasisText + '; co-products by '
-                + costing.policy.coproductMethodText + (costing.policy.stateText == 'Default' ? ' (the default)' : ', from '
+                + costing.policy.coproductMethodText + (costing.policy.stateText === 'Default' ? ' (the default)' : ', from '
                 + costing.policy.fromDateText) : ''"/>
     </actions>
     <widgets>

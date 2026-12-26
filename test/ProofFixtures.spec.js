@@ -1,6 +1,6 @@
 // The data BOSS's security proofs (test/proofs, moqui test-client mr-boss --proofs) need beyond the demo data, made on the
-// --serve server before them: two BOSS users of Commons whose state the proofs change, and a published calendar link with a
-// password. boss.pw.proof's password (V6Authentication 6.2.2 changes it) and boss.factor.proof's password and second
+// --serve server before them: two BOSS users of Commons whose state the proofs change, a bank account of one of them, and a
+// published calendar link with a password. boss.pw.proof's password (V6Authentication 6.2.2 changes it) and boss.factor.proof's password and second
 // factors (V7SessionManagement 7.4.3 adds and removes one) are set again on every run, their failed sign-ins cleared, so a
 // database kept between runs takes the proofs again. These users are not demo data, so no production load reaches them.
 // For a server it did not start, run it on that server's database: moqui test mr-boss --spec ProofFixtures --db existing
@@ -66,6 +66,22 @@ feature("the proofs' Commons users have their passwords and no second factor; th
             find("moqui.security.FactorRecovery", { userId: user.userId }).deleteAll()
             if (user.secret) make("moqui.security.UserAuthcFactor", { factorId: user.userId, userId: user.userId, factorTypeEnumId: "UafTotp",
                 factorOption: user.secret, fromDate: 0, needsValidation: "N" })
+        }
+        // V14DataProtection 14.2.6: a bank account whose whole number the proof looks for
+        if (!find("mantle.account.method.PaymentMethod", {paymentMethodId: "BOSS_NUMBER_PROOF"}).one()) {
+            make("mantle.account.method.PaymentMethod", {
+                paymentMethodId: "BOSS_NUMBER_PROOF",
+                ownerPartyId: "BOSS_PW_PROOF",
+                paymentMethodTypeEnumId: "PmtBankAccount",
+                description: "Proof bank account",
+                fromDate: 0
+            })
+            make("mantle.account.method.BankAccount", {
+                paymentMethodId: "BOSS_NUMBER_PROOF",
+                bankName: "Proof bank",
+                routingNumber: "021000021",
+                accountNumber: "000198765432"
+            })
         }
         call("mantle.work.CalendarServices.share#Calendar", { calendarId: CALENDAR, publish: true, permissionEnumId: "CalpView", password: "family" })
         const link = Array.from(find("mantle.work.calendar.CalendarShare", { calendarId: CALENDAR }).list())

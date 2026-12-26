@@ -120,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
             (the theme values STRT_CHATTER_SCREEN and STRT_RECORD_FILES_SCREEN; impl-drawers-commons.md R5) -->
         <subscreens-item name="Chatter" location="component://mr-boss/screen/Shared/Chatter.xml" menu-include="false"/>
         <subscreens-item name="RecordFiles" location="component://mr-boss/screen/Shared/RecordFiles.xml" menu-include="false"/>
+        <subscreens-item name="BackgroundRun" location="component://mr-boss/screen/Shared/BackgroundRun.xml" menu-include="false"/>
         <!-- the local-map dialog of View map (design-crosscut §3.32), the framework's LocalMap by the thin-wrapper rule -->
         <subscreens-item name="LocalMap" location="component://mr-boss/screen/Shared/LocalMap.xml" menu-include="false"/>
         <!-- P8: the user's own self-service (design §3 SelfService), the same definition as Commons/People/SelfService, out of the
@@ -175,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
         </keymap>
         <!-- P5: a position's activation to approve (Mantle's PeoplePositionApproval), for the Notifications panel's filter by app -->
         <notification-topic topic="PeoplePositionApproval"/>
+        <notification-topic topic="BackgroundRun"/>
         <!-- P6: a transfer or separation to approve (PeopleEmploymentChangeApproval), and the quick create Hire employee for HR
             (design §1.4), opening the hire wizard, which the HR officers' grant opens (BOSS_PPL_EMPLOYMENT) -->
         <notification-topic topic="PeopleEmploymentChangeApproval"/>

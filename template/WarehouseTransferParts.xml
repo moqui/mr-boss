@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{recordType:'shipment', recordId:shipmentId,
                         capability:(warehouse.capabilities.ship ? 'ship' : 'issue')}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.ship#Transfer" out-map="shipped"
-                    in-map="{operationKey:operationKey, shipmentId:shipmentId, shipShort:shipShort == 'Y'}"/>
+                    in-map="{operationKey:operationKey, shipmentId:shipmentId, shipShort:shipShort === 'Y'}"/>
             <message type="success">Shipped ${shipmentId}${shipped.result.shortLines.length ? '; ' +
                 shipped.result.shortLines.length + ' lines shipped short' : ''}; it is in transit</message>
         </actions>
@@ -187,16 +187,16 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.warehouse.TransferServices.get#StockRequestDetail" out-map="checked"
                     in-map="{requestId:requestId}"/>
-            <set field="allowed" from="checked.requestFound &amp;&amp; ((toStatusId == 'ReqSubmitted' &amp;&amp;
-                    checked.stockRequest.canSubmit) || (toStatusId == 'ReqCompleted' &amp;&amp; checked.stockRequest.canComplete)
-                    || (toStatusId == 'ReqCancelled' &amp;&amp; checked.stockRequest.canCancel))"/>
+            <set field="allowed" from="checked.requestFound &amp;&amp; ((toStatusId === 'ReqSubmitted' &amp;&amp;
+                    checked.stockRequest.canSubmit) || (toStatusId === 'ReqCompleted' &amp;&amp; checked.stockRequest.canComplete)
+                    || (toStatusId === 'ReqCancelled' &amp;&amp; checked.stockRequest.canCancel))"/>
             <if condition="!allowed">
                 <return error="true" message="REQUEST_STATUS: Request ${requestId} cannot be moved to ${toStatusId}"/>
             </if>
             <service-call name="mantle.request.RequestServices.update#Request" disable-authz="true"
                     in-map="{requestId:requestId, statusId:toStatusId}"/>
-            <message type="success">Request ${requestId} is ${toStatusId == 'ReqSubmitted' ? 'submitted'
-                : toStatusId == 'ReqCompleted' ? 'complete' : 'cancelled'}</message>
+            <message type="success">Request ${requestId} is ${toStatusId === 'ReqSubmitted' ? 'submitted'
+                : toStatusId === 'ReqCompleted' ? 'complete' : 'cancelled'}</message>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
@@ -219,7 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, requestId:requestId, fromFacilityId:fromFacilityId,
                         estimatedArrivalDate:estimatedArrivalDate || null, allocationRows:[{requestItemSeqId:requestItemSeqId,
                             quantity:quantity, assetId:assetId || null, toLocationSeqId:toLocationSeqId || null}]}"/>
-            <message type="success">${allocated.result.kind == 'transfer' ? 'Allocated on transfer ' +
+            <message type="success">${allocated.result.kind === 'transfer' ? 'Allocated on transfer ' +
                 allocated.result.shipmentId : 'Moved the stock for item ' + requestItemSeqId}</message>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>

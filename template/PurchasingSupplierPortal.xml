@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="PurchasingSupplierPortal" condition="appRoot == 'Purchasing' &amp;&amp; !!purchasingCapabilities?.buy">
+        <section name="PurchasingSupplierPortal" condition="appRoot === 'Purchasing' &amp;&amp; !!purchasingCapabilities?.buy">
             <actions>
                 <set field="inviteScope" from="{vendorPartyId:vendorPartyId, organizationPartyId:organizationPartyId}"/>
             </actions>

@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!commitsFound) return
             commitList = out.detail.commitList || []
             repositoryId = out.detail.mergeRequest.repositoryId
-            commitsTitle = commitList.length + ' ' + (commitList.length == 1 ? ec.l10n.localize('commit') : ec.l10n.localize('commits'))
+            commitsTitle = commitList.length + ' ' + (commitList.length === 1 ? ec.l10n.localize('commit') : ec.l10n.localize('commits'))
         ]]></script>
     </actions>
 

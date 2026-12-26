@@ -40,11 +40,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="This shipment is not available." type="p"/>
             </widgets>
         </section>
-        <section name="PackingSlipDocument" condition="found &amp;&amp; documentKind == 'slip'">
+        <section name="PackingSlipDocument" condition="found &amp;&amp; documentKind === 'slip'">
             <widgets>
                 <label text="Packing slip · shipment ${shipment.shipmentId}" type="h5"/>
                 <label text="Ship to ${shipment.toName}${shipToText ? ', ' + shipToText : ''}" type="p"/>
-                <label text="From ${shipment.facilityName} · ${packages.length} package${packages.length == 1 ? '' : 's'} ·
+                <label text="From ${shipment.facilityName} · ${packages.length} package${packages.length === 1 ? '' : 's'} ·
                         printed ${printedText}" type="p"/>
                 <!-- hemp: mr-boss:outline/PackShipment#e04rf -->
                 <form-list name="PackingSlipLines" list="lines" skip-form="true" paginate="false">
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
             </widgets>
         </section>
-        <section name="PackageContentsDocument" condition="found &amp;&amp; documentKind == 'contents'">
+        <section name="PackageContentsDocument" condition="found &amp;&amp; documentKind === 'contents'">
             <widgets>
                 <label text="Package contents · shipment ${shipment.shipmentId}" type="h5"/>
                 <label text="Printed ${printedText}" type="p"/>
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
             </widgets>
         </section>
-        <section name="InsertsDocument" condition="found &amp;&amp; documentKind == 'inserts'">
+        <section name="InsertsDocument" condition="found &amp;&amp; documentKind === 'inserts'">
             <widgets>
                 <section-iterate name="PackageInserts" list="insertRows" entry="insert">
                     <widgets>

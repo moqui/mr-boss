@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/RequestRecord mr-boss:outline/SalesQuoteRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
-        <section name="SalesQuoteRequest" condition="appRoot == 'Sales'">
+        <section name="SalesQuoteRequest" condition="appRoot === 'Sales'">
             <widgets>
                 <section name="SalesQuoteRequestMissing" condition="!salesRequest">
                     <widgets>

@@ -69,8 +69,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <!-- the equipment or facility of the page under the dialog, or of the link that opened it -->
-        <set field="fromAsset" from="assetId || (recordEntity == 'mantle.product.asset.Asset' ? recordId : null)"/>
-        <set field="fromFacility" from="facilityId || (recordEntity == 'mantle.facility.Facility' ? recordId : null)"/>
+        <set field="fromAsset" from="assetId || (recordEntity === 'mantle.product.asset.Asset' ? recordId : null)"/>
+        <set field="fromFacility" from="facilityId || (recordEntity === 'mantle.facility.Facility' ? recordId : null)"/>
         <!-- P19: the message it is reported from, read as the user may read it (nothing when they may not) -->
         <set field="problemSource" from="null"/>
         <if condition="chatRoomId || voicemailId || emailMessageId">
@@ -81,10 +81,10 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="reportValues" from="{targetKey:(fromAsset ? 'asset:' + fromAsset : (fromFacility ? 'facility:' + fromFacility : '')),
                 priority:'5', operationKey:'problem-' + ec.user.randomString(24), summary:(problemSource?.summary || null),
-                description:(problemSource?.description || null), sourceChatRoomId:(problemSource?.sourceKind == 'chat' ? chatRoomId : null),
-                sourceEventSeq:(problemSource?.sourceKind == 'chat' ? eventSeq : null),
-                sourceVoicemailId:(problemSource?.sourceKind == 'voicemail' ? voicemailId : null),
-                sourceEmailMessageId:(problemSource?.sourceKind == 'email' ? emailMessageId : null)}"/>
+                description:(problemSource?.description || null), sourceChatRoomId:(problemSource?.sourceKind === 'chat' ? chatRoomId : null),
+                sourceEventSeq:(problemSource?.sourceKind === 'chat' ? eventSeq : null),
+                sourceVoicemailId:(problemSource?.sourceKind === 'voicemail' ? voicemailId : null),
+                sourceEmailMessageId:(problemSource?.sourceKind === 'email' ? emailMessageId : null)}"/>
     </actions>
     <widgets>
         <label text="From ${problemSource?.sourceText}" type="p" style="text-caption m-muted" condition="problemSource"/>

@@ -136,8 +136,8 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <dynamic-dialog id="OrderPartDelivery" button-text="Edit" icon="sym_o_edit" transition="Delivery" width="900"
                         title="Delivery of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}"
-                        condition="part.offers.edit == 'open'"/>
-                <link url="." text="Edit" icon="sym_o_edit" condition="part.offers.edit == 'why'" disable-condition="true"
+                        condition="part.offers.edit === 'open'"/>
+                <link url="." text="Edit" icon="sym_o_edit" condition="part.offers.edit === 'why'" disable-condition="true"
                         disable-message="${part.can.edit.reason}"/>
                 <button-menu text="" icon="more_vert" tooltip="Actions on this part" condition="part.menu.any">
                     <dynamic-dialog id="OrderPartTerms" button-text="Terms and reference" icon="sym_o_contract" transition="Edit" width="700"

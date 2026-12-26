@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <condition>
-        <expression>appRoot == 'Purchasing'</expression>
+        <expression>appRoot === 'Purchasing'</expression>
     </condition>
     <actions>
         <service-call name="mantle.order.DropShipServices.get#DropShipSetup" out-map="dropShipSetup" transaction="force-new"

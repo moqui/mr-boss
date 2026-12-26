@@ -52,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="suppressionListPageRangeLow" from="found?.suppressionListPageRangeLow"/>
         <set field="suppressionListPageRangeHigh" from="found?.suppressionListPageRangeHigh"/>
         <set field="organizationOptions" from="found?.organizationOptions || []"/>
-        <set field="filtered" from="!!(text || reasonEnumId || organizationPartyId || (state &amp;&amp; state != 'active'))"/>
-        <set field="addValues" from="{organizationPartyId: organizationOptions.length == 1 ? organizationOptions[0].value : null, reasonEnumId: 'MsrStaff'}"/>
+        <set field="filtered" from="!!(text || reasonEnumId || organizationPartyId || (state &amp;&amp; state !== 'active'))"/>
+        <set field="addValues" from="{organizationPartyId: organizationOptions.length === 1 ? organizationOptions[0].value : null, reasonEnumId: 'MsrStaff'}"/>
     </actions>
     <widgets>
         <label text="You do not read suppressions." type="p" style="m-muted" condition="!readable"/>

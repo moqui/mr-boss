@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="partySearch" method="get" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
-                <econdition field-name="partyTypeEnumId" from="kind == 'person' ? 'PtyPerson' : 'PtyOrganization'"/>
+                <econdition field-name="partyTypeEnumId" from="kind === 'person' ? 'PtyPerson' : 'PtyOrganization'"/>
                 <econditions combine="or">
                     <econdition field-name="organizationName" operator="like" value="%${term}%" ignore-case="true" ignore="!term"/>
                     <econdition field-name="firstName" operator="like" value="%${term}%" ignore-case="true" ignore="!term"/>

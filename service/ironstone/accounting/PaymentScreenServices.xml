@@ -165,20 +165,20 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions>
             <set field="confirmation" from="{previewId:previewId, inputHash:inputHash, operationKey:operationKey}"/>
-            <if condition="previewKind == 'state'">
+            <if condition="previewKind === 'state'">
                 <then>
                     <service-call name="mantle.account.PaymentServices.change#PaymentState" in-map="confirmation"
                             out-map="confirmed"/>
                 </then>
-                <else-if condition="previewKind == 'unapply'">
+                <else-if condition="previewKind === 'unapply'">
                     <service-call name="mantle.account.PaymentServices.unapply#ReviewedPayment" in-map="confirmation"
                             out-map="confirmed"/>
                 </else-if>
-                <else-if condition="previewKind == 'gateway'">
+                <else-if condition="previewKind === 'gateway'">
                     <service-call name="mantle.account.PaymentServices.execute#PaymentGatewayAction" in-map="confirmation"
                             out-map="confirmed"/>
                 </else-if>
-                <else-if condition="previewKind == 'refund'">
+                <else-if condition="previewKind === 'refund'">
                     <service-call name="mantle.account.PaymentServices.refund#ReviewedPayment" in-map="confirmation"
                             out-map="confirmed"/>
                 </else-if>

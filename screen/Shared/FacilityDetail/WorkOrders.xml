@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-index="6">
     <parameter name="facilityId"/>
     <parameter name="statusId"/>
-    <condition><expression>appRoot == 'Maintenance'</expression></condition>
+    <condition><expression>appRoot === 'Maintenance'</expression></condition>
     <actions>
         <set field="can" from="maintenance.capabilities"/>
         <if condition="can.workRead">
@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
             <box-toolbar>
                 <link url="${sharedLinks['WorkOrders/NewWorkOrder']}" text="Create work" icon="sym_o_add" link-type="anchor-button"
                         btn-type="primary" parameter-map="{facilityId:facilityId}" condition="canPlan"/>
-                <link url="." text="${statusId == 'all' ? 'Open only' : 'All'}" link-type="anchor-button"
-                        parameter-map="{facilityId:facilityId, statusId:(statusId == 'all' ? null : 'all')}"/>
+                <link url="." text="${statusId === 'all' ? 'Open only' : 'All'}" link-type="anchor-button"
+                        parameter-map="{facilityId:facilityId, statusId:(statusId === 'all' ? null : 'all')}"/>
             </box-toolbar>
             <box-body-nopad>
                 <label text="${can.workRead ? 'No work order is open here.' : 'Work orders are not yours to read.'}" type="p"

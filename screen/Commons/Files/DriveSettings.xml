@@ -57,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- hemp: mr-boss:outline/Drives#e5ih6 -->
     <transition name="archiveDrive" method="post">
-        <service-call name="org.moqui.resource.FileServices.archive#Drive" in-map="{driveId:driveId, archived:(archived != 'false')}"/>
-        <actions><if condition="!ec.message.hasError()"><message type="success">${archived != 'false' ? 'Drive archived: it is read only' : 'Drive back in use'}</message></if></actions>
+        <service-call name="org.moqui.resource.FileServices.archive#Drive" in-map="{driveId:driveId, archived:(archived !== 'false')}"/>
+        <actions><if condition="!ec.message.hasError()"><message type="success">${archived !== 'false' ? 'Drive archived: it is read only' : 'Drive back in use'}</message></if></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
     <!-- a folder drive as a zip download, named by the drive (the export is under a name of its own in runtime://tmp/drive-export,
@@ -203,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
             </row-col>
             <row-col md="6">
-                <section name="Members" condition="!isPersonal &amp;&amp; drive.driveKindEnumId != 'RdkRecords'"><widgets>
+                <section name="Members" condition="!isPersonal &amp;&amp; drive.driveKindEnumId !== 'RdkRecords'"><widgets>
                     <container-box><box-header title="Members"/><box-toolbar>
                         <container-dialog id="AddMemberDialog" button-text="Add" icon="sym_o_person_add" width="520" title="Add a member" condition="canManage">
                             <!-- hemp: mr-boss:outline/Drives#ekvcx -->
@@ -225,13 +225,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="change" align="right"><conditional-field condition="canManage" title="">
                                 <link url="addMember" link-type="hidden-form-link" text="Make viewer" btn-type="secondary"
                                         parameter-map="{driveId:driveId, memberValue:(userId ? 'user:' + userId : 'group:' + userGroupId), permissionEnumId:'RdpView'}"
-                                        condition="permissionEnumId != 'RdpView'"/>
+                                        condition="permissionEnumId !== 'RdpView'"/>
                                 <link url="addMember" link-type="hidden-form-link" text="Make editor" btn-type="secondary"
                                         parameter-map="{driveId:driveId, memberValue:(userId ? 'user:' + userId : 'group:' + userGroupId), permissionEnumId:'RdpEdit'}"
-                                        condition="permissionEnumId != 'RdpEdit'"/>
+                                        condition="permissionEnumId !== 'RdpEdit'"/>
                                 <link url="addMember" link-type="hidden-form-link" text="Make manager" btn-type="secondary"
                                         parameter-map="{driveId:driveId, memberValue:(userId ? 'user:' + userId : 'group:' + userGroupId), permissionEnumId:'RdpManage'}"
-                                        condition="permissionEnumId != 'RdpManage'"/>
+                                        condition="permissionEnumId !== 'RdpManage'"/>
                                 <link url="removeMember" link-type="hidden-form-link" icon="sym_o_person_remove" text="" tooltip="Remove" style="m-btn-flat"
                                         confirmation="Remove ${name} from this drive?" parameter-map="{driveId:driveId, driveMemberId:driveMemberId}"/>
                             </conditional-field><default-field title=""><display text=""/></default-field></field>
@@ -259,9 +259,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Export and archive"/><box-body>
                         <container style="row q-gutter-sm">
                             <link url="exportZip" link-type="hidden-form-link" text="Download as zip" icon="sym_o_download" parameter-map="{driveId:driveId}"
-                                    condition="drive.storage == 'folder'"/>
+                                    condition="drive.storage === 'folder'"/>
                             <link url="exportGit" link-type="hidden-form-link" text="Export the repository" icon="sym_o_archive" parameter-map="{driveId:driveId}"
-                                    condition="drive.storage == 'git-db' || drive.storage == 'git-local'"/>
+                                    condition="drive.storage === 'git-db' || drive.storage === 'git-local'"/>
                             <link url="fetchMirror" link-type="hidden-form-link" text="Fetch now" icon="sym_o_sync" parameter-map="{driveId:driveId}"
                                     condition="isMirror &amp;&amp; isAdmin"/>
                             <link url="archiveDrive" link-type="hidden-form-link" text="Archive" icon="sym_o_archive" btn-type="danger"

@@ -70,8 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new" ignore-error="true" in-map="{shipmentId:shipmentId}"/>
             <set field="rateRows" from="(rates?.rateRows || []).map(row =&gt; Object.assign({}, row, {
                     rateText: row.shippingTotal == null ? 'No rate' : row.shippingTotal + ' ' + (row.currency || ''),
-                    sourceText: row.rateSource == 'local' ? 'Local rules' : row.gatewayName + (row.testMode ? ' (test)' : ''),
-                    daysText: row.days == null ? '' : row.days + ' day' + (row.days == 1 ? '' : 's')}))"/>
+                    sourceText: row.rateSource === 'local' ? 'Local rules' : row.gatewayName + (row.testMode ? ' (test)' : ''),
+                    daysText: row.days == null ? '' : row.days + ' day' + (row.days === 1 ? '' : 's')}))"/>
             <set field="providerErrors" from="rates?.providerErrors || []"/>
         </if>
         <set field="currentMethod" from="ship?.segment?.carrierPartyId ? ship.segment.carrierPartyId + ':' +
@@ -133,12 +133,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-center q-gutter-sm q-mb-sm">
                     <label text="Shipment ${ship.shipment.shipmentId} to ${ship.shipment.toName}" type="p"
                             style="text-subtitle1 q-mb-none"/>
-                    <label text="${ship.shipment.statusText} · ${packageRows.length} package${packageRows.length == 1 ? '' : 's'}
+                    <label text="${ship.shipment.statusText} · ${packageRows.length} package${packageRows.length === 1 ? '' : 's'}
                             · ${ship.segment?.carrierName || 'No carrier'} ${ship.segment?.methodText || ''}" type="span"
                             style="m-muted"/>
                     <container-dialog id="ShipConfirmDialog" button-text="Ship" icon="sym_o_local_shipping" type="primary"
                             title="Ship shipment ${ship.shipment.shipmentId}" width="520" condition="ship.canShip">
-                        <label type="p" text="${packageRows.length} package${packageRows.length == 1 ? '' : 's'} leave now with
+                        <label type="p" text="${packageRows.length} package${packageRows.length === 1 ? '' : 's'} leave now with
                                 ${ship.segment?.carrierName || 'the carrier'}; the shipment cannot be changed after it ships."/>
                         <!-- hemp: mr-boss:outline/ShipPackages#e8tch -->
                         <form-single name="ShipConfirm" transition="shipShipment"

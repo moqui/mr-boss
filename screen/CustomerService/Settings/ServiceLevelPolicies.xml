@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                         policyName:policyName, requestCategoryId:(requestCategoryId ?? ''), requestTypeEnumId:(requestTypeEnumId ?? ''),
                         customerPartyId:(customerPartyId ?? ''), agreementId:(agreementId ?? ''), calendarId:(calendarId ?? ''),
                         holdPauses:(holdPauses || 'N'), maxPauseMinutes:(maxPauseMinutes ?? ''), reopenEnumId:(reopenEnumId || null),
-                        targets:targets, fromDate:(fromDate || null), draft:(draft == 'Y'), changeReason:(changeReason || null)}"/>
+                        targets:targets, fromDate:(fromDate || null), draft:(draft === 'Y'), changeReason:(changeReason || null)}"/>
             <message type="success">Saved the policy ${policyName}</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -99,14 +99,14 @@ along with this software (see the LICENSE.md file). If not, see
                     policyName: row.policyName, requestCategoryId: row.requestCategoryId || '', requestTypeEnumId: row.requestTypeEnumId || '',
                     customerPartyId: row.customerPartyId || '', agreementId: row.agreementId || '', calendarId: row.calendarId || '',
                     holdPauses: row.holdPauses || 'N', maxPauseMinutes: row.maxPauseMinutes != null ? String(row.maxPauseMinutes) : '',
-                    reopenEnumId: row.reopenEnumId || 'SrpNewEpisode', draft: row.state == 'Draft' ? 'Y' : 'N'},
+                    reopenEnumId: row.reopenEnumId || 'SrpNewEpisode', draft: row.state === 'Draft' ? 'Y' : 'N'},
                     Object.fromEntries(row.targets.flatMap((target) =&gt; [['first_' + target.priorityBandEnumId, target.firstResponseMinutes],
                         ['resolution_' + target.priorityBandEnumId, target.resolutionMinutes], ['warning_' + target.priorityBandEnumId, target.warningMinutes]])))}))"/>
         <set field="newValues" from="{organizationPartyId:cfgOrganizationPartyId, reopenEnumId:'SrpNewEpisode', holdPauses:'N', draft:'N',
                 first_CpbUrgent:'60', resolution_CpbUrgent:'480', warning_CpbUrgent:'15', first_CpbHigh:'120', resolution_CpbHigh:'960',
                 warning_CpbHigh:'30', first_CpbNormal:'240', resolution_CpbNormal:'1440', warning_CpbNormal:'60', first_CpbLow:'480',
                 resolution_CpbLow:'2400', warning_CpbLow:'120'}"/>
-        <set field="policyOptions" from="policies.filter((row) =&gt; row.state != 'Ended').map((row) =&gt; ({value: row.serviceLevelPolicyId,
+        <set field="policyOptions" from="policies.filter((row) =&gt; row.state !== 'Ended').map((row) =&gt; ({value: row.serviceLevelPolicyId,
                 label: row.policyName + ' (' + row.state.toLowerCase() + ')'}))"/>
         <set field="sim" from="simulated?.simulation || null"/>
         <set field="simValues" from="{organizationPartyId:cfgOrganizationPartyId, simulatePolicyId:(simulatePolicyId || policyOptions[0]?.value || ''),
@@ -237,13 +237,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="${policy.policyName} · ${policy.rankText}"/>
                             <box-toolbar>
                                 <status-chip text="${policy.state}" color="${policy.stateColor}"/>
-                                <container-dialog id="ChangePolicy_${policy.serviceLevelPolicyId}" button-text="${policy.state == 'Draft' ? 'Edit draft' : 'Change from a date'}"
+                                <container-dialog id="ChangePolicy_${policy.serviceLevelPolicyId}" button-text="${policy.state === 'Draft' ? 'Edit draft' : 'Change from a date'}"
                                         icon="sym_o_edit" width="900" title="${policy.policyName}" condition="can.policyEdit">
                                     <!-- hemp: mr-boss:outline/ServiceLevels#exb05 -->
                                     <form-single name="ChangePolicyForm" transition="savePolicy" extends="NewPolicyForm" map="policy.values"/>
                                 </container-dialog>
                                 <link url="endPolicy" text="End" icon="sym_o_event_busy" link-type="hidden-form-link" btn-type="danger"
-                                        condition="can.policyEdit &amp;&amp; policy.state != 'Draft'"
+                                        condition="can.policyEdit &amp;&amp; policy.state !== 'Draft'"
                                         parameter-map="{serviceLevelPolicyId:policy.serviceLevelPolicyId, organizationPartyId:cfgOrganizationPartyId}"
                                         confirmation="End the policy ${policy.policyName} now? Open cases keep their clocks."/>
                             </box-toolbar>

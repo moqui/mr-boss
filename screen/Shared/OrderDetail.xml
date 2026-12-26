@@ -166,29 +166,29 @@ along with this software (see the LICENSE.md file). If not, see
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show template/InsightsRecord.xml: the record as the admitted datasets the viewer reads
         show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
-        <if condition="appRoot == 'Accounting'"><then>
+        <if condition="appRoot === 'Accounting'"><then>
             <service-call name="ironstone.accounting.PayableScreenServices.get#OrderContext"
                     in-map="{orderId:orderId, organizationPartyId:organizationPartyId}"
                     out-map="context"
                     transaction="force-new"
                     ignore-error="true"/>
             <set field="recordFound" from="false"/>
-        </then><else-if condition="appRoot == 'Warehouse'">
+        </then><else-if condition="appRoot === 'Warehouse'">
             <!-- Warehouse (crosscut §3.6 Warehouse row, impl-warehouse P11): fulfillment at the user's facilities -->
             <service-call name="ironstone.warehouse.PickingServices.get#OrderFulfillment" in-map="{orderId:orderId}"
                     out-map="context" transaction="force-new" ignore-error="true"/>
             <set field="orderFound" from="!!orderFound"/>
             <set field="recordFound" from="false"/>
             <set field="outgoingKey" from="'outgoing-' + ec.user.randomString(24)"/>
-        </else-if><else-if condition="appRoot == 'Manufacturing'">
+        </else-if><else-if condition="appRoot === 'Manufacturing'">
             <!-- Manufacturing (crosscut §3.6 Manufacturing row, impl-manufacturing P14): read only, with production links -->
             <service-call name="mantle.work.ProductionServices.get#SubcontractOrder" in-map="{orderId:orderId}"
                     out-map="manufacturingOrderOut" transaction="force-new" ignore-error="true"/>
             <set field="manufacturingOrder" from="manufacturingOrderOut?.subcontractOrder || null"/>
             <set field="recordFound" from="false"/>
-        </else-if><else-if condition="appRoot == 'Purchasing'">
+        </else-if><else-if condition="appRoot === 'Purchasing'">
             <!-- Purchasing (crosscut §3.6 Purchasing row, impl-purchasing P3): a purchase order of the user's organizations -->
             <service-call name="ironstone.purchasing.OrderServices.get#OrderDetail" in-map="{appRoot:appRoot, orderId:orderId}"
                     out-map="purchaseOrderOut" transaction="force-new" ignore-error="true"/>
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
             <!-- in Sales a quote of the user's sales scope has the same route: its own section in place of the page -->
             <set field="salesQuote" from="null"/>
-            <if condition="appRoot == 'Sales' &amp;&amp; !orderPage?.orderFound">
+            <if condition="appRoot === 'Sales' &amp;&amp; !orderPage?.orderFound">
                 <service-call name="mantle.order.SalesQuoteServices.get#Quote" in-map="{orderId:orderId}" out-map="salesQuoteOut"
                         transaction="force-new" ignore-error="true"/>
                 <script>ec.message.clearErrors()</script>
@@ -213,7 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
                     .shown('mantle.order.OrderHeader', appRoot, orderPage?.orderFound ? orderId : null)"/>
             <set field="recordFound" from="false"/>
-        </else-if><else-if condition="appRoot == 'Maintenance'">
+        </else-if><else-if condition="appRoot === 'Maintenance'">
             <!-- Maintenance (impl-maintenance P10): read only, the lines of the user's work orders -->
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceOrder" in-map="{orderId:orderId}"
                     out-map="maintenanceOrderOut" transaction="force-new" ignore-error="true"/>

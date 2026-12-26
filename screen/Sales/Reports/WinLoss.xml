@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <actions>
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
-        <set field="mode" from="mode == 'events' ? 'events' : 'final'"/>
+        <set field="mode" from="mode === 'events' ? 'events' : 'final'"/>
         <script><![CDATA[
             // the Closed period (a date-period field), or its from and thru days: [from, thru). Mantle's report takes Dates: the first
             // time, and a thruDate it adds a day to (its day ends there), so the range's end less a day. With no dates Mantle takes

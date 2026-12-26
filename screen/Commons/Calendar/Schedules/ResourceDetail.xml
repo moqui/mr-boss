@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body></container-box>
         </widgets></section>
         <section name="ResourceFound" condition="recordFound"><widgets>
-            <context record-entity="${resourceType == 'room' ? 'mantle.facility.Facility' : 'mantle.product.asset.Asset'}" record-id="${resourceId}" title="${resource.name}"/>
+            <context record-entity="${resourceType === 'room' ? 'mantle.facility.Facility' : 'mantle.product.asset.Asset'}" record-id="${resourceId}" title="${resource.name}"/>
             <container style="q-mb-xs"><link url="schedules" link-type="anchor" text="Rooms and equipment" icon="arrow_back"/></container>
             <!-- the header card (style-guide §3.3): the name and kind, the links at their right -->
             <container style="m-record-header">

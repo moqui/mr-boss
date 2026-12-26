@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             const before = found.current || {}
             const after = found.terms || {}
             reviewFound = !!found.partyId
-            compareRows = changeKind == 'separation' ? [] : [
+            compareRows = changeKind === 'separation' ? [] : [
                 ['Department', before.departmentName, after.departmentName],
                 ['Position', before.positionName, after.positionName],
                 ['Manager', before.managerName, after.managerName],

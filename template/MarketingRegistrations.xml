@@ -32,23 +32,23 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.EventRegistrationServices.reserve#Registration" out-map="reserved"
                     in-map="{eventRegistrationOfferId:eventRegistrationOfferId, ticketTypeId:ticketTypeId, quantity:1, buyerName:buyerName,
                         buyerEmail:buyerEmail, marketingCampaignId:(marketingCampaignId || null), requestKey:requestKey}"/>
-            <if condition="!ec.message.hasError() &amp;&amp; reserved?.state == 'held'">
+            <if condition="!ec.message.hasError() &amp;&amp; reserved?.state === 'held'">
                 <service-call name="mantle.work.EventRegistrationServices.complete#Registration" out-map="completed"
                         in-map="{reservationId:reserved.reservationId, attendees:[{name:(attendeeName || buyerName), email:(attendeeEmail || null)}],
-                            acceptTerms:(acceptTerms == 'Y'), termsRevision:null, requestKey:requestKey}"/>
+                            acceptTerms:(acceptTerms === 'Y'), termsRevision:null, requestKey:requestKey}"/>
             </if>
-            <if condition="!ec.message.hasError()"><message type="success">${reserved?.state == 'waitlisted' ? 'Added to the waitlist' :
-                    (completed?.state == 'confirmed' ? 'Registration confirmed' : 'Places held: the buyer pays to confirm them')}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${reserved?.state === 'waitlisted' ? 'Added to the waitlist' :
+                    (completed?.state === 'confirmed' ? 'Registration confirmed' : 'Places held: the buyer pays to confirm them')}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="applyRegistrations" method="post">
         <actions>
-            <set field="selectedIds" from="registrationIds == null ? [] : (typeof registrationIds == 'string' ? registrationIds.split(',') : Array.from(registrationIds))"/>
+            <set field="selectedIds" from="registrationIds == null ? [] : (typeof registrationIds === 'string' ? registrationIds.split(',') : Array.from(registrationIds))"/>
             <service-call name="mantle.work.EventRegistrationServices.change#Registrations" out-map="changed"
                     in-map="{action:batch, registrationIds:selectedIds, reason:(reason || null), refundPercent:(refundPercent || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="${changed.failed ? 'warning' : 'success'}">${changed.changed} changed${changed.failed ? ', ' + changed.failed + ' failed: ' + Array.from(changed.results).filter(r =&gt; r.outcome == 'failed').map(r =&gt; r.registrationId + ' ' + r.message).join('; ') : ''}</message></if>
+            <if condition="!ec.message.hasError()"><message type="${changed.failed ? 'warning' : 'success'}">${changed.changed} changed${changed.failed ? ', ' + changed.failed + ' failed: ' + Array.from(changed.results).filter(r =&gt; r.outcome === 'failed').map(r =&gt; r.registrationId + ' ' + r.message).join('; ') : ''}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.cancel#Registration" out-map="cancelled"
                     in-map="{registrationId:registrationId, expectedRevision:expectedRevision, reason:reason, refundPercent:(refundPercent || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${cancelled.refundStatusId == 'ErfRequested' ? 'Registration cancelled; its refund (' + cancelled.refundPercent + '%) is handed to Accounting' : 'Registration cancelled'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${cancelled.refundStatusId === 'ErfRequested' ? 'Registration cancelled; its refund (' + cancelled.refundPercent + '%) is handed to Accounting' : 'Registration cancelled'}</message></if>
         </actions>
         <default-response url="."><parameter name="registrationId"/></default-response>
         <error-response url="."/>

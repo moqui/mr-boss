@@ -46,9 +46,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="appRoot"/>
     <always-actions>
         <!-- Insights (impl-insights P6): the record its InsightsRecord subscreen shows -->
-        <if condition="appRoot == 'Insights'"><set field="insightsRecordType" value="Customer360"/><set field="insightsRecordId" from="customerPartyId"/></if>
+        <if condition="appRoot === 'Insights'"><set field="insightsRecordType" value="Customer360"/><set field="insightsRecordId" from="customerPartyId"/></if>
         <!-- Customer Service (impl-customer-service P3): its read of the customer, which its tabs use -->
-        <if condition="appRoot == 'CustomerService'">
+        <if condition="appRoot === 'CustomerService'">
             <service-call name="ironstone.customerservice.CustomerServices.get#Customer360" out-map="serviceCustomer"
                     in-map="{appRoot:appRoot, customerPartyId:customerPartyId}" transaction="force-cache" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="customerDetail" from="serviceCustomer?.customerDetail || {}"/>
         </if>
         <!-- Sales (impl-sales P3): an account of the user's sales scope, which its tabs use -->
-        <if condition="appRoot == 'Sales'">
+        <if condition="appRoot === 'Sales'">
             <service-call name="mantle.sales.SalesWorkspaceServices.get#CustomerSales" out-map="salesCustomer"
                     in-map="{customerPartyId:customerPartyId}" transaction="force-cache" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <!-- Marketing (impl-marketing P19): a contact of the user's audiences (check#Record contact) and its engagement, each source with its
             own permission (get#Engagement) -->
-        <if condition="appRoot == 'Marketing'">
+        <if condition="appRoot === 'Marketing'">
             <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="marketingContact" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'contact', recordId:(customerPartyId || '')}"/>
             <script>ec.message.clearErrors()</script>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="customerDetail" from="marketingEngagement || {}"/>
         </if>
         <!-- Commerce (impl-commerce P8): a customer of the user's stores, read only -->
-        <if condition="appRoot == 'Commerce'">
+        <if condition="appRoot === 'Commerce'">
             <service-call name="mantle.order.StoreOperationsServices.get#StoreCustomer" out-map="commerceCustomer"
                     in-map="{customerPartyId:customerPartyId}" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
@@ -96,17 +96,17 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="inviteBillingContact" location="component://mr-boss/template/AccountingBillingInvite.xml"/>
     <transition-include name="endOutsideContact" location="component://mr-boss/template/OutsideContacts.xml"/>
     <subscreens default-item="Contact" always-use-full-path="true">
-        <conditional-default condition="appRoot == 'CustomerService'" item="ServiceOverview"/>
-        <conditional-default condition="appRoot == 'Sales'" item="SalesOverview"/>
+        <conditional-default condition="appRoot === 'CustomerService'" item="ServiceOverview"/>
+        <conditional-default condition="appRoot === 'Sales'" item="SalesOverview"/>
         <subscreens-item name="InsightsRecord" location="component://mr-boss/screen/Shared/InsightsRecord.xml" menu-include="false"/>
     </subscreens>
     <!-- Insights (appRoot Insights, mounted at Insights/Records/Customer360; design-insights §10, crosscut's Insights row, impl-insights
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show the InsightsRecord subscreen (template/InsightsRecord.xml): the record as the admitted datasets the viewer reads
         show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
-        <if condition="organizationPartyId &amp;&amp; appRoot != 'CustomerService' &amp;&amp; appRoot != 'Commerce' &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Marketing'">
+        <if condition="organizationPartyId &amp;&amp; appRoot !== 'CustomerService' &amp;&amp; appRoot !== 'Commerce' &amp;&amp; appRoot !== 'Sales' &amp;&amp; appRoot !== 'Marketing'">
             <service-call name="ironstone.accounting.ReceivableServices.get#CustomerContext"
                     in-map="context"
                     out-map="context"
@@ -123,13 +123,13 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="CommerceCustomer" location="component://mr-boss/template/CommerceCustomer360.xml"/>
         <section-include name="SalesCustomer" location="component://mr-boss/template/SalesCustomer360.xml"/>
         <section-include name="MarketingCustomer" location="component://mr-boss/template/MarketingCustomer360.xml"/>
-        <section name="CustomerOrganizationPrompt" condition="!organizationPartyId &amp;&amp; appRoot != 'CustomerService' &amp;&amp; appRoot != 'Commerce' &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Marketing'">
+        <section name="CustomerOrganizationPrompt" condition="!organizationPartyId &amp;&amp; appRoot !== 'CustomerService' &amp;&amp; appRoot !== 'Commerce' &amp;&amp; appRoot !== 'Sales' &amp;&amp; appRoot !== 'Marketing'">
             <widgets>
                 <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
                 <label text="Choose an organization to see this customer." type="p"/>
             </widgets>
         </section>
-        <section name="CustomerMissing" condition="organizationPartyId &amp;&amp; !customerFound &amp;&amp; appRoot != 'CustomerService' &amp;&amp; appRoot != 'Commerce' &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Marketing'">
+        <section name="CustomerMissing" condition="organizationPartyId &amp;&amp; !customerFound &amp;&amp; appRoot !== 'CustomerService' &amp;&amp; appRoot !== 'Commerce' &amp;&amp; appRoot !== 'Sales' &amp;&amp; appRoot !== 'Marketing'">
             <widgets>
                 <container-box type="warning">
                     <box-header title="Customer not available"/>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </widgets>
         </section>
-        <section name="CustomerRecord" condition="customerFound &amp;&amp; appRoot != 'CustomerService' &amp;&amp; appRoot != 'Commerce' &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Marketing'">
+        <section name="CustomerRecord" condition="customerFound &amp;&amp; appRoot !== 'CustomerService' &amp;&amp; appRoot !== 'Commerce' &amp;&amp; appRoot !== 'Sales' &amp;&amp; appRoot !== 'Marketing'">
             <widgets>
                 <context record-entity="mantle.party.Party"
                         record-id="${customerPartyId}"

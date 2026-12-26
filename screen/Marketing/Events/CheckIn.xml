@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
             lookupValues = {eventRegistrationOfferId, term}
             deskText = desk ? desk.checkedInCount + (desk.expectedCount != null ? ' ' + ec.l10n.localize('of') + ' ' + desk.expectedCount : '') + ' '
                 + ec.l10n.localize('checked in') : ''
-            if (sri.getRenderMode() == 'html') {
+            if (sri.getRenderMode() === 'html') {
                 // the html page: the theme's style sheets, the qvt client's files and this screen as an island (WebrootPublic.qvt.js)
                 const qvtLib = ec.resource.script('component://webroot/screen/includes/QvtConfig.js')
                 const localeTag = String(ec.user.locale || 'en_US').replace('_', '-')
@@ -147,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
-        <section name="DoorPage" condition="sri.getRenderMode() == 'html'">
+        <section name="DoorPage" condition="sri.getRenderMode() === 'html'">
             <widgets>
                 <render-mode>
                     <!-- the bare page: a minute without input empties a half-typed code (the island loads the screen again); half an hour
@@ -175,7 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </render-mode>
             </widgets>
         </section>
-        <section name="CheckInPage" condition="sri.getRenderMode() != 'html'">
+        <section name="CheckInPage" condition="sri.getRenderMode() !== 'html'">
             <widgets>
                 <section name="CheckInClosed" condition="!onDevice &amp;&amp; !canStaff">
                     <widgets>
@@ -257,7 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="decision">
                                                 <default-field title="At the door">
                                                     <status-chip text="${decisionText}"
-                                                        color="${eligible ? 'positive' : reasonCode == 'ALREADY_CHECKED_IN' ? 'info' : 'negative'}"/>
+                                                        color="${eligible ? 'positive' : reasonCode === 'ALREADY_CHECKED_IN' ? 'info' : 'negative'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="actions">

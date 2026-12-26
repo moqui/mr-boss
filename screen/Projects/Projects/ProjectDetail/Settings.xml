@@ -42,12 +42,12 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveValues" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectSettingValues" out-map="saveOut" in-map="{workEffortId:workEffortId, box:box,
-                    modules:(box == 'modules' ? (modules ?? []) : null), workItemTypes:(box == 'workItems' ? (workItemTypes ?? []) : null),
-                    statusFlowId:statusFlowId, estimateUnit:estimateUnit, severalSprints:(box == 'workItems' ? (severalSprints || 'N') : null),
-                    shareNewItems:(box == 'workItems' ? (shareNewItems || 'N') : null), keywordComplete:(box == 'workItems' ? (keywordComplete || 'N') : null),
-                    requestFromWork:(box == 'workItems' ? (requestFromWork || 'N') : null), clientSignIn:(box == 'clientAccess' ? (clientSignIn || 'N') : null),
-                    shareRepositories:(box == 'clientAccess' ? (shareRepositories || 'N') : null), branchPattern:(box == 'code' ? (branchPattern ?? '') : null),
-                    mergeRequestMoves:(box == 'code' ? (mergeRequestMoves || 'N') : null)}"/>
+                    modules:(box === 'modules' ? (modules ?? []) : null), workItemTypes:(box === 'workItems' ? (workItemTypes ?? []) : null),
+                    statusFlowId:statusFlowId, estimateUnit:estimateUnit, severalSprints:(box === 'workItems' ? (severalSprints || 'N') : null),
+                    shareNewItems:(box === 'workItems' ? (shareNewItems || 'N') : null), keywordComplete:(box === 'workItems' ? (keywordComplete || 'N') : null),
+                    requestFromWork:(box === 'workItems' ? (requestFromWork || 'N') : null), clientSignIn:(box === 'clientAccess' ? (clientSignIn || 'N') : null),
+                    shareRepositories:(box === 'clientAccess' ? (shareRepositories || 'N') : null), branchPattern:(box === 'code' ? (branchPattern ?? '') : null),
+                    mergeRequestMoves:(box === 'code' ? (mergeRequestMoves || 'N') : null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
@@ -281,7 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box type="danger"><box-header title="Close or delete"/><box-body>
                     <label type="p" text="Closing keeps everything and makes the project read only (Re-open brings it back). Cancelling ends a project that will not be done. Only a project with no work items, time, invoices or commits can be deleted." style="m-muted"/>
                     <container style="row q-gutter-sm">
-                        <link url="setStatus" link-type="hidden-form" text="Close" icon="sym_o_archive" condition="statusId == 'WeComplete'"
+                        <link url="setStatus" link-type="hidden-form" text="Close" icon="sym_o_archive" condition="statusId === 'WeComplete'"
                                 confirmation="Close ${project.workEffortName}?" parameter-map="{workEffortId:workEffortId, statusId:'WeClosed'}"/>
                         <link url="setStatus" link-type="hidden-form" text="Complete" icon="sym_o_task_alt" condition="['WeInPlanning', 'WeApproved', 'WeInProgress', 'WeOnHold'].includes(statusId)"
                                 confirmation="Complete ${project.workEffortName}?" parameter-map="{workEffortId:workEffortId, statusId:'WeComplete'}"/>

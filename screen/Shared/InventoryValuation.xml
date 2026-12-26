@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <!-- the Accounting and Warehouse roots have checked their access and set their links; another mount is Products'
             catalog -->
-        <if condition="appRoot != 'Accounting' &amp;&amp; appRoot != 'Warehouse'">
+        <if condition="appRoot !== 'Accounting' &amp;&amp; appRoot !== 'Warehouse'">
             <service-call name="ironstone.products.CatalogServices.get#SharedContext"
                     in-map="{appRoot:appRoot}"
                     out-map="sharedMountContext"/>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <actions>
-        <if condition="appRoot == 'Accounting'">
+        <if condition="appRoot === 'Accounting'">
             <set field="summary" from="null"/>
             <if condition="organizationPartyId">
                 <service-call name="mantle.product.InventoryReportServices.run#InventoryValuation"
@@ -94,12 +94,17 @@ along with this software (see the LICENSE.md file). If not, see
                     asOfDate:asOfDate}"/>
             <set field="repairKey" from="ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js')
                     .operationKey('repair')"/>
+            <!-- a cost repair of the organization that runs, or has just ended -->
+            <if condition="canRepair">
+                <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                        in-map="{runKind:'CostRepair', recordKey:organizationPartyId}"/>
+            </if>
             <set field="productDetailUrl" from="sharedLinks['Records/Product360']"/>
             <set field="journalDetailUrl" from="sharedLinks['GeneralLedger/JournalEntryDetail']"/>
         </if>
         <!-- Warehouse: the organization of the chosen facility, values only with financial read (Mantle refuses others); a
             refusal or failure shows as the error it is, not as an empty report -->
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <set field="summary" from="null"/>
             <service-call name="ironstone.warehouse.ReportServices.get#ValuationScope" out-map="valuationScope"
                     in-map="{facilityId:facilityId == null ? (warehouse.facilityId || null) : (facilityId || null),
@@ -125,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="bookAccess" from="{}"/>
         <!-- Products' revaluation of an estimate, and Accounting's of a product; never in Warehouse -->
-        <set field="revaluationShown" from="appRoot == 'Accounting' ? !!productStandardCostId : appRoot != 'Warehouse'"/>
+        <set field="revaluationShown" from="appRoot === 'Accounting' ? !!productStandardCostId : appRoot !== 'Warehouse'"/>
         <if condition="revaluationShown">
             <service-call name="mantle.ledger.AssetBookServices.get#RevaluationContext" in-map="context" out-map="context"/>
         </if>
@@ -309,11 +314,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="PostedRevaluation" condition="!!posted">
                             <widgets>
                                 <label text="Posted accounting transaction ${acctgTransId}" type="p"
-                                        condition="appRoot != 'Accounting'"/>
+                                        condition="appRoot !== 'Accounting'"/>
                                 <link url="${sharedLinks['GeneralLedger/JournalEntryDetail']}"
                                         text="Posted accounting transaction ${acctgTransId}"
                                         link-type="anchor"
-                                        condition="appRoot == 'Accounting'"
+                                        condition="appRoot === 'Accounting'"
                                         parameter-map="{recordId:acctgTransId, organizationPartyId:organizationPartyId}"/>
                                 <!-- hemp: mr-boss:outline/StockValue#ef2jl -->
                                 <form-list name="RevaluationLedgerEntries" list="ledgerRows || []" skip-form="true" paginate="false">

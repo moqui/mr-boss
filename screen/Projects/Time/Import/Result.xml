@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="runImport" method="post">
         <parameter name="background"/>
         <actions>
-            <service-call name="ironstone.projects.TimeImportServices.run#Import" in-map="{importId:importId, background:(background == 'Y' ? true : null)}" out-map="runOut"/>
+            <service-call name="ironstone.projects.TimeImportServices.run#Import" in-map="{importId:importId, background:(background === 'Y' ? true : null)}" out-map="runOut"/>
             <if condition="runOut?.running"><then><message type="info">The import runs on; this page shows how far it is</message></then>
                 <else><set field="done" value="Y"/></else></if>
         </actions>

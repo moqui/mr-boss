@@ -58,10 +58,10 @@ along with this software (see the LICENSE.md file). If not, see
                         reasonCode:reasonCode, fromDate:fromDate || null, thruDate:thruDate || null,
                         description:description || null}"/>
             <set field="reported" from="stored?.result || {}"/>
-            <set field="openedDialog" from="reported.suggestMaintenance ? (maintenanceDialog == 'equipment'
+            <set field="openedDialog" from="reported.suggestMaintenance ? (maintenanceDialog === 'equipment'
                     ? 'EquipmentMaintenanceDialog' : 'MaintenanceDialog') : null"/>
             <!-- Downtime answers with the new stop selected, not filtered by the report's own fields -->
-            <if condition="maintenanceDialog != 'equipment' &amp;&amp; reported.productionDowntimeId">
+            <if condition="maintenanceDialog !== 'equipment' &amp;&amp; reported.productionDowntimeId">
                 <set field="productionDowntimeId" from="reported.productionDowntimeId"/>
                 <set field="facilityId" from="null"/>
                 <set field="assetId" from="null"/>
@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.ProductionServices.request#ProductionMaintenance" out-map="requested"
                     in-map="{operationKey:operationKey, productionDowntimeId:productionDowntimeId || null,
                         assetId:productionDowntimeId ? null : assetId, problem:problem, priority:priority || null,
-                        createRequest:createRequest == 'Y'}"/>
+                        createRequest:createRequest === 'Y'}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">Maintenance ${requested.result.assetMaintenanceId} requested${requested.result.requestId
                     ? ' with request ' + requested.result.requestId : ''}</message>

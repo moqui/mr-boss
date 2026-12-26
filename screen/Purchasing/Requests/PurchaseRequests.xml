@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                 || purchasing.organizationPartyIds[0] || ''}"/>
         <set field="viewLinks" from="(can.listRead ? [['', 'All'], ['mine', 'My requests'], ['sourcing', 'Awaiting sourcing'],
                 ['due', 'Due']] : [['', 'My requests'], ['sourcing', 'Awaiting sourcing'], ['due', 'Due']])
-                .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
+                .map(([key, label]) =&gt; ({key, label, current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || statusId || facilityId || text)"/>
         <set field="emptyText" from="filtered ? 'No purchase request matches these filters.' : can.requestCreate
                 ? 'No purchase request yet. Ask for what you need with New purchase request.'

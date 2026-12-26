@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CaseAnswers#ew11a -->
     <transition name="logNote" method="post">
         <actions>
-            <if condition="entityName != 'mantle.request.Request'"><return error="true" message="Open a case to log a note on it"/></if>
+            <if condition="entityName !== 'mantle.request.Request'"><return error="true" message="Open a case to log a note on it"/></if>
             <service-call name="ironstone.customerservice.AccessServices.check#Record" in-map="{appRoot:appRoot, recordType:'case', recordId:recordId}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="ironstone.shared.ChatterServices.log#Note"
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="entityName"/><parameter name="recordId"/></error-response>
     </transition>
     <actions>
-        <set field="noteRecord" from="entityName == 'mantle.request.Request' &amp;&amp; recordId ? recordId : null"/>
+        <set field="noteRecord" from="entityName === 'mantle.request.Request' &amp;&amp; recordId ? recordId : null"/>
         <set field="noteValues" from="{entityName:entityName, recordId:noteRecord, noteText:''}"/>
     </actions>
     <widgets>

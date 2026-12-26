@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.MaintenanceSettingsServices.store#MaintenancePolicy"
                     in-map="{organizationPartyId:organizationPartyId, maintenancePolicyId:(maintenancePolicyId || null), expectedRevision:(expectedRevision ?? null),
                         scheduleRevision:(scheduleRevision || 'missing'), approvalThresholdHours:approvalThresholdHours,
-                        fromDate:(fromDate || null), withdrawPlanned:(withdrawPlanned == 'Y'), closurePolicyEnumId:closurePolicyEnumId, defaultMaintenanceTypeEnumId:defaultMaintenanceTypeEnumId,
+                        fromDate:(fromDate || null), withdrawPlanned:(withdrawPlanned === 'Y'), closurePolicyEnumId:closurePolicyEnumId, defaultMaintenanceTypeEnumId:defaultMaintenanceTypeEnumId,
                         defaultTeamPartyId:defaultTeamPartyId, productionRequestsManaged:productionRequestsManaged,
                         warrantyRepairsManaged:warrantyRepairsManaged, procedureSelfApproval:procedureSelfApproval,
                         voiceNoteTranscription:voiceNoteTranscription, qualificationBlocks:qualificationBlocks, pmLeadDays:pmLeadDays, approvalThresholdCost:approvalThresholdCost,

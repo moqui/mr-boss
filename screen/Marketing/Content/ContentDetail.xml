@@ -40,17 +40,17 @@ along with this software (see the LICENSE.md file). If not, see
                 .filter(Boolean).join(' · ')"/>
         <set field="campaignPath" from="sharedLinks['Campaigns/CampaignDetail']"/>
         <set field="sendPath" from="sharedLinks['Sends/SendDetail']"/>
-        <set field="ownerPath" from="content.contentKindEnumId == 'CckBlogPost' ? sharedLinks['Content/BlogPostDetail']
-                : content.contentKindEnumId == 'CckSitePage' ? sharedLinks['Content/PageDetail']
-                : content.contentKindEnumId == 'CckWikiPage' ? sharedLinks['Content/Knowledge'] : null"/>
-        <set field="ownerParameters" from="content.contentKindEnumId == 'CckBlogPost' ? {wikiBlogId:content.wikiBlogId}
-                : content.contentKindEnumId == 'CckSitePage' ? {sitePageId:content.sitePageId} : {wikiPageId:content.wikiPageId}"/>
-        <set field="ownerText" from="content.contentKindEnumId == 'CckBlogPost' ? 'Open the post' : content.contentKindEnumId == 'CckSitePage'
+        <set field="ownerPath" from="content.contentKindEnumId === 'CckBlogPost' ? sharedLinks['Content/BlogPostDetail']
+                : content.contentKindEnumId === 'CckSitePage' ? sharedLinks['Content/PageDetail']
+                : content.contentKindEnumId === 'CckWikiPage' ? sharedLinks['Content/Knowledge'] : null"/>
+        <set field="ownerParameters" from="content.contentKindEnumId === 'CckBlogPost' ? {wikiBlogId:content.wikiBlogId}
+                : content.contentKindEnumId === 'CckSitePage' ? {sitePageId:content.sitePageId} : {wikiPageId:content.wikiPageId}"/>
+        <set field="ownerText" from="content.contentKindEnumId === 'CckBlogPost' ? 'Open the post' : content.contentKindEnumId === 'CckSitePage'
                 ? 'Open the landing page' : 'Open in Knowledge'"/>
         <set field="linkValues" from="{campaignContentId:campaignContentId, action:'update', useText:content.useText, expectedLastUpdatedStamp:content.lastUpdatedStamp,
                 intendedDate:content.intendedDate ? ec.l10n.format(content.intendedDate, 'yyyy-MM-dd') : null}"/>
         <set field="contentSendValues" from="{campaignContentId:campaignContentId, organizationPartyId:content.organizationPartyId, sendName:content.title,
-                newsletter:content.contentKindEnumId == 'CckBlogPost', helpText:content.contentKindEnumId == 'CckBlogPost'
+                newsletter:content.contentKindEnumId === 'CckBlogPost', helpText:content.contentKindEnumId === 'CckBlogPost'
                     ? 'A newsletter of the category\'s approved posts as of its preparation; approved and released as every send.'
                     : 'A send with the page\'s public link; approved and released as every send.'}"/>
     </actions>

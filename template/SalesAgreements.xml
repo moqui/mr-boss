@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.end#SalesAgreement" out-map="ended"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision, endDate:(endDate || null), reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">Agreement ${agreementId} ${ended.statusId == 'AgmStActive' ? 'ends on its new date' : 'ended'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">Agreement ${agreementId} ${ended.statusId === 'AgmStActive' ? 'ends on its new date' : 'ended'}</message></if>
         </actions>
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."><parameter name="agreementId"/></error-response>

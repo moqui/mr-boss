@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <number-card title="Held" value="${ec.l10n.format(Number(totals.held), '#,##0.###')}"/>
                             <number-card title="Incoming" value="${ec.l10n.format(Number(totals.incoming), '#,##0.###')}"/>
                             <number-card title="In transit" value="${ec.l10n.format(Number(totals.transit), '#,##0.###')}"
-                                    condition="appRoot == 'Warehouse'"/>
+                                    condition="appRoot === 'Warehouse'"/>
                         </dashboard>
                     </widgets>
                 </section>
@@ -79,17 +79,17 @@ along with this software (see the LICENSE.md file). If not, see
                             <display format="#,##0.###"/>
                         </default-field>
                     </field>
-                    <field name="heldQuarantine" align="right" hide="appRoot != 'Manufacturing'">
+                    <field name="heldQuarantine" align="right" hide="appRoot !== 'Manufacturing'">
                         <default-field title="Quarantine">
                             <display format="#,##0.###"/>
                         </default-field>
                     </field>
-                    <field name="heldOnHold" align="right" hide="appRoot != 'Manufacturing'">
+                    <field name="heldOnHold" align="right" hide="appRoot !== 'Manufacturing'">
                         <default-field title="On hold">
                             <display format="#,##0.###"/>
                         </default-field>
                     </field>
-                    <field name="heldDefective" align="right" hide="appRoot != 'Manufacturing'">
+                    <field name="heldDefective" align="right" hide="appRoot !== 'Manufacturing'">
                         <default-field title="Defective">
                             <display format="#,##0.###"/>
                         </default-field>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <display format="#,##0.###"/>
                         </default-field>
                     </field>
-                    <field name="transit" align="right" hide="appRoot != 'Warehouse'">
+                    <field name="transit" align="right" hide="appRoot !== 'Warehouse'">
                         <default-field title="In transit">
                             <display format="#,##0.###"/>
                         </default-field>

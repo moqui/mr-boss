@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="replyKey" from="operationKey || ('br' + Date.now().toString(36))"/>
-        <if condition="String(requestIds || '') != '' &amp;&amp; emailTextBlockId">
+        <if condition="String(requestIds || '') !== '' &amp;&amp; emailTextBlockId">
             <service-call name="ironstone.customerservice.ReplyServices.preview#BulkReply" out-map="bulk" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, requestIds:requestIds, emailTextBlockId:emailTextBlockId,
                         operationKey:(operationKey || null)}"/>

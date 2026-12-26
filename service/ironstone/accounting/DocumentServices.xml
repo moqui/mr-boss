@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="previewText" value="Choose an organization to preview a document"/>
                 <return/>
             </if>
-            <if condition="template &amp;&amp; template != 'standard'">
+            <if condition="template &amp;&amp; template !== 'standard'">
                 <return error="true" message="Choose an offered document layout"/>
             </if>
             <set field="settings" from="policy.preference(scope.organizationPartyId)"/>

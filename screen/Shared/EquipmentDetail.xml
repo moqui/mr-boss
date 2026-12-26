@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <!-- Insights (impl-insights P6): the record its InsightsRecord subscreen shows -->
     <!-- a tab loaded alone reads the equipment itself: it finds none here -->
-    <always-actions><set field="maintenanceEquipment" from="null"/><if condition="appRoot == 'Insights'"><set field="insightsRecordType" value="EquipmentDetail"/><set field="insightsRecordId" from="assetId"/></if></always-actions>
+    <always-actions><set field="maintenanceEquipment" from="null"/><if condition="appRoot === 'Insights'"><set field="insightsRecordType" value="EquipmentDetail"/><set field="insightsRecordId" from="assetId"/></if></always-actions>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- Manufacturing (impl-manufacturing P11): report a stop of the equipment and request its maintenance -->
     <transition-include name="downtimeChoices" location="component://mr-boss/template/ManufacturingDowntime.xml"/>
@@ -131,20 +131,20 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P15: its booking policy and availability (the Schedule pane) -->
         <subscreens-item name="Schedule" location="component://mr-boss/screen/Shared/EquipmentDetail/Schedule.xml" menu-index="10"/>
     </subscreens>
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
         <set field="book" from="null"/>
-        <if condition="appRoot == 'Accounting'">
+        <if condition="appRoot === 'Accounting'">
             <service-call name="mantle.ledger.AssetBookServices.get#AssetBook" in-map="{assetId:assetId}" out-map="book"
                     transaction="force-new" ignore-error="true"/>
         </if>
         <set field="equipment" from="null"/>
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.FacilityServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="equipment" transaction="force-new" ignore-error="true"/>
         </if>
         <set field="productionEquipment" from="null"/>
-        <if condition="appRoot == 'Manufacturing'">
+        <if condition="appRoot === 'Manufacturing'">
             <service-call name="ironstone.manufacturing.WorkCenterServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="productionEquipment" transaction="force-new" ignore-error="true"/>
             <!-- P11: its stops (the Downtime pane), Report stop and Request maintenance, for the stop still open when there
@@ -164,13 +164,13 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
         </if>
         <set field="peopleEquipment" from="null"/>
-        <if condition="appRoot == 'People'">
+        <if condition="appRoot === 'People'">
             <service-call name="mantle.humanres.PeopleServices.get#EquipmentCustody" in-map="{assetId:assetId}"
                     out-map="peopleEquipment" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="maintenanceEquipment" from="null"/>
-        <if condition="appRoot == 'Maintenance'">
+        <if condition="appRoot === 'Maintenance'">
             <service-call name="ironstone.maintenance.EquipmentServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="maintenanceEquipment" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
@@ -215,28 +215,28 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="Fixed assets"
                                 link-type="anchor"
                                 icon="arrow_back"
-                                condition="appRoot == 'Accounting'"
+                                condition="appRoot === 'Accounting'"
                                 parameter-map="{organizationPartyId:organizationPartyId}"/>
                         <link url="${sharedLinks['Locations/Facilities']}"
                                 text="Facilities"
                                 link-type="anchor"
                                 icon="arrow_back"
-                                condition="appRoot == 'Warehouse'"/>
+                                condition="appRoot === 'Warehouse'"/>
                         <link url="${sharedLinks['WorkCenters/Equipment']}"
                                 text="Equipment"
                                 link-type="anchor"
                                 icon="arrow_back"
-                                condition="appRoot == 'Manufacturing'"/>
+                                condition="appRoot === 'Manufacturing'"/>
                         <link url="${sharedLinks['Employees']}"
                                 text="Employees"
                                 link-type="anchor"
                                 icon="arrow_back"
-                                condition="appRoot == 'People'"/>
+                                condition="appRoot === 'People'"/>
                         <link url="${sharedLinks['Equipment/Find']}"
                                 text="Equipment"
                                 link-type="anchor"
                                 icon="arrow_back"
-                                condition="appRoot == 'Maintenance'"/>
+                                condition="appRoot === 'Maintenance'"/>
                     </box-body>
                 </container-box>
             </widgets>
@@ -249,12 +249,12 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="PeopleEquipment" location="component://mr-boss/template/PeopleEquipment.xml"/>
         <!-- the Maintenance context (impl-maintenance P2): its header and tab bar, then the tab -->
         <section-include name="MaintenanceEquipment" location="component://mr-boss/template/MaintenanceEquipment.xml"/>
-        <section name="MaintenanceEquipmentTab" condition="recordFound &amp;&amp; appRoot == 'Maintenance'">
+        <section name="MaintenanceEquipmentTab" condition="recordFound &amp;&amp; appRoot === 'Maintenance'">
             <widgets>
                 <subscreens-active/>
             </widgets>
         </section>
-        <section name="EquipmentFound" condition="recordFound &amp;&amp; appRoot == 'Accounting'">
+        <section name="EquipmentFound" condition="recordFound &amp;&amp; appRoot === 'Accounting'">
             <widgets>
                 <link url="${sharedLinks['FixedAssets/FixedAssets']}"
                         text="Fixed assets"
@@ -447,7 +447,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     button-text="Adjust book"
                                     title="Adjust the book of ${asset.assetName}"
                                     width="640"
-                                    type="${primaryAction == 'adjust' ? 'primary' : 'default'}"
+                                    type="${primaryAction === 'adjust' ? 'primary' : 'default'}"
                                     condition="book.canAdjust">
                                 <label text="Net book value now ${ec.l10n.formatCurrency(asset.netBook, asset.currencyUomId)}.
                                     The change applies from its day; later depreciation uses it."
@@ -931,7 +931,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the asset's files (AssetContent, WH-RECORD-HOSTS) and notes, in every context that found the equipment but People's and
             Maintenance's (its Files and Conversation tabs), outside any one context's section; the panels check the asset is one
             the user sees (get#RecordLinkInfo) -->
-        <section name="EquipmentFilesAndNotes" condition="recordFound &amp;&amp; appRoot != 'People' &amp;&amp; appRoot != 'Maintenance'">
+        <section name="EquipmentFilesAndNotes" condition="recordFound &amp;&amp; appRoot !== 'People' &amp;&amp; appRoot !== 'Maintenance'">
             <widgets>
                 <container-box>
                     <box-header title="Files"/>

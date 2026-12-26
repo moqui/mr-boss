@@ -20,11 +20,11 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <!-- Insights' mount (appRoot Insights, Insights/Records/Supplier360) reads no catalog or purchasing context: its root
             checked Insights' access, and what it shows is the admitted datasets' (template/InsightsRecord.xml) -->
-        <if condition="appRoot == 'Insights'"><set field="insightsRecordType" value="Supplier360"/><set field="insightsRecordId" from="vendorPartyId"/><return/></if>
+        <if condition="appRoot === 'Insights'"><set field="insightsRecordType" value="Supplier360"/><set field="insightsRecordId" from="vendorPartyId"/><return/></if>
         <!-- Manufacturing's mount (Manufacturing/Subcontracting/Supplier360, crosscut §3.3 Manufacturing row, impl-manufacturing
             P14) has its own read: contact and the supplier's subcontract orders, their price only for a buyer
             (ironstone.manufacturing.SubcontractServices.get#SupplierContext over find#SubcontractOperations) -->
-        <if condition="appRoot == 'Manufacturing'">
+        <if condition="appRoot === 'Manufacturing'">
             <then>
                 <service-call name="ironstone.manufacturing.AccessServices.get#SharedContext" in-map="{appRoot:appRoot}"
                         out-map="sharedMountContext"/>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- Purchasing's mount (Purchasing/Suppliers/Supplier360, crosscut §3.3 Purchasing row, impl-purchasing P2) has its
                 own read: contact, the buying organization's profile and its rows, the buyer, category and supplier check
                 (ironstone.purchasing.SupplierServices.get#SupplierContext); a supplier out of scope shows as not available -->
-            <else-if condition="appRoot == 'Purchasing'">
+            <else-if condition="appRoot === 'Purchasing'">
                 <service-call name="ironstone.purchasing.AccessServices.get#SharedContext" in-map="{appRoot:appRoot}"
                         out-map="sharedMountContext"/>
                 <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
                 <!-- Warehouse's mount (Warehouse/Receiving/Supplier360, crosscut §3.3 Warehouse row) has its own read: contact,
                     orders, receipts, rejections and returns, no price (ironstone.warehouse.ReceiptServices.get#SupplierReceiving) -->
-                <if condition="appRoot == 'Warehouse'">
+                <if condition="appRoot === 'Warehouse'">
                     <then>
                         <service-call name="ironstone.warehouse.ReceiptServices.get#SupplierReceiving"
                                 in-map="{vendorPartyId:vendorPartyId}" out-map="context"/>
@@ -98,13 +98,13 @@ along with this software (see the LICENSE.md file). If not, see
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show the InsightsRecord subscreen (template/InsightsRecord.xml): the record as the admitted datasets the viewer reads
         show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
         <entity-find-one entity-name="mantle.party.Organization" value-field="buyerOrganization" cache="true">
             <field-map field-name="partyId" from="organizationPartyId"/>
         </entity-find-one>
-        <set field="canOffer" from="appRoot != 'Manufacturing' &amp;&amp; !!sharedMountContext.capabilities.supplierPriceEdit"/>
-        <set field="subcontractSummary" from="appRoot == 'Manufacturing' ? (subcontractRows?.length ? subcontractRows.length
+        <set field="canOffer" from="appRoot !== 'Manufacturing' &amp;&amp; !!sharedMountContext.capabilities.supplierPriceEdit"/>
+        <set field="subcontractSummary" from="appRoot === 'Manufacturing' ? (subcontractRows?.length ? subcontractRows.length
                 + ' outside-processing operations' : 'No outside processing yet') : ''"/>
         <set field="receivingSummary" from="[orderRows?.length ? orderRows.length + ' open orders' : 'No open order',
                 receiptRows?.length ? receiptRows.length + ' receipt lines' : '',
@@ -126,17 +126,17 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md m-record-title">
                             <label text="${supplier.supplierName}" type="h5"/>
                             <label text="Supplier to ${buyerOrganization?.organizationName || organizationPartyId}" type="p"
-                                    style="text-caption m-muted q-mb-none" condition="appRoot != 'Warehouse' &amp;&amp; appRoot != 'Manufacturing'"/>
+                                    style="text-caption m-muted q-mb-none" condition="appRoot !== 'Warehouse' &amp;&amp; appRoot !== 'Manufacturing'"/>
                             <label text="${subcontractSummary}" type="p" style="text-caption m-muted q-mb-none"
-                                    condition="appRoot == 'Manufacturing'"/>
+                                    condition="appRoot === 'Manufacturing'"/>
                             <label text="${receivingSummary}" type="p" style="text-caption m-muted q-mb-none"
-                                    condition="appRoot == 'Warehouse'"/>
+                                    condition="appRoot === 'Warehouse'"/>
                             <!-- Purchasing: a shared supplier; the supplier check against the buying policy (a block, suspension
                                 or unapproved status, with its Warn or Stop) follows the title row -->
                             <label text="${supplier.ownerText}" type="p" style="text-caption m-muted q-mb-none"
-                                    condition="appRoot == 'Purchasing' &amp;&amp; supplier.ownerText"/>
+                                    condition="appRoot === 'Purchasing' &amp;&amp; supplier.ownerText"/>
                         </container>
-                        <section name="PurchasingApproval" condition="appRoot == 'Purchasing'">
+                        <section name="PurchasingApproval" condition="appRoot === 'Purchasing'">
                             <widgets>
                                 <container style="col-12 col-md-auto m-record-status">
                                     <render-mode>
@@ -173,7 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                     </container>
                     <label text="${supplierCheck.message}" type="p" style="text-${supplierCheck.color} q-mt-sm q-mb-none"
-                            condition="appRoot == 'Purchasing' &amp;&amp; supplierCheck?.message"/>
+                            condition="appRoot === 'Purchasing' &amp;&amp; supplierCheck?.message"/>
                 </container>
                 <subscreens-panel id="SupplierTabs" type="tab"/>
             </widgets>

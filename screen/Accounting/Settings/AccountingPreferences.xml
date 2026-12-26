@@ -207,7 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- turning self approval on takes ACCOUNTING_SELF_APPROVAL, which no finance bundle holds (SEC-BOS-06):
                         anyone else sees the setting and who turns it on -->
                     <field name="allowAccountingSelfApproval">
-                        <conditional-field condition="ec.user.hasPermission('ACCOUNTING_SELF_APPROVAL') || settings?.allowAccountingSelfApproval == 'Y'"
+                        <conditional-field condition="ec.user.hasPermission('ACCOUNTING_SELF_APPROVAL') || settings?.allowAccountingSelfApproval === 'Y'"
                                 title="Self approval"
                                 tooltip="Let the person who drafted a record approve it; each such approval is marked">
                             <radio>

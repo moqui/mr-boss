@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                         testRefusal = String(error.message || error); testRates = null
                     } finally { ec.message.clearErrors(); ec.message.popErrors() }
                 ]]></script>
-                <set field="testRows" from="(testRates?.rateRows || []).filter(row =&gt; row.rateSource == 'gateway')
+                <set field="testRows" from="(testRates?.rateRows || []).filter(row =&gt; row.rateSource === 'gateway')
                         .map(row =&gt; Object.assign({}, row, {rateText: row.shippingTotal + ' ' + (row.currency || ''),
                             modeText: row.testMode ? 'Test' : 'Live'}))"/>
                 <set field="testErrors" from="(testRates?.providerErrors || []).concat(testRefusal ? [{provider: testGatewayId,

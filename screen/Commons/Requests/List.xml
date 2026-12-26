@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.commons.RequestServices.raise#Request" out-map="raiseOut" in-map="{requestName:(requestName || ''),
                     requestTypeEnumId:(requestTypeEnumId || null), priority:(priority || null), customerPartyId:(customerPartyId || null),
-                    description:(description || null), responseRequiredDate:(responseRequiredDate || null), draft:(draft == 'Y')}"/>
+                    description:(description || null), responseRequiredDate:(responseRequiredDate || null), draft:(draft === 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(raiseOut.message, 'success')</script></if>
         </actions>
         <conditional-response url="../RequestDetail" condition="raiseOut?.requestId"><parameter name="requestId" from="raiseOut.requestId"/></conditional-response>

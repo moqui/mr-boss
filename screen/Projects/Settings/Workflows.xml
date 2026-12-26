@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
     <transition name="storeTransition" method="post">
         <service-call name="ironstone.projects.ProjectServices.store#FlowTransition" in-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId,
-                transitionName:transitionName, roles:(withRoles == 'Y' ? (roles || []) : null), remove:remove}" out-map="moveOut"/>
+                transitionName:transitionName, roles:(withRoles === 'Y' ? (roles || []) : null), remove:remove}" out-map="moveOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(moveOut.message, 'success')</script></if></actions>
         <default-response url="."><parameter name="statusFlowId"/></default-response>
         <error-response url="."/>

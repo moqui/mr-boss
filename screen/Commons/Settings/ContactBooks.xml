@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ContactBooks#eac2p -->
     <transition name="createBook" method="post">
         <service-call name="mantle.party.ContactBookServices.create#ContactBook" in-map="{contactBookName:contactBookName, description:description,
-                visibilityEnumId:(visibilityEnumId == 'CbvShared' ? 'CbvShared' : 'CbvPersonal'), ownerPartyId:(visibilityEnumId == 'CbvShared' ? (ownerPartyId || null) : null),
+                visibilityEnumId:(visibilityEnumId === 'CbvShared' ? 'CbvShared' : 'CbvPersonal'), ownerPartyId:(visibilityEnumId === 'CbvShared' ? (ownerPartyId || null) : null),
                 color:(color || null)}" out-map="createOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Contact book ${contactBookName} created</message></if></actions>
         <default-response url="."/>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
     <transition name="updateBook" method="post">
         <service-call name="mantle.party.ContactBookServices.update#ContactBook" in-map="{contactBookId:contactBookId, contactBookName:contactBookName,
-                description:(description || ''), color:(color || ''), isDefault:(isDefault == 'Y' ? 'Y' : null)}"/>
+                description:(description || ''), color:(color || ''), isDefault:(isDefault === 'Y' ? 'Y' : null)}"/>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->

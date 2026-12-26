@@ -277,8 +277,10 @@ function findCaseResponses(p) {
     const comments = new Map()
     for (const row of answered.slice(0, MAX_SCAN)) {
         const texts = rows("moqui.screen.form.FormResponseAnswer", {formResponseId: row.formResponseId})
-            .filter(answer => textNames.includes(answer.fieldName) && !blank(answer.valueText))
-            .map(answer => String(answer.valueText))
+            .filter(answer => textNames.includes(answer.fieldName))
+            .map(answer => answer.valueText ?? answer.restrictedText)
+            .filter(value => !blank(value))
+            .map(String)
         if (texts.length) comments.set(row.formInvitationId, texts.join(" · "))
     }
     const scores = answered.map(row => Number(row.score)).filter(score => Number.isFinite(score))

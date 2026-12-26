@@ -44,12 +44,15 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.RecruitingServices.store#Application"
                     in-map="{employmentApplicationId:employmentApplicationId, jobOpeningId:(jobOpeningId || null),
                         referredByEnumId:(referredByEnumId ?? null), referredByPartyId:(referredByPartyId ?? null),
-                        contactAllowed:(contactAllowed == 'Y' ? 'Y' : 'N'), comments:(comments ?? null), revision:(revision || null)}"/>
+                        contactAllowed:(contactAllowed === 'Y' ? 'Y' : 'N'), comments:(comments ?? null), revision:(revision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Application saved</message></if>
         </actions>
         <default-response url="."><parameter name="employmentApplicationId"/></default-response>
         <error-response url="."><parameter name="employmentApplicationId"/></error-response>
     </transition>
+    <!-- the applicant's records kept past their days (template/RecordHold.xml) -->
+    <transition-include name="holdRecords" location="component://mr-boss/template/RecordHold.xml"/>
+    <transition-include name="endRecordHold" location="component://mr-boss/template/RecordHold.xml"/>
     <!-- hemp: mr-boss:outline/ApplicantRecord#e6z1j -->
     <transition name="moveStage" method="post">
         <actions>
@@ -71,8 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{employmentApplicationId:employmentApplicationId, startDate:(startDate || null),
                         durationMinutes:(durationMinutes || null),
                         panelPartyIds:(Array.isArray(panelPartyIds) ? panelPartyIds.join(',') : (panelPartyIds || null)),
-                        formId:(formId || null), videoCall:(videoCall == 'Y'), location:(location || null), facilityId:(facilityId || null),
-                        inviteCandidate:(inviteCandidate == 'Y'), note:(note || null)}"/>
+                        formId:(formId || null), videoCall:(videoCall === 'Y'), location:(location || null), facilityId:(facilityId || null),
+                        inviteCandidate:(inviteCandidate === 'Y'), note:(note || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">Interview scheduled; the invitations are on their way</message>
             </if>
@@ -87,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#Interview"
                     in-map="{workEffortId:workEffortId, startDate:(startDate || null), durationMinutes:(durationMinutes || null),
-                        location:(hasCall == 'Y' ? null : (location ?? '')), facilityId:(facilityId ?? ''), note:(note || null)}"/>
+                        location:(hasCall === 'Y' ? null : (location ?? '')), facilityId:(facilityId ?? ''), note:(note || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">Interview changed; the attendees are being told</message>
             </if>
@@ -196,7 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Owner', app.ownerName]].filter(([, value]) => value).map(([label, value]) => ({label, value})) : []
             interviewRows = app ? app.interviews.map(interview => ({workEffortId: interview.workEffortId, employmentApplicationId: app.employmentApplicationId, whenText: interview.whenText,
                 panelText: interview.panelText, location: interview.location, facilityId: interview.facilityId || '',
-                stateText: interview.cancelled ? 'Cancelled' : (interview.roomStatus && interview.roomStatus != 'booked' ? interview.roomStatusText : ''),
+                stateText: interview.cancelled ? 'Cancelled' : (interview.roomStatus && interview.roomStatus !== 'booked' ? interview.roomStatusText : ''),
                 canChange: canEdit && !interview.cancelled, hasCall: interview.hasCall ? 'Y' : 'N',
                 canResend: canEdit && !!interview.invitationsFailed, problemText: interview.invitationProblemText || '',
                 startText: interview.startMs != null ? ec.l10n.format(new Date(interview.startMs), 'yyyy-MM-dd HH:mm') : '',
@@ -411,6 +414,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                             </button-menu>
+                            <section-include name="RecordHold" location="component://mr-boss/template/RecordHold.xml"/>
                         </container>
                     </container>
                 </container>
@@ -545,7 +549,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <!-- hemp: mr-boss:outline/ApplicantRecord#es6yv -->
                                                 <form-single name="ChangeInterview" transition="changeInterview"
                                                         map="{workEffortId:workEffortId, startDate:startText, durationMinutes:durationMinutes, hasCall:hasCall,
-                                                            facilityId:facilityId, location:(hasCall == 'Y' || facilityId ? '' : location)}">
+                                                            facilityId:facilityId, location:(hasCall === 'Y' || facilityId ? '' : location)}">
                                                     <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
                                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                     <field name="hasCall"><default-field><hidden/></default-field></field>
@@ -562,7 +566,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         </default-field>
                                                     </field>
                                                     <field name="location">
-                                                        <conditional-field condition="hasCall != 'Y'" title="Where" tooltip="Without a room"><text-line size="40"/></conditional-field>
+                                                        <conditional-field condition="hasCall !== 'Y'" title="Where" tooltip="Without a room"><text-line size="40"/></conditional-field>
                                                         <default-field><hidden/></default-field>
                                                     </field>
                                                     <field name="note"><default-field title="Note to the attendees"><text-area rows="2" cols="50"/></default-field></field>

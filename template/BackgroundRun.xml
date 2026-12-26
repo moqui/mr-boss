@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Work a person asked for that runs on in the background (mantle.record.BackgroundRunServices), on the page of its record. The page
+    reads backgroundRun with get#LatestRun after its record, which it has checked, and includes BackgroundRunBox: while it runs its
+    progress (Shared/BackgroundRun), which reads the page again when it ends; then, for who asked and for an hour, what it did or
+    why not. Someone else who opens the page reads who started it. -->
+<!-- hemp: mr-boss:outline/RecordParts -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <widgets>
+        <section name="BackgroundRunBox" condition="backgroundRun">
+            <widgets>
+                <section name="BackgroundRunning" condition="backgroundRun.running">
+                    <widgets>
+                        <container-box type="info">
+                            <box-body>
+                                <section name="BackgroundRunMine" condition="backgroundRun.isMine">
+                                    <widgets>
+                                        <dynamic-container id="BackgroundRunProgress" transition="//${appRoot}/BackgroundRun">
+                                            <parameter name="importId" from="backgroundRun.backgroundRunId"/>
+                                            <parameter name="topic" value="BackgroundRun"/>
+                                            <parameter name="runningText" from="ec.l10n.localize('Under way')"/>
+                                            <parameter name="doneText" from="ec.l10n.localize('Done; showing the result')"/>
+                                            <parameter name="failedText" from="ec.l10n.localize('Not finished; showing why')"/>
+                                        </dynamic-container>
+                                        <label text="It goes on if you leave this page; you are notified when it ends." type="p"
+                                                style="m-muted q-mb-none"/>
+                                    </widgets>
+                                    <fail-widgets>
+                                        <label text="Started by ${backgroundRun.userName}, and under way." type="p" style="q-mb-none"/>
+                                    </fail-widgets>
+                                </section>
+                            </box-body>
+                        </container-box>
+                    </widgets>
+                </section>
+                <section name="BackgroundRunFailed" condition="!backgroundRun.running &amp;&amp; backgroundRun.failed">
+                    <widgets>
+                        <container-box type="danger">
+                            <box-body>
+                                <label text="Not finished: ${backgroundRun.failureMessage || ec.l10n.localize('the server stopped before it ended')}"
+                                        type="p" style="q-mb-none"/>
+                            </box-body>
+                        </container-box>
+                    </widgets>
+                </section>
+                <section name="BackgroundRunDone" condition="!backgroundRun.running &amp;&amp; !backgroundRun.failed">
+                    <widgets>
+                        <container-box type="${backgroundRun.hasProblems ? 'warning' : 'success'}">
+                            <box-body>
+                                <section-iterate name="BackgroundRunLines" list="String(backgroundRun.resultMessage || '').split('\n')" entry="line">
+                                    <widgets><label text="${line}" type="p" style="q-mb-none" encode="true"/></widgets>
+                                </section-iterate>
+                            </box-body>
+                        </container-box>
+                    </widgets>
+                </section>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

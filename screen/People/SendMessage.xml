@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <!-- the page's application, filed on only when People admits the user to it -->
         <set field="messageRecord" from="null"/>
-        <if condition="entityName == 'mantle.humanres.employment.EmploymentApplication' &amp;&amp; recordId &amp;&amp; people?.capabilities?.recruitView">
+        <if condition="entityName === 'mantle.humanres.employment.EmploymentApplication' &amp;&amp; recordId &amp;&amp; people?.capabilities?.recruitView">
             <service-call name="mantle.humanres.RecruitingServices.get#Application" out-map="messageRecord" transaction="force-new"
                     ignore-error="true" in-map="{employmentApplicationId:recordId}"/>
             <script>ec.message.clearErrors()</script>

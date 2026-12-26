@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new" ignore-error="true" in-map="{operationWorkEffortId:workEffortId}"/>
         </if>
         <set field="found" from="!!materialsFound?.operationWorkEffortId &amp;&amp; !!status?.run"/>
-        <set field="returning" from="kind == 'return'"/>
+        <set field="returning" from="kind === 'return'"/>
         <set field="line" from="(status?.serviceLines || []).find((row) =&gt; !row.cancelled) || null"/>
         <set field="instructionRows" from="(materialsFound?.materials || []).map((row) =&gt; Object.assign({}, row, {
                 instructedQuantity: returning ? row.atVendorQuantity

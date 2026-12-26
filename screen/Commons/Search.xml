@@ -146,8 +146,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text=" · More contacts' notes matched than are listed; add words to narrow the search" type="span"
                         style="text-grey-8" condition="noteMatchesTruncated"/>
                 <section-iterate name="TypeFacets" list="typeFacets" entry="facet"><widgets>
-                    <link url="." text="${facet.label} (${facet.count})" link-type="anchor" btn-type="${facet.value == entityType ? 'primary' : 'default'}"
-                            parameter-map="{q:q, entityType:(facet.value == entityType ? '' : facet.value), mode:mode}"/>
+                    <link url="." text="${facet.label} (${facet.count})" link-type="anchor" btn-type="${facet.value === entityType ? 'primary' : 'default'}"
+                            parameter-map="{q:q, entityType:(facet.value === entityType ? '' : facet.value), mode:mode}"/>
                 </widgets></section-iterate>
             </container>
             <section name="CategoryFacetChips" condition="categoryFacets.length &gt; 0"><widgets>

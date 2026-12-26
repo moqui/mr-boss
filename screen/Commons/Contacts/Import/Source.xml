@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <if condition="fresh == 'Y'"><set field="importId" from="null"/></if>
+        <if condition="fresh === 'Y'"><set field="importId" from="null"/></if>
         <service-call name="ironstone.commons.ContactServices.get#ImportDraft" in-map="{importId:importId}" out-map="draftOut"/>
         <set field="draft" from="draftOut.draft || {}"/>
         <set field="source" from="{importId:(draftOut.found ? importId : null), presetId:(draft.chosenPresetId || ''), characterSet:(draft.characterSet || 'UTF-8')}"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box><box-header title="The file"/><box-body>
             <label type="p" text="A vCard file (.vcf) from a phone, Apple Contacts or Thunderbird, or a CSV file exported from Google Contacts, Outlook or a spreadsheet. Nothing is imported until the last step." style="m-muted"/>
             <section name="CurrentFile" condition="hasFile"><widgets>
-                <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount == 1 ? 'contact' : 'contacts'}, ${draft.fileKind == 'vcard' ? 'vCard' : 'CSV'}). Choose another file to replace it, or go on."/>
+                <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount === 1 ? 'contact' : 'contacts'}, ${draft.fileKind === 'vcard' ? 'vCard' : 'CSV'}). Choose another file to replace it, or go on."/>
             </widgets></section>
             <!-- hemp: mr-boss:outline/ContactImport#el6kc -->
             <form-single name="ImportSource" transition="saveSource" map="source">

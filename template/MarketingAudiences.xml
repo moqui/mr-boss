@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                         emailTemplateId:(emailTemplateId || null), contactListPolicyId:(contactListPolicyId || null),
                         expectedScheduleRevision:(expectedScheduleRevision || null), expectedRevision:(expectedRevision || null),
                         changeReason:(changeReason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${action == 'end' ? 'Template binding ended' : 'Template bound'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${action === 'end' ? 'Template binding ended' : 'Template bound'}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -97,9 +97,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.AudienceServices.request#Subscriptions" out-map="filed"
                     in-map="{contactListId:contactListId, partyIdList:(partyIdList ? (partyIdList instanceof Array ? partyIdList : String(partyIdList).split(',')) : []),
                         sourceEnumId:(sourceEnumId || null), evidenceDate:(evidenceDate || null), evidenceText:(evidenceText || null),
-                        accept:(accept == 'Y')}"/>
+                        accept:(accept === 'Y')}"/>
             <if condition="!ec.message.hasError()">
-                <message type="info">${filed.pendingCount} pending, ${filed.acceptedCount} accepted, ${filed.existingCount} already on the list, ${filed.refusedCount} refused${filed.suppressedCount ? ', ' + filed.suppressedCount + ' with a suppressed address' : ''}${filed.refusedCount ? ': ' + filed.results.filter(r =&gt; r.outcome == 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') : ''}</message>
+                <message type="info">${filed.pendingCount} pending, ${filed.acceptedCount} accepted, ${filed.existingCount} already on the list, ${filed.refusedCount} refused${filed.suppressedCount ? ', ' + filed.suppressedCount + ' with a suppressed address' : ''}${filed.refusedCount ? ': ' + filed.results.filter(r =&gt; r.outcome === 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') : ''}</message>
             </if>
         </actions>
         <default-response url="."/>
@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                         salesAccountPartyIdList:(selectedPartyIds ? selection : []), sourceEnumId:(sourceEnumId || null),
                         evidenceDate:(evidenceDate || null), evidenceText:(evidenceText || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="info">${filed.pendingCount} requests filed, pending confirmation; ${filed.existingCount} already on the list, ${filed.refusedCount} not filed${filed.refusedCount ? ': ' + filed.results.filter(r =&gt; r.outcome == 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') : ''}</message>
+                <message type="info">${filed.pendingCount} requests filed, pending confirmation; ${filed.existingCount} already on the list, ${filed.refusedCount} not filed${filed.refusedCount ? ': ' + filed.results.filter(r =&gt; r.outcome === 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') : ''}</message>
             </if>
         </actions>
         <default-response url="."/>
@@ -152,7 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
                         emailColumn:(emailColumn || null), phoneColumn:(phoneColumn || null), firstNameColumn:(firstNameColumn || null),
                         lastNameColumn:(lastNameColumn || null), nameColumn:(nameColumn || null), organizationColumn:(organizationColumn || null),
                         evidenceColumn:(evidenceColumn || ''), evidenceDateColumn:(evidenceDateColumn || ''), sourceEnumId:(sourceEnumId || null),
-                        evidenceDate:(evidenceDate || null), evidenceText:(evidenceText || null), accept:(accept == 'Y')}"/>
+                        evidenceDate:(evidenceDate || null), evidenceText:(evidenceText || null), accept:(accept === 'Y')}"/>
             <if condition="!ec.message.hasError()">
                 <set field="audienceImportId" from="previewed.audienceImportId"/>
                 <message type="info">${previewed.rowCount} rows: ${previewed.addCount} new contacts, ${previewed.matchCount} existing, ${previewed.excludeCount} excluded, ${previewed.skipCount} skipped${previewed.suppressedCount ? ', ' + previewed.suppressedCount + ' suppressed addresses' : ''}. Nothing is filed until you apply.</message>
@@ -161,14 +161,12 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="audienceImportId"/></default-response>
         <error-response url="."/>
     </transition>
-    <!-- ImportResults: apply the previewed import at its revision, or retry its failed rows -->
-    <transition name="applyImport" method="post">
+    <!-- ImportResults: apply the previewed import at its revision, or retry its failed rows, in the background while the page follows it -->
+    <transition name="applyImport" method="post" begin-transaction="false">
         <actions>
-            <service-call name="mantle.marketing.AudienceServices.apply#AudienceImport" out-map="applied"
-                    in-map="{audienceImportId:audienceImportId, expectedRevision:expectedRevision, retryFailed:(retryFailed == 'Y')}"/>
-            <if condition="!ec.message.hasError()">
-                <message type="info">${applied.pendingCount} pending, ${applied.acceptedCount} accepted, ${applied.existingCount} already on the list, ${applied.refusedCount} refused, ${applied.invalidCount} invalid, ${applied.skippedCount} skipped${applied.failedCount ? ', ' + applied.failedCount + ' failed: retry them' : ''}</message>
-            </if>
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'AudienceImport', parameters:{audienceImportId:audienceImportId, expectedRevision:expectedRevision,
+                        retryFailed:(retryFailed === 'Y')}}"/>
         </actions>
         <default-response url="."><parameter name="audienceImportId"/></default-response>
         <error-response url="."><parameter name="audienceImportId"/></error-response>
@@ -183,17 +181,15 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."><parameter name="audienceImportId"/></error-response>
     </transition>
-    <!-- ApplyMerge: the previewed merge with its key, a reason and an operation key made of the key (a second submit answers the first) -->
-    <transition name="mergeLists" method="post">
+    <!-- ApplyMerge: in the background, which the target's page follows: the previewed merge with its key, a reason and an operation key made of the key (a second submit answers the first) -->
+    <transition name="mergeLists" method="post" begin-transaction="false">
         <actions>
             <set field="sourceListIdList" from="sourceListIds ? (sourceListIds instanceof Array ? sourceListIds : String(sourceListIds).split(',')) : []"/>
-            <service-call name="mantle.marketing.AudienceServices.merge#Lists" out-map="merged"
-                    in-map="{contactListId:contactListId, sourceListIdList:sourceListIdList, archiveSources:(archiveSources == 'Y'),
-                        previewKey:previewKey, reasonText:(reasonText || null), operationKey:('lm-' + String(previewKey || '').substring(0, 37))}"/>
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'ListMerge', parameters:{contactListId:contactListId, sourceListIdList:sourceListIdList,
+                        archiveSources:(archiveSources === 'Y'), previewKey:previewKey, reasonText:(reasonText || null),
+                        operationKey:('lm-' + String(previewKey || '').substring(0, 37))}}"/>
             <set field="detailPath" from="sharedLinks['Audiences/ListDetail']"/>
-            <if condition="!ec.message.hasError()">
-                <message type="success">Merged: ${merged.acceptedCount} accepted, ${merged.pendingCount} pending confirmation, ${merged.existingCount} already on the list, ${merged.refusedCount} refused, ${merged.skippedCount} not carried${merged.archivedCount ? '; ' + merged.archivedCount + ' lists archived' : ''}${merged.archiveRefusals?.length ? '; not archived: ' + merged.archiveRefusals.map(r =&gt; r.contactListId + ' ' + r.reasonCode).join(', ') : ''}</message>
-            </if>
         </actions>
         <conditional-response url="${detailPath}"><condition><expression>!ec.message.hasError()</expression></condition>
             <parameter name="contactListId"/></conditional-response>

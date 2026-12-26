@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="ensureReceipt" method="post">
         <actions>
-            <if condition="sourceType == 'return'">
+            <if condition="sourceType === 'return'">
                 <then>
                     <service-call name="ironstone.warehouse.ReceiptServices.get#ReturnReceipt" out-map="opened"
                             in-map="{returnId:returnId}"/>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                             in-map="{operationKey:operationKey, orderId:partKey[0], orderPartSeqId:partKey[1] || null,
                                 facilityId:facilityId, estimatedArrivalDate:estimatedArrivalDate || null}"/>
                     <set field="shipmentId" from="ensured.result.shipmentId"/>
-                    <message type="success">${ensured.result.resultCode == 'EXISTING' ? 'Opened the open receipt'
+                    <message type="success">${ensured.result.resultCode === 'EXISTING' ? 'Opened the open receipt'
                             : 'Created receipt'} ${shipmentId} for order ${partKey[0]}</message>
                 </else>
             </if>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'receive'}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.close#ReceiptRemainder" out-map="closed"
                     in-map="{operationKey:operationKey, shipmentId:shipmentId, choice:choice, reason:reason}"/>
-            <set field="closedText" from="closed.result.resultCode == 'CLOSED' ? 'The remainder is closed'
+            <set field="closedText" from="closed.result.resultCode === 'CLOSED' ? 'The remainder is closed'
                     : 'The remainder is backordered on ' + (closed.result.backorders || []).map(row =&gt; row.shipmentId)
                         .join(', ')"/>
             <message type="success">${closedText}; receipt ${shipmentId} is ${closed.result.delivered ? 'delivered'
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'receive'}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.receive#ExpectedShipment" out-map="receivedAll"
-                    in-map="{operationKey:operationKey, shipmentId:shipmentId, confirmed:confirmed == 'Y'}"/>
+                    in-map="{operationKey:operationKey, shipmentId:shipmentId, confirmed:confirmed === 'Y'}"/>
             <message type="success">Received ${receivedAll.result.lines.length} lines as expected; receipt ${shipmentId}
                 is delivered</message>
         </actions>

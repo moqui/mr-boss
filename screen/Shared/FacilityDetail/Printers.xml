@@ -25,11 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="storeFacilityPrinter" location="component://mr-boss/template/WarehouseShipParts.xml"/>
     <transition-include name="testPrinter" location="component://mr-boss/template/WarehouseShipParts.xml"/>
     <!-- Warehouse's tab: the Manufacturing context has its own Work center tab -->
-    <condition><expression>appRoot != 'Manufacturing'</expression></condition>
+    <condition><expression>appRoot !== 'Manufacturing'</expression></condition>
     <actions>
         <!-- the facility's bindings, read when the tab renders alone too -->
         <set field="printing" from="null"/>
-        <if condition="appRoot == 'Warehouse'">
+        <if condition="appRoot === 'Warehouse'">
             <service-call name="ironstone.warehouse.ShippingServices.get#FacilityPrinters" in-map="{facilityId:facilityId}"
                     out-map="printing" transaction="force-new" ignore-error="true"/>
         </if>

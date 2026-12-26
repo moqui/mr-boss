@@ -46,10 +46,15 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <script>ec.message.clearErrors()</script>
         <set field="importFound" from="!!detail?.audienceImport"/>
+        <if condition="importFound">
+            <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                    in-map="{runKind:'AudienceImport', recordKey:audienceImportId}"/>
+        </if>
         <set field="imported" from="detail?.audienceImport || {}"/>
         <set field="counts" from="detail?.counts || {}"/>
         <set field="proposed" from="detail?.proposed || {}"/>
-        <set field="importCan" from="detail?.capabilities || {}"/>
+        <!-- nothing more is asked of an import while it is applied -->
+        <set field="importCan" from="backgroundRun?.running ? {} : (detail?.capabilities || {})"/>
         <set field="itemList" from="detail?.itemList || []"/>
         <set field="itemListCount" from="detail?.itemListCount"/>
         <set field="itemListPageIndex" from="detail?.itemListPageIndex"/>
@@ -69,14 +74,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="applyValues" from="{audienceImportId: audienceImportId, expectedRevision: imported.revision}"/>
         <set field="factsText" from="importFound ? [imported.rowCount + ' rows', proposed.add + ' new contacts', proposed.match + ' existing',
                 proposed.exclude + ' excluded', proposed.skip + ' skipped', proposed.noted ? proposed.noted + ' with a note' : null].filter(Boolean).join(' · ') : ''"/>
-        <set field="outcomeText" from="importFound &amp;&amp; imported.state != 'staged' ? [counts.pending + ' pending', counts.accepted + ' accepted',
+        <set field="outcomeText" from="importFound &amp;&amp; imported.state !== 'staged' ? [counts.pending + ' pending', counts.accepted + ' accepted',
                 counts.existing + ' already on the list', counts.refused + ' refused', counts.invalid + ' invalid', counts.skipped + ' skipped',
                 counts.failed ? counts.failed + ' failed' : null, counts.staged ? counts.staged + ' not applied' : null].filter(Boolean).join(' · ') : ''"/>
         <set field="captionText" from="importFound ? [imported.listName, imported.organizationName, 'staged ' + imported.stagedText + (imported.stagedBy ? ' by ' + imported.stagedBy : ''),
                 imported.appliedText ? 'applied ' + imported.appliedText + (imported.appliedBy ? ' by ' + imported.appliedBy : '') : null,
                 imported.purged ? 'file removed' : 'file kept until ' + imported.expireText].filter(Boolean).join(' · ') : ''"/>
         <set field="evidenceSummary" from="importFound ? [imported.sourceText, imported.evidenceDateText, imported.evidenceColumn ? 'the evidence of each row from ' + imported.evidenceColumn : null,
-                imported.acceptEvidence == 'Y' ? 'accepted with the evidence' : 'each person confirms'].filter(Boolean).join(' · ') : ''"/>
+                imported.acceptEvidence === 'Y' ? 'accepted with the evidence' : 'each person confirms'].filter(Boolean).join(' · ') : ''"/>
     </actions>
     <widgets>
         <label text="You do not read audiences in Marketing." type="p" style="m-muted" condition="!can.audienceRead"/>
@@ -220,7 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
                             <container-dialog id="ApplyImportDialog" button-text="Apply" icon="sym_o_playlist_add_check" type="primary"
                                     title="Apply import ${audienceImportId}" width="560" condition="importCan.canApply">
-                                <label text="Each row not yet applied files one subscription request, ${imported.acceptEvidence == 'Y' ? 'accepted with the evidence' : 'pending until the person confirms'}. A withdrawal after the evidence is refused; a suppressed address stays suppressed. A row that fails does not stop the others."
+                                <label text="Each row not yet applied files one subscription request, ${imported.acceptEvidence === 'Y' ? 'accepted with the evidence' : 'pending until the person confirms'}. A withdrawal after the evidence is refused; a suppressed address stays suppressed. A row that fails does not stop the others."
                                         type="p"/>
                                 <!-- hemp: mr-boss:outline/AudienceImport#eurgx -->
                                 <form-single name="ApplyImport" transition="applyImport" map="applyValues">
@@ -244,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
 
+                <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
                 <!-- 2. the mapping and the evidence again, while it is previewed -->
                 <section name="ImportMappingBox" condition="importCan.canPreview"><widgets>
                 <container-box>
@@ -297,7 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <!-- 3. the rows: the preview (ImportMatches), then the outcomes (ImportResults) -->
                 <container-box>
-                    <box-header title="${imported.state == 'staged' ? '3. Preview' : 'Results'} · ${itemListCount || 0}"/>
+                    <box-header title="${imported.state === 'staged' ? '3. Preview' : 'Results'} · ${itemListCount || 0}"/>
                     <box-toolbar>
                         <link url="." text="All" link-type="anchor" parameter-map="{audienceImportId:audienceImportId}"/>
                         <link url="." text="Errors" link-type="anchor" parameter-map="{audienceImportId:audienceImportId, outcome:'errors'}"/>

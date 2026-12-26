@@ -246,7 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{facilityId:facilityId, scanText:scanText, allowedTypes:allowedTypes, scanId:scanId}"/>
             <set field="matches" from="[]"/>
             <iterate list="resolved.matches || []" entry="match">
-                <if condition="match.identityType == 'asset'">
+                <if condition="match.identityType === 'asset'">
                     <entity-find-one entity-name="mantle.product.asset.Asset" value-field="asset" disable-authz="true">
                         <field-map field-name="assetId" from="match.id"/>
                     </entity-find-one>

@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#EmergencyContact" out-map="stored"
                     in-map="{partyId:partyId, contactPartyId:(contactPartyId || null), expectedRevision:(expectedRevision || null),
-                        firstName:firstName, lastName:lastName, relationshipName:relationshipName, phone:phone, end:(end == 'true')}"/>
+                        firstName:firstName, lastName:lastName, relationshipName:relationshipName, phone:phone, end:(end === 'true')}"/>
             <if condition="!ec.message.hasError()"><message type="success">${stored.ended ? 'Emergency contact ended' : 'Emergency contact saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></default-response>

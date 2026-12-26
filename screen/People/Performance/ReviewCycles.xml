@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{reviewCycleId:(reviewCycleId || null), organizationPartyId:(organizationPartyId || null), departmentPartyId:(departmentPartyId ?? null),
                         cycleName:(cycleName ?? null), reviewTemplateId:(reviewTemplateId || null), periodFromDate:(periodFromDate ?? null),
                         periodThruDate:(periodThruDate ?? null), selfDueDate:(selfDueDate ?? null), managerDueDate:(managerDueDate ?? null),
-                        close:(close || null), excludeOpen:(excludeOpen == 'Y' ? true : null), reason:(reason || null),
+                        close:(close || null), excludeOpen:(excludeOpen === 'Y' ? true : null), reason:(reason || null),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${close ? 'Cycle closed' : reviewCycleId ? 'Cycle saved' : 'Cycle added: preview it, then start its reviews'}</message></if>
@@ -44,17 +44,12 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="previewCycleId" from="close ? null : stored?.reviewCycleId"/></default-response>
         <error-response url="."/>
     </transition>
-    <!-- the cycle's reviews started, one per person; the people left out are named -->
+    <!-- the cycle's reviews started, one per person, in the background while the page follows it; the people left out are named -->
     <!-- hemp: mr-boss:outline/ReviewCycles#edusy -->
-    <transition name="startCycle" method="post">
+    <transition name="startCycle" method="post" begin-transaction="false">
         <actions>
-            <service-call name="mantle.humanres.ReviewServices.start#Cycle" out-map="started"
-                    in-map="{reviewCycleId:reviewCycleId, expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError() &amp;&amp; started">
-                <message type="success">${started.startedCount} reviews started</message>
-                <iterate list="started.failures" entry="failure">
-                    <message type="warning">${failure.personName}: ${failure.message}</message></iterate>
-            </if>
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'ReviewCycle', parameters:{reviewCycleId:reviewCycleId, expectedRevision:(expectedRevision || null)}}"/>
         </actions>
         <default-response url="."/>
         <error-response url="."><parameter name="previewCycleId" from="reviewCycleId"/></error-response>
@@ -65,8 +60,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#ReviewTemplate"
                     in-map="{reviewTemplateId:(reviewTemplateId || null), organizationPartyId:(organizationPartyId || null), templateName:(templateName ?? null),
-                        description:(description ?? null), selfAssessment:(selfAssessment == 'Y' ? 'Y' : 'N'), feedbackAllowed:(feedbackAllowed == 'Y' ? 'Y' : 'N'),
-                        feedbackReleased:(feedbackReleased == 'Y' ? 'Y' : 'N'), approvalRequired:(approvalRequired == 'Y' ? 'Y' : 'N'),
+                        description:(description ?? null), selfAssessment:(selfAssessment === 'Y' ? 'Y' : 'N'), feedbackAllowed:(feedbackAllowed === 'Y' ? 'Y' : 'N'),
+                        feedbackReleased:(feedbackReleased === 'Y' ? 'Y' : 'N'), approvalRequired:(approvalRequired === 'Y' ? 'Y' : 'N'),
                         selfFormId:(selfFormId ?? null), managerFormId:(managerFormId ?? null), feedbackFormId:(feedbackFormId ?? null),
                         end:(end || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${end ? 'Template ended' : 'Template saved'}</message></if>
@@ -101,8 +96,11 @@ along with this software (see the LICENSE.md file). If not, see
                 : ec.l10n.localize('No review cycle yet. Add a template under Templates first: the steps a review asks and its release.'))
                 : ec.l10n.localize('No review cycle is open.')
         ]]></script>
+        <!-- the start of one of these cycles that runs, or has just ended -->
+        <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                in-map="{runKind:'ReviewCycle', recordKeyList:cycles.map(row =&gt; row.reviewCycleId)}"/>
         <!-- the people a cycle chosen with Preview reviews now, and who has no manager to review them -->
-        <set field="previewing" from="previewCycleId ? cycles.find(row => row.reviewCycleId == previewCycleId &amp;&amp; row.canStart) || null : null"/>
+        <set field="previewing" from="previewCycleId ? cycles.find(row => row.reviewCycleId === previewCycleId &amp;&amp; row.canStart) || null : null"/>
         <if condition="previewing">
             <service-call name="mantle.humanres.ReviewServices.start#Cycle" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{reviewCycleId:previewing.reviewCycleId, preview:true}"/>
@@ -160,6 +158,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+
+        <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
 
         <!-- hemp: mr-boss:outline/ReviewCycles#ewwj7 -->
         <form-single name="FindCycles" transition="." map="findValues">

@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="The trace stopped at its depth or size limit; trace from a later step to see further." type="p"
                         style="m-muted" condition="truncated"/>
                 <label
-                        text="${unknownCount} ${unknownCount == 1 ? 'step has' : 'steps have'} unknown provenance."
+                        text="${unknownCount} ${unknownCount === 1 ? 'step has' : 'steps have'} unknown provenance."
                         type="p" condition="unknownCount"/>
                 <container-box>
                     <box-header title="Lineage"/>

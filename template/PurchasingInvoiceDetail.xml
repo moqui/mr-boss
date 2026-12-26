@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
                 the permission and the organization again -->
             <script>if (appRoot !== 'Purchasing') throw new Error('This action is not available in ' + appRoot)</script>
             <entity-find-one entity-name="mantle.account.invoice.InvoiceHold" value-field="hold" disable-authz="true"/>
-            <if condition="hold == null || hold.invoiceId != invoiceId">
+            <if condition="hold == null || hold.invoiceId !== invoiceId">
                 <return error="true" message="The hold is not on bill ${invoiceId}"/></if>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'bill', recordId:invoiceId}"/>
@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Match"/>
                                     <box-body>
-                                        <label type="p" text="${pb.matchDetail || (pb.matchText == 'Not matched'
+                                        <label type="p" text="${pb.matchDetail || (pb.matchText === 'Not matched'
                                                 ? 'Not matched yet: a match operator matches it to its order lines and receipts.'
                                                 : pb.matchText)}"/>
                                         <section name="PurchasingBillExceptions" condition="pb.exceptionRows.length">
@@ -280,7 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="Description">
                                             <display/>
                                             <label text="${productText}" type="div" style="text-caption m-muted"
-                                                    condition="productText &amp;&amp; productText != description"/>
+                                                    condition="productText &amp;&amp; productText !== description"/>
                                         </default-field>
                                     </field>
                                     <field name="quantityText" align="right">

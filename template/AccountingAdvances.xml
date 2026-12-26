@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
-        <section name="EmployeeAdvances" condition="view == 'advances'">
+        <section name="EmployeeAdvances" condition="view === 'advances'">
             <widgets>
                 <container-box>
                     <box-header title="Employee advances"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     button-text="Apply"
                                                     title="Apply advance ${employeeAdvanceId} to a claim"
                                                     width="560"
-                                                    condition="canPay &amp;&amp; stage == 'outstanding' &amp;&amp; applicableClaims?.length">
+                                                    condition="canPay &amp;&amp; stage === 'outstanding' &amp;&amp; applicableClaims?.length">
                                                 <form-single name="ApplyAdvance_${employeeAdvanceId}" transition="applyAdvance">
                                                     <field name="organizationPartyId" from="organizationPartyId">
                                                         <default-field title="">

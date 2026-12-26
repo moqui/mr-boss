@@ -100,13 +100,13 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
                             <status-chip text="${tp.stateText}"
-                                color="${tp.state == 'current' ? 'positive' : tp.state == 'draft' ? 'secondary' : tp.state == 'scheduled' ? 'primary' : 'grey'}"
+                                color="${tp.state === 'current' ? 'positive' : tp.state === 'draft' ? 'secondary' : tp.state === 'scheduled' ? 'primary' : 'grey'}"
                                 size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-gutter-xs m-record-actions">
                         <container-dialog id="TemplateAddLine" button-text="Add line" icon="sym_o_add" width="640"
-                                type="${primaryAction == 'addLine' ? 'primary' : 'default'}" title="Add a line to template ${orderId}" condition="tp.canEdit">
+                                type="${primaryAction === 'addLine' ? 'primary' : 'default'}" title="Add a line to template ${orderId}" condition="tp.canEdit">
                             <!-- hemp: mr-boss:outline/QuoteTemplates#ezfry -->
                             <form-single name="TemplateAddLineForm" transition="salesStoreLine" map="lineDefaults">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                         <container-dialog id="TemplatePublish" button-text="Publish" icon="sym_o_publish" width="520" type="primary"
-                                title="Publish template ${orderId}" condition="primaryAction == 'publish'">
+                                title="Publish template ${orderId}" condition="primaryAction === 'publish'">
                             <!-- hemp: mr-boss:outline/QuoteTemplates#evq9f -->
                             <form-single name="TemplatePublishForm" transition="salesPublishTemplate" map="stateActions">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
@@ -152,11 +152,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     text="Quotes already made from a template keep their lines and terms when it is replaced."/>
                         </container-dialog>
                         <container-dialog id="TemplateNewQuote" button-text="New quote" icon="sym_o_request_quote" width="760"
-                                type="${primaryAction == 'quote' ? 'primary' : 'default'}" title="New quote from ${tp.orderName}" condition="tp.canQuote">
+                                type="${primaryAction === 'quote' ? 'primary' : 'default'}" title="New quote from ${tp.orderName}" condition="tp.canQuote">
                             <section-include name="NewQuoteForm" location="component://mr-boss/template/SalesQuoteForms.xml"/>
                         </container-dialog>
                         <link url="salesSucceedTemplate" link-type="hidden-form" text="Start successor" icon="sym_o_difference"
-                                btn-type="${primaryAction == 'succeed' ? 'primary' : 'default'}" condition="tp.canSucceed" parameter-map="{orderId:orderId}"
+                                btn-type="${primaryAction === 'succeed' ? 'primary' : 'default'}" condition="tp.canSucceed" parameter-map="{orderId:orderId}"
                                 confirmation="Start a draft successor of ${tp.orderName}? It replaces this template once you publish it."/>
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="TemplateAddShipping" button-text="Add shipping charge" icon="sym_o_local_shipping"
@@ -185,19 +185,19 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                 </form-single>
                             </container-dialog>
-                            <container-dialog id="TemplateEnd" button-text="${tp.state == 'draft' ? 'Set aside' : 'End'}" icon="sym_o_event_busy"
-                                    width="520" title="${tp.state == 'draft' ? 'Set aside' : 'End'} template ${orderId}" condition="tp.canEnd">
+                            <container-dialog id="TemplateEnd" button-text="${tp.state === 'draft' ? 'Set aside' : 'End'}" icon="sym_o_event_busy"
+                                    width="520" title="${tp.state === 'draft' ? 'Set aside' : 'End'} template ${orderId}" condition="tp.canEnd">
                                 <!-- hemp: mr-boss:outline/QuoteTemplates#evq9f -->
                                 <form-single name="TemplateEndForm" transition="salesEndTemplate" map="stateActions">
                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
                                     <field name="thruDate">
-                                        <conditional-field title="Ends on" tooltip="Now when empty" condition="tp.state != 'draft'"><date-time type="date"/></conditional-field>
+                                        <conditional-field title="Ends on" tooltip="Now when empty" condition="tp.state !== 'draft'"><date-time type="date"/></conditional-field>
                                         <default-field><ignored/></default-field>
                                     </field>
                                     <field name="submitButton">
-                                        <default-field title="${tp.state == 'draft' ? 'Set aside' : 'End'}">
-                                            <submit type="danger" confirmation="${tp.state == 'draft' ? 'Set aside the draft template ' + orderId + '? It is never published.' : 'End template ' + orderId + '? No quote starts from it after that; quotes made from it keep their terms.'}"/>
+                                        <default-field title="${tp.state === 'draft' ? 'Set aside' : 'End'}">
+                                            <submit type="danger" confirmation="${tp.state === 'draft' ? 'Set aside the draft template ' + orderId + '? It is never published.' : 'End template ' + orderId + '? No quote starts from it after that; quotes made from it keep their terms.'}"/>
                                         </default-field>
                                     </field>
                                 </form-single>
@@ -208,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </button-menu>
                     </container>
                 </container>
-                <label type="p" style="text-caption m-muted" condition="tp.state != 'draft' &amp;&amp; tp.canManage"
+                <label type="p" style="text-caption m-muted" condition="tp.state !== 'draft' &amp;&amp; tp.canManage"
                         text="A published template is not changed: start its successor, change that and publish it to replace this one."/>
                 <container-row>
                     <row-col md="5">

@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.DevelopmentServices.enroll#Training" out-map="enrolled"
                     in-map="{workEffortId:workEffortId, partyId:(partyId || null), reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${enrolled.statusId == 'PtsRequested' ? 'Place asked for: it waits for approval' : 'Enrolled'}</message></if>
+                <message type="success">${enrolled.statusId === 'PtsRequested' ? 'Place asked for: it waits for approval' : 'Enrolled'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.DevelopmentServices.mark#TrainingAttendance"
                     in-map="{personTrainingId:personTrainingId, attended:(attended || 'N'), attendedHours:(attendedHours || null),
                         expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${attended == 'Y' ? 'Marked attended' : 'Marked absent'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${attended === 'Y' ? 'Marked attended' : 'Marked absent'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{personTrainingId:personTrainingId, outcome:(outcome || null), score:(score || null), evidence:(evidence || null),
                         values:Object.assign({}, ec.web.parameters)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; completed">
-                <message type="success">${completed.resultEnumId == 'TrrPassed' ? 'Passed: the training is completed' : 'Failed: the result is kept, and another attempt may follow'}</message></if>
+                <message type="success">${completed.resultEnumId === 'TrrPassed' ? 'Passed: the training is completed' : 'Failed: the result is kept, and another attempt may follow'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/><parameter name="assessId" from="personTrainingId"/></error-response>
@@ -125,17 +125,17 @@ along with this software (see the LICENSE.md file). If not, see
             placeColors = {PtsRequested: 'warning', PtsEnrolled: 'primary', PtsCompleted: 'positive', PtsRefused: 'negative',
                 PtsWithdrawn: 'grey-8', PtsCancelled: 'grey-8'}
             headerCaption = training ? [training.organizationName, training.whenText, training.location,
-                training.roomStatus && training.roomStatus != 'booked' ? training.roomStatusText : '',
+                training.roomStatus && training.roomStatus !== 'booked' ? training.roomStatusText : '',
                 training.trainerName ? 'Trainer ' + training.trainerName : ''].filter(Boolean).join(' · ') : ''
             sessionValues = training ? {workEffortId: training.workEffortId, expectedRevision: training.revision,
                 startDate: training.startText, endDate: training.endText, facilityId: training.facilityId || '',
                 location: training.facilityId ? '' : training.location, description: training.description,
                 trainerPartyId: training.trainerPartyId, capacity: training.capacity, assessmentFormId: training.assessmentFormId} : {}
-            assessing = assessId ? enrollmentRows.find(row => row.personTrainingId == assessId && row.canAssess) || null : null
+            assessing = assessId ? enrollmentRows.find(row => row.personTrainingId === assessId && row.canAssess) || null : null
             assessFormName = assessing && training?.assessmentFormId ? 'DbForm#' + training.assessmentFormId : 'AssessmentNone'
             // development and the trainer read every place; an approver the one they decide; the person their own
             placesTitle = found?.isDevelop || found?.isTrainer ? 'Enrollment'
-                : enrollmentRows.some(row => row.partyId != people?.partyId) ? ec.l10n.localize('Place to decide') : ec.l10n.localize('Your place')
+                : enrollmentRows.some(row => row.partyId !== (people?.partyId ?? null)) ? ec.l10n.localize('Place to decide') : ec.l10n.localize('Your place')
             primaryRequest = !!found?.canRequest
             primaryEnroll = !primaryRequest && !!found?.canEnrollOthers
             trainingUrl = sharedLinks?.['Development/Training'] || null

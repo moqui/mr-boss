@@ -68,9 +68,13 @@ feature("AudienceImport renders an import's header, evidence, counts and rows wi
                 .disableAuthz()
                 .one()
         )
+        // someone else's run of it, in the background
+        const run = system(() => lib.waitingRun("AudienceImport", ids.fairImportId, users.admin))
+        const detail = asUser(users.audience, () => page("Audiences/AudienceImport", {audienceImportId: ids.fairImportId}))
+        system(() => run.delete())
         return {
             expireDays: (ec.user.timestampMillis(loaded.expireDate) - Date.now()) / 86400000,
-            detail: asUser(users.audience, () => page("Audiences/AudienceImport", {audienceImportId: ids.fairImportId}))
+            detail
         }
     },
     then({expireDays, detail}) {
@@ -88,6 +92,7 @@ feature("AudienceImport renders an import's header, evidence, counts and rows wi
         // a completed import offers no apply, and the demo's file is not staged: no error rows' download
         !detail.output.includes("Apply 2 rows")
         !detail.output.includes("Download error rows")
+        detail.output.includes(", and under way.") && !detail.output.includes("BackgroundRunProgress")
     }
 })
 

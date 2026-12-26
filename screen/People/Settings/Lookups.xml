@@ -30,8 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Lookup"
                     in-map="{enumTypeId:enumTypeId, enumId:(enumId || null), description:(description ?? null), enumCode:(enumCode ?? null),
-                        sequenceNum:(sequenceNum ?? null), end:(endValue == 'Y'), expectedRevision:(expectedRevision || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${endValue == 'Y' ? 'Value ended' : 'Value saved'}</message></if>
+                        sequenceNum:(sequenceNum ?? null), end:(endValue === 'Y'), expectedRevision:(expectedRevision || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${endValue === 'Y' ? 'Value ended' : 'Value saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="enumTypeId"/></default-response>
         <error-response url="."><parameter name="enumTypeId"/></error-response>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="people.capabilities"/>
         <if condition="can.configure">
             <service-call name="mantle.humanres.PeopleServices.find#Lookups" out-map="found" transaction="force-new" ignore-error="true"
-                    in-map="{enumTypeId:(enumTypeId || 'TerminationReason'), includeEnded:(includeEnded == 'Y')}"/>
+                    in-map="{enumTypeId:(enumTypeId || 'TerminationReason'), includeEnded:(includeEnded === 'Y')}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="lookupFound" from="!!found?.families"/>

@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
                         in-map="{requestId:requestId}" transaction="force-new" ignore-error="true"/>
                 <script>ec.message.clearErrors()</script>
                 <set field="caseTemplateValues" from="(caseTemplateOut?.values || []).map((row) =&gt; Object.assign({}, row,
-                        {audienceColor: row.audienceEnumId == 'RecExternal' ? 'positive' : 'warning'}))"/>
+                        {audienceColor: row.audienceEnumId === 'RecExternal' ? 'positive' : 'warning'}))"/>
             </actions>
             <widgets>
                 <section name="CaseTemplateValueBox" condition="caseTemplateOut?.formResponseId">

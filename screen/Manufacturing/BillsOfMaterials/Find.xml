@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.BomServices.import#BomCsv"
                     in-map="{organizationPartyId:organizationPartyId, contentFile:contentFile, csvText:csvText,
-                        preview:preview == 'true', changeReason:changeReason}"
+                        preview:preview === 'true', changeReason:changeReason}"
                     out-map="imported"/>
             <!-- each version's outcome by name: ready or imported, skipped (a kit) and failed with its rows' messages -->
             <script><![CDATA[

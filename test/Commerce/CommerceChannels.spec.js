@@ -29,11 +29,20 @@ feature(
                         importText: JSON.stringify({orders}),
                         fileName: "marketplace.json"
                     })
-                    const committed = invoke(I + "commit#ChannelImport", {
-                        systemMessageId: prepared.batch.systemMessageId,
+                    // the page's commit answers at once; the batch is committed in the background, as the operator
+                    const systemMessageId = prepared.batch.systemMessageId
+                    const asked = page("Integrations/ChannelImport/commit", {
+                        systemMessageId,
                         digest: prepared.batch.digest,
                         reason: "Spec import"
                     })
+                    ec.factory.waitWorkerPoolEmpty(600)
+                    const {backgroundRun} = invoke("mantle.record.BackgroundRunServices.get#LatestRun", {
+                        runKind: "ChannelImport",
+                        recordKey: systemMessageId
+                    })
+                    const state = page("BackgroundRun/state", {importId: backgroundRun.backgroundRunId})
+                    const committed = invoke(I + "get#ChannelImport", {systemMessageId})
                     const outcome = Object.fromEntries(Array.from(committed.rows).map(row => [row.rowKey, row]))
                     const failedId = outcome["BOSS-CC-2"]?.systemMessageId
                     const pages = {
@@ -43,12 +52,14 @@ feature(
                         }),
                         batch: page("Integrations/ChannelImport", {systemMessageId: prepared.batch.systemMessageId})
                     }
-                    return {prepared, outcome, pages}
+                    return {prepared, asked, state, outcome, pages}
                 },
                 false
             )
         },
-        then({prepared, outcome, pages}) {
+        then({prepared, asked, state, outcome, pages}) {
+            asked.status == 302 && asked.errors.length == 0
+            JSON.parse(state.output).finished && !JSON.parse(state.output).failed
             Array.from(prepared.rows)
                 .map(row => row.outcome)
                 .join() == "new,error"
@@ -62,6 +73,8 @@ feature(
             !pages.detail.output.includes("sharedSecret")
             pages.batch.errors.length == 0
             pages.batch.output.includes("Spec import")
+            // what the run did, for who asked for it
+            pages.batch.output.includes("committed: ") && !pages.batch.output.includes("BackgroundRunProgress")
         }
     }
 )

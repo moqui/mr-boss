@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="approveBill" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.approve#Payable" in-map="context" out-map="approved"/>
-            <set field="approvedText" from="approved.isSelfApproved == 'Y' ? 'approved (self-approved)' : 'approved'"/>
+            <set field="approvedText" from="approved.isSelfApproved === 'Y' ? 'approved (self-approved)' : 'approved'"/>
             <message type="success">Bill ${invoiceId} ${approvedText}</message>
         </actions>
         <default-response url="."/>

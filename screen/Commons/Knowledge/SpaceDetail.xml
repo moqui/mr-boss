@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                             </form-single>
                         </widgets><fail-widgets>
-                            <label type="p" text="${space.restrictView == 'Y' ? 'Only its members read this space' : 'Everyone reads this space'}; ${space.restrictUpdate == 'Y' ? 'members who may edit write in it' : 'everyone who reads it may edit'}." style="text-body2"/>
+                            <label type="p" text="${space.restrictView === 'Y' ? 'Only its members read this space' : 'Everyone reads this space'}; ${space.restrictUpdate === 'Y' ? 'members who may edit write in it' : 'everyone who reads it may edit'}." style="text-body2"/>
                             <label type="p" text="Public page URL: ${space.publicPageUrl}" condition="space.publicPageUrl" style="text-body2"/>
                             <label type="p" text="An administrator of the space changes its settings." style="text-caption m-muted"/>
                         </fail-widgets></section>
@@ -144,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Storage"/><box-body>
                         <label type="p" text="${space.storageText}" style="text-body2 q-mb-xs"/>
                         <label type="p" text="Branch ${space.branch}${space.headCommit ? ' · newest commit ' + space.headCommit : ''}${space.headNote ? ': ' + space.headNote : ''}"
-                                condition="space.storage == 'git'" style="text-caption m-muted q-mb-xs"/>
+                                condition="space.storage === 'git'" style="text-caption m-muted q-mb-xs"/>
                         <label type="p" text="Fetched from ${space.remoteUrl}" condition="space.remoteUrl" style="text-caption m-muted q-mb-xs"/>
                         <label type="p" text="Where a space keeps its pages is chosen when it is made. Clone it to keep a copy elsewhere." style="text-caption m-muted"/>
                     </box-body></container-box>

@@ -103,8 +103,8 @@ along with this software (see the LICENSE.md file). If not, see
                 paths: (mr.conflictPathList || []).join(', ')}) : (mr.mergeableLabel || L('Not checked yet')) + (mr.mergeableEnumId === 'GmaMergeable' ? ff : '')
             approvalsColor = detail.requiredApprovals && detail.approvalCount < detail.requiredApprovals ? 'warning' : 'positive'
             threadsText = detail.threadCounts.total ? ec.resource.expand('${open} open and ${resolved} resolved review threads', '', detail.threadCounts) : ''
-            summaryText = [detail.aheadBy != null ? detail.aheadBy + ' ' + (detail.aheadBy == 1 ? L('commit') : L('commits')) : '',
-                detail.fileCount != null ? detail.fileCount + ' ' + (detail.fileCount == 1 ? L('file') : L('files')) : '',
+            summaryText = [detail.aheadBy != null ? detail.aheadBy + ' ' + (detail.aheadBy === 1 ? L('commit') : L('commits')) : '',
+                detail.fileCount != null ? detail.fileCount + ' ' + (detail.fileCount === 1 ? L('file') : L('files')) : '',
                 detail.insertions != null ? '+' + detail.insertions + ' −' + detail.deletions : '', detail.behindBy ? detail.behindBy + ' ' + L('behind') + ' ' + mr.targetRef : '']
                     .filter((part) => part).join(' · ')
         ]]></script>
@@ -124,15 +124,15 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body></container-box>
 
                     <!-- ===== the merge box ===== -->
-                    <container-box><box-header title="${mr.isOpen ? 'Merge' : mr.statusId == 'GmrMerged' ? 'Merged' : 'Closed'}"/><box-body>
-                        <section name="MergedInfo" condition="mr.statusId == 'GmrMerged'"><widgets>
+                    <container-box><box-header title="${mr.isOpen ? 'Merge' : mr.statusId === 'GmrMerged' ? 'Merged' : 'Closed'}"/><box-body>
+                        <section name="MergedInfo" condition="mr.statusId === 'GmrMerged'"><widgets>
                             <container style="row items-center q-gutter-x-sm">
                                 <label text="Merged into ${mr.targetRef}${mr.mergedByName ? ' by ' + mr.mergedByName : ''} ${mr.mergedText}" type="span"/>
                                 <link url="../../CommitDetail" text="${mr.mergeCommitShortId}" link-type="anchor" style="text-mono"
                                         parameter-map="{repositoryId:mr.repositoryId, commitId:mr.mergeCommitId}" condition="mr.mergeCommitId"/>
                             </container>
                         </widgets></section>
-                        <section name="ClosedInfo" condition="mr.statusId == 'GmrClosed'"><widgets>
+                        <section name="ClosedInfo" condition="mr.statusId === 'GmrClosed'"><widgets>
                             <label text="Closed without merging ${mr.closedText}. Its author or a maintainer may reopen it from the More menu." type="p" style="q-mb-none"/>
                         </widgets></section>
                         <section name="OpenClient" condition="mr.isOpen &amp;&amp; clientUser"><widgets>

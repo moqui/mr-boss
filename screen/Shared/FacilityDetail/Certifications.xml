@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Certifications"
         default-menu-index="5">
     <parameter name="facilityId"/>
-    <condition><expression>appRoot == 'Maintenance'</expression></condition>
+    <condition><expression>appRoot === 'Maintenance'</expression></condition>
     <actions>
         <!-- FacilityDetail's actions read the facility when it renders with the tab -->
         <if condition="detail == null">

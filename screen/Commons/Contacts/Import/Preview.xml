@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <column><field-ref name="actionLabel"/></column>
                     </columns>
                 </form-list>
-                <label type="p" text="The first ${previewRows.length} rows are shown." style="text-caption m-muted q-pa-sm" condition="moreRows == true"/>
+                <label type="p" text="The first ${previewRows.length} rows are shown." style="text-caption m-muted q-pa-sm" condition="moreRows === true"/>
             </box-body-nopad></container-box>
         </widgets></section>
     </widgets>

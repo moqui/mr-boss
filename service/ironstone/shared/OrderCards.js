@@ -10,6 +10,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const {attempt} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderDialogs.js")
 const {appOf} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderPageApps.js")
 const {textOrNull: text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {addressOf, policyOrigin, WEB} = ec.resource.script("component://mr-mantle/service/mantle/other/WebAddress.js")
 const L = message => ec.l10n.localize(message)
 const S = "mantle.order.SalesOrderServices."
 const C = "mantle.account.CardEntryServices."
@@ -17,11 +18,14 @@ const C = "mantle.account.CardEntryServices."
 const rootOf = url => String(url || "").replace(/\/+$/, "")
 // The address the user has this server open at, and one of this screen's own.
 const siteUrl = () => rootOf(ec.web.getWebappRootUrl(true, null))
-const pathOf = name => "/" + sri.buildUrl(name).path.replace(/^(https?:\/\/[^/]+)?\/*/, "")
+function pathOf(name) {
+    const {path} = sri.buildUrl(name)
+    return "/" + (addressOf(path, WEB)?.tail ?? path).replace(/^\/+/, "")
+}
 // One of this screen's addresses for a page's policy: where the browser has this server open, which the conf may not name (a second name,
 // a port), beside the conf's own for a proxy that gives this server another.
 const own = name =>
-    [/^https?:\/\/[a-z0-9.-]+(:\d+)?(?=\/)/i.exec(ec.web.requestUrl)?.[0], siteUrl()]
+    [policyOrigin(ec.web.requestUrl, WEB), siteUrl()]
         .filter((site, at, sites) => site && sites.indexOf(site) === at)
         .map(site => site + pathOf(name))
         .join(" ")
@@ -78,8 +82,6 @@ const hidden = fields =>
         .filter(([, value]) => value != null)
         .map(([name, value]) => `<input type="hidden" name="${html(name)}" value="${html(value)}">`)
         .join("")
-// An address that may stand in the policy: a site of the gateway, over https.
-const isSite = host => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(String(host))
 // The system's own colors and fonts: the page has nothing of the theme, whose files would be let in with it.
 const style = `:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}body{margin:0 auto;padding:16px;max-width:30rem}
 h1{font-size:1.25rem;font-weight:600;margin:0 0 .5rem}button{font:inherit;padding:.5rem 1rem;margin:.25rem .5rem .25rem 0}
@@ -125,8 +127,9 @@ const titleOf = out => L("New card") + ": " + out.cardOwnerName
 // The gateway's own page, which the window is sent to with what the gateway asks for; the script presses the button.
 function sendToGateway(entryId, out) {
     const url = String(out.pageUrl)
-    const site = /^https:\/\/[^/?#]+/i.exec(url)?.[0]
-    if (!isSite(site)) throw new Error("The card page of " + out.gatewayName + " has no https address")
+    // what may stand in the policy: a site of the gateway, over https
+    const site = policyOrigin(url)
+    if (!site) throw new Error("The card page of " + out.gatewayName + " has no https address")
     send({
         title: titleOf(out),
         body: `<form id="card-go" method="post" action="${html(url)}">${hidden(out.pageFields)}<button>${html(
@@ -158,8 +161,8 @@ function sendTestPage(entryId, p, out) {
 // The gateway's fields, by its script (fieldsName of OrderCardWindow.js). The page is made anew for another try, with what the gateway
 // gives for one.
 function sendFields(entryId, out) {
-    const sites = Array.from(out.hosts || [])
-    if (!sites.every(isSite)) throw new Error("The card fields of " + out.gatewayName + " have no https address")
+    const sites = Array.from(out.hosts || []).map(host => policyOrigin(host))
+    if (!sites.every(Boolean)) throw new Error("The card fields of " + out.gatewayName + " have no https address")
     const test = out.fieldsName === "test"
     const choices = testCards().concat([
         ["refused", L("A card that is refused")],

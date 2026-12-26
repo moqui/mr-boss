@@ -75,8 +75,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="useForQueue" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate"
-                    in-map="{formId:formId, requestCategoryId:requestCategoryId, useForQueue:(useForQueue != 'N')}"/>
-            <message type="success">${useForQueue == 'N' ? 'The queue no longer uses the template' : 'New cases of the queue use the template from now'}</message>
+                    in-map="{formId:formId, requestCategoryId:requestCategoryId, useForQueue:(useForQueue !== 'N')}"/>
+            <message type="success">${useForQueue === 'N' ? 'The queue no longer uses the template' : 'New cases of the queue use the template from now'}</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="formId"/></default-response>
         <error-response url="."/>
@@ -151,12 +151,12 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="tpl" from="templateOut?.template || null"/>
-        <set field="editing" from="!!(formId &amp;&amp; tpl &amp;&amp; tpl.organizationPartyId == orgId)"/>
+        <set field="editing" from="!!(formId &amp;&amp; tpl &amp;&amp; tpl.organizationPartyId === orgId)"/>
         <set field="tplFields" from="editing ? tpl.editFields || [] : []"/>
         <set field="tplConditions" from="editing ? tpl.conditions || [] : []"/>
         <set field="tplProblems" from="editing ? tpl.problems || [] : []"/>
         <set field="fieldOptions" from="tplFields.map((row) =&gt; ({value: row.fieldName, label: row.title + (row.draft ? ' (draft)' : '')}))"/>
-        <set field="customerFields" from="tplFields.filter((row) =&gt; row.audienceEnumId == 'RecExternal')"/>
+        <set field="customerFields" from="tplFields.filter((row) =&gt; row.audienceEnumId === 'RecExternal')"/>
         <set field="internalCount" from="tplFields.length - customerFields.length"/>
         <!-- the condition rows (F71): each condition, then a blank one to add -->
         <set field="conditionRows" from="tplConditions.map((row) =&gt; Object.assign({}, row, {formId: formId, saveLabel: 'Save'}))
@@ -166,9 +166,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="newField" from="{formId: formId, fieldTypeEnumId: 'DBFFT_text-line', audienceEnumId: 'RecExternal', isRequired: 'N'}"/>
         <!-- TemplatePreview: the agent's form with its drafts (its db-form-include-drafts), the sample values and their check for
             both audiences -->
-        <set field="previewValues" from="editing &amp;&amp; preview == 'Y' ? Object.fromEntries(tplFields.filter((row) =&gt;
+        <set field="previewValues" from="editing &amp;&amp; preview === 'Y' ? Object.fromEntries(tplFields.filter((row) =&gt;
                 ec.web.parameters[row.fieldName] != null).map((row) =&gt; [row.fieldName, ec.web.parameters[row.fieldName]])) : {}"/>
-        <if condition="editing &amp;&amp; preview == 'Y'">
+        <if condition="editing &amp;&amp; preview === 'Y'">
             <service-call name="mantle.request.SupportCaseServices.validate#CaseTemplate" out-map="checked" transaction="force-new"
                     ignore-error="true" in-map="{formId:formId, values:previewValues}"/>
             <script>ec.message.clearErrors()</script>

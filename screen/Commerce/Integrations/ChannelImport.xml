@@ -17,8 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     format (CSV, one row per order line; JSON, as the API takes it) and the file, read and kept as a staged batch
     (mantle.product.StoreChannelServices prepare#ChannelImport; no order is made). ImportPreview: each order's predicted
     outcome (a new order, a duplicate of one received before, a conflict and what differs, or the finding it will fail
-    with; get#ChannelImport). ImportCommit: the batch as previewed (its digest) committed with a reason (commit#ChannelImport:
-    each order its own message and transaction, a failing one not stopping the rest; committing again answers the outcome).
+    with; get#ChannelImport). ImportCommit: the batch as previewed (its digest) committed with a reason (commit#ChannelImport, in the
+    background, BackgroundRunServices.start#Run, while the page follows it: each order its own message and transaction, a failing one not stopping the rest; committing again answers the outcome).
     ImportResult: each order's outcome, order and error; failed ones are retried from IntegrationDetail. Admin §11 registers
     this wizard as an import target when Admin is built (impl-commerce §7). -->
 <!-- hemp: mr-boss:outline/StoreIntegrations -->
@@ -41,11 +41,10 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="systemMessageRemoteId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/StoreIntegrations#epc4q -->
-    <transition name="commit" method="post">
+    <transition name="commit" method="post" begin-transaction="false">
         <actions>
-            <service-call name="mantle.product.StoreChannelServices.commit#ChannelImport" out-map="committed"
-                    in-map="{systemMessageId:systemMessageId, digest:digest, reason:reason}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${committed.message}</message></if>
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'ChannelImport', parameters:{systemMessageId:systemMessageId, digest:digest, reason:reason}}"/>
         </actions>
         <default-response url="."><parameter name="systemMessageId"/></default-response>
         <error-response url="."><parameter name="systemMessageId"/></error-response>
@@ -67,6 +66,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="failure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
         <script>ec.message.clearErrors()</script>
         <set field="batch" from="found?.batch || null"/>
+        <if condition="batch">
+            <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
+                    in-map="{runKind:'ChannelImport', recordKey:batch.systemMessageId}"/>
+        </if>
         <set field="rows" from="found?.rows || []"/>
         <set field="countsText" from="found?.countsText || ''"/>
         <set field="bindingOptions" from="(integrationsFound?.integrations || []).map((row) =&gt; ({value: row.systemMessageRemoteId, label: row.description + ' · ' + row.storeName}))"/>
@@ -124,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <section name="ImportBatch" condition="batch">
             <widgets>
+                <section-include name="BackgroundRunBox" location="component://mr-boss/template/BackgroundRun.xml"/>
                 <container style="m-record-header q-mb-md">
                     <label text="Batch ${batch.systemMessageId}: ${batch.fileName || 'import'}" type="h6"/>
                     <label type="div" style="m-muted"
@@ -140,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="outcomeText">
                                 <default-field title="Outcome">
                                     <label text="${outcomeText}" type="span"
-                                            style="${outcome == 'error' || outcome == 'failed' ? 'text-negative' : outcome == 'conflict' ? 'text-warning' : ''}"/>
+                                            style="${outcome === 'error' || outcome === 'failed' ? 'text-negative' : outcome === 'conflict' ? 'text-warning' : ''}"/>
                                 </default-field>
                             </field>
                             <field name="orderId">
@@ -158,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </box-body-nopad>
                 </container-box>
-                <section name="CommitStep" condition="batch.staged"><widgets>
+                <section name="CommitStep" condition="batch.staged &amp;&amp; !backgroundRun?.running"><widgets>
                     <container-box>
                         <box-header title="3. Commit"/>
                         <box-body>
@@ -176,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </box-body>
                     </container-box>
                 </widgets></section>
-                <section name="RetryHint" condition="!batch.staged"><widgets>
+                <section name="RetryHint" condition="!batch.staged &amp;&amp; !backgroundRun?.running"><widgets>
                     <container>
                         <link url="${sharedLinks['Integrations/IntegrationDetail']}" text="Open the integration to retry failed orders" link-type="anchor"
                                 parameter-map="{systemMessageRemoteId:batch.systemMessageRemoteId, state:'failed'}"/>

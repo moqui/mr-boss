@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CaseAnswers#e8eo0 -->
     <transition name="draftReply" method="post">
         <actions>
-            <if condition="entityName != 'mantle.request.Request'"><return error="true" message="Open a case to draft a reply on it"/></if>
+            <if condition="entityName !== 'mantle.request.Request'"><return error="true" message="Open a case to draft a reply on it"/></if>
             <service-call name="ironstone.customerservice.ReplyServices.draft#CaseReply" out-map="drafted"
                     in-map="{appRoot:appRoot, requestId:recordId, replyText:replyText}"/>
             <if condition="!ec.message.hasError()">
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="entityName"/><parameter name="recordId"/></error-response>
     </transition>
     <actions>
-        <set field="replyRecord" from="entityName == 'mantle.request.Request' &amp;&amp; recordId ? recordId : null"/>
+        <set field="replyRecord" from="entityName === 'mantle.request.Request' &amp;&amp; recordId ? recordId : null"/>
         <set field="replyValues" from="{entityName:entityName, recordId:replyRecord, replyText:''}"/>
         <set field="composeUrl" from="replyRecord &amp;&amp; emailMessageId ? '/qapps/Comms/Inbox/Compose?emailMessageId=' + encodeURIComponent(emailMessageId)
                 + '&amp;recordEntity=mantle.request.Request&amp;recordId=' + encodeURIComponent(replyRecord) : null"/>

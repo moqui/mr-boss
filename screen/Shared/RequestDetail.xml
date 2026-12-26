@@ -353,7 +353,7 @@ along with this software (see the LICENSE.md file). If not, see
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show template/InsightsRecord.xml: the record as the admitted datasets the viewer reads
         show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
         <script><![CDATA[
             projects = appRoot === 'Projects'
@@ -648,10 +648,10 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="SalesQuoteRequest" location="component://mr-boss/template/SalesQuoteRequestDetail.xml"/>
         <!-- People (impl-people P21): the confidential case, opted out of AI as a whole (PE-21; the opt-out is on this section, since a
             section-include does not carry the included section's) -->
-        <section name="PeopleCaseConfidential" condition="appRoot == 'People'" ai-opt-out="true"><widgets>
+        <section name="PeopleCaseConfidential" condition="appRoot === 'People'" ai-opt-out="true"><widgets>
             <section-include name="PeopleCase" location="component://mr-boss/template/PeopleCaseDetail.xml"/>
         </widgets></section>
-        <section name="RequestNotFound" condition="!recordFound &amp;&amp; appRoot != 'Warehouse' &amp;&amp; appRoot != 'Purchasing' &amp;&amp; appRoot != 'CustomerService' &amp;&amp; appRoot != 'Commerce' &amp;&amp; appRoot != 'People' &amp;&amp; appRoot != 'Sales' &amp;&amp; !mfgRequest &amp;&amp; !mntRequest"><widgets>
+        <section name="RequestNotFound" condition="!recordFound &amp;&amp; appRoot !== 'Warehouse' &amp;&amp; appRoot !== 'Purchasing' &amp;&amp; appRoot !== 'CustomerService' &amp;&amp; appRoot !== 'Commerce' &amp;&amp; appRoot !== 'People' &amp;&amp; appRoot !== 'Sales' &amp;&amp; !mfgRequest &amp;&amp; !mntRequest"><widgets>
             <container-box type="warning"><box-header title="Not available"/><box-body>
                 <label type="p" text="Request ${requestId} is not available: it does not exist, or you are not one of its people or organizations."/>
                 <link url="requests" text="Back to Requests" link-type="anchor"/>
@@ -677,7 +677,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- a support case: resolved in Customer Service (impl-customer-service P2) -->
             <section name="RequestIsCase" condition="caseLocked"><widgets>
                 <container-box type="info"><box-body>
-                    <label type="p" style="q-mb-none" text="${caseLocked == 'locked' ? 'This request is a support case: it is resolved or cancelled in Customer Service.' : 'This request is a support case: resolving or cancelling it here records it on the case.'}"/>
+                    <label type="p" style="q-mb-none" text="${caseLocked === 'locked' ? 'This request is a support case: it is resolved or cancelled in Customer Service.' : 'This request is a support case: resolving or cancelling it here records it on the case.'}"/>
                     <link url="//CustomerService/Cases/CaseDetail" text="Open the case" link-type="anchor" parameter-map="{requestId:requestId}"/>
                 </box-body></container-box>
             </widgets></section>
@@ -901,14 +901,14 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                                 <container-dialog id="ResolveRequestDialog" button-text="Resolve" icon="sym_o_task_alt" width="560" title="Complete or cancel request ${requestId}"
-                                        condition="isOpen &amp;&amp; caseLocked != 'locked'">
+                                        condition="isOpen &amp;&amp; caseLocked !== 'locked'">
                                     <!-- hemp: mr-boss:outline/RequestRecord#eki22 -->
                                     <form-single name="ResolveRequest" transition="resolve">
                                         <field name="requestId"><default-field><hidden/></default-field></field>
                                         <field name="tab" from="tab"><default-field><hidden/></default-field></field>
                                         <field name="toStatusId" from="'ReqCompleted'"><default-field title="">
                                             <radio><option key="ReqCompleted" text="Complete"/><option key="ReqCancelled" text="Cancel"/></radio></default-field></field>
-                                        <field name="resolutionEnumId" from="request.requestTypeEnumId == 'RqtBugFix' ? 'RrFixed' : 'RrCompleted'"><default-field title="Resolution">
+                                        <field name="resolutionEnumId" from="request.requestTypeEnumId === 'RqtBugFix' ? 'RrFixed' : 'RrCompleted'"><default-field title="Resolution">
                                             <drop-down><option key="RrFixed" text="Fixed"/><option key="RrCompleted" text="Completed"/><option key="RrWontFix" text="Won't fix"/>
                                                 <option key="RrDuplicate" text="Duplicate"/><option key="RrCantReproduce" text="Can't reproduce"/>
                                                 <option key="RrInsufficient" text="Insufficient information"/><option key="RrRejected" text="Rejected"/></drop-down></default-field></field>
@@ -941,7 +941,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section name="CommonsOverview" condition="!projects"><widgets>
                 <!-- ===== Overview ===== -->
-                <section name="OverviewTab" condition="tab == 'overview'"><widgets>
+                <section name="OverviewTab" condition="tab === 'overview'"><widgets>
                     <container style="row q-col-gutter-sm">
                         <container style="col-12 col-lg-8">
                             <container style="row q-col-gutter-sm">
@@ -958,7 +958,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="requestDateText"><default-field title="Raised"><display/></default-field></field>
                                             <field name="responseRequiredText"><conditional-field condition="request.responseRequiredText" title="Response wanted by"><display/></conditional-field>
                                                 <default-field><ignored/></default-field></field>
-                                            <field name="resolutionLabel"><conditional-field condition="request.resolutionLabel &amp;&amp; request.requestResolutionEnumId != 'RrUnresolved'" title="Resolution">
+                                            <field name="resolutionLabel"><conditional-field condition="request.resolutionLabel &amp;&amp; request.requestResolutionEnumId !== 'RrUnresolved'" title="Resolution">
                                                 <display/></conditional-field><default-field><ignored/></default-field></field>
                                             <field-layout>
                                                 <field-row><field-ref name="typeLabel"/><field-ref name="statusLabel"/></field-row>
@@ -1022,7 +1022,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <!-- ===== Projects: Overview ===== -->
-            <section name="ProjectsOverviewTab" condition="projects &amp;&amp; tab == 'overview'"><widgets>
+            <section name="ProjectsOverviewTab" condition="projects &amp;&amp; tab === 'overview'"><widgets>
                 <container style="row q-col-gutter-sm">
                     <container style="col-12 col-lg-8">
                         <container style="row q-col-gutter-sm">
@@ -1037,7 +1037,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="priorityText"><default-field title="Priority"><display/></default-field></field>
                                         <field name="customerName"><default-field title="Customer"><display/></default-field></field>
                                         <field name="requestDateText"><default-field title="Raised"><display/></default-field></field>
-                                        <field name="resolutionLabel"><default-field title="Resolution"><display text="${request.requestResolutionEnumId != 'RrUnresolved' ? (request.resolutionLabel || '—') : '—'}"/></default-field></field>
+                                        <field name="resolutionLabel"><default-field title="Resolution"><display text="${request.requestResolutionEnumId !== 'RrUnresolved' ? (request.resolutionLabel || '—') : '—'}"/></default-field></field>
                                         <field-layout>
                                             <field-row><field-ref name="typeLabel"/><field-ref name="statusLabel"/></field-row>
                                             <field-row><field-ref name="priorityText"/><field-ref name="customerName"/></field-row>
@@ -1083,16 +1083,16 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section name="CommonsConversation" condition="!projects"><widgets>
                 <!-- ===== Conversation, a tab below 1440 px ===== -->
-                <section name="ConversationTab" condition="tab == 'conversation'"><widgets>
+                <section name="ConversationTab" condition="tab === 'conversation'"><widgets>
                     <chatter id="RequestChatterTab" record-entity="mantle.request.Request" record-id="${requestId}" default-tab="log"/>
                 </widgets></section>
             </widgets></section>
-            <section name="ProjectsConversationTab" condition="projects &amp;&amp; tab == 'conversation'"><widgets>
+            <section name="ProjectsConversationTab" condition="projects &amp;&amp; tab === 'conversation'"><widgets>
                 <chatter id="ProjectRequestChatterTab" record-entity="mantle.request.Request" record-id="${requestId}" default-tab="${chatterTab}"/>
             </widgets></section>
 
             <!-- ===== Tasks ===== -->
-            <section name="TasksTab" condition="tab == 'tasks'"><widgets>
+            <section name="TasksTab" condition="tab === 'tasks'"><widgets>
                 <container-box><box-header title="Tasks"/><box-body-nopad>
                     <section name="AddRequestTask" condition="canAddTask"><widgets>
                         <container style="q-px-sm q-pt-sm">
@@ -1124,7 +1124,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <!-- ===== Projects: Work ===== -->
-            <section name="WorkTab" condition="projects &amp;&amp; tab == 'work'"><widgets>
+            <section name="WorkTab" condition="projects &amp;&amp; tab === 'work'"><widgets>
                 <container-box><box-header title="Work${workText ? ' · ' + workText : ''}"/><box-body-nopad>
                     <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
                     <form-list name="RequestWork" list="workList" skip-form="true" paginate="false">
@@ -1169,7 +1169,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <!-- ===== Projects: Items ===== -->
             <!-- ===== Purchasing's contract (impl-purchasing P10, F6): a purchase request's Items in Commons and Projects ===== -->
-            <section name="PurchaseItemsTab" condition="purchaseRequestShown &amp;&amp; tab == 'items'"><widgets>
+            <section name="PurchaseItemsTab" condition="purchaseRequestShown &amp;&amp; tab === 'items'"><widgets>
                 <container-box><box-header title="Items"/>
                     <box-toolbar>
                         <link url="${purchaseSourcingUrl}" url-type="plain" text="Create purchase order" link-type="anchor-button"
@@ -1201,7 +1201,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
                 </box-body-nopad></container-box>
             </widgets></section>
-            <section name="ItemsTab" condition="projects &amp;&amp; !purchaseRequestShown &amp;&amp; tab == 'items'"><widgets>
+            <section name="ItemsTab" condition="projects &amp;&amp; !purchaseRequestShown &amp;&amp; tab === 'items'"><widgets>
                 <container-box><box-header title="Items"/><box-body-nopad>
                     <!-- hemp: mr-boss:outline/RequestRecord#e5z4o -->
                     <form-list name="RequestItems" list="itemList" skip-form="true" paginate="false">
@@ -1229,7 +1229,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <!-- ===== Files ===== -->
-            <section name="FilesTab" condition="tab == 'files'"><widgets>
+            <section name="FilesTab" condition="tab === 'files'"><widgets>
                 <record-files id="RequestFiles" record-entity="mantle.request.Request" record-id="${requestId}"/>
             </widgets></section>
         </widgets></section>

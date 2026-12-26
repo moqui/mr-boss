@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="ManifestDocument" condition="found">
             <widgets>
                 <label text="Carrier manifest · ${manifest.facilityName} · ${manifest.day}" type="h5"/>
-                <label text="${manifest.carrierName} · ${manifest.packageCount} package${manifest.packageCount == 1 ? '' : 's'}"
+                <label text="${manifest.carrierName} · ${manifest.packageCount} package${manifest.packageCount === 1 ? '' : 's'}"
                         type="p"/>
                 <!-- hemp: mr-boss:outline/PackageTracking#eq3l2 -->
                 <form-list name="ManifestLines" list="manifestRows" skip-form="true" paginate="false">

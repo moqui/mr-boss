@@ -3,7 +3,7 @@
     needs, of the tiles group and then the other groups as columns of links; a group with none of the user's apps is left out. -->
 <#assign named = suite.groups.flatMap(function (group) { return group.names })>
 <#assign more = suite.items.filter(function (item) { return !named.includes(item.name) })>
-<#assign shown = suite.groups.map(function (group) { return Object.assign({}, group, {items: group.names.map(function (name) { return suite.items.find(function (item) { return item.name == name }) }).filter(Boolean)}) }).concat(more.length ? [{name: 'More', title: 'More', items: more}] : []).filter(function (group) { return group.items.length })>
+<#assign shown = suite.groups.map(function (group) { return Object.assign({}, group, {items: group.names.map(function (name) { return suite.items.find(function (item) { return item.name === name }) }).filter(Boolean)}) }).concat(more.length ? [{name: 'More', title: 'More', items: more}] : []).filter(function (group) { return group.items.length })>
 <q-card flat bordered class="m-app-section q-mb-lg">
     <q-card-section class="q-pb-sm"><div class="text-subtitle1 text-weight-medium">${html(ec.l10n.localize(suite.title))}</div></q-card-section>
     <q-card-section class="q-pt-none"><div class="m-app-groups">

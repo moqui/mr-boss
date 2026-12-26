@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                         availableTime:(availableTime || null), availableTimeUomId:(availableTimeUomId || null),
                         useCountLimit:(useCountLimit || null), useTime:(useTime || null), useTimeUomId:(useTimeUomId || null),
                         useRoleTypeId:(useRoleTypeId || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${ended == 'Y' ? 'Ended' : 'Saved'} the paid access; later purchases take it</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${ended === 'Y' ? 'Ended' : 'Saved'} the paid access; later purchases take it</message></if>
         </actions>
         <default-response url="."><parameter name="productId"/></default-response>
         <error-response url="."/>
@@ -56,11 +56,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="paidFailure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
         <script>ec.message.clearErrors()</script>
         <set field="paidTerms" from="paid?.terms || []"/>
-        <set field="paidEdit" from="appRoot == 'Commerce' &amp;&amp; !!paid?.canEdit"/>
+        <set field="paidEdit" from="appRoot === 'Commerce' &amp;&amp; !!paid?.canEdit"/>
         <set field="resourceOptions" from="paid?.resourceOptions || []"/>
         <set field="usage" from="null"/>
         <set field="usageFailure" from="null"/>
-        <if condition="appRoot == 'Commerce'">
+        <if condition="appRoot === 'Commerce'">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.product.ShopSubscriptionServices.find#StoreSubscriptions').requireNewTransaction(true)
@@ -177,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="Handlers come from the component that implements a resource. A site's or Forum category's access is bound to its resource by the site operator in PASS SiteDetail's subscription binding."/>
             </box-body-nopad>
         </container-box>
-        <section name="ResourceUse" condition="appRoot == 'Commerce'">
+        <section name="ResourceUse" condition="appRoot === 'Commerce'">
             <widgets>
                 <container-box>
                     <box-header title="Who holds access from this product · ${usage?.subscriptionsCount || 0}"/>

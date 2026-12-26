@@ -44,9 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
                         quoteRevisions:(quoteRevisions || null), operationKey:operationKey}"/>
             <script><![CDATA[
                 if (committed?.groupRows) {
-                    const failed = committed.groupRows.filter((row) => row.resultStatus == 'FAILED')
+                    const failed = committed.groupRows.filter((row) => row.resultStatus === 'FAILED')
                     const placed = committed.groupRows.filter((row) => ['PLACED', 'EXISTING'].includes(row.resultStatus))
-                    ec.message.addMessage(committed.resultStatus == 'PENDING_APPROVAL'
+                    ec.message.addMessage(committed.resultStatus === 'PENDING_APPROVAL'
                         ? 'The award of RFQ ' + requestId + ' was sent for approval; nothing is placed until it is decided'
                         : (placed.length ? 'Placed ' + placed.map((row) => row.supplierName + "'s quote " + row.orderId).join(', ') : 'Nothing was placed')
                             + (failed.length ? '; failed: ' + failed.map((row) => row.supplierName + ' (' + row.errorCode + ')').join(', ') : ''),
@@ -67,13 +67,13 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'rfq', recordId:requestId, capability:'buy'}"/>
             <service-call name="mantle.order.SourcingServices.close#QuoteRequest" out-map="closed"
-                    in-map="{requestId:requestId, sendRegret:(sendRegret == 'Y'), regretMessage:(regretMessage || null),
+                    in-map="{requestId:requestId, sendRegret:(sendRegret === 'Y'), regretMessage:(regretMessage || null),
                         operationKey:operationKey}"/>
             <script><![CDATA[
                 if (closed?.statusId) {
-                    const failed = (closed.recipientRows || []).filter((row) => row.resultStatus == 'FAILED')
+                    const failed = (closed.recipientRows || []).filter((row) => row.resultStatus === 'FAILED')
                     ec.message.addMessage('Closed RFQ ' + requestId + ': ' + (closed.closingRows || []).length + ' quotes not awarded'
-                        + (sendRegret == 'Y' ? '; regret notice sent to ' + closed.sentCount + (failed.length ? ', not to '
+                        + (sendRegret === 'Y' ? '; regret notice sent to ' + closed.sentCount + (failed.length ? ', not to '
                             + failed.map((row) => row.supplierName + ' (' + row.errorCode + ')').join(', ') : '') : ''),
                         failed.length ? 'warning' : 'success')
                     closeKey = operationKey
@@ -100,16 +100,16 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="closeResult" from="null"/>
         <set field="closeError" from="null"/>
         <if condition="canAward">
-            <set field="stepName" from="step == 'close' ? 'close' : resultKey ? 'result' : allocationsText ? 'preview' : 'start'"/>
+            <set field="stepName" from="step === 'close' ? 'close' : resultKey ? 'result' : allocationsText ? 'preview' : 'start'"/>
             <!-- AwardCommit's result, as the operation stored it -->
-            <if condition="stepName == 'result'">
+            <if condition="stepName === 'result'">
                 <service-call name="ironstone.purchasing.AwardServices.get#AwardResult" out-map="awardResult"
                         in-map="{appRoot:appRoot, requestId:requestId, operationKey:resultKey}" transaction="force-new"
                         ignore-error="true"/>
                 <script>ec.message.clearErrors()</script>
             </if>
             <!-- AwardPreview -->
-            <if condition="stepName == 'preview'">
+            <if condition="stepName === 'preview'">
                 <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
                 <script>{
                     const probed = ec.service.sync().name('mantle.order.SourcingServices.preview#Award').requireNewTransaction(true)
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="readyCount" from="preview?.readyCount || 0"/>
             </if>
             <!-- CloseSolicitation: what the close does, or its result -->
-            <if condition="stepName == 'close'">
+            <if condition="stepName === 'close'">
                 <if condition="closeKey"><then>
                     <service-call name="ironstone.purchasing.AwardServices.get#AwardResult" out-map="closeResult"
                             in-map="{appRoot:appRoot, requestId:requestId, operationKey:closeKey}" transaction="force-new"
@@ -166,7 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="${sharedLinks['Sourcing/QuoteRequestDetail']}" link-type="anchor" text="RFQ ${requestId}"
                             icon="arrow_back" parameter-map="{requestId:requestId}"/>
                     <link url="${sharedLinks['Sourcing/QuoteComparison']}" link-type="anchor" text="Compare quotes" style="q-ml-md"
-                            parameter-map="comparisonParameters" condition="stepName != 'close'"/>
+                            parameter-map="comparisonParameters" condition="stepName !== 'close'"/>
                 </container>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
 
                 <!-- no allocation yet -->
-                <section name="AwardStart" condition="stepName == 'start'">
+                <section name="AwardStart" condition="stepName === 'start'">
                     <widgets>
                         <container-box>
                             <box-header title="Choose the offers"/>
@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- AwardPreview and AwardCommit -->
-                <section name="AwardPreview" condition="stepName == 'preview'">
+                <section name="AwardPreview" condition="stepName === 'preview'">
                     <widgets>
                         <label type="p" style="text-negative" condition="previewError" text="${previewError}"/>
                         <label type="p" style="text-negative" condition="preview?.sourceChanged" text="${preview.sourceChangedText}"/>
@@ -213,7 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="1 · Review the award"/>
                                     <box-toolbar>
-                                        <container-dialog id="AwardCommit" button-text="Place ${readyCount} ${readyCount == 1 ? 'quote' : 'quotes'}"
+                                        <container-dialog id="AwardCommit" button-text="Place ${readyCount} ${readyCount === 1 ? 'quote' : 'quotes'}"
                                                 icon="sym_o_shopping_cart_checkout" type="primary" width="520"
                                                 title="Place the award of RFQ ${requestId}" condition="preview.canCommit &amp;&amp; rfq.canEdit">
                                             <!-- hemp: mr-boss:outline/QuoteComparison#edvv7 -->
@@ -225,7 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="operationKey"><default-field><hidden/></default-field></field>
                                                 <field name="submitButton">
                                                     <default-field title="Place">
-                                                        <submit confirmation="Place ${readyCount} supplier ${readyCount == 1 ? 'quote' : 'quotes'} of RFQ ${requestId} as purchase orders? A group that fails is named and the others are placed."/>
+                                                        <submit confirmation="Place ${readyCount} supplier ${readyCount === 1 ? 'quote' : 'quotes'} of RFQ ${requestId} as purchase orders? A group that fails is named and the others are placed."/>
                                                     </default-field>
                                                 </field>
                                             </form-single>
@@ -255,7 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="dueText"><default-field title="Due"><display/></default-field></field>
                                             <field name="budgetResult">
                                                 <default-field title="Checks">
-                                                    <label text="Supplier ${supplierResult == 'OK' ? 'usable' : supplierMessage || supplierResult || ''}" type="div"/>
+                                                    <label text="Supplier ${supplierResult === 'OK' ? 'usable' : supplierMessage || supplierResult || ''}" type="div"/>
                                                     <label text="Budget ${{NONE: 'not controlled', WITHHELD: 'decided at the order approval', OK: 'within',
                                                             WARN: 'warns', STOP: 'stops'}[budgetResult] || budgetResult}" type="div"
                                                             style="text-caption m-muted"/>
@@ -263,8 +263,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="resultStatus">
                                                 <default-field title="State">
-                                                    <label text="${resultStatus == 'READY' ? 'Ready' : 'Fails: ' + (errorCode || '').replace(/_/g, ' ').toLowerCase()}"
-                                                            type="div" style="${resultStatus == 'READY' ? 'text-positive' : 'text-negative'}"/>
+                                                    <label text="${resultStatus === 'READY' ? 'Ready' : 'Fails: ' + (errorCode || '').replace(/_/g, ' ').toLowerCase()}"
+                                                            type="div" style="${resultStatus === 'READY' ? 'text-positive' : 'text-negative'}"/>
                                                     <label text="${errorMessage || ''}" type="div" style="text-caption m-muted" condition="errorMessage"/>
                                                 </default-field>
                                             </field>
@@ -308,14 +308,14 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- AwardCommit's result -->
-                <section name="AwardResult" condition="stepName == 'result'">
+                <section name="AwardResult" condition="stepName === 'result'">
                     <widgets>
                         <label type="p" style="text-negative" condition="!awardResult?.groupRows" text="The award's result is not available."/>
                         <section name="AwardResultShown" condition="awardResult?.groupRows">
                             <widgets>
-                                <label type="p" style="text-warning" condition="awardResult.resultStatus == 'PENDING_APPROVAL'"
+                                <label type="p" style="text-warning" condition="awardResult.resultStatus === 'PENDING_APPROVAL'"
                                         text="The award waits for its approval (${awardResult.stepText}); nothing is placed until it is decided."/>
-                                <label type="p" style="text-warning" condition="awardResult.resultStatus == 'REFUSED'"
+                                <label type="p" style="text-warning" condition="awardResult.resultStatus === 'REFUSED'"
                                         text="The award was refused: the quotes stay as they were."/>
                                 <container-box>
                                     <box-header title="2 · The award placed · ${awardResult.doneText}"/>
@@ -325,7 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 condition="awardResult.retryText"/>
                                         <link url="." text="Close RFQ" icon="sym_o_task_alt" btn-type="primary"
                                                 parameter-map="{requestId:requestId, step:'close'}"
-                                                condition="rfq.canEdit &amp;&amp; awardResult.resultStatus != 'PENDING_APPROVAL'"/>
+                                                condition="rfq.canEdit &amp;&amp; awardResult.resultStatus !== 'PENDING_APPROVAL'"/>
                                     </box-toolbar>
                                     <box-body-nopad>
                                         <!-- hemp: mr-boss:outline/QuoteComparison#edvv7 -->
@@ -361,7 +361,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
 
                 <!-- CloseSolicitation -->
-                <section name="CloseSolicitation" condition="stepName == 'close'">
+                <section name="CloseSolicitation" condition="stepName === 'close'">
                     <widgets>
                         <section name="CloseResultShown" condition="closeResult?.recipientRows">
                             <widgets>
@@ -376,9 +376,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="recipient"><default-field title="Recipient"><display/></default-field></field>
                                             <field name="resultStatus">
                                                 <default-field title="Regret notice">
-                                                    <label text="${resultStatus == 'FAILED' ? 'Not sent: ' + (errorCode || '').replace(/_/g, ' ').toLowerCase()
-                                                            : resultStatus == 'QUEUED' ? 'Queued' : 'Sent'}" type="div"
-                                                            style="${resultStatus == 'FAILED' ? 'text-negative' : ''}"/>
+                                                    <label text="${resultStatus === 'FAILED' ? 'Not sent: ' + (errorCode || '').replace(/_/g, ' ').toLowerCase()
+                                                            : resultStatus === 'QUEUED' ? 'Queued' : 'Sent'}" type="div"
+                                                            style="${resultStatus === 'FAILED' ? 'text-negative' : ''}"/>
                                                 </default-field>
                                             </field>
                                             <columns type="mobile">

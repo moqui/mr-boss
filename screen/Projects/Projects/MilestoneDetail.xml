@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveShare" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.save#MilestoneShare" out-map="shareOut" in-map="{workEffortId:workEffortId, orderLine:orderLine, kind:shareKind,
-                    value:shareValue, remove:(remove == 'Y')}"/>
+                    value:shareValue, remove:(remove === 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(shareOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
@@ -343,7 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
             <dashboard min-width="150" style="q-mb-sm">
                 <number-card title="Items done" value="${doneValue}" icon="sym_o_task_alt" size="sm"/>
                 <number-card title="Done" value="${percentValue}" icon="sym_o_percent" size="sm"/>
-                <number-card title="${milestone.estimateUnit == 'points' ? 'Points done' : 'Hours done'}" value="${milestone.estimateUnit == 'points' ? pointsValue : hoursValue}" icon="sym_o_schedule" size="sm"/>
+                <number-card title="${milestone.estimateUnit === 'points' ? 'Points done' : 'Hours done'}" value="${milestone.estimateUnit === 'points' ? pointsValue : hoursValue}" icon="sym_o_schedule" size="sm"/>
                 <number-card title="Due" value="${milestone.dueText || '—'}" icon="sym_o_event" size="sm"/>
             </dashboard>
 
@@ -387,7 +387,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <render-mode><text type="qvt"><![CDATA[<q-icon name="${WebUtilities.encodeHtml(typeIcon ?? '')}" size="xs" class="m-muted"><q-tooltip>${WebUtilities.encodeHtml(purposeLabel ?? '')}</q-tooltip></q-icon>]]></text>
                                     <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(purposeLabel ?? "")}}]]></text></render-mode></default-field></field>
                             <field name="workEffortName"><default-field title="Title">
-                                <link url="workItemDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId}" style="${state == 'done' || state == 'cancelled' ? 'm-muted' : ''}"/></default-field></field>
+                                <link url="workItemDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId}" style="${state === 'done' || state === 'cancelled' ? 'm-muted' : ''}"/></default-field></field>
                             <field name="statusId"><default-field title="Status">
                                 <status-chip text="${statusLabel ?? ''}" color="${statusColor}" status-id="${statusId}"/></default-field></field>
                             <field name="priority"><default-field title="Priority"><display text="${priorityText || ''}"/></default-field></field>

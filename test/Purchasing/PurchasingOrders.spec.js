@@ -342,7 +342,7 @@ feature("an order cancelled straight from draft shows only Draft reached and Can
     }
 })
 
-feature("the bulk approval approves each order it may and names the one it refuses", {
+feature("v5.0.0-2.3.1: the bulk approval approves each order at the revision shown and names the one it refuses", {
     when() {
         // the list's Approve posts the revisions shown: one changed since is refused, not approved (P4 review, F-P4-6)
         const revision = asUser(users.approve, () =>
@@ -368,22 +368,28 @@ feature("the bulk approval approves each order it may and names the one it refus
             .condition("orderId", state.secondId)
             .disableAuthz()
             .one().statusId
-        const out = asUser(users.approve, () =>
-            invoke(O + "bulk#PurchaseOrderActions", {
-                appRoot: "Purchasing",
-                action: "approve",
-                orderIds: [state.secondId, ids.orderId]
-            })
-        )
+        const approve = orderRevisions =>
+            asUser(users.approve, () =>
+                invoke(O + "bulk#PurchaseOrderActions", {
+                    appRoot: "Purchasing",
+                    action: "approve",
+                    orderIds: [state.secondId, ids.orderId],
+                    orderRevisions
+                })
+            )
+        // one that names no revision approves nothing
+        const blind = approve(null)
+        const out = approve({[state.secondId]: revision, [ids.orderId]: 1})
         const status = asUser(users.approve, () =>
             invoke(O + "get#OrderDetail", {appRoot: "Purchasing", orderId: state.secondId})
         ).purchaseOrder.statusId
-        return {revision, stalePost, staleStatus, out, status}
+        return {revision, stalePost, staleStatus, blind, out, status}
     },
-    then({revision, stalePost, staleStatus, out, status}) {
+    then({revision, stalePost, staleStatus, blind, out, status}) {
         Number(revision) >= 1
         stalePost.status < 400
         staleStatus == "OrderPlaced"
+        blind.results.find(row => row.orderId == state.secondId).resultCode == "REVISION_REQUIRED"
         out.results.find(row => row.orderId == ids.orderId).resultCode == "ORDER_NOT_PLACED"
         out.results.find(row => row.orderId == state.secondId).resultCode == "DONE"
         out.summary.startsWith("1 of 2 approved")

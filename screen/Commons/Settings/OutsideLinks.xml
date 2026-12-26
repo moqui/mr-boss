@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <set field="showAll" from="view == 'all'"/>
+        <set field="showAll" from="view === 'all'"/>
         <service-call name="mantle.party.ExternalAccessServices.find#AccessCapabilities" out-map="linksOut" in-map="{all:showAll}"
                 transaction="force-new" ignore-error="true"/>
         <script><![CDATA[

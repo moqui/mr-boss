@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             settingsFound = !!found?.employers
             canEdit = !!found?.canEdit
             employerRows = Array.from(found?.employers || [])
-            opened = employerRows.find(row => row.organizationPartyId == organizationPartyId) ||
-                (employerRows.length == 1 ? employerRows[0] : null)
+            opened = employerRows.find(row => row.organizationPartyId === organizationPartyId) ||
+                (employerRows.length === 1 ? employerRows[0] : null)
             deductionOptions = opened ? Array.from(opened.deductions || []) : []
             settingsValues = opened ? {organizationPartyId: opened.organizationPartyId, expectedRevision: opened.revision,
                 payrollComponentId: opened.payrollComponentId, capAmount: opened.capAmount, capPercent: opened.capPercent} : {}

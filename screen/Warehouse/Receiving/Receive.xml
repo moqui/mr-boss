@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                         serialNumbers:serialList.length ? serialList : null, locationSeqId:locationSeqId || null}"/>
             <set field="result" from="received.result"/>
             <message type="success">${result.alreadyApplied ? 'Already received' : 'Received'} ${result.quantityAccepted}
-                ${result.quantityRejected != '0' ? 'and rejected ' + result.quantityRejected : ''} of ${result.productId}
+                ${String(result.quantityRejected) !== '0' ? 'and rejected ' + result.quantityRejected : ''} of ${result.productId}
                 ${result.locationSeqId ? 'to ' + result.locationSeqId : ''}; ${result.remainingQuantity} still due</message>
             <!-- a one-step receipt goes to its putaway destination, or to receiving with the reason none fit (P9) -->
             <if condition="result.putawayExplanation">
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <message type="warning">${result.productId}: ${warning.message}</message>
             </iterate>
             <!-- back to the receipt with the line still chosen when some of it is due -->
-            <set field="productId" from="result.remainingQuantity != '0' ? result.productId : null"/>
+            <set field="productId" from="String(result.remainingQuantity) !== '0' ? result.productId : null"/>
         </actions>
         <default-response url=".">
             <parameter name="shipmentId"/>
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="canReceive &amp;&amp; line &amp;&amp; generateCount">
             <service-call name="mantle.shipment.WarehouseTaskServices.generate#TrackingIdentities" out-map="generated"
                     transaction="force-new" ignore-error="true"
-                    in-map="{trackingKind:generateKind == 'lot' ? 'lot' : 'serial', productId:line.productId,
+                    in-map="{trackingKind:generateKind === 'lot' ? 'lot' : 'serial', productId:line.productId,
                         facilityId:receipt.facilityId, count:generateCount, firstValue:generateFirst || null,
                         mfgPartyId:receipt.supplierPartyId}"/>
         </if>
@@ -432,7 +432,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                 </form-list>
                                 <section name="ConfirmSerials"
-                                        condition="generatedKind == 'serial' &amp;&amp; !generated.duplicateCount">
+                                        condition="generatedKind === 'serial' &amp;&amp; !generated.duplicateCount">
                                     <widgets>
                                         <!-- hemp: mr-boss:outline/ReceiveGoods#e0hwi -->
                                         <form-single name="ReceiveSerials" transition="receiveLine"
@@ -474,7 +474,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </widgets>
                                 </section>
                                 <section name="ConfirmLots"
-                                        condition="generatedKind == 'lot' &amp;&amp; !generated.duplicateCount">
+                                        condition="generatedKind === 'lot' &amp;&amp; !generated.duplicateCount">
                                     <widgets>
                                         <!-- hemp: mr-boss:outline/ReceiveGoods#e0hwi -->
                                         <form-single name="ReceiveLots" transition="receiveLots"

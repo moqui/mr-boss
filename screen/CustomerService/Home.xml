@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                 notificationMessageId: row.notificationMessageId, title: row.titleText || row.topicDescription || row.topic,
                 ageText: row.sentDate ? ec.l10n.format(row.sentDate, 'd MMM HH:mm') : '',
                 url: row.linkText || null,
-                returnId: !row.linkText &amp;&amp; row.recordEntityName == 'mantle.order.return.ReturnHeader' ? row.recordId : null}))"/>
+                returnId: !row.linkText &amp;&amp; row.recordEntityName === 'mantle.order.return.ReturnHeader' ? row.recordId : null}))"/>
         <set field="myCases" from="myCasesOut?.cases || []"/>
         <set field="teamQueues" from="queuesOut?.queueRows || []"/>
     </actions>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label text="${lookup.kindName} ${lookup.recordId}" type="strong" condition="lookupFound"/>
                         <label text="${lookup.label}" type="p"
-                                condition="lookupFound &amp;&amp; lookup.label &amp;&amp; lookup.label != lookup.recordId"/>
+                                condition="lookupFound &amp;&amp; lookup.label &amp;&amp; lookup.label !== lookup.recordId"/>
                         <label text="${lookup.detail}" type="p" style="text-caption m-muted"
                                 condition="lookupFound &amp;&amp; lookup.detail"/>
                         <label text="${lookupId} is not available to you." type="p" condition="!lookupFound"/>

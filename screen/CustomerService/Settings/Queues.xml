@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
                         offeredTypeEnumIds:(offeredTypeEnumIds || null), visibilityEnumId:visibilityEnumId,
                         responsibleTeamPartyId:(responsibleTeamPartyId || null),
                         fallbackAssigneePartyId:(fallbackAssigneePartyId || null), changeReason:(changeReason || null),
-                        end:(end == 'Y')}"/>
+                        end:(end === 'Y')}"/>
             <message type="success">Saved the queue ${description || requestCategoryId}</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>

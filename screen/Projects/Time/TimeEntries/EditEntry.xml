@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                     remaining:(remaining || null), app:(ofWorkItem ? itemContext.app : 'projects')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if>
         </actions>
-        <conditional-response url="//${appRoot == 'People' ? 'People' : 'Projects'}/Time/MyTime">
+        <conditional-response url="//${appRoot === 'People' ? 'People' : 'Projects'}/Time/MyTime">
             <condition><expression>myTimeWeek &amp;&amp; !ec.message.hasError()</expression></condition>
             <parameter name="weekDate" from="myTimeWeek"/><parameter name="partyId" from="myTimePartyId"/>
         </conditional-response>
@@ -68,10 +68,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveRates" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.store#TimeEntryRates" out-map="ratesOut" in-map="{timeEntryId:timeEntryId, clientHourRate:clientHourRate,
-                    vendorHourRate:vendorHourRate, reset:(reset == 'Y')}"/>
+                    vendorHourRate:vendorHourRate, reset:(reset === 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ratesOut.message, 'success')</script></if>
         </actions>
-        <conditional-response url="//${appRoot == 'People' ? 'People' : 'Projects'}/Time/MyTime">
+        <conditional-response url="//${appRoot === 'People' ? 'People' : 'Projects'}/Time/MyTime">
             <condition><expression>myTimeWeek &amp;&amp; !ec.message.hasError()</expression></condition>
             <parameter name="weekDate" from="myTimeWeek"/><parameter name="partyId" from="myTimePartyId"/>
         </conditional-response>
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.projects.TimeServices.delete#WeekEntry" out-map="deleteOut" in-map="{timeEntryId:timeEntryId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(deleteOut.message, 'success')</script></if>
         </actions>
-        <conditional-response url="//${appRoot == 'People' ? 'People' : 'Projects'}/Time/MyTime">
+        <conditional-response url="//${appRoot === 'People' ? 'People' : 'Projects'}/Time/MyTime">
             <condition><expression>myTimeWeek &amp;&amp; !ec.message.hasError()</expression></condition>
             <parameter name="weekDate" from="myTimeWeek"/><parameter name="partyId" from="myTimePartyId"/>
         </conditional-response>
@@ -150,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="workTypeEnumId"><default-field title="Work type">
                         <drop-down allow-empty="true"><list-options list="workTypeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                     <field name="comments"><default-field title="What was done"><text-area rows="3" cols="50"/></default-field></field>
-                    <field name="remaining"><conditional-field condition="onlyThisItem &amp;&amp; itemContext.app == 'projects'" title="Remaining after it (h)"
+                    <field name="remaining"><conditional-field condition="onlyThisItem &amp;&amp; itemContext.app === 'projects'" title="Remaining after it (h)"
                             tooltip="Empty: what remained, less these hours"><text-line size="6" input-type="number"/></conditional-field>
                         <default-field><ignored/></default-field></field>
                     <field name="submitButton"><default-field title="${edit.isNew ? 'Log time' : 'Save'}"><submit/></default-field></field>

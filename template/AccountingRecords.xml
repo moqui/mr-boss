@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.InvoiceServices.create#InvoiceFromSource" in-map="context" out-map="sourced"/>
             <set field="recordId" from="sourced.invoiceId"/>
             <set field="detailPath"
-                    from="sharedLinks[orderPayable == 'Y' ? 'Payables/BillDetail' : 'Receivables/InvoiceDetail']"/>
-            <message type="success">${orderPayable == 'Y' ? 'Bill' : 'Invoice'} ${sourced.invoiceId} created</message>
+                    from="sharedLinks[orderPayable === 'Y' ? 'Payables/BillDetail' : 'Receivables/InvoiceDetail']"/>
+            <message type="success">${orderPayable === 'Y' ? 'Bill' : 'Invoice'} ${sourced.invoiceId} created</message>
         </actions>
         <default-response url="${detailPath}">
             <parameter name="recordId"/>
@@ -65,8 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.order.ReturnServices.settle#Return" out-map="settled"
                     in-map="{returnId:returnId, previewVersion:previewVersion, operationKey:operationKey,
-                        receiptless:receiptless == 'Y', reason:reason}"/>
-            <message type="success">${settled.resultCode == 'REFUND_PENDING' ? 'Return ' + returnId +
+                        receiptless:receiptless === 'Y', reason:reason}"/>
+            <message type="success">${settled.resultCode === 'REFUND_PENDING' ? 'Return ' + returnId +
                 ' settled; its refund waits for the gateway' : 'Return ' + returnId + ' settled'}</message>
         </actions>
         <default-response url=".">
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="AccountingOrder" condition="appRoot == 'Accounting'">
+        <section name="AccountingOrder" condition="appRoot === 'Accounting'">
             <widgets>
                 <section name="AccountingOrderMissing" condition="!orderFound">
                     <widgets>
@@ -291,7 +291,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             title="Release the credit hold of order ${orderId}"
                                                             width="520"
                                                             type="primary"
-                                                            condition="hold.holdTypeEnumId == 'OhtCredit' &amp;&amp;
+                                                            condition="hold.holdTypeEnumId === 'OhtCredit' &amp;&amp;
                                                                 orderDetail.canReleaseCredit">
                                                         <form-single name="ReleaseOrderCreditHoldForm_${hold.orderHoldReasonId}"
                                                                 transition="releaseCreditHold"
@@ -523,7 +523,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
             </widgets>
         </section>
-        <section name="AccountingShipment" condition="appRoot == 'Accounting'">
+        <section name="AccountingShipment" condition="appRoot === 'Accounting'">
             <widgets>
                 <section name="AccountingShipmentMissing" condition="!shipmentFound">
                     <widgets>
@@ -702,7 +702,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
             </widgets>
         </section>
-        <section name="AccountingReturn" condition="appRoot == 'Accounting'">
+        <section name="AccountingReturn" condition="appRoot === 'Accounting'">
             <widgets>
                 <section name="AccountingReturnMissing" condition="!returnFound">
                     <widgets>
@@ -787,7 +787,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label type="p"
                                                 style="text-caption m-muted"
                                                 text="Credit ${settlement.creditTotalText} · Refund ${
-                                                    settlement.refundTotalText}${settlement.replaceQuantityText != '0' ?
+                                                    settlement.refundTotalText}${settlement.replaceQuantityText !== '0' ?
                                                     ' · Replace ' + settlement.replaceQuantityText : ''}"/>
                                         <form-single name="SettleReturnForm" transition="settleReturn" map="settlement">
                                             <field name="returnId" from="returnId">

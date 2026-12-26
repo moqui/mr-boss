@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
         <!-- the check is a service-call of the read-only check#Record, as Maintenance's root does -->
         <if condition="panelRecordType">
-            <if condition="panelRecordType == 'workItem'"><then>
+            <if condition="panelRecordType === 'workItem'"><then>
                 <script>panelRecord = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemContexts.js').panel(String(ec.context.recordId || ''), 'Sales')</script>
             </then><else>
                 <service-call name="ironstone.sales.ContextServices.check#Record" out-map="panelRecord" ignore-error="true"

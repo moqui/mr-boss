@@ -60,8 +60,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="mantle.work.ProductionServices.cancel#ProductionOrder" out-map="closed"
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, expectedRevision:expectedRevision,
-                        previewKey:previewKey, returnUnused:returnUnused == 'true', reason:reason || null}"/>
-            <script>if (!ec.message.hasError()) ec.message.addMessage(ec.resource.expand(closed.result?.resultCode == 'CANCELLED'
+                        previewKey:previewKey, returnUnused:returnUnused === 'true', reason:reason || null}"/>
+            <script>if (!ec.message.hasError()) ec.message.addMessage(ec.resource.expand(closed.result?.resultCode === 'CANCELLED'
                     ? 'Work order ${workEffortId} cancelled; its issues were returned'
                     : 'Work order ${workEffortId} closed out; the cost close settles it', '', {workEffortId: workEffortId}), 'success')</script>
         </actions>
@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="canCloseOut">
             <service-call name="mantle.work.ProductionServices.preview#ProductionCancellation" out-map="cancellation"
                     transaction="force-new" ignore-error="true"
-                    in-map="{workEffortId:workEffortId, returnUnused:returnUnused == 'true'}"/>
+                    in-map="{workEffortId:workEffortId, returnUnused:returnUnused === 'true'}"/>
         </if>
         <set field="closeOutShown" from="canCloseOut &amp;&amp; !!cancellation &amp;&amp; cancellation.reasonCode !== 'NO_FACTS'"/>
         <set field="keyBase" from="'wo-' + workEffortId + '-' + (changes?.revision ?? 0)"/>
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="This work order is released under strict release: its method is not amended; make a linked new work order for a change."
                         type="p" style="m-muted" condition="changes?.strictRelease"/>
                 <label text="A draft takes a method change when it is re-exploded at its release; nothing here applies to it."
-                        type="p" style="m-muted" condition="changes?.statusId == 'WeInPlanning'"/>
+                        type="p" style="m-muted" condition="changes?.statusId === 'WeInPlanning'"/>
                 <section name="AmendmentPreview" condition="canAmend &amp;&amp; amendment">
                     <widgets>
                         <container-box>
@@ -214,7 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Cancel with postings"/>
                             <box-toolbar>
-                                <container-dialog id="CloseOutDialog" button-text="${cancellation.mode == 'reversal' ? 'Reverse and cancel' : 'Close out'}"
+                                <container-dialog id="CloseOutDialog" button-text="${cancellation.mode === 'reversal' ? 'Reverse and cancel' : 'Close out'}"
                                         icon="sym_o_cancel" width="560" title="Cancel work order ${workEffortId}" condition="cancellation.allowed">
                                     <label text="${cancellation.modeText}" type="p" style="text-caption"/>
                                     <!-- hemp: mr-boss:outline/WorkOrderChanges#e613u -->
@@ -230,15 +230,15 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="reason"><default-field title="Reason" required="true"><text-line/></default-field></field>
                                         <field name="submit">
                                             <default-field title="">
-                                                <submit text="${cancellation.mode == 'reversal' ? 'Reverse and cancel' : 'Close out'}" type="danger"
+                                                <submit text="${cancellation.mode === 'reversal' ? 'Reverse and cancel' : 'Close out'}" type="danger"
                                                         confirmation="Cancel work order ${workEffortId} by this plan? Its postings stay as history."/>
                                             </default-field>
                                         </field>
                                     </form-single>
                                 </container-dialog>
-                                <link url="." text="${returnUnused == 'true' ? 'Keep unused issues' : 'Return unused issues first'}"
-                                        link-type="anchor-button" condition="cancellation.mode == 'residual' &amp;&amp; cancellation.returnRows?.length"
-                                        parameter-map="{workEffortId:workEffortId, returnUnused:returnUnused == 'true' ? 'false' : 'true'}"/>
+                                <link url="." text="${returnUnused === 'true' ? 'Keep unused issues' : 'Return unused issues first'}"
+                                        link-type="anchor-button" condition="cancellation.mode === 'residual' &amp;&amp; cancellation.returnRows?.length"
+                                        parameter-map="{workEffortId:workEffortId, returnUnused:returnUnused === 'true' ? 'false' : 'true'}"/>
                             </box-toolbar>
                             <box-body>
                                 <label text="Its stock, time and quantity postings stay; the plan reverses or closes them out, never deletes them."

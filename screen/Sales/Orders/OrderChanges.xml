@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="state" from="state || (can.approve &amp;&amp; !can.orderChange ? 'requested' : can.orderChange ? 'approved' : '')"/>
         <service-call name="mantle.order.OrderChangeServices.find#OrderChanges" out-map="context"
                 in-map="{kindGroup:'owner', orderId:(orderId || null), customerPartyId:(customerPartyId || null),
-                    organizationPartyId:(organizationPartyId || null), state:(state == 'all' ? null : state || null),
+                    organizationPartyId:(organizationPartyId || null), state:(state === 'all' ? null : state || null),
                     pageIndex:pageIndex}"/>
         <set field="changeList" from="changeList || []"/>
         <set field="detailPath" from="sharedLinks['Orders/OrderChangeDetail'] || null"/>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section-iterate name="ChangeSavedLists" list="savedLists" entry="saved">
                 <widgets>
                     <link url="." text="${saved.label}" link-type="anchor-button"
-                            style="${state == saved.state ? 'text-primary text-weight-bold' : ''}"
+                            style="${state === saved.state ? 'text-primary text-weight-bold' : ''}"
                             parameter-map="{state:saved.state, orderId:'', customerPartyId:'', pageIndex:''}"/>
                 </widgets>
             </section-iterate>

@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="createQuoteRequest" location="component://mr-boss/template/SalesQuoteRequests.xml"/>
     <actions>
         <set field="can" from="sales.capabilities"/>
-        <set field="repairs" from="kind == 'repair'"/>
+        <set field="repairs" from="kind === 'repair'"/>
         <if condition="can.anyRead">
             <service-call name="mantle.order.SalesQuoteServices.find#QuoteRequests" out-map="context"
                     in-map="{kind:(repairs ? 'repair' : 'rfq'), text:text, organizationPartyId:organizationPartyId,
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="quoteRequestList" from="quoteRequestList || []"/>
         <set field="detailPath" from="sharedLinks['Quotes/QuoteRequestDetail'] || null"/>
         <set field="quotePath" from="sharedLinks['Orders/OrderDetail'] || null"/>
-        <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || mine || overdue || (state &amp;&amp; state != 'open'))"/>
+        <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || mine || overdue || (state &amp;&amp; state !== 'open'))"/>
         <set field="newRequestDefaults" from="{organizationPartyId: sales.defaultOrganizationPartyId, customerPartyId: customerPartyId || null}"/>
         <!-- the saved lists (design §5): each a link to this list with its filter -->
         <set field="savedLists" from="[{label: 'Awaiting a response', state: 'awaiting', overdue: '', kind: ''},
@@ -131,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section-iterate name="QuoteRequestSavedLists" list="savedLists" entry="saved">
                         <widgets>
                             <link url="." text="${saved.label}" link-type="anchor-button"
-                                    style="${(kind || '') == saved.kind &amp;&amp; (repairs || ((state || 'open') == saved.state &amp;&amp; (overdue || '') == saved.overdue)) ? 'text-primary text-weight-bold' : ''}"
+                                    style="${(kind || '') === saved.kind &amp;&amp; (repairs || ((state || 'open') === saved.state &amp;&amp; (overdue || '') === saved.overdue)) ? 'text-primary text-weight-bold' : ''}"
                                     parameter-map="{state:saved.state, overdue:saved.overdue, kind:saved.kind, text:'', customerPartyId:'', mine:'', pageIndex:''}"/>
                         </widgets>
                     </section-iterate>
@@ -184,7 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusText">
                         <default-field title="State">
                             <status-chip text="${statusText}"
-                                color="${statusId == 'ReqSubmitted' || statusId == 'ReqReviewed' ? 'warning' : statusId == 'ReqInProgress' ? 'primary' : statusId == 'ReqCancelled' ? 'grey' : 'positive'}"/>
+                                color="${statusId === 'ReqSubmitted' || statusId === 'ReqReviewed' ? 'warning' : statusId === 'ReqInProgress' ? 'primary' : statusId === 'ReqCancelled' ? 'grey' : 'positive'}"/>
                         </default-field>
                     </field>
                     <field name="dueText">
@@ -195,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="quoteCount">
                         <default-field title="Quotes">
-                            <link url="${quotePath}" text="${quoteCount == 1 ? quoteId : quoteCount + ' quotes'}" link-type="anchor"
+                            <link url="${quotePath}" text="${quoteCount === 1 ? quoteId : quoteCount + ' quotes'}" link-type="anchor"
                                     parameter-map="{orderId:quoteId}" condition="quoteId &amp;&amp; quotePath"/>
                             <label text="None yet" type="span" style="m-muted" condition="!quoteId"/>
                         </default-field>

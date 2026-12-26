@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, action:action, orderIds:selectedIds, reason:reason,
                         orderRevisions:(orderRevisionsText ? JSON.parse(orderRevisionsText) : null)}"/>
             <script>if (bulkOut?.summary) ec.message.addMessage(bulkOut.summary,
-                bulkOut.results.some((row) =&gt; row.resultCode != 'DONE') ? 'warning' : 'success')</script>
+                bulkOut.results.some((row) =&gt; row.resultCode !== 'DONE') ? 'warning' : 'success')</script>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

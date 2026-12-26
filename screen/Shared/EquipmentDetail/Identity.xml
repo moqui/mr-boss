@@ -29,12 +29,12 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <!-- EquipmentDetail's actions read the equipment when it renders with the tab; alone (a reloaded tab, the terminal) it
             reads it here, under Maintenance only -->
-        <if condition="appRoot == 'Maintenance' &amp;&amp; maintenanceEquipment == null">
+        <if condition="appRoot === 'Maintenance' &amp;&amp; maintenanceEquipment == null">
             <service-call name="ironstone.maintenance.EquipmentServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="maintenanceEquipment" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
         </if>
-        <set field="found" from="appRoot == 'Maintenance' ? maintenanceEquipment : null"/>
+        <set field="found" from="appRoot === 'Maintenance' ? maintenanceEquipment : null"/>
         <set field="asset" from="found?.asset || {}"/>
         <set field="identityRows" from="[['Type', asset.typeText], ['Asset class', asset.classText], ['Model', asset.productName],
                 ['Serial number', asset.serialNumber], ['Other identifier', asset.softIdentifier], ['Owner', asset.ownerName],
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="moveEffect" from="movePreview?.effect || null"/>
         </if>
         <set field="moveRows" from="moveEffect ? [['From', moveEffect.fromFacilityName], ['To', [moveEffect.toFacilityName,
-                moveEffect.toLocationSeqId].filter(Boolean).join(' · ')], ['Time zone', moveEffect.fromTimeZone == moveEffect.toTimeZone ?
+                moveEffect.toLocationSeqId].filter(Boolean).join(' · ')], ['Time zone', moveEffect.fromTimeZone === moveEffect.toTimeZone ?
                 '' : (moveEffect.fromTimeZone || 'none') + ' to ' + (moveEffect.toTimeZone || 'none')], ['Parts that stay where they are',
                 moveEffect.childCount ? String(moveEffect.childCount) : ''], ['Bookings to come', moveEffect.bookingCount ?
                 String(moveEffect.bookingCount) : ''], ['Organization', moveEffect.organizationChanges ? 'Would change' : '']]

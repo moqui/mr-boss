@@ -55,8 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="releaseRelease" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.release#ReleaseBoss" out-map="releaseOut" in-map="{workEffortId:workEffortId,
-                    moveUnfinishedTo:(moveUnfinishedTo || 'none'), createTag:(createTag == 'Y'), repositoryId:repositoryId, tagName:releaseTagName, revision:revision,
-                    publish:(publishDocs == 'Y'), toChangelog:(toChangelog == 'Y'), notify:(notify == 'Y')}"/>
+                    moveUnfinishedTo:(moveUnfinishedTo || 'none'), createTag:(createTag === 'Y'), repositoryId:repositoryId, tagName:releaseTagName, revision:revision,
+                    publish:(publishDocs === 'Y'), toChangelog:(toChangelog === 'Y'), notify:(notify === 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(releaseOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
@@ -124,8 +124,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveNotes" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#ReleaseNotes" out-map="notesOut" in-map="{workEffortId:workEffortId, notesText:notesText,
-                    generate:(generate == 'Y'), publish:(publish == 'Y'), toDocs:(toDocs == 'Y'), toChangelog:(toChangelog == 'Y'), repositoryId:repositoryId,
-                    notify:(notify == 'Y')}"/>
+                    generate:(generate === 'Y'), publish:(publish === 'Y'), toDocs:(toDocs === 'Y'), toChangelog:(toChangelog === 'Y'), repositoryId:repositoryId,
+                    notify:(notify === 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(notesOut.message, notesOut.messageType || 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
@@ -310,7 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <render-mode><text type="qvt"><![CDATA[<q-icon name="${WebUtilities.encodeHtml(typeIcon ?? '')}" size="xs" class="m-muted"><q-tooltip>${WebUtilities.encodeHtml(purposeLabel ?? '')}</q-tooltip></q-icon>]]></text>
                                     <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(purposeLabel ?? "")}}]]></text></render-mode></default-field></field>
                             <field name="workEffortName"><default-field title="Title">
-                                <link url="workItemDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId}" style="${state == 'done' || state == 'cancelled' ? 'm-muted' : ''}"/></default-field></field>
+                                <link url="workItemDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId}" style="${state === 'done' || state === 'cancelled' ? 'm-muted' : ''}"/></default-field></field>
                             <field name="statusId"><default-field title="Status">
                                 <status-chip text="${statusLabel ?? ''}" color="${statusColor}" status-id="${statusId}"/></default-field></field>
                             <field name="assigneePartyId"><default-field title="Assignees"><display text="${assigneeText || ''}"/></default-field></field>

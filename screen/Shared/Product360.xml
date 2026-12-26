@@ -20,13 +20,13 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <!-- Accounting's mount (appRoot Accounting, Accounting/Records/Product360) has its own context and no catalog tabs:
             its root checked Accounting's access, and the product is read in actions (template/AccountingInventory.xml) -->
-        <if condition="appRoot == 'Accounting'">
+        <if condition="appRoot === 'Accounting'">
             <set field="product360Tabs" from="[]"/>
             <return/>
         </if>
         <!-- Insights' mount (appRoot Insights, Insights/Records/Product360) reads no catalog context: its root checked Insights'
             access, and what it shows is the admitted datasets' (template/InsightsRecord.xml) -->
-        <if condition="appRoot == 'Insights'">
+        <if condition="appRoot === 'Insights'">
             <set field="product360Tabs" from="[]"/>
             <set field="insightsRecordType" value="Product360"/><set field="insightsRecordId" from="productId"/>
             <return/>
@@ -45,13 +45,13 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- Maintenance's options are its own context's (impl-maintenance P2: its users read by Maintenance's scope, not the
                 catalog's); the other mounts' are Products' as before -->
             <service-call name="ironstone.products.CatalogServices.get#CatalogOptions" out-map="context"
-                    in-map="{appRoot: appRoot == 'Maintenance' ? appRoot : null}"/>
+                    in-map="{appRoot: appRoot === 'Maintenance' ? appRoot : null}"/>
             <set field="product" from="detail.product"/>
             <set field="canEdit" from="detail.canEdit"/>
             <!-- the tabs that apply to this product's type: the tab bar and each tab screen's condition read this one list -->
             <set field="product360Tabs" from="product360Tabs.filter(tab =&gt; tab === 'Equipment' || tab === 'SpareParts' ? product?.assetTypeEnumId === 'AstTpEquipment'
                     : tab === 'KitComponents' ? product?.productTypeEnumId === 'PtPickAssembly'
-                    : tab === 'PaidAccess' ? appRoot == 'Commerce' || product?.productTypeEnumId == 'PtDigital' : true)"/>
+                    : tab === 'PaidAccess' ? appRoot === 'Commerce' || product?.productTypeEnumId === 'PtDigital' : true)"/>
         </if>
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
@@ -137,9 +137,9 @@ along with this software (see the LICENSE.md file). If not, see
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show the InsightsRecord subscreen (template/InsightsRecord.xml): the record as the admitted datasets the viewer reads
         show it, the owners' screens of it that open to them, and the return to the report; no action. -->
-    <condition><expression>appRoot != 'Insights'</expression></condition>
+    <condition><expression>appRoot !== 'Insights'</expression></condition>
     <actions>
-        <if condition="appRoot == 'Accounting'">
+        <if condition="appRoot === 'Accounting'">
             <set field="productFound" from="false"/>
             <service-call name="mantle.product.InventoryReportServices.get#ProductAccounting"
                     in-map="{productId:productId, organizationPartyId:organizationPartyId}"
@@ -177,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
             ]]></script>
             <!-- Customer Service (impl-customer-service P16, F164): the product's warranty at sale, its PftWarranty feature's term
                 as Products keeps it (the term WarrantyAssessment counts from the ship date) -->
-            <if condition="appRoot == 'CustomerService'">
+            <if condition="appRoot === 'CustomerService'">
                 <script><![CDATA[
                     const units = {TF_day: ['day', 'days'], TF_wk: ['week', 'weeks'], TF_mon: ['month', 'months'], TF_yr: ['year', 'years']}
                     const warranty = Array.from(ec.entity.find('mantle.product.feature.ProductFeatureAppl').condition('productId', productId)
@@ -194,14 +194,14 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <!-- Commerce (impl-commerce P3, design-commerce §10): the product's publication in the user's stores, each public or why
                 not (mantle.product.StoreMerchandisingServices, which checks COMMERCE_VIEW and the stores again) -->
-            <if condition="appRoot == 'Commerce'">
+            <if condition="appRoot === 'Commerce'">
                 <service-call name="mantle.product.StoreMerchandisingServices.find#ProductPublications" out-map="publicationFound"
                         transaction="force-new" ignore-error="true" in-map="{productId:productId}"/>
                 <set field="publications" from="publicationFound?.publications || []"/>
                 <set field="assortmentUrl" from="sharedLinks['Merchandising/Assortment']"/>
             </if>
             <!-- Purchasing (impl-purchasing P2, crosscut §3.5): whether the product may be bought, with the lifecycle's reason -->
-            <if condition="appRoot == 'Purchasing'">
+            <if condition="appRoot === 'Purchasing'">
                 <service-call name="mantle.product.ProductServices.check#ProductUsable" out-map="buyingUsable"
                         transaction="force-new" ignore-error="true" in-map="{productId:productId, usage:'Purchase'}"/>
                 <set field="buyingRefusedText" from="buyingUsable &amp;&amp; buyingUsable.usable === false
@@ -211,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <section-include name="AccountingProduct" location="component://mr-boss/template/AccountingInventory.xml"/>
-        <section name="Available" condition="appRoot != 'Accounting' &amp;&amp; productFound">
+        <section name="Available" condition="appRoot !== 'Accounting' &amp;&amp; productFound">
             <widgets>
                 <context record-entity="mantle.product.Product" record-id="${productId}" title="${product.productName}"/>
                 <!-- the header card (style-guide §3.3, §3.4): the ID and name with the lifecycle at their right, then the tags with
@@ -380,7 +380,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <number-card title="Identifiers" value="${keyNumbers.identifiers}" icon="sym_o_barcode" size="sm" link="Identifiers?productId=${encodeURIComponent(productId)}" condition="product360Tabs.includes('Identifiers')"/>
                     <number-card title="Documents" value="${keyNumbers.documents}" icon="sym_o_description" size="sm" link="Documents?productId=${encodeURIComponent(productId)}" condition="product360Tabs.includes('Documents')"/>
                 </dashboard>
-                <section name="CommercePublication" condition="appRoot == 'Commerce'">
+                <section name="CommercePublication" condition="appRoot === 'Commerce'">
                     <widgets>
                         <container-box>
                             <box-header title="Publication in your stores"/>
@@ -442,7 +442,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <subscreens-active/>
             </widgets>
         </section>
-        <section name="Unavailable" condition="appRoot != 'Accounting' &amp;&amp; !productFound">
+        <section name="Unavailable" condition="appRoot !== 'Accounting' &amp;&amp; !productFound">
             <widgets>
                 <container-box type="warning">
                     <box-header title="Not available"/>

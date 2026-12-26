@@ -41,15 +41,15 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.LeaveServices.allocate#Leave" out-map="allocated"
                     in-map="{leavePolicyId:(leavePolicyId || ''), partyRelationshipIds:(partyRelationshipId ? [partyRelationshipId] : null),
                         departmentPartyId:(departmentPartyId || null), amount:(amount || null), periodFromDate:(periodFromDate || null),
-                        periodThruDate:(periodThruDate || null), expiryDate:(expiryDate || null), adjustment:(adjustment == 'Y'),
+                        periodThruDate:(periodThruDate || null), expiryDate:(expiryDate || null), adjustment:(adjustment === 'Y'),
                         reason:(reason || null), operationKey:(operationKey || null)}"/>
             <script><![CDATA[
                 if (!ec.message.hasError() && allocated) {
                     const done = allocated.allocatedCount + allocated.repeatedCount
                     const names = refusedNames => refusedNames.map(row => row.personName + ' (' + row.message + ')').join('; ')
                     ec.message.addMessage(allocated.repeatedCount
-                        ? ec.resource.expand("Allocated to ${count} employee${count == 1 ? '' : 's'} (${repeated} already done)", '', {count: done, repeated: allocated.repeatedCount})
-                        : ec.resource.expand("Allocated to ${count} employee${count == 1 ? '' : 's'}", '', {count: done}), 'success')
+                        ? ec.resource.expand("Allocated to ${count} employee${count === 1 ? '' : 's'} (${repeated} already done)", '', {count: done, repeated: allocated.repeatedCount})
+                        : ec.resource.expand("Allocated to ${count} employee${count === 1 ? '' : 's'}", '', {count: done}), 'success')
                     const refused = Array.from(allocated.rows || []).filter(row => row.outcome === 'refused')
                     if (refused.length) ec.message.addMessage(ec.resource.expand('Not allocated: ${names}', '', {names: names(refused)}), 'warning')
                 }
@@ -72,8 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canAllocate" from="!!policy?.canEdit"/>
         <set field="terms" from="{leavePolicyId: leavePolicyId || null, partyRelationshipIds: partyRelationshipId ? [partyRelationshipId] : null,
                 departmentPartyId: departmentPartyId || null, amount: amount || null, periodFromDate: periodFromDate || null,
-                periodThruDate: periodThruDate || null, expiryDate: expiryDate || null, adjustment: adjustment == 'Y', reason: reason || null}"/>
-        <if condition="canAllocate &amp;&amp; preview == 'Y'">
+                periodThruDate: periodThruDate || null, expiryDate: expiryDate || null, adjustment: adjustment === 'Y', reason: reason || null}"/>
+        <if condition="canAllocate &amp;&amp; preview === 'Y'">
             <service-call name="mantle.humanres.LeaveServices.preview#Allocation" out-map="previewed" transaction="force-new" ignore-error="true"
                     in-map="terms"/>
         </if>
@@ -82,8 +82,8 @@ along with this software (see the LICENSE.md file). If not, see
             previewShown = !!previewed?.operationKey
             outcomeColors = {ready: 'positive', refused: 'negative', repeated: 'grey-8', done: 'positive'}
             unitWord = policy ? String(policy.unitText || '').toLowerCase() : ''
-            confirmText = previewShown ? 'Allocate ' + (adjustment == 'Y' ? 'an adjustment of ' : '') + amount + ' ' + unitWord + ' to ' +
-                previewed.readyCount + ' employee' + (previewed.readyCount == 1 ? '' : 's') + ', ' + previewed.total + ' ' + unitWord + ' in all?' : ''
+            confirmText = previewShown ? 'Allocate ' + (adjustment === 'Y' ? 'an adjustment of ' : '') + amount + ' ' + unitWord + ' to ' +
+                previewed.readyCount + ' employee' + (previewed.readyCount === 1 ? '' : 's') + ', ' + previewed.total + ' ' + unitWord + ' in all?' : ''
             confirmValues = {leavePolicyId: leavePolicyId, partyRelationshipId: partyRelationshipId || null, departmentPartyId: departmentPartyId || null,
                 amount: amount || null, periodFromDate: periodFromDate || null, periodThruDate: periodThruDate || null, expiryDate: expiryDate || null,
                 adjustment: adjustment || null, reason: reason || null, operationKey: previewed?.operationKey || null}

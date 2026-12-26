@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="listLimit"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
-        <set field="invoiceType" from="invoiceType == 'payable' ? 'payable' : 'receivable'"/>
+        <set field="invoiceType" from="invoiceType === 'payable' ? 'payable' : 'receivable'"/>
         <set field="reportRows" from="[]"/>
         <set field="report" from="null"/>
         <if condition="organizationPartyId &amp;&amp; timePeriodId">
@@ -109,7 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <number-card title="Ledger balance" value="${money.ledgerBalance}"/>
                     <number-card title="Difference" value="${money.difference}"/>
                 </dashboard>
-                <section name="IncompleteChecks" condition="report.complete == false">
+                <section name="IncompleteChecks" condition="report.complete === false">
                     <widgets>
                         <container-box type="warning">
                             <box-body>

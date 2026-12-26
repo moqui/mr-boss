@@ -41,13 +41,13 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="contactGeoRegions" location="component://mr-boss/template/ContactRecord.xml"/>
 
     <actions>
-        <if condition="rates != 'ask'">
+        <if condition="rates !== 'ask'">
             <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
                     in-map="{dialog:'Delivery', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null)}"/>
         <else>
             <set field="dialogOut" from="{found:{available:true, refusedText:' '}}"/>
             <set field="shownRates" from="ec.resource.script('component://mr-boss/template/ShownOnce.js').take('orderRatesShown')
-                    .find(shown =&gt; shown.orderId == orderId &amp;&amp; shown.orderPartSeqId == orderPartSeqId)?.labels"/>
+                    .find(shown =&gt; shown.orderId === orderId &amp;&amp; shown.orderPartSeqId === orderPartSeqId)?.labels"/>
         </else></if>
         <set field="found" from="dialogOut.found || {available:false}"/>
         <set field="refusedText" from="found.refusedText || ''"/>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
         </widgets></section>
         <section name="Available" condition="found.available"><widgets>
-            <section name="RatesAsk" condition="rates == 'ask'"><widgets>
+            <section name="RatesAsk" condition="rates === 'ask'"><widgets>
                 <label type="p" text="No carrier gave a rate for this address." style="m-muted" condition="shownRates &amp;&amp; !shownRates.length"/>
                 <section-iterate name="Rate" list="shownRates || []" entry="rateLabel"><widgets>
                     <label type="div" text="${rateLabel}"/>

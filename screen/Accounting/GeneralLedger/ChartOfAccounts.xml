@@ -212,8 +212,8 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="disallowPosting">
                 <default-field title="Posting">
-                    <status-chip text="${disallowPosting == 'Y' ? 'No posting' : 'Posting'}"
-                        color="${disallowPosting == 'Y' ? 'grey-8' : 'positive'}"/>
+                    <status-chip text="${disallowPosting === 'Y' ? 'No posting' : 'Posting'}"
+                        color="${disallowPosting === 'Y' ? 'grey-8' : 'positive'}"/>
                 </default-field>
             </field>
             <field name="parentGlAccountId">

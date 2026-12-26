@@ -925,6 +925,7 @@ along with this software (see the LICENSE.md file). If not, see
         </authz>
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_PEOPLE_DEVELOP_EDIT">
+        <artifacts artifactName="mantle.humanres.ReviewServices.start#Cycle" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.humanres.DevelopmentServices.store#TrainingClass" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.humanres.DevelopmentServices.store#Training" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="SVC_PEOPLE_DEVELOP_EDIT_0" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
@@ -973,6 +974,24 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
         </authz>
         <authz artifactAuthzId="SVC_PAYROLL_CONFIGURE_2" userGroupId="BOSS_PEOPLE_PAYROLL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PAYROLL_EDIT">
+        <artifacts artifactName="mantle.humanres.PayrollExchangeServices.execute#Batch" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PAYROLL_EDIT_0" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYROLL_EDIT_1" userGroupId="BOSS_PEOPLE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYROLL_EDIT_2" userGroupId="BOSS_PEOPLE_PAYROLL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -1113,6 +1132,7 @@ along with this software (see the LICENSE.md file). If not, see
         </authz>
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_SHIPMENT_LOAD_EDIT">
+        <artifacts artifactName="mantle.work.ShipmentWorkServices.create#ShipmentLoadsForOrders" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.work.ShipmentWorkServices.create#ShipmentLoadGroup" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.work.ShipmentWorkServices.store#ShipmentLoad" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.work.ShipmentWorkServices.change#ShipmentLoadStatus" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>

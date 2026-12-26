@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The whole number of an identity document or work permit, which Qualifications shows by its last four characters: a dialog for
+    the person and HR of an employer of theirs. Mantle's get#QualificationNumber decides who may read it. -->
+<!-- hemp: mr-boss:outline/SkillsMatrix -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Number" default-menu-include="false" standalone="true" history="false" ai-opt-out="true">
+    <parameter name="partyQualificationId"/>
+    <parameter name="asked"/>
+    <transition-include name="confirmNumber" location="component://mr-mantle/template/party/WholeNumber.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
+    <actions>
+        <set field="numberKeys" from="{partyQualificationId:partyQualificationId}"/>
+        <service-call name="org.moqui.sso.RecentAuthServices.check#RecentAuth" out-map="signIn"/>
+        <if condition="signIn?.recent">
+            <service-call name="mantle.humanres.DevelopmentServices.get#QualificationNumber" out-map="context"
+                    in-map="{partyQualificationId:partyQualificationId}"/>
+        </if>
+    </actions>
+    <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
+        <section-include name="WholeNumberAsk" location="component://mr-mantle/template/party/WholeNumber.xml"/>
+        <label text="${typeText}${title ? ': ' + title : ''}" type="p" condition="signIn?.recent"/>
+        <label text="${referenceNumber || ''}" type="h6" condition="signIn?.recent &amp;&amp; referenceNumber"/>
+        <label text="No number is recorded." type="p" style="m-muted" condition="signIn?.recent &amp;&amp; !referenceNumber"/>
+    </widgets>
+</screen>

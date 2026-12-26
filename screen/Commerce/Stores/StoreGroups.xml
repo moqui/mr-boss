@@ -41,10 +41,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/StoreList#egaem -->
     <transition name="saveMember" method="post">
         <actions>
-            <if condition="end == 'Y' &amp;&amp; !productStoreGroupMemberId"><return error="true" message="Select the assignment to end"/></if>
+            <if condition="end === 'Y' &amp;&amp; !productStoreGroupMemberId"><return error="true" message="Select the assignment to end"/></if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreGroup"
                     in-map="{productStoreGroupMemberId:(productStoreGroupMemberId || null), productStoreGroupId:productStoreGroupId, memberStoreId:memberStoreId, sequenceNum:(sequenceNum || null),
-                        fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
+                        fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end === 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the group's store</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreGroupId"/></default-response>
@@ -53,10 +53,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/StoreList#egaem -->
     <transition name="saveParty" method="post">
         <actions>
-            <if condition="end == 'Y' &amp;&amp; !productStoreGroupPartyId"><return error="true" message="Select the assignment to end"/></if>
+            <if condition="end === 'Y' &amp;&amp; !productStoreGroupPartyId"><return error="true" message="Select the assignment to end"/></if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreGroup"
                     in-map="{productStoreGroupPartyId:(productStoreGroupPartyId || null), productStoreGroupId:productStoreGroupId, partyId:partyId, roleTypeId:'StoreStaff',
-                        fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
+                        fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end === 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the group's staff member</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreGroupId"/></default-response>

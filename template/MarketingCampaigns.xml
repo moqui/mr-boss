@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.CampaignServices.decide#MarketingApproval" out-map="decided"
                     in-map="{targetKind:'campaign', targetId:marketingCampaignId, targetRevision:targetRevision, decision:decision,
                         reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${decision == 'approve' ? 'Approved' : 'Refused'}${decided?.selfApproval ? ' (self-approval)' : ''}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${decision === 'approve' ? 'Approved' : 'Refused'}${decided?.selfApproval ? ' (self-approval)' : ''}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -118,14 +118,14 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the flow: start, complete or cancel at the revision read -->
     <transition name="changeStatus" method="post">
         <actions>
-            <if condition="action == 'start'">
+            <if condition="action === 'start'">
                 <service-call name="mantle.marketing.CampaignServices.start#Campaign"
                         in-map="{marketingCampaignId:marketingCampaignId, expectedRevision:expectedRevision}"/>
-                <else-if condition="action == 'complete'">
+                <else-if condition="action === 'complete'">
                     <service-call name="mantle.marketing.CampaignServices.complete#Campaign"
                             in-map="{marketingCampaignId:marketingCampaignId, expectedRevision:expectedRevision}"/>
                 </else-if>
-                <else-if condition="action == 'cancel'">
+                <else-if condition="action === 'cancel'">
                     <service-call name="mantle.marketing.CampaignServices.cancel#Campaign"
                             in-map="{marketingCampaignId:marketingCampaignId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
                 </else-if>

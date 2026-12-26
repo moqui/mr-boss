@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.shipment.WarehouseTaskServices.record#ShortPick" out-map="shorted"
                     in-map="{operationKey:operationKey, shipmentId:shipmentId, shipmentItemSourceId:shipmentItemSourceId,
                         quantityShort:quantityShort, locationSeqId:locationSeqId || null, reasonEnumId:reasonEnumId || null,
-                        resolutionEnumId:resolutionEnumId || null, requestRecount:requestRecount == 'N' ? 'N' : 'Y',
+                        resolutionEnumId:resolutionEnumId || null, requestRecount:requestRecount === 'N' ? 'N' : 'Y',
                         comments:comments || null}"/>
             <message type="warning">Short ${shorted.result.quantityShort} of ${shorted.result.productId}
                 ${shorted.result.physicalInventoryId ? '; recount ' + shorted.result.physicalInventoryId + ' requested' : ''};
@@ -75,11 +75,11 @@ along with this software (see the LICENSE.md file). If not, see
             </else></if>
             <service-call name="mantle.shipment.WarehouseTaskServices.finish#Pick" out-map="finished"
                     in-map="{operationKey:operationKey, shipmentId:shipmentId || null,
-                        workEffortId:shipmentId ? null : workEffortId, backorderRemaining:backorderRemaining == 'Y' ? 'Y' : 'N',
-                        acknowledged:acknowledged == 'Y' ? 'Y' : 'N', comments:comments || null}"/>
-            <message type="success">${finished.result.resultCode == 'PICKED' ? 'Shipment ' + finished.result.shipmentId +
+                        workEffortId:shipmentId ? null : workEffortId, backorderRemaining:backorderRemaining === 'Y' ? 'Y' : 'N',
+                        acknowledged:acknowledged === 'Y' ? 'Y' : 'N', comments:comments || null}"/>
+            <message type="success">${finished.result.resultCode === 'PICKED' ? 'Shipment ' + finished.result.shipmentId +
                     ' is picked' : 'Picklist ' + finished.result.workEffortId + ' is ' +
-                    (finished.result.statusId == 'WeCancelled' ? 'cancelled' : 'complete')}</message>
+                    (finished.result.statusId === 'WeCancelled' ? 'cancelled' : 'complete')}</message>
         </actions>
         <default-response url=".">
             <parameter name="workEffortId"/>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{workEffortId:workEffortId, memberAction:memberAction, shipmentId:shipmentId || null,
                         orderId:orderId || null, orderPartSeqId:orderPartSeqId || null,
                         binLocationNumber:binLocationNumber || null}"/>
-            <message type="success">${memberAction == 'remove' ? 'Taken off' : memberAction == 'bin' ? 'Bin set on'
+            <message type="success">${memberAction === 'remove' ? 'Taken off' : memberAction === 'bin' ? 'Bin set on'
                     : 'Added'} ${(edited.shipmentIds || []).join(', ')}</message>
         </actions>
         <default-response url=".">
@@ -126,16 +126,16 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="storeAssignment" method="post">
         <actions>
-            <if condition="assignmentKind == 'equipment' &amp;&amp; endAssignment == 'Y' &amp;&amp; !workEffortAssetAssignId">
+            <if condition="assignmentKind === 'equipment' &amp;&amp; endAssignment === 'Y' &amp;&amp; !workEffortAssetAssignId">
                 <return error="true" message="Choose the current equipment assignment"/></if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'load', recordId:workEffortId, capability:'loadEdit'}"/>
-            <if condition="assignmentKind == 'party' &amp;&amp; endAssignment == 'Y' &amp;&amp; !workEffortPartyId">
+            <if condition="assignmentKind === 'party' &amp;&amp; endAssignment === 'Y' &amp;&amp; !workEffortPartyId">
                 <return error="true" message="Choose an assignment to end"/></if>
             <service-call name="mantle.work.ShipmentWorkServices.store#ShipmentLoadAssignment" out-map="assigned"
                     in-map="{workEffortId:workEffortId, assignmentKind:assignmentKind, partyId:partyId || null,
                         workEffortPartyId:workEffortPartyId || null, roleTypeId:roleTypeId || null, assetId:assetId || null, workEffortAssetAssignId:workEffortAssetAssignId || null, fromDate:fromDate || null,
-                        thruDate:thruDate || null, endAssignment:endAssignment == 'Y' ? 'Y' : 'N'}"/>
+                        thruDate:thruDate || null, endAssignment:endAssignment === 'Y' ? 'Y' : 'N'}"/>
             <message type="success">${assigned.ended ? 'Assignment ended' : 'Assigned'}</message>
         </actions>
         <default-response url=".">
@@ -143,24 +143,16 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="createWave" method="post">
+    <transition name="createWave" method="post" begin-transaction="false">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'loadEdit'}"/>
-            <service-call name="mantle.work.ShipmentWorkServices.create#ShipmentLoadsForOrders" out-map="wave"
-                    in-map="{operationKey:operationKey, facilityId:facilityId, workEffortName:workEffortName || 'Picklist',
-                        ordersPerPicklist:ordersPerPicklist || 10, groups:groupsJson, inputFieldsMap:{},
-                        excludeNotPickLoc:excludeNotPickLoc == 'N' ? 'false' : 'true',
-                        assigneePartyId:assigneePartyId || null}"/>
-            <iterate list="wave.groupResults || []" entry="group">
-                <if condition="group.ok"><then>
-                    <message type="success">Group ${group.groupKey}: picklist ${group.workEffortId} with
-                        ${group.added.length} orders${group.excluded.length ? '; left out ' +
-                        group.excluded.map(row =&gt; row.orderId + ' (' + row.reasonCode + ')').join(', ') : ''}</message>
-                </then><else>
-                    <message type="danger">Group ${group.groupKey} failed: ${group.message}</message>
-                </else></if>
-            </iterate>
+            <!-- in the background, which Picklists follows -->
+            <service-call name="mantle.record.BackgroundRunServices.start#Run"
+                    in-map="{runKind:'ShipmentLoads', parameters:{operationKey:operationKey, facilityId:facilityId,
+                        workEffortName:workEffortName || 'Picklist', ordersPerPicklist:ordersPerPicklist || 10, groups:groupsJson,
+                        inputFieldsMap:{}, excludeNotPickLoc:excludeNotPickLoc === 'N' ? 'false' : 'true',
+                        assigneePartyId:assigneePartyId || null}}"/>
         </actions>
         <default-response url="${sharedLinks['Picking/Picklists']}"/>
         <error-response url="."/>
@@ -186,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the order has a part at one of the user's facilities (refused otherwise), then Mantle checks the part -->
             <service-call name="ironstone.warehouse.PickingServices.get#OrderFulfillment" in-map="{orderId:orderId}"
                     out-map="orderCheck"/>
-            <set field="outgoingPart" from="orderCheck.partRows.find(row =&gt; row.orderPartSeqId == (orderPartSeqId || '01'))"/>
+            <set field="outgoingPart" from="orderCheck.partRows.find(row =&gt; row.orderPartSeqId === (orderPartSeqId || '01'))"/>
             <if condition="!outgoingPart">
                 <return error="true"
                         message="RECORD_UNAVAILABLE: Order ${orderId} part ${orderPartSeqId || '01'} is not available"/>

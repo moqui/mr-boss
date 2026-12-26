@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/PeopleReports#e27fo -->
     <transition name="exportCsv" read-only="true" method="get">
         <actions>
-            <if condition="reportId == 'payrollRegister' &amp;&amp; sri.isAgentRender()">
+            <if condition="reportId === 'payrollRegister' &amp;&amp; sri.isAgentRender()">
                 <return error="true" message="The payroll register is not shared with AI"/></if>
             <!-- the report's options say whether it takes the range or the as-of day -->
             <service-call name="mantle.humanres.PeopleReportServices.get#Options" out-map="exportOptions"/>
@@ -180,11 +180,11 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="answer.capped"/>
                 <label text="Nothing to report for these choices." type="p" style="m-muted" condition="!resultRows.length"/>
 
-                <section name="HeadcountResults" condition="shownId == 'headcount' &amp;&amp; resultRows.length">
+                <section name="HeadcountResults" condition="shownId === 'headcount' &amp;&amp; resultRows.length">
                     <widgets>
                         <!-- hemp: mr-boss:outline/PeopleReports#e3yru -->
                         <form-list name="HeadcountRows" list="resultRows" skip-form="true" paginate="false">
-                            <field name="groupName"><default-field title="${answer.groupBy == 'department' ? 'Department' : 'Employer'}"><display/></default-field></field>
+                            <field name="groupName"><default-field title="${answer.groupBy === 'department' ? 'Department' : 'Employer'}"><display/></default-field></field>
                             <field name="startHeadcount" align="right"><default-field title="Headcount at start"><display format="#,##0"/></default-field></field>
                             <field name="endHeadcount" align="right"><default-field title="Headcount at end"><display format="#,##0"/></default-field></field>
                             <field name="employmentCount" align="right"><default-field title="Employments at end"><display format="#,##0"/></default-field></field>
@@ -202,7 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="RecruitingResults" condition="shownId == 'recruiting'">
+                <section name="RecruitingResults" condition="shownId === 'recruiting'">
                     <widgets>
                         <label text="Vacant seats now: ${answer.vacancyCount}. Applications in the period: ${totals.applicationCount}, hired ${totals.hiredCount}."
                                 type="p" style="text-weight-medium"/>
@@ -242,7 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="AttendanceResults" condition="shownId == 'attendance' &amp;&amp; resultRows.length">
+                <section name="AttendanceResults" condition="shownId === 'attendance' &amp;&amp; resultRows.length">
                     <widgets>
                         <label text="${totals.dayCount} days: ${totals.missingOutCount} without a clock out, ${totals.missingInCount} without a clock in, ${totals.repeatedCount} with a repeated punch; ${totals.correctedCount} corrected."
                                 type="p" style="text-weight-medium"/>
@@ -261,7 +261,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="LeaveResults" condition="shownId == 'leaveBalances' &amp;&amp; resultRows.length">
+                <section name="LeaveResults" condition="shownId === 'leaveBalances' &amp;&amp; resultRows.length">
                     <widgets>
                         <label text="As of ${answer.asOfText}." type="p" style="text-weight-medium"/>
                         <!-- hemp: mr-boss:outline/PeopleReports#e1wts -->
@@ -284,7 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="ExpenseResults" condition="shownId == 'expenses' &amp;&amp; resultRows.length">
+                <section name="ExpenseResults" condition="shownId === 'expenses' &amp;&amp; resultRows.length">
                     <widgets>
                         <!-- hemp: mr-boss:outline/PeopleReports#e1wts -->
                         <form-list name="ExpenseCurrencyRows" list="currencyRows" skip-form="true" paginate="false">
@@ -311,7 +311,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="QualificationResults" condition="shownId == 'qualifications' &amp;&amp; resultRows.length">
+                <section name="QualificationResults" condition="shownId === 'qualifications' &amp;&amp; resultRows.length">
                     <widgets>
                         <label text="${totals.expiredCount} expired and not renewed, ${totals.expiringCount} expiring, ${answer.windowText}."
                                 type="p" style="text-weight-medium"/>
@@ -333,7 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="ReviewResults" condition="shownId == 'reviews' &amp;&amp; resultRows.length">
+                <section name="ReviewResults" condition="shownId === 'reviews' &amp;&amp; resultRows.length">
                     <widgets>
                         <!-- hemp: mr-boss:outline/PeopleReports#e518g -->
                         <form-list name="ReviewRows" list="resultRows" skip-form="true" paginate="false">
@@ -354,7 +354,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
 
-                <section name="PayrollResults" condition="shownId == 'payrollRegister' &amp;&amp; resultRows.length">
+                <section name="PayrollResults" condition="shownId === 'payrollRegister' &amp;&amp; resultRows.length">
                     <widgets>
                         <!-- hemp: mr-boss:outline/PeopleReports#e89sd -->
                         <form-list name="PayrollCurrencyRows" list="currencyRows" skip-form="true" paginate="false">

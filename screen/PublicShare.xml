@@ -20,7 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
     download) or the folder (its files with breadcrumbs, picture previews, a file or the whole folder as a zip) and, for a
     link that takes files, the file drop with the uploader's name. Every transition below calls the public-share service,
     which checks the token again (the route gives it as the token parameter, whatever the request says) and the grant
-    open#PublicShare made after the password, before it reads anything; nothing else is read here. -->
+    open#PublicShare made after the password, before it reads anything; nothing else is read here. The browser keeps the grant
+    in a cookie of the link's own path (service/ironstone/commons/ShareGrant.js). -->
 <!-- hemp: mr-boss:outline/SharedFilesPage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-include="false" default-menu-title="Shared files" render-modes="vue,qvue,tui" server-static="vue,qvue">
@@ -30,17 +31,17 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="open" method="post" require-session-token="false">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.open#PublicShare').parameters({token: token || '', password: password || null}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valid: out.valid, passwordOk: out.passwordOk, grant: out.grant ?? null, share: out.share})
+            if (!ec.message.hasError()) ec.resource.script('component://mr-boss/service/ironstone/commons/ShareGrant.js').give(token, out.grant)
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valid: out.valid, passwordOk: out.passwordOk, share: out.share})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- the grant comes back as grantToken: a name the request log leaves out (a "token"), as it is in each file's URL
-        (SEC-BOS-143) -->
+    <!-- the grant comes back in the link's cookie, never in an address (ASVS 14.2.1) -->
     <!-- the files of the shared folder (path below it), or the shared file -->
     <!-- hemp: mr-boss:outline/SharedFilesPage#ejpvd -->
     <transition name="files" method="get" read-only="true">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('org.moqui.resource.FileServices.list#PublicShare').parameters({token: token || '', grant: grantToken || null,
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.list#PublicShare').parameters({token: token || '', grant: ec.resource.script('component://mr-boss/service/ironstone/commons/ShareGrant.js').held(),
                 path: path || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fileList: out.fileList || [], uploadOnly: out.uploadOnly === true})
         ]]></script></actions>
@@ -52,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/SharedFilesPage#ejpvd -->
     <transition name="download" method="get" read-only="true">
         <actions><script><![CDATA[
-            ec.service.sync().name('org.moqui.resource.FileServices.download#PublicShare').parameters({token: token || '', grant: grantToken || null,
+            ec.service.sync().name('org.moqui.resource.FileServices.download#PublicShare').parameters({token: token || '', grant: ec.resource.script('component://mr-boss/service/ironstone/commons/ShareGrant.js').held(),
                 path: path || null, sendResponse: true, inline: String(inline) === 'true'}).call()
             if (ec.message.hasError()) ec.web.sendJsonResponse({})
         ]]></script></actions>
@@ -62,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/SharedFilesPage#ee9kf -->
     <transition name="upload" method="post" require-session-token="false">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('org.moqui.resource.FileServices.upload#PublicShare').parameters({token: token || '', grant: grantToken || null,
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.upload#PublicShare').parameters({token: token || '', grant: ec.resource.script('component://mr-boss/service/ironstone/commons/ShareGrant.js').held(),
                 path: path || null, fileList: contentFile == null ? null : (Array.isArray(contentFile) ? contentFile : [contentFile]),
                 uploaderName: uploaderName || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {uploadedList: out.uploadedList || []})

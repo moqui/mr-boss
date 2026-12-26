@@ -149,12 +149,12 @@ along with this software (see the LICENSE.md file). If not, see
                             value="${ec.l10n.formatCurrency(statement.reportedAmount ?? 0, statement.currencyUomId)}"/>
                     <number-card title="Tax"
                             value="${ec.l10n.formatCurrency(statement.taxAmount ?? 0, statement.currencyUomId)}"
-                            condition="statement.formId == 'LocalSalesTaxReturn'"/>
+                            condition="statement.formId === 'LocalSalesTaxReturn'"/>
                     <number-card title="Invoice tax lines"
                             value="${statement.lineCount ?? 0}"
-                            condition="statement.formId == 'LocalSalesTaxReturn'"/>
+                            condition="statement.formId === 'LocalSalesTaxReturn'"/>
                 </dashboard>
-                <section name="StatementLines" condition="statement.formId == 'LocalSalesTaxReturn'">
+                <section name="StatementLines" condition="statement.formId === 'LocalSalesTaxReturn'">
                     <widgets>
                         <label text="Invoice tax lines" type="h6"/>
                         <!-- hemp: mr-boss:outline/TaxStatements#elhhl -->

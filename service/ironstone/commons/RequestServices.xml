@@ -455,10 +455,10 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <set field="fromStatusId" from="access.request.statusId"/>
             <set field="name" from="access.request.requestName || requestId"/>
-            <if condition="toStatusId == 'ReqSubmitted'"><then>
-                <if condition="!access.isRaiser || fromStatusId != 'ReqDraft'"><return error="true" message="Only a draft you raised can be submitted here"/></if>
+            <if condition="toStatusId === 'ReqSubmitted'"><then>
+                <if condition="!access.isRaiser || fromStatusId !== 'ReqDraft'"><return error="true" message="Only a draft you raised can be submitted here"/></if>
                 <set field="message" from="ec.resource.expand('Submitted: ${name}', '', {name:name})"/>
-            </then><else-if condition="toStatusId == 'ReqCancelled'">
+            </then><else-if condition="toStatusId === 'ReqCancelled'">
                 <if condition="!access.isRaiser || ['ReqCompleted', 'ReqCancelled'].includes(fromStatusId)">
                     <return error="true" message="Only an open request you raised can be cancelled here"/></if>
                 <set field="message" from="ec.resource.expand('Cancelled: ${name}', '', {name:name})"/>
@@ -466,18 +466,18 @@ along with this software (see the LICENSE.md file). If not, see
                 <return error="true" message="Commons does not set a request to ${toStatusId}"/>
             </else></if>
             <!-- a support case's cancel goes through Customer Service's transition#Case, or is refused (impl-customer-service P2, F64) -->
-            <if condition="toStatusId == 'ReqCancelled'">
+            <if condition="toStatusId === 'ReqCancelled'">
                 <set field="routed" from="ec.resource.script(&apos;component://mr-boss/service/ironstone/customerservice/CaseGuard.js&apos;).resolve(requestId, 'ReqCancelled', 'RrRejected', ec.l10n.localize('Cancelled by its requester'))"/>
                 <if condition="routed"><set field="message" from="routed.message || message"/><return/></if>
                 <!-- an approved purchase request's cancel releases what it holds (its demand and its budget) -->
-                <if condition="access.request.requestTypeEnumId == 'RqtPurchase' &amp;&amp; access.request.organizationPartyId &amp;&amp;
-                        fromStatusId == 'ReqInProgress'">
+                <if condition="access.request.requestTypeEnumId === 'RqtPurchase' &amp;&amp; access.request.organizationPartyId &amp;&amp;
+                        fromStatusId === 'ReqInProgress'">
                     <service-call name="mantle.request.PurchaseRequestServices.cancel#PurchaseRequest"
                             in-map="{requestId:requestId, reason:ec.l10n.localize('Cancelled by its requester')}"/>
                     <return/>
                 </if>
             </if>
-            <service-call name="mantle.request.RequestServices.update#Request" in-map="toStatusId == 'ReqCancelled' ?
+            <service-call name="mantle.request.RequestServices.update#Request" in-map="toStatusId === 'ReqCancelled' ?
                     {requestId:requestId, statusId:toStatusId, requestResolutionEnumId:'RrRejected'} : {requestId:requestId, statusId:toStatusId}"/>
         </actions>
     </service>
@@ -498,7 +498,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.commons.RequestServices.get#RequestAccess" in-map="{requestId:requestId, need:'view'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="!access.isRaiser || access.request.statusId != 'ReqDraft'"><return error="true" message="Only a draft you raised can be edited here"/></if>
+            <if condition="!access.isRaiser || access.request.statusId !== 'ReqDraft'"><return error="true" message="Only a draft you raised can be edited here"/></if>
             <if condition="requestName != null &amp;&amp; !String(requestName).trim()"><return error="true" message="A request needs a name"/></if>
             <!-- a customer the user may reach (Mantle's PartyReach.js visibleParties, SEC-BOS-113): under the user's filters, never
                 another user's personal contact or another top-level organization's staff -->
@@ -536,7 +536,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!access.isAssignee"><return error="true" message="${ec.l10n.localize('Only the request\'s assignee may reassign it')}"/></if>
             <if condition="['ReqCompleted', 'ReqCancelled'].includes(access.request.statusId)"><return error="true" message="This request is closed"/></if>
             <entity-find-one entity-name="mantle.party.PartyDetail" value-field="assignee"><field-map field-name="partyId" from="assignToPartyId"/></entity-find-one>
-            <if condition="assignee == null || assignee.disabled == 'Y' || (assignee.privateOwnerUserId &amp;&amp; assignee.privateOwnerUserId != ec.user.userId)">
+            <if condition="assignee == null || assignee.disabled === 'Y' || (assignee.privateOwnerUserId &amp;&amp; assignee.privateOwnerUserId !== ec.user.userId)">
                 <return error="true" message="${assignToPartyId} is not someone a request can be assigned to"/></if>
             <!-- a support case through update#Case (its own-or-unassigned and team rules), or refused; any other request here -->
             <set field="routedAssign" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js').assign(requestId, assignToPartyId)"/>

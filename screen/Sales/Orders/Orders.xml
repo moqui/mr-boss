@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                         pageNoLimit:ec.context.pageNoLimit, customFind:customFind}"/>
         </if>
         <set field="orderList" from="orderList || []"/>
-        <set field="listChips" from="orderLists.map(([key, label, icon]) =&gt; ({icon, on: key == list, onPhone: ['recent', 'awaiting', 'held'].includes(key),
+        <set field="listChips" from="orderLists.map(([key, label, icon]) =&gt; ({icon, on: key === list, onPhone: ['recent', 'awaiting', 'held'].includes(key),
                 label: ec.l10n.localize(label) + ' · ' + ec.l10n.format(counts?.[key] || 0, '#,##0'),
                 params: Object.assign({}, keptFind, {list: key, pageIndex: ''})}))"/>
         <!-- the batch names the revision listed of each order, so one changed since is refused, not approved -->
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || salesOpportunityId || mine || customFind.filtered)"/>
         <set field="newOrderDefaults" from="{organizationPartyId: sales.defaultOrganizationPartyId, customerPartyId: customerPartyId || null,
                 salesOpportunityId: salesOpportunityId || null, operationKey: 'order-' + ec.user.randomString(20)}"/>
-        <set field="showAwaitingNote" from="list == 'awaiting'"/>
+        <set field="showAwaitingNote" from="list === 'awaiting'"/>
     </actions>
     <widgets>
         <label text="You do not read orders in Sales." type="p" style="m-muted" condition="!can.anyRead"/>
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusText">
                         <default-field title="State">
                             <status-chip text="${statusText}"
-                                color="${statusId == 'OrderHold' ? 'negative' : statusId == 'OrderPlaced' ? 'warning' : statusId == 'OrderCancelled' ? 'grey' : 'primary'}"/>
+                                color="${statusId === 'OrderHold' ? 'negative' : statusId === 'OrderPlaced' ? 'warning' : statusId === 'OrderCancelled' ? 'grey' : 'primary'}"/>
                             <label text="${holdsText}" type="div" style="text-caption text-negative" condition="holdsText"/>
                             <label text="${warningsText}" type="div" style="text-caption text-warning" condition="warningsText"/>
                         </default-field>

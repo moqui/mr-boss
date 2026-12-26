@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.shared.DataImportServices.get#ImportContext" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, targetId:targetId, operationKey:operationKey, pageIndex:(pageIndex || 0),
-                    errorsOnly:(errorsOnly == 'true' || errorsOnly === true)}"/>
+                    errorsOnly:(errorsOnly === 'true' || errorsOnly === true)}"/>
         <!-- ignore-error clears a refusal's message: an import that is not the user's to read is not available. What the
             System screen's view reads of an import, by its names: the wizard's rows, the organization as the scope -->
         <script><![CDATA[

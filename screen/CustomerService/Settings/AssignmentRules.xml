@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                         ruleName:ruleName, sequenceNum:(sequenceNum ?? ''), distributionEnumId:distributionEnumId,
                         eligibleTeamPartyId:(eligibleTeamPartyId ?? ''), eligiblePartyIds:(eligiblePartyIds ?? ''),
                         respectSchedule:(respectSchedule || 'N'), maxOpenCases:(maxOpenCases ?? ''), fallbackPartyId:(fallbackPartyId ?? ''),
-                        fromDate:(fromDate || null), draft:(draft == 'Y'), changeReason:(changeReason || null)}"/>
+                        fromDate:(fromDate || null), draft:(draft === 'Y'), changeReason:(changeReason || null)}"/>
             <set field="assignmentRuleId" from="saved?.assignmentRuleId || assignmentRuleId"/>
             <message type="success">Saved the rule ${ruleName}</message>
         </actions>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.request.SupportCaseServices.save#AssignmentRule" out-map="saved"
                     in-map="{assignmentRuleId:assignmentRuleId, conditionAction:(conditionAction || 'update'), conditionSeqId:(conditionSeqId || null),
                         fieldEnumId:(fieldEnumId || null), operatorEnumId:(operatorEnumId || null), conditionValue:(conditionValue || null),
-                        draft:(draft == 'Y')}"/>
+                        draft:(draft === 'Y')}"/>
             <set field="assignmentRuleId" from="saved?.assignmentRuleId || assignmentRuleId"/>
             <message type="success">Saved the rule's conditions</message>
         </actions>
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="teamOptions" from="cfg?.teamOptions || []"/>
         <set field="distributionOptions" from="cfg?.distributionOptions || []"/>
         <set field="fieldOptions" from="cfg?.fieldOptions || []"/>
-        <set field="rule" from="rules.find((row) =&gt; row.assignmentRuleId == assignmentRuleId) || null"/>
+        <set field="rule" from="rules.find((row) =&gt; row.assignmentRuleId === assignmentRuleId) || null"/>
         <set field="ruleValues" from="rule ? {assignmentRuleId:rule.assignmentRuleId, organizationPartyId:cfgOrganizationPartyId,
                 requestCategoryId:rule.requestCategoryId, ruleName:rule.ruleName, sequenceNum:rule.sequenceNum,
                 distributionEnumId:rule.distributionEnumId, eligibleTeamPartyId:rule.eligibleTeamPartyId, eligiblePartyIds:rule.eligiblePartyIds,

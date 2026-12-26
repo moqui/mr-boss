@@ -95,15 +95,15 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="customerService.capabilities"/>
         <!-- the board's columns and the row's moves: the default workflow's statuses in order, draft left out -->
         <service-call name="mantle.request.SupportCaseServices.get#CaseStatusMappings" out-map="workflow"/>
-        <set field="statusOptions" from="Array.from(workflow.mappingList || []).filter((row) =&gt; row.statusId != 'ReqDraft')
+        <set field="statusOptions" from="Array.from(workflow.mappingList || []).filter((row) =&gt; row.statusId !== 'ReqDraft')
                 .map((row) =&gt; ({key: row.statusId, text: row.agentLabel}))"/>
         <set field="boardColumns" from="statusOptions.map((option) =&gt; option.key)"/>
         <!-- the board's column titles in the agents' words (New, Accepted, Resolved), localized as the chips are -->
         <set field="boardLabels" from="Object.fromEntries(statusOptions.map((option) =&gt; [option.key, ec.l10n.localize(option.text)]))"/>
         <set field="filtered" from="!!(text || requestCategoryId || statusCategoryEnumId || bandEnumId || customerPartyId
                 || assigneePartyId || requestTypeEnumId || recordTagDefinitionId)"/>
-        <set field="emptyText" from="filtered ? 'No case matches these filters.' : found?.view == 'slaRisk'
-                ? 'SLA risk shows once service levels are set up.' : found?.view == 'mine'
+        <set field="emptyText" from="filtered ? 'No case matches these filters.' : found?.view === 'slaRisk'
+                ? 'SLA risk shows once service levels are set up.' : found?.view === 'mine'
                 ? 'No case is assigned to you. New/unassigned lists the cases waiting for someone.'
                 : 'No case in this view.'"/>
     </actions>

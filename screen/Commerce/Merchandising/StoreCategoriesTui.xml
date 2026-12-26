@@ -29,10 +29,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/StoreCategories#euy8i -->
     <transition name="storeRole" method="post">
         <actions>
-            <script>if (end == 'true' &amp;&amp; !productStoreCategoryId) throw new Error("Choose a role to end")</script>
+            <script>if (end === 'true' &amp;&amp; !productStoreCategoryId) throw new Error("Choose a role to end")</script>
             <service-call name="mantle.product.StoreMerchandisingServices.store#StoreCategory"
                     in-map="{productStoreId:productStoreId, productStoreCategoryId:productStoreCategoryId || null, productCategoryId:roleCategoryId, storeCategoryTypeEnumId:storeCategoryTypeEnumId,
-                        fromDate:(fromDate || null), sequenceNum:(sequenceNum || null), end:(end == 'true')}"/>
+                        fromDate:(fromDate || null), sequenceNum:(sequenceNum || null), end:(end === 'true')}"/>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StoreMerchandisingServices.move#StoreCategory"
                     in-map="{productStoreId:productStoreId, productCategoryId:moveCategoryId, toParentCategoryId:(toParentCategoryId || null),
                         productCategoryRollupId:(productCategoryRollupId || null), fromParentCategoryId:(fromParentCategoryId || null), sequenceNum:(sequenceNum || null), direction:(direction || null),
-                        confirmShared:(confirmShared == 'Y' || confirmShared == 'true')}"/>
+                        confirmShared:(confirmShared === 'Y' || confirmShared === 'true')}"/>
         </actions>
         <default-response url="."><parameter name="productStoreId"/><parameter name="productCategoryId"/></default-response>
         <error-response url="."/>
@@ -55,8 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{productStoreId:productStoreId, productCategoryId:productCategoryId,
                         productCategoryMemberId:(productCategoryMemberId || null),
                         productIds:(Array.isArray(memberProductIds) ? memberProductIds : String(memberProductIds || '').split(',').filter(Boolean)),
-                        fromDate:(fromDate || null), sequenceNum:(sequenceNum || null), end:(end == 'true'),
-                        confirmShared:(confirmShared == 'Y' || confirmShared == 'true')}"/>
+                        fromDate:(fromDate || null), sequenceNum:(sequenceNum || null), end:(end === 'true'),
+                        confirmShared:(confirmShared === 'Y' || confirmShared === 'true')}"/>
             <if condition="!ec.message.hasError() &amp;&amp; (saved.results || []).some((row) =&gt; !row.ok)">
                 <message type="warning">Not saved: ${(saved.results || []).filter((row) =&gt; !row.ok).map((row) =&gt; row.productId + ' (' + row.message + ')').join('; ')}</message>
             </if>

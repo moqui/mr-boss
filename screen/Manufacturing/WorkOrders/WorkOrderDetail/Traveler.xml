@@ -28,8 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
         </if>
         <set field="operationRows" from="operationsFound?.operationRows || []"/>
-        <set field="materialRows" from="(order?.lines || []).filter((line) =&gt; line.lineRoleEnumId == 'PrlrMaterial')"/>
-        <set field="outputLine" from="(order?.lines || []).find((line) =&gt; line.lineRoleEnumId == 'PrlrOutput') || {}"/>
+        <set field="materialRows" from="(order?.lines || []).filter((line) =&gt; line.lineRoleEnumId === 'PrlrMaterial')"/>
+        <set field="outputLine" from="(order?.lines || []).find((line) =&gt; line.lineRoleEnumId === 'PrlrOutput') || {}"/>
         <set field="qrSvg" from="recordFound ? ec.resource.barcodeSvg('QR', 'WO:' + workEffortId + ':' + (order?.run?.revision ?? ''),
                 {moduleWidth: 0.5, height: 20, quietZone: 4, humanReadable: false}) : ''"/>
     </actions>

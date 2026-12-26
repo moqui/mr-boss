@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Review: ${linePayment.kindText} from bank line ${reviewFitId}"/>
                             <box-body>
                                 <label text="${linePayment.kindText} of ${ec.l10n.formatCurrency(linePayment.amount,
-                                        linePayment.currencyUomId)} on ${linePayment.effectiveDateText}, ${linePayment.toPartyId ==
+                                        linePayment.currencyUomId)} on ${linePayment.effectiveDateText}, ${linePayment.toPartyId ===
                                         linePayment.partyId ? 'to' : 'from'} ${linePayment.partyName}${linePayment.accountLabel ? ', posted to ' + linePayment.accountLabel :
                                         ', posted as a payment to apply'}."
                                         type="p"/>

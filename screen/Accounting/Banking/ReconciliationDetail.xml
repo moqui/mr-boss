@@ -337,7 +337,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="cleared">
                                 <default-field title="Cleared">
-                                    <display text="${bankReconciliationId == statement.bankReconciliationId ? 'Cleared'
+                                    <display text="${bankReconciliationId === statement.bankReconciliationId ? 'Cleared'
                                             : bankReconciliationId ? 'In statement ' + bankReconciliationId : 'Not cleared'}"/>
                                 </default-field>
                             </field>
@@ -348,7 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="Match the bank line of ${postedDateText}"
                                             width="720"
                                             type="default"
-                                            condition="canEdit &amp;&amp; state == 'open'">
+                                            condition="canEdit &amp;&amp; state === 'open'">
                                         <label text="${description} · ${transAmount}" type="p" style="m-muted"/>
                                         <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
                                         <form-single name="MatchLine" transition="matchLine">
@@ -392,7 +392,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="Clear the bank line of ${postedDateText} without a match"
                                             width="640"
                                             type="default"
-                                            condition="canEdit &amp;&amp; state == 'open'">
+                                            condition="canEdit &amp;&amp; state === 'open'">
                                         <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
                                         <form-single name="ExcludeLine" transition="excludeLine">
                                             <field name="bankReconciliationId" from="statement.bankReconciliationId">
@@ -425,12 +425,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="clearLines"
                                             text="Clear"
                                             link-type="hidden-form"
-                                            condition="canEdit &amp;&amp; state != 'open' &amp;&amp; !bankReconciliationId"
+                                            condition="canEdit &amp;&amp; state !== 'open' &amp;&amp; !bankReconciliationId"
                                             parameter-map="Object.assign({}, lineParameters, {clearFitIdList:fitId})"/>
                                     <link url="unclearLine"
                                             text="Unclear"
                                             link-type="hidden-form"
-                                            condition="canEdit &amp;&amp; bankReconciliationId == statement.bankReconciliationId"
+                                            condition="canEdit &amp;&amp; bankReconciliationId === statement.bankReconciliationId"
                                             parameter-map="Object.assign({}, lineParameters, {fitId:fitId})"/>
                                 </default-field>
                             </field>

@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.ScheduleServices.store#Schedule"
                     in-map="{workingScheduleId:workingScheduleId, expectedRevision:(expectedRevision || null), scheduleName:(scheduleName ?? null),
                         description:(description ?? null), holidayCategoryId:(holidayCategoryId ?? null), timeZone:(timeZone || null),
-                        end:(end == 'true'), thruDate:(thruDate || null), changeReason:(changeReason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${end == 'true' ? 'Schedule ended' : 'Schedule saved'}</message></if>
+                        end:(end === 'true'), thruDate:(thruDate || null), changeReason:(changeReason || null)}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${end === 'true' ? 'Schedule ended' : 'Schedule saved'}</message></if>
         </actions>
         <default-response url="."><parameter name="workingScheduleId"/></default-response>
         <error-response url="."><parameter name="workingScheduleId"/></error-response>
@@ -51,10 +51,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.ScheduleServices.store#ScheduleLine"
                     in-map="{workingScheduleId:workingScheduleId, expectedRevision:(expectedRevision || null),
                         workingScheduleLineId:(workingScheduleLineId || null), isoDay:(isoDay || null), startTime:(startTime || null),
-                        endTime:(endTime || null), breakMinutes:(breakMinutes ?? null), fromDate:(fromDate || null), end:(end == 'true'),
+                        endTime:(endTime || null), breakMinutes:(breakMinutes ?? null), fromDate:(fromDate || null), end:(end === 'true'),
                         changeReason:(changeReason || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${end == 'true' ? 'Working hours ended' : (workingScheduleLineId ? 'Working hours changed' : 'Working hours added')}</message></if>
+                <message type="success">${end === 'true' ? 'Working hours ended' : (workingScheduleLineId ? 'Working hours changed' : 'Working hours added')}</message></if>
         </actions>
         <default-response url="."><parameter name="workingScheduleId"/></default-response>
         <error-response url="."><parameter name="workingScheduleId"/></error-response>
@@ -64,10 +64,10 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="assignSchedule" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.assign#Schedule"
-                    in-map="{partyRelationshipId:(partyRelationshipId || ''), workingScheduleId:(release == 'true' ? null : workingScheduleId),
-                        holidayCategoryId:(release == 'true' ? null : (holidayCategoryId || null)), fromDate:(fromDate || null),
+                    in-map="{partyRelationshipId:(partyRelationshipId || ''), workingScheduleId:(release === 'true' ? null : workingScheduleId),
+                        holidayCategoryId:(release === 'true' ? null : (holidayCategoryId || null)), fromDate:(fromDate || null),
                         expectedRevision:(expectedRevision || null), reason:(reason || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${release == 'true' ? 'Schedule ended for the employee' : 'Schedule assigned'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${release === 'true' ? 'Schedule ended for the employee' : 'Schedule assigned'}</message></if>
         </actions>
         <default-response url="."><parameter name="workingScheduleId"/></default-response>
         <error-response url="."><parameter name="workingScheduleId"/></error-response>

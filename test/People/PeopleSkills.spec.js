@@ -122,7 +122,7 @@ feature("the terminal twin as HR: the person and skill rows with their requireme
     }
 })
 
-feature("Qualifications as HR shows a work permit's number; the choices of skills, levels and qualification types", {
+feature("Qualifications as HR shows a work permit's number masked, with a dialog for the whole one; the choices of skills, levels and qualification types", {
     when() {
         const rendered = asUser(users.hr, () => page("Development/Qualifications", {show: "all", state: "valid"}))
         const choice = (name, selected) =>
@@ -146,7 +146,8 @@ feature("Qualifications as HR shows a work permit's number; the choices of skill
     },
     then({rendered, skills, types, levels, development}) {
         rendered.status == 200 && rendered.errors.length == 0
-        rendered.output.includes("Rafael Mbeki") && rendered.output.includes("WP-RET-2041")
+        rendered.output.includes("Rafael Mbeki") && rendered.output.includes("•••• 2041") && !rendered.output.includes("WP-RET-2041")
+        rendered.output.includes("QualificationNumber")
         rendered.output.includes("Add qualification")
         skills == [ids.firstAidSkillId] && types == [ids.firstAidTypeId]
         levels == ["1 Basic", "2 Working", "3 Proficient", "4 Advanced", "5 Expert"]

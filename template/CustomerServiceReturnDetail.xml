@@ -45,8 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'returnAuthorize'}"/>
             <service-call name="mantle.order.ReturnPolicyServices.authorize#Return" out-map="authorized"
                     in-map="{operationKey:operationKey, returnId:returnId, sourceRevision:sourceRevision || null,
-                        immediate:immediate == 'Y', reason:reason || null}"/>
-            <message type="success">${authorized.result.resultCode == 'AUTHORIZED' ? 'Return ' + returnId + ' is authorized until '
+                        immediate:immediate === 'Y', reason:reason || null}"/>
+            <message type="success">${authorized.result.resultCode === 'AUTHORIZED' ? 'Return ' + returnId + ' is authorized until '
                     + authorized.result.expireText + '; its return shipment waits for the goods' : 'Return ' + returnId + ' was already authorized'}</message>
         </actions>
         <default-response url="."><parameter name="returnId"/></default-response>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'returnExceptionApprove'}"/>
             <service-call name="mantle.order.ReturnPolicyServices.decide#ReturnException" out-map="decided"
                     in-map="{returnId:returnId, sourceRevision:sourceRevision, decision:decision, reason:reason || null}"/>
-            <message type="success">Exception ${decided.decision == 'approve' ? 'approved' : 'refused'} for return ${returnId}</message>
+            <message type="success">Exception ${decided.decision === 'approve' ? 'approved' : 'refused'} for return ${returnId}</message>
         </actions>
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
@@ -106,10 +106,10 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, returnId:returnId, weight:weight || null,
                         weightUomId:(weight ? weightUomId || 'WT_lb' : null)}"/>
             <set field="labelResult" from="labelled.result || {}"/>
-            <script>ec.message.addMessage(labelResult.resultCode == 'LABEL_REQUESTED' || labelResult.resultCode == 'LABEL_EXISTS'
+            <script>ec.message.addMessage(labelResult.resultCode === 'LABEL_REQUESTED' || labelResult.resultCode === 'LABEL_EXISTS'
                     ? 'Return label ' + (labelResult.trackingCode || '') + ' is on return ' + returnId
-                    : labelResult.resultCode + ': ' + (labelResult.message || ''), labelResult.resultCode == 'LABEL_REQUESTED'
-                    || labelResult.resultCode == 'LABEL_EXISTS' ? 'success' : 'warning')</script>
+                    : labelResult.resultCode + ': ' + (labelResult.message || ''), labelResult.resultCode === 'LABEL_REQUESTED'
+                    || labelResult.resultCode === 'LABEL_EXISTS' ? 'success' : 'warning')</script>
         </actions>
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
@@ -158,8 +158,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'invoiceCredit'}"/>
             <service-call name="mantle.order.ReturnServices.settle#Return" out-map="settled"
                     in-map="{returnId:returnId, previewVersion:previewVersion, operationKey:operationKey,
-                        receiptless:receiptless == 'Y', reason:reason || null}"/>
-            <message type="success">${settled.resultCode == 'REFUND_PENDING' ? 'Return ' + returnId +
+                        receiptless:receiptless === 'Y', reason:reason || null}"/>
+            <message type="success">${settled.resultCode === 'REFUND_PENDING' ? 'Return ' + returnId +
                 ' settled; its refund waits for the gateway' : 'Return ' + returnId + ' settled'}</message>
         </actions>
         <default-response url="."><parameter name="returnId"/></default-response>
@@ -178,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
     <widgets>
-        <section name="CustomerServiceReturn" condition="appRoot == 'CustomerService'">
+        <section name="CustomerServiceReturn" condition="appRoot === 'CustomerService'">
             <widgets>
                 <section name="CustomerServiceReturnMissing" condition="!returnFound">
                     <widgets>
@@ -399,7 +399,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="receivedQuantity" align="right">
                                         <default-field title="Received">
-                                            <display text="${receivedQuantity}${rejectedQuantity != '0' ? ' (' + rejectedQuantity + ' rejected)' : ''}"/>
+                                            <display text="${receivedQuantity}${String(rejectedQuantity) !== '0' ? ' (' + rejectedQuantity + ' rejected)' : ''}"/>
                                         </default-field>
                                     </field>
                                     <field name="settledQuantity" align="right">

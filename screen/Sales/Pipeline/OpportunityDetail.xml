@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="customer360Path" from="sharedLinks['Accounts/Customer360'] || null"/>
         <set field="workItemPath" from="sharedLinks['Pipeline/WorkItemDetail'] || null"/>
         <set field="captionText" from="[deal.typeText, deal.accountName, deal.organizationName, deal.pipelineName].filter(Boolean).join(' · ')"/>
-        <set field="factsText" from="[deal.amountText, deal.probabilityText ? deal.probabilityText + ' (' + (deal.probabilityModeEnumId == 'SpmManual' ? 'manual' : 'from the stage') + ')' : null,
+        <set field="factsText" from="[deal.amountText, deal.probabilityText ? deal.probabilityText + ' (' + (deal.probabilityModeEnumId === 'SpmManual' ? 'manual' : 'from the stage') + ')' : null,
                 deal.closeText ? 'closing ' + deal.closeText : 'no close date', deal.recurringText || null].filter(Boolean).join(' · ')"/>
         <set field="revision" from="deal.revision"/>
         <set field="editValues" from="Object.assign({}, deal, {expectedRevision: deal.revision,
@@ -453,7 +453,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="fromText"><default-field title="From"><display/></default-field></field>
                                     <field name="thruText"><default-field title="Until"><display/></default-field></field>
                                     <field name="rowActions" align="right">
-                                        <conditional-field title="" condition="canEdit &amp;&amp; current &amp;&amp; roleTypeId != 'SalesRepresentative'">
+                                        <conditional-field title="" condition="canEdit &amp;&amp; current &amp;&amp; roleTypeId !== 'SalesRepresentative'">
                                             <link url="storeParty" link-type="hidden-form-link" text="End" icon="sym_o_link_off" btn-type="danger"
                                                     confirmation="End ${name} on the deal? The history is kept."
                                                     parameter-map="{salesOpportunityId:salesOpportunityId, expectedRevision:revision, partyId:partyId,

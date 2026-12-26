@@ -48,9 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <container style="row items-center q-gutter-sm q-mb-sm">
             <label text="Inspections" type="h5"/>
-            <link url="." text="Assigned to me" link-type="anchor" icon="sym_o_person" condition="assignedOnly != 'Y'"
+            <link url="." text="Assigned to me" link-type="anchor" icon="sym_o_person" condition="assignedOnly !== 'Y'"
                     parameter-map="{facilityId:listFacilityId || '', assignedOnly:'Y'}"/>
-            <link url="." text="All open" link-type="anchor" condition="assignedOnly == 'Y'"
+            <link url="." text="All open" link-type="anchor" condition="assignedOnly === 'Y'"
                     parameter-map="{facilityId:listFacilityId || ''}"/>
             <link url="${sharedLinks['Inspection/InspectionTemplates']}" text="Inspection templates" link-type="anchor"
                     icon="sym_o_rule"/>
