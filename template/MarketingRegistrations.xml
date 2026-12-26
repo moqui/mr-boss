@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <set field="selectedIds" from="registrationIds == null ? [] : (typeof registrationIds === 'string' ? registrationIds.split(',') : Array.from(registrationIds))"/>
             <service-call name="mantle.work.EventRegistrationServices.change#Registrations" out-map="changed"
-                    in-map="{action:batch, registrationIds:selectedIds, reason:(reason || null), refundPercent:(refundPercent || null)}"/>
+                    in-map="{action:batch, registrationIds:selectedIds, reason:(reason || null), refundPercent:refundPercent}"/>
             <if condition="!ec.message.hasError()"><message type="${changed.failed ? 'warning' : 'success'}">${changed.changed} changed${changed.failed ? ', ' + changed.failed + ' failed: ' + Array.from(changed.results).filter(r =&gt; r.outcome === 'failed').map(r =&gt; r.registrationId + ' ' + r.message).join('; ') : ''}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="cancelRegistration" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.cancel#Registration" out-map="cancelled"
-                    in-map="{registrationId:registrationId, expectedRevision:expectedRevision, reason:reason, refundPercent:(refundPercent || null)}"/>
+                    in-map="{registrationId:registrationId, expectedRevision:expectedRevision, reason:reason, refundPercent:refundPercent}"/>
             <if condition="!ec.message.hasError()"><message type="success">${cancelled.refundStatusId === 'ErfRequested' ? 'Registration cancelled; its refund (' + cancelled.refundPercent + '%) is handed to Accounting' : 'Registration cancelled'}</message></if>
         </actions>
         <default-response url="."><parameter name="registrationId"/></default-response>

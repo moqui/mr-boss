@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>several attendees selected; to cancel, the reason and the part of each paid place that is
                 paid back</interaction>
             <response>each is dealt with on its own: cancelled, with a refund of the part entered, or with none
-                entered of what the terms allow on that day, which can be nothing; or sent their ticket or state once
-                more</response>
+                entered of what the terms allow on that day, which can be nothing, or of all of it when the event is
+                cancelled; or sent their ticket or state once more</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchCancel"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchNotify"/>
@@ -89,8 +89,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#ReissueRegistrationCode"/>
         </element>
         <element id="e7ft0" kind="form" label="Cancel">
-            <response>the place is free again, and the attendee gets back what the terms they accepted say; another
-                part only with a reason</response>
+            <response>the place is free again, and the attendee gets back what the terms they accepted say, or all of
+                it when the event is cancelled; another part only with a reason</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
             <link type="designs" ref="mr-mantle:story/HoldEvents#a8ccu"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#CancelRegistration"/>

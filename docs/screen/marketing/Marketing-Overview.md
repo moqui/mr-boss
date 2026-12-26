@@ -55,6 +55,11 @@ second one.
 
 - **One that fails** is named and stays open, and the others go on. Run the step again for what is left: it refunds
   nothing twice.
+- **Who cancels by themselves meanwhile** gets a full refund too. The buyer's page says so and lets them cancel at any
+  time, whatever the terms say. The same goes for registrations that you cancel in the list or on their page with the
+  refund left empty; a percentage you enter counts, also 0. This holds for a date that was cancelled before it began. For
+  one that had begun, and for an event that was restored, the terms count again.
+- **A full refund** is what was paid less what was refunded before.
 - **A refund that is not confirmed** leaves its registration cancelled. See below.
 - **A date that had begun when it was cancelled** may have been held, as when you cancel a whole series in the middle of
   it, or an event of several days on its second. Home and Today do not ask for it, and the step takes it only when you
