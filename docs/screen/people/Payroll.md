@@ -1,10 +1,12 @@
 ## Pay runs, payslips and corrections
 
-Payroll here is generic and runs in **preview mode**. It has no country's tax, social insurance or other statutory
-rules: only a demonstration localization, which is synthetic and never live. Every pay group is preview only, so a pay
-run can be prepared, calculated, reviewed and approved, and its payslips read, but it cannot be finalized: no payslip
-is issued to an employee, and no pay invoice or payment is made. Payroll statements and statutory reports are not
-built. A real deployment needs a localization for its country first.
+Payroll here is generic. It has no country's tax, social insurance or other statutory rules: only a demonstration
+localization, which is synthetic and never live. So a pay group that is calculated here is **preview only**: a pay run
+can be prepared, calculated, reviewed and approved, and its payslips read, but it cannot be finalized. No payslip is
+issued to an employee, and no pay invoice or payment is made. To pay for real, a group needs a localization for its
+country, or an external processor that calculates it (**Calculated**, By an external processor), whose results are
+imported in **Payroll exchange**; then **Live pay** can be turned on for it. Payroll statements and statutory reports
+are not built.
 
 ### Setting up
 
@@ -43,8 +45,8 @@ to a live pay group.
    makes the run's payslips. Any later change to the population or the inputs needs approval again.
 
 **Cancel run**, with a reason, is possible until the run is approved: its inputs are released and the period may be
-run again. Nothing in these steps pays or posts anything. The run's **Finalize** step says why its pay group is not
-live, so the run stays a preview.
+run again. Nothing in these steps pays or posts anything. While its pay group is not live, the run's **Finalize** step
+says why, and the run stays a preview.
 
 Approving or finalizing a run, approving a pay adjustment and changing a payroll bank account ask for your password when you
 signed in more than five minutes ago. Your own payroll bank account, as your own pay, is changed by another payroll editor.

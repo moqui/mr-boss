@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     the user's payroll scope from mantle.humanres.PayrollResultServices.find#Payslips: Slips (each its person, employer, group,
     period, pay date, run kind, state chip, gross and net, the slip it corrects and its corrections), filtered by group, period, state
     and kind, or Corrections and Historical (the legacy pay history, labelled historical and opened by its own key, never
-    recalculated). In this build every pay group is in preview mode: an approved run's slips are previews, payroll's alone and
+    recalculated). Unless its pay group is live, an approved run's slips are previews, payroll's alone and
     never issued. Each opens PayslipDetail. Payroll's area (BOSS_PPL_PAYROLL); Mantle checks every read. Amounts are opted out of AI;
     the person's own issued slips are SelfService's (MyPayslip), not this list. -->
 <!-- hemp: mr-boss:outline/PayslipRecord -->

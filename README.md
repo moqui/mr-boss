@@ -56,7 +56,7 @@ runtime's demo data makes the Knowledge space *Plans: mr-boss*.
 | Maintenance | Facilities, equipment and assets, corrective and preventive work, procedures, dispatch, customer repair | [design](plan/design-maintenance.md) · [built](plan/impl-maintenance.md) |
 | **Finance, People & Projects** | | |
 | Accounting | Receivables, payables, payments, banking, general ledger, period close, fixed assets, inventory, tax, budgets, reports | [design](plan/design-accounting.md) · [built](plan/impl-accounting.md) |
-| People | Employees and organization, positions and recruiting, time and leave, expenses, skills and training, reviews; payroll in preview mode | [design](plan/design-people.md) · [built](plan/impl-people.md) |
+| People | Employees and organization, positions and recruiting, time and leave, expenses, skills and training, reviews; payroll, in preview mode unless an external processor or a localization calculates it | [design](plan/design-people.md) · [built](plan/impl-people.md) |
 | Projects | Projects and roadmaps, work items, requests, code and merge requests, timesheets, resources, billing | [design](plan/design-projects.md) · [built](plan/impl-projects.md) |
 | **Management** | | |
 | Insights | Dashboards and KPIs, a report builder, scheduled reports and digests, business alerts, maps of business flows | [design](plan/design-insights.md) · [built](plan/impl-insights.md) |
