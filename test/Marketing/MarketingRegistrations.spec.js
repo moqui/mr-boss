@@ -144,7 +144,7 @@ feature("the cancelled event's registrations are cancelled by its transition, in
         r.reader.errors.join().includes("PERMISSION_DENIED") && r.afterReader == "EvrConfirmed"
         r.asked.errors.length == 0
         r.backgroundRun.failureMessage == null
-        r.backgroundRun.resultMessage == "1 registrations cancelled, 0 refunds handed to Accounting"
+        r.backgroundRun.resultMessage == "1 registrations cancelled"
         !r.backgroundRun.failed && !r.backgroundRun.hasProblems
         stateOf(r.registrationId) == "EvrCancelled"
     }
