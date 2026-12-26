@@ -88,8 +88,9 @@ feature("the payment run screens render in #mode", {
 feature("AP sends the run for approval; an approver approves it and treasury executes it with one file", {
     when() {
         const ap = lib().asUser("finance.ap", () => {
-            lib().call("mantle.account.PaymentRunServices.request#RunApproval", {organizationPartyId: org, paymentRunId: runId})
-            return lib().page("Payables/PaymentRunDetail", {paymentRunId: runId}, "qvt")
+            const asked = lib().page("Payables/PaymentRunDetail/requestApproval", {organizationPartyId: org, paymentRunId: runId})
+            const told = asked.errors.concat(Array.from(ec.message.messageInfos || []).map(info => info.typeString + " " + info.message))
+            return {told, output: lib().page("Payables/PaymentRunDetail", {paymentRunId: runId}, "qvt").output}
         })
         const approverPage = lib().asUser("finance.approve", () =>
             lib().page("Payables/PaymentRunDetail", {paymentRunId: runId}, "qvt")
@@ -116,6 +117,8 @@ feature("AP sends the run for approval; an approver approves it and treasury exe
         return {ap, approverPage, unconfirmed, confirmed, treasuryPage, executed, files, release, apFile}
     },
     then({ap, approverPage, unconfirmed, confirmed, treasuryPage, executed, files, release, apFile}) {
+        // finance.approve has it, so the page says that it was sent
+        ap.told == ["success Payment run " + runId + " sent for approval"]
         !ap.output.includes("Approve run")
         approverPage.output.includes("Approve run")
         unconfirmed[0].includes("Confirm it is you") && unconfirmed[1] == "PrunDraft"

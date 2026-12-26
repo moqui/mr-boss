@@ -41,6 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ev4kt" kind="button" label="Ask for approval, Approve payment, Deliver refund">
             <shows>that the payment is above the organization's amount and waits for another person, or who approved it</shows>
+            <response>who may approve it hears of it, or whoever asks is told that no one else who works for the
+                organization may</response>
             <link type="designs" ref="mr-mantle:story/PayBills#aq7vd"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#requestPaymentApproval:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#approvePayment:post"/>

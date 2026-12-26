@@ -51,8 +51,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5945" kind="button" label="Send for approval, Approve run">
             <interaction>sent to those who approve runs; approved by one of them who neither made nor changed it,
                 unless the organization allows that</interaction>
-            <response>the approval holds for the run as it is; a later change to it, or a new bank account of a
-                supplier in it, ends the approval, and the page says why</response>
+            <response>whoever sends it is told when no one who works for the organization may approve it; the approval
+                holds for the run as it is; a later change to it, or a new bank account of a supplier in it, ends the
+                approval, and the page says why</response>
             <link type="designs" ref="mr-mantle:story/PayBills#an70q"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#requestApproval:post"/>
