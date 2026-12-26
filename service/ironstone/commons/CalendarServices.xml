@@ -1148,8 +1148,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="CalendarSettings">
         <description>The current user's calendars as Settings/Calendars shows them (mantle.work.CalendarServices.get#UserCalendars):
             mine (owned, the default first), subscriptions with their feed's last fetch and status, and shared with me; for each
-            the user manages, its current shares (to a user, group or party, with the permission) and whether it has a publish
-            link. Shares are read through check#CalendarAccess (manage) only (IronStone R21).</description>
+            the user manages, its current shares (to a user, group or party, with the permission) and its link that anyone may
+            read it by, one a program made too: link {permissionEnumId, permissionText, hasPassword, lastDay, sinceText, thruText},
+            null for none, and mayPublish, whether the user makes and changes it (get#CalendarLink). Never the link's address. Shares are read through check#CalendarAccess (manage) only (IronStone R21).</description>
         <out-parameters>
             <parameter name="mineList" type="List"/>
             <parameter name="subscriptionList" type="List"/>
@@ -1161,6 +1162,7 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             mineList = []; subscriptionList = []; sharedList = []; shareList = []
             const cf = ec.entity.conditionFactory
+            const links = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarLink.js')
             const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').call()
             if (ec.message.hasError()) return
             defaultCalendarId = out?.defaultCalendarId || null
@@ -1173,7 +1175,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (const calendar of Array.from(out?.calendarList || [])) {
                 const entry = Object.assign({}, calendar, {kindText: L(kindText[calendar.calendarKindEnumId] || calendar.calendarKindEnumId || ''),
                     permissionText: L(permissionText[calendar.permissionEnumId] || ''), canManage: calendar.permissionEnumId === 'CalpManage',
-                    sharedWithText: '', colorText: calendar.color || ''})
+                    sharedWithText: '', colorText: calendar.color || '', link: null, mayPublish: false})
                 if (calendar.subscription) {
                     const sub = calendar.subscription
                     entry.url = sub.url
@@ -1185,9 +1187,16 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 if (entry.canManage) {
                     const names = []
-                    for (const share of ec.entity.find('mantle.work.calendar.CalendarShare').condition('calendarId', calendar.calendarId)
-                            .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()) {
-                        if (share.publishToken && !share.userId && !share.userGroupId && !share.partyId) continue
+                    const shares = Array.from(ec.entity.find('mantle.work.calendar.CalendarShare').condition('calendarId', calendar.calendarId)
+                            .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate').list())
+                    entry.mayPublish = links.ownsLink(calendar.isOwner, calendar.ownerPartyId)
+                    const link = links.linkOf(shares)
+                    if (link) {
+                        entry.link = links.view(link)
+                        names.push(L('anyone with its link'))
+                    }
+                    for (const share of shares) {
+                        if (links.isLink(share)) continue
                         let who = share.userId || share.userGroupId || share.partyId
                         let whoKind = 'party'
                         if (share.userId) {
@@ -1211,6 +1220,39 @@ along with this software (see the LICENSE.md file). If not, see
                 else sharedList.push(entry)
             }
         ]]></script></actions>
+    </service>
+
+    <!-- A calendar's link that anyone may read it by, made in Settings, Calendars (CalendarLink.js) -->
+    <service verb="get" noun="CalendarLink">
+        <description>The path of the link by which anyone reads a calendar (/cal/, then its secret), for the calendar's owner: its
+            person, or whoever manages an organization's calendar. Refused for others; null when it has no link. It is a secret:
+            a caller shows it to the user and writes it nowhere.</description>
+        <in-parameters><parameter name="calendarId" required="true"/></in-parameters>
+        <out-parameters><parameter name="linkPath"/></out-parameters>
+        <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarLink.js').execute('get', context))</script></actions>
+    </service>
+    <service verb="store" noun="CalendarLink">
+        <description>Makes the link of a calendar, or changes the one it has (mantle.work.CalendarServices.share#Calendar with
+            publish), for its owner as get#CalendarLink says; others are refused. The answer does not hold the address.</description>
+        <in-parameters>
+            <parameter name="calendarId" required="true"/>
+            <parameter name="permissionEnumId"><description>CalpFreeBusy (when nothing is given) or CalpView</description></parameter>
+            <parameter name="lastDay"><description>yyyy-MM-dd, the last day it opens by the user's clock, not one that is over; empty for
+                no end</description></parameter>
+            <parameter name="password" allow-html="any"><description>Empty leaves the one it has</description></parameter>
+            <parameter name="removePassword" type="Boolean"/>
+            <parameter name="newAddress" type="Boolean"><description>Only a new address for the link it has: the old one ends at
+                once, and the rest stays as it is</description></parameter>
+        </in-parameters>
+        <out-parameters><parameter name="made" type="Boolean"/></out-parameters>
+        <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarLink.js').execute('store', context))</script></actions>
+    </service>
+    <service verb="end" noun="CalendarLink">
+        <description>Ends the link of a calendar now, for whoever manages the calendar, one another manager or a program made
+            too.</description>
+        <in-parameters><parameter name="calendarId" required="true"/></in-parameters>
+        <out-parameters><parameter name="ended" type="Boolean"/></out-parameters>
+        <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarLink.js').execute('end', context))</script></actions>
     </service>
 
     <service verb="fetch" noun="SubscriptionNow">

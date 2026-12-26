@@ -46,7 +46,9 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>messages of people who are not known as customers, with why each was held</shows>
             <interaction>made a case, for the sender or for a customer that is named; or dismissed with a
                 reason</interaction>
-            <response>service managers and the administrator do this; the page is not open to others</response>
+            <response>service managers and the administrator do this; the page is not open to others. Of one held in a
+                restricted queue whose team they are not on they see that it waits and for which team, and no
+                more</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#HeldRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#AcceptHeldForm"/>

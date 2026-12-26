@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>What was done when an account was disabled, taken from an organization or restored, and what of it
         still waits. A hire or a separation recorded in People comes here by itself, and waits for someone who looks
-        after accounts. What a leaver looked after is handed over only once their account is disabled.</description>
+        after accounts. A separation lists what the leaver looked after, as disabling the account does.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Users/LifecycleOperations.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml"/>
     <section id="sl4uj" title="Lifecycle">
@@ -48,7 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
                 they hold; leads, deals, customers and campaigns; approvals, openings and cases of People; scheduled
                 reports and alerts</interaction>
             <response>the app it belongs to checks whether the new owner may have it; nobody takes it over
-                themselves, and what is personal stays as it is</response>
+                themselves, and what is personal stays as it is. It can be given on before the person's last day and
+                after the account is closed</response>
             <link type="designs" ref="story/AdministerSuite#agh3h"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#TransferOwnership"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#transferOwnership:post"/>

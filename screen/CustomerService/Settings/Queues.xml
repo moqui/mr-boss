@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     queues as a tree with a table (ironstone.customerservice.ConfigurationServices.find#ServiceQueues), and QueueEdit (New
     queue, Edit, End) over mantle.request.SupportCaseServices.save#ServiceQueue: a category the organization owns with its
     effective-dated service row (offered types, visibility, responsible team, fallback assignee). Saving starts a row from
-    now and ends the one it replaces; End refuses a queue new cases still go to. -->
+    now and ends the one it replaces; End refuses a queue new cases still go to. Edit of an ended queue offers what it had. -->
 <!-- hemp: mr-boss:outline/ServiceQueues -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Queues" default-menu-index="2">
@@ -196,9 +196,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>
+                                    <!-- the save writes the name and the parent with an End too, so it sends them back -->
                                     <link url="saveQueue" text="End" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
                                             condition="can.policyEdit &amp;&amp; active"
-                                            parameter-map="{requestCategoryId:requestCategoryId, organizationPartyId:cfgOrganizationPartyId, end:'Y'}"
+                                            parameter-map="{requestCategoryId:requestCategoryId, organizationPartyId:cfgOrganizationPartyId,
+                                                description:description, parentCategoryId:parentCategoryId, end:'Y'}"
                                             confirmation="End the queue ${description}? Its cases stay where they are."/>
                                 </default-field>
                             </field>

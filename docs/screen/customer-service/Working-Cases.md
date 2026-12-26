@@ -16,6 +16,22 @@ status**: a move the workflow does not allow, or one missing its resolution or r
 back. Select cases to **Assign**, **Set status**, **Tag** or **Reply** to all of them; each case is done on its own,
 and the result names any case that was refused while the others go ahead.
 
+### Held for review
+
+Mail and forms from people who are not known as customers, and from staff, do not become cases by themselves: they wait on
+**Held for review**, a tab beside Cases for whoever may change cases. The number that waits shows beside the views. The
+list has the messages of your queues, newest first, each with its sender, why it was held and its queue.
+
+- **Read** shows what was sent, as text. Pictures and files of the message do not open here, since anyone may have sent it.
+- **Accept** makes it a case in its queue. The sender becomes the customer, unless you choose the customer it is from. One from
+  staff, or with a sender that could not be confirmed, asks for the customer.
+- **Dismiss** cancels it, with a reason if you give one. The sender is told nothing.
+
+What is held in a restricted queue is for its team alone. Under Settings, **Channel routing** has the same list for all queues of
+the organization; there a service manager who is not on the team sees only that a message waits, since when and for which
+team. When nobody on the team can sign in, or the queue has ended, that line says what to do first: add someone in **Agent
+teams**, or start the queue again in **Queues**: its **Edit** offers who saw its cases and its team as they were.
+
 ### New case
 
 1. **Customer and type**: the customer (by name, account, email or phone), the type and what the case is about. A

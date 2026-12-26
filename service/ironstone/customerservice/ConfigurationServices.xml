@@ -28,7 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="find" noun="ServiceQueues" allow-remote="false">
         <description>The organization's queues as a tree (design Queues QueueList): each category with its current service
             row (visibility, team, offered types, fallback assignee, since when), whether it is a service queue now, and its
-            draft rows. Refuses an organization not the user's (RECORD_UNAVAILABLE).</description>
+            draft rows. An ended queue has the IDs of the last row it had, which Edit offers. Refuses an organization not the
+            user's (RECORD_UNAVAILABLE).</description>
         <implements service="ironstone.customerservice.ConfigurationServices.define#SettingsParameters"/>
         <out-parameters>
             <parameter name="organizationPartyId"/>

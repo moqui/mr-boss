@@ -426,7 +426,7 @@ feature("the mounted case correction persists the manager's due time and reason"
     }
 })
 
-feature("the service administrator can see queue creation and editing with populated offered types", {
+feature("the service administrator sees queue creation and editing with offered types, an ended queue's as it had them", {
     when() {
         // the edit form of a queue under another sends its parent back, so a save of another field leaves it there
         const post = parameters =>
@@ -438,13 +438,34 @@ feature("the service administrator can see queue creation and editing with popul
             () =>
                 ec.entity.find("mantle.request.RequestCategory").condition({description: "Spec child queue"}).one().requestCategoryId
         )
+        // a restricted queue of a team, ended: starting it again from Edit opens it to nobody new
+        const had = {
+            description: "Spec child queue",
+            parentCategoryId: ids.privacyQueueId,
+            visibilityEnumId: "SqvRestricted",
+            responsibleTeamPartyId: "BOSS_CS_TEAM_PRIVACY",
+            offeredTypeEnumIds: "RqtSupport"
+        }
+        post({requestCategoryId, ...had})
+        // as its End sends it
+        post({requestCategoryId, description: had.description, parentCategoryId: had.parentCategoryId, end: "Y"})
         const result = asUser(users.admin, () => lib.page("Settings/Queues", {organizationPartyId: ids.organizationId}))
         const dialog = result.output.split("EditQueue_" + requestCategoryId)[1]?.split("EditQueue_")[0] || ""
-        post({requestCategoryId, description: "Spec child queue", end: "Y"})
-        return Object.assign({dialog}, result)
+        const {queues} = asUser(users.admin, () =>
+            invoke("ironstone.customerservice.ConfigurationServices.find#ServiceQueues", {
+                organizationPartyId: ids.organizationId
+            })
+        )
+        const ended = Array.from(queues).find(row => row.requestCategoryId === requestCategoryId)
+        return Object.assign({dialog, ended, had}, result)
     },
     then(result) {
         result.dialog.includes("parentCategoryId") && result.dialog.includes(ids.privacyQueueId)
+        !result.ended.active && result.ended.visibilityText === "Not a service queue now"
+        Object.entries(result.had)
+            .filter(([name, value]) => result.ended[name] !== value)
+            .join() === ""
+        result.dialog.includes(result.had.responsibleTeamPartyId)
         result.status == 200
         result.errors.length == 0
         result.output.includes("New queue")

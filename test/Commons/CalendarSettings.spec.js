@@ -54,11 +54,19 @@ spec({
     cleanup() { login("john.doe") },
 })
 
-feature("Settings/Calendars lists john.doe's calendars, the shared ones and the subscription whose fetch failed", {
+feature("Settings/Calendars lists john.doe's calendars, the shared ones and the subscription whose fetch failed, with the link of his own for him to copy and not for an agent", {
     when() {
-        return { page: render("apps/Commons/Settings/Calendars"), settings: sys(() => call("ironstone.commons.CalendarServices.get#CalendarSettings", {})) }
+        const share = "mantle.work.CalendarServices.share#Calendar", unshare = "mantle.work.CalendarServices.unshare#Calendar"
+        const link = { calendarId: "BOSS_DEMO_CAL_FAMILY", publish: true }
+        const { publishToken } = sys(() => call(share, Object.assign({ permissionEnumId: "CalpFreeBusy" }, link)))
+        const page = render("apps/Commons/Settings/Calendars")
+        const agent = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").withStaticData().agent().render("apps/Commons/Settings/Calendars", { lastStandalone: "true" }, null)
+        const settings = sys(() => call("ironstone.commons.CalendarServices.get#CalendarSettings", {}))
+        ec.message.clearErrors()
+        sys(() => call(unshare, link))
+        return { page, settings, publishToken, agent: String(agent.output || "") }
     },
-    then({ page, settings }) {
+    then({ page, settings, publishToken, agent }) {
         page.status == 200
         !page.broken
         page.output.includes("Family")
@@ -68,6 +76,10 @@ feature("Settings/Calendars lists john.doe's calendars, the shared ones and the 
         // the address a device uses
         page.output.includes("Phones and desktop apps (CalDAV)")
         page.output.includes("/dav/calendars/john.doe/")
+        page.output.includes("/cal/" + publishToken)
+        // an agent reads that the link is there and what it shows
+        agent.includes("only the busy times") && !agent.includes(publishToken)
+        !JSON.stringify(settings).includes(publishToken)
         settings.mineList.map((calendar) => calendar.calendarId).includes("BOSS_DEMO_CAL_FAMILY")
         settings.subscriptionList[0].fetchStatus == "error"
         settings.sharedList.some((calendar) => calendar.calendarId === "BOSS_DEMO_CAL_TEAM" && calendar.canManage)

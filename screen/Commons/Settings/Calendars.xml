@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Calendars (design-drawers-commons.md §11 Calendars; style-guide §3.9 Settings; impl-drawers-commons.md M7): the user's calendars
     (Calendars: name, color, kind, shared with, the user's access, the default), New calendar, per calendar the user manages Edit
     (name, color, description, make it the default), Share (a user, with free/busy, view, edit or manage) and its shares with
-    Stop sharing, Export .ics and Delete (not the default); the subscriptions to calendar feeds (Subscriptions: address, refresh,
+    Stop sharing, its link by which anyone reads it without signing in (CalendarLink: make, change, copy, a new address, end; the
+    address for the calendar's owner alone, out of agents' renders), Export .ics and Delete (not the default); the subscriptions to calendar feeds (Subscriptions: address, refresh,
     last fetch and its status or error, Fetch now, Unsubscribe) with Subscribe; and Import .ics into a calendar the user may
     change. Everything goes through mantle.work.CalendarServices, which checks the user's permission on each calendar
     (ironstone.commons.CalendarServices.get#CalendarSettings reads the shares only of the calendars the user manages: IronStone R21).
@@ -63,6 +64,30 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="unshareCalendar" method="post">
         <service-call name="mantle.work.CalendarServices.unshare#Calendar" in-map="{calendarId:calendarId, calendarShareId:calendarShareId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">No longer shared</message></if></actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- the link anyone may read the calendar by: no message here holds its address -->
+    <!-- hemp: mr-boss:outline/CalendarSettings#ek4wd -->
+    <transition name="storeLink" method="post">
+        <service-call name="ironstone.commons.CalendarServices.store#CalendarLink" out-map="linkOut" in-map="{calendarId:calendarId,
+                permissionEnumId:permissionEnumId, lastDay:lastDay, password:(linkPassword || null), removePassword:(removePassword === 'Y')}"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize(linkOut.made
+            ? 'The link is made: copy it from the calendar and send it to those who should read it' : 'The link is changed'), 'success')</script></if></actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#ek4wd -->
+    <transition name="renewLink" method="post">
+        <service-call name="ironstone.commons.CalendarServices.store#CalendarLink" in-map="{calendarId:calendarId, newAddress:true}"/>
+        <actions><if condition="!ec.message.hasError()"><message type="success">The link has a new address; the old one no longer opens the calendar</message></if></actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#ek4wd -->
+    <transition name="endLink" method="post">
+        <service-call name="ironstone.commons.CalendarServices.end#CalendarLink" in-map="{calendarId:calendarId}"/>
+        <actions><if condition="!ec.message.hasError()"><message type="success">The link is ended: it no longer opens the calendar</message></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
@@ -124,12 +149,24 @@ along with this software (see the LICENSE.md file). If not, see
             const dot = (color) => '<span class="q-mr-sm" style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;background:'
                     + (/^#[0-9a-fA-F]{3,8}$/.test(String(color || '')) ? color : 'var(--q-primary)') + '"></span>'
             const shares = settings.shareList || []
+            // the address of a link, for the calendar's owner, at the address this server is set up with
+            let siteRoot = ''
+            try { siteRoot = String(ec.web.getWebappRootUrl(true, null) || '').replace(/\/+$/, '') } catch (err) { siteRoot = '' }
+            const linkAddress = (calendar) => {
+                if (!calendar.link || !calendar.mayPublish) return ''
+                const {linkPath} = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarLink').parameters({calendarId: calendar.calendarId}).call() || {}
+                return linkPath ? siteRoot + linkPath : ''
+            }
+            const linkText = (link) => link ? [link.permissionText, L(link.hasPassword ? 'with a password' : 'no password'),
+                link.thruText ? ec.resource.expand('until ${date}', '', {date: link.thruText}) : L('no end date')].join(' · ') : ''
             const decorate = (calendar) => Object.assign({}, calendar, {nameHtml: dot(calendar.color) + '<span>' + enc(calendar.calendarName) + '</span>'
                     + (calendar.isDefault && calendar.isOwner ? ' <q-chip dense square class="q-my-none m-tonal text-primary">' + enc(L('Default')) + '</q-chip>' : ''),
                 kindLine: calendar.kindText + (calendar.group === 'shared' && calendar.ownerName ? ' · ' + calendar.ownerName : ''),
                 youText: calendar.isOwner ? L('Yours') : calendar.permissionText,
                 sharedText: calendar.sharedWithText || (calendar.canManage ? L('Only you') : ''),
                 shareRows: shares.filter((share) => share.calendarId === calendar.calendarId),
+                linkText: linkText(calendar.link), linkAddress: linkAddress(calendar),
+                linkValues: {calendarId: calendar.calendarId, permissionEnumId: calendar.link?.permissionEnumId || 'CalpFreeBusy', lastDay: calendar.link?.lastDay || ''},
                 canChange: calendar.canManage, canDelete: calendar.canManage && !calendar.isDefault})
             calendarList = (settings.mineList || []).concat(settings.sharedList || []).map(decorate)
             manageList = calendarList.filter((calendar) => calendar.canManage)
@@ -149,6 +186,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ['#6d4c41', 'Brown'], ['#3949ab', 'Indigo'], ['#d81b60', 'Pink'], ['#757575', 'Grey']].map(([key, text]) => ({key: key, text: L(text)}))
             permissionOptions = [{key: 'CalpFreeBusy', text: L('See only when I am busy')}, {key: 'CalpView', text: L('See all the details')},
                 {key: 'CalpEdit', text: L('Make changes to events')}, {key: 'CalpManage', text: L('Make changes and share')}]
+            linkPermissionOptions = [{key: 'CalpFreeBusy', text: L('Only the busy times, with no title, place or people')},
+                {key: 'CalpView', text: L('All the details of its events; one that is private to the people on it shows as busy')}]
         ]]></script>
     </actions>
 
@@ -263,8 +302,40 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field></field>
                             </form-list>
                         </widgets><fail-widgets>
-                            <label type="p" text="Not shared: only you see it." style="m-muted q-mb-none"/>
+                            <label type="p" text="${calendar.link ? 'Shared with nobody by name.' : 'Not shared: only you see it.'}" style="m-muted q-mb-none"/>
                         </fail-widgets></section>
+                        <section name="CalendarLink" condition="calendar.link || calendar.mayPublish"><widgets>
+                            <label type="div" text="Link for anyone" style="text-subtitle2 q-mt-sm q-mb-xs"/>
+                            <label type="p" condition="calendar.link" style="text-body2 q-mb-xs" text="Whoever has the link reads this calendar without signing in: ${calendar.linkText}. Made ${calendar.link?.sinceText}."/>
+                            <label type="p" condition="calendar.link &amp;&amp; !calendar.mayPublish" style="text-caption m-muted q-mb-xs" text="Only the owner of the calendar sees its address and changes it. You may end it."/>
+                            <!-- the address is a secret: the owner's page alone, and no agent's -->
+                            <section name="CalendarLinkAddress" condition="calendar.linkAddress" ai-opt-out="true"><widgets><render-mode>
+                                <text type="qvt"><![CDATA[<q-input class="m-calendar-link q-mb-xs" readonly outlined dense model-value="${WebUtilities.encodeHtml(calendar.linkAddress)}" aria-label="${WebUtilities.encodeHtml(ec.l10n.localize('Address of the link'))}" @focus="$event.target.select()"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="${WebUtilities.encodeHtml(ec.l10n.localize('Copy the link'))}" @click="$event.currentTarget.ownerDocument.defaultView.navigator.clipboard.writeText('${WebUtilities.encodeHtmlJsSafe(calendar.linkAddress)}').then(() => $q.notify({message: '${WebUtilities.encodeHtmlJsSafe(ec.l10n.localize('Copied'))}', type: 'positive', timeout: 1200}))"><q-tooltip>${WebUtilities.encodeHtml(ec.l10n.localize('Copy the link'))}</q-tooltip></q-btn></template></q-input>]]></text>
+                                <text type="html"><![CDATA[<p>${WebUtilities.encodeHtml(calendar.linkAddress)}</p>]]></text>
+                                <text type="tui">${JSON.stringify({t: 'text', text: calendar.linkAddress})}</text>
+                            </render-mode></widgets></section>
+                            <container style="row items-center q-gutter-xs">
+                                <container-dialog id="CalendarLinkDialog" button-text="${calendar.link ? 'Change the link' : 'Make a link'}" icon="sym_o_link" width="560"
+                                        title="Link to the calendar ${calendar.calendarName}" condition="calendar.mayPublish">
+                                    <label type="p" text="Anyone who has the link can read this calendar, without signing in, and can pass the link on. Send it only to those who should read it."/>
+                                    <!-- hemp: mr-boss:outline/CalendarSettings#ek4wd -->
+                                    <form-single name="CalendarLinkForm" transition="storeLink" map="calendar.linkValues">
+                                        <field name="calendarId"><default-field><hidden/></default-field></field>
+                                        <field name="permissionEnumId"><default-field title="It shows">
+                                            <radio><list-options list="linkPermissionOptions" key="${key}" text="${text}"/></radio></default-field></field>
+                                        <field name="lastDay"><default-field title="Last day" tooltip="Empty: the link does not end by itself"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+                                        <field name="linkPassword"><default-field title="${calendar.link?.hasPassword ? 'New password (empty: as it is)' : 'Password (optional)'}"><password size="30"/></default-field></field>
+                                        <field name="removePassword"><conditional-field condition="calendar.link?.hasPassword" title=""><check><option key="Y" text="Remove the password"/></check></conditional-field>
+                                            <default-field><ignored/></default-field></field>
+                                        <field name="submitButton"><default-field title="${calendar.link ? 'Save' : 'Make the link'}"><submit/></default-field></field>
+                                    </form-single>
+                                </container-dialog>
+                                <link url="renewLink" link-type="hidden-form-link" icon="sym_o_autorenew" text="New address" style="m-btn-flat" condition="calendar.link &amp;&amp; calendar.mayPublish"
+                                        confirmation="Give the link to ${calendar.calendarName} a new address? The one you sent stops working at once." parameter-map="{calendarId:calendar.calendarId}"/>
+                                <link url="endLink" link-type="hidden-form-link" icon="sym_o_link_off" text="End the link" style="m-btn-flat" condition="calendar.link"
+                                        confirmation="End the link to ${calendar.calendarName}? Whoever has it no longer reads the calendar." parameter-map="{calendarId:calendar.calendarId}"/>
+                            </container>
+                        </widgets></section>
                     </box-body>
                 </container-box></container>
             </widgets></section-iterate>
