@@ -267,3 +267,13 @@ moqui load location=runtime/components/addon/mr-boss/data/BossSetupData12Deliver
 
 They write their permissions and groups as shipped, so redo a deployment's own changes to them afterwards. No map that
 exists changes.
+
+## The notice of a high priority order opens the order (December 2026)
+
+It named a page of an app that is not there. The Sales setup data has the link now:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupSalesData.xml
+```
+
+It writes the setup rows of Sales as shipped, so redo a deployment's own changes to them afterwards.
