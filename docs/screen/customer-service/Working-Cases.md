@@ -30,7 +30,7 @@ list has the messages of your queues, newest first, each with its sender, why it
 What is held in a restricted queue is for its team alone. Under Settings, **Channel routing** has the same list for all queues of
 the organization; there a service manager who is not on the team sees only that a message waits, since when and for which
 team. When nobody on the team can sign in, or the queue has ended, that line says what to do first: add someone in **Agent
-teams**, or start the queue again in **Queues**, restricted and with its team.
+teams**, or start the queue again in **Queues**: its **Edit** offers who saw its cases and its team as they were.
 
 ### New case
 
