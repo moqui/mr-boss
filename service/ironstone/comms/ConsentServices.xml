@@ -80,10 +80,11 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="get" noun="ConsentOptions" allow-remote="false">
-        <description>The choices of the consent forms: the consent lists (not mailboxes; archived ones last and marked), the
-            purposes, the sources and the statuses of the find (list statuses, then granted and withdrawn). Every list is read
-            (authorization off, past the organization filter of ContactList, impl-marketing P1) for a contact admin only, who
-            manages every list's consent; anyone else gets no list.</description>
+        <description>The choices of the consent forms: the consent lists (not mailboxes; archived ones last and marked;
+            personConfirms on one whose people confirm for themselves, so that staff subscribe nobody), the purposes, the sources
+            and the statuses of the find (list statuses, then granted and withdrawn). Every list is read (authorization off, past
+            the organization filter of ContactList, impl-marketing P1) for a contact admin only, who manages every list's consent;
+            anyone else gets no list.</description>
         <out-parameters>
             <parameter name="listOptions" type="List"/>
             <parameter name="purposeOptions" type="List"/>
@@ -100,8 +101,11 @@ along with this software (see the LICENSE.md file). If not, see
             if (admin.organizationPartyIds != null) listFind = listFind.condition('ownerPartyId', 'in', Array.from(admin.organizationPartyIds))
             const lists = !consentAdmin ? [] : Array.from(listFind.orderBy('contactListName').list())
             const archived = (list) => list.archivedDate != null && Number(String(list.archivedDate)) <= nowMillis
+            const confirmed = ec.resource.script('component://mr-mantle/service/mantle/marketing/MarketingAudiences.js').audience
+                    .confirmedByPerson(lists.map((list) => list.contactListId))
             listOptions = lists.sort((a, b) => (archived(a) ? 1 : 0) - (archived(b) ? 1 : 0)).map((list) => ({key: list.contactListId,
-                text: (list.contactListName || list.contactListId) + (archived(list) ? ' · ' + L('archived') : ''), archived: archived(list)}))
+                text: (list.contactListName || list.contactListId) + (archived(list) ? ' · ' + L('archived') : ''), archived: archived(list),
+                personConfirms: confirmed.has(list.contactListId)}))
             const enums = (typeId) => Array.from(ec.entity.find('moqui.basic.Enumeration').condition('enumTypeId', typeId).orderBy('sequenceNum').useCache(true).list())
                     .map((item) => ({key: item.enumId, text: item.description || item.enumId}))
             purposeOptions = enums('PartyConsentPurpose')
@@ -182,7 +186,9 @@ along with this software (see the LICENSE.md file). If not, see
             (get#PartyConsentHistory). canEdit is whether the user may change it (a contact admin, or a Marketing consent editor
             for a contact of their organizations), canExport whether they may export its history for a data request (a contact
             admin alone, as export#ConsentHistory decides). The choices of the forms:
-            the lists the party may be added to, its addresses, the purposes and the sources.</description>
+            the lists the party may be added to, its addresses, the purposes and the sources. A list whose people confirm for
+            themselves is not among these and has canSubscribe false (its confirmText says why), as set#ListSubscription
+            refuses it for anyone but the user's own contact; listsConfirmed is whether one was left out so.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="includeHistory" type="Boolean" default="false"/>
@@ -206,13 +212,14 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="historyListPageRangeLow" type="Integer"/>
             <parameter name="historyListPageRangeHigh" type="Integer"/>
             <parameter name="addListOptions" type="List"/>
+            <parameter name="listsConfirmed" type="Boolean"/>
             <parameter name="addressOptions" type="List"/>
             <parameter name="purposeOptions" type="List"/>
             <parameter name="sourceOptions" type="List"/>
         </out-parameters>
         <actions><script><![CDATA[
             found = false; canEdit = false; canExport = false; addressList = []; listList = []; partyConsentList = []; historyList = []; historyListCount = 0
-            addListOptions = []; addressOptions = []; purposeOptions = []; sourceOptions = []
+            addListOptions = []; listsConfirmed = false; addressOptions = []; purposeOptions = []; sourceOptions = []
             const admin = ec.service.sync().name('ironstone.comms.ConsentServices.check#ConsentAdmin').call() || {}
             const orgIds = admin.organizationPartyIds == null ? null : Array.from(admin.organizationPartyIds)
             let partyRow = null
@@ -266,17 +273,27 @@ along with this software (see the LICENSE.md file). If not, see
                 sourceText: enumText(consent.sourceEnumId), evidenceText: consent.evidenceText || ''}))
             grantedText = Array.from(state.grantedPurposeEnumIds || []).map(enumText).join(', ')
             const ownLists = orgIds == null ? null : new Set(orgIds)
-            listList = Array.from(state.listList || []).filter((list) => ownLists == null || ownLists.has(list.ownerPartyId)).map((list) => ({contactListId: list.contactListId, contactListName: list.contactListName || list.contactListId,
+            const shownLists = Array.from(state.listList || []).filter((list) => ownLists == null || ownLists.has(list.ownerPartyId))
+            // staff subscribe nobody to a list whose people confirm for themselves, but a contact admin their own contact
+            const own = orgIds == null && partyId === ec.user.userAccount?.partyId
+            const confirmed = own ? new Set() : ec.resource.script('component://mr-mantle/service/mantle/marketing/MarketingAudiences.js').audience
+                    .confirmedByPerson(shownLists.map((list) => list.contactListId))
+            const mayJoin = (list) => canEdit && !list.isArchived && !list.subscribed
+            listList = shownLists.map((list) => ({contactListId: list.contactListId, contactListName: list.contactListName || list.contactListId,
                 typeText: enumText(list.contactListTypeEnumId), statusId: list.statusId, subscribed: !!list.subscribed, isCurrent: !!list.isCurrent,
                 isArchived: !!list.isArchived, statusText: list.subscribed ? L('Subscribed') : (statusText(list.statusId) || L('Not subscribed')),
                 statusColor: list.subscribed ? 'positive' : list.statusId === 'CLPT_UNSUBS_PENDING' || list.statusId === 'CLPT_PENDING' ? 'warning' : 'grey-7',
-                canSubscribe: canEdit && !list.isArchived && !list.subscribed, canUnsubscribe: canEdit && list.isCurrent && list.statusId !== 'CLPT_UNSUBSCRIBED',
+                canSubscribe: mayJoin(list) && !confirmed.has(list.contactListId),
+                confirmText: mayJoin(list) && confirmed.has(list.contactListId) ? L('The person confirms') : '',
+                canUnsubscribe: canEdit && list.isCurrent && list.statusId !== 'CLPT_UNSUBSCRIBED',
                 sinceText: when(list.fromDate), lastChangeText: [when(list.lastChangeDate), enumText(list.lastSourceEnumId)].filter((part) => part).join(' · ')}))
             if (!canEdit) return
 
             const options = ec.service.sync().name('ironstone.comms.ConsentServices.get#ConsentOptions').call()
             const onIds = new Set(listList.map((list) => list.contactListId))
-            addListOptions = Array.from(options.listOptions || []).filter((option) => !option.archived && !onIds.has(option.key))
+            const others = Array.from(options.listOptions || []).filter((option) => !option.archived && !onIds.has(option.key))
+            addListOptions = others.filter((option) => own || !option.personConfirms)
+            listsConfirmed = addListOptions.length < others.length || listList.some((list) => list.confirmText)
             addressOptions = addressList.filter((address) => address.isCurrent && !address.leftOut).map((address) => ({key: address.contactMechId, text: address.addressText + ' · ' + address.kindText}))
             purposeOptions = Array.from(options.purposeOptions || [])
             sourceOptions = Array.from(options.sourceOptions || [])

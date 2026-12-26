@@ -41,11 +41,17 @@ where the request came from; the consent of the contact as a whole; **Record con
 contact admin, **Open the contact** goes to the contact record, whose Consent tab shows the same state, read only, to
 anyone who may see the contact.
 
+**Subscribe** and **Add to a list** are only for lists whose subscription policy lets staff accept. On any other
+Marketing list, which is the default, **The person confirms** stands in place of Subscribe, and Add to a list does not
+offer it. Marketing adds someone there (**Audiences**, the list, **Add members**), and the list's message asks them to
+confirm ([Audiences and consent](../marketing/Audiences-Consent.md)).
+
 ### Withdrawal and restore
 
 Nothing is undone in place. A withdrawal, an unsubscribe or a restore is a new change on top of the earlier ones: to
-restore, record the consent as Granted again (Change, or Record consent) with its evidence, or Subscribe the contact to
-the list again. The list memberships and the whole history stay.
+restore, record the consent as Granted again (Change, or Record consent) with its evidence. **Subscribe** puts a contact
+on a list again only where staff may accept. Where the person confirms, one who left comes back only by signing up
+themselves. The list memberships and the whole history stay.
 
 ### The evidence kept
 
