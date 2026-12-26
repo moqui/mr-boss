@@ -26,10 +26,24 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveRouting:post"/>
         </element>
         <element id="ean2q" kind="table" label="Released operations">
-            <shows>each operation with its work center, what it follows, its equipment and skills, and its times for
-                who may see them</shows>
+            <shows>a lane for each work center, the operations in sequence, and an arrow from each one an operation
+                waits for; its equipment and skills, and its times for who may see them; also as a list</shows>
             <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#ReleasedRoutingOperations"/>
+        </element>
+        <element id="elane" kind="table" label="Draft as lanes">
+            <shows>the routing as the next release would have it: the drafts, and the operations that stay as
+                released</shows>
+            <interaction>a reason given, then a draft dragged to another work center or place, or an arrow drawn or
+                removed for what an operation waits for</interaction>
+            <response>nothing changes on an operation as released, while the release is asked for, or where an
+                operation would wait for itself; where another person changed the routing first, nothing is
+                saved</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#LanesReason"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#NextRoutingOperations"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#placeOperation:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#linkOperation:post"/>
         </element>
         <element id="e4s40" kind="table" label="Draft operations">
             <interaction>an operation with its instruction, times for setup and run, quantity of a batch, work

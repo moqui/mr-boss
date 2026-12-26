@@ -21,6 +21,10 @@
 //   owner and the group it is shared with); it is changed by its owner, a flow editor (INSIGHTS_FLOW_EDIT), with the version
 //   read. A copy records its source and the source's version; a later change of the source leaves the copy alone.
 // A write answers a refusal as applied false with reasonCode and reason, so a screen shows it.
+//
+// A step is in one lane and has one place in the whole map: sequenceNum counts over all lanes, so a map reads down the page
+// across its lanes, as a list's lanes view draws it (ordered below). A step leads to the steps of its next; one with none
+// leads to the next step of its lane, unless it says that the flow ends there (ends; leadsTo below).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const insights = ec.resource.script("component://mr-boss/service/ironstone/insights/Insights.js")
 const registry = ec.resource.script("component://mr-boss/service/ironstone/insights/Registry.js")
@@ -120,6 +124,29 @@ const shown = (value, max) =>
         .replace(/\$\{/g, "$ {")
         .trim()
         .slice(0, max)
+const orderNumber = (value, fallback) => (Number.isFinite(Number(value)) && !blank(value) ? Number(value) : fallback)
+// The steps in their order. sequenceNum counts over the whole map; where a number repeats it counts in each lane (the shipped
+// templates, and a map saved before December 26, 2026), so the map reads lane by lane, the lanes in theirs (laneOrder).
+function ordered(steps, laneOrder) {
+    const byLane = new Set(steps.map(step => step.sequenceNum)).size < steps.length
+    return steps.sort(
+        (a, b) =>
+            (byLane ? laneOrder.get(a.laneId) - laneOrder.get(b.laneId) : 0) ||
+            a.sequenceNum - b.sequenceNum ||
+            a.stepId.localeCompare(b.stepId)
+    )
+}
+// The steps each step leads to, by its id: its own handoffs, else the next step of its lane, unless the flow ends with it.
+function leadsTo(steps) {
+    return new Map(
+        steps.map((step, index) => {
+            if (step.next.length || step.ends) return [step.stepId, step.next]
+            const after = steps.slice(index + 1).find(other => other.laneId === step.laneId)
+            return [step.stepId, after ? [after.stepId] : []]
+        })
+    )
+}
+const renumber = list => list.forEach((row, index) => (row.sequenceNum = index + 1))
 // A map body checked against the registrations. Answers the lanes and steps as this module reads them (known fields only,
 // ordered, each reference that does not hold cleared) and the problems, each with its reason code, the step and the field:
 // a save is refused while there is one; a render shows the cleaned map, so a step with a bad reference reads as information.
@@ -138,7 +165,6 @@ function checkBody(body, reg) {
         if (text.length > max) problem("TEXT_TOO_LONG", what + " is longer than " + max + " characters", stepId, field)
         return shown(text, max)
     }
-    const order = (value, fallback) => (Number.isFinite(Number(value)) && !blank(value) ? Number(value) : fallback)
 
     const lanes = []
     const laneIds = new Set()
@@ -153,7 +179,7 @@ function checkBody(body, reg) {
             laneId,
             title: title || laneId,
             description: textOf(lane.description, limits.description, ec.l10n.localize("A lane's description"), null, "description"),
-            sequenceNum: order(lane.sequenceNum, index + 1)
+            sequenceNum: orderNumber(lane.sequenceNum, index + 1)
         })
     })
     lanes.sort((a, b) => a.sequenceNum - b.sequenceNum)
@@ -176,14 +202,15 @@ function checkBody(body, reg) {
             laneId,
             title: title || stepId,
             description: textOf(step.description, limits.description, ec.l10n.localize("A step's description"), stepId, "description"),
-            sequenceNum: order(step.sequenceNum, index + 1),
+            sequenceNum: orderNumber(step.sequenceNum, index + 1),
             targetRegistrationId: null,
             targetParameters: {},
             countProviderKey: null,
             countMetricId: null,
             catalogEntryId: null,
             wikiPageId: null,
-            next: Array.isArray(step.next) ? step.next.map(String) : []
+            next: Array.isArray(step.next) ? step.next.map(String) : [],
+            ends: step.ends === true
         }
         // the worklist and its typed parameters
         const targetId = blank(step.targetRegistrationId) ? null : String(step.targetRegistrationId)
@@ -258,10 +285,7 @@ function checkBody(body, reg) {
         }
         steps.push(row)
     })
-    steps.sort(
-        (a, b) =>
-            laneOrder.get(a.laneId) - laneOrder.get(b.laneId) || a.sequenceNum - b.sequenceNum || a.stepId.localeCompare(b.stepId)
-    )
+    renumber(ordered(steps, laneOrder))
     for (const step of steps) {
         if (step.next.length > limits.next)
             problem("STEP_NEXT_INVALID", step.title + " leads to too many steps", step.stepId, "next")
@@ -272,12 +296,13 @@ function checkBody(body, reg) {
             else if (!next.includes(stepId)) next.push(stepId)
         }
         step.next = next
+        if (next.length) step.ends = false
     }
     return {lanes, steps, problems}
 }
-// The body a save stores: the checked lanes and steps renumbered in their order, known fields only, and the map's own facts.
+// The body a save stores: the checked lanes and steps numbered in their order (the steps over the whole map), known fields
+// only, and the map's own facts.
 function bodyOf(facts, checked) {
-    const counters = new Map()
     return {
         kind: KIND,
         description: facts.description || "",
@@ -285,15 +310,15 @@ function bodyOf(facts, checked) {
         sourceDefinitionId: facts.sourceDefinitionId || null,
         sourceVersion: facts.sourceVersion ?? null,
         lanes: checked.lanes.map((lane, index) => Object.assign({}, lane, {sequenceNum: index + 1})),
-        steps: checked.steps.map(step => {
-            counters.set(step.laneId, (counters.get(step.laneId) || 0) + 1)
-            const stored = {stepId: step.stepId, laneId: step.laneId, title: step.title, sequenceNum: counters.get(step.laneId)}
+        steps: checked.steps.map((step, index) => {
+            const stored = {stepId: step.stepId, laneId: step.laneId, title: step.title, sequenceNum: index + 1}
             if (step.description) stored.description = step.description
             if (step.targetRegistrationId) stored.targetRegistrationId = step.targetRegistrationId
             if (Object.keys(step.targetParameters).length) stored.targetParameters = step.targetParameters
             for (const field of ["countProviderKey", "countMetricId", "catalogEntryId", "wikiPageId"])
                 if (step[field]) stored[field] = step[field]
             if (step.next.length) stored.next = step.next
+            else if (step.ends) stored.ends = true
             return stored
         })
     }
@@ -561,12 +586,7 @@ function getMap(p) {
     const catalog = checked.steps.some(step => step.catalogEntryId) ? registry.reader() : null
     const laneTitles = new Map(checked.lanes.map(lane => [lane.laneId, lane.title]))
     const titles = new Map(checked.steps.map(step => [step.stepId, step.title]))
-    // a step with no explicit handoff leads to the step after it in its lane
-    const following = new Map()
-    checked.steps.forEach((step, index) => {
-        const after = checked.steps[index + 1]
-        following.set(step.stepId, step.next.length ? step.next : after && after.laneId === step.laneId ? [after.stepId] : [])
-    })
+    const following = leadsTo(checked.steps)
 
     const steps = checked.steps.map((step, index) => {
         const link = worklist(step, reg, grants, organizationPartyId)
@@ -606,6 +626,7 @@ function getMap(p) {
             reportUrl: report && report.routePath ? "/qapps/" + report.routePath : null,
             articleTitle: page ? page.title : "",
             articleUrl: page ? page.url : null,
+            nextIds: following.get(step.stepId),
             nextText: following
                 .get(step.stepId)
                 .map(stepId => titles.get(stepId))
@@ -824,7 +845,6 @@ function move(list, index, direction, sameGroup) {
         return
     }
 }
-const renumber = list => list.forEach((row, index) => (row.sequenceNum = index + 1))
 // A step's link parameters as an editor types them (view=draft&late=Y), as a map; a stored map is taken as it is.
 function parametersOf(p) {
     if (p.targetParameters && typeof p.targetParameters === "object") return p.targetParameters
@@ -885,14 +905,36 @@ function storeMapLane(p) {
         )
     }, "The lane could not be saved")
 }
-// store#MapStep: add a step (no stepId) at the end of its lane, change it, move it within its lane, or remove it (the steps
-// that led to it no longer do).
+// Put a step right after another step of the map, of whatever lane (none: first).
+function putAfter(steps, step, previousStepId) {
+    const rest = steps.filter(other => other !== step)
+    const after = blank(previousStepId) ? -1 : rest.findIndex(other => other.stepId === String(previousStepId))
+    if (after < 0 && !blank(previousStepId))
+        denied("STEP_UNAVAILABLE", ec.l10n.localize("The step it goes after is not in the map"))
+    rest.splice(after + 1, 0, step)
+    steps.splice(0, steps.length, ...rest)
+}
+// Add or remove one handoff of a step (nextStepId), as the map draws them (leadsTo): a step whose handoff was the order of its
+// lane keeps it beside one added, and one whose last handoff is removed ends the flow.
+function link(steps, step, p) {
+    const target = steps.find(other => other.stepId === String(p.nextStepId ?? ""))
+    if (!target) denied("STEP_UNAVAILABLE", ec.l10n.localize("The step it leads to is not in the map"))
+    if (target === step) denied("STEP_NEXT_INVALID", ec.l10n.localize("A step does not lead to itself"))
+    const drawn = leadsTo(steps).get(step.stepId)
+    if (drawn.includes(target.stepId) === (p.linkAction === "add")) return
+    step.next = p.linkAction === "add" ? drawn.concat(target.stepId) : drawn.filter(stepId => stepId !== target.stepId)
+    step.ends = !step.next.length
+}
+// store#MapStep: add a step (no stepId) at the end of its lane or at a place, change it, move it (up or down in its lane, or to
+// a place), add or remove one of its handoffs, or remove it (the steps that led to it no longer do). A move or a handoff that
+// leaves the map as it is makes no version.
 function storeMapStep(p) {
     return attempt(() => {
         const userScope = editor()
         const definition = ownMap(userScope, p)
         const current = checkBody(definition.body, registrations())
-        let steps = current.steps.map(step => Object.assign({}, step))
+        const steps = current.steps.map(step => Object.assign({}, step))
+        const unchanged = () => JSON.stringify(steps) === JSON.stringify(current.steps)
         const fields = () => ({
             laneId: p.laneId,
             title: p.title,
@@ -908,32 +950,63 @@ function storeMapStep(p) {
                 : String(p.nextStepIds || "")
                       .split(",")
                       .map(text => text.trim())
-                      .filter(Boolean)
+                      .filter(Boolean),
+            ends: truthy(p.ends)
         })
+        // the place given: a lane (its own without one) and the step it goes after
+        const toPlace = step => {
+            if (!blank(p.laneId)) step.laneId = String(p.laneId)
+            if (!current.lanes.some(lane => lane.laneId === step.laneId))
+                denied("LANE_UNAVAILABLE", ec.l10n.localize("That lane is not in the map"))
+            putAfter(steps, step, p.previousStepId)
+        }
+        // after the last step of its lane; the first of its lane stays where it is in the map
+        const toLaneEnd = step => {
+            const last = steps.filter(other => other !== step && other.laneId === String(step.laneId)).pop()
+            if (last) putAfter(steps, step, last.stepId)
+        }
+        // a step to go after with no place asked for, or a step to lead to with no action, is refused, not left out
+        if (blank(p.move) ? !blank(p.previousStepId) : !["up", "down", "place"].includes(p.move))
+            denied("MOVE_INVALID", ec.l10n.localize("Move a step up, down or to a place"))
+        if (blank(p.linkAction) ? !blank(p.nextStepId) : !["add", "remove"].includes(p.linkAction))
+            denied("LINK_INVALID", ec.l10n.localize("Add or remove an arrow of the step"))
+        if (blank(p.expectedVersion) && (p.move === "place" || !blank(p.linkAction)))
+            denied("VERSION_REQUIRED", ec.l10n.localize("Read the map and give the version you read"))
         let note
         if (blank(p.stepId)) {
             const stepId = newId(p.title, new Set(steps.map(step => step.stepId)), "step")
-            steps.push(Object.assign({stepId, sequenceNum: steps.length + 1000}, fields()))
+            const step = Object.assign({stepId}, fields())
+            steps.push(step)
+            if (p.move === "place") toPlace(step)
+            else toLaneEnd(step)
             note = "Step added: " + stepId
         } else {
             const index = steps.findIndex(step => step.stepId === String(p.stepId))
-            if (index < 0) denied("STEP_UNAVAILABLE", "That step is not in the map")
-            const stepId = steps[index].stepId
+            if (index < 0) denied("STEP_UNAVAILABLE", ec.l10n.localize("That step is not in the map"))
+            const step = steps[index]
+            const stepId = step.stepId
             if (truthy(p.remove)) {
                 steps.splice(index, 1)
-                steps.forEach(step => (step.next = step.next.filter(next => next !== stepId)))
+                steps.forEach(other => (other.next = other.next.filter(next => next !== stepId)))
                 note = "Step removed: " + stepId
-            } else if (p.move === "up" || p.move === "down") {
-                move(steps, index, p.move, (a, b) => a.laneId === b.laneId)
+            } else if (!blank(p.move) || !blank(p.linkAction)) {
+                if (!blank(p.linkAction)) link(steps, step, p)
+                else if (p.move === "place") toPlace(step)
+                else move(steps, index, p.move, (a, b) => a.laneId === b.laneId)
                 renumber(steps)
-                note = "Step moved: " + stepId
+                if (unchanged()) return {definitionId: definition.id, version: Number(definition.version)}
+                note = blank(p.linkAction)
+                    ? "Step moved: " + stepId
+                    : (p.linkAction === "add" ? "Arrow added: " : "Arrow removed: ") + stepId + " to " + p.nextStepId
             } else {
                 // a step moved to another lane goes to that lane's end
-                const moved = String(p.laneId) !== steps[index].laneId
-                Object.assign(steps[index], fields(), moved ? {sequenceNum: steps.length + 1000} : {})
+                const moved = String(p.laneId) !== step.laneId
+                Object.assign(step, fields())
+                if (moved) toLaneEnd(step)
                 note = "Step changed: " + stepId
             }
         }
+        renumber(steps)
         return saveMap(
             definition.id,
             definition.title,
@@ -1001,7 +1074,43 @@ const fieldWords = {
     countMetricId: "measure",
     catalogEntryId: "report",
     wikiPageId: "procedure",
-    next: "leads to"
+    next: "leads to",
+    ends: "ends the flow"
+}
+// The steps of a stored body in their order, and which of them one body has in another place than the other: those outside the
+// longest run of steps that kept their order, so a step moved is one change, whatever steps it passed.
+function storedOrder(body) {
+    const lanes = (Array.isArray(body.lanes) ? body.lanes : []).map((lane, index) => ({
+        laneId: String(lane?.laneId),
+        sequenceNum: orderNumber(lane?.sequenceNum, index + 1)
+    }))
+    lanes.sort((a, b) => a.sequenceNum - b.sequenceNum)
+    return ordered(
+        (Array.isArray(body.steps) ? body.steps : []).map((step, index) => ({
+            stepId: String(step?.stepId),
+            laneId: String(step?.laneId),
+            title: step?.title || String(step?.stepId),
+            sequenceNum: orderNumber(step?.sequenceNum, index + 1)
+        })),
+        new Map(lanes.map((lane, index) => [lane.laneId, index]))
+    )
+}
+function movedSteps(before, after) {
+    const old = before.filter(step => after.some(other => other.stepId === step.stepId)).map(step => step.stepId)
+    const now = after.filter(step => old.includes(step.stepId)).map(step => step.stepId)
+    // kept[i][j]: the longest run of the steps from old[i] and from now[j] on
+    const kept = Array.from({length: old.length + 1}, () => new Array(now.length + 1).fill(0))
+    for (let i = old.length - 1; i >= 0; i--)
+        for (let j = now.length - 1; j >= 0; j--)
+            kept[i][j] = old[i] === now[j] ? kept[i + 1][j + 1] + 1 : Math.max(kept[i + 1][j], kept[i][j + 1])
+    const moved = []
+    let i = 0
+    now.forEach((stepId, j) => {
+        while (i < old.length && old[i] !== stepId && kept[i + 1][j] >= kept[i][j + 1]) i++
+        if (i < old.length && old[i] === stepId) i++
+        else moved.push(stepId)
+    })
+    return moved
 }
 // What one version changed, in the map's own terms: its name, sharing and description, and each lane and step added, removed
 // or changed, field by field (the engine's diff answers a list as one value). At most a hundred rows.
@@ -1036,12 +1145,26 @@ function mapChanges(from, to) {
             if (!was) add("Added", what + " " + (row.title || id), "", row.title || id)
             else
                 for (const name of Object.keys(fieldWords))
-                    field(what + " " + (row.title || id) + ": " + fieldWords[name], was[name], row[name])
+                    // a step's place is told below, by the step it comes after
+                    if (what !== "Step" || name !== "sequenceNum") field(what + " " + (row.title || id) + ": " + fieldWords[name], was[name], row[name])
         }
         for (const [id, row] of old) if (!now.has(id)) add("Removed", what + " " + (row.title || id), row.title || id, "")
     }
     rowsOf("Lane", "laneId", before.lanes, after.lanes)
     rowsOf("Step", "stepId", before.steps, after.steps)
+    const oldOrder = storedOrder(before)
+    const newOrder = storedOrder(after)
+    const placeOf = (steps, stepId) => {
+        const index = steps.findIndex(step => step.stepId === stepId)
+        return index ? "after " + steps[index - 1].title : "first"
+    }
+    for (const stepId of movedSteps(oldOrder, newOrder))
+        add(
+            "Changed",
+            "Step " + newOrder.find(step => step.stepId === stepId).title + ": order",
+            placeOf(oldOrder, stepId),
+            placeOf(newOrder, stepId)
+        )
     return changes.slice(0, 100)
 }
 // get#MapEditor: a map as its editor works on it (design §9 FlowMapEditor): its identity, lanes and steps with each stored
@@ -1062,6 +1185,7 @@ function getMapEditor(p) {
         (Array.isArray(definition.body.steps) ? definition.body.steps : []).map(step => [String(step?.stepId), step || {}])
     )
     const laneTitles = new Map(checked.lanes.map(lane => [lane.laneId, lane.title]))
+    const following = leadsTo(checked.steps)
     const steps = checked.steps.map(step => {
         const raw = stored.get(step.stepId) || {}
         const parameters = raw.targetParameters && typeof raw.targetParameters === "object" ? raw.targetParameters : {}
@@ -1095,6 +1219,8 @@ function getMapEditor(p) {
             countMetricId: blank(raw.countMetricId) ? null : shown(raw.countMetricId, 60),
             catalogEntryId: blank(raw.catalogEntryId) ? null : shown(raw.catalogEntryId, 60),
             nextStepIds: step.next,
+            // the handoffs as the map draws them, the one of the lane's order too
+            nextIds: following.get(step.stepId),
             problemText: problemsOf(step.stepId)
         })
     })

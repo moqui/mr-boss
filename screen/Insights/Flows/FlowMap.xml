@@ -15,15 +15,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Insights › Business flows › Flow map (design-insights §9 FlowMap; impl-insights P9, F26): a flow map as the viewer reads it
     (ironstone.insights.FlowMapServices.get#Map, which validates the stored map against the registrations at every read).
     MapContext chooses the map, the organization a template's counts are for (an organization's map keeps its own) and
-    whether counts show. ProcessLanes is the map's body: each lane a column of its steps in order, each with its count (its
-    owner's own count, opening the list that produced it), what it leads to, and Information where there is nothing to
-    open. The framework's node-graph panel is not used: it has no groups, names or links of its own (impl-insights F26,
-    design §17 Q1), so the lanes are these widgets, which stack at phone width and read in order in the terminal and in
-    print. StepDetail explains the selected step: its owner, what its worklist and count mean, its measure and report, and
-    its procedure in Knowledge (ProcessStory); StepList is the same steps as one ordered list. A link or count the viewer
-    may not read is absent, with nothing named. A flow editor may copy the map for an organization (CopyMap) and edit
-    their own. The map's text is shown as text only. Print (P12, design §14 Business map) is this page in html-print: the same
-    version, lanes and ordered list. -->
+    whether counts show. StepList is the map's body: the steps in their lanes with an arrow to each step they lead to (the
+    framework's lanes view, view-lanes), each step with its count (its owner's own count, opening the list that produced it),
+    the worklist it opens and its measure, and Information where there is nothing to open; the same steps as one ordered list
+    are its other view, and a phone and the terminal read them in order. StepDetail, above them, explains the selected step:
+    its owner, what its worklist and count mean, its measure and report, and its procedure in Knowledge (ProcessStory). A link
+    or count the viewer may not read is absent, with nothing named. A flow editor may copy the map for an organization
+    (CopyMap) and edit their own. The map's text is shown as text only. Print (P12, design §14 Business map) is this page in
+    html-print: the same version as the ordered list, each step with its lane and what it leads to. -->
 <!-- hemp: mr-boss:outline/FlowMaps -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Flow map" default-menu-index="1">
@@ -71,6 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="lanes" from="flow?.lanes || []"/>
         <set field="flowSteps" from="flow?.steps || []"/>
         <set field="sel" from="flow?.selectedStep || null"/>
+        <set field="laneTitles" from="Object.fromEntries(lanes.map(lane =&gt; [lane.laneId, lane.title]))"/>
+        <set field="laneFactsText" from="lanes.filter(lane =&gt; lane.description).map(lane =&gt; lane.title + ': ' + lane.description).join(' ')"/>
         <set field="mapOptions" from="Array.from(mapList?.maps || []).map(row =&gt; ({value:row.definitionId, label:row.title + ' (' +
                 (row.template ? row.kindText : row.organizationName) + ')'}))"/>
         <set field="scopeOptions" from="flow?.organizations || []"/>
@@ -83,8 +84,8 @@ along with this software (see the LICENSE.md file). If not, see
                 counts:(flow?.countsShown === false ? 'N' : null)}"/>
         <set field="copyValues" from="{sourceDefinitionId:flowDoc?.definitionId, sourceVersion:flowDoc?.version,
                 copyTitle:flowDoc?.title, copyOrganizationPartyId:(flow?.organizationPartyId || null)}"/>
-        <!-- P12 (design §14 Business map): the same map version printed (html-print, to PDF where the server has one), with its
-            lanes in order and the ordered list of its steps, the links and counts the viewer reads -->
+        <!-- P12 (design §14 Business map): the same map version printed (html-print, to PDF where the server has one), as
+            the ordered list of its steps with their lanes, the links and counts the viewer reads -->
         <set field="printParameters" from="{definitionId:(flowDoc?.definitionId || ''), organizationPartyId:(flow?.organizationPartyId || ''),
                 counts:(flow?.countsShown === false ? 'N' : ''), stepId:(sel?.stepId || ''), renderMode:'html-print'}"/>
         <set field="factsText" from="flowDoc ? [flowDoc.kindText, flowDoc.organizationName, 'version ' + flowDoc.version,
@@ -92,8 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
-            <container style="col"><label text="${flowDoc ? flowDoc.title : 'Business flows'}" type="h5"/></container>
-            <container style="col-auto row q-gutter-sm">
+            <container style="col-12 col-md"><label text="${flowDoc ? flowDoc.title : 'Business flows'}" type="h5"/></container>
+            <container style="col-12 col-md-auto row q-gutter-sm">
                 <link url="${sel?.url}" url-type="plain" text="Open ${sel?.targetTitle}" link-type="anchor-button" btn-type="primary"
                         icon="sym_o_open_in_new" condition="sel?.url"/>
                 <link url="." text="Print" link-type="anchor-button" icon="sym_o_print" target-window="_blank" parameter-map="printParameters"
@@ -153,90 +154,88 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" style="text-warning" condition="flow.problemCount"
                     text="${flow.problemCount} ${flow.problemCount === 1 ? 'reference of this map is' : 'references of this map are'} not registered, so ${flow.problemCount === 1 ? 'its step reads' : 'their steps read'} as information. The editor names each."/>
 
-            <!-- ProcessLanes: each lane a column of its steps in order -->
-            <container style="row q-col-gutter-md">
-                <section-iterate name="ProcessLanes" list="lanes" entry="lane"><widgets>
-                    <container style="col-12 col-sm-6 col-md">
-                        <container-box>
-                            <box-header title="${lane.title}"/>
-                            <box-body>
-                                <label text="${lane.description}" type="p" style="text-caption m-muted" condition="lane.description"/>
-                                <label text="No step yet." type="p" style="text-caption m-muted" condition="!lane.steps.length"/>
-                                <section-iterate name="LaneSteps" list="lane.steps" entry="laneStep"><widgets>
-                                    <container style="q-mb-md">
-                                        <container>
-                                            <link url="." text="${laneStep.title}" link-type="anchor" style="text-weight-medium"
-                                                    parameter-map="Object.assign({stepId:laneStep.stepId}, stepLink)"/>
-                                        </container>
-                                        <link url="${laneStep.countUrl}" url-type="plain" text="${laneStep.countTitle}" badge="${laneStep.countText}"
-                                                link-type="anchor" condition="laneStep.countUrl"/>
-                                        <label text="${laneStep.countTitle}: ${laneStep.countText}" type="div" style="text-caption text-warning"
-                                                condition="laneStep.countFailed"/>
-                                        <label text="${laneStep.stateText}" type="div" style="text-caption m-muted" condition="laneStep.stateText"/>
-                                        <label text="Then: ${laneStep.nextText}" type="div" style="text-caption m-muted" condition="laneStep.nextText"/>
-                                    </container>
-                                </widgets></section-iterate>
-                            </box-body>
-                        </container-box>
-                    </container>
-                </widgets></section-iterate>
-            </container>
+            <!-- StepDetail: the selected step -->
+            <section name="StepDetail" condition="sel"><widgets>
+                <container-box>
+                    <box-header title="${sel.title}"/>
+                    <box-body>
+                        <label text="${sel.laneTitle}${sel.ownerName &amp;&amp; sel.ownerName !== sel.laneTitle ? ' · ' + sel.ownerName : ''}${sel.stateText ? ' · ' + sel.stateText : ''}" type="p" style="text-caption m-muted"/>
+                        <label text="${sel.description}" type="p" condition="sel.description"/>
+                        <label text="Then: ${sel.nextText}" type="p" style="m-muted" condition="sel.nextText"/>
+                        <section name="StepWorklist" condition="sel.url"><widgets>
+                            <label text="${sel.targetTitle}: ${sel.targetMeaning}" type="p"/>
+                        </widgets></section>
+                        <section name="StepCount" condition="sel.countText"><widgets>
+                            <label text="${sel.countTitle}: ${sel.countText}. ${sel.countMeaning} ${sel.countScope ? 'Scope: ' + sel.countScope + '.' : ''} ${sel.countMessage}" type="p"/>
+                            <link url="${sel.countUrl}" url-type="plain" text="Open the list that is counted" link-type="anchor" condition="sel.countUrl"/>
+                        </widgets></section>
+                        <label text="Measure: ${sel.measureText}" type="p" condition="sel.measureText"/>
+                        <container style="row q-gutter-sm">
+                            <link url="${sel.reportUrl}" url-type="plain" text="Report: ${sel.reportTitle}" link-type="anchor" icon="sym_o_summarize"
+                                    condition="sel.reportUrl"/>
+                            <link url="${sel.articleUrl}" url-type="plain" text="Read procedure: ${sel.articleTitle}" link-type="anchor"
+                                    icon="sym_o_menu_book" condition="sel.articleUrl"/>
+                        </container>
+                        <label text="This step has nothing to open for you here; it explains the flow." type="p" style="m-muted" condition="!sel.live"/>
+                    </box-body>
+                </container-box>
+            </widgets></section>
 
-            <container style="row q-col-gutter-md">
-                <!-- StepDetail -->
-                <container style="col-12 col-md-5">
-                    <container-box>
-                        <box-header title="${sel ? sel.title : 'Step'}"/>
-                        <box-body>
-                            <label text="Choose a step to read what it means, where its work waits and its procedure." type="p" style="m-muted" condition="!sel"/>
-                            <section name="StepDetail" condition="sel"><widgets>
-                                <label text="${sel.laneTitle}${sel.ownerName &amp;&amp; sel.ownerName !== sel.laneTitle ? ' · ' + sel.ownerName : ''}${sel.stateText ? ' · ' + sel.stateText : ''}" type="p" style="text-caption m-muted"/>
-                                <label text="${sel.description}" type="p" condition="sel.description"/>
-                                <label text="Then: ${sel.nextText}" type="p" style="m-muted" condition="sel.nextText"/>
-                                <section name="StepWorklist" condition="sel.url"><widgets>
-                                    <label text="${sel.targetTitle}: ${sel.targetMeaning}" type="p"/>
-                                </widgets></section>
-                                <section name="StepCount" condition="sel.countText"><widgets>
-                                    <label text="${sel.countTitle}: ${sel.countText}. ${sel.countMeaning} ${sel.countScope ? 'Scope: ' + sel.countScope + '.' : ''} ${sel.countMessage}" type="p"/>
-                                    <link url="${sel.countUrl}" url-type="plain" text="Open the list that is counted" link-type="anchor" condition="sel.countUrl"/>
-                                </widgets></section>
-                                <label text="Measure: ${sel.measureText}" type="p" condition="sel.measureText"/>
-                                <container style="row q-gutter-sm">
-                                    <link url="${sel.reportUrl}" url-type="plain" text="Report: ${sel.reportTitle}" link-type="anchor" icon="sym_o_summarize"
-                                            condition="sel.reportUrl"/>
-                                    <link url="${sel.articleUrl}" url-type="plain" text="Read procedure: ${sel.articleTitle}" link-type="anchor"
-                                            icon="sym_o_menu_book" condition="sel.articleUrl"/>
-                                </container>
-                                <label text="This step has nothing to open for you here; it explains the flow." type="p" style="m-muted" condition="!sel.live"/>
-                            </widgets></section>
-                        </box-body>
-                    </container-box>
-                </container>
-                <!-- StepList: the same steps as one ordered list -->
-                <container style="col-12 col-md-7">
-                    <container-box>
-                        <box-header title="Steps in order"/>
-                        <box-body-nopad>
-                            <!-- hemp: mr-boss:outline/FlowMaps#ea5pq -->
-                            <form-list name="StepList" list="flowSteps" skip-form="true" paginate="false">
-                                <field name="position"><default-field title="#"><display/></default-field></field>
-                                <field name="title"><default-field title="Step">
-                                    <link url="." text="${title}" link-type="anchor" parameter-map="Object.assign({stepId:stepId}, stepLink)"/>
-                                </default-field></field>
-                                <field name="laneTitle"><default-field title="Lane"><display/></default-field></field>
-                                <field name="countText"><default-field title="Waiting"><display text="${countText || stateText}"/></default-field></field>
-                                <field name="open"><default-field title="">
-                                    <link url="${url}" url-type="plain" text="${targetTitle}" link-type="anchor" condition="url"/>
-                                </default-field></field>
-                                <columns type="mobile">
-                                    <column><field-ref name="title"/><field-ref name="laneTitle"/></column>
-                                    <column><field-ref name="countText"/><field-ref name="open"/></column>
-                                </columns>
-                            </form-list>
-                        </box-body-nopad>
-                    </container-box>
-                </container>
-            </container>
+            <!-- StepList: the steps in their lanes, or as one ordered list -->
+            <container-box>
+                <box-header title="Steps in order"/>
+                <box-body>
+                    <label text="Choose a step to read what it means, where its work waits and its procedure." type="p" style="m-muted"
+                            condition="!sel &amp;&amp; sri.getRenderMode() !== 'html-print'"/>
+                    <label text="${laneFactsText}" type="p" style="text-caption m-muted" condition="laneFactsText"/>
+                    <label text="No step yet." type="p" style="m-muted" condition="!flowSteps.length"/>
+                </box-body>
+                <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/FlowMaps#ea5pq -->
+                    <form-list name="StepList" list="flowSteps" skip-form="true" paginate="false" views="lanes,list" row-open-field="title">
+                        <view-lanes lane-field="laneId" lane-order="${lanes.map(lane =&gt; lane.laneId)}" lane-labels="${laneTitles}" card-title-field="title"
+                                card-fields="waiting,open,measureText,stateText" next-field="nextIds" key-fields="stepId"/>
+                        <field name="stepId"><default-field><hidden/></default-field></field>
+                        <field name="position"><default-field title="#"><display/></default-field></field>
+                        <field name="title"><default-field title="Step">
+                            <link url="." text="${title}" link-type="anchor" parameter-map="Object.assign({stepId:stepId}, stepLink)"/>
+                        </default-field></field>
+                        <field name="laneTitle"><default-field title="Lane"><display/></default-field></field>
+                        <!-- the default is the terminal's card, which shows it as text; where there is nothing it is empty and a card
+                            leaves that line out -->
+                        <field name="waiting">
+                            <conditional-field condition="countUrl" title="Waiting">
+                                <link url="${countUrl}" url-type="plain" text="${countTitle}: ${countText}" link-type="anchor"/>
+                            </conditional-field>
+                            <conditional-field condition="countText" title="Waiting">
+                                <display text="${countTitle}: ${countText}" style="text-warning"/>
+                            </conditional-field>
+                            <default-field title="Waiting"><display text="${countText ? countTitle + ': ' + countText : ''}"/></default-field>
+                        </field>
+                        <field name="stateText"><default-field title="State"><display/></default-field></field>
+                        <field name="open">
+                            <conditional-field condition="url" title="Opens">
+                                <link url="${url}" url-type="plain" text="${targetTitle}" link-type="anchor"/>
+                            </conditional-field>
+                            <default-field title="Opens"><display text="${url ? targetTitle : ''}"/></default-field>
+                        </field>
+                        <field name="measureText"><default-field title="Measure"><display/></default-field></field>
+                        <field name="nextText"><default-field title="Leads to"><display/></default-field></field>
+                        <columns>
+                            <column><field-ref name="position"/></column>
+                            <column><field-ref name="title"/></column>
+                            <column><field-ref name="laneTitle"/></column>
+                            <column><field-ref name="waiting"/><field-ref name="stateText"/></column>
+                            <column><field-ref name="open"/><field-ref name="measureText"/></column>
+                            <column><field-ref name="nextText"/></column>
+                        </columns>
+                        <columns type="mobile">
+                            <column><field-ref name="title"/><field-ref name="laneTitle"/></column>
+                            <column><field-ref name="waiting"/><field-ref name="open"/><field-ref name="stateText"/></column>
+                        </columns>
+                    </form-list>
+                </box-body-nopad>
+            </container-box>
         </widgets></section>
     </widgets>
 </screen>
