@@ -35,6 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#amendOrder:post"/>
         </element>
         <element id="el5fe" kind="table" label="Amendments">
+            <shows>what an amendment changes, and what whoever decides should know, such as an operation that loses its
+                work center</shows>
             <response>a method approver decides first, then a supervisor; who asked decides neither, unless the
                 settings allow it; the order changes when both have approved; someone who is both decides both at
                 once</response>
