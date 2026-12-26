@@ -511,6 +511,26 @@ feature("a mirror's new server clears its stored token unless given again, and a
     },
 })
 
+// a mirror set's repository (org.moqui.git.GitMirrorSetServices) has a number for an id
+feature("a mirror set's repository is under Mirrors and not All, and its row says where it is mirrored from", {
+    when() {
+        const row = { repositoryId: "MIRROR_bt1", description: "docs, handbook", branch: "main", repositoryKind: "remote", mirrorSetId: "btSet",
+            repositoryPath: "mirror/git.example.com/team/docs", remoteUrl: "https://git.example.com/team/docs" }
+        sys(() => call("store#moqui.resource.GitRepository", row))
+        const listed = (list, text) => sys(() => call("ironstone.projects.CodeServices.find#Repositories", { list, text }))
+        const ids = (found) => Array.from(found.rowList).map((found) => found.repositoryId)
+        const mirrors = listed("mirrors", "example.com/team")
+        const result = { mirrors: ids(mirrors), description: mirrors.rowList[0]?.description, all: ids(listed("all", "example.com/team")) }
+        sys(() => ec.entity.find("moqui.resource.GitRepository").condition("repositoryId", row.repositoryId).deleteAll())
+        return result
+    },
+    then({ mirrors, description, all }) {
+        mirrors.join() == "MIRROR_bt1"
+        description == "git.example.com/team/docs · docs, handbook"
+        all.length == 0
+    },
+})
+
 feature("the hosting offer: Mantle's, and the pages of Projects › Code for a repository the framework hosts, for Open on the server", {
     when() {
         return { offer: sys(() => call("org.moqui.git.GitRestServices.get#HostingOffer", {}).offer),

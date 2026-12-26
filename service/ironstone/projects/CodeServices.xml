@@ -136,7 +136,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="find" noun="Repositories">
         <description>The Repositories list (design-projects.md §7 Repositories): the repositories the user may view
             (find#GitRepositories), by chip: mine (linked to a project the user is on, the default), all (not archived),
-            mirrors (remote, not archived) and archived; text in the id or description; paged by 25. Each row with its
+            mirrors (remote, not archived) and archived; text in the id or description; paged by 25. A repository a mirror set
+            made (the System screens' Mirror Sets) is in mirrors only, unless a project has it. Each row with its
             projects, storage, default branch, last change, open merge requests and clone URLs. counts by chip.</description>
         <in-parameters>
             <parameter name="list" default-value="mine"/>
@@ -157,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!['mine', 'all', 'mirrors', 'archived'].includes(list)) list = 'mine'
             const L = (text) => ec.l10n.localize(text)
             const found = Array.from(ec.service.sync().name('org.moqui.git.GitServices.find#GitRepositories').parameters({text: text || null,
-                includeArchived: true, pageNoLimit: true}).call()?.repositoryList || [])
+                includeArchived: true, includeMirrorSets: true, pageNoLimit: true}).call()?.repositoryList || [])
             if (ec.message.hasError()) return
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const mine = new Set(Array.from(vis.memberProjectIds || []))
@@ -175,7 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                     projectList: projects.filter((id) => vis.allProjects || visible.has(id)).map((id) => ({workEffortId: id, workEffortName: projectNames[id] || id}))})
             })
             const inList = (row, key) => key === 'archived' ? row.archived : row.archived ? false : key === 'mine' ? row.isMine
-                : key === 'mirrors' ? row.repositoryKind === 'remote' : true
+                : key === 'mirrors' ? row.repositoryKind === 'remote' : !row.mirrorSetId || row.projectList.length > 0
             for (const key of Object.keys(counts)) counts[key] = rows.filter((row) => inList(row, key)).length
             const chosen = rows.filter((row) => inList(row, list))
             rowCount = chosen.length
@@ -186,7 +187,10 @@ along with this software (see the LICENSE.md file). If not, see
                 try { urls = ec.service.sync().name('org.moqui.git.GitServices.get#GitCloneUrls').parameters({repositoryId: row.repositoryId}).call() || {} }
                 catch (err) { ec.logger.warn(`Repositories: no clone URLs of ${row.repositoryId}: ${err}`) }
                 finally { ec.message.clearErrors(); ec.message.popErrors() }
-                rowList.push(Object.assign(row, {kindLabel: row.repositoryKind === 'db' ? L('Database') : row.repositoryKind === 'remote' ? L('Mirror') : L('Disk'),
+                // a mirror set's repository has a number for an id: where it is mirrored from says which it is
+                const source = row.mirrorSetId ? (row.repositoryPath || '').replace(/^mirror\//, '') : ''
+                rowList.push(Object.assign(row, {description: [source, row.description].filter((part) => part).join(' · '),
+                    kindLabel: row.repositoryKind === 'db' ? L('Database') : row.repositoryKind === 'remote' ? L('Mirror') : L('Disk'),
                     branch: row.branch || 'main', projectsText: row.projectList.map((project) => project.workEffortName).join(', '),
                     lastText: row.lastUpdateDate ? ec.l10n.format(row.lastUpdateDate, 'MMM d, yyyy') : '',
                     openMergeRequestCount: row.openMergeRequestCount || 0, httpsUrl: urls.httpsUrl || '', sshUrl: isClient ? '' : (urls.sshUrl || '')}))
