@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <section name="SourceForms" condition="recordFound"><widgets>
             <label text="${draft.theme.name}: source, draft revision ${draft.theme.draftRevision}" type="h5"/>
-            <label text="Editing theme source needs the theme developer's permission (COMMERCE_THEME_CODE)." type="p" style="text-negative"
+            <label text="Only a theme developer edits the source of a theme." type="p" style="text-negative"
                     condition="!can.themeCode"/>
             <!-- hemp: mr-boss:outline/ThemeSource#es5k7 -->
             <form-single name="ThemeFiles" transition="." map="fileValues">

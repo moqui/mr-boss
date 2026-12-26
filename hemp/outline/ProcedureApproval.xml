@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml#ApproveFromTabForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml#RefuseFromTabForm"/>
-            <field id="fg9f3" label="A procedure's last author may approve it">
+            <field id="fg9f3" label="A procedure's authors may approve it">
                 <link type="maps" artifact="field:mantle.work.maintenance.MaintenancePolicy.procedureSelfApproval"/>
             </field>
         </element>

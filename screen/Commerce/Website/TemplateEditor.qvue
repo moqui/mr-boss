@@ -11,7 +11,7 @@
             <q-btn flat no-caps label="As forms" @click="openTwin"></q-btn>
         </div>
     </div>
-    <p v-if="!can.code && loaded" class="text-negative" role="alert">Editing theme source needs the theme developer's permission (COMMERCE_THEME_CODE).</p>
+    <p v-if="!can.code && loaded" class="text-negative" role="alert">Only a theme developer edits the source of a theme.</p>
     <p v-if="error" role="alert" class="text-negative" data-editor-error>{{error}}</p>
     <div class="row q-col-gutter-md">
         <div class="col-12 col-md-3">

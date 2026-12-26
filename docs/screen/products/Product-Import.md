@@ -1,6 +1,7 @@
 ## Product Import
 
-**Import catalog** on Products' Home loads catalog records from a CSV file in five steps: upload, map, validate, review
+**Import catalog** on Products' Home loads catalog records from a CSV file or a
+workbook in five steps: upload, map, validate, review
 and apply, results. Each import is kept as a run of its own: leave the page and come back, and it resumes where it was.
 Only you see your runs.
 
@@ -10,13 +11,13 @@ Choose the **Import kind**: products, product identifiers, category memberships,
 supplier prices or reorder rules. **Download sample CSV** gives a file with the columns of that kind. A product row may
 carry an identifier; the product and its identifier are saved together or not at all.
 
-A file is at most 2 MiB and 5,000 rows, UTF-8 CSV, uploaded or pasted. A file with a column of passwords, factors or
-tokens is refused.
+A file is at most 2 MiB and 5,000 rows: a CSV in UTF-8, uploaded or pasted, or an Excel (`.xlsx`) or OpenDocument
+workbook, of which one sheet is read. A file with a column of passwords, factors or tokens is refused.
 
 ### The steps
 
-1. **Upload a file**: the kind, the file, the **Delimiter** (comma, semicolon or tab) and the **Update mode**: create or
-   update, create only, or update only. **Stage import** reads the file; nothing is changed yet. Uploading the same file
+1. **Upload a file**: the kind, the file, the **Sheet** of a workbook (empty reads the first), the **Delimiter** of a CSV
+   (comma, semicolon or tab) and the **Update mode**: create or update, create only, or update only. **Stage import** reads the file; nothing is changed yet. Uploading the same file
    again resumes its run unless you start a separate one.
 2. **Map columns and values**: which source column fills each field, a default for missing cells, source values mapped to
    the values to import, and the date and number formats. By default an empty cell keeps the existing value; choose the

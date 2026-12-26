@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const row of costs.totalList) lines.push(line([row.currencyUomId, row.parts, row.labor, row.outside, row.total, row.pending]))
                 lines.push(line([ec.l10n.localize('Hours not approved'), costs.unapprovedHoursText]), line([ec.l10n.localize('Hours with no costing rate'), costs.unpricedHoursText]), '')
                 lines.push(line([ec.l10n.localize('Work order'), ec.l10n.localize('Name'), ec.l10n.localize('Component'), ec.l10n.localize('Source'), ec.l10n.localize('Source id'), ec.l10n.localize('Step'), ec.l10n.localize('Date'), ec.l10n.localize('What'), ec.l10n.localize('Quantity or hours'), ec.l10n.localize('Costing rate'),
-                    ec.l10n.localize('Amount'), ec.l10n.localize('Currency'), ec.l10n.localize('Not counted'), 'State', ec.l10n.localize('Cost centre'), ec.l10n.localize('Project')]))
+                    ec.l10n.localize('Amount'), ec.l10n.localize('Currency'), ec.l10n.localize('Not counted'), ec.l10n.localize('State'), ec.l10n.localize('Cost centre'), ec.l10n.localize('Project')]))
                 for (const row of costs.sourceList)
                     lines.push(line([row.workEffortId, row.workEffortName, row.component, row.sourceTypeText, row.sourceId, row.stepName, row.dateText,
                         row.description, row.quantityText, row.rateText || '', row.amount == null ? '' : String(row.amount), row.currencyUomId || '',
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                     totalRows.map((row) => [row.currencyUomId, row.partsText, row.laborText, row.outsideText, row.totalText, row.pendingText]))
                 + (apartText ? '<p>' + enc(ec.resource.expand('Apart: ${apartText}', '', {apartText: apartText})) + '</p>' : '')
                 + (projectRows.length ? table([ec.l10n.localize('Project'), ec.l10n.localize('Cost')], projectRows.map((row) => [row.projectName + ' (' + row.projectWorkEffortId + ')', row.totalText])) : '')
-                + table([ec.l10n.localize('Work order'), ec.l10n.localize('Source'), ec.l10n.localize('Step'), ec.l10n.localize('Date'), ec.l10n.localize('What'), ec.l10n.localize('Quantity or hours'), ec.l10n.localize('Costing rate'), ec.l10n.localize('Amount'), ec.l10n.localize('Not counted'), 'State'],
+                + table([ec.l10n.localize('Work order'), ec.l10n.localize('Source'), ec.l10n.localize('Step'), ec.l10n.localize('Date'), ec.l10n.localize('What'), ec.l10n.localize('Quantity or hours'), ec.l10n.localize('Costing rate'), ec.l10n.localize('Amount'), ec.l10n.localize('Not counted'), ec.l10n.localize('State')],
                     sourceRows.map((row) => [row.workEffortId + ' ' + row.workEffortName, row.sourceTypeText + ' ' + row.sourceId, row.stepName, row.dateText,
                         row.description, row.quantityText, row.rateText || '', row.amountText, row.stateText, row.postingText]))
         ]]></script>

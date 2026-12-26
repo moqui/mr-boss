@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- ProjectTeam (design-projects.md §4 ProjectTeam): boxes of the members and their roles (Add member, End for those who manage
     the project), the teams on it (OrgTeam) and the client contacts (Customer, ClientManager, ClientBilling, CustomerBillTo) with
-    their email and whether they have a user; client sign-in itself is impl-projects.md P10 (ProjectSettings keeps the choice).
+    their email and whether they have a user; whether they may sign in to the project is ProjectSettings' Client access.
     The Allocations box (impl-projects.md P7): who is planned on it, a person or a placeholder role, from, thru, hours a week (or the
     percent), the status chip; Request allocation for its managers and the Projects managers (allocated at once by the latter unless they
     ask for approval), Approve and Cancel on a row, and the team planner on the project. Services: ironstone.projects.ProjectServices

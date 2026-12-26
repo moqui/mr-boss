@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </radio>
                         </conditional-field>
                         <default-field title="Self approval">
-                            <display text="Off (turned on by a holder of ACCOUNTING_SELF_APPROVAL)" also-hidden="false"/>
+                            <display text="Off (an administrator can turn it on)" also-hidden="false"/>
                         </default-field>
                     </field>
                     <field name="writeOffToleranceAmount">
