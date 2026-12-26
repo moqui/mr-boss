@@ -65,7 +65,9 @@ of a case received at a given time. With no policy, cases have no clocks and Hom
 
 Settings › Status categories lists each status with what agents and customers see and its category (its **Edit** also
 sets whether it needs a reason and its order on the board), and the moves allowed between statuses, each needing a
-resolution, a reason or a manager. All organizations share them, so where there are several an administrator of all of
+resolution, a reason or a manager. **Flow** draws them: the statuses in order, with an arrow for each move and what it needs beside
+it. Drag from the handle at a status's corner to another status to add a move, and click an arrow to remove one. A move drawn there
+needs nothing until its **Edit** under Moves says otherwise. All organizations share them, so where there are several an administrator of all of
 them changes them, from now and with all organizations chosen; other administrators and managers read them.
 
 ### Reports
