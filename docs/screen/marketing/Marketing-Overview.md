@@ -49,17 +49,26 @@ open and what was paid.
 **Cancel its registrations** there cancels every open one: held, paid, confirmed, on the waitlist or under review. It
 asks for the reason, which stays with each registration, and for the part to refund: 100% of each paid place unless you
 enter less, whatever the terms give someone who cancels. A payment that was only authorized is released whole. The step
-runs in the background, each registration on its own, and the page shows what it did. Each buyer gets the message of a
-cancelled registration, once, and no second one from the calendar.
+runs in the background, each registration on its own, and the page shows what it did. The buyer gets one message for each
+registration, which says that the event does not take place. It does not give your reason, and the calendar sends no
+second one.
 
 - **One that fails** is named and stays open, and the others go on. Run the step again for what is left: it refunds
   nothing twice.
-- **A payment that arrives later** is refunded by itself when its place was cancelled while the payment was out. When
-  its hold had ended before, the place is under review and the event shows an open registration again: run the step
-  again to refund it.
-- **A recurring event**: only the registrations of the cancelled dates count. A date after the end of the series may
-  have been cancelled with those that follow, or moved to a series of its own. Look at the calendar first; the step
-  takes such a date only when you choose it.
+- **A refund that fails**, because Accounting or the payment provider refuses it, leaves its registration cancelled. The
+  result and the page say how many need Accounting, which finishes them; the step does not ask for them again.
+- **A date that had begun when it was cancelled** may have been held, as when you cancel a whole series in the middle of
+  it, or an event of several days on its second. Home and Today do not ask for it, and the step takes it only when you
+  choose it under **Date**. It goes by when the event was cancelled, not by when you run the step.
+- **Who was checked in** keeps their registration, whatever the date. The page says how many, and the list shows when. To
+  cancel one, select it in the list and use **Cancel** there.
+- **A payment that arrives later**: one that was under way when the event was cancelled still confirms its place, as does
+  an order that Sales approves later. The place then counts as open, and the step refunds it. When its place was
+  cancelled by the step while the payment was out, it is refunded by itself. When its hold had ended before, the place is
+  under review and the event shows an open registration again: run the step again to refund it.
+- **A recurring event**: only the registrations of the cancelled dates count, and each date has its own link to its open
+  registrations. A date after the end of the series may have been cancelled with those that follow, or moved to a series
+  of its own. Look at the calendar first; the step takes such a date only when you choose it.
 - **An event restored** later gets no registration back, and no refund is undone; the restore says so. Its registration
   is open again if it was published.
 
