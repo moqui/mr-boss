@@ -52,7 +52,11 @@ again each day, up to 90 days after the date: a thing that somebody handed on in
 - **HR withdraws it**, or the person is hired again: nothing waits any more. What you had handed on stays with its new owner.
   When the new job comes to nothing, the rest waits again.
 - **The person works for another of your organizations too**: only what belongs to the employer they leave waits. The rest
-  stays with them, and waits when they leave the last organization.
+  stays with them, and waits when they leave the last organization. After a fixed term that ends this way it waits in an
+  operation of its own, a **Hand-over**, see below.
+- **Something belongs to a third organization**, for which the person no longer works: once the person has left every
+  organization, its own identity operators get a **Hand-over** with what is theirs, and one notice. They read that the person
+  leaves, not where the person worked or what else waits.
 - **A Disable of the person already lists a thing**, or is started later: it waits in one operation only, the Disable's.
 - **Only an app's own staff may move it**, as maintenance work and equipment: it waits under a name that says who moves it.
 - **An app could not be asked**: the step **What they own** is **Failed** and names it. It is tried again each day for two
@@ -72,8 +76,15 @@ an **Organization removal**, which also closes the account unless HR unticked th
 is set at once, and its keys and phones end on the date, by the daily job. A fixed term that HR set, with no separation, adds
 one some days before it ends, whose steps close the account on the date unless the person is hired on. Those steps wait for you
 when the term had ended before anybody was told, and for someone who may act on the account when it is an administrator's. Find by
-**Organization**, **Kind** (Disable, Organization removal, Restore or Provisioning), **State** and the requested
-dates. States:
+**Organization**, **Kind** (Disable, Organization removal, Restore, Provisioning or Hand-over), **State** and the requested
+dates.
+
+A **Hand-over** lists what belongs to one organization alone and waits for a new owner. The daily job makes it once
+a fixed term has ended while the person works on for another of your organizations, and for a third organization as said above.
+It changes nothing of the account: the person signs in as before, with the same groups. Its operators are told once. When the employer
+extends the term or hires the person again, nothing waits any more. A term that ended more than 90 days ago gets none.
+
+States:
 
 - **Scheduled**: the date has not come yet.
 - **Needs attention**: a step failed or a resource waits for a new owner. You are told when a step fails on its date. It is
@@ -111,7 +122,8 @@ also works, or starts later, for another organization, those of them who may giv
 A separation tells those who may act on the leaver's account: for an administrator's account, or an organization without an
 identity operator, the members of `ADMIN` too. The HR officer reads on the employee's page, beside the separation, that access
 is still open and whom it waits for, and which kinds of things the person owned wait for a new owner: the kinds alone, no names
-and no numbers. The page also says when not all of it could be looked up. When an organization has no identity operator, the
+and no numbers. After a fixed term's end the same is said beside the employment. The page also says when not all of it could
+be looked up. When an organization has no identity operator, the
 members of `ADMIN` are told in their place. Of an operation set for a later date, a pause of schedules or alerts included,
 those who may act on the account are told when a step of the date first fails and when it waits for an identity operator, and
 when things of a leaver to hand on are found later than the separation or could not be looked up. No other notice is sent when

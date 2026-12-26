@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/RecordHold.xml"/>
     <section id="saihf" title="At work">
         <element id="ehk2p" kind="table" label="Overview">
-            <shows>how to reach the person at work, and their employer, title, department and since when</shows>
+            <shows>how to reach the person at work, and their employer, title, department and since when; to HR, after a fixed
+                term's end, the kinds of what still waits for a new owner</shows>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#WorkIdentity"/>

@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- LifecycleOperations (design-admin §4 LifecycleOperations; impl-admin P6; style-guide §3.2 List): the account lifecycle operations
-    (disable, organization removal, restore) of the organizations the user administers, from mantle.party.IdentityServices
+    (disable, organization removal, restore, hand-over) of the organizations the user administers, from mantle.party.IdentityServices
     find#LifecycleOperations (ADMIN_IDENTITY_VIEW; the organization filters of the Users area apply to UserLifecycleOperation
     too). LifecycleFind narrows by organization, kind, state and requested date; LifecycleList shows each one's account, kind,
     scope, requester, source, state, progress and what waits (failed steps, resources waiting for a new owner), and opens
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <container style="q-mb-sm">
             <label text="Lifecycle operations" type="h5"/>
-            <label text="Disabled accounts, organization removals and restorations in the organizations you administer, with what still waits: a failed step to retry, or a resource waiting for a new owner. Start one from a user's Lifecycle box."
+            <label text="Disabled accounts, organization removals, restorations and hand-overs in the organizations you administer, with what still waits: a failed step to retry, or a resource waiting for a new owner. Start one from a user's Lifecycle box."
                     type="p" style="text-caption m-muted q-mb-none"/>
         </container>
         <!-- hemp: mr-boss:outline/StaffLeaving#e2308 -->
@@ -82,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <drop-down allow-empty="true">
                         <option key="disable" text="Disable"/><option key="removeOrganization" text="Organization removal"/>
                         <option key="restore" text="Restore"/><option key="provision" text="Provisioning"/>
+                        <option key="handOver" text="Hand-over"/>
                     </drop-down>
                 </default-field>
             </field>

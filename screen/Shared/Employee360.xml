@@ -557,9 +557,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="fromDateText" hide="!employmentRows.some(row =&gt; row.fromDateText)">
                                         <default-field title="Started"><display/></default-field></field>
                                     <field name="stateText"><default-field title="State"><display/></default-field></field>
+                                    <!-- to the employer's HR: the kinds of what they own that waits after a fixed term's end -->
+                                    <field name="resourcesWaitText" hide="!employmentRows.some(row =&gt; row.resourcesWaitText)">
+                                        <default-field title="Waiting for"><display/></default-field></field>
                                     <columns type="mobile">
                                         <column><field-ref name="organizationName"/><field-ref name="jobTitle"/></column>
-                                        <column><field-ref name="stateText"/></column>
+                                        <column><field-ref name="stateText"/><field-ref name="resourcesWaitText"/></column>
                                     </columns>
                                 </form-list>
                             </widgets>

@@ -4,8 +4,9 @@
 // steps, each owner asked in the login of an identity operator of Retail with nothing kept as that operator's own doing; what only
 // Maintenance's staff may move waits too, whoever is asked, until it is moved; HR reads the
 // kinds alone; the operator hands the drive and the tasks on though the person works nowhere any more. And whose assignments an
-// operator reads and moves then: for 90 days, and only the kind a step waits for. The rules of the steps (a date changed, withdrawn,
-// a rehire, a second organization, a disable) are Mantle's EmploymentLeaverThings. Run: ./moq test mr-boss --spec PeopleLeaverThings
+// operator reads and moves then: for 90 days, and only the kind a step waits for. Of a fixed term that ended while the person works on
+// for Services, Retail's own things alone are handed on, and Retail's HR reads their kinds beside the employment. The rules of the steps
+// (a date changed, withdrawn, a rehire, a second organization, a disable) are Mantle's EmploymentLeaverThings. Run: ./moq test mr-boss --spec PeopleLeaverThings
 const people = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
 const admin = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke} = admin
@@ -277,6 +278,101 @@ feature(
             out.tasks.applied === true
             out.afterStep.includes("RECORD_UNAVAILABLE")
             out.later.includes("RECORD_UNAVAILABLE")
+        }
+    }
+)
+
+feature(
+    "a fixed term that ends while the person works on for Services hands on Retail's calendar alone, and Retail's HR reads its kind",
+    {
+        when() {
+            const {who, own, other} = system(() => {
+                const {partyId} = invoke("mantle.party.PartyServices.create#Person", {
+                    firstName: "Tess",
+                    lastName: "Things " + run
+                })
+                const {userId} = invoke("mantle.party.PartyServices.create#PartyUserAccount", {
+                    partyId,
+                    username: "ppl.term." + run,
+                    emailAddress: "ppl.term." + run + "@example.com"
+                })
+                const employ = toPartyId =>
+                    invoke("mantle.humanres.EmploymentServices.create#Employment", {
+                        fromPartyId: partyId,
+                        toPartyId,
+                        fromDate: Date.now() - 900 * day
+                    }).partyRelationshipId
+                const employmentId = employ(ids.organizationId)
+                employ(ids.otherOrganizationId)
+                invoke("mantle.humanres.EmploymentServices.update#Employment", {
+                    partyRelationshipId: employmentId,
+                    thruDate: Date.now() - day
+                })
+                make("moqui.security.UserGroupMember", {userGroupId: "BOSS_USERS", userId, fromDate: 0})
+                const managed = (ownerPartyId, calendarName) => {
+                    const {calendarId} = make("mantle.work.calendar.Calendar", {
+                        calendarName: calendarName + " " + run,
+                        calendarKindEnumId: "CalkShared",
+                        ownerPartyId,
+                        createdDate: ec.user.nowTimestamp
+                    })
+                    make("mantle.work.calendar.CalendarShare", {calendarId, userId, permissionEnumId: "CalpManage", fromDate: 0})
+                    return calendarId
+                }
+                return {
+                    who: {partyId, userId, employmentId},
+                    own: managed(ids.organizationId, "Shop events"),
+                    other: managed(ids.otherOrganizationId, "Service events")
+                }
+            })
+            const daily = () =>
+                system(() =>
+                    invoke("mantle.humanres.PeopleServices.apply#DueAssignments", {partyRelationshipIds: [who.employmentId]})
+                )
+            const waitsText = username =>
+                asUser(username, () => invoke("mantle.humanres.PeopleServices.get#Employee360", {partyId: who.partyId}), false)
+                    .overview.employments.map(row => row.resourcesWaitText || "")
+                    .join("")
+            daily()
+            daily()
+            const made = rows("mantle.party.UserLifecycleOperation", {userId: who.userId})
+            const [{userLifecycleOperationId, kindEnumId, organizationPartyId}] = made
+            const out = {made: [made.length, kindEnumId, organizationPartyId, steps(userLifecycleOperationId).join()].join("|")}
+            out.hr = waitsText(people.users.hr)
+            const handed = asUser(users.identity, () =>
+                invoke(L + "transfer#OwnedResource", {
+                    operationId: userLifecycleOperationId,
+                    stepSeqId: step(userLifecycleOperationId, "commons.calendars").stepSeqId,
+                    toUserId: ids.retailUserId
+                })
+            )
+            const managers = calendarId =>
+                rows("mantle.work.calendar.CalendarShare", {calendarId, permissionEnumId: "CalpManage", thruDate: null})
+                    .map(row => row.userId)
+                    .join()
+            out.handed = [handed.applied, managers(own) === ids.retailUserId, managers(other) === who.userId].join()
+            out.hrAfter = waitsText(people.users.hr)
+            // the owners name whose things the operator asked may not hand on
+            login("john.doe")
+            ec.user.logoutUser()
+            const asked = system(() => invoke(L + "find#LeaverResources", {userId: who.userId, askUserIds: [operatorId]}))
+            login("john.doe")
+            out.others = Array.from(asked.otherOrganizationIdList).join()
+            const {disabled, terminateDate} = one("moqui.security.UserAccount", {userId: who.userId})
+            out.access = [
+                disabled === "Y",
+                terminateDate != null,
+                rows("moqui.security.UserGroupMember", {userId: who.userId, thruDate: null}).length
+            ].join()
+            return out
+        },
+        then(out) {
+            out.made === "1|UlkHandOver|" + ids.organizationId + "|transfer commons.calendars Waiting"
+            out.hr === "What they own waits for a new owner: Shared calendars"
+            out.handed === "true,true,true"
+            out.hrAfter === ""
+            out.others === ids.otherOrganizationId
+            out.access === "false,false,1"
         }
     }
 )

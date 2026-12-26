@@ -175,7 +175,7 @@ function findOwnedResources(p) {
 }
 
 // ===== find#LeaverResources =====
-// What userId owns, for the separation's steps. The owners answer the user or a holder of their permission, never nobody, so the
+// What userId owns, for the steps of a separation, a fixed term's end or a hand-over. The owners answer the user or a holder of their permission, never nobody, so the
 // system asks in the login of one of askUserIds (the employer's identity operators, then ADMIN's members): each owner the first of
 // them who holds its permission, and the next when that one gets no answer. Only the lookups run there: nothing is written or told,
 // and the log says it was the system that asked. Refused for a user.
@@ -209,7 +209,7 @@ function findLeaverResources(p) {
                     userId +
                     " owns was looked up by the system in the login of " +
                     askUserId +
-                    ", for a separation: " +
+                    ", for a leaver: " +
                     asked.join(", ")
             )
         open = open.filter(row => !answers.has(row.participantKey))
@@ -224,7 +224,18 @@ function findLeaverResources(p) {
             participantKey: row.participantKey,
             resourceIdList: resourceList.map(resource => resource.resourceId)
         })),
-        unansweredList: open.map(row => ({participantKey: row.participantKey, title: row.title || row.participantKey}))
+        unansweredList: open.map(row => ({participantKey: row.participantKey, title: row.title || row.participantKey})),
+        // whose operators hand on what the one asked may not
+        otherOrganizationIdList: Array.from(
+            new Set(
+                answered.flatMap(({resourceList}) =>
+                    resourceList
+                        .filter(resource => !resource.transferable && !resource.movedByStaff)
+                        .map(resource => resource.organizationPartyId)
+                        .filter(Boolean)
+                )
+            )
+        )
     }
     function answer(row, askUserId) {
         try {
