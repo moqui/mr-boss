@@ -350,12 +350,15 @@ module.exports = {
             const seq = ++this.noteSeq;
             const settled = () => { this.loadingNote = false; this.conflict = null; this.saveFailed = false; this.savedAt = ''; };
             if (!again) settled();
+            const shown = this.savedText + '\n' + this.baseVersion;
             this.loadingNote = true;
             moqui.request(this.url('note'), { params: { wikiPageId: id } }).then(async (result) => {
                 if (seq !== this.noteSeq) return;
                 const page = (result.json || {}).page;
                 // typed meanwhile: the text stays, and its save finds what others wrote
                 if (page && again && !discard && this.dirty) { this.loadingNote = false; this.note.records = page.records; return; }
+                // typed and saved meanwhile: the answer may be from before that save
+                if (page && again && !discard && shown !== this.savedText + '\n' + this.baseVersion) { this.loadNote(id, true); return; }
                 // the shared editor begins anew
                 if (again && this.useCoedit) { this.note = null; await this.$nextTick(); if (seq !== this.noteSeq) return; }
                 settled();
