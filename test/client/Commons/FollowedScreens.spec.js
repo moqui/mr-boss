@@ -30,7 +30,10 @@ function screenPage(file, path, answers, more = {}) {
                 // no answer to any (true), or the status of one: {name: status}
                 const status = window.down === true ? 503 : window.down?.[name]
                 if (status) throw {status}
-                return {json: JSON.parse(JSON.stringify(answers[name] || {})), headers: new Headers()}
+                const answer = {json: JSON.parse(JSON.stringify(answers[name] || {})), headers: new Headers()}
+                // as it was when asked, once the case lets it come: {name: promise}
+                await window.slow?.[name]
+                return answer
             }
             // the user presses Apply for changes of these GETs: what is asked for then
             window.apply = async names => {
@@ -267,6 +270,22 @@ feature("Notes: with no answer to changes taken in the note stays, and comes wit
             screenVm.text = "by others and me"
             await taken
             const typed = now()
+            // typed and saved before an answer that is from before the save: it is asked for again
+            const save = version => { answers.saveNote = {currentVersionName: version}; return screenVm.saveNow(null, false) }
+            await save("04")
+            Object.assign(answers.note.page, {text: "by others and me", currentVersionName: "04"})
+            let come
+            window.slow = {note: new Promise(resolve => { come = resolve })}
+            await apply(["note"])
+            screenVm.text = "by others, me and more"
+            await save("05")
+            Object.assign(answers.note.page, {text: "by others, me and more", currentVersionName: "05"})
+            window.slow = null
+            come()
+            await settle()
+            const saved = {...now(), asked: calls.filter(call => call.name === "note").length}
+            Object.assign(answers.note.page, {text: "by others again", currentVersionName: "06"})
+            screenVm.text = "by others, me and mine"
             // the user gives theirs up for the saved text: not before that is there
             screenVm.conflict = "This note was saved elsewhere"
             window.down = true
@@ -279,20 +298,21 @@ feature("Notes: with no answer to changes taken in the note stays, and comes wit
             const discarded = {...now(), conflict: !!screenVm.conflict}
             window.down = {note: 403}
             await apply(["note"])
-            return {down, back, typed, kept, discarded, refused: now()}
+            return {down, back, typed, saved, kept, discarded, refused: now()}
         })
         page.close()
         return {follow, ...out}
     },
-    then({follow, down, back, typed, kept, discarded, refused}) {
+    then({follow, down, back, typed, saved, kept, discarded, refused}) {
         follow.path == "/apps/Commons/Notes"
         follow.names == ["notes", "note"]
         follow.there == true
         down == {asked: ["note"], text: "as it was", gone: false, version: "01", problems: 1}
         back == {asked: ["note"], text: "by others", gone: false, version: "02"}
         typed == {text: "by others and me", gone: false, version: "02"}
-        kept == {text: "by others and me", gone: false, version: "02", conflict: true}
-        discarded == {text: "by others again", gone: false, version: "03", conflict: false}
+        saved == {text: "by others, me and more", gone: false, version: "05", asked: 2}
+        kept == {text: "by others, me and mine", gone: false, version: "05", conflict: true}
+        discarded == {text: "by others again", gone: false, version: "06", conflict: false}
         [refused.text, refused.gone] == [null, true]
     }
 })
