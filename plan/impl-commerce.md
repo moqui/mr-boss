@@ -3031,7 +3031,7 @@ Design §9 Feeds and FeedDetail, §3 ChannelHealth; COM-FEED. Ends stage C4/S4 w
     NewFeed) and `Integrations/FeedDetail.xml` (header with Build now and End feed; FeedConfig; FeedBuilds; FeedPreview of
     the chosen build: sample rows, skips with product names, errors, Download; PublishFeed with the build's counts and
     generations, an operation key and the revision; the withdrawn products named when a build cannot be served).
-  - `screen/Commerce/Reports/ChannelHealth.xml` (ReportScope: store, period; totals cards, Channel messages, Product feeds
+  - `screen/Commerce/Reports/ChannelHealth.xml` (ReportScope: store, period, the last 30 days unless another is chosen; totals cards, Channel messages, Product feeds
     opening FeedDetail; CSV) over `ReportingServices.get#ChannelHealth` (Reporting.js `channelHealth`: Reports and
     `channelOperate`, the catalogue entry shown to a channel operator only); `Reports.xml` gains it. Home's Integration errors
     card: a channel operator's attention total of the last 30 days, opening Channel health (`—` for others).

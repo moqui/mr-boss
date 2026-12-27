@@ -12,7 +12,8 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- ChannelHealth (design-commerce §3 ChannelHealth; impl-commerce P14, COM-REPORTS): ReportScope (store, period) and the
+<!-- ChannelHealth (design-commerce §3 ChannelHealth; impl-commerce P14, COM-REPORTS): ReportScope (store, period: the last
+    30 days, as Home's Integration errors and the other counts that open it have them, or a calendar period) and the
     channel operator's outcomes (ironstone.commerce.ReportingServices.get#ChannelHealth over
     mantle.product.StoreChannelServices.get#ChannelHealth): channel messages by store, remote and message type (received,
     processed, errors, retried, last success; never a payload) and each current feed's state, last complete build, products,
@@ -34,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
-        <set field="options" from="{productStoreId:productStoreId || null, interval:interval || 'M', periodDate:periodDate || null}"/>
+        <set field="options" from="{productStoreId:productStoreId || null, interval:interval || '30d', periodDate:periodDate || null}"/>
     </always-actions>
     <actions>
         <set field="found" from="null"/>
@@ -51,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="messageRows" from="answer?.messages || []"/>
         <set field="feedRows" from="answer?.feeds || []"/>
         <set field="totals" from="answer?.totals || {}"/>
-        <set field="intervalOptions" from="[{value:'d', label:'Day'}, {value:'w', label:'Week'}, {value:'M', label:'Month'},
-                {value:'q', label:'Quarter'}, {value:'y', label:'Year'}]"/>
+        <set field="intervalOptions" from="[{value:'30d', label:'Last 30 days'}, {value:'d', label:'Day'}, {value:'w', label:'Week'},
+                {value:'M', label:'Month'}, {value:'q', label:'Quarter'}, {value:'y', label:'Year'}]"/>
         <set field="exportParameters" from="options"/>
     </actions>
     <widgets>
@@ -84,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field>
             </field>
             <field name="periodDate">
-                <default-field title="Holding the day" tooltip="Today when empty"><date-time type="date"/></default-field>
+                <default-field title="Holding the day" tooltip="Today when empty; the last 30 days end with it"><date-time type="date"/></default-field>
             </field>
             <field name="submit"><default-field title=""><submit text="Show report" type="primary"/></default-field></field>
             <field-layout>

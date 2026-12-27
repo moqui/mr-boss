@@ -621,7 +621,9 @@ const operations = {catalogue, onlineSales, homePeriod, cartRecovery, promotionU
 
 // ===== P14: get#ChannelHealth (design §3 ChannelHealth) =====
 // The channel operator's report: Mantle's get#ChannelHealth for the stores and period (COMMERCE_CHANNEL_OPERATE there), its
-// message and feed rows as the screen and the CSV show them.
+// message and feed rows as the screen and the CSV show them. Without a period it is of the last 30 days, those that Mantle takes
+// with no first day, as the counts that open it have them (Home's Integration errors, Today, Insights); interval names them too.
+const LAST_DAYS = "30d"
 const messageColumns = [
     {field: "storeName", title: "Store"},
     {field: "remoteText", title: "Remote"},
@@ -645,14 +647,18 @@ const feedColumns = [
 function channelHealth(p) {
     const scope = scopeOf(p, {reports: true})
     if (!scope.can.channelOperate) denied("PERMISSION_DENIED", L("Channel health is the channel operator's report"))
-    const {periodInfo, current} = singlePeriod(p)
+    const isLastDays = blank(p.interval) || p.interval === LAST_DAYS
+    // of the last days only the end is said: now, or the end of the day chosen
+    const {periodInfo, current} = singlePeriod(isLastDays ? {...p, interval: "d"} : p)
     const found = scope.storeIds.length
         ? call("mantle.product.StoreChannelServices.get#ChannelHealth", {
               productStoreIds: scope.storeIds,
-              fromDate: new Date(current.from),
+              fromDate: isLastDays ? null : new Date(current.from),
               thruDate: new Date(Math.min(current.thru, now()))
           })
         : {messages: [], feeds: [], totals: {}}
+    const lastDaysText = () =>
+        found.fromDate ? dateText(ms(found.fromDate)) + " – " + dateText(ms(found.thruDate) - 1) : L("Last 30 days")
     const omitted = scope.omitted.slice()
     if (found.truncated) omitted.push(L("More than 10000 messages in this period; the first 10000 are counted."))
     const messages = Array.from(found.messages || [])
@@ -664,7 +670,7 @@ function channelHealth(p) {
         })
     )
     const answer = Object.assign(frame(scope, periodInfo, [], omitted), {
-        periodText: current.text,
+        periodText: isLastDays ? lastDaysText() : current.text,
         messages,
         feeds,
         totals: found.totals || {}
