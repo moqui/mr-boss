@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     whose bookings wait for an approver), over the hours of a day (a drag or a click on a row books that time) or the days of a
     week (a click books that day); each booking in its status color, a waiting one in warning, a booked one in primary, the
     user's own with a person icon. A booking opens a dialog with the event and, for the user's own, Cancel booking. The Book
-    button books any resource at any time. Days and times are wall-clock text in the user's time zone; the state (view, date,
+    button books any resource at any time, found by its name. The name typed, the type and the seats are the service's to narrow by
+    (the resources transition), before its limit. Days and times are wall-clock text in the user's time zone; the state (view, date,
     type) is in the URL. While ResourceDetail is in the path only it shows. Brand color names only (style-guide §4.8, §5).
     "Scheduling admin" opens Maintenance for a user who has it. Maintenance mounts this component as Scheduling/ResourceCalendar
     (impl-maintenance P16): its own transitions give the scope's resources and their outages and planned blocks (blocked items, in
@@ -72,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </div>
             </div>
             <q-separator></q-separator>
-            <template v-for="(resource, index) in shownResources" :key="resource.key">
+            <template v-for="(resource, index) in resources" :key="resource.key">
                 <q-separator v-if="index > 0"></q-separator>
                 <div class="row no-wrap items-stretch" :style="{minHeight: rowHeight(resource) + 'px'}">
                     <div class="q-pa-xs row items-center no-wrap" :style="{width: nameWidth + 'px', flex: 'none'}">
@@ -119,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </div>
                 </div>
             </template>
-            <div v-if="!shownResources.length && !loading" class="q-pa-md text-body2 m-muted">{{resources.length ? t('No room or equipment matches') : t('No rooms or equipment to book yet: they are added in Maintenance.')}}</div>
+            <div v-if="!resources.length && !loading" class="q-pa-md text-body2 m-muted">{{narrowed ? t('No room or equipment matches') : t('No rooms or equipment to book yet: they are added in Maintenance.')}}</div>
             <q-inner-loading :showing="loading"></q-inner-loading>
         </q-card>
         <div class="text-caption m-muted q-mt-sm">{{view === 'day' ? t('Drag along a row, or click it, to book that time.') : t('Click a day of a row to book it.')}}</div>
@@ -130,7 +131,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== Book ===== -->
     <m-dialog v-model="booking.open" :title="t('Book')" width="520">
         <m-form :key="'book' + booking.key" :action="action('bookSlot')" :fields-initial="booking.initial" focus-field="purpose" @submitted="afterBooking" v-slot="formProps">
-            <m-drop-down v-model="formProps.fields.resource" name="resource" id="BossSchedResource" :options="resourceOptions" :label="t('Room or equipment')"></m-drop-down>
+            <m-drop-down v-model="formProps.fields.resource" name="resource" id="BossSchedResource" :options="resourceOptions" :label="t('Room or equipment')"
+                    ref="bookResource" server-search :options-url="url('resourceOptions')" options-method="get"></m-drop-down>
             <div v-if="selectedPolicy(formProps.fields.resource)" class="text-caption m-muted q-mt-xs">{{selectedPolicy(formProps.fields.resource)}}</div>
             <div class="row q-col-gutter-sm q-mt-none">
                 <div class="col-12 col-sm-4"><m-date-time v-model="formProps.fields.date" name="date" id="BossSchedDate" type="date" :label="t('Day')"></m-date-time></div>
@@ -182,7 +184,7 @@ module.exports = {
     data() {
         return {
             resources: [], bookings: [], failed: [], adminUrl: null, loading: false, ready: false, timeZone: '', todayText: '', workStart: '09:00', workEnd: '17:00', weekStart: 0,
-            view: 'day', date: '', type: 'all', minCapacity: '', filter: '', requestSeq: 0, nowMinutes: null,
+            view: 'day', date: '', type: 'all', minCapacity: '', filter: '', askedQuery: null, resourceSeq: 0, resourcesLoading: false, requestSeq: 0, nowMinutes: null,
             drag: null, selection: null,
             booking: { open: false, key: 0, initial: {} },
             detail: { open: false, booking: null, resource: null }
@@ -204,14 +206,9 @@ module.exports = {
         nameWidth() { return this.phone ? 120 : 230; },
         typeOptions() { return [{ label: this.t('All'), value: 'all' }, { label: this.t('Rooms'), value: 'room' }, { label: this.t('Equipment'), value: 'equipment' }]; },
         viewOptions() { return [{ label: this.t('Day'), value: 'day' }, { label: this.t('Week'), value: 'week' }]; },
-        shownResources() {
-            const term = this.filter.trim().toLowerCase();
-            // seats at least: a room holds that many people (a room without a capacity is left out); equipment is not narrowed
-            const seats = Number(this.minCapacity) || 0;
-            return this.resources.filter((resource) => (this.type === 'all' || resource.resourceType === this.type)
-                && (!seats || resource.resourceType !== 'room' || (resource.capacity != null && Number(resource.capacity) >= seats))
-                && (!term || (resource.name + ' ' + (resource.site || '') + ' ' + (resource.typeLabel || '')).toLowerCase().includes(term)));
-        },
+        // what the service narrows the resources by: each word in the name or its site's, and the seats of a room
+        resourceQuery() { return { type: this.type, text: this.filter.trim(), minCapacity: Number(this.minCapacity) > 0 ? Number(this.minCapacity) : null }; },
+        narrowed() { return this.type !== 'all' || !!this.resourceQuery.text || !!this.resourceQuery.minCapacity; },
         resourceOptions() { return this.resources.map((resource) => ({ value: resource.key, label: resource.name + (resource.requiresApproval ? ' · ' + this.t('needs approval') : '') })); },
         // the hours of a day: from before the working day to after it
         dayStartMin() { return Math.min(7, Number(String(this.workStart).slice(0, 2)) - 1) * 60; },
@@ -284,8 +281,9 @@ module.exports = {
     // it follows its parameters (the watch below), so the shell keeps it mounted when only they change
     mqFollowsParameters: true,
     watch: {
-        '$root.currentParameters': { handler() { if (!this.subActive && this.ready) { const before = this.rangeKey(); this.readState(); this.loadBookings(); if (before !== this.rangeKey()) this.selection = null; } }, deep: true },
-        subActive(active) { if (!active && this.ready) { this.readState(); this.loadBookings(); } },
+        '$root.currentParameters': { handler() { if (!this.subActive && this.ready) { const before = this.rangeKey(); this.readState(); this.refresh(); if (before !== this.rangeKey()) this.selection = null; } }, deep: true },
+        subActive(active) { if (!active && this.ready) { this.readState(); this.refresh(); } },
+        filter() { clearTimeout(this.filterTimer); this.filterTimer = setTimeout(() => this.refresh(), 300); },
         'booking.open'(open) { if (!open) this.selection = null; }
     },
     methods: {
@@ -329,7 +327,7 @@ module.exports = {
             const search = moqui.objToSearch(next);
             this.$root.setUrl(this.linkPath + (search ? '?' + search : ''));
         },
-        // the list narrows as the user types; the URL keeps the number once typing stops
+        // the URL keeps the number once typing stops, and the list narrows by it
         keepCapacity() { clearTimeout(this.capacityTimer); this.capacityTimer = setTimeout(() => this.setState({ capacity: this.minCapacity }), 600); },
         goToday() { this.setState({ date: this.todayText }); },
         shift(direction) { this.setState({ date: addDays(this.date || this.todayText, (this.view === 'day' ? 1 : 7) * direction) }); },
@@ -340,9 +338,19 @@ module.exports = {
                 this.nowMinutes = Number(part('hour')) * 60 + Number(part('minute'));
             } catch (err) { this.nowMinutes = null; }
         },
+        // the resources again when what narrows them changed, else only their bookings
+        refresh() {
+            if (JSON.stringify(this.resourceQuery) !== this.askedQuery) this.loadResources();
+            else if (!this.resourcesLoading) this.loadBookings();
+        },
+        // the resources and then their bookings; of two answers only the one asked for last counts
         loadResources() {
-            this.loading = true;
-            return moqui.request(this.url('resources')).then((result) => {
+            const seq = ++this.resourceSeq;
+            this.requestSeq++;
+            this.askedQuery = JSON.stringify(this.resourceQuery);
+            this.resourcesLoading = this.loading = true;
+            moqui.request(this.url('resources'), { params: this.resourceQuery }).then((result) => {
+                if (seq !== this.resourceSeq) return;
                 const json = result.json || {};
                 this.resources = json.resourceList || [];
                 this.adminUrl = json.adminUrl || null;
@@ -352,20 +360,33 @@ module.exports = {
                 this.workEnd = json.workEnd || '17:00';
                 this.weekStart = json.weekStart || 0;
                 this.updateNow();
+                this.resourcesLoading = this.loading = false;
+                // the day the state falls back to is known from the first answer
+                if (!this.ready) { this.ready = true; this.readState(); }
+                this.refresh();
+            }, (err) => {
+                if (seq !== this.resourceSeq) return;
+                this.askedQuery = null;
+                this.resourcesLoading = this.loading = false;
                 this.ready = true;
-                this.loading = false;
-            }, (err) => { this.loading = false; this.ready = true; moqui.handleAjaxError(err); });
+                moqui.handleAjaxError(err);
+            });
         },
         loadBookings() {
             const range = this.range;
-            if (!range || !this.resources.length || this.subActive) { this.bookings = []; return; }
             const seq = ++this.requestSeq;
+            if (!range || !this.resources.length || this.subActive) { this.bookings = []; this.failed = []; this.loading = false; return; }
             this.loading = true;
-            moqui.request(this.url('bookings'), { params: { start: range.start, end: range.end, keys: this.resources.map((resource) => resource.key).join(',') } }).then((result) => {
+            // the service reads the bookings of 100 resources at a time
+            const keys = this.resources.map((resource) => resource.key);
+            const asks = [];
+            for (let at = 0; at < keys.length; at += 100)
+                asks.push(moqui.request(this.url('bookings'), { params: { start: range.start, end: range.end, keys: keys.slice(at, at + 100).join(',') } }));
+            Promise.all(asks).then((results) => {
                 if (seq !== this.requestSeq) return;
-                const json = result.json || {};
-                this.bookings = json.bookingList || [];
-                this.failed = (json.failedSources || []).map((key) => (this.resources.find((resource) => resource.key === key) || { name: key }).name);
+                const answers = results.map((result) => result.json || {});
+                this.bookings = answers.flatMap((json) => json.bookingList || []);
+                this.failed = answers.flatMap((json) => json.failedSources || []).map((key) => (this.resources.find((resource) => resource.key === key) || { name: key }).name);
                 this.loading = false;
             }, (err) => { if (seq === this.requestSeq) this.loading = false; moqui.handleAjaxError(err); });
         },
@@ -400,7 +421,12 @@ module.exports = {
             if (!booking.url) return this.dark ? 'bg-grey-8 text-white' : 'bg-grey-5 text-white';
             return 'bg-primary text-white';
         },
-        selectedPolicy(key) { const resource = this.resources.find((item) => item.key === key); return resource ? resource.policyText : ''; },
+        // the policy of a resource of the rows, or of one the picker found
+        selectedPolicy(key) {
+            const picker = this.$refs.bookResource;
+            const resource = this.resources.find((item) => item.key === key) || ((picker && picker.allOptions) || []).find((option) => option.value === key);
+            return resource ? resource.policyText : '';
+        },
         // ===== drag on a row: a time to book =====
         minuteAt(row, clientX) {
             const rect = row.getBoundingClientRect();
@@ -453,7 +479,7 @@ module.exports = {
         openBooking(resource, day, start, end) {
             const from = start != null ? start : Number(String(this.workStart).slice(0, 2)) * 60;
             const to = end != null ? end : Math.min(from + 60, 1439);
-            this.booking = { open: true, key: this.booking.key + 1, initial: { resource: resource ? resource.key : (this.shownResources[0] ? this.shownResources[0].key : ''),
+            this.booking = { open: true, key: this.booking.key + 1, initial: { resource: resource ? resource.key : (this.resources[0] ? this.resources[0].key : ''),
                 date: day || this.date || this.todayText, from: hhmm(from), to: hhmm(Math.min(to, 1439)), purpose: '', notes: '' } };
         },
         afterBooking() { this.booking.open = false; this.selection = null; this.loadBookings(); },
@@ -474,8 +500,9 @@ module.exports = {
     },
     mounted() {
         this.nowTimer = setInterval(() => this.updateNow(), 60000);
-        this.loadResources().then(() => { this.readState(); this.loadBookings(); });
+        this.readState();
+        this.loadResources();
     },
-    beforeUnmount() { clearInterval(this.nowTimer); clearTimeout(this.capacityTimer); this.unlisten(); }
+    beforeUnmount() { clearInterval(this.nowTimer); clearTimeout(this.capacityTimer); clearTimeout(this.filterTimer); this.resourceSeq++; this.unlisten(); }
 };
 </script>

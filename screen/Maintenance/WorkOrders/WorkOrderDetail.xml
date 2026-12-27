@@ -41,7 +41,6 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <service-call name="ironstone.maintenance.AccessServices.check#Record" out-map="workOrderCheck" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!workOrderCheck?.recordId"/>
         <!-- a tab loaded alone reads the work order itself: it finds none here -->
         <set field="workOrderDetail" from="null"/>
@@ -102,7 +101,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceWorkOrder" out-map="workOrderDetail"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="recordFound &amp;&amp; !!workOrderDetail?.workOrder"/>
         <set field="workOrder" from="workOrderDetail?.workOrder || {}"/>

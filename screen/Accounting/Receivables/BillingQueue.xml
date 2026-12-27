@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="direction">
                         <default-field title="Billable work">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="billingDirectionOptions" key="${value}" text="${label}"/>
                             </drop-down>
                         </default-field>

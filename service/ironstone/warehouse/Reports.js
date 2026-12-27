@@ -9,11 +9,6 @@ const {find, one, denied, call} = lib
 const choiceLimit = 30
 const blank = value => (value == null || value === "" ? null : value)
 const link = (kind, recordId) => (recordId ? warehouse.recordUrl(kind, recordId) : null)
-// a LIKE pattern matching the text literally, ignoring case
-function like(field, text) {
-    const pattern = "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
-    return ec.entity.conditionFactory.makeCondition(field, "like", pattern).ignoreCase()
-}
 
 // The user's scope and the facilities of a report: the one chosen (refused outside the scope) or all of theirs (null for
 // every facility).

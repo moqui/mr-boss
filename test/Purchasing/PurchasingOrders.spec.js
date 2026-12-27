@@ -71,6 +71,38 @@ feature("the list shows a view's orders with ordered, received, billed and balan
     }
 })
 
+feature("a fully billed order has no balance: each part billed counts as it was rounded, or as it was kept", {
+    when() {
+        const S = "mantle.order.OrderServices."
+        const orderId = system(() => {
+            const {orderId, orderPartSeqId} = invoke(S + "create#Order", {
+                customerPartyId: ids.organizationId,
+                vendorPartyId: ids.sharedSupplierId,
+                currencyUomId: "USD"
+            })
+            const line = (quantity, unitAmount) =>
+                invoke(S + "create#OrderItem", {
+                    ...{orderId, orderPartSeqId, productId: "DEMO_1_1", itemTypeEnumId: "ItemInventory"},
+                    ...{quantity, unitAmount}
+                }).orderItemSeqId
+            const billed = (orderItemSeqId, quantity, amount, partAmount = null) =>
+                invoke("create#mantle.order.OrderItemBilling", {orderId, orderItemSeqId, quantity, amount, partAmount})
+            for (const seqId of [line(3, 0.125), line(3, 0.125)]) billed(seqId, 3, 0.125)
+            // a line billed in thirds, the second a cent more than its quantity at the price
+            const thirds = line(1, 10)
+            for (const [quantity, partAmount] of [[0.333333], [0.333334, 3.34], [0.333333]])
+                billed(thirds, quantity, 10, partAmount)
+            return orderId
+        })
+        return asUser(users.buyer, () => invoke(O + "find#PurchaseOrders", {appRoot: "Purchasing", text: orderId}).orderRows[0])
+    },
+    then({totalText, billedText, balanceText}) {
+        totalText == "$10.76"
+        billedText == "$10.76"
+        balanceText == "$0.00"
+    }
+})
+
 feature("each view's count is of the rows it has, within the rest of the find", {
     when() {
         const counted = more =>

@@ -36,7 +36,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{text:text, organizationPartyId:organizationPartyId, segmentKindEnumId:segmentKindEnumId,
                         parentMarketSegmentId:parentMarketSegmentId, archived:(archived || 'N'), pageIndex:pageIndex, pageSize:pageSize,
                         pageNoLimit:ec.context.pageNoLimit}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="segmentList" from="found?.segmentList || []"/>
         <set field="segmentListCount" from="found?.segmentListCount"/>

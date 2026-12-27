@@ -54,7 +54,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="appRoot === 'Sales' &amp;&amp; orderId &amp;&amp; orderItemSeqId">
             <service-call name="mantle.order.SalesQuoteServices.explain#QuoteLinePrice" in-map="{orderId:orderId, orderItemSeqId:orderItemSeqId}"
                     out-map="salesExplained" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="salesExplanation" from="salesExplained?.explanation || null"/>
             <if condition="salesExplanation">
                 <set field="productId" from="salesExplanation.productId"/>
@@ -126,14 +125,14 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="organizationPartyId">
                                 <default-field title="Organization">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="pricingOptions.organizations" key="${value}" text="${label}" />
                                     </drop-down>
                                 </default-field>
                             </field>
                             <field name="direction">
                                 <default-field title="Direction">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <option key="sales" text="Sales" />
                                         <option key="purchase" text="Supplier offers" />
                                     </drop-down>
@@ -151,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="priceUomId">
                                 <default-field title="Currency">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="pricingOptions.currencies" key="${value}" text="${label}" />
                                     </drop-down>
                                 </default-field>

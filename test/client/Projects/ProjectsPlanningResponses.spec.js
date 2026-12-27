@@ -6,7 +6,7 @@ spec({
     server: false,
     timeout: 15,
     setupSpec() {
-        page = browser.newPage()
+        page = browser.newPage({settleAfterAction: false})
     }
 })
 

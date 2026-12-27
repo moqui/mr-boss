@@ -29,11 +29,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="laterDay" from="new Date(Date.parse(firstDay + 'T12:00:00Z') + 14 * 86400000).toISOString().substring(0, 10)"/>
         <service-call name="mantle.humanres.LeaveServices.get#TeamAbsences" in-map="{start:firstDay, end:lastDay}" out-map="agenda"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <!-- P14: the published shifts of the same people -->
         <service-call name="mantle.humanres.ScheduleServices.get#TeamShifts" in-map="{start:firstDay, end:lastDay}" out-map="shiftAgenda"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="agendaRows" from="Array.from(agenda?.eventList || []).concat(Array.from(shiftAgenda?.eventList || []).map((event) =&gt;
                 Object.assign({}, event, {title: event.title + ' ' + String(event.start).substring(11, 16) + '–' + String(event.end).substring(11, 16)})))
                 .sort((a, b) =&gt; String(a.start).localeCompare(String(b.start))).map((event) =&gt; ({when: String(event.start).substring(0, 16)

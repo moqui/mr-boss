@@ -37,8 +37,9 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what is to be decided, in a few words, who asked and since when</shows>
             <interaction>the record opened first, or the approval given in the list, for one or for
                 several</interaction>
-            <response>each one is decided on its own, by the rules of its record; one opened stays until it is
-                decided</response>
+            <response>each one is decided on its own, by the rules of its record; one opened stays until it is decided; a
+                page review is not approved among several, nor in a terminal's list, but on its page, beside what its version
+                changes</response>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="designs" ref="framework:story/Notify#a3t7f" pin="7406dcf2"/>

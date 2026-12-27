@@ -78,7 +78,8 @@ feature("the Notifications tab lists the approval waiting, the unread and the ea
 
 // the terminal's rows (the titles' tui twins, ACC-UI-040; DC-UI-042; the panel's lists, R:C2-3): in the tray's panel and in the center (an app's Approvals
 // mounts it), a title is a post to openRead, which reads the row and opens its record; the center's is its rows' open link,
-// which Enter posts (row-open-field), and the panel's (a link of its own there) reads the row as the center's does
+// which Enter posts (row-open-field), and the panel's (a link of its own there) reads the row as the center's does. A page review has
+// no Approve there, as its page has it beside the change, and Approve selected refuses it, in a browser too
 feature("in the terminal a notification's and an approval's title reads it and opens its record, in the panel and the center", {
     when() {
         // a node and what it holds: its children, and a list's rows' cells
@@ -95,6 +96,7 @@ feature("in the terminal a notification's and an approval's title reads it and o
                 status: str.status, broken: /Error rendering|Exception in render/.test(output),
                 mention: linkOf("Joe Developer mentioned you on Request BOSS_DEMO_REQUEST"),
                 approval: linkOf("Approve the shared calendar subscription"),
+                review: linkOf("Joe Developer asked you to review Policies"),
                 posts: links.filter((node) => String(node.url || "").includes("openNotification")).length,
                 // the panel's approvals and notifications are lists in the terminal (R:C2-3), a row's decisions and Mark read on it
                 lists: nodes.filter((node) => node.t === "formList").map((node) => node.name),
@@ -113,16 +115,29 @@ feature("in the terminal a notification's and an approval's title reads it and o
             row.viewedDate = null
             row.update()
         })
+        const knowledge = "ironstone.commons.KnowledgeServices."
+        const wikiPageId = sys(() => ec.entity.find("moqui.resource.wiki.WikiPage").condition({ wikiSpaceId: "BOSSKB", pagePath: "Policies" }).one()).wikiPageId
+        const asJoe = (run) => { login("joe.developer"); try { return sys(run) } finally { login("john.doe") } }
+        const wikiPageReviewId = asJoe(() => call(knowledge + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE" })).wikiPageReviewId
+        const reviewRow = () => sys(() => ec.entity.find("moqui.resource.wiki.WikiPageReview").condition({ wikiPageReviewId }).one())
+        // of the app the center below is asked for
+        sys(() => call("update#moqui.security.user.NotificationMessage", { notificationMessageId: reviewRow().notificationMessageId, appName: "Commons" }))
         const panel = titles("Panel/Notifications", {})
         const center = titles("Notifications", { appName: "Commons" })
+        ec.message.clearAll()
+        ec.screen.makeTest().rootScreen(commons).render("Notifications/approveSelected", { notificationMessageId: reviewRow().notificationMessageId }, "post")
+        const told = Array.from(ec.message.messageInfos || []).map((info) => String(info.message))
+        ec.message.clearAll()
+        const statusId = reviewRow().statusId
+        asJoe(() => call(knowledge + "cancel#Review", { wikiPageReviewId }))
         // the panel's title as the terminal posts it
         const opened = ec.screen.makeTest().rootScreen(webroot).render("apps/Commons/Panel/Notifications/openRead", {notificationMessageId: id}, "post")
         const location = String(opened.header("Location") || "")
         const errors = opened.errorMessages.join(" | ")
         ec.message.clearErrors()
-        return { panel, center, location, errors, viewed: viewedOf(id) }
+        return { panel, center, told, statusId, location, errors, viewed: viewedOf(id) }
     },
-    then({ panel, center, location, errors, viewed }) {
+    then({ panel, center, told, statusId, location, errors, viewed }) {
         panel.status == 200
         !panel.broken
         panel.mention.url.includes("/Panel/Notifications/openRead")
@@ -133,6 +148,11 @@ feature("in the terminal a notification's and an approval's title reads it and o
         panel.lists.includes("ApprovalTuiList")
         panel.lists.includes("NotificationTuiList")
         panel.approve == 1
+        panel.review.url.includes("/Panel/Notifications/openRead")
+        center.approve == 1
+        center.review.url.includes("/Notifications/openRead")
+        told == ["Not approved: Joe Developer asked you to review Policies. Open the page to approve it: its change is shown there"]
+        statusId == "WprRequested"
         panel.markRead > 0
         center.status == 200
         !center.broken
@@ -420,12 +440,19 @@ const declaredUnder = {
     Projects: ["MilestoneApproval", "MilestoneDecision"],
     Marketing: ["MarketingPageReview"],
     Sales: ["OrderHighPriority", "SalesQuoteDecision"],
-    People: ["PeoplePayrollConfigApproval", "PeopleKioskBadgeDisabled", "PeopleKioskRefusals"],
-    Commons: ["PeopleMyKioskBadgeDisabled", "DuplicateScan"],
+    People: ["PeoplePayrollConfigApproval", "PeopleKioskBadgeDisabled", "PeopleKioskRefusals", "PeopleTermEnding"],
+    Commons: ["PeopleMyKioskBadgeDisabled", "DuplicateScan", "VaultMember", "ReportAlert", "LocationShared", "LocationSharedXmpp", "LocationAudienceJoined", "LocationOngoingReminder"],
+    Comms: ["ChatReminder", "ChatRoomInvite", "ChatJoinRequest", "ChatJoinDecision", "ChatScheduleFailed", "ChatTextMember", "EmailMailboxFull"],
     Admin: ["IdentityOperatorRequest", "PeopleKioskRefusals"],
     Products: ["CatalogImportResult"],
     Insights: ["InsightsBusinessAlert"],
     CustomerService: ["WarrantyExceptionApproval"]
+}
+// the private topics that no app declares, so no user is offered to turn them off
+const undeclared = {
+    "sign-in, the account's details and recovery": ["AccountSignIn", "AccountSecurity", "FactorRecovery", "VaultRecovery"],
+    "administration of the instance": ["DatabaseJob", "DatabaseLoadWrap", "EdgeContentRefused", "EdgeMemberTakeover", "EdgePairingPaused", "EntityExportIncomplete", "ExportEntityDataSnapshot", "GeoDataImport", "GeoDataRefresh", "ImportEntityDataSnapshot", "InstanceLinkAddress", "InstanceRotationFailed", "InstanceRotationWaiting", "InstanceUnsealApproval", "InstanceUnsealRefused", "KeyRotation", "MapOverlayTiles", "MapPackageBuild", "MeshAdminFailures", "MeshAdminUnlock", "OvertureImport", "ServiceJobError", "WebServletError"],
+    "never sent, and the demo's": ["ProcessTimePeriodPay", "BossDemoApproval"]
 }
 // in the digest by default besides the approval kinds' topics: the other decisions, and work overdue or due soon
 const digestTopics = [
@@ -452,8 +479,7 @@ const digestTopics = [
     "SupportCaseSlaWarning",
     "SupportCaseSlaBreach"
 ]
-// given an email form by this pass (NewMail and the never-sent ProcessTimePeriodPay are left without, and the Insights alert,
-// whose rule has an email channel of its own)
+// given an email form by this pass (NewMail and the never-sent ProcessTimePeriodPay are left without)
 const emailTopics = [
     "BillApproval",
     "InvoiceApproval",
@@ -491,7 +517,8 @@ const emailTopics = [
     "WarehouseShortPick",
     "CatalogImportResult",
     "ProductPriceChanged",
-    "ProductPriceExpiring"
+    "ProductPriceExpiring",
+    "InsightsBusinessAlert"
 ]
 
 feature("the topics the apps send are declared under them, with the digest by default for decisions and work due", {
@@ -524,19 +551,21 @@ feature("the topics the apps send are declared under them, with the digest by de
             noDigest: kindTopics.concat(digestTopics).filter(topic => topics.get(topic)?.digestDefault !== "Y"),
             kindCount: kindTopics.length,
             noEmail: emailTopics.filter(topic => !topics.get(topic)?.emailTemplateId),
-            stillPrivateUndeclared: Object.values(declaredUnder)
-                .flat()
-                .filter(topic => topics.get(topic)?.isPrivate === "Y" && !all.has(topic))
+            privateUndeclared: Array.from(topics.values())
+                .filter(row => row.isPrivate === "Y" && !all.has(row.topic) && !Object.values(undeclared).flat().includes(row.topic))
+                .map(row => row.topic),
+            keptOutDeclared: Object.values(undeclared).flat().filter(topic => all.has(topic))
         }
     },
-    then({unknown, kindsUndeclared, misplaced, noDigest, kindCount, noEmail, stillPrivateUndeclared}) {
+    then({unknown, kindsUndeclared, misplaced, noDigest, kindCount, noEmail, privateUndeclared, keptOutDeclared}) {
         unknown == []
         kindsUndeclared == []
         misplaced == []
         kindCount >= 25
         noDigest == []
         noEmail == []
-        stillPrivateUndeclared == []
+        privateUndeclared == []
+        keptOutDeclared == []
     }
 })
 

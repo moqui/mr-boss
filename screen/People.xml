@@ -264,6 +264,8 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="PeoplePayrollConfigApproval"/>
         <notification-topic topic="PeopleKioskBadgeDisabled"/>
         <notification-topic topic="PeopleKioskRefusals"/>
+        <!-- a fixed term that ends soon, told to the employer's HR editors -->
+        <notification-topic topic="PeopleTermEnding"/>
         <!-- Big-Reviews1 6.11 (Easy-Wins D-10): the caller's People records the user reads, in Comms' ring bar and call -->
         <call-context name="boss.people" service="ironstone.people.ContextServices.get#CallContext"/>
     </shell-providers>

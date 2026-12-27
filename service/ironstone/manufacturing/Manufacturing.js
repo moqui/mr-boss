@@ -87,7 +87,7 @@ const facilityName = facility => (facility ? facility.facilityName || facility.f
 // a work order's and an operation's status in Manufacturing's words (mr-mantle StatusLabels.js)
 const statusLabels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const facilityById = facilityId => (facilityId ? lib.checkedOne("mantle.facility.Facility", {facilityId}) : null)
-const {likeText, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // A Facility find limited to the user's organizations.
 const facilityRules = ec.resource.script("component://mr-mantle/service/mantle/facility/FacilityScope.js")
@@ -446,9 +446,8 @@ const searchFinds = [
 function searchFind(definition, userScope, text) {
     const factory = ec.entity.conditionFactory
     const anyOf = conditions => (conditions.length === 1 ? conditions[0] : factory.makeCondition(conditions, "or"))
-    const pattern = likeText(text)
     let query = find(definition.entity, definition.conditions)
-        .condition(anyOf(definition.textFields.map(field => factory.makeCondition(field, "like", pattern).ignoreCase())))
+        .condition(anyOf(definition.textFields.map(field => factory.makeCondition(field, "contains", text).ignoreCase())))
         .selectField(definition.idField)
         .distinct(true)
         .orderBy(definition.idField)

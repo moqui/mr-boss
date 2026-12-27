@@ -461,14 +461,14 @@ function run(op, parameters) {
             for (const entity of [P + "ProductIdentification"])
                 for (const row of ec.entity
                     .find(entity)
-                    .condition(cf.makeCondition("idValue", "like", "%" + identifierNeedle + "%").ignoreCase())
+                    .condition(cf.makeCondition("idValue", "contains", identifierNeedle).ignoreCase())
                     .disableAuthz()
                     .list())
                     identifierIds.add(row.productId)
         const partyNeedle = String(p.partyItemId || needle || p.keyword || "").toLowerCase()
         const partyIds = new Set()
         if (partyNeedle) {
-            const pcf = cf.makeCondition("otherPartyItemId", "like", "%" + partyNeedle + "%").ignoreCase()
+            const pcf = cf.makeCondition("otherPartyItemId", "contains", partyNeedle).ignoreCase()
             for (const row of ec.entity
                 .find(P + "ProductParty")
                 .condition(pcf)
@@ -484,7 +484,7 @@ function run(op, parameters) {
             if (a.capabilities.supplierPriceRead)
                 for (const row of ec.entity
                     .find(P + "ProductPrice")
-                    .condition(cf.makeCondition("otherPartyItemId", "like", "%" + partyNeedle + "%").ignoreCase())
+                    .condition(cf.makeCondition("otherPartyItemId", "contains", partyNeedle).ignoreCase())
                     .disableAuthz()
                     .list()) {
                     if (

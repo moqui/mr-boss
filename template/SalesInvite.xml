@@ -38,7 +38,6 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <service-call name="mantle.sales.AccountServices.get#SalesInvite" out-map="salesInvite" transaction="force-new"
                         ignore-error="true" in-map="salesInviteFor"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="salesInviteValues" from="{inviteChoice: salesInvite?.choices?.[0]?.value,
                         organizationPartyId: salesInvite?.organizationOptions?.[0]?.value, partyId: partyId || null,
                         customerPartyId: customerPartyId || null}"/>
@@ -54,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="inviteChoice">
                                     <default-field title="Contact and email">
-                                        <drop-down allow-empty="false"><list-options list="salesInvite.choices" key="${value}" text="${label}"/></drop-down>
+                                        <drop-down><list-options list="salesInvite.choices" key="${value}" text="${label}"/></drop-down>
                                     </default-field>
                                 </field>
                                 <field name="organizationPartyId">

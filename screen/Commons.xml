@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="id">
                 <service-call name="ironstone.commons.PaletteServices.get#RecordLink" out-map="recordLink" ignore-error="true"
                         in-map="{docType:(docType || null), recordEntityName:(recordEntityName || null), id:id}"/>
-                <script>ec.message.clearErrors(); recordUrl = recordLink?.url || null</script>
+                <script>recordUrl = recordLink?.url || null</script>
             </if>
         </actions>
         <default-response url="${recordUrl || '/qapps/Commons/Notifications'}" url-type="plain"/>
@@ -134,6 +134,15 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Big-Reviews1 6.2 (Joins D-9): the worker's own clocking badge stopped, told to them alone: declared here, as the
             payslip notice is, since a self-service employee opens no People root -->
         <notification-topic topic="PeopleMyKioskBadgeDisabled"/>
+        <!-- the framework's own to any user (Big-Reviews1 6.2): who left a vault they manage, a report's alert, and locations shared.
+            Those of sign-in and recovery (AccountSignIn, AccountSecurity, FactorRecovery, VaultRecovery) and of the instance's
+            administration are in no app, so nobody is offered to turn them off -->
+        <notification-topic topic="VaultMember"/>
+        <notification-topic topic="ReportAlert"/>
+        <notification-topic topic="LocationShared"/>
+        <notification-topic topic="LocationSharedXmpp"/>
+        <notification-topic topic="LocationAudienceJoined"/>
+        <notification-topic topic="LocationOngoingReminder"/>
         <assist-prompt label="Explain this payslip" text="Explain this payslip: each line, how it was worked out, what changed from my last one, and what the year to date counts"
                 screen="Commons/People/MyPayslip" sequence="44"/>
 

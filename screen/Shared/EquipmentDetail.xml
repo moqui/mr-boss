@@ -167,13 +167,11 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="appRoot === 'People'">
             <service-call name="mantle.humanres.PeopleServices.get#EquipmentCustody" in-map="{assetId:assetId}"
                     out-map="peopleEquipment" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="maintenanceEquipment" from="null"/>
         <if condition="appRoot === 'Maintenance'">
             <service-call name="ironstone.maintenance.EquipmentServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="maintenanceEquipment" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <!-- its tabs, in menu order (a menu lists every subscreen, so the tab bar draws these): the Book only when Accounting's
                 get#AssetBook admitted the user -->
             <set field="equipmentTabs" from="['Identity', 'Hierarchy', 'Assignments', 'Meters', 'Registrations', 'Maintenance', 'Book', 'Files',
@@ -265,12 +263,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
                             <container style="row items-center no-wrap">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${
-                                        WebUtilities.encodeHtml(asset.assetId)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "AssetKey", style: "strong",
-                                        text: asset.assetId})}]]></text>
-                                </render-mode>
+                                <status-chip id="AssetKey" text="${asset.assetId}" look="filled" style="q-mr-sm text-mono"/>
                                 <label text="${asset.assetName}" type="h5"/>
                             </container>
                             <label text="${[asset.typeText, asset.classText, asset.productText].filter(Boolean).join(' · ')}"

@@ -42,7 +42,7 @@ spec({
     stepwise: true,
     timeout: 60,
     setupSpec() {
-        page = browser.newPage({viewport: {width: 1280, height: 900}})
+        page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
     }
 })
 
@@ -155,8 +155,10 @@ feature("a website keeps how a fill matches it: a plain one is its site, another
             // DC-UI-046: New item for a private contact labels the item's name apart from the contact's own Name
             await screen.openEdit(null)
             screen.edit.type = "contact"
-            await new Promise((resolve) => setTimeout(resolve, 300))
-            const labels = Array.from(document.querySelectorAll(".q-dialog .q-field__label")).map((el) => el.innerText.trim())
+            const shownLabels = () => Array.from(document.querySelectorAll(".q-dialog .q-field__label")).map((el) => el.innerText.trim())
+            // the fields of the type just chosen: the contact's Email is one of them
+            for (let tries = 0; tries < 500 && !shownLabels().includes("Email"); tries++) await new Promise((resolve) => setTimeout(resolve, 10))
+            const labels = shownLabels()
             screen.edit.open = false
             return {shown, editing, saved, labels}
         }, itemId)
@@ -321,7 +323,7 @@ feature("a removal the server refuses leaves no key version behind; a manager's 
 
 feature("a masked value shows only when asked for, and the vault locks after the idle time, forgetting it", {
     when() {
-        open(0.05)
+        open(0.03)
         const made = page.evaluate(async ([password, secret]) => {
             const s = window.BossVaultSession
             const vaultId = await s.makeVault("Bank", "VlSingleSecret", "VsPassword", password)
@@ -393,22 +395,24 @@ feature("leaving the vault for a screen other than the vault's and Contacts lock
             const told = {warning: !!v.warning, offered: v.forgettable}
             await s.forgetSeen(vaultId)
             const taken = {warning: !!v.warning, username: v.items[0].shown.username}
-            const openAfter = async (url) => { vm.setUrl(url); await new Promise((resolve) => setTimeout(resolve, 200)); return s.anyOpen() }
-            return {kept, older, itemId, told, taken,
-                contacts: await openAfter("/qapps/Commons/Contacts?letter=A"),
-                key: await openAfter("/qapps/Commons/Settings/VaultKey"),
-                recovery: await openAfter("/qapps/Admin/Security/RecoveryKeys"),
-                notes: await openAfter("/qapps/Commons/Notes")}
+            const openAfter = async (url, ms) => { vm.setUrl(url); await new Promise((resolve) => setTimeout(resolve, ms)); return s.anyOpen() }
+            // a lock is not undone, so the wait after the third of the screens that keep it open is for all three
+            const stays = [await openAfter("/qapps/Commons/Contacts?letter=A", 0), await openAfter("/qapps/Commons/Settings/VaultKey", 0),
+                await openAfter("/qapps/Admin/Security/RecoveryKeys", 200)]
+            let notes = await openAfter("/qapps/Commons/Notes", 0)
+            for (let tries = 0; tries < 500 && notes; tries++) {
+                await new Promise((resolve) => setTimeout(resolve, 10))
+                notes = s.anyOpen()
+            }
+            return {kept, older, itemId, told, taken, stays, notes}
         }, PASSWORD)
     },
-    then({kept, older, itemId, told, taken, contacts, key, recovery, notes}) {
+    then({kept, older, itemId, told, taken, stays, notes}) {
         kept == 2
         older == [itemId]
         told == {warning: true, offered: true}
         taken == {warning: false, username: "ada"}
-        contacts == true
-        key == true
-        recovery == true
+        stays == [true, true, true]
         notes == false
     }
 })

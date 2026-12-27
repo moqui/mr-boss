@@ -78,6 +78,28 @@ feature("NotificationSettings saves the daily digest of a topic for john.doe", {
     },
 })
 
+feature("the notification topics are described in the user's language", {
+    when() {
+        const words = { original: one("moqui.security.user.NotificationTopic", { topic: "WorkEffortReminder" }).description, locale: "xx", localized: "xx reminder" }
+        sys(() => ec.entity.makeValue("moqui.basic.LocalizedMessage").setAll(words).createOrUpdate())
+        const before = ec.user.locale
+        const shown = () => sys(() => call("ironstone.commons.CommonsServices.get#NotificationTopicRows", { providerTopics: ["WorkEffortReminder"] }))
+                .notificationsRows.find((topic) => topic.topic === "WorkEffortReminder").description
+        try {
+            const english = shown()
+            ec.user.setLocale("xx")
+            return { words, english, other: shown() }
+        } finally {
+            ec.user.setLocale(before)
+            sys(() => ec.entity.find("moqui.basic.LocalizedMessage").condition({ original: words.original, locale: "xx" }).deleteAll())
+        }
+    },
+    then({ words, english, other }) {
+        english == words.original
+        other == "xx reminder"
+    },
+})
+
 feature("Preferences shows the keys of the shell and of the apps, saves an override in KEYMAP and resets it", {
     when() {
         const before = render("Settings/Preferences")

@@ -42,7 +42,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.marketing.CampaignServices.preview#Adoption" out-map="previewFound" transaction="force-new"
                 ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordRows" from="Array.from(previewFound?.records || []).map(row =&gt; Object.assign({}, row,
                 {organizationPartyId: marketing.organizationPartyIds?.length === 1 ? marketing.organizationPartyIds[0] : null}))"/>
         <set field="counts" from="previewFound?.counts || {}"/>

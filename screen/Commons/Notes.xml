@@ -202,8 +202,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Notes.qvue" template="false"/>
-            <!-- the terminal: NotesTui, the plain screen beside this one, on the same note -->
+            <!-- the terminal: NotesTui, the plain screen beside this one, on the same note; show is no parameter of this screen, as its
+                links would then keep it -->
             <text type="tui"><![CDATA[${JSON.stringify([{t: "dynamicContainer", id: "NotesTui",
-                url: sri.buildUrl("../NotesTui").addParameters({wikiPageId: wikiPageId || null}).getUrlWithParams()}])}]]></text></render-mode>
+                url: sri.buildUrl("../NotesTui").addParameters({wikiPageId: wikiPageId || null, show: ec.context.get("show") || null}).getUrlWithParams()}])}]]></text></render-mode>
     </widgets>
 </screen>

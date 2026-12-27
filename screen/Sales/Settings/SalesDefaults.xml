@@ -82,7 +82,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.order.SalesApprovalServices.get#SalesPolicy" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="policyFound" from="!!found?.organizationPartyId"/>
         <set field="policy" from="found?.policy || null"/>
@@ -151,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- P10: what an issued quote's response and reminder read -->
                         <field name="responsePoRequired">
                             <default-field title="An acceptance needs the customer's purchase order">
-                                <drop-down allow-empty="false"><option key="N" text="No"/><option key="Y" text="Yes"/></drop-down>
+                                <drop-down><option key="N" text="No"/><option key="Y" text="Yes"/></drop-down>
                             </default-field>
                         </field>
                         <field name="reminderDays">
@@ -160,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- P20 review: the acknowledgement of a request for quote made from mail (design-sales §16; off by default) -->
                         <field name="rfqAcknowledge">
                             <default-field title="Acknowledge a request for quote by mail" tooltip="Yes: a request made from mail is answered once, to the address it came from, with its reference, when the sender is a contact or account of yours">
-                                <drop-down allow-empty="false"><option key="N" text="No"/><option key="Y" text="Yes"/></drop-down>
+                                <drop-down><option key="N" text="No"/><option key="Y" text="Yes"/></drop-down>
                             </default-field>
                         </field>
                         <!-- the order switches moved from the accounting preferences (R42); empty takes the parent organization's -->
@@ -209,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="DefaultsFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'organizations', selected:findValues.organizationPartyId}"/>
                     </drop-down>

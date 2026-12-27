@@ -35,8 +35,7 @@ const kindTexts = {
 }
 const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const scopeOf = () => warehouse.required(warehouse.scope())
-const like = (field, term) =>
-    ec.entity.conditionFactory.makeCondition(field, "like", "%" + term.replace(/[\\%_]/g, c => "\\" + c) + "%").ignoreCase()
+const contains = (field, term) => ec.entity.conditionFactory.makeCondition(field, "contains", term).ignoreCase()
 const anyOf = conditions => ec.entity.conditionFactory.makeCondition(conditions, "or")
 
 // The facility of a list: the one given (refused outside the scope), else none (every facility of the user's).
@@ -245,7 +244,7 @@ function choices(p) {
         },
         categories: () => {
             let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["productCategoryId", "categoryName"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["productCategoryId", "categoryName"].map(field => contains(field, term))))
             const options = Array.from(query.list()).map(row => ({
                 value: row.productCategoryId,
                 label: (row.categoryName || row.productCategoryId) + " · " + row.productCategoryId

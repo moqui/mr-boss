@@ -27,6 +27,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="view"/>
     <parameter name="date"/>
     <parameter name="type"/>
+    <!-- the terminal's search (SchedulesTui); the browser sends its own to resources -->
+    <parameter name="text"/>
+    <parameter name="minCapacity"/>
 
     <!-- the resources, the user's time zone and today -->
     <!-- hemp: mr-boss:outline/RoomsAndEquipment#eqp1x -->
@@ -47,6 +50,15 @@ along with this software (see the LICENSE.md file). If not, see
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {resourceList: out.resourceList, timeZone: ec.user.timeZone,
                 todayText: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'), workStart: defaults.workStart, workEnd: defaults.workEnd,
                 weekStart: defaults.weekStart, adminUrl: adminUrl})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- those a search (term) finds, for Book's picker -->
+    <!-- hemp: mr-boss:outline/RoomsAndEquipment#ehsb9 -->
+    <transition name="resourceOptions" method="get" read-only="true">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('ironstone.commons.ScheduleServices.get#Resources').parameters({text: term || null}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? [] : ec.resource.script('component://mr-boss/service/ironstone/shared/Choices.js').resourceOptions(out.resourceList))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -88,9 +100,10 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <render-mode>
             <text type="qvue" location="component://mr-boss/screen/Commons/Calendar/Schedules.qvue" template="false"/>
-            <!-- the terminal: SchedulesTui, the plain screen beside this one, on the same day and type -->
+            <!-- the terminal: SchedulesTui, the plain screen beside this one, on the same day, type and search -->
             <text type="tui"><![CDATA[${JSON.stringify([{t: "dynamicContainer", id: "SchedulesTui",
-                url: sri.buildUrl("../SchedulesTui").addParameters({date: date || null, type: type || null}).getUrlWithParams()}])}]]></text>
+                url: sri.buildUrl("../SchedulesTui").addParameters({date: date || null, type: type || null, text: text || null,
+                    minCapacity: minCapacity || null}).getUrlWithParams()}])}]]></text>
             <text type="html,qvt"><![CDATA[<p class="m-muted">Rooms and equipment is a .qvue screen: open it under /qapps.</p>]]></text>
         </render-mode>
     </widgets>

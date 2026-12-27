@@ -40,7 +40,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.request.RequestServices.find#PeopleCases" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{show:showing, pageIndex:(pageIndex || 0)}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             cases = Array.from(found?.cases || [])
             casesCount = found?.casesCount || 0
             casesPageIndex = found?.casesPageIndex || 0

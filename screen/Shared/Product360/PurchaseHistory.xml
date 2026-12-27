@@ -27,7 +27,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.purchasing.ReportServices.get#PurchaseHistory" out-map="found"
                 in-map="{appRoot:appRoot, productId:productId, pageIndex:pageIndex, pageSize:pageSize}"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="answer" from="found?.answer || null"/>
         <set field="historyRows" from="answer?.historyRows || []"/>
         <script>if (answer) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow', 'PageRangeHigh'])

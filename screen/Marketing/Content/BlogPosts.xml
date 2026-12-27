@@ -44,7 +44,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{term:(term || null), author:(author || null), wikiSpaceId:(wikiSpaceId || null), wikiPageCategoryId:(wikiPageCategoryId || null),
                     marketingCampaignId:(marketingCampaignId || null), fromDate:publishRange.from, thruDate:publishRange.thru,
                     pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="posts" from="found?.posts || []"/>
         <set field="postsCount" from="found?.postsCount || 0"/>
         <set field="postsPageIndex" from="found?.postsPageIndex || 0"/>
@@ -75,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="NewBlogPostForm" transition="storeBlogPost" map="newPostValues">
                         <field name="wikiSpaceId">
                             <default-field title="Wiki space" tooltip="A space the wiki lets you write">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'blogSpaces', selected:wikiSpaceId}"/>
                                 </drop-down>
@@ -103,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="NewBlogPostFromPageForm" transition="storeBlogPost" map="newPostValues">
                         <field name="wikiSpaceId">
                             <default-field title="Wiki space">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'blogSpaces', selected:wikiSpaceId}"/>
                                 </drop-down>
@@ -111,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="wikiPageId">
                             <default-field title="Page">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'spacePages', selected:wikiPageId}">
                                         <depends-on field="wikiSpaceId"/>

@@ -77,18 +77,15 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="publicationId || formId">
             <service-call name="mantle.marketing.MarketingFormServices.get#Publication" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{publicationId:(publicationId || null), formId:(publicationId ? null : formId)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.form"/>
         <if condition="recordFound &amp;&amp; !publicationId">
             <service-call name="mantle.marketing.MarketingFormServices.find#Publications" out-map="listed" transaction="force-new" ignore-error="true"
                     in-map="{formId:detail.form.formId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <if condition="recordFound &amp;&amp; detail.publication">
             <service-call name="mantle.party.FormPublicationServices.preview#Publication" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{publicationId:publicationId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="publication" from="detail?.publication || null"/>
         <set field="formView" from="detail?.form || {}"/>
@@ -118,12 +115,10 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="isLeadForm &amp;&amp; marketing.capabilities.leadRuleRead">
             <service-call name="mantle.marketing.MarketingFormServices.get#LeadRule" out-map="leadFound" transaction="force-new" ignore-error="true"
                     in-map="{publicationId:publicationId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <if condition="isLeadForm">
             <service-call name="mantle.marketing.MarketingFormServices.get#LeadHandoffs" out-map="leadHandoffsFound" transaction="force-new"
                     ignore-error="true" in-map="{publicationId:publicationId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="leadRule" from="leadFound?.rule || null"/>
         <set field="leadHandoffs" from="leadHandoffsFound?.handoffs || null"/>

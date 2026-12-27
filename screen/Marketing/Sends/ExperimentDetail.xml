@@ -34,11 +34,9 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="sendCheck" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, recordType:'send', recordId:campaignSendId}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="sendCheck?.recordId">
             <service-call name="mantle.marketing.CampaignSendServices.get#Experiment" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{campaignSendId:campaignSendId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.send"/>
         <set field="send" from="detail?.send || {}"/>
@@ -65,7 +63,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound &amp;&amp; can.canTest">
             <service-call name="mantle.marketing.CampaignSendServices.get#Send" out-map="sendDetail" transaction="force-new" ignore-error="true"
                     in-map="{campaignSendId:campaignSendId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="testOptions" from="(sendDetail?.testAddresses || []).map(address =&gt; ({value: address, label: address}))"/>
         </if>
     </actions>

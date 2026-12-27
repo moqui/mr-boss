@@ -28,7 +28,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="appRoot === 'Maintenance' &amp;&amp; maintenanceEquipment == null">
             <service-call name="ironstone.maintenance.EquipmentServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="maintenanceEquipment" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="found" from="appRoot === 'Maintenance' ? maintenanceEquipment : null"/>
         <set field="readingValues" from="{assetId: assetId, readingReasonEnumId: 'AmrReading'}"/>
@@ -50,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="meterChoice">
                                     <default-field title="Meter">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'meters', selected:meterChoice, choiceAssetId:assetId}"/>
                                         </drop-down>
@@ -68,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="readingReasonEnumId">
                                     <default-field title="Why">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'readingReasons', selected:readingReasonEnumId}"/>
                                         </drop-down>

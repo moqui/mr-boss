@@ -91,7 +91,6 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <service-call name="ironstone.customerservice.KnowledgeServices.get#CaseKnowledge" out-map="knowledgeOut"
                         in-map="{appRoot:appRoot, requestId:requestId, text:(articleText || null)}" transaction="force-new" ignore-error="true"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="ck" from="knowledgeOut?.knowledge || {linked: [], suggestions: [], configured: false}"/>
             </actions>
             <widgets>

@@ -301,7 +301,7 @@ What the user sees is in [screen/accounting/Fixed-Assets.md](screen/accounting/F
   them) shows `get#AssetBook`: identity, the book with its accounts, depreciation by month and book events, and the
   asset's receipts, each with its posting. Capitalize (the class's defaults filled in) is the primary action before
   capitalization and Adjust book after it, both for GL posting (`ACCOUNTING_GL_POST`). Under More, Dispose is for GL
-  posting on a capitalized asset not yet disposed, refused while a month before the disposal day is not depreciated
+  posting on a capitalized asset not yet disposed, refused while a month before the disposal day that has an amount to post is not depreciated
   (`DEPRECIATION_DUE`); Repair acquire cost is the finance administrator's alone (`ACCOUNTING_ADMIN`), before
   capitalization and only while every posting of the asset is in an open period. Reverse, for GL posting, is on the
   latest event in force, but not on a capitalization or adjustment that depreciation has since used

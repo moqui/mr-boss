@@ -622,13 +622,13 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box><box-header title="Details"/><box-body>
                                     <section name="DetailsEdit" condition="canEdit"><widgets>
                                         <!-- hemp: mr-boss:outline/EventRecord#e2bsz -->
-                                        <form-single name="EventDetails" transition="saveOverview" map="edit">
+                                        <form-single name="EventDetails" transition="saveOverview" map="edit" co-edit="mantle.work.effort.WorkEffort">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="instanceStart"><default-field><hidden/></default-field></field>
                                             <field name="tab" from="tab"><default-field><hidden/></default-field></field>
                                             <field name="scope" from="'all'"><default-field><hidden/></default-field></field>
                                             <field name="description"><default-field title="Description"><text-area rows="5" cols="50"/></default-field></field>
-                                            <field name="calendarId"><default-field title="Calendar">
+                                            <field name="calendarId" co-edit="false"><default-field title="Calendar">
                                                 <drop-down allow-empty="true"><list-options list="calendarOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
                                             <field name="visibilityEnumId"><default-field title="Who sees it">
                                                 <drop-down allow-empty="true"><list-options list="visibilityOptions" key="${key}" text="${text}"/></drop-down></default-field></field>

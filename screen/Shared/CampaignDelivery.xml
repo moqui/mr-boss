@@ -35,12 +35,10 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.marketing.CampaignSendServices.find#Recipients" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{campaignSendId:campaignSendId, state:(state || null), skipReasonCode:(skipReasonCode || null), text:(text || null),
                     pageIndex:pageIndex, pageNoLimit:(pageNoLimit || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="readable" from="found?.recipientList != null"/>
         <if condition="readable">
             <service-call name="mantle.marketing.CampaignSendServices.get#Send" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{campaignSendId:campaignSendId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="send" from="detail?.send || {}"/>
         <set field="control" from="detail?.control || {}"/>

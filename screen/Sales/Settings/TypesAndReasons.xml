@@ -44,7 +44,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.configure &amp;&amp; organizationPartyId">
             <service-call name="mantle.sales.OpportunityServices.get#SalesSetup" out-map="setup" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y')}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="setupFound" from="!!setup?.organizationPartyId"/>
         <set field="typeList" from="(setup?.types || []).map(row =&gt; Object.assign({}, row, {kindText: 'Opportunity type'}))

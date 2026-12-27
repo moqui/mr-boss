@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="RuleFacility" transition="." map="facilityParams">
                     <field name="facilityId">
                         <default-field title="Facility">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'facilities', selected:ruleFacilityId}"/>
                             </drop-down>
@@ -453,7 +453,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="testProductId">
                                 <default-field title="Product">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="inventoryChoices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'products', selected:testProductId}"/>
                                     </drop-down>

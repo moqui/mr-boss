@@ -111,7 +111,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.RecruitingServices.get#Offer" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{employmentOfferId:(employmentOfferId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="offer" from="found?.offer || null"/>
         <set field="recordFound" from="!!offer"/>
         <script><![CDATA[

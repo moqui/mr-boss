@@ -93,7 +93,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StorePromotionServices.get#PromoCode" out-map="codeOut" transaction="force-new"
                     ignore-error="true" in-map="{promoCodeId:promoCodeId}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!codeOut?.code"/>
         <if condition="recordFound">
             <set field="code" from="codeOut.code"/>
@@ -101,7 +100,6 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="canEdit" from="!!codeOut.canEdit"/>
             <service-call name="mantle.product.StorePromotionServices.find#PromotionUses" out-map="usesOut" transaction="force-new"
                     ignore-error="true" in-map="{promoCodeId:promoCodeId, pageIndex:pageIndex, pageSize:pageSize}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="uses" from="usesOut?.uses || []"/>
             <set field="usesCount" from="usesOut?.usesCount || 0"/>
             <set field="usesPageIndex" from="usesOut?.usesPageIndex || 0"/>
@@ -131,10 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(code.promoCode)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "PromoCodeKey", style: "strong", text: code.promoCode})}]]></text>
-                            </render-mode>
+                            <status-chip id="PromoCodeKey" text="${code.promoCode}" look="filled" style="q-mr-sm text-mono"/>
                             <label text="${code.promotionText}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>

@@ -74,14 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (vis.isClient || !(vis.allProjects || Array.from(vis.visibleProjectIds || []).includes(rootWorkEffortId))) return
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings || {}
             estimateUnit = settings.WstEstimateUnit === 'points' ? 'points' : 'hours'
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const day = (value) => toMillis(value) == null ? '' : ec.l10n.format(String(toMillis(value)), 'yyyy-MM-dd')
             const short = (value) => toMillis(value) == null ? '' : ec.l10n.format(String(toMillis(value)), 'MMM d')
             const order = {WeInProgress: 0, WeApproved: 1, WeInPlanning: 1, WeComplete: 2, WeClosed: 2}
@@ -487,14 +480,7 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const sprint = access.sprint
             const project = access.project
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const day = (value) => toMillis(value) == null ? '' : ec.l10n.format(String(toMillis(value)), 'yyyy-MM-dd')
             const long = (value) => toMillis(value) == null ? '' : ec.l10n.format(String(toMillis(value)), 'MMM d, yyyy')
             const fmt = (value) => value == null ? '' : ec.l10n.format(Math.round(Number(String(value)) * 100) / 100, '#,##0.##')
@@ -609,14 +595,7 @@ along with this software (see the LICENSE.md file). If not, see
             const managed = new Set(Array.from(vis.managedProjectIds || []))
             const members = new Set(Array.from(vis.memberProjectIds || []))
             const projectsManager = ec.user.hasPermission('PROJECT_MANAGE')
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const day = (value) => toMillis(value) == null ? '' : ec.l10n.format(String(toMillis(value)), 'yyyy-MM-dd')
             const text = (value) => toMillis(value) == null ? '' : ec.l10n.format(String(toMillis(value)), 'MMM d, yyyy')
             const fmt = (value) => ec.l10n.format(Math.round(Number(value || 0) * 100) / 100, '#,##0.##')
@@ -726,7 +705,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const words = String(text || '').trim().toLowerCase()
             if (words) rows = rows.filter((row) => String(row.workEffortName || '').toLowerCase().includes(words) || String(row.workEffortId).toLowerCase().includes(words))
-            const toMillis = (value) => value == null || value === '' ? null : (typeof value === 'number' ? value : (/^-?\d+$/.test(String(value)) ? Number(String(value)) : Date.parse(String(value))))
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             if (dueFrom != null) rows = rows.filter((row) => toMillis(row.estimatedCompletionDate) != null && toMillis(row.estimatedCompletionDate) >= toMillis(dueFrom))
             if (dueThru != null) rows = rows.filter((row) => toMillis(row.estimatedCompletionDate) != null && toMillis(row.estimatedCompletionDate) < toMillis(dueThru))
             const today = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
@@ -939,7 +918,7 @@ along with this software (see the LICENSE.md file). If not, see
                 groupLabel: groupLabels[groupOf(row.purposeEnumId)]}))
             const keyNumber = (id) => { const match = /(\d+)$/.exec(String(id)); return match ? Number(match[1]) : 0 }
             rows.sort((left, right) => (isRelease ? groupOrder[left.group] - groupOrder[right.group] : 0) || keyNumber(left.workEffortId) - keyNumber(right.workEffortId))
-            const toMillis = (value) => value == null || value === '' ? null : (typeof value === 'number' ? value : (/^-?\d+$/.test(String(value)) ? Number(String(value)) : Date.parse(String(value))))
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const others = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', plan.rootWorkEffortId)
                     .condition('workEffortTypeEnumId', plan.workEffortTypeEnumId).condition('statusId', 'in', ['WeInPlanning', 'WeApproved', 'WeInProgress', 'WeOnHold'])
                     .condition('workEffortId', 'not-equals', workEffortId).list())
@@ -1352,14 +1331,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="timeline" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const dayOf = (value) => toMillis(value) == null ? null : ec.l10n.format(String(toMillis(value)), 'yyyy-MM-dd')
             const todayText = dayOf(ec.user.nowTimestamp)
             const theMode = ['items', 'plan', 'portfolio'].includes(mode) ? mode : 'items'

@@ -26,7 +26,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="customerFound">
             <service-call name="mantle.order.SalesQuoteServices.find#Quotes" out-map="accountQuotes" transaction="force-new" ignore-error="true"
                     in-map="{customerPartyId:customerPartyId, state:'all', pageSize:50}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="quoteRows" from="accountQuotes?.quoteList || []"/>
         <set field="quoteDetailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>

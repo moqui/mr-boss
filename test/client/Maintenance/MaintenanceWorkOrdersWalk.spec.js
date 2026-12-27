@@ -4,6 +4,8 @@
 // closes it. The rules (the lifecycle's gates, the threshold, time on assigned work in progress, the generic paths refused) are
 // mr-mantle's MaintenanceWorkOrders and MaintenanceManagedWork and mr-boss's MaintenanceWorkOrders; the "usable when" is the
 // acceptance MaintenanceCorrectiveWalk.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 let pages = {}
 const name = "Walk: Room 101 display flickers " + String(Date.now()).slice(-6)
 spec({
@@ -60,6 +62,7 @@ feature(
         expect() {
             const planner = pages["maint.planner"]
             planner.goto("/qapps/Maintenance/WorkOrders/NewWorkOrder?facilityId=BOSS_MNT_ROOM_101").status == 200
+            still(planner)
             waitForText(planner, "New work order")
             planner.getByLabel("What needs doing", {exact: true}).fill(name)
             planner.getByRole("button", {name: "Create work order", exact: true}).click()
@@ -77,6 +80,7 @@ feature(
 
             const tech = pages["maint.tech"]
             tech.goto(detail()).status == 200
+            still(tech)
             waitForText(tech, name)
             tech.getByRole("button", {name: "Start", exact: true}).first().click()
             tech.getByRole("dialog").getByRole("button", {name: "Start", exact: true}).click()
@@ -101,6 +105,7 @@ feature(
 
             const supervisor = pages["maint.supervisor"]
             supervisor.goto(detail()).status == 200
+            still(supervisor)
             waitForText(supervisor, name)
             supervisor.getByRole("button", {name: "Close", exact: true}).first().click()
             supervisor.getByRole("dialog").getByRole("button", {name: "Close", exact: true}).click()

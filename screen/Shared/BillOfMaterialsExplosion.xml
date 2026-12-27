@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="fullBlowThrough">
                 <default-field title="Requirements">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <option key="false" text="Stop at stocked subassemblies"/>
                         <option key="true" text="Full blow-through to leaves"/>
                     </drop-down>

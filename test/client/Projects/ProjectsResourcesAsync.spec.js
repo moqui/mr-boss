@@ -4,7 +4,7 @@ spec({
     server: false,
     timeout: 15,
     setupSpec() {
-        page = browser.newPage({viewport: {width: 1280, height: 900}})
+        page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
     }
 })
 
@@ -13,6 +13,7 @@ feature("staffing and people answers belong to the dialog that requested them; p
         page.setContent(`<!doctype html><html><head><link rel="stylesheet" href="/libs/quasar/quasar.prod.css"></head><body><div id="app"></div>
             <script src="/libs/vue/vue.global.prod.js"></script><script src="/libs/quasar/quasar.umd.prod.js"></script>
             <script src="/js/MoquiLib.js"></script><script src="/js/WebrootVue.qvt.js"></script><script>
+            [Quasar.QDialog, Quasar.QMenu, Quasar.QSelect].forEach(one => { one.props.transitionDuration.default = 0; });
             // settle: past every promise hop of a response (a macrotask), then Vue's update.
             window.settle = () => new Promise(resolve => setTimeout(resolve, 0)).then(() => Vue.nextTick());
             window.pending = []; window.calls = []; window.notices = [];
@@ -96,8 +97,10 @@ feature("staffing and people answers belong to the dialog that requested them; p
                 await settle()
                 return true
             }, values)
-        const submitted = () => {
+        // what was posted once the submit is through: for one refused, once its refusal shows
+        const submitted = refusal => {
             page.locator(".q-dialog button[type=submit]").click()
+            if (refusal) page.waitFor(text => document.querySelector(".q-dialog").textContent.includes(text), {arg: refusal})
             page.evaluate(async () => {
                 await settle()
                 await settle()
@@ -106,7 +109,7 @@ feature("staffing and people answers belong to the dialog that requested them; p
             return page.evaluate(() => posted.length)
         }
         setFields({partyId: "", allocFromDate: "2026-11-09", allocThruDate: "2026-11-15", amount: "8"})
-        assert.equal(submitted(), 0, "no person is refused")
+        assert.equal(submitted("Pick a person"), 0, "no person is refused")
         assert.ok(
             page
                 .locator(".q-dialog")
@@ -114,7 +117,7 @@ feature("staffing and people answers belong to the dialog that requested them; p
                 .includes("Pick a person")
         )
         setFields({placeholder: "Y"})
-        assert.equal(submitted(), 0, "a role to staff with neither role nor skill is refused")
+        assert.equal(submitted("Choose a role or skill"), 0, "a role to staff with neither role nor skill is refused")
         assert.ok(
             page
                 .locator(".q-dialog")

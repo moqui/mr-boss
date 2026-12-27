@@ -12,7 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- Manufacturing › Wall display (design-manufacturing §4 WallDisplay, its smallest form; mr-moqui plans/Big-Reviews1.md,
+<!-- Manufacturing › Wall display (design-manufacturing §4 WallDisplay, its smallest form; mr-moqui plans/archive/Big-Reviews1.md,
     Joins: the plant display): the floor's state for a plant display's screen, read only. The operations of the released,
     running and held work orders of the user's organizations, at one plant (facilityId, its lines with it) or at all of
     them, by state and work center: the work order, product and quantity, readiness and due date, and when it was read.

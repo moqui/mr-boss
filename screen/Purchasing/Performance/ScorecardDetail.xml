@@ -81,7 +81,6 @@ along with this software (see the LICENSE.md file). If not, see
                     pageIndex:pageIndex, pageSize:pageSize || 50}" transaction="force-new" ignore-error="true"/>
         <set field="answer" from="found?.answer || null"/>
         <set field="recordFound" from="!!answer?.scorecard"/>
-        <script>ec.message.clearErrors()</script>
         <set field="scorecard" from="answer?.scorecard || {}"/>
         <set field="measureRows" from="answer?.measureRows || []"/>
         <set field="evidenceRows" from="answer?.evidenceRows || []"/>

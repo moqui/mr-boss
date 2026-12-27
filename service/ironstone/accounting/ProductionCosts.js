@@ -13,9 +13,7 @@ const LIMIT = 200
 const kindTexts = {review: "Review requested", complete: ec.l10n.localize("Complete, not cost closed"), adjustment: ec.l10n.localize("Cost events after the close")}
 const kindColors = {review: "primary", complete: "warning", adjustment: "orange"}
 
-function statusText(statusId) {
-    return statusId ? policy.one("moqui.basic.StatusItem", {statusId})?.description || statusId : ""
-}
+const {statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // The runs of the organizations in scope that wait for the cost close, by kind: requested reviews first, then completed runs,
 // then closed runs with late events; each with its product, review, accounting date and exception counts.
 function queue(parameters) {

@@ -65,13 +65,11 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null), managerPartyId:(managerPartyId || null),
                         term:(term || null), asOfDate:(asOfDate || null), pageIndex:(pageIndex || 0), pageSize:(pageSize || null),
                         pageNoLimit:(pageNoLimit || null)}"/>
-            <script>ec.message.clearErrors()</script>
             <!-- the person whose reports are shown, and their own manager there for the way up -->
             <if condition="managerPartyId &amp;&amp; found?.nodes">
                 <service-call name="mantle.humanres.OrganizationServices.get#ReportingTree" out-map="focusFound" transaction="force-new"
                         ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null), partyId:managerPartyId,
                             asOfDate:(asOfDate || null)}"/>
-                <script>ec.message.clearErrors()</script>
             </if>
         </if>
         <set field="chartFound" from="!!found?.nodes"/>

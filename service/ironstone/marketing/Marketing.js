@@ -19,6 +19,7 @@ const segments = () => ec.resource.script("component://mr-mantle/service/mantle/
 const {checkedFind, checkedOne, find, one, denied} = lib
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
+const {organizationOptions, withSelected} = ec.resource.script("component://mr-boss/service/ironstone/shared/Choices.js")
 
 const rootLocation = "component://mr-boss/screen/Marketing.xml"
 const areaLocation = area => "component://mr-boss/screen/Marketing/" + area + ".xml"
@@ -178,21 +179,6 @@ function organizationName(partyId) {
 // The organizations of the scope: its list, or every internal organization when it is every one (null).
 const organizationIds = userScope => marketingAccess.organizationIds(userScope.mantle)
 const covers = (userScope, partyId) => marketingAccess.covers(userScope.mantle, partyId)
-// Organizations as options, by name, searched in the query ignoring case.
-function organizationOptions(partyIds, term, limit) {
-    if (!partyIds.length) return []
-    let query = find("mantle.party.Organization").condition("partyId", "in", partyIds).orderBy("^organizationName").limit(limit)
-    if (term) {
-        const factory = ec.entity.conditionFactory
-        query = query.condition(
-            factory.makeCondition(
-                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
-                "or"
-            )
-        )
-    }
-    return Array.from(query.list()).map(row => ({value: row.partyId, label: row.organizationName || row.partyId}))
-}
 
 // ===== shared context =====
 // The Marketing routes other screens link to (sharedLinks), by path under the root; each phase adds its screens.
@@ -663,11 +649,6 @@ function checkContacts(p) {
 // ===== choices =====
 // Each Marketing drop-down: its options for the user, searched in the query ignoring case, with the selected value's label when
 // it is in scope but not on the page. An unknown choice throws. Later phases add sources (campaigns, lists, segments, templates).
-function withSelected(options, selected, admits, label) {
-    if (selected && !options.some(option => option.value === selected) && admits(selected))
-        options.push({value: selected, label: label(selected)})
-    return options
-}
 const CAMPAIGN = "mantle.marketing.campaign.MarketingCampaign"
 const openCampaignStatuses = ["MKTG_CAMP_PLANNED", "MKTG_CAMP_APPROVED", "MKTG_CAMP_INPROGRESS"]
 // A text condition over fields, ignoring case, in the query.
@@ -1204,19 +1185,16 @@ const choiceSources = {
         if (!ids.length) return []
         const seen = new Set()
         const options = []
-        for (const row of Array.from(
-            find("mantle.marketing.campaign.MarketingVocabulary", {vocabularyKindEnumId: kind})
-                .condition("organizationPartyId", "in", ids)
-                .orderBy("sequenceNum")
-                .orderBy("label")
-                .limit(200)
-                .list()
-        )) {
-            if (!lib.active(row)) continue
-            const value = kind === "MvkTrackingCodeType" ? row.enumId : row.vocabularyCode
+        const valueField = kind === "MvkTrackingCodeType" ? "enumId" : "vocabularyCode"
+        // searched in the query, before its limit
+        let query = find("mantle.marketing.campaign.MarketingVocabulary", {vocabularyKindEnumId: kind})
+            .condition("organizationPartyId", "in", ids)
+            .condition(ec.entity.conditionFactory.makeConditionDate("fromDate", "thruDate", null))
+        if (term) query = query.condition(textCondition(["label", valueField], term))
+        for (const row of Array.from(query.orderBy("sequenceNum").orderBy("label").limit(200).list())) {
+            const value = row[valueField]
             if (!value || seen.has(value)) continue
             const label = (row.label || value) + (kind === "MvkTrackingCodeType" ? "" : " (" + value + ")")
-            if (term && !label.toLowerCase().includes(term.toLowerCase())) continue
             seen.add(value)
             options.push({value, label})
         }

@@ -326,14 +326,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="NewCarrierCode" transition="storeCarrierCode">
                         <field name="carrierPartyId">
                             <default-field title="Carrier">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="carrierOptions" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="shipmentBoxTypeId">
                             <default-field title="Box type">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="boxOptions" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>

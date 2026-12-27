@@ -81,7 +81,6 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="detail"
                     transaction="force-new"
                     ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="operatorMode" from="appRoot === 'Manufacturing' &amp;&amp; !!operatorMode"/>
         <set field="nextStep" from="detail?.operator?.next || null"/>
@@ -218,12 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
                             <container style="row items-center no-wrap">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${
-                                        WebUtilities.encodeHtml(qualityInspectionId)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "InspectionKey",
-                                        style: "strong", text: qualityInspectionId})}]]></text>
-                                </render-mode>
+                                <status-chip id="InspectionKey" text="${qualityInspectionId}" look="filled" style="q-mr-sm text-mono"/>
                                 <label text="${inspection.productName}${inspection.lotNumber ? ' · lot ' +
                                         inspection.lotNumber : ''}" type="h5"/>
                             </container>
@@ -338,7 +332,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="dispositionEnumId">
                                         <default-field title="Disposition">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="inspectionChoices"
                                                         parameter-map="{choice:'dispositions'}" server-search="false"/>
                                             </drop-down>

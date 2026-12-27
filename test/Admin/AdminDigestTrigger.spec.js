@@ -1,4 +1,4 @@
-// The demo's seeded trigger (data/demo/90AgentDigest.xml; mr-moqui plans/Big-Reviews1.md B-15): a weekly digest an
+// The demo's seeded trigger (data/demo/90AgentDigest.xml; mr-moqui plans/archive/Big-Reviews1.md B-15): a weekly digest an
 // administrator copies, which can do nothing by itself. It is paused with no job made for it, a firing of it is skipped, it
 // runs as the administrator and not as anyone else, and its agent reads only: no write of any tool is offered to it, so
 // what needs doing is a proposal in its digest for a person to act on.

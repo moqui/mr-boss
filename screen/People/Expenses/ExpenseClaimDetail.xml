@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     the purpose, the employer, project and total, the stage); ClaimHeader (purpose, project, day) while it is a draft or returned;
     ClaimItems: each expense with its type, day, amount, the tax included, merchant and receipt (a photo, PDF or text file, opened
     from here: inline only a photo, PDF or text file by its name), Add expense and each line's Edit and Remove while the claim is changeable, and "Read receipt", which proposes the
-    day, amount, merchant, tax and description from the receipt's text (AiTaskServices.run#Extract through read#Receipt) into the
+    day, amount, merchant, tax and description from the receipt's text or its photo (AiTaskServices.run#Extract through read#Receipt) into the
     line's form to review before it is saved (the proposal kept in the session for the next render, never in the page's address); a line from mail or chat is marked to review. SubmitOrDecide: Submit (the claimant or
     HR, the primary while it is changeable; lines without a receipt are counted), Approve (the primary for an approver of the step
     waiting), Return for correction and Refuse with a reason, Withdraw (the claimant or who made it, while it waits) and Cancel (a draft
@@ -135,12 +135,10 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.ExpenseServices.get#Claim" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{invoiceId:(invoiceId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="claim" from="found?.claim || null"/>
         <set field="recordFound" from="!!claim"/>
         <service-call name="mantle.humanres.ExpenseServices.get#ClaimOptions" out-map="options" transaction="force-new" ignore-error="true"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             // a receipt's proposal Read receipt kept for this claim, read once
             let proposal = null
             try {
@@ -203,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="ClaimRecord" condition="recordFound">
             <widgets>
+                <context record-entity="mantle.humanres.expense.ExpenseClaim" record-id="${claim.invoiceId}" title="Claim ${claim.invoiceId}"/>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
@@ -284,11 +283,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Claim"/>
                             <box-body>
                                 <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
-                                <form-single name="ClaimHeader" transition="saveHeader" map="headerValues">
+                                <form-single name="ClaimHeader" transition="saveHeader" map="headerValues" co-edit="mantle.humanres.expense.ExpenseClaim">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
                                     <field name="revision"><default-field><hidden/></default-field></field>
                                     <field name="purpose"><default-field title="Purpose"><text-line size="50"/></default-field></field>
-                                    <field name="workEffortId">
+                                    <field name="workEffortId" co-edit="false">
                                         <conditional-field condition="projectOptions.length" title="Project">
                                             <drop-down allow-empty="true"><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down>
                                         </conditional-field>
@@ -391,11 +390,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <container-dialog id="ReadReceipt_${invoiceItemSeqId}" button-text="Read receipt" icon="sym_o_document_scanner"
                                                     width="560" title="Read the receipt">
-                                                <label type="p" text="The receipt's text (a PDF's or a text file's, or what you type here) proposes the expense's values, for you to check before you save."/>
+                                                <label type="p" text="The receipt file, or what you type here, proposes the expense's values, for you to check before you save. A photo is read by the model set up for documents."/>
                                                 <form-single name="ReadReceipt_${invoiceItemSeqId}" transition="readReceipt">
                                                     <field name="invoiceId" from="claim.invoiceId"><default-field><hidden/></default-field></field>
                                                     <field name="invoiceItemSeqId" from="invoiceItemSeqId"><default-field><hidden/></default-field></field>
-                                                    <field name="receiptText"><default-field title="Receipt text" tooltip="Empty: the receipt file's text"><text-area rows="5"/></default-field></field>
+                                                    <field name="receiptText"><default-field title="Receipt text" tooltip="Empty: the receipt file is read"><text-area rows="5"/></default-field></field>
                                                     <field name="submitButton"><default-field title="Read receipt"><submit/></default-field></field>
                                                 </form-single>
                                             </container-dialog>

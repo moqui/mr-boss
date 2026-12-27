@@ -82,7 +82,6 @@ along with this software (see the LICENSE.md file). If not, see
                     statusCategoryEnumId:statusCategoryEnumId, bandEnumId:bandEnumId, customerPartyId:customerPartyId,
                     assigneePartyId:assigneePartyId, requestTypeEnumId:requestTypeEnumId, recordTagDefinitionId:recordTagDefinitionId,
                     pageIndex:pageIndex, pageSize:pageSize, customFind:customFind}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="cases" from="found?.cases || []"/>
         <set field="casesCount" from="found?.casesCount"/>
         <set field="casesPageIndex" from="found?.casesPageIndex"/>
@@ -98,7 +97,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.caseEdit">
             <service-call name="ironstone.customerservice.ChannelServices.find#HeldRequests" out-map="heldOut" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, countOnly:true}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="heldCount" from="Number(heldOut?.heldCount || 0)"/>
         </if>
         <!-- the board's columns and the row's moves: the default workflow's statuses in order, draft left out -->

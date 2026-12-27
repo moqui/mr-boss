@@ -673,7 +673,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.agent.AgentScreenDomain screenPath="/apps/Sales" domain="sales"/>
     <moqui.agent.AgentScreenDomain screenPath="/apps/CustomerService" domain="sales"/>
 
-    <!-- Assist's order and contact tools (mr-moqui plans/Big-Reviews1.md B-4; here, after every group they name is made): the
+    <!-- Assist's order and contact tools (mr-moqui plans/archive/Big-Reviews1.md B-4; here, after every group they name is made): the
         services Mantle's approve-placed-order and contact-info skills name, for the Assistant alone (no MCP), each a write the user approves on its card before it runs
         (AgclWrite: no seeded agent's policy runs one unattended). A tool runs as the user outside the apps' screens, so the groups
         that do this work on those screens are granted the services, with their screens' filters; each service checks its own

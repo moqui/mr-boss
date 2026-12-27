@@ -287,7 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="quantityUomId">
                                 <default-field title="Unit" tooltip="The quantities are converted to the stock unit">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="receiptChoices" min-length="0"
                                                 parameter-map="{choice:'units', productId:line.productId,
                                                     defaultUnitId:line.defaultUnitId}" server-search="false"/>
@@ -544,7 +544,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="adHocFacilityId">
                             <default-field title="Facility">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'facilities', selected:adHocFacilityId}"/>
                                 </drop-down>
@@ -552,7 +552,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="adHocProductId">
                             <default-field title="Product">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="receiptChoices" server-search="true" min-length="0"
                                             parameter-map="{choice:'products'}"/>
                                 </drop-down>

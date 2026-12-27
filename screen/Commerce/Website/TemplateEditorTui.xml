@@ -52,12 +52,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="commerce.capabilities"/>
         <service-call name="mantle.public.ThemeServices.get#ThemeDraft" out-map="draft" transaction="force-new" ignore-error="true"
                 in-map="{themeId:themeId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!draft?.theme"/>
         <if condition="recordFound &amp;&amp; path &amp;&amp; can.themeCode">
             <service-call name="mantle.public.ThemeServices.get#ThemeFile" out-map="file" transaction="force-new" ignore-error="true"
                     in-map="{themeId:themeId, path:path}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="fileRows" from="(draft?.files || []).map((f) =&gt; ({path: f.path}))"/>
         <set field="fileValues" from="{themeId:themeId, path:path}"/>
@@ -122,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                 <field name="operation">
                                     <default-field title="Change">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="add" text="Add a file"/>
                                             <option key="rename" text="Rename the file"/>
                                             <option key="remove" text="Remove the file"/>

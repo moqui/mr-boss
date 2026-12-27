@@ -46,17 +46,14 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="sendCheck" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, recordType:'send', recordId:campaignSendId}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="sendCheck?.recordId">
             <service-call name="mantle.marketing.CampaignSendServices.get#Send" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{campaignSendId:campaignSendId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.send"/>
         <if condition="recordFound">
             <service-call name="mantle.marketing.CampaignSendServices.preview#Send" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{campaignSendId:campaignSendId, prepared:!!detail.prepared?.current}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="send" from="detail?.send || {}"/>
         <set field="can" from="detail?.capabilities || {}"/>
@@ -220,7 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Edit ${send.sendName}" width="640" condition="can.canEdit">
                                     <label text="A change of the topic or sender ends an approval." type="p" style="m-muted"/>
                                     <!-- hemp: mr-boss:outline/SendRecord#euj90 -->
-                                    <form-single name="EditSend" transition="storeSend" map="headerValues">
+                                    <form-single name="EditSend" transition="storeSend" map="headerValues" co-edit="mantle.marketing.campaign.CampaignSend">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="sendName"><default-field title="Name"><text-line size="40"/></default-field></field>

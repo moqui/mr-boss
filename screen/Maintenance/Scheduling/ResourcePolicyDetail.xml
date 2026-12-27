@@ -34,7 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="assetId || facilityId">
             <service-call name="mantle.work.ResourceBookingServices.get#ResourceBookingPolicy" out-map="policyRead"
                     transaction="force-new" ignore-error="true" in-map="resourceKey"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!policyRead?.resourceName"/>
         <if condition="recordFound">
@@ -54,12 +53,10 @@ along with this software (see the LICENSE.md file). If not, see
                         transaction="force-new" ignore-error="true"
                         in-map="Object.assign({}, resourceKey, {bookable:policy.bookable, approvalModeEnumId:policy.approvalModeEnumId,
                             bookingHorizonDays:policy.bookingHorizonDays, maximumDurationMinutes:policy.maximumDurationMinutes})"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="impactList" from="impact?.impactList || []"/>
             </if>
             <service-call name="mantle.work.ResourceBookingServices.get#ResourceAvailability" out-map="availability"
                     transaction="force-new" ignore-error="true" in-map="resourceKey"/>
-            <script>ec.message.clearErrors()</script>
             <set field="scheduleRows" from="availability?.intervalList || []"/>
             <set field="schedulePolicyText" from="null"/>
             <set field="scheduleResource" from="resourceKey"/>

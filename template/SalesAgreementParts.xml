@@ -21,7 +21,6 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <service-call name="mantle.party.SalesAgreementServices.find#SalesAgreements" out-map="orderAgreements" transaction="force-new"
                         ignore-error="true" in-map="{orderId:orderId, state:'all', pageSize:20}"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="orderAgreementRows" from="orderAgreements?.agreementList || []"/>
                 <set field="agreementDetailPath" from="sharedLinks['Agreements/AgreementDetail'] || null"/>
             </actions>

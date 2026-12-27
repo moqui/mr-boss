@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-single name="NewAgreement" transition="createSalesAgreement" map="newAgreementDefaults">
                                 <field name="organizationPartyId">
                                     <default-field title="Selling organization">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'organizations', selected:organizationPartyId}"/>
                                         </drop-down>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="description"><default-field title="Name"><text-line/></default-field></field>
                                 <field name="agreementTypeEnumId">
                                     <default-field title="Type">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="AgrSales" text="Sales"/>
                                             <option key="AgrProduct" text="Product"/>
                                         </drop-down>

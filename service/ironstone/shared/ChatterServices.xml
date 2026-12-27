@@ -322,9 +322,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="search" noun="Users">
         <description>The people of the @ mention list, the To of an internal message, the followers to add and the assignee
-            drop-down: active user accounts with a party whose name or username has the term, as {id (the userId), value (the
-            same), label, partyId}. Only the people the user may reach, as the framework's people search: a user the apps'
-            chat-target providers refuse (IronStone's: the users of parties the user may see, Comms.xml) is left out, as one that
+            drop-down: active user accounts with a party whose name or username has the term, or whose partyId it is, as {id
+            (the userId), value (the same), label, partyId}. Only the people the user may reach, as the framework's people search:
+            a user the apps' chat-target providers refuse (IronStone's: the users of parties the user may see, Comms.xml) is left out, as one that
             does not exist (org.moqui.chat.ChatServices get#RefusedUsers; SEC-COM-01). A project's client contact may be found,
             as Projects mentions them.</description>
         <in-parameters>
@@ -333,14 +333,14 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="userList" type="List"/></out-parameters>
         <actions>
-            <!-- the term as text: its % and _ are not wildcards -->
-            <set field="termText" from="String(term || '').trim().replace(/[\\%_]/g, '\\$&amp;')"/>
+            <set field="termText" from="String(term || '').trim()"/>
             <set field="pageLimit" from="Math.min(Math.max(Number(limit) || 10, 1), 50)"/>
             <!-- more than a page, so the people left out below seldom leave it short -->
             <entity-find entity-name="moqui.security.UserAccount" list="accountList" limit="${Math.min(pageLimit * 3, 150)}">
                 <econditions combine="or">
-                    <econdition field-name="username" operator="like" value="%${termText}%" ignore-case="true"/>
-                    <econdition field-name="userFullName" operator="like" value="%${termText}%" ignore-case="true"/>
+                    <econdition field-name="username" operator="contains" value="${termText}" ignore-case="true"/>
+                    <econdition field-name="userFullName" operator="contains" value="${termText}" ignore-case="true"/>
+                    <econdition field-name="partyId" from="String(term || '').trim()"/>
                 </econditions>
                 <econdition field-name="partyId" operator="is-not-null"/>
                 <econdition field-name="disabled" operator="not-equals" value="Y" or-null="true"/>
@@ -487,15 +487,7 @@ along with this software (see the LICENSE.md file). If not, see
                 canSchedule = ec.artifactExecution.isPermitted('mantle.work.effort.WorkEffort', 'AT_ENTITY', 'create')
                 mayUpdate = !!ec.service.sync().name('ironstone.shared.ChatterServices.check#MayChangeRecord').parameters({info: info, recordId: recordId}).call()?.mayChange
 
-                const toMillis = (value) => {
-                    if (value == null || value === '') return null
-                    if (typeof value === 'number') return value
-                    if (value instanceof Date) return value.getTime()
-                    const text = String(value)
-                    if (/^-?\d+$/.test(text)) return Number(text)
-                    const parsed = Date.parse(text)
-                    return Number.isNaN(parsed) ? null : parsed
-                }
+                const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const nowMillis = toMillis(ec.user.nowTimestamp)
                 const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
                 const today = fmt(nowMillis, 'yyyy-MM-dd')
@@ -748,15 +740,7 @@ along with this software (see the LICENSE.md file). If not, see
                     content: 'files', attachments: 'attachments', reactions: 'reactions', authors: 'authors', chatRoom: 'chat messages', TimeEntryTimeline: 'time', WorkItemCommitTimeline: 'commits'}
                 failedSources = Array.from(out.failedSources || []).map((name) => L(sourceLabels[name] || name))
 
-                const toMillis = (value) => {
-                    if (value == null || value === '') return null
-                    if (typeof value === 'number') return value
-                    if (value instanceof Date) return value.getTime()
-                    const text = String(value)
-                    if (/^-?\d+$/.test(text)) return Number(text)
-                    const parsed = Date.parse(text)
-                    return Number.isNaN(parsed) ? null : parsed
-                }
+                const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const nowMillis = toMillis(ec.user.nowTimestamp)
                 const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
                 const today = fmt(nowMillis, 'yyyy-MM-dd')

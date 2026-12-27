@@ -37,13 +37,19 @@ const statusColors = {
     ReturnCompleted: "positive",
     ReturnCancelled: "grey-8"
 }
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
 const sumOf = (list, field) => list.reduce((total, row) => total + number(row[field]), 0)
 const financeReader = can => !!(can.financialRead || can.payableRead)
 const money = (value, currencyUomId) => ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId)
+// what credits of a return came to: each as it was billed, else its quantity at its price, rounded to the currency
+const creditTotal = (billings, currencyUomId) =>
+    billings.reduce(
+        (total, row) =>
+            total.add(row.partAmount ?? lib.money(toDecimal(row.quantity ?? 0).multiply(row.amount ?? 0), currencyUomId)),
+        toDecimal(0)
+    )
 const internalIds = () => rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
 function namesOf(entity, field, nameField, values) {
     const wanted = unique(values)
@@ -65,11 +71,12 @@ function buyersFor(userScope, organizationPartyId) {
 // ===== progress =====
 // Each return's items with what was authorized, sent back (issued to its sources), credited (billing links of credits not
 // cancelled, with their amount) and replaced, and its shipments and replacement orders, read together.
-function progressOf(returnIds) {
+function progressOf(headers) {
+    const returnIds = headers.map(header => header.returnId)
     const progress = new Map(
         returnIds.map(id => [
             id,
-            {items: [], sent: 0, credited: 0, creditAmount: 0, replaced: 0, orderIds: new Set(), shipments: [], replacements: []}
+            {items: [], sent: 0, credited: 0, creditAmount: toDecimal(0), replaced: 0, orderIds: new Set(), shipments: [], replacements: []}
         ])
     )
     if (!returnIds.length) return progress
@@ -97,8 +104,11 @@ function progressOf(returnIds) {
             : []
     )
     const standing = billings.filter(row => !cancelled.has(row.invoiceId))
-    for (const billing of standing)
-        progress.get(billing.returnId).creditAmount += number(billing.quantity) * number(billing.amount)
+    const currencyOf = new Map(headers.map(header => [header.returnId, header.currencyUomId]))
+    for (const billing of standing) {
+        const row = progress.get(billing.returnId)
+        row.creditAmount = row.creditAmount.add(creditTotal([billing], currencyOf.get(billing.returnId)))
+    }
     // a credit is in the order line's unit, a return in stock units
     const creditedOf = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js").creditedOf(items, standing)
     for (const item of items) progress.get(item.returnId).credited += number(creditedOf(item))
@@ -197,7 +207,7 @@ function findSupplierReturns(p) {
         noLimitCap: purchasing.exportCap
     })
     const headers = Array.from(paged.rows)
-    const progress = progressOf(headers.map(row => row.returnId))
+    const progress = progressOf(headers)
     const parties = lib.partyNames(headers.flatMap(row => [row.vendorPartyId, row.customerPartyId]))
     const statuses = statusNames(
         headers
@@ -290,7 +300,7 @@ function returnDetail(p) {
     const record = purchasing.recordOf(userScope, "supplierReturn", p.returnId)
     const can = userScope.capabilities
     const header = one(HEADER, {returnId: record.recordId})
-    const progress = progressOf([header.returnId]).get(header.returnId)
+    const progress = progressOf([header]).get(header.returnId)
     const items = progress.items.sort((a, b) => String(a.returnItemSeqId).localeCompare(String(b.returnItemSeqId)))
     const parties = lib.partyNames([header.vendorPartyId, header.customerPartyId])
     const facility = header.facilityId ? one("mantle.facility.Facility", {facilityId: header.facilityId}) : null
@@ -353,7 +363,7 @@ function returnDetail(p) {
         )
         const myBillings = billings.filter(row => parentOf.get(row.returnItemSeqId) === item.returnItemSeqId)
         const credited = number(creditedOf(item))
-        const creditAmount = myBillings.reduce((total, row) => total + number(row.quantity) * number(row.amount), 0)
+        const creditAmount = creditTotal(myBillings, header.currencyUomId)
         const asset = assets.get(item.assetId || receipts.get(item.assetReceiptId))
         const open = Math.max(0, number(item.returnQuantity) - credited - number(item.replacedQuantity))
         const planned = previewItems.get(item.returnItemSeqId)

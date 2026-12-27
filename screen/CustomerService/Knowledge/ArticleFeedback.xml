@@ -73,7 +73,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{appRoot:appRoot, wikiSpaceId:wikiSpaceId, wikiPageId:wikiPageId, helpful:helpful,
                     statusId:(statusId ?? 'AfbSubmitted'), fromDate:submittedRange.from, thruDate:submittedRange.thru,
                     pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="feedbackFound" from="!!found?.feedbackList"/>
         <set field="feedbackList" from="found?.feedbackList || []"/>
         <set field="feedbackListCount" from="found?.feedbackListCount"/>

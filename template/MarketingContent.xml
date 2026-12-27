@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="marketingCampaignId">
                         <conditional-field condition="linkContentValues.campaignFixed"><hidden/></conditional-field>
                         <default-field title="Campaign">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'campaigns', selected:marketingCampaignId}"/>
                             </drop-down>
@@ -109,7 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="contentKindEnumId">
                         <conditional-field condition="linkContentValues.kindFixed"><hidden/></conditional-field>
                         <default-field title="Kind">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <option key="CckBlogPost" text="Blog post"/>
                                 <option key="CckSitePage" text="Landing page"/>
                                 <option key="CckWikiPage" text="Wiki page"/>
@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="sourceId">
                         <conditional-field condition="linkContentValues.sourceFixed"><hidden/></conditional-field>
                         <default-field title="Content">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <dynamic-options transition="choices" server-search="true" min-length="0" depends-optional="true"
                                         parameter-map="{choice:'contentSources', selected:sourceId}">
                                     <depends-on field="contentKindEnumId"/>
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="campaignContentId"><default-field><hidden/></default-field></field>
                     <field name="contactListId">
                         <default-field title="Topic" tooltip="The Marketing list whose consenting members receive it">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'lists', organizationPartyId:contentSendValues.organizationPartyId, selected:contactListId}"/>
                             </drop-down>

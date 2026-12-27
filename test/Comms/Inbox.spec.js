@@ -509,6 +509,31 @@ feature("the palette's Messages group finds threads and mailboxes, and MessageDe
     },
 })
 
+feature("mail the system sent, of no account, is a system administrator's to read and send again", {
+    when() {
+        const emailMessageId = "BOSS_TEST_SYSTEM_MAIL"
+        sys(() => call("store#moqui.basic.email.EmailMessage", { emailMessageId, statusId: "ES_SENT", emailTypeEnumId: "EMT_SCREEN_RENDER",
+            subject: "Statement of the system", toAddresses: "someone@example.test", body: "Hello" }))
+        const read = (username) => {
+            login(username)
+            ec.message.pushErrors()
+            try {
+                const { detail } = sys(() => ec.service.sync().name("ironstone.comms.InboxServices.get#MessageDetail").parameters({ emailMessageId }).call()) || {}
+                return { errors: ec.message.hasError() ? ec.message.getErrorsString() : "", subject: detail?.subject || null, canResend: !!detail?.canResend }
+            } finally { ec.message.clearErrors(); ec.message.popErrors(); login("john.doe") }
+        }
+        try {
+            return { administrator: read("john.doe"), other: read("joe.developer") }
+        } finally {
+            sys(() => ec.entity.find("moqui.basic.email.EmailMessage").condition("emailMessageId", emailMessageId).deleteAll())
+        }
+    },
+    then({ administrator, other }) {
+        administrator == { errors: "", subject: "Statement of the system", canResend: true }
+        other.errors.includes("not found") && other.subject == null && !other.canResend
+    },
+})
+
 feature("a message downloads as an .eml file, with its files", {
     requires: ["imap"],
     when() {

@@ -24,7 +24,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.work.MaintenancePlanServices.find#MaintenanceOccurrences" out-map="history" transaction="force-new"
                     ignore-error="true" in-map="{maintenanceScheduleId:maintenanceScheduleId, pageSize:1}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="workList" from="history?.workList || []"/>
     </actions>

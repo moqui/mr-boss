@@ -78,7 +78,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="commerce.capabilities"/>
         <service-call name="mantle.public.ThemeServices.get#ThemeDraft" out-map="draft" transaction="force-new" ignore-error="true"
                 in-map="{themeId:themeId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!draft?.theme"/>
         <if condition="recordFound">
             <service-call name="mantle.public.ThemeServices.get#ThemeComposition" out-map="composition" transaction="force-new"
@@ -93,7 +92,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.public.ThemeServices.get#ThemeDraft" out-map="draft" transaction="force-new" ignore-error="true"
                         in-map="{themeId:themeId}"/>
             </if>
-            <script>ec.message.clearErrors()</script>
             <set field="theme" from="Object.assign({}, draft.theme, {description: composition?.theme?.description || ''})"/>
             <set field="validation" from="draft.validation"/>
             <set field="validationText" from="!validation.validationHash ? 'Not validated' : !validation.current ? 'Changed since validation'
@@ -132,10 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm">${WebUtilities.encodeHtml(storeName)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "ThemeStore", style: "strong", text: storeName})}]]></text>
-                            </render-mode>
+                            <status-chip id="ThemeStore" text="${storeName}" look="filled" style="q-mr-sm"/>
                             <label text="${theme.name}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>

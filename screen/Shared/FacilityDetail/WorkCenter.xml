@@ -532,7 +532,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="capacityBasisEnumId">
                                 <default-field title="Basis">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'capacityBases', selected:capacityBasisEnumId}"/>
                                     </drop-down>
@@ -706,7 +706,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="componentTypeEnumId">
                                 <default-field title="Component">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'rateComponents', selected:componentTypeEnumId}"/>
                                     </drop-down>
@@ -719,7 +719,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="priceUomId">
                                 <default-field title="Currency">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'currencies', selected:priceUomId}"/>
                                     </drop-down>
@@ -811,7 +811,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="alternateFacilityId">
                                 <default-field title="Alternate">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'workCenters', selected:alternateFacilityId}"/>
                                     </drop-down>

@@ -49,11 +49,9 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="campaignCheck" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, recordType:'campaign', recordId:marketingCampaignId}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="campaignCheck?.recordId">
             <service-call name="mantle.marketing.CampaignServices.get#Campaign" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{marketingCampaignId:marketingCampaignId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.campaign"/>
         <set field="campaign" from="detail?.campaign || {}"/>
@@ -88,7 +86,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound &amp;&amp; marketing.capabilities.sendRead">
             <service-call name="mantle.marketing.CampaignSendServices.find#Sends" out-map="sendsFound" transaction="force-new" ignore-error="true"
                     in-map="{marketingCampaignId:marketingCampaignId, statusId:'all', pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="campaignSendList" from="sendsFound?.sendList || []"/>
         <set field="sendDetailPath" from="sharedLinks['Sends/SendDetail'] || null"/>
@@ -98,7 +95,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound &amp;&amp; marketing.capabilities.automationRead">
             <service-call name="mantle.marketing.AutomationServices.find#Automations" out-map="automationsFound" transaction="force-new" ignore-error="true"
                     in-map="{marketingCampaignId:marketingCampaignId, statusId:'all', pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="campaignAutomationList" from="automationsFound?.automationList || []"/>
         <set field="automationDetailPath" from="sharedLinks['Automations/AutomationDetail'] || null"/>
@@ -108,7 +104,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.marketing.MarketingFormServices.get#LeadHandoffs" out-map="handoffsFound" transaction="force-new" ignore-error="true"
                     in-map="{marketingCampaignId:marketingCampaignId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="leadHandoffs" from="handoffsFound?.handoffs || null"/>
         <set field="leadRulesPath" from="marketing.capabilities.leadRules ? (sharedLinks['Leads/LeadRules'] || null) : null"/>
@@ -116,7 +111,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.marketing.MarketingContentServices.find#CampaignContent" out-map="contentFound" transaction="force-new"
                     ignore-error="true" in-map="{marketingCampaignId:marketingCampaignId, pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="campaignContentList" from="contentFound?.contents || []"/>
         <set field="contentDetailPath" from="sharedLinks['Content/ContentDetail'] || null"/>
@@ -126,7 +120,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.marketing.TrackingServices.find#TrackingLinks" out-map="linksFound" transaction="force-new"
                     ignore-error="true" in-map="{marketingCampaignId:marketingCampaignId, pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="campaignLinkList" from="linksFound?.trackingLinkList || []"/>
         <set field="linkDetailPath" from="sharedLinks['Content/TrackingLinkDetail'] || null"/>
@@ -135,7 +128,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.work.EventRegistrationServices.find#Events" out-map="eventsFound" transaction="force-new"
                     ignore-error="true" in-map="{marketingCampaignId:marketingCampaignId, pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="campaignEventList" from="eventsFound?.eventList || []"/>
         <set field="eventPath" from="marketing.capabilities.eventSetupRead ? sharedLinks['Events/RegistrationSetup'] : sharedLinks['Events/EventDetail']"/>
@@ -145,7 +137,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound &amp;&amp; marketing.capabilities.reportRead &amp;&amp; (!campaign.fromDate || campaign.fromDate &lt; ec.user.nowTimestamp)">
             <service-call name="mantle.marketing.MarketingReportServices.get#CampaignPerformance" out-map="resultsFound" transaction="force-new"
                     ignore-error="true" in-map="{marketingCampaignId:marketingCampaignId, includeChildren:'true', fromDate:(campaign.fromDate || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="campaignResults" from="(resultsFound?.campaignRows || [])[0] || null"/>
         <set field="performancePath" from="marketing.capabilities.reports ? (sharedLinks['Reports/CampaignPerformance'] || null) : null"/>
@@ -348,7 +339,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="action" from="'add'"><default-field><hidden/></default-field></field>
                                 <field name="roleTypeId">
                                     <default-field title="Role">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="MarketingCampaignManager" text="Manager"/>
                                             <option key="MarketingCampaignContributor" text="Contributor"/>
                                         </drop-down>
@@ -356,7 +347,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="partyId">
                                     <default-field title="Person">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'people', organizationPartyId:campaign.organizationPartyId}"/>
                                         </drop-down>
@@ -374,7 +365,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="roleTypeId" from="'MarketingOrganization'"><default-field><hidden/></default-field></field>
                                 <field name="partyId">
                                     <default-field title="Organization">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'organizations', selected:campaign.organizationPartyId}"/>
                                         </drop-down>
@@ -766,7 +757,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="associationKindEnumId"><default-field><hidden/></default-field></field>
                                 <field name="sourceId">
                                     <default-field title="Promotion">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'promotions', organizationPartyId:campaign.organizationPartyId}"/>
                                         </drop-down>
@@ -823,7 +814,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="purpose"><default-field><hidden/></default-field></field>
                                 <field name="sourceId">
                                     <default-field title="Event">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'registrationEvents', organizationPartyId:campaign.organizationPartyId}"/>
                                         </drop-down>

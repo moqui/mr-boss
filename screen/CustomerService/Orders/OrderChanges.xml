@@ -45,7 +45,6 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true"
                     in-map="{orderId:(orderId || null), customerPartyId:(customerPartyId || null), state:(state || null),
                         fromDate:askedRange.from, thruDate:askedRange.thru, pageIndex:pageIndex, pageSize:pageSize}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="changeList" from="found?.changeList || []"/>
         <set field="changeListCount" from="found?.changeListCount"/>

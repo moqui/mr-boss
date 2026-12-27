@@ -48,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.work.MaintenanceExecutionServices.get#MaintenanceMaterials" out-map="parts"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="plannedList" from="parts?.plannedList || []"/>
         <set field="suggestedList" from="parts?.suggestedList || []"/>

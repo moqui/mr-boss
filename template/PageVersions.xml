@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The versions of a Knowledge page or a note in the terminal (KnowledgeTui, NotesTui): its history, what a version changed, Restore
+    and Publish, and the page's tags and pin. The screen includes the transitions it needs by name, and the sections with these in its
+    context: ownUrl (itself, where it is mounted), editAt (the page: wikiPageId, wikiSpaceId, pagePath, workEffortId), containerId (the
+    container it is in, which loads again after a save) and, for PageCompare, pageChange (KnowledgeServices.get#PageCompare). A dialog of the
+    terminal does not scroll, so the history is on the screen, and a change is in the terminal's text component, which scrolls. On 24
+    lines there is room for it and four lines of buttons: notes, which may be long, stay on the screen, so that nothing pushes the
+    change out of the dialog. -->
+<!-- hemp: mr-boss:outline/KnowledgePages mr-boss:outline/Notes -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-include="false">
+    <!-- each answers JSON, with its message: a terminal whose link gets an empty answer asks for the transition as a screen -->
+    <transition name="restoreVersion" method="post">
+        <service-call name="ironstone.commons.KnowledgeServices.restore#Version" in-map="{wikiPageId:(wikiPageId || ''), versionName:(versionName || '')}"/>
+        <actions><script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.l10n.localize('Restored as the newest version')}]})</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="publishVersion" method="post">
+        <service-call name="ironstone.commons.KnowledgeServices.publish#Version" in-map="{wikiPageId:(wikiPageId || ''), versionName:(versionName || '')}"/>
+        <actions><script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.l10n.localize('Published')}]})</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="setTags" method="post">
+        <service-call name="ironstone.commons.KnowledgeServices.set#PageTags" in-map="{wikiPageId:(wikiPageId || ''), tags:(tags || '')}" out-map="tagsOut"/>
+        <actions><script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {tagList: tagsOut.tagList})</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="setPinned" method="post">
+        <service-call name="ironstone.commons.KnowledgeServices.set#PagePinned" in-map="{wikiPageId:(wikiPageId || ''), pinned:(String(pinned) === 'true')}" out-map="pinOut"/>
+        <actions><script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {pinned: pinOut.pinned})</script></actions>
+        <default-response type="none"/>
+    </transition>
+
+    <widgets>
+        <section name="PageHistory">
+            <actions><script><![CDATA[
+                const found = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#History').parameters({wikiPageId: editAt.wikiPageId || null,
+                    wikiSpaceId: editAt.wikiSpaceId || null, pagePath: editAt.pagePath || ''}).call() || {}
+                const versions = Array.from(found.versionList || [])
+                moreVersions = versions.length > 100
+                versionList = versions.slice(0, 100).map((version) => Object.assign({}, version, {stateText: [version.isCurrent ? ec.l10n.localize('current') : '',
+                    version.isPublished ? ec.l10n.localize('published') : ''].filter((part) => part).join(', ')}))
+            ]]></script></actions>
+            <widgets>
+                <container-box><box-header title="History"/><box-body-nopad>
+                    <form-list name="PageVersionList" list="versionList" skip-form="true" paginate="false">
+                        <field name="shortName"><default-field title="Version"><display/></default-field></field>
+                        <field name="change"><default-field title="">
+                            <dynamic-dialog id="PageCompareDialog" button-text="See the change" transition="${ownUrl}" width="900" title="See the change"
+                                    parameter-map="Object.assign({}, editAt, {edit:'compare', toVersionName:versionName})"/>
+                        </default-field></field>
+                        <field name="stateText"><default-field title=""><display/></default-field></field>
+                        <field name="dateText"><default-field title="When"><display/></default-field></field>
+                        <field name="userName"><default-field title="By"><display/></default-field></field>
+                        <field name="note"><default-field title="Note"><display/></default-field></field>
+                    </form-list>
+                </box-body-nopad></container-box>
+                <label type="p" style="m-muted" condition="versionList.length === 0" text="This page keeps no versions."/>
+                <label type="p" style="text-caption m-muted" condition="moreVersions" text="These are the 100 newest versions. The older ones are in the browser."/>
+            </widgets>
+        </section>
+
+        <section name="PageCompare" condition="pageChange"><widgets>
+            <label type="p" text="${pageChange.changeText}"/>
+            <label type="p" style="text-caption" condition="pageChange.review?.basedText" text="${pageChange.review?.basedText || ''}"/>
+            <render-mode><text type="tui"><![CDATA[${JSON.stringify({t: "component", id: "PageCompareText", name: "code",
+                props: {text: pageChange.text, readOnly: true, rows: 10}})}]]></text></render-mode>
+            <container style="row q-gutter-sm">
+                <section name="PageRestore" condition="pageChange.canRestore"><widgets>
+                    <form-single name="PageRestoreForm" transition="restoreVersion" map="pageChange" background-reload-id="${containerId}">
+                        <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
+                        <field name="wikiPageId"><default-field><hidden/></default-field></field>
+                        <field name="versionName"><default-field><hidden/></default-field></field>
+                        <field name="submitButton"><default-field title="Restore">
+                            <submit confirmation="Restore version ${pageChange.toShort} as the newest version?"/></default-field></field>
+                    </form-single>
+                </widgets></section>
+                <section name="PagePublish" condition="pageChange.canPublish"><widgets>
+                    <form-single name="PagePublishForm" transition="publishVersion" map="pageChange" background-reload-id="${containerId}">
+                        <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
+                        <field name="wikiPageId"><default-field><hidden/></default-field></field>
+                        <field name="versionName"><default-field><hidden/></default-field></field>
+                        <field name="submitButton"><default-field title="Publish">
+                            <submit confirmation="${pageChange.publishText}"/></default-field></field>
+                    </form-single>
+                </widgets></section>
+            </container>
+        </widgets></section>
+    </widgets>
+</screen>

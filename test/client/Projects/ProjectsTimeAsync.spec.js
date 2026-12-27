@@ -5,7 +5,7 @@ spec({
     server: false,
     timeout: 15,
     setupSpec() {
-        page = browser.newPage({viewport: {width: 1280, height: 900}})
+        page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
     }
 })
 
@@ -14,6 +14,7 @@ feature("a cell save preserves newer drafts, failed cells remain retryable, and 
         page.setContent(`<!doctype html><html><head><link rel="stylesheet" href="/libs/quasar/quasar.prod.css"></head><body><div id="app"></div>
             <script src="/libs/vue/vue.global.prod.js"></script><script src="/libs/quasar/quasar.umd.prod.js"></script>
             <script src="/js/MoquiLib.js"></script><script src="/js/WebrootVue.qvt.js"></script><script>
+            [Quasar.QDialog, Quasar.QMenu, Quasar.QSelect].forEach(one => { one.props.transitionDuration.default = 0; });
             // settle: past every promise hop of a response (a macrotask), then Vue's update.
             window.settle = () => new Promise(resolve => setTimeout(resolve, 0)).then(() => Vue.nextTick());
             window.runningTimer = null; window.saved = {A: 1, B: 0}; window.pending = []; window.calls = []; window.notices = [];
@@ -115,6 +116,7 @@ feature("a cell save preserves newer drafts, failed cells remain retryable, and 
         })
         page.getByRole("textbox", {name: "What are you working on?"}).fill("Comment to retry")
         page.getByLabel("B Monday").click()
+        page.waitFor(() => pending.some(one => one.name === "updateTimer"))
         page.evaluate(async () => {
             answer("updateTimer", true)
             await settle()

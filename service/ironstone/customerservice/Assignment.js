@@ -12,9 +12,8 @@ const mantle = ec.resource.script("component://mr-mantle/service/mantle/request/
 const {find, one, rows, denied, ms} = lib
 
 const RULE = "mantle.request.support.ServiceAssignmentRule"
-const dayText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
+const {dayText, nowMillis: nowMs} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const stampText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy HH:mm"))
-const nowMs = () => Number(ms(ec.user.nowTimestamp))
 
 // The organizations whose settings the user works on (as Configuration.js: those Mantle's saves take), and the one chosen.
 function organizationOf(userScope, organizationPartyId) {

@@ -102,14 +102,12 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PeopleServices.preview#Hire" out-map="chosen" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:identity.organizationPartyId, partyId:identity.partyId, workEmail:(identity.workEmail || null),
                         employmentOfferId:(identity.employmentOfferId || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="chosenName" from="chosen?.person?.personName || ''"/>
         <!-- P17: the accepted offers to hire from (an HR reader's), the one OfferDetail's Hire names first; and the draft's offer -->
         <service-call name="mantle.humanres.RecruitingServices.find#Offers" out-map="acceptedFound" transaction="force-new" ignore-error="true"
                 in-map="{statusId:'OfrAccepted', pageSize:20}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             const accepted = Array.from(acceptedFound?.offers || []).filter(row => row.canHire)
             draftOffer = identity.employmentOfferId ? accepted.find(row => row.employmentOfferId === identity.employmentOfferId) || null : null
             acceptedRows = identity.employmentOfferId ? [] : employmentOfferId
@@ -160,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="HireIdentity" transition="saveIdentity" map="identity" focus-field="partyId">
                     <field name="organizationPartyId">
                         <default-field title="Employer">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'employers', selected:identity.organizationPartyId}"/>
                             </drop-down>

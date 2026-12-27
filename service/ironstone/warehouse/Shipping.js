@@ -30,9 +30,8 @@ const SHIPMENT = "mantle.shipment.Shipment",
 const notShipped = ["ShpTpPurchase", "ShpTpSalesReturn", "ShpTpDrop"]
 const elsewhere = ["ShpTpTransfer", "ShpTpPurchaseReturn"]
 const listLimit = 50
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
 // today at a facility and the Timestamp it starts at, in the facility's zone (null facilityId: the instance's default)
 const todayText = facilityId => warehouse.facilityToday(facilityId)
@@ -403,14 +402,10 @@ function tracking(p) {
         else query = query.condition("statusId", "in", ["ShipShipped", "ShipDelivered"])
         if (!blank(p.carrierPartyId)) query = query.condition("carrierPartyId", p.carrierPartyId)
         if (!blank(p.shipmentId)) query = query.condition("shipmentId", String(p.shipmentId).trim())
-        if (!blank(p.trackingCode)) {
-            const escaped = String(p.trackingCode)
-                .trim()
-                .replace(/[\\%_]/g, character => "\\" + character)
+        if (!blank(p.trackingCode))
             query = query.condition(
-                ec.entity.conditionFactory.makeCondition("trackingCode", "like", "%" + escaped + "%").ignoreCase()
+                ec.entity.conditionFactory.makeCondition("trackingCode", "contains", String(p.trackingCode).trim()).ignoreCase()
             )
-        }
         return query
     }
     const paged = lib.page(

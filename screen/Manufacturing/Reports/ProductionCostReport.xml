@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="basis">
                 <default-field title="Work orders">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="basisOptions" key="${value}" text="${label}"/>
                     </drop-down>
                 </default-field>

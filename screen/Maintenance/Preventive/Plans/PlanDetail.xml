@@ -31,7 +31,6 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <service-call name="ironstone.maintenance.AccessServices.check#Record" out-map="planCheck" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'plan', recordId:maintenanceScheduleId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!planCheck?.recordId"/>
     </always-actions>
     <transition-include name="planAction" location="component://mr-boss/template/MaintenancePlanParts.xml"/>
@@ -46,7 +45,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.work.MaintenancePlanServices.get#MaintenanceSchedule" out-map="planDetail"
                     transaction="force-new" ignore-error="true" in-map="{maintenanceScheduleId:maintenanceScheduleId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="recordFound &amp;&amp; !!planDetail?.schedule"/>
         <set field="plan" from="planDetail?.schedule || {}"/>
@@ -59,7 +57,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound &amp;&amp; planDetail.canEdit &amp;&amp; plan.statusId === 'MschActive'">
             <service-call name="mantle.work.MaintenancePlanServices.generate#MaintenanceWorkOrders" out-map="generatePreview"
                     transaction="force-new" ignore-error="true" in-map="{maintenanceScheduleId:maintenanceScheduleId, preview:true}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="previewRow" from="generatePreview?.results?.[0] || null"/>
     </actions>

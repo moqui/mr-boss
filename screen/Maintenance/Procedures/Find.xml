@@ -36,7 +36,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.work.ProcessServices.find#WorkProcesses" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{text:text, organizationPartyId:organizationPartyId, statusId:statusId, maintenanceTypeEnumId:maintenanceTypeEnumId,
                     usable:!can.processView, pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="procedureList" from="(found?.procedureList || []).map(row =&gt; Object.assign({}, row, {
                 statusColor: {WeInPlanning: 'grey-8', WeApproved: 'positive', WeClosed: 'grey-6'}[row.statusId] || 'grey-8',
                 usable: canUse &amp;&amp; row.statusId === 'WeApproved' &amp;&amp; !!row.effectiveText}))"/>

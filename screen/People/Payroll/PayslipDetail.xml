@@ -73,7 +73,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.PayrollResultServices.get#Payslip" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{payslipId:(payslipId || null), legacyKey:(legacyKey || null)}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             slip = found?.payslip || null
             recordFound = !!slip
             historical = !!slip?.historical

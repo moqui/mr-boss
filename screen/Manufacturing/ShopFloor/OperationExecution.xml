@@ -274,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
                                         <field name="workTypeEnumId">
                                             <default-field title="Work type">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'productionWorkTypes'}"/>
                                                 </drop-down>
@@ -480,7 +480,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="runtimeModeEnumId">
                                             <default-field title="Mode">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="MrmRun" text="Run"/>
                                                     <option key="MrmSetup" text="Set-up"/>
                                                 </drop-down>

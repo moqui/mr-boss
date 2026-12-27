@@ -1,6 +1,8 @@
 // The suite's server keeps sends in the mail capture (suite.js, email-client@capture-sends; docs/Build-Test.md): retained
 // recipient rows distinguish captured sends from queued transport. Against another server, run it with
 // moqui_conf__email_client__capture_sends=true.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 function invoiceHeaderAction(page, label) {
     page.evaluate(label => {
         const actions = document.querySelector(".m-record-header .m-record-actions")
@@ -34,6 +36,7 @@ function createReceivable(page, description) {
         page.goto("/qapps/Accounting/Receivables/Invoices?organizationPartyId=BOSS_ACCT_ORG").status === 200,
         "Invoice list opens"
     )
+    still(page)
     page.getByRole("button", {name: "New invoice", exact: true}).click()
     const dialog = page.getByRole("dialog")
     dialog.getByLabel("Customer", {exact: true}).click()

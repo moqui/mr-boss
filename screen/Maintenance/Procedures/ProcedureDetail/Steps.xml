@@ -31,7 +31,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="procedureDetail == null &amp;&amp; recordFound">
             <service-call name="mantle.work.ProcessServices.get#WorkProcess" out-map="procedureDetail"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="procedure" from="procedureDetail?.procedure || null"/>
         <set field="stepList" from="procedureDetail?.stepList || []"/>

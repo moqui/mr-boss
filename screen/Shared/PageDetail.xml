@@ -39,7 +39,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.public.ThemeServices.find#SitePages" out-map="pageFound" transaction="force-new" ignore-error="true"
                     in-map="{sitePageId:(sitePageId || '')}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <!-- a page of the registration's app only (Commerce's pages under Commerce, the landing pages under Marketing) -->
         <set field="sitePage" from="pagesContext.app &amp;&amp; (pageFound?.pages?.[0]?.app ?? null) === pagesContext.pageApp ? pageFound.pages[0] : null"/>
         <set field="recordFound" from="!!sitePage"/>
@@ -109,10 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(sitePage.routeText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "PageRoute", style: "strong", text: sitePage.routeText})}]]></text>
-                            </render-mode>
+                            <status-chip id="PageRoute" text="${sitePage.routeText}" look="filled" style="q-mr-sm text-mono"/>
                             <label text="${sitePage.title}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>

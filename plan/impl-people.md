@@ -9500,9 +9500,9 @@ Designed, not in this build:
   as preview slips before its group is live (today a results file waits on the live group at execution, its reconciliation naming
   why); a results kind for the processor's corrections and off-cycle pay (`create#Correction` refuses an external slip); a
   column-mapping step for exchange files (the columns are fixed: worker, component, amount; history worker, payDate, gross, net).
-- **Read receipt from a photo** (P15; the user's call, §4, Nov 12, 2026): `run#Extract` takes text only, so a photo's receipt
-  is read only once the framework offers an image or OCR input (a framework ask in mr-moqui's `plans/Remaining-Work.md`);
-  `read#Receipt` would then pass the receipt file itself.
+- **Read receipt from a photo** (P15; the user's call, §4, Nov 12, 2026): built Dec 27, 2026. With no text in the line's
+  receipt, `read#Receipt` passes the photo itself to `run#Extract`, only when a model is bound to the `extract` feature. A
+  scanned PDF is still not read.
 - **Design §17's later capabilities and §18:** the PASS careers page and public registration; full LMS delivery;
   roster optimization and swaps; offline kiosk drafts; a graphic org chart; a CardDAV company directory; mileage and
   per-diem claim lines (§5 Q7); migration of legacy leave and pay history into the new records (§5 Q8); advanced

@@ -66,7 +66,6 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- P10: the quote's issues and responses and what the user may do with it now -->
                         <service-call name="mantle.order.SalesQuoteIssueServices.get#QuoteIssues" in-map="{orderId:orderId}" out-map="quoteIssuesOut"
                                 transaction="force-new" ignore-error="true"/>
-                        <script>ec.message.clearErrors()</script>
                         <set field="qi" from="quoteIssuesOut?.quoteFound ? quoteIssuesOut : {issues: [], recipientOptions: [], evidenceOptions: []}"/>
                         <set field="issueRows" from="qi.issues || []"/>
                         <set field="primaryAction" from="qi.canPropose &amp;&amp; quoteLines.length ? 'propose' : sq.canEdit ? 'addLine'
@@ -106,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="orderRevision"><default-field><hidden/></default-field></field>
                                                 <field name="productId">
                                                     <default-field title="Product">
-                                                        <drop-down allow-empty="false" required-manual-select="true">
+                                                        <drop-down required-manual-select="true">
                                                             <dynamic-options transition="salesChoices" server-search="true" min-length="0"
                                                                     parameter-map="{choice:'products', organizationPartyId:sq.organizationPartyId, selected:productId}"/>
                                                         </drop-down>
@@ -230,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
                                                     <field name="facilityId">
                                                         <default-field title="Ships from" tooltip="A warehouse, store or plant of the seller">
-                                                            <drop-down allow-empty="false" required-manual-select="true">
+                                                            <drop-down required-manual-select="true">
                                                                 <dynamic-options transition="salesChoices" server-search="true" min-length="0"
                                                                         parameter-map="{choice:'facilities', organizationPartyId:sq.organizationPartyId, selected:facilityId}"/>
                                                             </drop-down>
@@ -241,7 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <container-dialog id="SalesQuoteEdit" button-text="Edit quote" icon="sym_o_edit" width="640"
                                                     title="Edit quote ${orderId}" condition="sq.canEdit">
-                                                <form-single name="SalesQuoteEditForm" transition="salesUpdateQuote" map="quoteValues">
+                                                <form-single name="SalesQuoteEditForm" transition="salesUpdateQuote" map="quoteValues" co-edit="mantle.order.OrderHeader">
                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
                                                     <field name="orderName"><default-field title="Name"><text-line/></default-field></field>

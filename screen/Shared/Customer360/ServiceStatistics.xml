@@ -49,7 +49,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, customerPartyId:customerPartyId, periodDays:(periodDays ? Number(periodDays) : 90)}"/>
             <service-call name="ironstone.customerservice.ReportingServices.get#ServiceAgreements" out-map="agreementsOut"
                     transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, customerPartyId:customerPartyId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="agreementRows" from="agreementsOut?.agreementRows || []"/>
             <set field="canStore" from="!!agreementsOut?.canStore"/>
         </if>

@@ -54,7 +54,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.insights.RegistryServices.find#SourceReadiness" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:(organizationPartyId || null), domainOwner:(domainOwner || null), source:(source || null),
                         state:(state || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="sourceRows" from="found?.sources || []"/>
         <set field="failedText" from="(found?.failedProviders || []).join(', ')"/>

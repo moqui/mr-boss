@@ -61,7 +61,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{datasetId:datasetId, ownDashboards:true, answerRefusal:true}" transaction="force-new" ignore-error="true"/>
         <!-- a refusal is the service's answer (impl-admin F129: ignore-error clears the message) -->
         <set field="optionsError" from="analysisOptions?.refusal || (analysisOptions?.datasets ? null : 'The analysis choices could not be read now')"/>
-        <script>ec.message.clearErrors()</script>
         <set field="analysisOptions" from="analysisOptions?.datasets ? analysisOptions : {datasets:[], measureFields:[], groupFields:[],
                 filterFields:[], aggregates:[], grains:[], visualizations:[], dashboards:[]}"/>
         <set field="choices" from="{datasetId:datasetId, aggregate:(aggregate || 'count'), measureField:measureField, groupBy:groupBy,
@@ -71,7 +70,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.insights.AnalysisServices.get#AnalysisResult" in-map="Object.assign({answerRefusal:true}, choices)"
                     out-map="analysisOut" transaction="force-new" ignore-error="true"/>
             <set field="resultError" from="analysisOut?.refusal || null"/>
-            <script>ec.message.clearErrors()</script>
             <set field="analysis" from="(analysisOut?.result &amp;&amp; !analysisOut.refusalCode ? analysisOut.result : null) || {available:false, reason:(resultError || 'The analysis could not run'), rows:[], notices:[]}"/>
         </if>
         <service-call name="ironstone.insights.ContextServices.get#ShareGroups" out-map="share"/>

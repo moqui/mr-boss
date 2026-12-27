@@ -198,13 +198,11 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the sales order page (OrderPageApps.js registers the apps); a longer order shows the lines asked for: lines, showAll -->
             <service-call name="ironstone.shared.OrderPageServices.get#OrderPage" out-map="orderPage" transaction="force-new" ignore-error="true"
                     in-map="{appRoot:appRoot, orderId:orderId, lines:(lines || null), showAll:(showAll || null)}"/>
-            <script>ec.message.clearErrors()</script>
             <!-- in Sales a quote of the user's sales scope has the same route: its own section in place of the page -->
             <set field="salesQuote" from="null"/>
             <if condition="appRoot === 'Sales' &amp;&amp; !orderPage?.orderFound">
                 <service-call name="mantle.order.SalesQuoteServices.get#Quote" in-map="{orderId:orderId}" out-map="salesQuoteOut"
                         transaction="force-new" ignore-error="true"/>
-                <script>ec.message.clearErrors()</script>
                 <if condition="salesQuoteOut?.quoteFound">
                     <set field="salesQuote" from="salesQuoteOut"/>
                     <set field="orderPage" from="null"/>
@@ -217,7 +215,6 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- Maintenance (impl-maintenance P10): read only, the lines of the user's work orders -->
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceOrder" in-map="{orderId:orderId}"
                     out-map="maintenanceOrderOut" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="maintenanceOrder" from="maintenanceOrderOut?.maintenanceOrder || null"/>
             <set field="recordFound" from="false"/>
         </else-if><else>

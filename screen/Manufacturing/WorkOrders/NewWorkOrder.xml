@@ -196,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="methodDate"><default-field><hidden/></default-field></field>
                                     <field name="productId">
                                         <default-field title="Product" tooltip="A product with a released BOM">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                                         parameter-map="{choice:'madeProducts', selected:productId}"/>
                                             </drop-down>
@@ -209,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="facilityId" from="facilityId || manufacturing.plantId || ''">
                                         <default-field title="Line or plant">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                                         parameter-map="{choice:'runFacilities', selected:facilityId}"/>
                                             </drop-down>
@@ -275,7 +275,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="requirementId"><default-field><hidden/></default-field></field>
                                     <field name="productBomId">
                                         <default-field title="BOM" tooltip="A released method of the product; its MAIN one by default">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                                         parameter-map="{choice:'releasedBoms', productId:productId, selected:chosenBomId}"/>
                                             </drop-down>

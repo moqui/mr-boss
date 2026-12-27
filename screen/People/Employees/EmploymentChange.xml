@@ -37,7 +37,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="partyRelationshipId &amp;&amp; changeKind">
             <service-call name="mantle.humanres.PeopleServices.get#EmploymentDraft" out-map="changeDraftFound" transaction="force-new"
                     ignore-error="true" in-map="{draftKind:'change', partyRelationshipId:partyRelationshipId, changeKind:changeKind}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             changeDraft = Object.assign({}, changeDraftFound?.draft || {})
@@ -63,7 +62,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.PeopleServices.preview#EmploymentChange" out-map="employment" transaction="force-new"
                 ignore-error="true" in-map="{partyRelationshipId:(partyRelationshipId || '_NA_'), changeKind:(changeKind || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="employmentFound" from="!!employment?.partyId &amp;&amp; !!changeKinds[changeKind]"/>
         <set field="changeTitle" from="employmentFound ? ec.resource.expand('${what} of ${name}', '', {what: changeKinds[changeKind], name: employment.personName}) : ec.l10n.localize('Employment change')"/>
     </actions>

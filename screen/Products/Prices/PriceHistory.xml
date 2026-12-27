@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="organizationPartyId">
                         <default-field title="Organization">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="priceOptions.organizations" key="${value}" text="${label}"/>
                             </drop-down>
                         </default-field>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="priceUomId">
                         <default-field title="Currency">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="priceOptions.currencies" key="${value}" text="${label}"/>
                             </drop-down>
                         </default-field>

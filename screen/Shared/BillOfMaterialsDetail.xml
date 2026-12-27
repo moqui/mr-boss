@@ -127,10 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-center no-wrap">
                         <section name="MethodKey" condition="!!productBom">
                             <widgets>
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(String(productBom.methodCode ?? ''))}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "MethodKey", style: "strong", text: String(productBom.methodCode ?? "")})}]]></text>
-                                </render-mode>
+                                <status-chip id="MethodKey" text="${productBom.methodCode ?? ''}" look="filled" style="q-mr-sm text-mono"/>
                             </widgets>
                         </section>
                         <label text="${productBom ? (productBom.bomName || 'Manufacturing method') : 'Manufacturing method'}" type="h5"/>
@@ -139,10 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label text="${methodMessage}" type="p" condition="!!methodMessage"/>
                 </container>
                 <container style="col-12 col-md-auto m-record-status">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[${methodState ? '<q-chip dense square class="q-ma-none m-tonal text-' + methodState.color + '">' + WebUtilities.encodeHtml(methodState.text) + '</q-chip>' : ''}]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "MethodState", text: methodState ? methodState.text : ""})}]]></text>
-                    </render-mode>
+                    <status-chip id="MethodState" text="${methodState?.text ?? ''}" color="${methodState?.color ?? ''}"/>
                 </container>
             </container>
             <section name="MethodAccess" condition="methodAccess.read">

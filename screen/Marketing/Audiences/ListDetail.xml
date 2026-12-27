@@ -37,14 +37,11 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="listCheck" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, recordType:'list', recordId:contactListId}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="listCheck?.recordId">
             <service-call name="mantle.marketing.AudienceServices.get#List" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{contactListId:contactListId}"/>
-            <script>ec.message.clearErrors()</script>
             <service-call name="mantle.marketing.AudienceServices.find#Members" out-map="members" transaction="force-new" ignore-error="true"
                     in-map="{contactListId:contactListId, memberStatus:(memberStatus || 'current'), pageIndex:pageIndex}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.list"/>
         <!-- a merge into it that runs, or has just ended (AudienceMerge) -->
@@ -178,7 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditListDialog" button-text="Edit list" icon="sym_o_edit" title="Edit ${list.contactListName}"
                                         width="760" condition="can.canEdit">
                                     <!-- hemp: mr-boss:outline/MailingListRecord#ek9zz -->
-                                    <form-single name="EditList" transition="storeList" map="listValues">
+                                    <form-single name="EditList" transition="storeList" map="listValues" co-edit="mantle.marketing.contact.ContactList">
                                         <field name="contactListId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="contactListName"><default-field title="Name"><text-line size="40"/></default-field></field>

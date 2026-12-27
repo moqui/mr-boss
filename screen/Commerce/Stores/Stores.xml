@@ -48,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.product.StoreAdminServices.find#Stores" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{term:term, organizationPartyId:(organizationPartyId || null), salesChannelEnumId:(salesChannelEnumId || null),
                     productStoreGroupId:(productStoreGroupId || null), pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="stores" from="found?.stores || []"/>
         <set field="storesCount" from="found?.storesCount || 0"/>
         <set field="storesPageIndex" from="found?.storesPageIndex || 0"/>
@@ -58,7 +57,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="storesPageRangeHigh" from="found?.storesPageRangeHigh || 0"/>
         <service-call name="mantle.product.StoreAdminServices.find#StoreGroups" out-map="groupsFound" transaction="force-new"
                 ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="groupOptions" from="(groupsFound?.groups || []).map((row) =&gt; ({value: row.productStoreGroupId, label: row.description}))"/>
         <set field="canStart" from="can.storeEdit &amp;&amp; !commerce.storeLimited"/>
         <set field="filtered" from="!!(term || organizationPartyId || salesChannelEnumId || productStoreGroupId)"/>

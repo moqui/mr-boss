@@ -41,7 +41,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="canAdd">
             <service-call name="ironstone.insights.AnalysisServices.get#AnalysisOptions" out-map="choices" transaction="force-new" ignore-error="true"
                     in-map="{ownDashboards:true}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="dashboardOptions" from="choices?.dashboards || []"/>
         <set field="visualizationOptions" from="choices?.visualizations || []"/>

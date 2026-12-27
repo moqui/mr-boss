@@ -3,6 +3,8 @@
 // session out, every step under /qapps/Admin. The identity, its membership and its session are AdminClientFixtures'. The rules
 // are Mantle's StaffIdentity, the framework's AdminSessions and AdminAccessServices and BOSS's AdminUsers; the "usable when" is
 // the acceptance AdminUsersUsable.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 let page
 spec({
     setupSpec() {
@@ -36,6 +38,7 @@ function confirmAction() {
 feature("the administrator finds a user, ends a membership and signs a session out", {
     expect() {
         page.goto("/qapps/Admin/Users/Users").status == 200
+        still(page)
         waitForText("The staff of the organizations you administer")
         page.getByLabel("Name or email", {exact: true}).fill("Walk Staff")
         page.getByRole("button", {name: "Find", exact: true}).click()

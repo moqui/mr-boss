@@ -598,7 +598,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!userPartyId"><return/></if>
             <entity-find entity-name="mantle.work.effort.WorkEffortAndParty" list="eventList" limit="100">
                 <econdition field-name="workEffortTypeEnumId" value="WetEvent"/>
-                <econdition field-name="workEffortName" operator="like" value="%${text}%" ignore-case="true"/>
+                <econdition field-name="workEffortName" operator="contains" value="${text}" ignore-case="true"/>
                 <econdition field-name="estimatedStartDate" operator="greater-equals" from="ec.user.nowTimestamp"/>
                 <econditions combine="or">
                     <econdition field-name="ownerPartyId" from="userPartyId"/>

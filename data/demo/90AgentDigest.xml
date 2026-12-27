@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <entity-facade-xml type="demo">
-    <!-- A seeded trigger, as a pattern for administrators to copy (mr-moqui plans/Big-Reviews1.md B-15; docs/ai/Assist.md,
+    <!-- A seeded trigger, as a pattern for administrators to copy (mr-moqui plans/archive/Big-Reviews1.md B-15; docs/ai/Assist.md,
         Triggers): a weekly digest of overdue receivables and late purchase orders, for the demo administrator's inbox.
 
         A trigger is the one way an agent acts with no one asking, so this one is off and can do nothing by itself:

@@ -37,14 +37,12 @@ const readCap = 5000
 const timedCap = 2000
 const groupCap = 200
 const withheld = "Withheld"
-const openStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
+const {openStatuses} = ec.resource.script("component://mr-mantle/service/mantle/request/CaseStatuses.js")
 const closedReturnStatuses = ["ReturnCompleted", "ReturnCancelled"]
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const dec = value => toDecimal(value ?? 0)
+const {blank, dec, unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = text => ec.l10n.localize(text)
 const now = () => Number(ms(ec.user.nowTimestamp))
 const msOf = value => (value == null || value === "" ? null : Number(ms(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const dayOf = value => (value == null ? "" : ec.l10n.format(new Date(Number(value)), "yyyy-MM-dd"))
 const stampText = value => (value == null ? "" : ec.l10n.format(new Date(Number(value)), "d MMM yyyy HH:mm"))
 const quantityText = value => ec.l10n.format(dec(value), "#,##0.###")
@@ -907,10 +905,14 @@ function returnAnalysis(p) {
         target.credited = target.credited.add(creditedOf(item))
         const currency = header.currencyUomId || "_NA_"
         const amounts = target.amounts.get(currency) || {requested: dec(0), credited: dec(0), open: dec(0)}
-        const requested = unitsOf(item).line(item.returnQuantity).multiply(dec(item.returnPrice))
+        // each line rounded to its currency before it is added, a credit as it came to when it was billed
+        const requested = lib.money(unitsOf(item).line(item.returnQuantity).multiply(dec(item.returnPrice)), header.currencyUomId)
         amounts.requested = amounts.requested.add(requested)
         if (open) amounts.open = amounts.open.add(requested)
-        for (const row of billed) amounts.credited = amounts.credited.add(dec(row.quantity || 1).multiply(dec(row.amount)))
+        for (const row of billed)
+            amounts.credited = amounts.credited.add(
+                dec(row.partAmount ?? lib.money(dec(row.quantity || 1).multiply(dec(row.amount)), header.currencyUomId))
+            )
         target.amounts.set(currency, amounts)
     }
     const amountRows = []

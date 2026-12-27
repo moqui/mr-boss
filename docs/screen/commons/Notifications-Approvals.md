@@ -40,6 +40,8 @@ where there is one), who asked and since when.
 
 - **Approve** decides it at once. **Approve selected** approves the rows selected, each on its own: one that is
   refused is named in a message and the others are approved.
+- A page to review is approved one at a time, not with Approve selected. In a terminal its row has no Approve either:
+  open the page, where Approve and publish is under what the version changes.
 - Its title opens the record, to look before you decide. The request stays here until it is decided.
 - **Refuse** asks you to confirm, or asks for a reason where the kind of approval needs one. A kind that cannot be
   refused here has no Refuse.

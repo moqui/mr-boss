@@ -65,18 +65,15 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="productStoreId" from="productStoreId || commerce.storeOptions?.[0]?.value || null"/>
         <service-call name="ironstone.commerce.ContextServices.check#Record" out-map="storeRecord" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'store', recordId:(productStoreId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="storeFound" from="!!storeRecord?.recordId"/>
         <if condition="storeFound">
             <service-call name="mantle.product.StoreMerchandisingServices.find#StoreProducts" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId, term:term, productCategoryId:(productCategoryId || null),
                         publicationState:(publicationState || null), productTypeEnumId:(productTypeEnumId || null),
                         pageIndex:pageIndex, pageSize:pageSize}"/>
-            <script>ec.message.clearErrors()</script>
             <!-- a store with no publication rows: the adoption proposal (Shop P8 reuses it) -->
             <service-call name="mantle.product.StoreMerchandisingServices.propose#StorePublication" out-map="proposed"
                     transaction="force-new" ignore-error="true" in-map="{productStoreId:productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="products" from="found?.products || []"/>
         <set field="productsCount" from="found?.productsCount || 0"/>
@@ -99,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="AssortmentFind" transition="." map="findValues">
             <field name="productStoreId">
                 <default-field title="Store">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'stores', selected:productStoreId}"/>
                     </drop-down>
@@ -199,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="productStoreId" from="productStoreId"><default-field><hidden/></default-field></field>
                                         <field name="publishAction">
                                             <default-field title="Action">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="publish" text="Publish"/>
                                                     <option key="withdraw" text="Withdraw"/>
                                                     <option key="exclude" text="Exclude variant"/>

@@ -36,12 +36,10 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.anyRead &amp;&amp; organizationPartyId">
             <service-call name="ironstone.maintenance.AccessServices.check#Record" out-map="organizationRecord" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'organization', recordId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <if condition="can.anyRead &amp;&amp; facilityId">
             <service-call name="ironstone.maintenance.AccessServices.check#Record" out-map="facilityRecord" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'facility', recordId:facilityId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="organizationRefused" from="!!organizationPartyId &amp;&amp; !organizationRecord?.recordId"/>
         <set field="facilityRefused" from="!!facilityId &amp;&amp; (!facilityRecord?.recordId
@@ -54,7 +52,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.workRead &amp;&amp; !organizationRefused &amp;&amp; !facilityRefused">
             <service-call name="mantle.work.MaintenanceReportServices.get#MaintenanceHome" out-map="home" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId, facilityId:facilityId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="counters" from="home?.counters || {}"/>
         <set field="listLink" from="sharedLinks['WorkOrders/Find']"/>

@@ -96,6 +96,53 @@ feature(
     }
 )
 
+feature("ResourceCalendar finds a room past its first 100 by name, site and seats, and lets it be booked; Book's picker offers it", {
+    when() {
+        const answer = (name, parameters) => asUser(users.resources, () => page("Scheduling/ResourceCalendar/" + name, parameters))
+        const key = "room|" + ids.managedRoomId
+        // a key that is no resource of the calendar is left out of the bookings, and refused as one to book
+        const bookings = JSON.parse(answer("bookings", {start: "2026-11-17", end: "2026-11-17", keys: key + ",room|" + ids.floorId}).output)
+        const refused = answer("bookSlot", {resource: "room|" + ids.floorId, date: "2026-11-17", from: "09:00", to: "10:00"}).errors
+        const found = asUser(users.resources, () => {
+            const began = ec.transaction.begin(null)
+            const wasDisabled = ec.artifactExecution.disableAuthz()
+            try {
+                const run = statement => ec.entity.runSqlStatement("transactional", statement, 1)
+                run(`INSERT INTO facility (facility_id, facility_type_enum_id, facility_name, bookable, parent_facility_id, last_updated_stamp)
+                    SELECT 'BOSS_TEST_MR_' || i, 'FcTpRoom', '000 room ' || i, 'Y', '${ids.floorId}', now() FROM generate_series(1, 100) i`)
+                run(`INSERT INTO facility (facility_id, facility_type_enum_id, facility_name, parent_facility_id, last_updated_stamp)
+                    VALUES ('BOSS_TEST_MR_WING', 'FcTpFloor', 'Harbor wing', '${ids.floorId}', now())`)
+                run(`INSERT INTO facility (facility_id, facility_type_enum_id, facility_name, bookable, capacity, parent_facility_id, last_updated_stamp)
+                    VALUES ('BOSS_TEST_MR_LATE', 'FcTpRoom', 'Zenith room', 'Y', 400, 'BOSS_TEST_MR_WING', now())`)
+                const calendar = ec.resource.script("component://mr-boss/service/ironstone/maintenance/Maintenance.js")
+                const found = parameters => Array.from(calendar.execute("calendarResources", parameters).resourceList).map(row => row.key)
+                return {
+                    byName: found({text: "zenith"}),
+                    bySite: found({text: "harbor room"}),
+                    seats: found({resourceType: "room", minCapacity: 400}),
+                    // as bookings and bookSlot ask what of the keys sent is the calendar's
+                    byKey: found({keys: ["room|BOSS_TEST_MR_LATE", "room|BOSS_TEST_MR_WING"]}),
+                    options: Array.from(calendar.execute("calendarResourceOptions", {term: "zenith"}))
+                }
+            } finally {
+                if (!wasDisabled) ec.artifactExecution.enableAuthz()
+                ec.transaction.rollback(began, "MaintenanceScheduling spec: the rooms past the calendar's page", null)
+            }
+        })
+        return Object.assign({key, bookings, refused}, found)
+    },
+    then({key, bookings, refused, byName, bySite, seats, byKey, options}) {
+        bookings.bookingList.length > 0 && bookings.bookingList.every(booking => booking.resourceKey === key)
+        refused.join(" ").includes("This resource is not on your calendar")
+        byName == ["room|BOSS_TEST_MR_LATE"]
+        bySite == ["room|BOSS_TEST_MR_LATE"]
+        seats == ["room|BOSS_TEST_MR_LATE"]
+        byKey == ["room|BOSS_TEST_MR_LATE"]
+        options.map(option => option.value) == ["room|BOSS_TEST_MR_LATE"]
+        options[0].label == "Zenith room"
+    }
+})
+
 feature("a ResourceBooking card in Commons' inbox opens BookingRequests; a card that is no approval opens its record as before", {
     when() {
         // the user's call (P16 review R8): an approval topic's card opens the topic's own link before the record's

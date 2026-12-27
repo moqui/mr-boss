@@ -34,7 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="eventCheck" transaction="force-new" ignore-error="true"
                     in-map="{appRoot:appRoot, recordType:'event', recordId:String(ec.web.parameters.workEffortId)}"/>
             <script><![CDATA[
-                ec.message.clearErrors()
                 if (eventCheck?.recordId && marketing.capabilities.eventSetupRead)
                     eventAppLinks = [{label: ec.l10n.localize('Registration setup'), icon: 'sym_o_how_to_reg',
                         url: marketing.webBase + '/Events/RegistrationSetup?workEffortId=' + encodeURIComponent(eventCheck.recordId)},

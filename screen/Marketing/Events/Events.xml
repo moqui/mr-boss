@@ -39,7 +39,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.work.EventRegistrationServices.find#Events" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{marketingCampaignId:(marketingCampaignId || null), term:(term || null), statusId:(statusId || null),
                     fromDate:startRange.from, thruDate:startRange.thru, pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="events" from="found?.eventList || []"/>
         <set field="eventsCount" from="found?.eventListCount || 0"/>
         <set field="eventsPageIndex" from="found?.eventListPageIndex || 0"/>

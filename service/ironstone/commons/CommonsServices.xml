@@ -54,15 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             approvalCount = 0
             itemCount = 0
             counts = {overdue: 0, dueToday: 0, laterToday: 0, eventsToday: 0, sourceItems: 0, total: 0}
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const nowMillis = toMillis(ec.user.nowTimestamp)
             // a Date: a time-only pattern (h:mm a) on a time stamp or its millis text answers the millis
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
@@ -278,15 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rows" type="List"/></out-parameters>
         <actions><script><![CDATA[
             rows = []
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const L = (text) => ec.l10n.localize(text)
             const nowMillis = toMillis(ec.user.nowTimestamp)
             // a Date: a time-only pattern (h:mm a) on a time stamp or its millis text answers the millis
@@ -471,7 +455,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="approve" noun="Notifications">
         <description>Bulk approve: org.moqui.ui.NotificationServices.approve#NotificationMessage for each notification given
             (a list, or comma separated), each on its own: one that fails is logged and named with its reason, the others are
-            approved. When one of them is of a topic whose approval asks for a recent sign-in (NotificationTopic.approveRecentAuth: a
+            approved. A page review (topic WikiPageReview) is not approved here, as nobody sees in a list what the version changes:
+            its page shows that beside its Approve. When one of them is of a topic whose approval asks for a recent sign-in (NotificationTopic.approveRecentAuth: a
             pay run, a pay adjustment) it is asked for once, before any is approved.</description>
         <in-parameters><parameter name="notificationMessageId" required="true"/></in-parameters>
         <out-parameters><parameter name="approvedCount" type="Integer"/><parameter name="failedIds" type="List"/></out-parameters>
@@ -491,6 +476,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (const id of ids) {
                 ec.message.pushErrors()
                 try {
+                    if (mine.get(id)?.topic === 'WikiPageReview') throw new Error(ec.l10n.localize('Open the page to approve it: its change is shown there'))
                     ec.service.sync().name('org.moqui.ui.NotificationServices.approve#NotificationMessage').parameters({notificationMessageId: id})
                             .requireNewTransaction(true).call()
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
@@ -514,8 +500,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="NotificationTopicRows">
         <description>The notification topics the user can set, for Commons/Settings/Notifications: the topics that are not
             private, the notification-topic providers of the apps the user may open (providerTopics, from the shell data) and
-            those the user has a setting for, each with the user's in-app, email and daily digest values (NotificationTopicUser,
-            else the topic's defaults) and by inbox (an approval topic is always in Notifications).</description>
+            those the user has a setting for, by description in the user's language, each with the user's in-app, email and
+            daily digest values (NotificationTopicUser, else the topic's defaults) and by inbox (an approval topic is always in
+            Notifications).</description>
         <in-parameters><parameter name="providerTopics" type="List"/></in-parameters>
         <out-parameters>
             <parameter name="notificationsRows" type="List"/>
@@ -532,10 +519,11 @@ along with this software (see the LICENSE.md file). If not, see
             const yn = (value) => value === 'Y' ? 'Y' : 'N'
             const topics = Array.from(ec.entity.find('moqui.security.user.NotificationTopic').useCache(true).disableAuthz().list())
                     .filter((topic) => topic.isPrivate !== 'Y' || provided.has(topic.topic) || settings.has(topic.topic))
-                    .sort((a, b) => String(a.description || a.topic).localeCompare(String(b.description || b.topic)))
-            for (const topic of topics) {
+                    .map((topic) => ({topic, label: ec.l10n.localize(topic.description || topic.topic)}))
+                    .sort((a, b) => a.label.localeCompare(b.label))
+            for (const {topic, label} of topics) {
                 const mine = settings.get(topic.topic)
-                const row = {topic: topic.topic, description: topic.description || topic.topic,
+                const row = {topic: topic.topic, description: label,
                     receiveNotifications: yn(mine?.receiveNotifications || topic.receiveNotifications),
                     emailNotifications: yn(mine?.emailNotifications || topic.emailNotifications),
                     digest: yn(mine?.digest || topic.digestDefault), hasEmail: !!topic.emailTemplateId, isApproval: !!topic.approveServiceName}

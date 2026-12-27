@@ -39,7 +39,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.staff">
             <service-call name="mantle.humanres.PeopleServices.get#Home" out-map="home" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:(organizationPartyId || null), asOfDate:(asOfDate || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- P8: the due work an HR reader clears, paged; a decider's decisions waiting when Home has no summary for them -->
         <if condition="can.hrView">
@@ -55,7 +54,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.TimesheetServices.find#Timesheets" out-map="missingWeeks" transaction="force-new"
                     ignore-error="true" in-map="{list:'missing', withCounts:false}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <set field="missingWeeksText" from="missingWeeks?.rowList != null ? String(missingWeeks.rowList.length) : null"/>
         <set field="missingWeeksLink" from="sharedLinks['Time/Timesheets'] + '?list=missing'"/>
         <set field="homeFound" from="!!home?.counts"/>

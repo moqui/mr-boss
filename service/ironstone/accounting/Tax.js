@@ -26,7 +26,7 @@ function searched(query, fields, text) {
     const conditions = ec.entity.conditionFactory
     return query.condition(
         conditions.makeCondition(
-            fields.map(field => conditions.makeCondition(field, "like", "%" + text + "%").ignoreCase()),
+            fields.map(field => conditions.makeCondition(field, "contains", text).ignoreCase()),
             "or"
         )
     )

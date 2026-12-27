@@ -30,7 +30,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="workOrderDetail == null &amp;&amp; recordFound">
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceWorkOrder" out-map="workOrderDetail"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="workOrder" from="workOrderDetail?.workOrder || null"/>
         <set field="timeEntryList" from="workOrderDetail?.timeEntryList || []"/>

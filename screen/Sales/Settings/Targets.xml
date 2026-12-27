@@ -60,7 +60,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.sales.ForecastServices.find#Targets" out-map="context" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:(timePeriodId || null), pageIndex:pageIndex,
                         pageNoLimit:ec.context.pageNoLimit}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="targetList" from="targetList || []"/>
         <set field="periodsFound" from="!!periodsFound"/>
@@ -96,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="internalPartyId">
                             <default-field title="For" tooltip="A representative, a sales team or the organization itself">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'forecastSubjects', organizationPartyId:newTarget.organizationPartyId}"/>
                                 </drop-down>
@@ -104,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="targetPeriodId">
                             <default-field title="Period">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'salesPeriods', organizationPartyId:newTarget.organizationPartyId, selected:targetPeriodId}"/>
                                 </drop-down>
@@ -121,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="quotaAmount"><default-field title="Quota"><text-line size="14" input-type="number"/></default-field></field>
                         <field name="basisEnumId">
                             <default-field title="Measured on">
-                                <drop-down allow-empty="false"><list-options list="basisOptions" key="${key}" text="${text}"/></drop-down>
+                                <drop-down><list-options list="basisOptions" key="${key}" text="${text}"/></drop-down>
                             </default-field>
                         </field>
                         <field name="parentSalesForecastId">
@@ -148,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="TargetsFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'organizations', selected:findValues.organizationPartyId}"/>
                     </drop-down>
@@ -197,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="quotaAmount"><default-field title="Quota (${currencyUomId})"><text-line size="14" input-type="number"/></default-field></field>
                             <field name="basisEnumId">
                                 <default-field title="Measured on">
-                                    <drop-down allow-empty="false"><list-options list="basisOptions" key="${key}" text="${text}"/></drop-down>
+                                    <drop-down><list-options list="basisOptions" key="${key}" text="${text}"/></drop-down>
                                 </default-field>
                             </field>
                             <field name="parentSalesForecastId">

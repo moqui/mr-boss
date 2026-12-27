@@ -39,7 +39,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.marketing.CampaignServices.find#Vocabulary" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:organizationPartyId, includeEnded:includeEnded}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="vocabularyList" from="found?.vocabularyList || []"/>
         <set field="newValues" from="{organizationPartyId:organizationPartyId, vocabularyKindEnumId:'MvkUtmSource'}"/>
@@ -55,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="vocabularyKindEnumId">
                             <default-field title="Kind">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <option key="MvkUtmSource" text="UTM source"/>
                                     <option key="MvkUtmMedium" text="UTM medium"/>
                                     <option key="MvkUtmContent" text="UTM content"/>
@@ -88,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="VocabularyScope" transition="." map="{organizationPartyId:organizationPartyId, includeEnded:includeEnded}">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'organizations', selected:organizationPartyId}"/>
                     </drop-down>

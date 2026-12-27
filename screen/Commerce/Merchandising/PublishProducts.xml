@@ -47,7 +47,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="publishAction" from="publishAction || 'publish'"/>
         <service-call name="ironstone.commerce.ContextServices.check#Record" out-map="storeRecord" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'store', recordId:(productStoreId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="storeFound" from="!!storeRecord?.recordId &amp;&amp; idList.length &gt; 0"/>
         <if condition="storeFound">
             <service-call name="mantle.product.StoreMerchandisingServices.preview#Publication" out-map="preview" transaction="force-new"

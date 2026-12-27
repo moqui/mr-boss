@@ -12,10 +12,10 @@ const {find, one, rows, ms} = lib
 const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 
 const contactRelationships = ["PrtContact", "PrtEmployee", "PrtRepresentative"]
-const caseOpenStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
+const {openStatuses: caseOpenStatuses} = ec.resource.script("component://mr-mantle/service/mantle/request/CaseStatuses.js")
 const listCap = 50
 const L = text => ec.l10n.localize(text)
-const dayText = value => (value == null || value === "" ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
+const {dayText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(ec.l10n.roundCurrency(toDecimal(value), currencyUomId), currencyUomId)
 

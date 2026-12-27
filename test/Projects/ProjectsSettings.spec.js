@@ -77,7 +77,7 @@ feature("the settings index and each page render for a manager; the team is deni
         pages.Workflows.output.includes("Work statuses")
         pages.Workflows.output.includes("Workflows/linkMove")
         pages.Workflows.output.includes("Workflows/Move")
-        pages.Labels.output.includes("Services")
+        /<q-chip [^>]*class="q-ma-none m-tonal text-[a-z-]+"[^>]*>Services<\/q-chip>/.test(pages.Labels.output)
         pages.Templates.output.includes("Client web site")
         joe.status != 200 || joe.errors != "" || !joe.output.includes("Work item labels")
     },
@@ -221,6 +221,9 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
         }
         // ended: offered no more, and there for the projects that have it
         const ended = [go("updateFlow", { statusFlowId, ended: "Y" }).errors, page(statusFlowId).flowEnded]
+        // by a service call: true ends it as Y does, false offers it again, and neither given is a rename
+        const setFlow = (parameters) => { sys(() => call("ironstone.projects.ProjectServices.update#WorkFlow", { statusFlowId, ...parameters })); return page(statusFlowId).flowEnded }
+        ended.push([setFlow({ ended: false }), setFlow({ ended: true }), setFlow({ ended: "", description: "BOSS_TEST Checked" })])
         refused.fromEnded = go("createFlow", { description: "BOSS_TEST X", fromFlowId: statusFlowId }).errors
         const offered = sys(() => ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js").choices().map((flow) => flow.statusFlowId))
         const taken = [move("WeInProgress", statusId, { remove: "Y" }), move(statusId, "WeInProgress", { remove: "Y" })].map((answer) => answer.errors)
@@ -276,7 +279,7 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
         joe.page.output.includes("All organizations share the work statuses and flows")
         !joe.page.output.includes("New flow")
         // the page has it as ended, and so with its Offer again
-        ended == ["", true]
+        ended == ["", true, [false, true, true]]
         !offered.includes(statusFlowId)
         taken == ["", "", true, ""]
         kept == 2

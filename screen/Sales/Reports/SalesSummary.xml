@@ -33,7 +33,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId &amp;&amp; !currencyUomId">
             <service-call name="mantle.ledger.LedgerServices.find#PartyAcctgPreference" in-map="{organizationPartyId:organizationPartyId}"
                     out-map="acctgPreference" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="currencyUomId" from="acctgPreference?.partyAcctgPreference?.baseCurrencyUomId || null"/>
             <!-- Big-Reviews1 3.4: no base currency, then the currency of most of the organization's orders in these periods (Mantle's
                 summary names the currencies it found, the one with the most sales first), or of its invoices, never an assumed one -->
@@ -41,14 +40,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.sales.SalesReportServices.get#SalesOrderSummary" out-map="currencyFound" transaction="force-new"
                         ignore-error="true" in-map="{interval:(interval||'w'), intervalCount:intervalCount, thruDate:thruDate,
                             vendorPartyIds:[organizationPartyId]}"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="currencyUomId" from="Array.from(currencyFound?.currencyUomIds ?? [])[0] ?? null"/>
                 <!-- no orders: the currency of most of its invoices, so no invoice line of another currency is added in -->
                 <if condition="!currencyUomId">
                     <service-call name="mantle.sales.SalesReportServices.get#SalesInvoiceSummary" out-map="currencyFound" transaction="force-new"
                             ignore-error="true" in-map="{interval:(interval||'w'), intervalCount:intervalCount, thruDate:thruDate,
                                 fromPartyIds:[organizationPartyId]}"/>
-                    <script>ec.message.clearErrors()</script>
                     <set field="currencyUomId" from="Array.from(currencyFound?.currencyUomIds ?? [])[0] ?? null"/>
                 </if>
                 <set field="currencyOfOrders" from="!!currencyUomId"/>
@@ -85,8 +82,8 @@ along with this software (see the LICENSE.md file). If not, see
             defaultColors = ['rgba(92, 184, 92, 1.0)', 'rgba(91, 192, 222, 1.0)', 'rgba(240, 173, 78, 1.0)', 'rgba(217, 83, 79, 1.0)',
                     'rgba(60, 118, 61, 1.0)', 'rgba(49, 112, 143, 1.0)', 'rgba(138, 109, 59, 1.0)', 'rgba(169, 68, 66, 1.0)',
                     'rgba(223, 240, 216, 1.0)', 'rgba(217, 237, 247, 1.0)', 'rgba(252, 248, 227, 1.0)', 'rgba(242, 222, 222, 1.0)']
-            // half-up rounding to 2 places for amounts, and a ratio as a percent to 1 place
-            const amount = (value) => Math.round((value || 0) * 100) / 100
+            // an amount rounded to the currency's digits, and a ratio as a percent to 1 place
+            const amount = (value) => ec.l10n.roundCurrency(value || 0, currencyUomId).toNumber()
             const percent = (value) => Math.round((value || 0) * 1000) / 10
             const column = (list, field, format) => list.map((line) => format ? format(line[field]) : line[field])
 
@@ -242,12 +239,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="maPeriods"><default-field title="MA Periods" tooltip="Moving Average look back periods, set to 0 to disable">
                     <text-line size="2" default-value="0"/></default-field></field>
 
-                <field name="organizationPartyId"><default-field title="Organization"><drop-down allow-empty="false">
+                <field name="organizationPartyId"><default-field title="Organization"><drop-down>
                     <dynamic-options transition="choices" server-search="true" min-length="0"
                             parameter-map="{choice:'organizations', selected:organizationPartyId}"/>
                 </drop-down></default-field></field>
                 <field name="currencyUomId"><default-field title="Currency" tooltip="One currency at a time: amounts in two currencies are never added">
-                    <drop-down allow-empty="false"><dynamic-options transition="choices" server-search="true" min-length="0"
+                    <drop-down><dynamic-options transition="choices" server-search="true" min-length="0"
                             parameter-map="{choice:'currencies', selected:currencyUomId}"/></drop-down></default-field></field>
                 <field name="productStoreIds"><default-field title="Stores"><drop-down allow-empty="true" allow-multiple="true">
                     <dynamic-options transition="choices" server-search="true" min-length="0"
@@ -298,10 +295,10 @@ along with this software (see the LICENSE.md file). If not, see
             <form-list name="TopProductList" list="topProductList" skip-form="true">
                 <field name="productId"><default-field title="Product">
                     <display-entity entity-name="mantle.product.Product" text="ProductNameTemplate"/></default-field></field>
-                <field name="totalSales" align="right"><default-field title="Sales"><display format="#,##0.00"/></default-field></field>
+                <field name="totalSales" align="right"><default-field title="Sales"><display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="totalQuantity" align="right"><default-field title="Quantity"><display/></default-field></field>
-                <field name="productIssuedTotal" align="right"><default-field title="Total Issued"><display format="#,##0.00"/></default-field></field>
-                <field name="productCostTotal" align="right" hide="!costShown"><default-field title="Total Cost"><display format="#,##0.00"/></default-field></field>
+                <field name="productIssuedTotal" align="right"><default-field title="Total Issued"><display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
+                <field name="productCostTotal" align="right" hide="!costShown"><default-field title="Total Cost"><display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="costPercent" align="right" hide="!costShown"><default-field title="Cost %"><display format="0.0%"/></default-field></field>
                 <field name="marginPercent" from="costPercent == null ? null : 1 - costPercent" align="right" hide="!costShown"><default-field title="Margin %"><display format="0.0%"/></default-field></field>
                 <field name="percentOfTotal" from="ordersLast?.totalSales ? (totalSales / ordersLast.totalSales) : 0.0" align="right">
@@ -336,19 +333,19 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="productQuantityTotal" align="right"><default-field title="Product Quantity" container-style="${rowStyle}">
                     <display/></default-field></field>
                 <field name="totalSales" align="right"><default-field title="Total Sales" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="productSaleTotal" align="right"><default-field title="Product Sold" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="discountTotal" align="right"><default-field title="Discounts" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="netSales" align="right"><default-field title="Net Product" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="discountPercent" align="right"><default-field title="Disc %" container-style="${rowStyle}">
                     <display format="0.0%"/></default-field></field>
                 <field name="productIssuedTotal" align="right"><default-field title="Product Issued" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="productCostTotal" align="right" hide="!costShown"><default-field title="Cost" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="costPercent" align="right" hide="!costShown"><default-field title="Cost %" container-style="${rowStyle}">
                     <display format="0.0%"/></default-field></field>
                 <columns>
@@ -375,24 +372,24 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="productQuantityTotal" align="right"><default-field title="Product Quantity" container-style="${rowStyle}">
                     <display/></default-field></field>
                 <field name="invoiceTotal" align="right"><default-field title="Invoices Total" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="invoicePaymentsApplied" align="right"><default-field title="Paid Amount" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="paidPercent" align="right"><default-field title="Paid %" container-style="${rowStyle}">
                     <display format="0.0%"/></default-field></field>
                 <!-- <field name="totalSales" align="right"><default-field title="Total Sales"><display format="#,##0.00"/></default-field></field> -->
                 <field name="productSaleTotal" align="right"><default-field title="Product Sold" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="discountTotal" align="right"><default-field title="Discounts" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="netSales" align="right"><default-field title="Net Product" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="discountPercent" align="right"><default-field title="Disc %" container-style="${rowStyle}">
                     <display format="0.0%"/></default-field></field>
                 <field name="productIssuedTotal" align="right"><default-field title="Product Issued" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="productCostTotal" align="right" hide="!costShown"><default-field title="Cost" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="costPercent" align="right" hide="!costShown"><default-field title="Cost %" container-style="${rowStyle}">
                     <display format="0.0%"/></default-field></field>
                 <columns>
@@ -422,24 +419,24 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="productQuantityTotal" align="right"><default-field title="Product Quantity" container-style="${rowStyle}">
                     <display/></default-field></field>
                 <field name="invoiceTotal" align="right"><default-field title="Invoices Total" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="invoicePaymentsApplied" align="right"><default-field title="Paid Amount" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="paidPercent" align="right"><default-field title="Paid %" container-style="${rowStyle}">
                     <display format="0.0%"/></default-field></field>
                 <!-- <field name="totalSales" align="right"><default-field title="Total Sales"><display format="#,##0.00"/></default-field></field> -->
                 <field name="productSaleTotal" align="right"><default-field title="Product Sold" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="discountTotal" align="right"><default-field title="Discounts" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="netSales" align="right"><default-field title="Net Product" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="discountPercent" align="right"><default-field title="Disc %" container-style="${rowStyle}">
                     <display format="0.0%"/></default-field></field>
                 <field name="productIssuedTotal" align="right"><default-field title="Product Issued" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="productCostTotal" align="right" hide="!costShown"><default-field title="Cost" container-style="${rowStyle}">
-                    <display format="#,##0.00"/></default-field></field>
+                    <display currency-unit-field="currencyUomId" currency-hide-symbol="true"/></default-field></field>
                 <field name="costPercent" align="right" hide="!costShown"><default-field title="Cost %" container-style="${rowStyle}">
                     <display format="0.0%"/></default-field></field>
                 <columns>

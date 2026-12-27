@@ -64,7 +64,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.PositionServices.get#JobClass" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{emplPositionClassId:(emplPositionClassId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="jobClass" from="found?.jobClass || null"/>
         <set field="recordFound" from="!!jobClass"/>
         <set field="skills" from="found?.skills || []"/>

@@ -64,7 +64,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.sales.OpportunityServices.get#SalesSetup" out-map="setup" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y')}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="setupFound" from="!!setup?.organizationPartyId"/>
         <set field="teamList" from="(setup?.teams || []).map(row =&gt; Object.assign({}, row, {managerText: row.managerNames || 'None'}))"/>
@@ -118,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="TeamsFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'organizations', selected:findValues.organizationPartyId}"/>
                     </drop-down>
@@ -193,7 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="teamPartyId"><default-field><hidden/></default-field></field>
                         <field name="partyId">
                             <default-field title="Person" tooltip="Someone who works for the organization">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'teamMembers', organizationPartyId:newMember.organizationPartyId}"/>
                                 </drop-down>

@@ -182,14 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
             const managed = new Set(Array.from(vis.managedProjectIds || []))
             const projectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             const ids = tasks.map((task) => task.workEffortId)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, format) => ec.l10n.format(new Date(Number(millis)), format)
             const nowMillis = toMillis(ec.user.nowTimestamp)
             const dayText = once((millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd'))

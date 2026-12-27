@@ -35,9 +35,8 @@ const intervals = {
     q: {period: "quarter", label: "Quarter", previous: "the quarter before"},
     y: {period: "year", label: "Year", previous: "the year before"}
 }
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = text => ec.l10n.localize(text)
-const unique = list => Array.from(new Set(list.filter(Boolean)))
 const now = () => Number(ms(ec.user.nowTimestamp))
 // a number from a decimal or number (a decimal refuses valueOf, so never Number() or + of one)
 const num = value =>
@@ -47,7 +46,8 @@ const dateText = millis => ec.l10n.format(new Date(millis), "d MMM yyyy")
 const stampText = millis => ec.l10n.format(new Date(millis), "d MMM yyyy HH:mm")
 const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(lib.money(String(value), currencyUomId), currencyUomId)
-const plain = value => (value == null ? "" : String(Math.round(num(value) * 100) / 100))
+// an amount for the CSV, rounded to its currency's digits
+const plain = (value, currencyUomId) => (value == null ? "" : String(num(lib.money(String(value), currencyUomId))))
 const percentText = value => (value == null ? "" : ec.l10n.format(toDecimal(String(value)), "0.#") + "%")
 const changeOf = (current, previous) => (previous ? Math.round((1000 * (current - previous)) / Math.abs(previous)) / 10 : null)
 const storeName = productStoreId => one("mantle.product.store.ProductStore", {productStoreId})?.storeName || productStoreId || ""
@@ -313,15 +313,15 @@ function onlineSales(p) {
     )
     for (const row of rows.concat(totalRows))
         Object.assign(row, {
-            grossCsv: plain(row.grossSales),
-            discountCsv: plain(row.discountTotal),
-            netCsv: plain(row.netSales),
-            invoicedCsv: plain(row.invoicedNet),
-            averageCsv: row.averageOrder == null ? "" : plain(row.averageOrder),
+            grossCsv: plain(row.grossSales, row.currencyUomId),
+            discountCsv: plain(row.discountTotal, row.currencyUomId),
+            netCsv: plain(row.netSales, row.currencyUomId),
+            invoicedCsv: plain(row.invoicedNet, row.currencyUomId),
+            averageCsv: row.averageOrder == null ? "" : plain(row.averageOrder, row.currencyUomId),
             orderChangeText: row.orderChange == null ? "" : percentText(row.orderChange),
             netChangeText: row.netChange == null ? "" : percentText(row.netChange)
         })
-    for (const row of topProducts) row.salesCsv = plain(row.sales)
+    for (const row of topProducts) row.salesCsv = plain(row.sales, row.currencyUomId)
     answer.trafficRows = trafficOf(scope, shown.slice(0, 6))
     const tables = [
         {columns: salesColumns, list: scope.stores.length === 1 ? totalRows : storeRows.concat(totalRows)},
@@ -464,7 +464,7 @@ function cartRecovery(p) {
         Object.assign({}, row, {
             storeName: name,
             recoveredText: money(row.recoveredValue, row.currencyUomId),
-            recoveredCsv: plain(row.recoveredValue)
+            recoveredCsv: plain(row.recoveredValue, row.currencyUomId)
         })
     const rows = Array.from(found.rows || [])
         .filter(keep)
@@ -522,8 +522,8 @@ function promotionUse(p) {
             promoCode: row.promoCode || (row.productStoreId ? L("Automatic") : ""),
             discountText: money(row.discount, row.currencyUomId),
             netText: money(row.netSales, row.currencyUomId),
-            discountCsv: plain(row.discount),
-            netCsv: plain(row.netSales),
+            discountCsv: plain(row.discount, row.currencyUomId),
+            netCsv: plain(row.netSales, row.currencyUomId),
             usesLeftText: row.productStoreId ? left(row) : ""
         })
     const rows = Array.from(found.rows || [])

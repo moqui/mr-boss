@@ -55,7 +55,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="integrations" from="found?.integrations || []"/>
         <service-call name="mantle.product.StoreChannelServices.get#StoreConnectors" out-map="connectorsFound" transaction="force-new"
                 ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="connectorOptions" from="connectorsFound?.connectors || []"/>
         <set field="filtered" from="!!(productStoreId || connectorId || enabled || health)"/>
         <set field="findValues" from="{productStoreId:productStoreId, connectorId:connectorId, enabled:enabled, health:health}"/>

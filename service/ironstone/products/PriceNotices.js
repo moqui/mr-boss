@@ -2,6 +2,7 @@
 const P = "mantle.product.",
     E = P + "ProductPrice",
     C = "ironstone.products.CatalogServices."
+const {systemAdmin} = ec.resource.script("component://mr-mantle/service/mantle/Access.js")
 const lib = ec.resource.script("component://mr-boss/service/ironstone/products/ProductsLib.js"),
     {find, one, rows, ms} = lib,
     effective = r =>
@@ -78,7 +79,7 @@ function sendOne(p) {
     if (!r) return {sent: false}
     if (!["ProductPriceChanged", "ProductPriceExpiring"].includes(p.topic)) throw new Error(ec.l10n.localize("Unknown price notice"))
     if (p.topic === "ProductPriceExpiring") {
-        if (ec.user.userId && !ec.user.isInGroup("ADMIN"))
+        if (ec.user.userId && !systemAdmin())
             throw new Error(ec.l10n.localize("Only the scheduler or a system administrator sends expiration notices"))
     } else if (ec.user.userId) {
         const a = call(C + "get#CatalogAccess"),
@@ -170,7 +171,7 @@ function changed(p) {
     return {sentCount: sent.length, sentToUserIds: sent}
 }
 function expiring(p) {
-    if (ec.user.userId && !ec.user.isInGroup("ADMIN"))
+    if (ec.user.userId && !systemAdmin())
         throw new Error(ec.l10n.localize("Only the scheduler or a system administrator sends expiration notices"))
     const at = ms(ec.user.nowTimestamp),
         end = at + Math.max(1, Math.min(90, Number(p.days || 30))) * 86400000

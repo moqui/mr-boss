@@ -26,7 +26,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.purchasing.ReportServices.get#SupplierPerformance" out-map="performance"
                 transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, supplierPartyId:vendorPartyId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="latestScorecard" from="performance?.latest || null"/>
         <set field="performanceMeasureRows" from="performance?.measureRows || []"/>
         <set field="performanceRiskRows" from="performance?.riskRows || []"/>

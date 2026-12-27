@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="StartRun" transition="previewRun" map="newRun">
                         <field name="runKindEnumId">
                             <default-field title="Kind">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <entity-options key="${enumId}" text="${description}">
                                         <entity-find entity-name="moqui.basic.Enumeration">
                                             <econdition field-name="enumTypeId" value="PeriodRunKind"/>

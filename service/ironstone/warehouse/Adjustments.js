@@ -23,8 +23,7 @@ const fieldLabels = {
     expirationDate: "Expires"
 }
 const number = value => (value == null || value === "" ? null : Number(String(value)))
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
+const {blank, unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)

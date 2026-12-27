@@ -28,7 +28,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="marketing.capabilities.sendEdit &amp;&amp; recordEntity === 'mantle.marketing.campaign.MarketingCampaign' &amp;&amp; recordId">
             <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="hostCampaign" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'campaign', recordId:recordId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="newSendValues" from="hostCampaign?.recordId
                 ? {marketingCampaignId: hostCampaign.recordId, organizationPartyId: hostCampaign.organizationPartyId, campaignFixed: true}

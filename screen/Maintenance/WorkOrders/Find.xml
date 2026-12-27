@@ -106,7 +106,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{savedFind:savedFind, text:text, organizationPartyId:organizationPartyId, facilityId:facilityId, assetId:assetId,
                     statusId:statusId, assigneePartyId:assigneePartyId, teamPartyId:teamPartyId, pageIndex:pageIndex,
                     pageSize:pageSize, pageNoLimit:pageNoLimit}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="workOrderList" from="found?.workOrderList || []"/>
         <set field="workOrderListCount" from="found?.workOrderListCount"/>
         <set field="workOrderListPageIndex" from="found?.workOrderListPageIndex"/>

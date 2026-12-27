@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="varianceReasonEnumId">
                                     <default-field title="Reason">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <list-options list="scrapReasons" key="${value}" text="${label}"/>
                                         </drop-down>
                                     </default-field>
@@ -238,7 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <hidden/>
                                 </conditional-field>
                                 <default-field title="Facility">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'facilities', selected:adjustFacilityId}"/>
                                     </drop-down>
@@ -274,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <hidden/>
                                 </conditional-field>
                                 <default-field title="With no location" tooltip="No location is stock not in any location">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <option key="none" text="No location"/>
                                         <option key="any" text="Any location"/>
                                     </drop-down>
@@ -296,7 +296,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <hidden/>
                                 </conditional-field>
                                 <default-field title="With no lot" tooltip="No lot is stock without a lot">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <option key="none" text="No lot"/>
                                         <option key="any" text="Any lot"/>
                                     </drop-down>

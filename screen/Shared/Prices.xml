@@ -167,14 +167,14 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                     <form-single name="NewSalesPrice" transition="store" map="newSales">
                         <field name="productId">
                             <default-field title="Product">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options parameter-map="{choice:'products',selected:productId}" transition="choices" server-search="true" min-length="0"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="vendorPartyId">
                             <default-field title="Selling organization">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="priceOptions.organizations" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
@@ -188,7 +188,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                         </field>
                         <field name="priceTypeEnumId">
                             <default-field title="Type">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="priceOptions.types" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
@@ -207,7 +207,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                         </field>
                         <field name="priceUomId">
                             <default-field title="Currency">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="priceOptions.currencies" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
@@ -297,28 +297,28 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                     <form-single name="NewSupplierPrice" transition="store" map="newSupplier">
                         <field name="productId">
                             <default-field title="Product">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options parameter-map="{choice:'products',selected:productId}" transition="choices" server-search="true" min-length="0"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="vendorPartyId">
                             <default-field title="Supplier">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="priceOptions.suppliers" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="customerPartyId">
                             <default-field title="Buying organization">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="priceOptions.organizations" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="priceTypeEnumId">
                             <default-field title="Type">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="priceOptions.types" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
@@ -337,7 +337,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                         </field>
                         <field name="priceUomId">
                             <default-field title="Currency">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="priceOptions.currencies" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
@@ -460,7 +460,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                                 <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId">
                                     <default-field title="Organization">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <list-options list="priceOptions.organizations" key="${value}" text="${label}"/>
                                         </drop-down>
                                     </default-field>

@@ -89,7 +89,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="payrollExchangeBatchId">
             <service-call name="mantle.humanres.PayrollExchangeServices.get#Batch" out-map="opened" transaction="force-new" ignore-error="true"
                     in-map="{payrollExchangeBatchId:payrollExchangeBatchId, outcome:(outcome || null)}"/>
-            <script>ec.message.clearErrors()</script>
             <if condition="opened?.batch">
                 <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
                         in-map="{runKind:'PayrollExchange', recordKey:payrollExchangeBatchId}"/>
@@ -98,7 +97,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="!payrollExchangeBatchId">
             <service-call name="mantle.humanres.PayrollExchangeServices.find#Batches" out-map="recent" transaction="force-new" ignore-error="true"
                     in-map="{}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             batch = opened?.batch || null

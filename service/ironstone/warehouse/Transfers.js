@@ -30,9 +30,7 @@ const requestColors = {ReqDraft: "grey-8", ReqSubmitted: "primary", ReqReviewed:
 const candidateLimit = 2000
 const choiceLimit = 30
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
-const like = term => "%" + String(term).replace(/[\\%_]/g, character => "\\" + character) + "%"
 
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)
@@ -41,7 +39,7 @@ function namesOf(entity, field, nameField, values) {
         Array.from(find(entity).condition(field, "in", ids).list()).map(row => [row[field], row[nameField] || row[field]])
     )
 }
-const {statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {statusText, unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // the start of today at a facility, in its zone (null facilityId: the instance's default)
 function startOfToday(facilityId) {
     return warehouse.facilityDayStart(warehouse.facilityToday(facilityId), facilityId)
@@ -147,7 +145,7 @@ function candidates(userScope, p) {
         )
     }
     if (p.text && String(p.text).trim())
-        query = query.condition(cf().makeCondition("shipmentId", "like", like(String(p.text).trim())).ignoreCase())
+        query = query.condition(cf().makeCondition("shipmentId", "contains", String(p.text).trim()).ignoreCase())
     const shipmentIds = Array.from(
         query.selectField("shipmentId").distinct(true).orderBy("shipmentId").limit(candidateLimit).list()
     ).map(row => row.shipmentId)
@@ -538,8 +536,8 @@ const choiceFinds = {
         if (p.term)
             query = query.condition(
                 cf().makeCondition(
-                    [cf().makeCondition("facilityId", "like", like(p.term)).ignoreCase(),
-                        cf().makeCondition("facilityName", "like", like(p.term)).ignoreCase()],
+                    [cf().makeCondition("facilityId", "contains", p.term).ignoreCase(),
+                        cf().makeCondition("facilityName", "contains", p.term).ignoreCase()],
                     "or"
                 )
             )
@@ -553,9 +551,9 @@ const choiceFinds = {
         if (p.term)
             query = query.condition(
                 cf().makeCondition(
-                    [cf().makeCondition("productId", "like", like(p.term)).ignoreCase(),
-                        cf().makeCondition("productName", "like", like(p.term)).ignoreCase(),
-                        cf().makeCondition("pseudoId", "like", like(p.term)).ignoreCase()],
+                    [cf().makeCondition("productId", "contains", p.term).ignoreCase(),
+                        cf().makeCondition("productName", "contains", p.term).ignoreCase(),
+                        cf().makeCondition("pseudoId", "contains", p.term).ignoreCase()],
                     "or"
                 )
             )
@@ -653,8 +651,8 @@ function requestQuery(userScope, p) {
     if (p.text && String(p.text).trim())
         query = query.condition(
             cf().makeCondition(
-                [cf().makeCondition("requestId", "like", like(String(p.text).trim())).ignoreCase(),
-                    cf().makeCondition("requestName", "like", like(String(p.text).trim())).ignoreCase()],
+                [cf().makeCondition("requestId", "contains", String(p.text).trim()).ignoreCase(),
+                    cf().makeCondition("requestName", "contains", String(p.text).trim()).ignoreCase()],
                 "or"
             )
         )

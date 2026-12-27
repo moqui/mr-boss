@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="interval">
                 <default-field title="Period">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="intervalOptions" key="${value}" text="${label}"/>
                     </drop-down>
                 </default-field>
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="periodCount">
                 <default-field title="Periods shown">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="countOptions" key="${value}" text="${label}"/>
                     </drop-down>
                 </default-field>

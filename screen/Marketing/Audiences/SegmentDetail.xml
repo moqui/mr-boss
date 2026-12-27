@@ -39,11 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="segmentCheck" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, recordType:'segment', recordId:marketSegmentId}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="segmentCheck?.recordId">
             <service-call name="mantle.marketing.SegmentServices.get#Segment" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{marketSegmentId:marketSegmentId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.segment"/>
         <if condition="recordFound">
@@ -138,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditSegmentDialog" button-text="Edit segment" icon="sym_o_edit" title="Edit ${segment.segmentName}"
                                         width="760" condition="can.canEdit">
                                     <!-- hemp: mr-boss:outline/SegmentRecord#ecneq -->
-                                    <form-single name="EditSegment" transition="storeSegment" map="segmentValues">
+                                    <form-single name="EditSegment" transition="storeSegment" map="segmentValues" co-edit="mantle.marketing.segment.MarketSegment">
                                         <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="segmentName"><default-field title="Name"><text-line size="40"/></default-field></field>

@@ -28,7 +28,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.workRead">
             <service-call name="ironstone.maintenance.WorkOrderServices.find#WorkOrderRows" out-map="workOrdersFound"
                     transaction="force-new" ignore-error="true" in-map="{facilityId:facilityId, statusId:statusId, pageSize:50}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="facilityWorkOrders" from="workOrdersFound?.workOrderList || []"/>
         <set field="canPlan" from="!!(can.plan || can.supervise)"/>

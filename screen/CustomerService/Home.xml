@@ -64,7 +64,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{approvals:true, pageSize:8, inboxEnumId:'NinNotifications',
                         topicList:customerService.approvalTopics}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <set field="awaitingReturns" from="awaitingOut?.approvalRows || []"/>
         <set field="approvalsWaiting" from="Array.from(approvalsOut?.notificationList || []).map((row) =&gt; ({
                 notificationMessageId: row.notificationMessageId, title: row.titleText || row.topicDescription || row.topic,

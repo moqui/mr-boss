@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="uomTypeEnumId">
                         <default-field title="Type">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="unitTypes" key="${value}" text="${label}" />
                             </drop-down>
                         </default-field>
@@ -266,14 +266,14 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="uomId">
                         <default-field title="From unit">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="unitOptions" key="${value}" text="${label}" />
                             </drop-down>
                         </default-field>
                     </field>
                     <field name="toUomId">
                         <default-field title="To unit">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="unitOptions" key="${value}" text="${label}" />
                             </drop-down>
                         </default-field>
@@ -348,14 +348,14 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="UnitConversionPreview" transition=".">
             <field name="previewUomId">
                 <default-field title="From unit">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="unitOptions" key="${value}" text="${label}" />
                     </drop-down>
                 </default-field>
             </field>
             <field name="previewToUomId">
                 <default-field title="To unit">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="unitOptions" key="${value}" text="${label}" />
                     </drop-down>
                 </default-field>

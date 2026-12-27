@@ -137,7 +137,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.customerservice.TemplateServices.find#Templates" out-map="found"
                 transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="templatesFound" from="!!found?.templates"/>
         <set field="templates" from="found?.templates || []"/>
         <set field="orgOptions" from="found?.organizations || []"/>
@@ -148,7 +147,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="formId &amp;&amp; templatesFound">
             <service-call name="mantle.request.SupportCaseServices.get#CaseTemplate" out-map="templateOut" transaction="force-new"
                     ignore-error="true" in-map="{formId:formId, includeDrafts:true}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="tpl" from="templateOut?.template || null"/>
         <set field="editing" from="!!(formId &amp;&amp; tpl &amp;&amp; tpl.organizationPartyId === orgId)"/>
@@ -171,7 +169,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="editing &amp;&amp; preview === 'Y'">
             <service-call name="mantle.request.SupportCaseServices.validate#CaseTemplate" out-map="checked" transaction="force-new"
                     ignore-error="true" in-map="{formId:formId, values:previewValues}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="titleOf" from="Object.fromEntries(tplFields.map((row) =&gt; [row.fieldName, row.title]))"/>
         <set field="checkRows" from="checked ? [['Agents', checked.agent], ['Customers', checked.customer]].map(([who, result]) =&gt; ({who,

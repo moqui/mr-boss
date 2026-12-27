@@ -17,14 +17,10 @@ const openOperationStatuses = ["WeApproved", "WeInProgress", "WeOnHold"]
 const calendarCenterLimit = 50
 
 const factory = () => ec.entity.conditionFactory
-const {blank, statusText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const like = (field, text) =>
-    factory()
-        .makeCondition(field, "like", "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%")
-        .ignoreCase()
+const {blank, statusText, enumText, nowMillis: nowMs} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const contains = (field, text) => factory().makeCondition(field, "contains", String(text)).ignoreCase()
 const anyOf = conditions => (conditions.length === 1 ? conditions[0] : factory().makeCondition(conditions, "or"))
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
-const nowMs = () => ms(ec.user.nowTimestamp)
 const notEnded = () =>
     anyOf([
         factory().makeCondition("thruDate", "is-null", null),
@@ -191,7 +187,7 @@ function equipmentList(p) {
             .orderBy("assetId")
         if (!blank(p.assetTypeEnumId)) query = query.condition("assetTypeEnumId", p.assetTypeEnumId)
         if (!blank(p.text))
-            query = query.condition(anyOf([like("assetId", p.text), like("assetName", p.text), like("serialNumber", p.text)]))
+            query = query.condition(anyOf([contains("assetId", p.text), contains("assetName", p.text), contains("serialNumber", p.text)]))
         return query
     }
     const paged = lib.page(build(), p, "equipmentList", build().count())

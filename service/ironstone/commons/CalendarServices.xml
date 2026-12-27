@@ -606,15 +606,7 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const cf = ec.entity.conditionFactory
             const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, format) => ec.l10n.format(String(millis), format)
             const dayTextOf = (value) => {
                 if (value == null || value === '') return null
@@ -1084,9 +1076,9 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = ec.user.userAccount?.partyId || null
             const calendarIdList = calendarIds == null ? [] : (Array.isArray(calendarIds) ? calendarIds : String(calendarIds).split(',')).map((id) => String(id).trim()).filter((id) => id)
             const ids = new Set()
-            const like = cf.makeCondition([cf.makeCondition('workEffortName', 'like', '%' + term + '%').ignoreCase(),
-                cf.makeCondition('location', 'like', '%' + term + '%').ignoreCase()], 'or')
-            const base = cf.makeCondition([cf.makeCondition('workEffortTypeEnumId', 'equals', 'WetEvent'), cf.makeCondition('statusId', 'not-equals', 'WeCancelled', true), like], 'and')
+            const named = cf.makeCondition([cf.makeCondition('workEffortName', 'contains', term).ignoreCase(),
+                cf.makeCondition('location', 'contains', term).ignoreCase()], 'or')
+            const base = cf.makeCondition([cf.makeCondition('workEffortTypeEnumId', 'equals', 'WetEvent'), cf.makeCondition('statusId', 'not-equals', 'WeCancelled', true), named], 'and')
             if (partyId) {
                 for (const row of eventRows.find('mantle.work.effort.WorkEffort').condition(base).condition('ownerPartyId', partyId).selectField('workEffortId').limit(200).list()) ids.add(row.workEffortId)
                 for (const row of eventRows.find('mantle.work.effort.WorkEffortAndParty').condition(base).condition('partyId', partyId)
@@ -1100,7 +1092,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             if (!ids.size) return
             const nowMs = Number(String(ec.user.nowTimestamp))
-            const toMillis = (value) => value == null || value === '' ? null : (/^-?\d+$/.test(String(value)) ? Number(String(value)) : Date.parse(String(value)))
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             // an event only the people on it see is found only by one who may open it (check#EventAccess: not a viewer of its
             // calendar who is not on it, SEC-BOS-107)
             const opens = (row) => {

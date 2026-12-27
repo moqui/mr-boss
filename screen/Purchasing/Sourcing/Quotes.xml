@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="NewSupplierQuote" transition="createQuote" map="newQuote">
                         <field name="organizationPartyId">
                             <default-field title="Buying organization">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'organizations', selected:organizationPartyId}"/>
                                 </drop-down>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="vendorPartyId">
                             <default-field title="Supplier">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'suppliers'}"/>
                                 </drop-down>
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="salesChannelEnumId">
                             <default-field title="Received by">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" min-length="0" parameter-map="{choice:'quoteChannels'}" server-search="false"/>
                                 </drop-down>
                             </default-field>

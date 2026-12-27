@@ -219,15 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
             failedParts = []
             page = null
             const L = (text) => ec.l10n.localize(text)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, pattern) => millis == null ? '' : ec.l10n.format(new Date(Number(millis)), pattern)
             const short = (name) => name == null ? null : String(name).length > 12 ? String(name).substring(0, 10) : String(name)
             const users = {}
@@ -557,14 +549,7 @@ along with this software (see the LICENSE.md file). If not, see
             const me = ec.user.userId
             if (!me) return
             const L = (text) => ec.l10n.localize(text)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
             const items = new Map()
             const note = (id, millis, kind) => {
@@ -613,7 +598,7 @@ along with this software (see the LICENSE.md file). If not, see
             WikiPage when search is available, else the page paths; never a page the user may not view), in one space or
             all; scope knowledge leaves every notes space out, notes keeps only the user's own notes. Knowledge's search
             also finds pages by meaning where the install has an embedding model (search#WikiPages' hybrid retrieval;
-            usedMeaning), else by the words (mr-moqui plans/Big-Reviews1.md B-11).</description>
+            usedMeaning), else by the words (mr-moqui plans/archive/Big-Reviews1.md B-11).</description>
         <in-parameters>
             <parameter name="text"/>
             <parameter name="wikiSpaceId"/>
@@ -1190,14 +1175,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageHistory').parameters({wikiPageId: ref.wikiPageId || null,
                 wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || ''}).call()
             if (ec.message.hasError() || out == null) return
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis) => millis == null ? '' : ec.l10n.format(new Date(Number(millis)), 'MMM d, yyyy h:mm a')
             currentVersionName = out.currentVersionName
             publishedVersionName = out.publishedVersionName
@@ -1218,7 +1196,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="VersionDiff">
         <description>The compare of two versions of a page (WikiServices.get#WikiPageVersionDiff, the server's line diff as its
-            escaped moqui-diff table): from fromVersionName (empty: the version before) to toVersionName (empty: the current).</description>
+            escaped moqui-diff table, and as text): from fromVersionName (empty: the version before) to toVersionName (empty: the
+            current).</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
@@ -1232,6 +1211,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="fromShort"/>
             <parameter name="toShort"/>
             <parameter name="html"/>
+            <parameter name="unifiedDiff"/>
             <parameter name="stats" type="Map"/>
         </out-parameters>
         <actions><script><![CDATA[
@@ -1247,7 +1227,115 @@ along with this software (see the LICENSE.md file). If not, see
             fromShort = short(fromVersionName)
             toShort = short(toVersionName)
             html = out.diff?.html || ''
+            unifiedDiff = out.diff?.unifiedDiff
             stats = out.diff?.stats || {}
+        ]]></script></actions>
+    </service>
+
+    <service verb="get" noun="PageCompare" allow-remote="false">
+        <description>What a version of a page changed, as lines of text for a screen that shows no HTML (the terminal's): against
+            the version before it, or with wikiPageReviewId the version a review asks about against the one published now, which
+            an approval takes the place of (the version before, when none is), also where another was published since the review
+            was asked for. The first version is all of its lines. A review's canDecide and canCancel, and canRestore and
+            canPublish, are there only when the change was read: a screen that offers them by these offers nothing whose change
+            it could not show.</description>
+        <in-parameters>
+            <parameter name="wikiPageId"/>
+            <parameter name="wikiSpaceId"/>
+            <parameter name="pagePath"/>
+            <parameter name="toVersionName"><description>Default the current version; a review names its own</description></parameter>
+            <parameter name="wikiPageReviewId"/>
+            <parameter name="notesOnly" type="Boolean" default="false"><description>Only a note of the user's own</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="pageChange" type="Map"><description>wikiPageId, wikiSpaceId, pagePath, versionName, fromShort, toShort,
+                changeText (which versions, and how many lines), text (a mark before each line, + for one added and - for one
+                taken out, a long line folded with its mark repeated), canRestore, canPublish, publishText (the question before it is
+                published, with the version it takes the place of), and review: wikiPageReviewId, basedText (that another version was
+                published since, that this one is already, or that none is), canDecide, canCancel</description></parameter>
+        </out-parameters>
+        <actions><script><![CDATA[
+            const L = (text) => ec.l10n.localize(text)
+            const run = (name, parameters) => ec.service.sync().name('ironstone.commons.KnowledgeServices.' + name).parameters(parameters).call() || {}
+            const ref = run('get#PageRef', {wikiPageId: wikiPageId || null, wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', need: 'view'})
+            if (ec.message.hasError() || !ref.found) return
+            if (notesOnly && !ref.isMyNotes) { ec.message.addError(L('Note not found')); return }
+            if (!ref.exists) { ec.message.addError(L('This page is not written yet.')); return }
+            if (/\.excalidraw$/i.test(String(ref.pageReference.location || ''))) { ec.message.addError(L('A whiteboard is compared in the browser.')); return }
+            const at = {wikiPageId: ref.wikiPageId || null, wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || ''}
+            let asked = null
+            if (wikiPageReviewId) {
+                asked = ref.wikiPageId ? Array.from(run('find#Reviews', {filter: 'all', wikiPageId: ref.wikiPageId, statusId: 'WprRequested'}).reviewList || [])
+                        .find((row) => row.wikiPageReviewId === wikiPageReviewId) : null
+                if (ec.message.hasError()) return
+                if (!asked) { ec.message.addError(L('This review was decided already')); return }
+            }
+            const history = run('get#History', at)
+            if (ec.message.hasError()) return
+            const versions = Array.from(history.versionList || [])
+            if (!versions.length) { ec.message.addError(L('This page keeps no versions to compare')); return }
+            const toName = asked ? asked.versionName : toVersionName || history.currentVersionName
+            const version = versions.find((row) => row.versionName === toName)
+            if (!version) { ec.message.addError(L('That version of the page was not found')); return }
+            const publishedName = history.publishedVersionName || null
+            const publishedShort = publishedName ? versions.find((row) => row.versionName === publishedName)?.shortName || publishedName : null
+            const fromName = asked && publishedName && publishedName !== toName ? publishedName : version.previousVersionName || null
+            let basedText = ''
+            if (asked && !publishedName) basedText = fromName ? L('No version is published: it is compared with the one before it.') : ''
+            else if (asked && publishedName === toName) basedText = L('This version is published already.')
+            else if (asked && publishedName !== asked.baseVersionName) basedText = ec.resource.expand(
+                'Version ${published} was published since this was asked for: approving puts version ${version} in its place.', '',
+                {published: publishedShort, version: version.shortName})
+
+            // a dialog of 80 columns shows about 63 characters beside the line numbers; a letter of Chinese or an emoji takes two
+            const LINE_COLUMNS = 60
+            const columnsOf = (char) => /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u.test(char) ? 2 : 1
+            const folded = (line) => {
+                const mark = line.charAt(0), rows = []
+                // spaceAt: how many characters of the row are up to its last space, where it is folded unless that is far back
+                let row = [], columns = 1, spaceAt = 0
+                for (const char of line.substring(1).replace(/\r$/, '').replace(/\t/g, '    ')) {
+                    const wide = columnsOf(char)
+                    if (columns + wide > LINE_COLUMNS) {
+                        const end = spaceAt * 2 > row.length ? spaceAt : row.length
+                        rows.push(mark + row.slice(0, end).join(''))
+                        row = row.slice(end)
+                        columns = row.reduce((sum, one) => sum + columnsOf(one), 1)
+                        spaceAt = 0
+                    }
+                    row.push(char)
+                    columns += wide
+                    if (char === ' ') spaceAt = row.length
+                }
+                rows.push(mark + row.join(''))
+                return rows
+            }
+            const shown = (lines) => {
+                if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop()
+                return lines.flatMap((line) => line.startsWith('@@') ? [line] : folded(line)).join('\n')
+            }
+            let text, changeText, fromShort = null
+            if (fromName) {
+                const diff = run('get#VersionDiff', Object.assign({}, at, {fromVersionName: fromName, toVersionName: toName}))
+                if (ec.message.hasError()) return
+                if (diff.unifiedDiff == null) { ec.message.addError(L('The versions could not be compared')); return }
+                // without the two lines that name the versions
+                text = diff.unifiedDiff ? shown(String(diff.unifiedDiff).split('\n').slice(2)) : L('The two versions are the same.')
+                fromShort = diff.fromShort
+                changeText = ec.resource.expand('Version ${from} to ${to}: +${added} -${removed}', '', {from: fromShort, to: version.shortName,
+                    added: String(diff.stats?.insertions || 0), removed: String(diff.stats?.deletions || 0)})
+            } else {
+                const first = ref.pageReference.getText(toName)
+                if (first == null) { ec.message.addError(L('That version of the page was not found')); return }
+                text = shown(String(first).split('\n').map((line, index, lines) => index && index === lines.length - 1 && !line ? '' : '+' + line))
+                changeText = ec.resource.expand('Version ${to}, the first of this page', '', {to: version.shortName})
+            }
+            pageChange = Object.assign(at, {versionName: toName, fromShort: fromShort, toShort: version.shortName, changeText: changeText, text: text,
+                canRestore: !asked && !!history.canRestore && !version.isCurrent, canPublish: !asked && !!history.canPublish && !version.isPublished,
+                publishText: publishedName ? ec.resource.expand('Publish version ${version} in place of ${published}? It is the one the public and the help center read.', '',
+                        {version: version.shortName, published: publishedShort})
+                    : ec.resource.expand('Publish version ${version}? It is the one the public and the help center read.', '', {version: version.shortName}),
+                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId, basedText: basedText, canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
         ]]></script></actions>
     </service>
 
@@ -1367,14 +1455,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.find#WikiPageReviews').parameters({filter: filter || 'toDo',
                 statusId: statusId || 'WprRequested', wikiSpaceId: wikiSpaceId || null, wikiPageId: wikiPageId || null, limit: 200}).call() || {}
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, pattern) => millis == null ? '' : ec.l10n.format(new Date(Number(millis)), pattern)
             const now = Number(String(ec.user.nowTimestamp))
             const me = ec.user.userId
@@ -1649,14 +1730,7 @@ along with this software (see the LICENSE.md file). If not, see
             wikiSpaceId = space.wikiSpaceId
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiSpacePages').parameters({wikiSpaceId: wikiSpaceId, includeDetail: true}).call()
             if (ec.message.hasError()) return
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
             const nowMillis = Number(String(ec.user.nowTimestamp))
             const today = fmt(nowMillis, 'yyyy-MM-dd')

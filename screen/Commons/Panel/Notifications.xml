@@ -217,7 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="info">${approvalRows.length}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(approvalRows.length))}}]]></text></render-mode>
             </container>
             <!-- in the terminal a list: a row an approval, its title a post that reads it and opens its record (DC-UI-042, Enter),
-                as the center's title, and its decisions on F10 -->
+                as the center's title, and its decisions on F10; a page review is approved on its page, beside its change -->
             <section name="ApprovalsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
                 <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
                 <form-list name="ApprovalTuiList" list="approvalRows" skip-form="true" skip-header="true" paginate="false" row-open-field="titleText">
@@ -226,7 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="caption"><default-field title="Summary"><display/></default-field></field>
                     <field name="decide"><default-field title="">
                         <link url="approve" link-type="hidden-form-link" text="Approve" parameter-map="{notificationMessageId:notificationMessageId}"
-                                recent-auth="${approveRecentAuth}"/>
+                                recent-auth="${approveRecentAuth}" condition="topic !== 'WikiPageReview'"/>
                         <container-dialog id="RefuseRowDialog" button-text="Refuse" title="Refuse" condition="refuseReasonRequired">
                             <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
                             <form-single name="RefuseRowForm" transition="refuse">

@@ -96,7 +96,7 @@ function exceptions(parameters) {
             query = query.condition(
                 cf.makeCondition(
                     ["invoiceId", "referenceNumber", "holdComment"].map(field =>
-                        cf.makeCondition(field, "like", "%" + parameters.text + "%").ignoreCase()
+                        cf.makeCondition(field, "contains", parameters.text).ignoreCase()
                     ),
                     "or"
                 )

@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     List): a rail with the two inboxes, Notifications and the automatic Updates, each with its unread count, and the reason
     and app chips with counts; NotificationFind (reason, app, read state, date period, text); the Approvals list first (with
     bulk approve), then the other notifications (with bulk mark read). Open (marks read), mark read, mark all read, approve,
-    refuse and the notification settings. The current user's own notifications only, through
+    refuse and the notification settings. A page review is approved on its page, beside what its version changes: Approve selected
+    refuses it, and a terminal's row has no Approve for it. The current user's own notifications only, through
     org.moqui.ui.NotificationServices; the rows are decorated by ironstone.commons.CommonsServices.decorate#Notifications. The
     reading pane from 1440 px comes later. -->
 <!-- hemp: mr-boss:outline/NotificationCenter -->
@@ -94,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="inboxEnumId" from="inboxEnumId === 'NinUpdates' ? 'NinUpdates' : 'NinNotifications'"/>
         <set field="isUpdates" from="inboxEnumId === 'NinUpdates'"/>
+        <set field="inTerminal" from="sri.getRenderMode() === 'tui'"/>
         <set field="openAction" from="sri.buildUrl('openNotification').path"/>
         <!-- an app's approvals mount (Accounting/Approvals) passes the topics it owns and its title -->
         <set field="topicFilter" from="notificationTopics ? Array.from(notificationTopics) : null"/>
@@ -275,7 +277,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="decide" align="right" priority="1"><default-field title="">
                                 <container style="row no-wrap justify-end items-center q-gutter-xs">
                                     <link url="approve" link-type="hidden-form-link" btn-type="success" icon="sym_o_check" text="Approve"
-                                            parameter-map="{notificationMessageId:notificationMessageId}" recent-auth="${approveRecentAuth}"/>
+                                            parameter-map="{notificationMessageId:notificationMessageId}" recent-auth="${approveRecentAuth}"
+                                            condition="!inTerminal || topic !== 'WikiPageReview'"/>
                                     <section name="RefuseReason" condition="refuseReasonRequired"><widgets>
                                         <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" type="danger" width="440" title="Refuse">
                                             <label type="p" text="${titleText}" style="text-body2"/>

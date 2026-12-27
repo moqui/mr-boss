@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j" pin="dbd8ecd5"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#resources:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#bookings:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/SchedulesTui.xml#SchedulesTuiFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/SchedulesTui.xml#SchedulesTuiResources"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/SchedulesTui.xml#SchedulesTuiBookings"/>
         </element>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a time drawn in a row, what it is for, and a note to the one who approves</interaction>
             <response>it is booked at once, or the approver is asked</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j" pin="dbd8ecd5"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#resourceOptions:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#bookSlot:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#ResourceBook"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#book:post"/>

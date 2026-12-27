@@ -53,7 +53,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.work.EventRegistrationServices.find#FailedRefunds" out-map="refunds" transaction="force-new"
                         ignore-error="true" in-map="{workEffortId:(workEffortId || null), eventRegistrationOfferId:(eventRegistrationOfferId || null)}"/>
             </if>
-            <script>ec.message.clearErrors()</script>
             <if condition="calledOffFound?.workEffortId">
                 <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
                         in-map="{runKind:'EventCancellation', recordKey:calledOffFound.workEffortId}"/>
@@ -152,7 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="ticketKey">
                                 <default-field title="Ticket">
-                                    <drop-down allow-empty="false"><list-options list="ticketOptions" key="${ticketKey}" text="${label}"/></drop-down>
+                                    <drop-down><list-options list="ticketOptions" key="${ticketKey}" text="${label}"/></drop-down>
                                 </default-field>
                             </field>
                             <field name="buyerName"><default-field title="Buyer"><text-line size="30" maxlength="100"/></default-field></field>
@@ -198,7 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <drop-down allow-empty="true"><list-options list="calledOffOptions" key="${offerId}" text="${label}"/></drop-down>
                                         </conditional-field>
                                         <conditional-field title="Date" condition="calledOffOptions.length &gt; 1">
-                                            <drop-down allow-empty="false"><list-options list="calledOffOptions" key="${offerId}" text="${label}"/></drop-down>
+                                            <drop-down><list-options list="calledOffOptions" key="${offerId}" text="${label}"/></drop-down>
                                         </conditional-field>
                                         <default-field><hidden/></default-field>
                                     </field>

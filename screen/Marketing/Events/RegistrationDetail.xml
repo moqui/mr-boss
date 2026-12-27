@@ -37,11 +37,9 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="marketing.capabilities.registrationRead">
             <service-call name="mantle.work.EventRegistrationServices.get#Registration" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{registrationId:registrationId}"/>
-            <script>ec.message.clearErrors()</script>
             <!-- P18: its attendance (Attendance: when, how, by whom and why it was checked in) -->
             <service-call name="mantle.work.EventRegistrationServices.get#Attendance" out-map="attended" transaction="force-new" ignore-error="true"
                     in-map="{registrationId:registrationId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!found?.registration"/>
         <script><![CDATA[
@@ -115,10 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(registrationId)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "RegistrationKey", style: "strong", text: registrationId})}]]></text>
-                            </render-mode>
+                            <status-chip id="RegistrationKey" text="${registrationId}" look="filled" style="q-mr-sm text-mono"/>
                             <label text="${reg.attendeeName}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>

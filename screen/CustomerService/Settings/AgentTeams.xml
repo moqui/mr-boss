@@ -111,7 +111,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.customerservice.ConfigurationServices.get#ServiceTeam" out-map="teamsOut"
                 transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="teams" from="teamsOut?.teams || []"/>
         <!-- P5: each member's participation beside the membership -->
         <if condition="teamsOut?.organizationPartyId">

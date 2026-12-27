@@ -3,6 +3,8 @@
 // and closes it won. The rules (the scope, the revisions, qualification's operation key, Lost's reason, the batch) are mr-mantle's
 // SalesOpportunities and SalesLeadQualify and mr-boss's SalesOpportunities; the "usable when" scenarios are the acceptance
 // SalesPipelineScenarios and SalesBoardWalk.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 let page = null
 const name = "Walk: shelving enquiry " + String(Date.now()).slice(-6)
 spec({
@@ -51,6 +53,7 @@ function choose(scope, label, typed, option) {
 feature("a rep captures a lead, qualifies it on an account, moves it a stage and closes it won", {
     expect() {
         page.goto("/qapps/Sales/Pipeline/Leads").status == 200
+        still(page)
         waitForText("Leads")
         page.getByRole("button", {name: "New lead", exact: true}).click()
         const lead = page.getByRole("dialog")
