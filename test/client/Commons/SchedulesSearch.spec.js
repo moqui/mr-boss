@@ -8,7 +8,7 @@ spec({
     server: false,
     timeout: 15,
     setupSpec() {
-        page = browser.newPage({viewport: {width: 1280, height: 900}})
+        page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
     }
 })
 
@@ -19,6 +19,10 @@ feature("a room past the rows shown is found by name, type and seats, with its b
             <script src="/libs/quasar/quasar.umd.prod.js"></script><script src="/js/MoquiLib.js"></script>
             <script src="/js/WebrootVue.qvt.js"></script><script>
             window.calls = []; window.held = [];
+            // the screen's waits after typing pass ten times as fast, in their order, and its dialogs and menus open at once
+            const realSet = window.setTimeout.bind(window);
+            window.setTimeout = (fn, ms, ...more) => realSet(fn, ms / 10, ...more);
+            [Quasar.QDialog, Quasar.QMenu, Quasar.QSelect].forEach(one => { one.props.transitionDuration.default = 0; });
             const room = (n) => ({resourceType: 'room', resourceId: 'R' + n, key: 'room|R' + n, name: 'Room ' + n, typeLabel: 'Meeting room', policyText: 'Booked at once'});
             const zenith = Object.assign(room(999), {name: 'Zenith room', policyText: 'A booking waits for approval by Ann'});
             moqui.handleAjaxError = (err) => { throw err; };

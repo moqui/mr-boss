@@ -4,6 +4,8 @@
 // WarehouseReceiptFinishWalk. The Mantle rules (the generated lot range, the double submit, the serial count, backorder,
 // the self-billing bill) are mr-mantle's WarehouseReceiving spec; the screens' reads and refusals are BOSS's
 // WarehouseReceiving and WarehouseAccess.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 let page
 spec({
     setupSpec() {
@@ -26,6 +28,7 @@ function choose(page, scope, label, typed, option) {
 }
 function openReceipt(page) {
     page.goto("/qapps/Warehouse/Receiving/Receipts").status == 200
+    still(page)
     waitForText(page, "Receipts")
     page.getByRole("button", {name: "New receipt", exact: true}).first().click()
     const dialog = page.getByRole("dialog")

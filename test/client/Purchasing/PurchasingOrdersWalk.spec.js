@@ -4,6 +4,8 @@
 // address (the mail capture keeps it) and marks it Sent. The rules (the gate, self-approval, the hold, the send once per
 // revision, the print as of a time) are mr-mantle's PurchaseOrders spec; the other "usable when" items are the acceptance
 // PurchasingOrdersWalk.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 let pages = {}
 spec({
     setupSpec() {
@@ -33,6 +35,7 @@ feature("a buyer creates and places a purchase order, an approver approves it, a
     expect() {
         const buyer = pages["purchasing.buyer"]
         buyer.goto("/qapps/Purchasing/Orders/PurchaseOrders").status == 200
+        still(buyer)
         waitForText(buyer, "Purchase orders")
         buyer.getByRole("button", {name: "New purchase order", exact: true}).first().click()
         let dialog = buyer.getByRole("dialog")
@@ -57,6 +60,7 @@ feature("a buyer creates and places a purchase order, an approver approves it, a
 
         const approver = pages["purchasing.approve"]
         approver.goto("/qapps/Purchasing/Orders/OrderDetail?orderId=" + orderId).status == 200
+        still(approver)
         waitForText(approver, "Client walk order")
         approver.getByRole("button", {name: "Approve", exact: true}).first().click()
         approver
@@ -67,6 +71,7 @@ feature("a buyer creates and places a purchase order, an approver approves it, a
 
         // the list found by its number, as a link or a saved find opens it
         buyer.goto("/qapps/Purchasing/Orders/PurchaseOrders?text=" + orderId).status == 200
+        still(buyer)
         buyer.getByRole("link", {name: orderId, exact: true}).click()
         waitForText(buyer, "Client walk order")
         buyer.getByRole("button", {name: "Send", exact: true}).first().click()
