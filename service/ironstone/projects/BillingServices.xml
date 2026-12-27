@@ -1143,19 +1143,22 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="RateOptions">
         <description>The choices of Rates' forms: the open projects the user sees (not templates), the work types offered (WorkType), the
             position classes, the rate types (RateType, Standard first) and the user's organizations, whose time a rate of no project
-            bills or pays (SEC-BOS-101).</description>
+            bills or pays (SEC-BOS-101); for payroll without money the employers of the user's People scope, whose pay they set
+            (mantle.humanres.PeopleServices.get#Scope, as get#PayrollEmployees).</description>
         <out-parameters>
             <parameter name="projectOptions" type="List"/>
             <parameter name="workTypeOptions" type="List"/>
             <parameter name="positionOptions" type="List"/>
             <parameter name="rateTypeOptions" type="List"/>
-            <parameter name="organizationOptions" type="List"><description>The user's organizations, for a rate of no project (SEC-BOS-101)</description></parameter>
+            <parameter name="organizationOptions" type="List"><description>The user's organizations, or payroll's employers, for a rate of no project (SEC-BOS-101)</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
-                const orgIds = Array.from(vis.orgIds || [])
+                const payOnly = ec.service.sync().name('mantle.work.ProjectBillingServices.check#RateAccess').parameters({need: 'none'}).call()?.payOnly
+                const orgIds = Array.from((payOnly ? ec.service.sync().name('mantle.humanres.PeopleServices.get#Scope').call()?.organizationPartyIds : vis.orgIds) || [])
+                if (payOnly) ec.message.clearErrors()
                 organizationOptions = orgIds.length ? Array.from(ec.entity.find('mantle.party.Organization').condition('partyId', 'in', orgIds).list())
                         .map((row) => ({key: row.partyId, text: row.organizationName || row.partyId})).sort((a, b) => a.text.localeCompare(b.text)) : []
                 let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', 'WetProject')
