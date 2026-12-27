@@ -27,8 +27,7 @@ const views = {
     all: ec.l10n.localize("All sent")
 }
 const outcomeColors = {PakAccepted: "positive", PakChanged: "warning", PakRejected: "negative"}
-const {blank, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const quantityText = value => (value == null ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
+const {blank, enumText, quantityText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const amountsVisible = can => !!(can.buy || can.approve || can.orderApprove || can.supplierPriceRead || can.financialRead)
 const userName = userId => (userId ? one("moqui.security.UserAccount", {userId})?.userFullName || userId : "")
 const dayMs = 24 * 60 * 60 * 1000

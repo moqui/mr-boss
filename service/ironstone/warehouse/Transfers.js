@@ -30,7 +30,6 @@ const requestColors = {ReqDraft: "grey-8", ReqSubmitted: "primary", ReqReviewed:
 const candidateLimit = 2000
 const choiceLimit = 30
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
 
 function namesOf(entity, field, nameField, values) {
@@ -40,7 +39,7 @@ function namesOf(entity, field, nameField, values) {
         Array.from(find(entity).condition(field, "in", ids).list()).map(row => [row[field], row[nameField] || row[field]])
     )
 }
-const {statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {statusText, unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // the start of today at a facility, in its zone (null facilityId: the instance's default)
 function startOfToday(facilityId) {
     return warehouse.facilityDayStart(warehouse.facilityToday(facilityId), facilityId)

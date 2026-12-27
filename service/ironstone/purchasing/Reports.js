@@ -35,18 +35,17 @@ const metricNames = {
 }
 const resultColors = {SsrScored: "positive", SsrInsufficient: "grey-8"}
 const effectColors = {SseWarn: "warning", SseReview: "warning", SseBlock: "negative"}
-const {blank, statusText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const dec = value => toDecimal(value ?? 0)
+const {blank, statusText, enumText, dec, unique, quantityText} = ec.resource.script(
+    "component://framework/service/org/moqui/ScriptLib.js"
+)
 const zero = () => toDecimal(0)
 const ms = lib.ms
 const now = () => ms(ec.user.nowTimestamp)
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const plain = (value, scale = 2) => (value == null ? null : ec.l10n.format(dec(value), scale ? "0." + "0".repeat(scale) : "0"))
 // an amount for a number column and the CSV: with its currency's digits, without its symbol
 const invoiceRounding = ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceRounding.js")
 const amountValue = (value, currencyUomId) =>
     value == null ? null : plain(lib.money(value, currencyUomId), invoiceRounding.digitsOf(currencyUomId))
-const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
 const percentText = value => (value == null ? "" : ec.l10n.format(dec(value), "0.#") + "%")
 const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId)

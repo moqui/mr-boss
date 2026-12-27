@@ -57,7 +57,9 @@ const statusColors = {
     OrderCancelled: "grey-8",
     OrderRejected: "negative"
 }
-const {blank, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, enumText, statusText, quantityText, dec} = ec.resource.script(
+    "component://framework/service/org/moqui/ScriptLib.js"
+)
 // a supplier's charges on an order (PurchaseOrders.js)
 const chargeTypes = ["ItemShipping", "ItemFee", "ItemMiscCharge"]
 // Whether a line buys something that is received or accepted: a product, or a line of a product's type without one. Charges, tax and
@@ -67,8 +69,6 @@ const isGoods = item => {
     if (chargeTypes.includes(type) || itemKinds.kindOf(item) !== "product") return false
     return !!item.productId || !!one("moqui.basic.EnumGroupMember", {enumGroupEnumId: "EngItemsProduct", enumId: type})
 }
-const quantityText = value => (value == null ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
-const dec = value => toDecimal(value ?? 0)
 const sumBy = (list, key, value) => {
     const sums = {}
     for (const row of list) sums[key(row)] = (sums[key(row)] || toDecimal(0)).add(value(row))

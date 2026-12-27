@@ -44,9 +44,7 @@ const inspectionColors = {
     QiDisposed: "positive",
     QiCancelled: "grey"
 }
-const {blank, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
-const dec = value => toDecimal(value ?? 0)
+const {blank, statusText, unique, dec} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const qty = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)

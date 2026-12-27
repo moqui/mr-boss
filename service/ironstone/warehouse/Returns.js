@@ -30,7 +30,7 @@ const statusColors = {
 const shipmentColors = {ShipInput: "grey-8", ShipScheduled: "primary", ShipPicked: "info", ShipPacked: "info"}
 const choiceLimit = 30
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
+const {unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
 const sumOf = (list, field) => list.reduce((total, row) => total + number(row[field]), 0)
 
