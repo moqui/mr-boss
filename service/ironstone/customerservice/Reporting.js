@@ -39,12 +39,10 @@ const groupCap = 200
 const withheld = "Withheld"
 const {openStatuses} = ec.resource.script("component://mr-mantle/service/mantle/request/CaseStatuses.js")
 const closedReturnStatuses = ["ReturnCompleted", "ReturnCancelled"]
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const dec = value => toDecimal(value ?? 0)
+const {blank, dec, unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = text => ec.l10n.localize(text)
 const now = () => Number(ms(ec.user.nowTimestamp))
 const msOf = value => (value == null || value === "" ? null : Number(ms(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const dayOf = value => (value == null ? "" : ec.l10n.format(new Date(Number(value)), "yyyy-MM-dd"))
 const stampText = value => (value == null ? "" : ec.l10n.format(new Date(Number(value)), "d MMM yyyy HH:mm"))
 const quantityText = value => ec.l10n.format(dec(value), "#,##0.###")

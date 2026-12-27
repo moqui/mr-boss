@@ -18,7 +18,7 @@ const {openStatuses} = ec.resource.script("component://mr-mantle/service/mantle/
 const dayMs = 86400000
 const recentDays = 90
 const factory = () => ec.entity.conditionFactory
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, dayText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const listOf = value =>
     value == null
         ? []
@@ -27,7 +27,6 @@ const listOf = value =>
               .map(s => s.trim())
               .filter(Boolean)
 const textOf = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy HH:mm"))
-const dayText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
 const L = text => ec.l10n.localize(text)
 
 // ===== bands, statuses and colours =====

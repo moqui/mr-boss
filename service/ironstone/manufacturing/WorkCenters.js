@@ -17,11 +17,10 @@ const openOperationStatuses = ["WeApproved", "WeInProgress", "WeOnHold"]
 const calendarCenterLimit = 50
 
 const factory = () => ec.entity.conditionFactory
-const {blank, statusText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, statusText, enumText, nowMillis: nowMs} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const contains = (field, text) => factory().makeCondition(field, "contains", String(text)).ignoreCase()
 const anyOf = conditions => (conditions.length === 1 ? conditions[0] : factory().makeCondition(conditions, "or"))
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
-const nowMs = () => ms(ec.user.nowTimestamp)
 const notEnded = () =>
     anyOf([
         factory().makeCondition("thruDate", "is-null", null),
