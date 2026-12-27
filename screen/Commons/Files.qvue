@@ -544,14 +544,23 @@ along with this software (see the LICENSE.md file). If not, see
         <div class="row q-mt-md"><q-btn flat no-caps :label="t('Close')" @click="linkDialog.open = false"></q-btn></div>
     </m-dialog>
 
-    <!-- ===== A text or markdown file: new, or an edit as a new version ===== -->
-    <m-dialog v-model="editor.open" :title="editor.isNew ? t('New file') : editor.name" width="900">
+    <!-- ===== A text or markdown file: new, or an edit as a new version; it stays while a save is on its way, as the save may be refused ===== -->
+    <m-dialog :model-value="editor.open" @update:model-value="editor.open = $event || editor.saving" :title="editor.isNew ? t('New file') : editor.name" width="900">
         <m-text-line v-if="editor.isNew" v-model="editor.name" name="textName" :label="t('Name')" class="q-mb-sm"></m-text-line>
         <div v-if="editor.loading" class="q-pa-lg text-center"><q-spinner></q-spinner></div>
         <m-text-area v-else v-model="editor.text" name="textBody" :editor-type="/\.md$/i.test(editor.name || '') ? 'md' : undefined" rows="16" :label="t('Text')"></m-text-area>
         <m-text-line v-if="!editor.isNew" v-model="editor.note" name="versionNote" :label="t('What changed (optional)')" class="q-mt-sm"></m-text-line>
-        <div class="row q-mt-md q-gutter-sm"><q-btn unelevated no-caps color="primary" :label="editor.isNew ? t('Create') : t('Save')" :loading="editor.saving" @click="saveEditor"></q-btn>
-            <q-btn flat no-caps :label="t('Cancel')" @click="editor.open = false"></q-btn></div>
+        <!-- a save that met someone else's -->
+        <q-banner v-if="editor.changed" dense rounded class="q-mt-md boss-files-changed" :class="dark ? 'bg-grey-9' : 'bg-orange-1'">
+            <template v-slot:avatar><q-icon name="sym_o_warning" color="warning"></q-icon></template>
+            {{editor.changed.gone ? t('Someone moved or deleted this file after you opened it.') : t('Someone changed this file after you opened it.')}} {{t('Your text is kept here and not saved.')}}
+            <template v-slot:action>
+                <q-btn v-if="editor.changed.diff" flat dense no-caps color="primary" :label="t('Compare')" @click="compareChanged"></q-btn>
+                <q-btn flat dense no-caps color="negative" :label="t('Save anyway')" :disable="editor.saving" @click="saveEditor(true)"><q-tooltip v-if="!editor.changed.gone">{{t('The old file stays as a version')}}</q-tooltip></q-btn>
+            </template>
+        </q-banner>
+        <div class="row q-mt-md q-gutter-sm"><q-btn unelevated no-caps color="primary" :label="editor.isNew ? t('Create') : t('Save')" :loading="editor.saving" @click="saveEditor(false)"></q-btn>
+            <q-btn flat no-caps :label="t('Cancel')" :disable="editor.saving" @click="editor.open = false"></q-btn></div>
     </m-dialog>
 
     <!-- ===== Move or copy into a folder ===== -->
@@ -744,7 +753,7 @@ module.exports = {
                 media: { src: null, variant: false, preparing: false, unplayable: false, durationMs: null, width: null, height: null, peaks: null } },
             nameDialog: { open: false, kind: 'folder', title: '', okLabel: '', name: '', row: null, saving: false },
             linkDialog: { open: false, text: '' },
-            editor: { open: false, isNew: true, folder: '', path: '', name: '', text: '', note: '', saving: false, loading: false, driveId: null },
+            editor: { open: false, isNew: true, folder: '', path: '', name: '', text: '', note: '', saving: false, loading: false, driveId: null, digest: null, changed: null },
             move: { open: false, mode: 'move', items: [], fromDriveId: null, driveId: null, path: '', rows: [], crumbs: [], loading: false, saving: false, canWrite: false },
             share: { open: false, row: null, withValue: null, permission: 'RspView', expire: '', note: '', saving: false, linkLabel: '', linkPermission: 'RspView',
                 linkPassword: '', linkExpire: '', linkSaving: false, newLink: null, shareList: [], linkList: [] },
@@ -1375,12 +1384,19 @@ module.exports = {
             this.diff = { open: true, loading: true, html: '', title: t('Compare') + ' ' + from.shortName + ' → ' + (to ? to.shortName : t('current')) };
             moqui.request(this.url('diff'), { params: { driveId: detail.driveId, path: detail.path, fromVersion: from.versionName, toVersion: to && !to.isCurrent ? to.versionName : '' } })
                 .then((result) => {
-                    const out = (result.json || {}).diff || {};
-                    const stats = out.stats || {};
-                    this.diff.html = out.html || '';
-                    this.diff.title += ' · ' + (stats.insertions || 0) + ' ' + t('added') + ', ' + (stats.deletions || 0) + ' ' + t('removed');
-                    this.diff.loading = false;
+                    this.showDiff((result.json || {}).diff);
                 }, (err) => { this.diff.open = false; moqui.handleAjaxError(err); });
+        },
+        showDiff(diff) {
+            const out = diff || {}, stats = out.stats || {};
+            this.diff.html = out.html || '';
+            this.diff.title += ' · ' + (stats.insertions || 0) + ' ' + t('added') + ', ' + (stats.deletions || 0) + ' ' + t('removed');
+            this.diff.loading = false;
+        },
+        // the file as someone else saved it, and the editor's text
+        compareChanged() {
+            this.diff = { open: true, loading: false, html: '', title: t('Compare') + ' ' + t('In the file now') + ' → ' + t('Yours') };
+            this.showDiff(this.editor.changed.diff);
         },
         restoreVersion(version) {
             const detail = this.detail;
@@ -1572,25 +1588,36 @@ module.exports = {
         openNewText(kind) {
             if (!this.canWriteHere) return;
             this.editor = { open: true, isNew: true, folder: this.path, path: '', name: kind === 'md' ? t('Note') + '.md' : t('Untitled') + '.txt',
-                text: kind === 'md' ? '# ' + t('Note') + '\n\n' : '', note: '', saving: false, loading: false, driveId: this.driveId };
+                text: kind === 'md' ? '# ' + t('Note') + '\n\n' : '', note: '', saving: false, loading: false, driveId: this.driveId, digest: null, changed: null };
         },
         openEditor(row) {
             this.preview.open = false;
             const driveId = this.rowDriveId(row);
-            this.editor = { open: true, isNew: false, folder: '', path: row.path, name: row.name, text: '', note: '', saving: false, loading: true, driveId };
-            moqui.request(this.url('text'), { params: { driveId, path: row.path } }).then((result) => {
-                this.editor.text = (result.json || {}).text || '';
-                this.editor.loading = false;
-            }, (err) => { this.editor.open = false; moqui.handleAjaxError(err); });
-        },
-        saveEditor() {
+            this.editor = { open: true, isNew: false, folder: '', path: row.path, name: row.name, text: '', note: '', saving: false, loading: true, driveId, digest: null, changed: null };
+            // this file's editor, as another may be open once it answers
             const editor = this.editor;
+            moqui.request(this.url('text'), { params: { driveId, path: row.path } }).then((result) => {
+                editor.text = (result.json || {}).text || '';
+                editor.digest = (result.json || {}).digest || null;
+                editor.loading = false;
+            }, (err) => { editor.open = false; moqui.handleAjaxError(err); });
+        },
+        // an edit is saved only over the file as it was read: one changed since then answers changed, and the text stays here.
+        // Anyway saves over the file as that answer had it, so one more save by someone else asks again, or makes the file anew
+        // where it is gone, which is refused when something by that name is there again.
+        saveEditor(anyway) {
+            const editor = this.editor, changed = anyway ? editor.changed : null;
             if (editor.saving || editor.loading) return;
             editor.saving = true;
+            const slash = editor.path.lastIndexOf('/');
             const params = editor.isNew ? { driveId: editor.driveId, path: editor.folder, name: String(editor.name || '').trim(), text: editor.text || '' }
-                : { driveId: editor.driveId, path: editor.path, text: editor.text || '', versionNote: editor.note || '', replace: 'true' };
-            this.post('saveText', params).then(() => {
+                : changed && changed.gone ? { driveId: editor.driveId, path: slash < 0 ? '' : editor.path.slice(0, slash), name: editor.path.slice(slash + 1),
+                    text: editor.text || '', versionNote: editor.note || '' }
+                : { driveId: editor.driveId, path: editor.path, text: editor.text || '', versionNote: editor.note || '', replace: 'true',
+                    expectedDigest: (changed ? changed.digest : editor.digest) || '' };
+            this.post('saveText', params).then((json) => {
                 editor.saving = false;
+                if (json.changed) { editor.changed = { gone: json.gone, digest: json.digest, diff: json.diff }; return; }
                 editor.open = false;
                 this.loadMain();
                 if (this.detail.path === editor.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab);

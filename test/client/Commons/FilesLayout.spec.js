@@ -1,32 +1,45 @@
-// The real Files view fills its page even when space is reserved without resizing the browser.
+// The real Files view with made-up answers: it fills its page even when space is reserved without resizing the browser, and its
+// text editor keeps a text whose save was not taken.
 // Run ./moq test-client mr-boss --offline --spec FilesLayout
 spec({server: false, timeout: 15})
 
+// the view on a page of its own, with window.answers by transition name (else {}) and window.calls of what was asked
+function filesPage(viewport) {
+    const page = browser.newPage({viewport})
+    page.setContent(`<!doctype html><html><head><link rel="stylesheet" href="/libs/quasar/quasar.prod.css">
+        <link rel="stylesheet" href="/css/WebrootVue.qvt.css"></head><body>
+        <header id="top" style="height:51px"></header>
+        <main class="q-page m-layout-page q-pa-sm"><div id="app"></div></main></body></html>`)
+    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
+    page.evaluate(async () => {
+        const text = await (await fetch("/files/component/mr-boss/screen/Commons/Files.qvue")).text()
+        const part = tag => text.slice(text.indexOf("<" + tag + ">") + tag.length + 2, text.lastIndexOf("</" + tag + ">"))
+        const module = {}
+        new Function("module", part("script"))(module)
+        window.answers = {}
+        window.calls = []
+        moqui.request = async (url, options) => {
+            const name = url.split("/").pop(), params = {...options?.params}
+            calls.push({name, params})
+            return {json: answers[name] ? await answers[name](params) : {}}
+        }
+        const app = Vue.createApp({
+            data() { return {basePath: "/apps", linkBasePath: "/qapps", currentPathList: ["Commons", "Files"], currentParameters: {}} },
+            methods: {addSubscreen() {}},
+            template: '<files-screen ref="files"/>'
+        })
+        app.use(Quasar)
+        Object.entries(moqui.qvt.components).forEach(([name, component]) => app.component(name, component))
+        app.component("files-screen", Object.assign(module.exports, {template: part("template")}))
+        window.vm = app.mount("#app")
+        return true
+    })
+    return page
+}
+
 feature("Files follows the page bottom and the edge of the reserved area in the same window", {
     expect() {
-        const page = browser.newPage({viewport: {width: 1080, height: 1920}})
-        page.setContent(`<!doctype html><html><head><link rel="stylesheet" href="/libs/quasar/quasar.prod.css">
-            <link rel="stylesheet" href="/css/WebrootVue.qvt.css"></head><body>
-            <header id="top" style="height:51px"></header>
-            <main class="q-page m-layout-page q-pa-sm"><div id="app"></div></main></body></html>`)
-        for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
-        page.evaluate(async () => {
-            const text = await (await fetch("/files/component/mr-boss/screen/Commons/Files.qvue")).text()
-            const part = tag => text.slice(text.indexOf("<" + tag + ">") + tag.length + 2, text.lastIndexOf("</" + tag + ">"))
-            const module = {}
-            new Function("module", part("script"))(module)
-            moqui.request = async () => ({json: {}})
-            const app = Vue.createApp({
-                data() { return {basePath: "/apps", linkBasePath: "/qapps", currentPathList: ["Commons", "Files"], currentParameters: {}} },
-                methods: {addSubscreen() {}},
-                template: "<files-screen/>"
-            })
-            app.use(Quasar)
-            Object.entries(moqui.qvt.components).forEach(([name, component]) => app.component(name, component))
-            app.component("files-screen", Object.assign(module.exports, {template: part("template")}))
-            app.mount("#app")
-            return true
-        })
+        const page = filesPage({width: 1080, height: 1920})
         page.waitFor(() => document.querySelector(".boss-files-frame")?.getBoundingClientRect().bottom === innerHeight)
         // The empty child screen below the browser used to add a second scrollable page.
         page.evaluate(() => document.documentElement.scrollHeight === innerHeight)
@@ -49,5 +62,72 @@ feature("Files follows the page bottom and the edge of the reserved area in the 
         })
         page.evaluate(() => getComputedStyle(document.querySelector(".m-layout-page")).paddingBottom === "0px")
         page.close()
+    }
+})
+
+feature("a text edit that meets someone else's save keeps the editor and its text, open until the answer: Compare, and Save anyway over what was compared", {
+    when() {
+        const page = filesPage({width: 1080, height: 900})
+        const html = text => `<table class="moqui-diff"><tbody><tr class="diff-ins"><td class="code">${text}</td></tr></tbody></table>`
+        page.evaluate(([first, second]) => {
+            // two others save one after the other, then the file is moved away
+            const met = [{changed: true, gone: false, digest: "D2", diff: {html: first, stats: {insertions: 1, deletions: 0}}},
+                {changed: true, gone: false, digest: "D3", diff: {html: second, stats: {insertions: 2, deletions: 0}}}, {changed: true, gone: true}, {newPath: "Docs/plan.txt"}]
+            answers.text = () => ({text: "as it was", digest: "D1"})
+            // the first answer waits for the spec
+            answers.saveText = params => params.expectedDigest === "D1" ? new Promise(resolve => { window.answer = () => resolve(met.shift()) }) : met.shift()
+            vm.$refs.files.openEditor({driveId: "DR", path: "Docs/plan.txt", name: "plan.txt"})
+            return true
+        }, [html("theirs"), html("a third one's")])
+        const button = name => page.getByRole("button", {name, exact: true})
+        const area = page.locator('textarea[name="textBody"]')
+        const seen = () => page.evaluate(() => ({open: vm.$refs.files.editor.open, text: document.querySelector('textarea[name="textBody"]')?.value,
+            banner: document.querySelector(".boss-files-changed")?.innerText || "", saves: calls.filter(call => call.name === "saveText").map(call => call.params)}))
+        const saves = count => page.waitFor(count => calls.filter(call => call.name === "saveText").length === count && !vm.$refs.files.editor.saving, {arg: count})
+        area.fill("mine")
+        button("Save").click()
+        // it does not close while its save is on its way
+        page.waitFor(() => !!window.answer)
+        button("Close dialog").click()
+        page.evaluate(async () => { await new Promise(resolve => setTimeout(resolve, 50)); answer(); return true })
+        saves(1)
+        const met = seen()
+        button("Compare").click()
+        page.waitFor(() => document.querySelector(".moqui-diff")?.innerText.includes("theirs"))
+        page.evaluate(() => { vm.$refs.files.diff.open = false; return true })
+        page.waitFor(() => !document.querySelector(".moqui-diff"))
+        button("Save anyway").click()
+        saves(2)
+        const again = seen()
+        button("Save anyway").click()
+        saves(3)
+        const gone = seen()
+        const compareGone = button("Compare").count()
+        button("Save anyway").click()
+        saves(4)
+        const done = seen()
+        page.close()
+        return {met, again, gone, compareGone, done}
+    },
+    then({met, again, gone, compareGone, done}) {
+        met.open
+        met.text == "mine"
+        met.banner.includes("Someone changed this file after you opened it. Your text is kept here and not saved.")
+        met.saves[0].expectedDigest == "D1"
+        met.saves[0].text == "mine"
+        again.open
+        again.text == "mine"
+        again.saves[1].expectedDigest == "D2"
+        gone.open
+        gone.text == "mine"
+        gone.banner.includes("Someone moved or deleted this file after you opened it.")
+        gone.saves[2].expectedDigest == "D3"
+        compareGone == 0
+        // made anew, where it was
+        done.saves[3].path == "Docs"
+        done.saves[3].name == "plan.txt"
+        done.saves[3].text == "mine"
+        done.saves[3].replace == null
+        !done.open
     }
 })

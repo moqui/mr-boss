@@ -616,7 +616,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="create" noun="TextFile" transaction="ignore">
         <description>A new text or markdown file in a folder (FileServices.save#Text, which has the transaction), refused when
-            something by that name is there; or with replace an edit of a text file, as a new version with its note.</description>
+            something by that name is there; or with replace an edit of a text file, as a new version with its note. With the
+            digest get#ItemText gave, an edit of a file changed or gone since then writes nothing: conflict, with
+            currentDigest, gone and diff, as save#Text answers them.</description>
         <in-parameters>
             <parameter name="driveId" required="true"/>
             <parameter name="path"><description>The folder of a new file, or the file itself to edit (with replace)</description></parameter>
@@ -624,10 +626,15 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="text" allow-html="any"/>
             <parameter name="versionNote"/>
             <parameter name="replace" type="Boolean" default="false"/>
+            <parameter name="expectedDigest"><description>With replace: the digest of the text the edit was made of</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="newPath"/>
             <parameter name="versionName"/>
+            <parameter name="conflict" type="Boolean"/>
+            <parameter name="gone" type="Boolean"/>
+            <parameter name="currentDigest"/>
+            <parameter name="diff" type="Map"/>
         </out-parameters>
         <actions><script><![CDATA[
             const clean = (value) => String(value == null ? '' : value).split('/').filter((part) => part && part !== '.').join('/')
@@ -651,8 +658,15 @@ along with this software (see the LICENSE.md file). If not, see
                 if (exists) { ec.message.addError(L('Something by that name is already there')); return }
             }
             const out = ec.service.sync().name('org.moqui.resource.FileServices.save#Text').parameters({driveId: driveId, path: target, text: text ?? '',
-                versionNote: versionNote || null}).call()
+                versionNote: versionNote || null, expectedDigest: replace && expectedDigest || null}).call()
             if (ec.message.hasError()) return
+            conflict = out.conflict === true
+            if (conflict) {
+                gone = out.gone === true
+                currentDigest = out.currentDigest ?? null
+                diff = out.diff ?? null
+                return
+            }
             newPath = target
             versionName = out.versionName ?? null
         ]]></script></actions>
@@ -667,17 +681,21 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters>
             <parameter name="text"/>
+            <parameter name="digest"><description>ec.resource.digestText of text, for the expectedDigest of its save; an empty file has
+                one too</description></parameter>
             <parameter name="versionName"/>
             <parameter name="canWrite" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
             text = null
+            digest = null
             const info = ec.service.sync().name('org.moqui.resource.FileServices.get#ResourceInfo').parameters({driveId: driveId, path: path, opened: true}).call()
             if (ec.message.hasError()) return
             const resource = info.resource
             if (resource.isDirectory || !resource.isText) { ec.message.addError(ec.l10n.localize('Only a text file opens in the editor')); return }
             if (resource.size != null && Number(resource.size) > 2 * 1024 * 1024) { ec.message.addError(ec.l10n.localize('This file is too large to edit here; download it')); return }
             text = ec.resource.getLocationReference(resource.location).getText() ?? ''
+            digest = ec.resource.digestText(text)
             versionName = resource.versionName ?? null
             canWrite = resource.canWrite === true
         ]]></script></actions>

@@ -1,7 +1,7 @@
 // Commons Files (screen/Commons/Files.xml and Files.qvue, Drives, DriveSettings, service/ironstone/commons/DriveServices.xml,
 // impl-drawers-commons.md M8): the browser's JSON transitions under the Commons app root as john.doe on the files demo
 // (data/demo/20FilesKnowledgeAndMail.xml): the rail, folders with their versions, tags and favorites; new folders and text files,
-// rename, move and copy; uploads with the replace, keep both and skip answers; versions, compare and restore; the trash;
+// rename, move and copy; an edit of a file someone else saved meanwhile; uploads with the replace, keep both and skip answers; versions, compare and restore; the trash;
 // search, tags, favorites and recent; downloads and zips; the drives screens; the records drive, which shows only the
 // records a user may see; and another user (joe.developer) refused on john.doe's private files. The palette's files and
 // Compose's Attach from Files too (Commons Home's recent files are CommonsSettings' render of Home).
@@ -121,6 +121,46 @@ feature("a new folder and a text file, renamed, moved, copied into another drive
         row(folder, "renamed note.md").versionNote == "Edited"
         names(team).includes("renamed note.md")
         body.json.text == "# Spec\n\nSecond line\n"
+    },
+})
+
+feature("an edit of a file someone else saved, or moved away, since it was read is not saved but answered with what is there", {
+    when() {
+        const path = "spec checked.txt"
+        post("saveText", { driveId: personalDriveId, path: "", name: path, text: "one\ntwo\n" })
+        const body = () => get("text", { driveId: personalDriveId, path }).json
+        const save = (text, expectedDigest) => post("saveText", { driveId: personalDriveId, path, text, replace: "true", expectedDigest })
+        const read = body()
+        const first = save("one\nfirst\n", read.digest)
+        const second = save("one\nsecond\n", read.digest)
+        const kept = body()
+        const anyway = save("one\nsecond\n", second.json.digest)
+        const saved = body()
+        post("rename", { driveId: personalDriveId, path, newName: "spec moved.txt" })
+        const gone = save("one\nthird\n", saved.digest)
+        return { read, first, second, kept, anyway, saved, gone, names: names(get("folder", { driveId: personalDriveId, path: "" })) }
+    },
+    then({ read, first, second, kept, anyway, saved, gone, names }) {
+        read.digest == ec.resource.digestText("one\ntwo\n")
+        message(first) == "Saved"
+        first.json.changed == null
+        second.status == 200
+        second.errors == ""
+        second.json.changed == true
+        second.json.gone == false
+        second.json.messageInfos == null
+        second.json.newPath == null
+        second.json.diff.html.includes("<del>first</del>")
+        second.json.diff.html.includes("<ins>second</ins>")
+        kept.text == "one\nfirst\n"
+        second.json.digest == kept.digest
+        message(anyway) == "Saved"
+        saved.text == "one\nsecond\n"
+        gone.json.changed == true
+        gone.json.gone == true
+        gone.json.digest == null
+        gone.json.diff == null
+        !names.includes("spec checked.txt")
     },
 })
 
