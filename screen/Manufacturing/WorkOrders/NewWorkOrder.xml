@@ -105,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the BOM: the one chosen, else the product's MAIN released one, else its only one -->
             <script><![CDATA[
                 chosenBomId = productBomId || ''
+                severalBoms = false
                 if (!chosenBomId) {
                     const options = ec.service.sync().name('ironstone.manufacturing.AccessServices.get#Choices')
                             .parameters({choice: 'releasedBoms', productId: productId}).call()?.options || []
@@ -112,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                             .condition('productBomId', option.value).one()).filter((row) => row)
                     const main = boms.filter((row) => row.methodCode === 'MAIN')
                     chosenBomId = main.length === 1 ? main[0].productBomId : boms.length === 1 ? boms[0].productBomId : ''
+                    severalBoms = !chosenBomId && boms.length > 1
                 }
             ]]></script>
             <if condition="chosenBomId">
@@ -291,7 +293,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Routing: ${bom?.routingWorkEffortId || 'none (a simple run with no operations)'}" type="p"
                                         style="text-caption m-muted" condition="bom"/>
                                 <label text="No released BOM makes this product at that date; a method approver releases one first."
-                                        type="p" style="text-negative" condition="!bom"/>
+                                        type="p" style="text-negative" condition="!bom &amp;&amp; !severalBoms"/>
+                                <label text="This product has several released BOMs. Choose one." type="p" condition="severalBoms"/>
                                 <section-iterate name="MethodFindings" list="findingRows" entry="finding">
                                     <widgets>
                                         <label text="${finding.recordId ? finding.recordId + ': ' : ''}${finding.message}" type="p"
