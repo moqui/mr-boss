@@ -10,7 +10,7 @@ const SUPPLIER_PORTAL_TOKENS = {
 }
 const org = "ORG_ZIZI_RETAIL",
     supplier = "ZiddlemanInc"
-const call = (name, parameters) => lib.call(name, parameters)
+const {call} = lib
 function createOnce(entity, key, values) {
     if (!lib.one(entity, key)) call("create#" + entity, Object.assign({}, key, values))
 }
