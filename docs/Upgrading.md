@@ -293,3 +293,16 @@ moqui load location=runtime/components/addon/mr-boss/data/BossSetupSalesData.xml
 ```
 
 It writes the setup rows of Sales as shipped, so redo a deployment's own changes to them afterwards.
+
+## The notice of a customer's invoice to approve opens the invoice (December 2026)
+
+A customer's invoice or credit that waits for another person is sent to who may approve it. Mantle has the notice's topic, and the
+Accounting setup data its link. With the server stopped, load both, in this order:
+
+```
+moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Accounting.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupData.xml
+```
+
+They write Accounting's groups and topics, Mantle's accounting jobs and its payment reminder's email as shipped, so redo a deployment's
+own changes to them afterwards.
