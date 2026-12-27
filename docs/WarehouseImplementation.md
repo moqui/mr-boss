@@ -543,7 +543,7 @@ and names `toLocationSeqId`, or `toLocationTypeEnumId` with an optional `toAreaI
 pick sequence, at most 50); lower `priority` first; `capacity` with `capacityUomId` (empty: the stock unit) is the most it
 fills a destination to. Storage types (`StorageType`: StgCold, StgFrozen, StgHazardous, StgOversize) on
 `Product.storageTypeEnumId` (audit-logged; `CatalogRecordServices.store#Product`, a Products clone and variant creation
-carry it) and `FacilityLocation.storageTypeEnumId` (`store#FacilityLocation` takes it).
+carry it; edited on Products' product page, `Shared/Product360/Summary.xml`) and `FacilityLocation.storageTypeEnumId` (`store#FacilityLocation` takes it).
 
 | Contract | What it does |
 | --- | --- |
