@@ -74,8 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="allocatedText" align="right"><default-field title="Allocated"><display/></default-field></field>
                             <field name="assignedText" align="right"><default-field title="Assigned"><display/></default-field></field>
                             <field name="loadText" align="right"><default-field title="Load">
-                                <render-mode><text type="qvt"><![CDATA[${loadText ? '<q-chip dense square class="q-ma-none m-tonal text-' + loadColor + '">' + WebUtilities.encodeHtml(loadText) + '</q-chip>' : ''}]]></text>
-                                    <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(loadText ?? "")}}]]></text></render-mode></default-field></field>
+                                <status-chip text="${loadText}" color="${loadColor}"/></default-field></field>
                             <columns type="mobile">
                                 <column><field-ref name="weekText"/><field-ref name="capacityText"/></column>
                                 <column><field-ref name="allocatedText"/><field-ref name="loadText"/></column>

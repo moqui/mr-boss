@@ -136,10 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label text="${methodMessage}" type="p" condition="!!methodMessage"/>
                 </container>
                 <container style="col-12 col-md-auto m-record-status">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[${methodState ? '<q-chip dense square class="q-ma-none m-tonal text-' + methodState.color + '">' + WebUtilities.encodeHtml(methodState.text) + '</q-chip>' : ''}]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "MethodState", text: methodState ? methodState.text : ""})}]]></text>
-                    </render-mode>
+                    <status-chip id="MethodState" text="${methodState?.text ?? ''}" color="${methodState?.color ?? ''}"/>
                 </container>
             </container>
             <section name="MethodAccess" condition="methodAccess.read">

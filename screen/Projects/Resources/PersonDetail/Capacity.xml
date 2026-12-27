@@ -40,8 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="assignedText" align="right"><default-field title="Assigned"><display/></default-field></field>
                 <field name="loggedText" align="right"><default-field title="Logged"><display/></default-field></field>
                 <field name="loadText" align="right"><default-field title="Load">
-                    <render-mode><text type="qvt"><![CDATA[${loadText ? '<q-chip dense square class="q-ma-none m-tonal text-' + loadColor + '">' + WebUtilities.encodeHtml(loadText) + '</q-chip>' : ''}]]></text>
-                        <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(loadText ?? "")}}]]></text></render-mode></default-field></field>
+                    <status-chip text="${loadText}" color="${loadColor}"/></default-field></field>
                 <field name="utilizationText" align="right"><default-field title="Utilization"><display/></default-field></field>
                 <columns>
                     <column><field-ref name="weekText"/></column>
