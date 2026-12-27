@@ -234,7 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                         <section name="BulkDisableConfirmSection" condition="bulkAllowedIds.length &gt; 0"><widgets>
                         <!-- hemp: mr-boss:outline/StaffList#et5tj -->
-                        <form-single name="BulkDisableConfirm" transition="bulkDisable" map="bulkValues">
+                        <form-single name="BulkDisableConfirm" transition="bulkDisable" map="bulkValues" recent-auth="true">
                             <field name="userIds"><default-field><hidden/></default-field></field>
                             <field name="reason"><default-field><hidden/></default-field></field>
                             <field name="submitButton"><default-field title="Disable them"><submit type="danger"/></default-field></field>
