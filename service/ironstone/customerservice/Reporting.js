@@ -37,7 +37,7 @@ const readCap = 5000
 const timedCap = 2000
 const groupCap = 200
 const withheld = "Withheld"
-const openStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
+const {openStatuses} = ec.resource.script("component://mr-mantle/service/mantle/request/CaseStatuses.js")
 const closedReturnStatuses = ["ReturnCompleted", "ReturnCancelled"]
 const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const dec = value => toDecimal(value ?? 0)

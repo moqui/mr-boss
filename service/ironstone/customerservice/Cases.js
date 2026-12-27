@@ -14,7 +14,7 @@ const CASE = "mantle.request.support.CaseRequest",
     CASE_PARTY = "mantle.request.support.CaseRequestParty",
     REQUEST = "mantle.request.Request",
     PARTY = "mantle.request.RequestParty"
-const openStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
+const {openStatuses} = ec.resource.script("component://mr-mantle/service/mantle/request/CaseStatuses.js")
 const dayMs = 86400000
 const recentDays = 90
 const factory = () => ec.entity.conditionFactory

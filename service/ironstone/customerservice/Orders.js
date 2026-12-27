@@ -23,7 +23,7 @@ const {find, one, rows, ms} = lib
 
 const ORDER_PART = "mantle.order.OrderHeaderAndPart"
 const openOrderStatuses = ["OrderPlaced", "OrderProcessing", "OrderApproved", "OrderSent", "OrderHold"]
-const caseOpenStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
+const {openStatuses: caseOpenStatuses} = ec.resource.script("component://mr-mantle/service/mantle/request/CaseStatuses.js")
 // how many customers find#ServiceCustomers answers at most
 const customerCap = 30
 const factory = () => ec.entity.conditionFactory

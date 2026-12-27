@@ -983,7 +983,7 @@ const choiceSources = {
         if (!requestIds.length) return []
         const cases = Array.from(checkedFind("mantle.request.support.CaseRequest")
             .condition("requestId", "in", requestIds)
-            .condition("statusId", "in", ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"])
+            .condition("statusId", "in", ec.resource.script("component://mr-mantle/service/mantle/request/CaseStatuses.js").openStatuses)
             .condition(termCondition(term, ["requestId", "requestName"]))
             .orderBy("-requestDate")
             .limit(choiceLimit)
