@@ -102,6 +102,39 @@ feature("the bookable rooms and equipment with their policies; the type, text an
     },
 })
 
+feature("a room or piece of equipment past the first 200 by name is found by its name and its site, and opens", {
+    when() {
+        const run = (statement) => ec.entity.runSqlStatement("transactional", statement, 1)
+        const began = ec.transaction.begin(null)
+        try {
+            return sys(() => {
+                run(`INSERT INTO facility (facility_id, facility_type_enum_id, facility_name, bookable, owner_party_id, last_updated_stamp)
+                    SELECT 'BOSS_TEST_RM_' || i, 'FcTpRoom', '000 room ' || i, 'Y', 'ORG_ZIZI_SERVICES', now() FROM generate_series(1, 200) i`)
+                run(`INSERT INTO facility (facility_id, facility_type_enum_id, facility_name, owner_party_id, last_updated_stamp)
+                    VALUES ('BOSS_TEST_ANNEX', 'FcTpBuilding', 'Harbor annex', 'ORG_ZIZI_SERVICES', now())`)
+                run(`INSERT INTO facility (facility_id, facility_type_enum_id, facility_name, bookable, capacity, parent_facility_id, owner_party_id, last_updated_stamp)
+                    VALUES ('BOSS_TEST_RM_LATE', 'FcTpRoom', 'Zenith room', 'Y', 40, 'BOSS_TEST_ANNEX', 'ORG_ZIZI_SERVICES', now())`)
+                run(`INSERT INTO asset (asset_id, asset_type_enum_id, class_enum_id, asset_name, bookable, owner_party_id, last_updated_stamp)
+                    SELECT 'BOSS_TEST_EQ_' || i, 'AstTpEquipment', 'AsClsComputerHard', '000 kit ' || i, 'Y', 'ORG_ZIZI_SERVICES', now()
+                    FROM generate_series(1, 200) i`)
+                run(`INSERT INTO asset (asset_id, asset_type_enum_id, class_enum_id, asset_name, bookable, facility_id, owner_party_id, last_updated_stamp)
+                    VALUES ('BOSS_TEST_EQ_LATE', 'AstTpEquipment', 'AsClsComputerHard', 'Zoom kit', 'Y', 'BOSS_TEST_ANNEX', 'ORG_ZIZI_SERVICES', now())`)
+                const found = (parameters) => Array.from(call("ironstone.commons.ScheduleServices.get#Resources", parameters).resourceList || []).map((item) => item.resourceId)
+                return { byName: found({ text: "zenith" }), bySite: found({ text: "harbor annex" }), both: found({ text: "zoom kit harbor" }),
+                    seats: found({ resourceType: "room", minCapacity: 40 }),
+                    detail: call("ironstone.commons.ScheduleServices.get#ResourceDetail", { resourceType: "equipment", resourceId: "BOSS_TEST_EQ_LATE" }).found }
+            })
+        } finally { ec.transaction.rollback(began, "Schedules spec: the rows past the limit", null) }
+    },
+    then({ byName, bySite, both, seats, detail }) {
+        byName == ["BOSS_TEST_RM_LATE"]
+        bySite == ["BOSS_TEST_RM_LATE", "BOSS_TEST_EQ_LATE"]
+        both == ["BOSS_TEST_EQ_LATE"]
+        seats == ["BOSS_TEST_RM_LATE"]
+        detail
+    },
+})
+
 feature("the bookings of the week: the sync, the planning and Bob's interview (busy) in Maple; the workshop waiting for the Board room, its projector booked", {
     when() {
         const week = get("bookings", { start: D, end: day(6), keys })

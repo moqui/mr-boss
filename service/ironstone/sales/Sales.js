@@ -18,6 +18,7 @@ const {find, one, denied} = lib
 const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
+const {organizationOptions, withSelected} = ec.resource.script("component://mr-boss/service/ironstone/shared/Choices.js")
 
 const rootLocation = "component://mr-boss/screen/Sales.xml"
 const areaLocation = area => "component://mr-boss/screen/Sales/" + area + ".xml"
@@ -114,21 +115,6 @@ function organizationIds(userScope) {
     )
 }
 const covers = (userScope, partyId) => salesAccess.covers(userScope.mantle, partyId)
-// Organizations as options, by name, searched in the query ignoring case.
-function organizationOptions(partyIds, term, limit) {
-    if (!partyIds.length) return []
-    let query = find("mantle.party.Organization").condition("partyId", "in", partyIds).orderBy("^organizationName").limit(limit)
-    if (term) {
-        const factory = ec.entity.conditionFactory
-        query = query.condition(
-            factory.makeCondition(
-                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
-                "or"
-            )
-        )
-    }
-    return Array.from(query.list()).map(row => ({value: row.partyId, label: row.organizationName || row.partyId}))
-}
 
 // ===== shared context =====
 // The Sales routes other screens link to (sharedLinks), by path under the root; each phase adds its screens.
@@ -395,11 +381,6 @@ function checkRecord(p) {
 // ===== choices =====
 // Each Sales drop-down: its options for the user, searched in the query ignoring case, with the selected value's label when it is
 // in scope but not on the page. An unknown choice throws. Later phases add sources (teams, stages, accounts, products).
-function withSelected(options, selected, admits, label) {
-    if (selected && !options.some(option => option.value === selected) && admits(selected))
-        options.push({value: selected, label: label(selected)})
-    return options
-}
 // withSelected for a source whose every option the user may choose: the selected value is added, with its label, when it is one
 // of all the options (read only when it is not on the page).
 function withSelectedOf(options, selected, allOptions) {
@@ -1016,7 +997,7 @@ Object.assign(choiceSources, {
         const organizationPartyId = choiceOrganization(userScope, p)
         if (!organizationPartyId) return []
         const options = forecasts().periodOptions(organizationPartyId, term, choiceLimit)
-        return withSelectedOf(options, selected, () => forecasts().periodOptions(organizationPartyId, "", 200))
+        return withSelectedOf(options, selected, () => forecasts().periodOptions(organizationPartyId, "", 1, selected))
     },
     // whose forecast: the parties whose forecasts the user sees in the organization (SalesAccess.js forecastSees): the organization,
     // its teams and their members for a reader of its whole pipeline, else the user and the teams they manage with their members

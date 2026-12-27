@@ -24,6 +24,7 @@ const {find, one, oneWith, denied} = lib
 const L = (words) => ec.l10n.localize(words)
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
+const {organizationOptions, withSelected} = ec.resource.script("component://mr-boss/service/ironstone/shared/Choices.js")
 
 const rootLocation = "component://mr-boss/screen/Maintenance.xml"
 const areaLocation = area => "component://mr-boss/screen/Maintenance/" + area + ".xml"
@@ -92,21 +93,6 @@ function organizationIds(userScope) {
     )
 }
 const covers = (userScope, partyId) => maintenanceAccess.covers(userScope.mantle, partyId)
-// Organizations as options, by name, searched in the query ignoring case.
-function organizationOptions(partyIds, term, limit) {
-    if (!partyIds.length) return []
-    let query = find("mantle.party.Organization").condition("partyId", "in", partyIds).orderBy("^organizationName").limit(limit)
-    if (term) {
-        const factory = ec.entity.conditionFactory
-        query = query.condition(
-            factory.makeCondition(
-                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
-                "or"
-            )
-        )
-    }
-    return Array.from(query.list()).map(row => ({value: row.partyId, label: row.organizationName || row.partyId}))
-}
 
 // ===== shared context =====
 // The Maintenance routes other screens link to (sharedLinks), by path under the root; each phase adds its screens.
@@ -352,11 +338,6 @@ function checkRecord(p) {
 // ===== choices =====
 // Each Maintenance drop-down: its options for the user, searched in the query ignoring case, with the selected value's label when
 // it is in scope but not on the page. An unknown choice throws. Later phases add sources (teams, equipment, templates).
-function withSelected(options, selected, admits, label) {
-    if (selected && !options.some(option => option.value === selected) && admits(selected))
-        options.push({value: selected, label: label(selected)})
-    return options
-}
 // enumeration options of a type, searched by description, with the selected one; a value ended in Maintenance's lookups (P18,
 // Enumeration.thruDate) is offered for no new choice, only as the selected one; onlyIds narrows the query itself (a filter
 // runs after its limit)

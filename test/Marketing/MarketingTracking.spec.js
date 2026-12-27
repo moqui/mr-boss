@@ -85,3 +85,56 @@ feature("the link choices, a reader's and another organization's reach, Home's v
         registry.apps.Marketing.review.readService === "mantle.marketing.MarketingContentServices.get#PageReview"
     }
 })
+
+feature("a vocabulary value past the first 200 is found by its label and its code, an ended one is not", {
+    when() {
+        const K1 = "BOSS_TEST_MKV_"
+        const search = term =>
+            asUser(users.author, () =>
+                invoke("ironstone.marketing.ContextServices.get#Choices", {
+                    appRoot: "Marketing",
+                    choice: "vocabulary",
+                    vocabularyKindEnumId: "MvkUtmSource",
+                    marketingCampaignId: ids.runningCampaignId,
+                    term
+                })
+            ).options.map(option => option.value)
+        const began = ec.transaction.begin(null)
+        try {
+            system(() => {
+                const organizationPartyId = ec.entity
+                    .find("mantle.marketing.campaign.MarketingCampaign")
+                    .condition("marketingCampaignId", ids.runningCampaignId)
+                    .one().organizationPartyId
+                const insert = (columns, values) =>
+                    ec.entity.runSqlStatement(
+                        "transactional",
+                        `INSERT INTO marketing_vocabulary (marketing_vocabulary_id, organization_party_id, vocabulary_kind_enum_id,
+                            vocabulary_code, label, sequence_num, last_updated_stamp${columns}) ${values}`,
+                        1
+                    )
+                insert(
+                    "",
+                    `SELECT '${K1}' || i, '${organizationPartyId}', 'MvkUtmSource', 'code-' || i, 'Bulk ' || i, 1, now()
+                    FROM generate_series(1, 200) i`
+                )
+                insert(
+                    "",
+                    `VALUES ('${K1}LATE', '${organizationPartyId}', 'MvkUtmSource', 'expo-hall', 'Trade fair', 999, now())`
+                )
+                insert(
+                    ", thru_date",
+                    `VALUES ('${K1}ENDED', '${organizationPartyId}', 'MvkUtmSource', 'old-fair', 'Trade fair, old', 1, now(),
+                    now() - interval '1 day')`
+                )
+            })
+            return {byLabel: search("trade fair"), byCode: search("expo-h")}
+        } finally {
+            ec.transaction.rollback(began, "Tracking spec: the values past the limit", null)
+        }
+    },
+    then({byLabel, byCode}) {
+        byLabel == ["expo-hall"]
+        byCode == ["expo-hall"]
+    }
+})
