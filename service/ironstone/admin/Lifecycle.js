@@ -504,8 +504,16 @@ function transferAssignments(p) {
             }
         }
     if (failures.length)
+        // each owner decides for the caller: a task or request they are not on, or a project they may not edit, is others' to reassign
         throw new Error(
-            failures.length + " of " + ids.length + " " + assignmentNames[kind].toLowerCase() + " not reassigned: " + failures[0]
+            failures.length +
+                " of " +
+                ids.length +
+                " " +
+                assignmentNames[kind].toLowerCase() +
+                " not reassigned: " +
+                failures[0].replace(/^(Error: )+/, "") +
+                ". Someone who may edit it, or an administrator, can reassign it."
         )
     ec.logger.info(
         ids.length + " " + kind + " of " + text(p.fromUserId) + " reassigned to " + text(p.toUserId) + " by " + ec.user.username

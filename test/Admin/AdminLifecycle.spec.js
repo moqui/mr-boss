@@ -240,6 +240,7 @@ feature(
         },
         then(out) {
             out.applied == false && out.reason.includes("not authorized") && out.reason.includes("transfer#Assignments")
+            !out.reason.startsWith("Error: ")
             steps().find(step => step.stepSeqId == "91").statusId == "UlstFailed"
         }
     }
