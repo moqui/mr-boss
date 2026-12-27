@@ -273,6 +273,8 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                         <container-dialog id="ShareCalendarDialog" button-text="" icon="sym_o_share" width="560" title="Share ${calendar.calendarName}" tooltip="Share">
+                            <label type="p" style="text-caption m-muted" condition="calendar.isOwner &amp;&amp; !calendar.isDefault"
+                                    text="When you leave, a calendar you share gets a new owner, who reads all of its events, also if you share only when you are busy. Your default calendar stays yours."/>
                             <!-- hemp: mr-boss:outline/CalendarSettings#eohm7 -->
                             <form-single name="ShareCalendar" transition="shareCalendar">
                                 <field name="calendarId" from="calendar.calendarId"><default-field><hidden/></default-field></field>

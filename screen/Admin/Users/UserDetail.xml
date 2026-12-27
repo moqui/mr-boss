@@ -325,7 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="previewFailure" from="called.failure"/>
             <if condition="preview?.movesResources">
                 <service-call name="ironstone.admin.LifecycleServices.find#OwnedResources" out-map="owned" transaction="force-new"
-                        ignore-error="true" in-map="{userId:userId}"/>
+                        ignore-error="true" in-map="{userId:userId, kind:previewKind}"/>
                 <script>ec.message.clearErrors()</script>
             </if>
         </if>
@@ -420,7 +420,7 @@ along with this software (see the LICENSE.md file). If not, see
             consequences = Array.from(preview?.consequences || [])
             previewTitle = preview ? preview.kindText + ': ' + account.userFullName + (preview.isGlobal ? '' : ' from ' + preview.organizationName) : ''
             ownedParticipants = Array.from(owned?.participantList || []).map(row => Object.assign({}, row, {
-                resourcesText: row.state === 'ready' ? (row.resourceList.length ? row.resourceList.map(item => item.resourceName).join(', ') : 'None')
+                resourcesText: row.state === 'ready' ? (row.resourceList.length ? row.resourceList.map(item => item.resourceName + (item.note ? ' (' + ec.l10n.localize(item.note) + ')' : '')).join(', ') : 'None')
                     : row.reason}))
             confirmValues = preview ? {userId, kind: preview.kind, organizationPartyId: preview.organizationPartyId, effectiveDate:
                 previewEffectiveDate || null, reason: previewReason || null, expectedRevision: preview.account.revision,
@@ -494,6 +494,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="resourcesText"><default-field title="Waits for a new owner"><display/></default-field></field>
                                 </form-list>
                                 </widgets></section>
+                                <label type="p" style="text-caption m-muted" condition="Number(owned?.keptCount) &gt; 0"
+                                        text="The person has another account that is open. What is theirs whichever account they use, such as calendars, tasks and deals, stays with them: ${owned?.keptCount}"/>
                                 <section name="LifecycleConfirm" condition="preview?.allowed">
                                     <widgets>
                                         <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->

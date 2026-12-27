@@ -103,6 +103,45 @@ feature("the operator confirms a disable: access revoked at once, the shared dri
     }
 })
 
+feature("a person with another open account keeps what is theirs as one is disabled, and hands on what the account owns", {
+    when() {
+        const twin = system(() => {
+            const make = (name, parameters) => ec.service.sync().name(name).parameters(parameters).call()
+            const {partyId} = make("mantle.party.PartyServices.create#Person", {firstName: "Tove", lastName: "Twin " + run})
+            const [userId] = ["one", "two"].map(name => {
+                const username = "adm.twin." + name + "." + run
+                return make("mantle.party.PartyServices.create#PartyUserAccount", {partyId, username, emailAddress: username + "@example.com"}).userId
+            })
+            const fromDate = ec.user.nowTimestamp
+            make("create#mantle.party.PartyRelationship", {
+                relationshipTypeEnumId: "PrtEmployee",
+                fromPartyId: partyId,
+                toPartyId: ids.organizationId,
+                toRoleTypeId: "OrgInternal",
+                fromDate
+            })
+            const {calendarId} = make("create#mantle.work.calendar.Calendar", {
+                calendarName: "Twin plans",
+                calendarKindEnumId: "CalkShared",
+                ownerPartyId: partyId,
+                createdDate: fromDate
+            })
+            make("create#mantle.work.calendar.CalendarShare", {calendarId, userGroupId: "BOSS_USERS", permissionEnumId: "CalpView", fromDate})
+            return userId
+        })
+        const owned = kind =>
+            asUser(users.identity, () => invoke("ironstone.admin.LifecycleServices.find#OwnedResources", {userId: twin, kind}))
+        const calendars = out =>
+            out.participantList.find(row => row.participantKey === "commons.calendars").resourceList.map(row => row.resourceName).join()
+        const [disable, removal] = [owned("disable"), owned("removeOrganization")]
+        return {disable: [calendars(disable), disable.keptCount], removal: [calendars(removal), removal.keptCount]}
+    },
+    then({disable, removal}) {
+        disable == ["", 1]
+        removal == ["Twin plans", 0]
+    }
+})
+
 feature("LifecycleDetail shows the request and its steps, with Transfer on the waiting drive", {
     when() {
         return asUser(users.identity, () => page("Users/LifecycleDetail", {operationId}))

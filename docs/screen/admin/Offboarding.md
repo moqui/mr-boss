@@ -15,7 +15,8 @@ Start one from the **Lifecycle** box of the user's page, or several from Users' 
   organization is left, they are also signed out and their group memberships end, and what they own waits for a new
   owner.
 - **Restore**: enables a disabled account and clears its end date. Nothing revoked comes back: the person makes new keys
-  and app passwords, and ended memberships and paused schedules stay as they are.
+  and app passwords, and ended memberships and paused schedules stay as they are. What still waits for a new owner in a
+  Disable of the account stays with the person; what you had handed on stays with its new owner.
 
 **Review** shows what the operation does: the live sessions that end and credentials revoked, and what the account owns
 that waits for a new owner, by app. **Confirm** (with the operation's name) starts it and opens the operation. A refusal
@@ -39,15 +40,28 @@ alerts are paused, at once or on the date the access ends, and wait for a new ow
 until its new owner resumes it.
 Personal drives, contact books and mail accounts are never handed on.
 
-Of the person's calendars, the ones that others use wait for a new owner: shared ones, and those they made in
-**Settings** and shared with somebody. The new owner reads and changes all of their events, also those private to the
-people on them. The main calendar stays with the person, shared or not, and so do a calendar shared with nobody (a link
-for anyone is no share) and their working hours. A calendar handed on counts as a shared one from then on, beside the
-new owner's own main calendar.
+When one of a person's two accounts is disabled, as after merging two contacts, what is the person's stays with them:
+their calendars, tasks, deals, campaigns and approvals. The review says how much that is. What the account itself owns,
+such as a drive, waits for a new owner, who may be the person with the other account.
+
+Of the person's calendars, the ones that others use wait for a new owner: those shared with somebody who can sign in, a
+group or an organization. The default calendar (marked **Default** in the person's **Settings**) stays with the person,
+shared or not, and so do a calendar that nobody else has (a link for anyone is no share) and their working hours. When
+the person makes another calendar the default one, that one stays and the one before goes on if it is shared.
+
+The new owner reads all events of the calendar, also those private to the people on them, and changes the ones the
+person could change. An invitation from somebody else is read only, and an event that an app keeps is changed in that
+app. The person stays the organizer of the events they made: answers go to them, not to the new owner. For meetings
+still to come that matter, make a new event with **Duplicate** and cancel the old one. A calendar handed on counts as a
+shared one from then on, beside the new owner's own default calendar.
 
 The links by which anyone could read the person's calendars end with the account, whoever closes it: here, by an end date that
 comes, or anywhere else in Admin. A lock for a while after wrong passwords closes nothing. An account you restore has no links
 until the person makes new ones. A person who has another account that is open keeps them.
+
+A Disable with a date is looked at again on it: what the person shares or gets until then waits too. Each day, up to 90
+days after the date, what waits in a Disable is looked at again. A thing that is gone, that somebody else has already or
+that nobody else uses any more is **Skipped**, and so is one you try to hand on after that.
 
 A separation in People does the same for its operation, by itself: what the person owns is looked up when HR records it, and
 again on its date for what they got since. You can hand each thing on from then on, before the date or after it, also once
@@ -58,7 +72,8 @@ again each day, up to 90 days after the date: a thing that somebody handed on in
 - **HR withdraws it**, or the person is hired again: nothing waits any more. What you had handed on stays with its new owner.
   When the new job comes to nothing, the rest waits again.
 - **The person works for another of your organizations too**: only what belongs to the employer they leave waits. The rest
-  stays with them, and waits when they leave the last organization. After a fixed term that ends this way it waits in an
+  stays with them, and waits when they leave the last organization. A calendar the person made themselves belongs to no
+  organization, whoever it is shared with, so it waits with the last one. After a fixed term that ends this way it waits in an
   operation of its own, a **Hand-over**, see below.
 - **Something belongs to a third organization**, for which the person no longer works: once the person has left every
   organization, its own identity operators get a **Hand-over** with what is theirs, and one notice. A person with two

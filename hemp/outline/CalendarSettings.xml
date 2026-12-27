@@ -35,6 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eohm7" kind="form" label="Share">
             <interaction>for a calendar the user manages: a person, and whether they see only when the user is busy,
                 read the events, change them, or manage the calendar</interaction>
+            <response>the owner is told that when they leave, a calendar they share gets a new owner, who reads all of its
+                events; the default one stays theirs</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ShareCalendar"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#CalendarShareList"/>

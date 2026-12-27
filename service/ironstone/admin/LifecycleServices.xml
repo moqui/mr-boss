@@ -26,13 +26,19 @@ along with this software (see the LICENSE.md file). If not, see
             lacks the owner's permission, failed: the lookup failed, named without its diagnostics), resourceList, pauses}; and
             participantSteps, the steps mantle.party.IdentityServices.start#Lifecycle takes (a pause per participant that has one, a
             transfer per resource). A registration naming a missing service, or one without the owned-resource contract, is logged
-            by name and left out. Needs ADMIN_IDENTITY_VIEW.</description>
+            by name and left out. For the kind disable, what belongs to the person and not to the account (ofPerson of the lookup)
+            is left out while the person has another account that is open: it stays with them, and keptCount says how much. Needs
+            ADMIN_IDENTITY_VIEW.</description>
         <implements service="ironstone.admin.ContextServices.define#Parameters"/>
-        <in-parameters><parameter name="userId" required="true"/></in-parameters>
+        <in-parameters>
+            <parameter name="userId" required="true"/>
+            <parameter name="kind"><description>disable or removeOrganization, the operation it is asked for</description></parameter>
+        </in-parameters>
         <out-parameters>
             <parameter name="participantList" type="List"/>
             <parameter name="participantSteps" type="List"/>
             <parameter name="resourceCount" type="Integer"/>
+            <parameter name="keptCount" type="Integer"/>
         </out-parameters>
         <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').execute('findOwnedResources', context))</script></actions>
     </service>

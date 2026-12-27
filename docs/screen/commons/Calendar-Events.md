@@ -73,6 +73,11 @@ Rooms and equipment shows the schedules of the rooms and equipment and books the
 **Settings**, **Calendars** lists your calendars and those you manage, each with whom it is shared with. **Share** opens one to a
 person, to see only when you are busy, to read, to change its events or to manage it.
 
+When you leave, each calendar you shared gets a new owner. The new owner reads all of its events, also the private ones, even if
+you shared only the busy times. Your default calendar (marked **Default**) stays yours, so keep what is private there. Making
+another calendar the default changes which one stays. Whoever takes a calendar over cannot change the invitations of others in it,
+and you stay the organizer of the events you made.
+
 **Link for anyone** opens a calendar to people without an account. Whoever has the link reads the calendar without signing in,
 and can pass the link on, so send it only to those who should read it. **Make a link** asks:
 
@@ -89,8 +94,7 @@ it. Someone else who manages your calendar sees that it has a link and may end i
 only edit the calendar sees nothing of it. A link that a program made shows here too.
 
 When a calendar is handed to a new owner, as after someone leaves, its link ends. The new owner can make a new one and send
-it to those who used the old one. When you leave, a calendar you shared with others gets a new owner, who then reads all of its
-events, also the private ones. Your main calendar stays yours, so keep what is private there.
+it to those who used the old one.
 
 The links of your own calendars also end when your account is closed for good: when it is disabled, or its end date comes. A lock
 for a while after wrong passwords ends nothing. Someone else who manages your calendar then sees no link and cannot make one, until

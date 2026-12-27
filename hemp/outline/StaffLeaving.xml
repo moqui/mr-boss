@@ -48,8 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
                 they hold; leads, deals, customers and campaigns; approvals, openings and cases of People; scheduled
                 reports and alerts</interaction>
             <response>the app it belongs to checks whether the new owner may have it; nobody takes it over
-                themselves, and what is personal stays as it is; a calendar of their own that they shared goes on, but for
-                their main one. It can be given on before the person's last day and after the account is closed</response>
+                themselves, and what is personal stays as it is; a calendar of their own that others use goes on, but for
+                their default one, and its new owner reads all of its events. It can be given on before the person's last
+                day and after the account is closed. What is gone or used by nobody else any more is skipped</response>
             <link type="designs" ref="story/AdministerSuite#agh3h"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#TransferOwnership"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#transferOwnership:post"/>

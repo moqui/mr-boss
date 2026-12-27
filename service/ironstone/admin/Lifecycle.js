@@ -109,6 +109,8 @@ const lookedUp = (row, userId) =>
             transferable: resource.transferable !== false && !!row.transferService,
             // not by this caller: whoever of the owner's own staff may moves it
             movedByStaff: resource.movedByStaff === true && !!row.transferService,
+            // of the person, not of the account
+            ofPerson: resource.ofPerson === true,
             organizationPartyId: text(resource.organizationPartyId) || null,
             note: text(resource.note)
         }))
@@ -136,15 +138,21 @@ const transferSteps = (row, resourceList, byStaffToo = false) =>
             resourceId: resource.resourceId,
             resourceName: resource.resourceName,
             organizationPartyId: resource.organizationPartyId,
+            ofPerson: resource.ofPerson,
             requiredPermission: row.requiredPermission || null
         }))
 
 // ===== find#OwnedResources =====
+// kind disable: of a person who has another account that is open, what is the person's stays with them and is only counted (keptCount)
 function findOwnedResources(p) {
     requirePermission("ADMIN_IDENTITY_VIEW")
     // the identity as the caller may administer it (refused alike when out of scope)
     const found = identityLib.identity(p.userId)
     const userId = found.account.userId
+    const keeps =
+        text(p.kind) === "disable" &&
+        ec.resource.script("component://mr-mantle/service/mantle/party/Lifecycle.js").worksOnWithAnother(found.account)
+    let keptCount = 0
     const participantList = []
     const participantSteps = []
     for (const row of participants()) {
@@ -164,7 +172,9 @@ function findOwnedResources(p) {
             continue
         }
         try {
-            entry.resourceList = lookedUp(row, userId)
+            const owned = lookedUp(row, userId)
+            entry.resourceList = owned.filter(resource => !(keeps && resource.ofPerson))
+            keptCount += owned.length - entry.resourceList.length
         } catch (error) {
             ec.logger.error("Lifecycle participant " + row.participantKey + " lookup of " + userId + " failed: " + error.message)
             Object.assign(entry, {state: "failed", reason: ec.l10n.localize("Its owner could not answer")})
@@ -174,7 +184,7 @@ function findOwnedResources(p) {
         participantSteps.push(...transferSteps(row, entry.resourceList))
     }
     const resourceCount = participantList.reduce((count, entry) => count + entry.resourceList.length, 0)
-    return {participantList, participantSteps, resourceCount}
+    return {participantList, participantSteps, resourceCount, keptCount}
 }
 
 // ===== find#LeaverResources =====
@@ -338,7 +348,7 @@ function startOperation(p) {
     const kind = text(p.kind)
     let participantSteps = []
     if (kind === "disable" || kind === "removeOrganization")
-        participantSteps = findOwnedResources({userId: p.userId}).participantSteps
+        participantSteps = findOwnedResources({userId: p.userId, kind}).participantSteps
     const out =
         ec.service
             .sync()
@@ -469,6 +479,7 @@ function findAssignments(p) {
                 resourceName: ec.l10n.localize(assignmentNames[kind]) + " (" + found[kind].length + ")",
                 resourceKind: "assignment",
                 transferable: true,
+                ofPerson: true,
                 note: ec.resource.expand("${count} open", "", {count: found[kind].length})
             }))
     }

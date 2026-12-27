@@ -76,7 +76,8 @@ by reason, book and **Minimum score**. Each pair is marked **Not a duplicate**, 
 to keep, then **Merge**. The kept contact gets the other's emails, phones, addresses, books, groups, relationships,
 tasks, events, requests and messages; the other is disabled. An account that the other signs in with is the kept
 contact's from then on, and so are their calendars and those shared with them: a link to one of their own ends once the
-kept contact has no open account any more. Of the working hours of two persons those of the kept contact count. A merge
+kept contact has no open account any more. The kept contact's default calendar stays the default. The other's, when it is
+shared, goes to a new owner once the person leaves, and the merge names it. Of the working hours of two persons those of the kept contact count. A merge
 cannot be undone, and is refused with its reason when the two are of different kinds or of different organizations.
 
 Who is or was an employee is merged into another contact by HR of each of their employers, and who is paid what an employer holds

@@ -533,12 +533,7 @@ function calendarEvents(p) {
 // holiday calendars each may follow (shared, or of the calendar's organization).
 function workCalendars() {
     const userScope = manufacturing.required()
-    let query = find("mantle.work.calendar.Calendar")
-        .condition("calendarKindEnumId", "in", ["CalkResource", "CalkShared"])
-        .orderBy("calendarName")
-        .limit(200)
-    if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", userScope.ownerIds)
-    const calendars = Array.from(query.list())
+    const calendars = Array.from(manufacturing.calendarFind(userScope).limit(200).list())
     const ids = calendars.map(row => row.calendarId)
     const centersOf = new Map()
     // the organizations of each calendar's work centers, for the resource administrator's Holidays

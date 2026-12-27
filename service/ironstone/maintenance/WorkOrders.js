@@ -206,6 +206,7 @@ function findAssignments(p) {
                     resourceKind: "assignment",
                     transferable: canMove,
                     movedByStaff: !canMove,
+                    ofPerson: true,
                     note: canMove
                         ? ec.resource.expand("${count} open", "", {count})
                         : ec.resource.expand("${count} open; ${who} moves them in Maintenance", "", {count, who})

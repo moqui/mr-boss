@@ -1509,7 +1509,8 @@ participant; ADM-LIFECYCLE (lifecycle).
   - Owner changes (F31): `CalendarServices.find#OwnedCalendars` and `transfer#CalendarOwner` (a shared or resource calendar the
     leaver's person owns gets the new owner's party; an organization's calendar they alone manage gets a new manager, who must
     work for that organization; a personal calendar stays; since December 26, 2026 one that is shared with somebody goes on too, but
-    for the main one, the owner's decision) and `ContactBookServices.find#OwnedContactBooks` and
+    for the default one, the owner's decision, and a disable keeps for a person with another open account what is the person's,
+    `ofPerson`) and `ContactBookServices.find#OwnedContactBooks` and
     `transfer#ContactBookOwner` (a shared book the leaver alone manages gets a new manager, of its organization when it has one;
     a personal book and its contacts stay, F93), each by the owner or with the new permission, implementing the contract.
 - BOSS:

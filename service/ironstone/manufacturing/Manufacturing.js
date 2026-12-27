@@ -668,6 +668,16 @@ const choiceSources = {
         return options
     }
 }
+// The work calendars to choose from or to look after: the resource and shared ones of the user's organizations, or of every internal one.
+// A person's, as one handed on to them, is of no work center (Mantle's store#WorkCenter).
+function calendarFind(userScope) {
+    const ownerIds =
+        userScope.ownerIds || Array.from(find("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).list()).map(row => row.partyId)
+    return find("mantle.work.calendar.Calendar")
+        .condition("calendarKindEnumId", "in", ["CalkResource", "CalkShared"])
+        .condition("ownerPartyId", "in", ownerIds)
+        .orderBy("calendarName")
+}
 // the method form choices (P2) name a method organization's products, operations and inspection templates: method readers only
 const methodChoices = ["products", "operationSources", "inspectionTemplates"]
 function choices(p) {
@@ -724,12 +734,8 @@ Object.assign(choiceSources, {
     },
     // the resource calendars of the user's organizations, for a work center's work hours and holidays
     calendars: (userScope, term, selected) => {
-        let query = find("mantle.work.calendar.Calendar")
-            .condition("calendarKindEnumId", "in", ["CalkResource", "CalkShared"])
-            .orderBy("calendarName")
-        if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", userScope.ownerIds)
         return rowOptions(
-            query,
+            calendarFind(userScope),
             "calendarId",
             row => row.calendarName || row.calendarId,
             ["calendarId", "calendarName"],
@@ -1495,6 +1501,7 @@ const operations = {sharedContext, selectPlant, checkRecord, panelRecord, search
     inScope,
     plantFind,
     facilityFind,
+    calendarFind,
     workCenterIds,
     isPlant,
     selectedPlant,

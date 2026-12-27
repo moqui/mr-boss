@@ -82,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
             leaves = Number(operation?.effectiveDate || 0) > Number(ec.user.nowTimestamp)
             leaverText = !operation ? '' : leaves
                 ? ec.resource.expand('${name} works here until ${date}. What you hand over now is no longer theirs.', '', {name: operation.userName, date: when(operation.effectiveDate)})
+                : operation.kind === 'disable' ? ec.resource.expand('The account of ${name} is disabled.', '', {name: operation.userName})
                 : ec.resource.expand('${name} no longer works here.', '', {name: operation.userName})
             stateTone = operation?.statusId === 'UlopAttention' ? 'text-warning' : 'text-primary'
         ]]></script>
@@ -147,6 +148,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="TransferOwnership_${stepSeqId}" button-text="Transfer" icon="sym_o_move_up" width="560"
                                             title="New owner of ${stepText}" condition="canTransfer">
                                         <label type="p" text="${leaverText} Choose who takes this over: someone of your organizations who can sign in. ${ownerText} checks that they may own it."/>
+                                        <label type="p" condition="resourceKind === 'calendar'"
+                                                text="The new owner reads all events of this calendar, also the private ones, and changes the ones ${operation.userName} could change."/>
                                         <!-- the reason is the operator's to give, not the row's outcome -->
                                         <!-- hemp: mr-boss:outline/StaffLeaving#eu0kf -->
                                         <form-single name="TransferOwnership" transition="transferOwnership"
