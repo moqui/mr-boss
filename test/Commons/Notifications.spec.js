@@ -206,9 +206,22 @@ feature("a reason chip narrows the tab to its reason", {
 })
 
 // with the Commons app chip, as the Updates toggle: the Mantle specs before this one leave newer notices past the first page
-feature("the center lists both inboxes in its rail, the approvals first, and renders the Updates inbox", {
-    when() { return { notifications: render("Notifications", { appName: "Commons" }), updates: render("Notifications", { inboxEnumId: "NinUpdates", appName: "Commons" }) } },
+feature("the center lists both inboxes in its rail, the approvals first, their topic in the user's language, and renders the Updates inbox", {
+    when() {
+        const words = { original: "Purchase Approval (demo)", locale: "xx" }, before = ec.user.locale
+        sys(() => ec.entity.makeValue("moqui.basic.LocalizedMessage").setAll({ ...words, localized: "xx approval" }).createOrUpdate())
+        let notifications
+        try {
+            ec.user.setLocale("xx")
+            notifications = render("Notifications", { appName: "Commons" })
+        } finally {
+            ec.user.setLocale(before)
+            sys(() => ec.entity.find("moqui.basic.LocalizedMessage").condition(words).deleteAll())
+        }
+        return { notifications, updates: render("Notifications", { inboxEnumId: "NinUpdates", appName: "Commons" }) }
+    },
     then({ notifications, updates }) {
+        notifications.output.includes("xx approval")
         notifications.status == 200
         notifications.errors == ""
         !notifications.broken
