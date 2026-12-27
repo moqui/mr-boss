@@ -1197,13 +1197,14 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="VersionDiff">
         <description>The compare of two versions of a page (WikiServices.get#WikiPageVersionDiff, the server's line diff as its
             escaped moqui-diff table, and as text): from fromVersionName (empty: the version before) to toVersionName (empty: the
-            current).</description>
+            current), or what an open review of the page asks about (get#ReviewCompare).</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
             <parameter name="pagePath"/>
             <parameter name="fromVersionName"/>
             <parameter name="toVersionName"/>
+            <parameter name="wikiPageReviewId"><description>Names both versions</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="fromVersionName"/>
@@ -1213,11 +1214,20 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="html"/>
             <parameter name="unifiedDiff"/>
             <parameter name="stats" type="Map"/>
+            <parameter name="basedText"><description>Of a review, as get#ReviewCompare says it</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', need: 'view'}).call()
             if (ec.message.hasError() || !ref?.found) return
+            if (wikiPageReviewId) {
+                const asked = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#ReviewCompare')
+                        .parameters({wikiPageId: ref.wikiPageId || null, wikiPageReviewId: wikiPageReviewId}).call() || {}
+                if (ec.message.hasError()) return
+                fromVersionName = asked.fromVersionName
+                toVersionName = asked.toVersionName
+                basedText = asked.basedText
+            }
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageVersionDiff').parameters({wikiPageId: ref.wikiPageId || null,
                 wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || '', fromVersionName: fromVersionName || null, toVersionName: toVersionName || null}).call()
             if (ec.message.hasError() || out == null) return
@@ -1232,11 +1242,49 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
+    <service verb="get" noun="ReviewCompare" allow-remote="false">
+        <description>What is compared for an open review of a page: the version it asks about against the one published now, which
+            an approval takes the place of (the version before, when none is), also where another was published since the review
+            was asked for. An error when the review was decided, or its version is gone.</description>
+        <in-parameters>
+            <parameter name="wikiPageId"/>
+            <parameter name="wikiPageReviewId" required="true"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="review" type="Map"><description>Its row of find#Reviews</description></parameter>
+            <parameter name="history" type="Map"><description>What get#History answers</description></parameter>
+            <parameter name="fromVersionName"><description>Null for the first version, with none published</description></parameter>
+            <parameter name="toVersionName"/>
+            <parameter name="basedText"><description>That another version was published since the review was asked for, that this one is
+                published already, or that none is; else empty</description></parameter>
+        </out-parameters>
+        <actions><script><![CDATA[
+            const L = (text) => ec.l10n.localize(text)
+            const run = (name, parameters) => ec.service.sync().name('ironstone.commons.KnowledgeServices.' + name).parameters(parameters).call() || {}
+            review = wikiPageId ? Array.from(run('find#Reviews', {filter: 'all', wikiPageId: wikiPageId, statusId: 'WprRequested'}).reviewList || [])
+                    .find((row) => row.wikiPageReviewId === wikiPageReviewId) || null : null
+            if (ec.message.hasError()) return
+            if (!review) { ec.message.addError(L('This review was decided already')); return }
+            history = run('get#History', {wikiPageId: wikiPageId})
+            if (ec.message.hasError()) return
+            const versions = Array.from(history.versionList || [])
+            const version = versions.find((row) => row.versionName === review.versionName)
+            if (!version) { ec.message.addError(L('That version of the page was not found')); return }
+            toVersionName = review.versionName
+            const published = history.publishedVersionName || null
+            fromVersionName = published && published !== toVersionName ? published : version.previousVersionName || null
+            basedText = ''
+            if (!published) basedText = fromVersionName ? L('No version is published: it is compared with the one before it.') : ''
+            else if (published === toVersionName) basedText = L('This version is published already.')
+            else if (published !== review.baseVersionName) basedText = ec.resource.expand(
+                'Version ${published} was published since this was asked for: approving puts version ${version} in its place.', '',
+                {published: versions.find((row) => row.versionName === published)?.shortName || published, version: version.shortName})
+        ]]></script></actions>
+    </service>
+
     <service verb="get" noun="PageCompare" allow-remote="false">
         <description>What a version of a page changed, as lines of text for a screen that shows no HTML (the terminal's): against
-            the version before it, or with wikiPageReviewId the version a review asks about against the one published now, which
-            an approval takes the place of (the version before, when none is), also where another was published since the review
-            was asked for. The first version is all of its lines. A review's canDecide and canCancel, and canRestore and
+            the version before it, or with wikiPageReviewId what the review asks about (get#ReviewCompare). The first version is all of its lines. A review's canDecide and canCancel, and canRestore and
             canPublish, are there only when the change was read: a screen that offers them by these offers nothing whose change
             it could not show.</description>
         <in-parameters>
@@ -1263,29 +1311,19 @@ along with this software (see the LICENSE.md file). If not, see
             if (!ref.exists) { ec.message.addError(L('This page is not written yet.')); return }
             if (/\.excalidraw$/i.test(String(ref.pageReference.location || ''))) { ec.message.addError(L('A whiteboard is compared in the browser.')); return }
             const at = {wikiPageId: ref.wikiPageId || null, wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || ''}
-            let asked = null
-            if (wikiPageReviewId) {
-                asked = ref.wikiPageId ? Array.from(run('find#Reviews', {filter: 'all', wikiPageId: ref.wikiPageId, statusId: 'WprRequested'}).reviewList || [])
-                        .find((row) => row.wikiPageReviewId === wikiPageReviewId) : null
-                if (ec.message.hasError()) return
-                if (!asked) { ec.message.addError(L('This review was decided already')); return }
-            }
-            const history = run('get#History', at)
+            const compared = wikiPageReviewId ? run('get#ReviewCompare', {wikiPageId: at.wikiPageId, wikiPageReviewId: wikiPageReviewId}) : null
+            if (ec.message.hasError()) return
+            const asked = compared?.review
+            const history = compared?.history || run('get#History', at)
             if (ec.message.hasError()) return
             const versions = Array.from(history.versionList || [])
             if (!versions.length) { ec.message.addError(L('This page keeps no versions to compare')); return }
-            const toName = asked ? asked.versionName : toVersionName || history.currentVersionName
+            const toName = compared?.toVersionName || toVersionName || history.currentVersionName
             const version = versions.find((row) => row.versionName === toName)
             if (!version) { ec.message.addError(L('That version of the page was not found')); return }
             const publishedName = history.publishedVersionName || null
             const publishedShort = publishedName ? versions.find((row) => row.versionName === publishedName)?.shortName || publishedName : null
-            const fromName = asked && publishedName && publishedName !== toName ? publishedName : version.previousVersionName || null
-            let basedText = ''
-            if (asked && !publishedName) basedText = fromName ? L('No version is published: it is compared with the one before it.') : ''
-            else if (asked && publishedName === toName) basedText = L('This version is published already.')
-            else if (asked && publishedName !== asked.baseVersionName) basedText = ec.resource.expand(
-                'Version ${published} was published since this was asked for: approving puts version ${version} in its place.', '',
-                {published: publishedShort, version: version.shortName})
+            const fromName = compared ? compared.fromVersionName : version.previousVersionName || null
 
             // a dialog of 80 columns shows about 63 characters beside the line numbers; a letter of Chinese or an emoji takes two
             const LINE_COLUMNS = 60
@@ -1335,7 +1373,7 @@ along with this software (see the LICENSE.md file). If not, see
                 publishText: publishedName ? ec.resource.expand('Publish version ${version} in place of ${published}? It is the one the public and the help center read.', '',
                         {version: version.shortName, published: publishedShort})
                     : ec.resource.expand('Publish version ${version}? It is the one the public and the help center read.', '', {version: version.shortName}),
-                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId, basedText: basedText, canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
+                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId, basedText: compared.basedText, canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
         ]]></script></actions>
     </service>
 

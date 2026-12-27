@@ -500,6 +500,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <template v-slot:avatar><q-icon name="sym_o_rate_review" color="primary"></q-icon></template>
                 {{reviewText(history.review)}}
                 <div v-if="history.review.note" class="text-caption m-muted">“{{history.review.note}}”</div>
+                <div v-if="history.basedText" class="text-warning">{{history.basedText}}</div>
                 <template v-slot:action>
                     <q-btn v-if="history.review.canDecide" flat dense no-caps color="positive" :label="t('Approve and publish')" @click="decide(history.review, 'approve')"></q-btn>
                     <q-btn v-if="history.review.canDecide" flat dense no-caps color="primary" :label="t('Request changes')" @click="openChanges(history.review)"></q-btn>
@@ -688,7 +689,7 @@ module.exports = {
             // closed it, saved or was done, so not by itself until nobody writes any more
             following: '', stayOut: false,
             newTag: '', linkRecordValue: null, uploadOpen: false, uploadFiles: [], uploading: false,
-            history: { open: false, loading: false, versions: [], picked: [], canRestore: false, canPublish: false, storage: null, review: null },
+            history: { open: false, loading: false, versions: [], picked: [], canRestore: false, canPublish: false, storage: null, review: null, basedText: '' },
             diff: { open: false, loading: false, html: '', stats: {}, fromShort: '', toShort: '' },
             newPage: { open: false, kind: 'md', name: '', parentPath: '', options: [], busy: false },
             rename: { open: false, name: '', busy: false },
@@ -1451,9 +1452,9 @@ module.exports = {
                 .onOk(() => { Promise.resolve().then(run).catch(() => {}); }).onDismiss(() => { this.confirmOpen = false; });
         },
         // ===== history, compare, restore, publish =====
-        openHistory(fromVersion, toVersion) {
+        openHistory(fromVersion, toVersion, review) {
             if (!this.page || !this.page.exists) return true;
-            this.history = Object.assign({}, this.history, { open: true, loading: true, versions: [], picked: [], review: null });
+            this.history = Object.assign({}, this.history, { open: true, loading: true, versions: [], picked: [], review: null, basedText: '' });
             this.diff = { open: false, loading: false, html: '', stats: {}, fromShort: '', toShort: '' };
             const page = this.page;
             const loaded = this.request('history', page.wikiPageId ? { wikiPageId: page.wikiPageId } : { wikiSpaceId: page.wikiSpaceId, pagePath: page.pagePath }).then((json) => {
@@ -1463,7 +1464,7 @@ module.exports = {
                 this.history.storage = json.storage;
                 this.history.loading = false;
             }, () => { this.history.loading = false; });
-            if (fromVersion !== undefined) loaded.then(() => this.compare(fromVersion, toVersion || ''));
+            if (fromVersion !== undefined) loaded.then(() => this.compare(fromVersion, toVersion || '', review));
             return loaded;
         },
         pick(version) {
@@ -1476,13 +1477,15 @@ module.exports = {
             const [first, second] = this.history.picked.slice().sort((a, b) => order.indexOf(b) - order.indexOf(a));
             this.compare(first, second);
         },
-        compare(fromVersion, toVersion) {
+        // of a review the server names both versions, and what an approval takes the place of; it is decided here once that is shown
+        compare(fromVersion, toVersion, review) {
             const page = this.page;
             this.diff = { open: true, loading: true, html: '', stats: {}, fromShort: '', toShort: '' };
             const query = Object.assign(page.wikiPageId ? { wikiPageId: page.wikiPageId } : { wikiSpaceId: page.wikiSpaceId, pagePath: page.pagePath },
-                { fromVersionName: fromVersion || '', toVersionName: toVersion || '' });
+                review ? { wikiPageReviewId: review.wikiPageReviewId } : { fromVersionName: fromVersion || '', toVersionName: toVersion || '' });
             this.request('diff', query).then((json) => {
                 this.diff = { open: true, loading: false, html: json.html || '', stats: json.stats || {}, fromShort: json.fromShort || '', toShort: toVersion ? (json.toShort || '') : '' };
+                if (review) Object.assign(this.history, { review, basedText: json.basedText || '' });
             }, () => { this.diff.open = false; });
         },
         viewVersion(version) {
@@ -1518,7 +1521,7 @@ module.exports = {
             return this.t('In review by') + ' ' + review.reviewerText + ': ' + version + due;
         },
         openReviewCompare(review) {
-            this.openHistory(review.baseVersionName || null, review.versionName).then(() => { this.history.review = review; });
+            this.openHistory('', review.versionName, review);
         },
         openRequestReview() {
             this.reviewRequest = { open: true, reviewers: [], dueDate: '', note: '', busy: false };

@@ -152,3 +152,45 @@ feature("nothing takes the page away from who is typing on it, and who may only 
         [reader.following, reader.shown, reader.note.includes("may write")] == ["on", true, false]
     }
 })
+
+feature("a review is compared by the server's word on what an approval takes away, and is decided in the dialog once that is shown", {
+    when() {
+        return page.evaluate(async () => {
+            const screen = vm.$refs.screen
+            const request = moqui.request
+            const asked = []
+            let answer
+            moqui.request = (url, options) => {
+                const name = url.split("/").pop()
+                if (name !== "diff") return name === "history" ? Promise.resolve({json: {versionList: []}}) : request(url, options)
+                asked.push(options.params)
+                return new Promise((resolve, reject) => { answer = {resolve: json => resolve({json}), reject} })
+            }
+            const wait = async () => { for (let at = 0; at < 6; at++) await settle() }
+            const now = () => ({approve: Array.from(document.querySelectorAll(".q-dialog button")).some(one => one.textContent.includes("Approve and publish")),
+                told: document.body.textContent.includes("Version 04 was published")})
+            const out = {asked}
+            const review = {wikiPageReviewId: "R1", versionName: "03", baseVersionName: "01", canDecide: true, requestedByName: "Ana"}
+            screen.openReviewCompare(review)
+            await wait()
+            out.before = now()
+            answer.resolve({html: "<p>change</p>", fromShort: "04", toShort: "03", basedText: "Version 04 was published since"})
+            await wait()
+            out.shown = now()
+            screen.openReviewCompare(review)
+            await wait()
+            answer.reject({status: 400})
+            await wait()
+            out.refused = now()
+            screen.history.open = false
+            moqui.request = request
+            return out
+        })
+    },
+    then({asked, before, shown, refused}) {
+        [asked[0].wikiPageReviewId, asked[0].fromVersionName] == ["R1", undefined]
+        before == {approve: false, told: false}
+        shown == {approve: true, told: true}
+        refused == {approve: false, told: false}
+    }
+})

@@ -189,9 +189,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#VersionDiff').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', fromVersionName: fromVersionName || null,
-                toVersionName: toVersionName || null}).call()
+                toVersionName: toVersionName || null, wikiPageReviewId: wikiPageReviewId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fromVersionName: out.fromVersionName, toVersionName: out.toVersionName,
-                fromShort: out.fromShort, toShort: out.toShort, html: out.html, stats: out.stats})
+                fromShort: out.fromShort, toShort: out.toShort, html: out.html, stats: out.stats, basedText: out.basedText})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

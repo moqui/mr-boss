@@ -212,11 +212,15 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         const requestedList = as("joe.developer", () => render("Knowledge/Review", { filter: "requested", status: "any" }))
         const openList = as("joe.developer", () => render("Knowledge/Review", { filter: "requested" }))
         const waitingReview = review(waiting)
+        // the page's compare of it is against that one too, and says what an approval takes away
+        const compare = () => as("bob.developer", () => get("diff", { wikiPageId: officeId, wikiPageReviewId: waiting }))
+        const compared = compare()
         as("joe.developer", () => post("cancelReview", { wikiPageReviewId: waiting }))
-        return { later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
+        const decided = compare()
+        return { compared, decided, later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
             openList, cancelledReview: review(asked.json.wikiPageReviewId), anyoneReview: review(anyone.json.wikiPageReviewId), office: pageRow(pageId("BOSSKB", "Office")) }
     },
-    then({ later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
+    then({ compared, decided, later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
             openList, cancelledReview, anyoneReview, office }) {
         asked.errors == ""
         bobTray
@@ -241,6 +245,10 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         !openList.output.includes("Cancelled")
         publishedLater.errors == ""
         waitingReview.baseVersionName != later
+        [compared.json.fromVersionName, compared.json.toVersionName] == [later, waitingReview.versionName]
+        compared.json.html.includes("moqui-diff")
+        compared.json.basedText == `Version ${later} was published since this was asked for: approving puts version ${waitingReview.versionName} in its place.`
+        decided.json.html == null && decided.errors.includes("This review was decided already")
         openList.output.includes(`${waitingReview.versionName} (published ${later})`)
         openList.output.includes("Release process")
     },
