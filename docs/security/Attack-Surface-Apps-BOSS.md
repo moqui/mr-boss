@@ -819,8 +819,9 @@ the merged one and has the calendars shared with it by party, so that whoever si
 changes them. It also has the merged one's records as an employee (`mantle/humanres/PeopleMerge.js`): with an account of either
 one reads their payslips, leave and reviews as their own, and decides the requests that a rule gave to either. A request that
 waits is then about the kept party, who may not decide it, and a merge that would make an unfinished approval one's own is
-refused. A refusal names no employer, date or amount, as a contact
-administrator who merges a mere contact into an employee may have no right to read them.
+refused. A refusal names no employer, date or amount. A contact
+administrator still merges a mere contact into an employee: where the records of the two do not go together, one without HR's
+rights at the employee's employers is told to ask HR, and not the reason.
 
 **A party's files and typed content.** `PartyServices.create#PartyContent`, `update#PartyContent` and `save#PartyContentFile`
 (Marble's Files box, the photos of Contacts and My Account, a record's files) ask a person's call by

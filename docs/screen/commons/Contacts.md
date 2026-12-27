@@ -99,7 +99,8 @@ statements and overlapping employments of the past. Who checked, waived or ackno
 approval was asked of, stay too: a milestone that waits for the other person is asked for again. An invitation to a survey or a
 feedback form that was mailed stays with the other contact, as its link opens for that contact only.
 
-A merge of two people is refused while:
+A merge of two people is refused while one of these holds. Where the contact to keep is an employee, only HR is told which; anyone
+else is told to ask HR.
 
 - both work for the same employer now or later: end one of the two employments;
 - one of them is in a pay run that waits for approval or for payment, unless the one to be merged has no employment and no pay
