@@ -242,6 +242,32 @@ feature("a whiteboard's review shows the pictures of its versions, each drawn fr
     },
 })
 
+feature("the picture of a whiteboard's version says what it leaves out: pages embedded in it, links and pictures that are not drawn", {
+    when() {
+        const compare = (elements, files) => {
+            const id = post("createBoard", { wikiSpaceId: "BOSSKB", pageName: "Left out" }).json.wikiPageId
+            const errors = sys(() => call("org.moqui.resource.WikiServices.update#WikiPage", { wikiSpaceId: "BOSSKB", wikiPageId: id, pageName: "Left out",
+                pageText: JSON.stringify({ type: "excalidraw", version: 2, appState: {}, files: files || {},
+                    elements: elements.map((one, at) => ({ id: "e" + at, x: at * 50, y: 0, width: 40, height: 40, version: 1, versionNonce: 1, ...one })) }) }))
+            const board = Array.from(get("diff", { wikiPageId: id }).json.boardList || []).pop()
+            post("deletePage", { wikiPageId: id })
+            return { errors, text: board.notShownText, svg: String.fromCharCode(...StringUtilities.base64Decode(board.previewUrl.split(",")[1])) }
+        }
+        return {
+            hidden: compare([{ type: "embeddable", link: "https://example.org/embedded" }, { type: "image", fileId: "f" }, { type: "ellipse", link: "https://example.org/linked" }],
+                { f: { attachmentName: "drawing.svg", mimeType: "image/svg+xml" } }),
+            plain: compare([{ type: "rectangle", opacity: 20 }, { type: "text", text: "Seen" }, { type: "frame", name: "The plan" }]),
+        }
+    },
+    then({ hidden, plain }) {
+        hidden.text == "The picture leaves out: embedded pages (1, https://example.org/embedded), links (1, https://example.org/linked), pictures (1). Open the board to see them."
+        !hidden.svg.includes("example.org")
+        plain.text == ""
+        // as faint as on the board, and with the name of the frame, which it shows as well
+        plain.svg.includes('opacity="0.2"') && plain.svg.includes(">The plan<")
+    },
+})
+
 feature("a whiteboard moved to a git space has the pictures of its versions there, whose names are new", {
     requires: ["git"],
     when() {

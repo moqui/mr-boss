@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
     <transition name="decideReview" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.decide#Review" in-map="{wikiPageReviewId:(wikiPageReviewId || ''), decision:(decision || ''),
-                decisionNote:(decisionNote || null)}" out-map="decideOut"/>
+                decisionNote:(decisionNote || null), comparedVersionName:(comparedVersionName || null)}" out-map="decideOut"/>
         <actions><script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success',
             message: ec.l10n.localize(decideOut.statusId === 'WprApproved' ? 'Approved and published' : 'Changes requested')}]})</script></actions>
         <default-response type="none"/>
@@ -274,6 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                             <field name="wikiPageReviewId"><default-field><hidden/></default-field></field>
                             <field name="decision"><default-field><hidden default-value="approve"/></default-field></field>
+                            <field name="comparedVersionName"><default-field><hidden/></default-field></field>
                             <field name="submitButton"><default-field title="Approve and publish">
                                 <submit confirmation="Approve version ${pageChange.toShort} and publish it?"/></default-field></field>
                         </form-single>

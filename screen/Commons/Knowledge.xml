@@ -191,7 +191,8 @@ along with this software (see the LICENSE.md file). If not, see
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', fromVersionName: fromVersionName || null,
                 toVersionName: toVersionName || null, wikiPageReviewId: wikiPageReviewId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fromVersionName: out.fromVersionName, toVersionName: out.toVersionName,
-                fromShort: out.fromShort, toShort: out.toShort, html: out.html, stats: out.stats, boardList: out.boardList, basedText: out.basedText})
+                fromShort: out.fromShort, toShort: out.toShort, html: out.html, stats: out.stats, boardList: out.boardList, basedText: out.basedText,
+                comparedVersionName: out.comparedVersionName})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -371,7 +372,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="decideReview" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.decide#Review').parameters({wikiPageReviewId: wikiPageReviewId || '',
-                decision: decision || '', decisionNote: decisionNote || null}).call()
+                decision: decision || '', decisionNote: decisionNote || null, comparedVersionName: comparedVersionName || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, publishedVersionName: out.publishedVersionName,
                 messageInfos: [{type: 'success', message: ec.l10n.localize(out.statusId === 'WprApproved' ? 'Approved and published' : 'Changes requested')}]})
         ]]></script></actions>

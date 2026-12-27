@@ -224,6 +224,8 @@ along with this software (see the LICENSE.md file). If not, see
 
 <script>
 const AUTOSAVE_MS = 2500;
+// a request that failed was not refused: the server gives no answer now
+const noAnswer = (err) => !(err && err.status >= 400 && err.status < 500 && err.status !== 429);
 module.exports = {
     name: 'BossNotes',
     data() {
@@ -342,16 +344,21 @@ module.exports = {
             // what is typed in the note open now is saved first
             this.flush().then(() => this.loadNote(id));
         },
-        loadNote(id) {
+        // again: the note that is open, which stays until the answer is there, and when there is none
+        // discard: also what is typed in it goes with the answer
+        loadNote(id, again, discard) {
             const seq = ++this.noteSeq;
+            const settled = () => { this.loadingNote = false; this.conflict = null; this.saveFailed = false; this.savedAt = ''; };
+            if (!again) settled();
             this.loadingNote = true;
-            this.conflict = null;
-            this.saveFailed = false;
-            this.savedAt = '';
-            moqui.request(this.url('note'), { params: { wikiPageId: id } }).then((result) => {
+            moqui.request(this.url('note'), { params: { wikiPageId: id } }).then(async (result) => {
                 if (seq !== this.noteSeq) return;
                 const page = (result.json || {}).page;
-                this.loadingNote = false;
+                // typed meanwhile: the text stays, and its save finds what others wrote
+                if (page && again && !discard && this.dirty) { this.loadingNote = false; this.note.records = page.records; return; }
+                // the shared editor begins anew
+                if (again && this.useCoedit) { this.note = null; await this.$nextTick(); if (seq !== this.noteSeq) return; }
+                settled();
                 if (!page) { this.notFound = true; this.note = null; return; }
                 this.notFound = false;
                 this.note = page;
@@ -363,7 +370,15 @@ module.exports = {
                     this.focusEditor = false;
                     this.$nextTick(() => { const el = document.getElementById('boss-notes-editor'); if (el && el.focus) el.focus(); });
                 }
-            }, () => { if (seq !== this.noteSeq) return; this.loadingNote = false; this.note = null; this.notFound = true; });
+            }, (err) => {
+                if (seq !== this.noteSeq) return;
+                this.loadingNote = false;
+                if (noAnswer(err)) moqui.handleAjaxError(err);
+                if (again && noAnswer(err)) return;
+                settled();
+                this.note = null;
+                this.notFound = true;
+            });
         },
         // others changed what this screen loaded (Entity Watch) and the user wants it: the note open here is loaded again unless it
         // is edited live, where its text is up to date, or holds what is not saved yet
@@ -372,11 +387,7 @@ module.exports = {
             if (this.note && !this.useCoedit && !this.dirty && paths.some((path) => path.endsWith('/note'))) this.reloadNote(false);
         },
         reloadNote(discard) {
-            if (!this.note) return;
-            if (discard) { this.savedText = this.text; this.conflict = null; }
-            const id = this.note.wikiPageId;
-            this.note = null;
-            this.loadNote(id);
+            if (this.note) this.loadNote(this.note.wikiPageId, true, discard);
         },
         // save what is typed: on idle, before leaving the note, Ctrl+S, or a named version
         saveNow(versionNote, force) {
@@ -562,7 +573,7 @@ module.exports = {
         },
         beforeUnload(event) { if (this.dirty) { this.saveNow(null, false); event.preventDefault(); event.returnValue = ''; } }
     },
-    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, this.entityChanged); },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, this.entityChanged, ['notes', 'note']); },
     mounted() {
         if (moqui.keymap && moqui.keymap.registerScope) this.keysOff = moqui.keymap.registerScope('notes', this.keyBindings());
         window.addEventListener('beforeunload', this.beforeUnload);

@@ -357,13 +357,15 @@ feature("a review's decisions come with its change, against the version publishe
         const decide = (parameters) => call_("KnowledgeTui/decideReview", { wikiPageReviewId, ...parameters }, "post").errors
         const published = () => service(pages + "get#PageView", { wikiPageId }).page.publishedVersionName
         const noNote = decide({ decision: "changes" })
-        const approved = decide({ decision: "approve" })
-        const out = { wikiPageReviewId, unpublished, second, offered, since, already, reviewer, requester, elsewhere, lost, noNote, approved, published: published(), after: changeOf({ wikiPageId, wikiPageReviewId }) }
+        // published since the change was shown (version 04 then): the approval is refused until it is shown again
+        const stale = [since.pageChange.review.comparedVersionName, "none"].map((comparedVersionName) => decide({ decision: "approve", comparedVersionName }))
+        const approved = decide({ decision: "approve", comparedVersionName: already.pageChange.review.comparedVersionName })
+        const out = { wikiPageReviewId, unpublished, second, offered, since, already, reviewer, requester, elsewhere, lost, noNote, stale, approved, published: published(), after: changeOf({ wikiPageId, wikiPageReviewId }) }
         const last = as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "ORG_ZIZI_BD" })).wikiPageReviewId
         const cancel = () => call_("KnowledgeTui/cancelReview", { wikiPageReviewId: last }, "post").errors
         return { ...out, cancelOther: as("bob.developer", cancel), cancelOwn: as("joe.developer", cancel) }
     },
-    then({ wikiPageReviewId, unpublished, second, offered, since, already, reviewer, requester, elsewhere, lost, noNote, approved, published, after, cancelOther, cancelOwn }) {
+    then({ wikiPageReviewId, unpublished, second, offered, since, already, reviewer, requester, elsewhere, lost, noNote, stale, approved, published, after, cancelOther, cancelOwn }) {
         unpublished.pageChange.review.canDecide
         // the first version has no other to be compared with
         unpublished.pageChange.review.basedText == ""
@@ -371,7 +373,8 @@ feature("a review's decisions come with its change, against the version publishe
         second.pageChange.review.basedText == "No version is published: it is compared with the one before it."
         reviewer.pageChange.changeText == "Version 01 to 03: +2 -2"
         reviewer.pageChange.text.includes("-First words.") && reviewer.pageChange.text.includes("+- three")
-        reviewer.pageChange.review == { wikiPageReviewId, basedText: "", canDecide: true, canCancel: false }
+        [unpublished, since].map((one) => one.pageChange.review.comparedVersionName) == ["none", "04"]
+        reviewer.pageChange.review == { wikiPageReviewId, basedText: "", comparedVersionName: "01", canDecide: true, canCancel: false }
         // against the correction, which it takes away, and says so; the history's Publish names it as well
         offered.pageChange.publishText.startsWith("Publish version 04 in place of 01?")
         since.pageChange.changeText == "Version 04 to 03: +3 -3"
@@ -386,6 +389,7 @@ feature("a review's decisions come with its change, against the version publishe
         elsewhere.pageChange == null && elsewhere.errors.includes("This review was decided already")
         lost.pageChange == null && lost.errors.includes("That version of the page was not found")
         noNote.includes("Say what to change")
+        stale.every((errors) => errors.includes("Another version was published since you were shown this change"))
         approved == ""
         published == "03"
         after.pageChange == null && after.errors.includes("This review was decided already")

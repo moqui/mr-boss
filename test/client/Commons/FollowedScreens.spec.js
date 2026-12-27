@@ -210,6 +210,93 @@ feature("Files opened at a subscreen asks for its rail and its rows when the use
     }
 })
 
+feature("Knowledge: with no answer to changes taken in the page and the tree stay, and come with the next; only a refusal empties the page", {
+    when() {
+        const page = screenPage("Commons/Knowledge.qvue", ["Commons", "Knowledge"], {
+            setup: {spaceList: [{wikiSpaceId: "S", description: "Space"}], defaultWikiSpaceId: "S", me: {}},
+            children: {childList: [{pagePath: "One", name: "One"}]},
+            page: {page: {wikiPageId: "K1", wikiSpaceId: "S", pagePath: "", title: "As it was", text: "Text", exists: true, wikiType: "md",
+                ...Object.fromEntries(["tags", "records", "links", "attachments", "reviews", "crumbs", "breadcrumbs", "children", "backlinks", "watchers"].map(name => [name, []]))}}
+        }, {root: {currentParameters: {wikiPageId: "K1"}}})
+        page.waitFor(() => screenVm.page && screenVm.treeNodes.length)
+        const follow = followed(page)
+        const out = page.evaluate(async () => {
+            const now = () => ({title: screenVm.page?.title, gone: screenVm.notAvailable, tree: screenVm.treeNodes.map(node => node.label)})
+            answers.page.page.title = "By others"
+            answers.children.childList.push({pagePath: "Two", name: "Two"})
+            window.down = true
+            const down = {asked: (await apply(["page", "children"])).sort(), ...now(), problems}
+            window.down = false
+            const back = {asked: (await apply(["page", "children"])).sort(), ...now()}
+            window.down = {page: 403}
+            await apply(["page"])
+            return {down, back, refused: now()}
+        })
+        page.close()
+        return {follow, ...out}
+    },
+    then({follow, down, back, refused}) {
+        follow.path == "/apps/Commons/Knowledge"
+        // not the versions and their compare, which may be large
+        follow.names == ["setup", "children", "page"]
+        follow.there == true
+        down == {asked: ["children", "page"], title: "As it was", gone: false, tree: ["One"], problems: 2}
+        back == {asked: ["children", "page"], title: "By others", gone: false, tree: ["One", "Two"]}
+        [refused.title, refused.gone] == [undefined, true]
+    }
+})
+
+feature("Notes: with no answer to changes taken in the note stays, and comes with the next; what is typed meanwhile is kept", {
+    when() {
+        const page = screenPage("Commons/Notes.qvue", ["Commons", "Notes"], {
+            notes: {noteList: [{wikiPageId: "N1", title: "Mine"}], tagList: [], totalCount: 1},
+            note: {page: {wikiPageId: "N1", pageName: "Mine", text: "as it was", currentVersionName: "01", tags: [], records: []}}
+        }, {root: {currentParameters: {wikiPageId: "N1"}}})
+        page.waitFor(() => screenVm.note)
+        const follow = followed(page)
+        const out = page.evaluate(async () => {
+            const now = () => ({text: screenVm.note && screenVm.text, gone: screenVm.notFound, version: screenVm.baseVersion})
+            Object.assign(answers.note.page, {text: "by others", currentVersionName: "02"})
+            window.down = true
+            const down = {asked: await apply(["note"]), ...now(), problems}
+            window.down = false
+            const back = {asked: await apply(["note"]), ...now()}
+            // typed before the answer is there: the text stays, on the version it was made of
+            Object.assign(answers.note.page, {text: "by others again", currentVersionName: "03"})
+            const taken = apply(["note"])
+            screenVm.text = "by others and me"
+            await taken
+            const typed = now()
+            // the user gives theirs up for the saved text: not before that is there
+            screenVm.conflict = "This note was saved elsewhere"
+            window.down = true
+            screenVm.reloadNote(true)
+            await settle()
+            const kept = {...now(), conflict: !!screenVm.conflict}
+            window.down = false
+            screenVm.reloadNote(true)
+            await settle()
+            const discarded = {...now(), conflict: !!screenVm.conflict}
+            window.down = {note: 403}
+            await apply(["note"])
+            return {down, back, typed, kept, discarded, refused: now()}
+        })
+        page.close()
+        return {follow, ...out}
+    },
+    then({follow, down, back, typed, kept, discarded, refused}) {
+        follow.path == "/apps/Commons/Notes"
+        follow.names == ["notes", "note"]
+        follow.there == true
+        down == {asked: ["note"], text: "as it was", gone: false, version: "01", problems: 1}
+        back == {asked: ["note"], text: "by others", gone: false, version: "02"}
+        typed == {text: "by others and me", gone: false, version: "02"}
+        kept == {text: "by others and me", gone: false, version: "02", conflict: true}
+        discarded == {text: "by others again", gone: false, version: "03", conflict: false}
+        [refused.text, refused.gone] == [null, true]
+    }
+})
+
 feature("a record's files are read again, and an upload being filled in stays", {
     when() {
         const page = screenPage("Shared/RecordFiles.qvue", ["Sales"], {
