@@ -8,11 +8,17 @@ of, **Records** (the files of the records you may see, by kind of record), **Sha
 
 A folder shows as a list or a grid, with sort, a type filter and **Search files** (this folder and below, or every
 drive). **Upload** takes files or a whole folder, also by dropping them on the page. When a file of the same name is
-already there you choose **Replace** (the old file stays as a version), **Keep both** or **Skip them**. **New** makes a
+already there you choose **Replace** (the old file stays as a [version](#versions)), **Keep both** or **Skip them**. **New** makes a
 folder, a text file or a markdown note. Each item's menu has **Open** (**Preview** for a file), **Download** (a folder
 as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file, **Rename**, **Move**,
 **Copy**, **Add to favorites**, **Tags** and **Move to the trash**. The details pane shows a preview with the
 details, the **Sharing**, the **Versions** and the **Activity**.
+
+When someone else saved the file while you had it open in **Edit**, **Save** does not write over theirs: the editor says
+so and keeps your text until you save it or press **Cancel**. **Compare** shows what differs between the file as it is and your
+text, also after you edited it further, and **Save anyway** makes yours the newest [version](#versions) (theirs stays as one). When the
+file was moved or deleted meanwhile, **Save anyway** makes it again where it was. A text file that is not in UTF-8 does not
+open in **Edit**, as saving it would lose characters: download it.
 
 ### Drives
 
@@ -35,6 +41,9 @@ with **Add mirror**.
 Each save of a file is a version, with an optional note of what changed. Versions lists them; **Compare with the one
 before** or **with the current one** shows the lines that changed in a text file, **Download this version** gets it,
 and **Restore this version** makes it the newest version; the others stay.
+
+A drive that is a folder of the server's disk, which only an administrator sets up, keeps no versions: there **Replace**
+and **Save anyway** write over the file that is there for good.
 
 ### Trash
 

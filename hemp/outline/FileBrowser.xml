@@ -45,10 +45,12 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="ssv0s" title="Keep">
         <element id="eglo7" kind="button" label="Upload">
             <interaction>files or a whole folder dropped in, a folder made, or a text written</interaction>
-            <response>for a file that is there already: replaced as a new version, both kept, or left out</response>
+            <response>for a file that is there already: replaced as a new version, both kept, or left out; an edited text
+                is not saved over what someone else saved meanwhile until the user, who can compare the two, says so</response>
             <link type="designs" ref="framework:story/FilesAndPages#a0ym3" pin="920fe6de"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#upload:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#uploadCheck:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#compareText:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#newFolder:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#saveText:post"/>
         </element>
