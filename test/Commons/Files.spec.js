@@ -70,6 +70,18 @@ feature("the website drive is git in the database", {
     },
 })
 
+// another with every commit, it would have a page that is told of one offer a refresh that shows nothing new
+feature("what the page reads of a git drive has not its head commit", {
+    when() {
+        const driveId = "BOSS_DEMO_WEB"
+        const [folder, trash] = [get("folder", { driveId, path: "" }), get("rows", { view: "trash", driveId })]
+        return { drives: [get("filesData").json.driveList.find((drive) => drive.driveId === driveId), folder.json.drive, trash.json.drive] }
+    },
+    then({ drives }) {
+        drives.map((drive) => [drive.driveId, drive.headCommitId]) == Array(3).fill(["BOSS_DEMO_WEB", undefined])
+    },
+})
+
 feature("a folder lists its files: folders first, versions with notes, tags, favorites, shared", {
     when() {
         return { top: get("folder", { driveId: personalDriveId, path: "" }), documents: get("folder", { driveId: personalDriveId, path: "Documents" }),

@@ -1,0 +1,265 @@
+// The qvue screens that are told of others' changes (moqui.watch.follow, mr-moqui docs/ui/Qvt-Client.md): which of its GETs each has
+// watched, below the path it asks them at, and what it reads again when the user takes the changes in: the lists alone, with the user's
+// place in them, what they typed and their open dialogs left as they are. The real components on made-up answers; a file's text editor
+// is the case that counts most. How a page is told is WebrootWatch (webroot); that these records are told, the acceptance walk EntityWatchWalk.
+// Run: ./moq test-client mr-boss --offline --spec FollowedScreens
+spec({server: false, timeout: 15})
+
+/** The screen at file on a page of its own: calls has the GETs and POSTs it makes, answers what each is answered. */
+function screenPage(file, path, answers, more = {}) {
+    const page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
+    page.setContent(`<!doctype html><html><head><link rel="stylesheet" href="/libs/quasar/quasar.prod.css">
+        <link rel="stylesheet" href="/css/WebrootVue.qvt.css"></head><body><main class="q-page q-pa-sm"><div id="app"></div></main></body></html>`)
+    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/MoquiL10n.js", "/js/WebrootWatch.js", "/js/WebrootVue.qvt.js"])
+        page.addScript(src)
+    page.evaluate(
+        async ([file, path, given, more]) => {
+            const text = await (await fetch("/files/component/mr-boss/screen/" + file)).text()
+            const part = tag => text.slice(text.indexOf("<" + tag + ">") + tag.length + 2, text.lastIndexOf("</" + tag + ">"))
+            const module = {}
+            new Function("module", part("script"))(module)
+            Object.assign(window, {answers: given, calls: [], follows: [], unshown: []})
+            moqui.watch.follow = (vm, path, changed, names) => follows.push({vm, path, changed, names})
+            moqui.watch.unshown = (vm, names) => unshown.push(...names)
+            moqui.notifyMessages = () => {}
+            moqui.request = async (url, options) => {
+                calls.push({url: url.split("?")[0], name: url.split("?")[0].split("/").pop(), params: {...options?.params}, watch: options?.watch})
+                return {json: JSON.parse(JSON.stringify(answers[calls[calls.length - 1].name] || {})), headers: new Headers()}
+            }
+            // the user presses Apply for changes of these GETs: what is asked for then
+            window.apply = async names => {
+                calls.length = 0
+                follows[0].changed({paths: names.map(name => follows[0].path.replace(/\/+$/, "") + "/" + name)})
+                await window.settle()
+                return calls.map(call => call.name)
+            }
+            window.settle = async () => { for (let i = 0; i < 3; i++) { await new Promise(resolve => setTimeout(resolve, 0)); await Vue.nextTick() } }
+            const app = Vue.createApp({
+                data() {
+                    return {basePath: "/apps", appRootPath: "/apps", linkBasePath: "/qapps", currentAppName: "Sales", currentPathList: path, currentParameters: {}, labels: {}, ...more.root}
+                },
+                provide: more.provide || {},
+                methods: {addSubscreen() {}, setUrl() {}, getLinkPath: path => path},
+                template: '<followed-screen ref="screen"/>'
+            })
+            app.use(Quasar)
+            Object.entries(moqui.qvt.components).forEach(([name, component]) => app.component(name, component))
+            app.component("followed-screen", Object.assign(module.exports, {template: part("template")}))
+            window.vm = app.mount("#app")
+            await window.settle()
+            window.screenVm = vm.$refs.screen
+            return true
+        },
+        [file, path, answers, more]
+    )
+    return page
+}
+/** What the screen follows, and whether each GET of those names it made was at that path. */
+const followed = page =>
+    page.evaluate(() => ({
+        count: follows.length,
+        path: follows[0]?.path,
+        names: follows[0]?.names,
+        there: calls.filter(call => follows[0]?.names.includes(call.name)).every(call => call.url === follows[0].path + "/" + call.name && call.watch === undefined),
+        first: calls.map(call => call.name)
+    }))
+const apply = (page, ...names) => page.evaluate(names => window.apply(names), names)
+
+feature("Files: its rail and its rows are read again, and the text open in the editor, the selection and the user's place stay", {
+    when() {
+        const file = name => ({name, path: "Docs/" + name, fileType: "text", contentType: "text/plain", isDirectory: false, size: 3, tags: []})
+        const page = screenPage("Commons/Files.qvue", ["Commons", "Files"], {
+            filesData: {driveList: [{driveId: "D1", isPersonal: true, canWrite: true, driveName: "Mine"}], personalDriveId: "D1"},
+            folder: {fileList: ["b.txt", "c.txt", "d.txt"].map(file), folder: {path: "Docs", name: "Docs", canWrite: true, canUpload: true, level: 3},
+                drive: {driveId: "D1", driveKindEnumId: "RdkPersonal"}, breadcrumbList: []},
+            text: {text: "as it was", digest: "D"},
+            detail: {item: file("d.txt"), drive: {driveId: "D1"}, access: {level: 3}}
+        }, {root: {currentParameters: {drive: "D1", path: "Docs", file: "b.txt"}}})
+        page.waitFor(() => screenVm.rows.length === 3 && screenVm.detail.item)
+        const follow = followed(page)
+        // the user ticks two files, looks at the details of one, and writes in the third
+        const before = page.evaluate(async () => {
+            const [b, c, d] = screenVm.shownRows
+            screenVm.checkRow(b, 0)
+            screenVm.checkRow(d, 2)
+            screenVm.focusIndex = 2
+            screenVm.showDetail(d)
+            await settle()
+            screenVm.openEditor({driveId: "D1", path: c.path, name: c.name})
+            await settle()
+            return {unshown: unshown.splice(0)}
+        })
+        page.locator('textarea[name="textBody"]').fill("what I write")
+        // others added a file before them, took one of the ticked away, and changed the one that is open here
+        const taken = page.evaluate(async () => {
+            const [b, c, d] = answers.folder.fileList
+            answers.folder.fileList = [{...b, name: "a.txt", path: "Docs/a.txt"}, {...b, name: "aa.txt", path: "Docs/aa.txt"}, {...c, size: 99}, d]
+            const asked = await apply(["folder"])
+            return {asked, rows: screenVm.shownRows.map(row => row.name), selected: screenVm.selectedKeys, focused: screenVm.focusedRow().name, last: screenVm.lastIndex,
+                detail: screenVm.detail.path, editor: {open: screenVm.editor.open, text: document.querySelector('textarea[name="textBody"]').value, digest: screenVm.editor.digest}}
+        })
+        const rail = apply(page, "filesData")
+        // what the Move dialog asks is another folder than the page's; and the page goes on to a list of another kind
+        const other = page.evaluate(async () => {
+            calls.length = 0
+            screenVm.moveLoad("D1", "")
+            const move = calls[0]
+            unshown.length = 0
+            vm.currentParameters = {view: "recent"}
+            await settle()
+            return {move: [move.name, move.watch], unshown: unshown.slice(), last: calls[calls.length - 1].name}
+        })
+        const recent = apply(page, "rows")
+        // behind a subscreen the rows are read again when the user is back
+        const behind = page.evaluate(async () => {
+            unshown.length = calls.length = 0
+            vm.currentPathList = ["Commons", "Files", "Drives"]
+            await settle()
+            const [dropped, asked] = [unshown.slice(), calls.length]
+            vm.currentPathList = ["Commons", "Files"]
+            await settle()
+            return {dropped, asked, back: calls.map(call => call.name)}
+        })
+        page.close()
+        return {follow, before, taken, rail, other, recent, behind}
+    },
+    then({follow, before, taken, rail, other, recent, behind}) {
+        follow.count == 1
+        follow.path == "/apps/Commons/Files"
+        // not detail and preview, which write what was opened last, nor usage, which reads the whole drive
+        follow.names == ["filesData", "folder", "rows"]
+        follow.there == true
+        follow.first.includes("folder")
+        before.unshown.every(name => name === "rows") == true
+        taken.asked == ["folder", "detail"]
+        taken.rows == ["a.txt", "aa.txt", "c.txt", "d.txt"]
+        taken.selected == ["Docs/d.txt"]
+        taken.focused == "d.txt"
+        taken.last == 3
+        taken.detail == "Docs/d.txt"
+        taken.editor == {open: true, text: "what I write", digest: "D"}
+        rail == ["filesData", "usage"]
+        other.move == ["folder", false]
+        other.unshown == ["folder"]
+        other.last == "rows"
+        recent[0] == "rows"
+        behind.dropped == ["folder", "rows"]
+        behind.asked == 0
+        behind.back.includes("rows") == true
+    }
+})
+
+feature("a record's files are read again, and an upload being filled in stays", {
+    when() {
+        const page = screenPage("Shared/RecordFiles.qvue", ["Sales"], {
+            filesData: {visible: true, record: {title: "R"}, hasContent: true, canUpload: true, fileList: [], fileCount: 0, typeOptions: []}
+        }, {provide: {mRecordPanel: {kind: "recordFiles", recordEntity: "mantle.request.Request", recordId: "R1", appRoot: "Sales"}}})
+        page.waitFor(() => screenVm.state === "ready")
+        const follow = followed(page)
+        page.evaluate(async () => { screenVm.uploadOpen = true; await settle(); return true })
+        const field = '[name="description"]'
+        page.locator(field).fill("The signed one")
+        const taken = page.evaluate(async field => {
+            Object.assign(answers.filesData, {fileCount: 1, fileList: [{contentKey: "{}", fileName: "theirs.pdf", hasFile: true}]})
+            const asked = await apply(["filesData"])
+            return {asked, shown: document.body.innerText.includes("theirs.pdf"), text: document.querySelector(field).value}
+        }, field)
+        page.close()
+        return {follow, taken}
+    },
+    then({follow, taken}) {
+        follow.path == "/apps/Sales/RecordFiles"
+        follow.names == ["filesData"]
+        follow.there == true
+        taken == {asked: ["filesData"], shown: true, text: "The signed one"}
+    }
+})
+
+feature("Calendar: its events are read again, after the calendars when those changed, and not behind an event's own page", {
+    when() {
+        const page = screenPage("Commons/Calendar.qvue", ["Commons", "Calendar"], {
+            calendarSetup: {calendarList: [{calendarId: "C1", calendarName: "Mine", group: "own"}], todayText: "2026-12-27", timeZone: "UTC",
+                defaults: {view: "week", weekStart: 0, dayStart: 8, dayEnd: 18, hiddenCalendarIds: []}, me: {}},
+            calendarEvents: {eventList: []}
+        })
+        page.waitFor(() => screenVm.ready && !screenVm.loadingEvents && calls.some(call => call.name === "calendarEvents"))
+        const follow = followed(page)
+        const [events, setup] = [apply(page, "calendarEvents"), apply(page, "calendarEvents", "calendarSetup")]
+        const behind = page.evaluate(async () => {
+            vm.currentPathList = ["Commons", "Calendar", "EventDetails"]
+            await settle()
+            return {unshown: unshown.slice(), asked: await apply(["calendarEvents"])}
+        })
+        page.close()
+        return {follow, events, setup, behind}
+    },
+    then({follow, events, setup, behind}) {
+        follow.path == "/apps/Commons/Calendar"
+        follow.names == ["calendarSetup", "calendarEvents"]
+        follow.there == true
+        events == ["calendarEvents"]
+        setup == ["calendarSetup", "calendarEvents"]
+        behind == {unshown: ["calendarEvents"], asked: []}
+    }
+})
+
+feature("Backlog: its lists are read again, and the title being typed, the ticked items and an open sprint form stay", {
+    when() {
+        const row = id => ({workEffortId: id, workEffortName: id, url: "#" + id})
+        const page = screenPage("Projects/WorkItems/Backlog.qvue", ["Projects", "WorkItems", "Backlog"], {
+            backlog: {backlog: {project: {workEffortId: "P", canUpdate: true, canManage: true, isOpen: true, sprintsOn: true, unitLabel: "h"},
+                filters: {typeOptions: [{value: "WepTask", label: "Task"}], assigneeOptions: [], labelOptions: [], componentOptions: [], epicOptions: []},
+                sprintList: [], backlogList: [row("P-1"), row("P-2")], newSprint: {workEffortName: "Sprint 1", startDay: "", endDay: ""}}}
+        }, {root: {currentParameters: {rootWorkEffortId: "P"}}})
+        page.waitFor(() => !!screenVm.backlog)
+        const follow = followed(page)
+        page.getByLabel("Add a work item", {exact: true}).fill("Half a tit")
+        page.evaluate(async () => { screenVm.toggle(screenVm.backlog.backlogList[1]); screenVm.openSprintForm(null); await settle(); return true })
+        page.locator('[name="workEffortName"]').fill("My sprint")
+        const taken = page.evaluate(async () => {
+            answers.backlog.backlog.backlogList.unshift({workEffortId: "P-3", workEffortName: "Theirs", url: "#"})
+            const asked = await apply(["backlog"])
+            return {asked, rows: screenVm.backlog.backlogList.map(row => row.workEffortId), selected: screenVm.selectedIds, title: screenVm.quick.name,
+                sprint: screenVm.sprintForm.open && document.querySelector('[name="workEffortName"]').value}
+        })
+        page.close()
+        return {follow, taken}
+    },
+    then({follow, taken}) {
+        follow.path == "/apps/Projects/WorkItems/Backlog"
+        follow.names == ["backlog"]
+        follow.there == true
+        taken == {asked: ["backlog"], rows: ["P-3", "P-1", "P-2"], selected: ["P-2"], title: "Half a tit", sprint: "My sprint"}
+    }
+})
+
+feature("Timeline, of work items and of a mounted schedule, and Team planner read their bars again", {
+    when() {
+        const timeline = {timeline: {project: {workEffortId: "P", canUpdate: true}, todayText: "2026-12-27", rowList: [], planItemList: [], dependencyList: [], holidayList: [],
+            filters: {typeOptions: [], assigneeOptions: [], sprintOptions: [], milestoneOptions: []}}}
+        const seen = (file, path, answers, name) => {
+            const page = screenPage(file, path, answers, {root: {currentParameters: {rootWorkEffortId: "P"}}})
+            const out = {follow: followed(page), asked: apply(page, name)}
+            page.close()
+            return out
+        }
+        const file = "Projects/WorkItems/Timeline.qvue"
+        return {
+            items: seen(file, ["Projects", "WorkItems", "Timeline"], {timeline}, "timeline"),
+            shifts: seen(file, ["People", "Time", "ShiftRoster"], {schedule: {resource: {}}}, "schedule"),
+            planner: seen("Projects/Resources/TeamPlanner.qvue", ["Projects", "Resources", "TeamPlanner"], {plan: {planner: {fromDate: "2026-12-21", thruDate: "2026-12-27", today: "2026-12-27",
+                personList: [], placeholderList: [], projectList: [], weekList: [], roleOptions: [], options: {projectOptions: [], skillOptions: [], requestProjectOptions: []}}}}, "plan")
+        }
+    },
+    then({items, shifts, planner}) {
+        items.follow.path == "/apps/Projects/WorkItems/Timeline"
+        items.follow.names == ["timeline", "schedule"]
+        items.asked == ["timeline"]
+        shifts.follow.path == "/apps/People/Time/ShiftRoster"
+        shifts.asked == ["schedule"]
+        planner.follow.path == "/apps/Projects/Resources/TeamPlanner"
+        planner.follow.names == ["plan"]
+        planner.asked == ["plan"]
+        ;[items, shifts, planner].every(one => one.follow.there && one.follow.first.length === 1) == true
+    }
+})

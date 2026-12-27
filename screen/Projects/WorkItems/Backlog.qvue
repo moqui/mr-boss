@@ -545,6 +545,7 @@ module.exports = {
         afterChange(dialog) { dialog.open = false; this.load(); },
         turnOnSprints() { this.post('turnOnSprints', {}).then((json) => { if (json.on) this.load(); }, () => {}); }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, () => this.load(), ['backlog']); },
     mounted() { this.load(); },
     beforeUnmount() { this.disposed = true; this.visit++; this.seq++; }
 };

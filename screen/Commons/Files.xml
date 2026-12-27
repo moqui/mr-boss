@@ -43,6 +43,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="filesData" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.get#FilesData').call()
+            // the head of a git drive is another with every commit, also one that changes nothing the page shows: the page, which looks
+            // again when it is told of one, has it not
+            for (const drive of out.driveList || []) delete drive.headCommitId
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {driveList: out.driveList, personalDriveId: out.personalDriveId,
                 recordsDriveId: out.recordsDriveId, tagList: out.tagList, pendingShareCount: out.pendingShareCount, isAdmin: out.isAdmin,
                 userId: ec.user.userId})
@@ -61,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="folder" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.list#FolderView').parameters({driveId: driveId || '', path: path || ''}).call()
+            if (out.drive) delete out.drive.headCommitId // as in filesData
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fileList: out.fileList, folder: out.folder, drive: out.drive,
                 breadcrumbList: out.breadcrumbList, record: out.record, hiddenCount: out.hiddenCount})
         ]]></script></actions>
@@ -73,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: view || 'recent', driveId: driveId || null,
                 path: path || null, tagId: tagId || null, text: text || null, fileType: fileType || null, modifiedPeriod: modifiedPeriod || null,
                 modifiedByUserId: modifiedByUserId || null}).call()
+            if (out.drive) delete out.drive.headCommitId // as in filesData
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fileList: out.fileList, drive: out.drive, usedIndex: out.usedIndex})
         ]]></script></actions>
         <default-response type="none"/>

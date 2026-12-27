@@ -899,7 +899,11 @@ module.exports = {
     watch: {
         // the state is in the URL: a query-only change (Today, previous, next, the views) does not remount the screen
         '$root.currentParameters': { handler() { if (!this.subActive && this.ready) { this.readState(); this.loadEvents(); } }, deep: true },
-        subActive(active) { if (!active && this.ready) { this.readState(); this.loadEvents(true); } },
+        subActive(active) {
+            // behind a subscreen the events are told of no change, and are read again after it
+            if (active) { if (moqui.watch) moqui.watch.unshown(this, ['calendarEvents']); }
+            else if (this.ready) { this.readState(); this.loadEvents(true); }
+        },
         searchText(text) {
             clearTimeout(this.searchTimer);
             if (!String(text || '').trim()) { if (this.search.active) this.clearSearch(); return; }
@@ -1011,6 +1015,11 @@ module.exports = {
             }, (err) => { if (seq === this.requestSeq) this.loadingEvents = false; moqui.handleAjaxError(err); });
         },
         reload() { this.loadEvents(true); },
+        // others changed what the page shows, and the user takes it in (moqui.watch): which calendars there are says which events to ask for
+        entityChanged({ paths }) {
+            if (paths.some((path) => path.endsWith('/calendarSetup'))) this.loadSetup().then(() => this.loadEvents(true));
+            else this.loadEvents(true);
+        },
         updateNow() {
             try {
                 const parts = new Intl.DateTimeFormat('en-CA', { timeZone: this.timeZone || undefined, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -1568,6 +1577,7 @@ module.exports = {
             ];
         }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, this.entityChanged, ['calendarSetup', 'calendarEvents']); },
     mounted() {
         if (moqui.keymap && moqui.keymap.registerScope) this.keysOff = moqui.keymap.registerScope('calendar', this.keyBindings());
         this.nowTimer = setInterval(() => this.updateNow(), 60000);

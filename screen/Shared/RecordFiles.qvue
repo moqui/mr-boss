@@ -500,6 +500,7 @@ module.exports = {
             this.$nextTick(() => { if (this.$el && this.$el.scrollIntoView) this.$el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
         }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.base, () => this.load(), ['filesData']); },
     mounted() {
         document.addEventListener('m-record-files-add', this.onAddRequest);
         this.load();

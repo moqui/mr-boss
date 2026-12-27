@@ -971,7 +971,11 @@ module.exports = {
     mqFollowsParameters: true,
     watch: {
         '$root.currentParameters': { handler() { if (!this.subActive) this.applyParams(); }, deep: true },
-        subActive(value) { if (!value) this.$nextTick(() => { this.measure(); this.applyParams(); }); },
+        subActive(value) {
+            // behind a subscreen the rows are told of no change, and are read again after it
+            if (value) { this.loadedKey = null; this.unshown('folder'); this.unshown('rows'); }
+            else this.$nextTick(() => { this.measure(); this.applyParams(); });
+        },
         usageDriveId() { this.loadUsage(false); },
         selectedKeys() { if (moqui.webrootVue && typeof moqui.webrootVue.formsVersion === 'number') moqui.webrootVue.formsVersion += 1; }
     },
@@ -1036,36 +1040,44 @@ module.exports = {
                 this.loadMain();
             } else if (this.params.file && this.params.file !== this.detail.path) this.openFileParam();
         },
-        loadMain() {
+        // keep: the same rows again, as others changed them: the user's place in them stays, and no details open by themselves
+        loadMain(keep) {
             const seq = ++this.requestSeq;
             this.loading = true;
             this.loadError = null;
-            const done = (json) => {
+            const show = (rows) => {
+                const place = keep ? this.placeInRows() : null;
+                this.rows = rows;
+                if (place) this.backInRows(place);
+            };
+            const done = () => {
                 if (seq !== this.requestSeq) return;
                 this.loading = false;
-                this.$nextTick(() => this.openFileParam());
+                if (!keep) this.$nextTick(() => this.openFileParam());
             };
             const failed = (err) => {
                 if (seq !== this.requestSeq) return;
                 this.loading = false;
-                this.rows = [];
+                show([]);
                 this.loadError = (err && err.json && err.json.errors) || t('This folder is not there, or you may not open it');
             };
             if (this.view === 'drive') {
-                if (!this.driveId) { this.loading = false; return; }
+                this.unshown('rows');
+                if (!this.driveId) { this.unshown('folder'); this.loading = false; return; }
                 moqui.request(this.url('folder'), { params: { driveId: this.driveId, path: this.path } }).then((result) => {
                     if (seq !== this.requestSeq) return;
                     const json = result.json || {};
-                    this.rows = json.fileList || [];
+                    show(json.fileList || []);
                     this.folder = json.folder || null;
                     this.drive = json.drive || null;
                     this.folderCrumbs = json.breadcrumbList || [];
                     this.record = json.record || null;
                     this.hiddenCount = json.hiddenCount || 0;
-                    done(json);
+                    done();
                 }, failed);
                 return;
             }
+            this.unshown('folder');
             const params = { view: this.view };
             if (this.view === 'tag') params.tagId = this.params.tag || '';
             if (this.view === 'trash') params.driveId = this.driveId || '';
@@ -1076,16 +1088,43 @@ module.exports = {
             moqui.request(this.url('rows'), { params }).then((result) => {
                 if (seq !== this.requestSeq) return;
                 const json = result.json || {};
-                this.rows = json.fileList || [];
+                show(json.fileList || []);
                 this.folder = null;
                 this.drive = null;
                 this.record = null;
                 this.hiddenCount = 0;
                 this.trashDrive = json.drive || null;
-                done(json);
+                done();
             }, failed);
         },
-        reload() { this.loadMain(); this.loadRail(); if (this.detailOpen && this.detail.driveId && this.detail.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab); },
+        reload() { this.loadMain(); this.loadRail(); this.reloadDetail(); },
+        reloadDetail() { if (this.detailOpen && this.view !== 'trash' && this.detail.driveId && this.detail.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab); },
+        // others changed what the page shows, and the user takes it in (moqui.watch). An open dialog, the editor among them, has what it
+        // needs of its own.
+        entityChanged({ paths }) {
+            const changed = (name) => paths.some((path) => path.endsWith('/' + name));
+            if (changed('folder') || changed('rows')) { this.loadMain(true); this.reloadDetail(); }
+            if (changed('filesData')) this.loadRail();
+        },
+        // the list the page showed before is not told of any more
+        unshown(name) { if (moqui.watch) moqui.watch.unshown(this, [name]); },
+        // where the user is in the rows, by the rows themselves: their numbers change
+        placeInRows() {
+            const keyAt = (index) => { const row = index == null ? null : this.shownRows[index]; return row ? this.rowKey(row) : null; };
+            return { focus: keyAt(this.focusIndex), last: keyAt(this.lastIndex) };
+        },
+        backInRows({ focus, last }) {
+            const indexOf = (rows, key) => (key == null ? -1 : rows.findIndex((row) => this.rowKey(row) === key));
+            this.focusIndex = indexOf(this.shownRows, focus);
+            const lastIndex = indexOf(this.shownRows, last);
+            this.lastIndex = lastIndex < 0 ? null : lastIndex;
+            const keys = new Set(this.rows.map((row) => this.rowKey(row)));
+            const kept = this.selectedKeys.filter((key) => keys.has(key));
+            if (kept.length < this.selectedKeys.length) this.selected = Object.fromEntries(kept.map((key) => [key, true]));
+            // the file in the preview stays, with its neighbors as they are now
+            const shown = this.preview.open && this.preview.row ? indexOf(this.previewRows, this.rowKey(this.preview.row)) : -1;
+            if (shown >= 0) this.preview.index = shown;
+        },
         // the file of the URL (a share notification, Home, the palette): selected, its details open
         openFileParam() {
             const file = this.params.file;
@@ -1650,7 +1689,8 @@ module.exports = {
             this.move.driveId = driveId;
             this.move.path = path || '';
             this.move.loading = true;
-            moqui.request(this.url('folder'), { params: { driveId, path: path || '' } }).then((result) => {
+            // another folder than the page shows, so not what it is told of
+            moqui.request(this.url('folder'), { params: { driveId, path: path || '' }, watch: false }).then((result) => {
                 const json = result.json || {};
                 this.move.rows = (json.fileList || []).filter((row) => row.isDirectory);
                 this.move.crumbs = (json.breadcrumbList || []).filter((crumb) => !crumb.view);
@@ -1888,6 +1928,8 @@ module.exports = {
             xhr.open('POST', this.url('upload'));
             xhr.setRequestHeader('Accept', 'application/json');
             if (moqui.sessionToken) xhr.setRequestHeader('X-CSRF-Token', moqui.sessionToken);
+            // the page's own save, not one made elsewhere
+            Object.entries((moqui.tabHeaders && moqui.tabHeaders()) || {}).forEach(([name, value]) => xhr.setRequestHeader(name, value));
             xhr.upload.onprogress = (event) => { if (event.lengthComputable) { batch.loaded = event.loaded; batch.total = event.total; } };
             xhr.onload = () => {
                 let json = {};
@@ -2060,6 +2102,8 @@ module.exports = {
             return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
         }
     },
+    // detail and preview, which write what the user opened last, are not followed, nor usage, which reads every file
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, this.entityChanged, ['filesData', 'folder', 'rows']); },
     mounted() {
         moqui.registerScreenForm && moqui.registerScreenForm(this);
         this.measure();
@@ -2067,7 +2111,7 @@ module.exports = {
         this.layoutObserver = moqui.observeContent(this.$el, this.onResize);
         window.addEventListener('resize', this.onResize);
         this.registerKeys();
-        this.loadRail().then(() => { this.applyParams(); this.$nextTick(() => this.measure()); });
+        this.loadRail().then(() => { if (!this.subActive) this.applyParams(); this.$nextTick(() => this.measure()); });
         setTimeout(() => this.measure(), 300);
         this.transcriptResume();
     },

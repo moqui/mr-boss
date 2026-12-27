@@ -1,18 +1,20 @@
 // Entity Watch in two browsers (mr-moqui docs/logic/Entity-Watch.md), an acceptance walk: two people with one opportunity open see
-// each other, one is told of what the other saved and applies it, they fill in its form together and one saves for both; and a
-// Knowledge page one of them edits goes live for the other, who writes in it too, as one version. The rules are the regression specs
-// WatchPeople (framework), WebrootWatch and WebrootTogether (webroot) and KnowledgeLive (here).
+// each other, one is told of what the other saved and applies it, they fill in its form together and one saves for both; a
+// Knowledge page one of them edits goes live for the other, who writes in it too, as one version; and a work item one of a project's
+// team adds is told on the other's backlog. The rules are the regression specs WatchPeople (framework), WebrootWatch and
+// WebrootTogether (webroot), RecordArrivals (Mantle), KnowledgeLive and FollowedScreens (here).
 // Run: ./moq accept mr-boss --spec EntityWatchWalk
 const OPPORTUNITY = "/qapps/Sales/Pipeline/OpportunityDetail?salesOpportunityId=BOSS_SAL_OPP_FABRIKAM_LINE"
+const BACKLOG = "/qapps/Projects/WorkItems/Backlog?rootWorkEffortId=IRON"
 const KNOWLEDGE = "/qapps/Commons/Knowledge?wikiSpaceId=ZZW_SVC&pagePath=Thermostat%20calibration%20offset"
 let john, sales
+const open = user => {
+    const page = browser.newPage({user, viewport: {width: 1280, height: 1000}, timeout: 30})
+    page.allowProblems(/userPhoto\?userId=/)
+    return page
+}
 spec({
     setupSpec() {
-        const open = user => {
-            const page = browser.newPage({user, viewport: {width: 1280, height: 1000}, timeout: 30})
-            page.allowProblems(/userPhoto\?userId=/)
-            return page
-        }
         john = open("john.doe")
         sales = open("sales.admin")
     }
@@ -128,5 +130,28 @@ feature("a Knowledge page goes live for who reads it, both write, and one versio
             page.text().includes("First " + stamp) && page.text().includes("Last " + stamp)
             page.evaluate(() => !!moqui.watch.state.notice) == false
         }
+    }
+})
+
+feature("a work item that one of a project's team adds is told on the other's backlog, and is there when they take it in", {
+    expect() {
+        const joe = open("joe.developer")
+        for (const page of [john, joe]) {
+            page.goto(BACKLOG).status == 200
+            page.waitFor(() => !!document.getElementById("boss-backlog-add"))
+        }
+        const title = "Told of " + Date.now()
+        john.locator("#boss-backlog-add").fill("Half a title")
+        joe.locator("#boss-backlog-add").fill(title)
+        joe.keyboard.press("Enter")
+        shows(joe, ".boss-backlog-row", title)
+        shows(john, "[data-watch=lists]", "List changed")
+        john.text().includes(title) == false
+        press(john, "[data-watch=lists]")
+        shows(john, ".boss-backlog-row", title)
+        john.evaluate(() => document.getElementById("boss-backlog-add").value) == "Half a title"
+        // one's own is no news
+        joe.evaluate(() => moqui.watch.state.lists) == 0
+        joe.close()
     }
 })
