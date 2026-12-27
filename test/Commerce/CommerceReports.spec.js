@@ -33,16 +33,16 @@ const searchCount = queryString =>
             }).documentListCount || 0
         )
     )
-function order(orderId, statusId) {
+function order(orderId, statusId, currencyUomId = "USD", quantity = 2, unitAmount = 10) {
     make("mantle.order.OrderHeader", {
         orderId,
         productStoreId: ids.storeId,
         statusId,
-        currencyUomId: "USD",
+        currencyUomId,
         salesChannelEnumId: "ScWeb",
         entryDate: at(9),
         placedDate: statusId === "OrderOpen" ? null : at(10),
-        grandTotal: 20
+        grandTotal: quantity * unitAmount
     })
     make("mantle.order.OrderPart", {
         orderId,
@@ -57,8 +57,8 @@ function order(orderId, statusId) {
         orderPartSeqId: "01",
         itemTypeEnumId: "ItemProduct",
         productId: prefix + "_PROD",
-        quantity: 2,
-        unitAmount: 10
+        quantity,
+        unitAmount
     })
 }
 
@@ -74,6 +74,7 @@ spec({
             })
             order(prefix + "_ORDER", "OrderApproved")
             order(prefix + "_CART", "OrderOpen")
+            order(prefix + "_KWD", "OrderApproved", "KWD", 1, 1.125)
             make("mantle.account.invoice.Invoice", {
                 invoiceId: prefix + "_INV",
                 invoiceTypeEnumId: "InvoiceSales",
@@ -111,9 +112,15 @@ feature("Online sales counts the placed order and not the open cart, and Home's 
             users.manager,
             () => invoke(R + "get#OnlineSales", Object.assign({periodCount: 1, output: "csv"}, scope)).answer
         )
-        return {sales, home, readerHome, exported}
+        const dinar = asUser(
+            users.manager,
+            () =>
+                invoke(R + "get#OnlineSales", Object.assign({}, scope, {periodCount: 1, output: "csv", currencyUomId: "KWD"}))
+                    .answer
+        )
+        return {sales, home, readerHome, exported, dinar}
     },
-    then({sales, home, readerHome, exported}) {
+    then({sales, home, readerHome, exported, dinar}) {
         sales.totalRows.length == 1
         const total = sales.totalRows[0]
         total.periodKey == "2004-05-01"
@@ -137,6 +144,9 @@ feature("Online sales counts the placed order and not the open cart, and Home's 
         exported.fileName.startsWith("OnlineSales-")
         exported.csvText.includes("Online sales")
         exported.csvText.includes(",USD,1,2,20,0,20,20,20")
+        // an amount has its currency's digits (Big-Reviews1 3.6): the period's line and the product's
+        dinar.csvText.includes(",KWD,1,1,1.125,0,1.125,0,1.125")
+        dinar.csvText.includes("Reports spec item,1,1.125")
         exported.csvText.includes(prefix + "_PROD")
     }
 })

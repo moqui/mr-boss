@@ -907,10 +907,14 @@ function returnAnalysis(p) {
         target.credited = target.credited.add(creditedOf(item))
         const currency = header.currencyUomId || "_NA_"
         const amounts = target.amounts.get(currency) || {requested: dec(0), credited: dec(0), open: dec(0)}
-        const requested = unitsOf(item).line(item.returnQuantity).multiply(dec(item.returnPrice))
+        // each line rounded to its currency before it is added, a credit as it came to when it was billed
+        const requested = lib.money(unitsOf(item).line(item.returnQuantity).multiply(dec(item.returnPrice)), header.currencyUomId)
         amounts.requested = amounts.requested.add(requested)
         if (open) amounts.open = amounts.open.add(requested)
-        for (const row of billed) amounts.credited = amounts.credited.add(dec(row.quantity || 1).multiply(dec(row.amount)))
+        for (const row of billed)
+            amounts.credited = amounts.credited.add(
+                dec(row.partAmount ?? lib.money(dec(row.quantity || 1).multiply(dec(row.amount)), header.currencyUomId))
+            )
         target.amounts.set(currency, amounts)
     }
     const amountRows = []

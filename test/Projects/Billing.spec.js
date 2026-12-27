@@ -3,7 +3,7 @@
 // Brightwater Dental Group, its rates, a draft invoice of Joe's approved week) in Unbilled, Invoices, InvoiceDetail and on Home and SUPP's header; then in a
 // project of its own (BIL, john.doe its manager, joe.developer a programmer, in the week of July 5, 2027): the invoice dialog's
 // refusals (nothing selected, a project with no client), a draft's header edited (the terms move the due date), a line removed and the
-// invoice cancelled (each frees its time), a rate edited and ended, the billing settings saved; and joe.developer, who does not manage
+// invoice cancelled (each frees its time), a rate edited and ended, one finer than its currency kept, the billing settings saved; and joe.developer, who does not manage
 // money, refused an invoice (the one check of every money service, BillingServices check#Money). Home's one qvt render is here, with
 // the checks of its other blocks on the demo: the manager charts (Hours by project, Unbilled by client: Reports), Allocation requests
 // (Resources) and the reviews waiting (MergeRequests), none of which joe.developer sees.
@@ -11,6 +11,7 @@
 const webroot = "component://webroot/screen/webroot.xml"
 const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const PROJECT = "BIL"
+const B = "ironstone.projects.BillingServices."
 const at = (day, hour) => Number(String(ec.l10n.parseTimestamp(`2027-07-${String(day).padStart(2, "0")} ${String(hour).padStart(2, "0")}:00:00.000`, "yyyy-MM-dd HH:mm:ss.SSS")))
 const NOW = at(14, 10)
 const made = {}
@@ -247,6 +248,36 @@ feature("a rate edited (amount and thru) and ended; ended rates are listed on as
         withEnded.output.includes("Ended")
         const reset = clearFindTarget(withEnded.output)
         reset?.purpose == "RaprClient" && !reset.rootWorkEffortId && !reset.showEnded && !reset.rateTypeEnumId && !reset.effectiveOn
+    },
+})
+
+feature("a rate finer than its currency keeps its digits when only its dates are edited; an invoice's line shows its currency's", {
+    when() {
+        const rateAmountId = sys(() => call("create#mantle.humanres.rate.RateAmount", { workEffortId: PROJECT, ratePurposeEnumId: "RaprClient", rateTypeEnumId: "RatpStandard",
+            timePeriodUomId: "TF_hr", rateCurrencyUomId: "USD", rateAmount: 0.12345, fromDate: at(1, 0) }).rateAmountId)
+        const rowOf = () => sys(() => Array.from(call(B + "find#RateRows", { ratePurposeEnumId: "RaprClient", rootWorkEffortId: PROJECT }).rowList))
+            .find((row) => row.rateAmountId === rateAmountId)
+        const row = rowOf()
+        // the dialog posts the amount as it opened with it
+        const edited = post("Billing/Rates/saveRate", { rateAmountId, fromDate: "2027-07-01", thruDate: "2027-12-31", rateAmount: row.amountValue })
+        const stored = one("mantle.humanres.rate.RateAmount", { rateAmountId })
+        const invoiceId = "BIL_KWD"
+        sys(() => {
+            ec.entity.find("mantle.humanres.rate.RateAmount").condition({ rateAmountId }).deleteAll()
+            call("create#mantle.account.invoice.Invoice", { invoiceId, invoiceTypeEnumId: "InvoiceSales", statusId: "InvoiceInProcess", fromPartyId: "ORG_ZIZI_SERVICES",
+                toPartyId: "BIL_CLIENT", invoiceDate: at(14, 9), currencyUomId: "KWD" })
+            call("create#mantle.account.invoice.InvoiceItem", { invoiceId, invoiceItemSeqId: "01", itemTypeEnumId: "ItemServiceProduct", quantity: 3, amount: 0.375 })
+            call("create#mantle.work.effort.WorkEffortInvoice", { workEffortId: PROJECT, invoiceId })
+        })
+        const { detail } = sys(() => call(B + "get#InvoiceDetail", { invoiceId }))
+        return { row, edited, stored, detail }
+    },
+    then({ row, edited, stored, detail }) {
+        row.amountValue == "0.12345"
+        edited.errors == ""
+        stored.thruDate != null
+        toDecimal(stored.rateAmount).eq(toDecimal("0.12345"))
+        detail.itemRows[0].totalText.includes("1.125")
     },
 })
 
