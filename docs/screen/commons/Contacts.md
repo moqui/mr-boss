@@ -90,17 +90,18 @@ statements, rates, time, attendance, shifts, leave, expense claims, reviews, goa
 applications, letters and holds of their records. The people they manage, what they are asked to approve, the time planned for
 them on projects and the confidential cases they take follow too. No amount, date or decision changes, and a request that waits
 for approval goes on waiting, except that of a trial pay run, which is calculated and sent for approval again, and that of a
-payment run that pays the other contact, which is approved again. Who has to
-decide a request may be somebody else after the merge, who is then told. What one person has only once is joined: the level of a
-skill (an evaluation counts before what the person said, then the later one), a reminder, the tax details (the name on tax
-papers is the kept person's where they have one), and an open week of time.
+payment run that pays the other contact, which is approved again. Who has to decide a request may be somebody else after the
+merge, who is then told. What one person has only once is joined: the level of a skill (an evaluation counts before what the
+person said, then the later one), a reminder, the tax details (the name on tax papers is the kept person's where they have one),
+and an open week of time.
 
-A merge changes nothing of what anyone is paid. Where the two were employed at one time, each hour and each pay rate of that time
-stays with its own employment, and what one of them did as a contractor of another organization is not paid by the employer of the
-other. Time that names no employer, of a contact who never had an employment, is paid by the employer of the one kept, so set the
-employer on it before merging if it is another's. Somebody who goes on working for two employers logs time on a project of the
-employer it is for: time that names no employer is paid by neither until payroll says whose it is. A new pay rate of theirs names
-its employer.
+A merge changes nothing of what anyone is paid. Where the two were employed at one time, each hour and each pay rate of that
+time stays with its own employment, and what one of them did as a contractor of another organization is not paid by the employer
+of the other. Time that names no employer, of a contact who never had an employment, is paid by the employer of the one kept, so
+set the employer on it before merging if it is another's. A contractor's pay rate that names no organization becomes the
+employee's when they have none of their own, so end it before merging. Somebody who goes on working for two employers logs time
+on a project of the employer it is for: time that names no employer is paid by neither until payroll says whose it is. A new pay
+rate of theirs names its employer.
 
 Some records stay as they are, since they say what happened: two weeks that were submitted or approved, two holds, and the
 statements and overlapping employments of the past. Who checked, waived or acknowledged a step of work, and whom a milestone's
