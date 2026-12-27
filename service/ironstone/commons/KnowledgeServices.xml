@@ -1214,10 +1214,12 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="unifiedDiff"/>
             <parameter name="stats" type="Map"/>
             <parameter name="boardList" type="List"><description>Of a whiteboard, in place of html, unifiedDiff and stats: versionName, shortName and
-                previewUrl (the picture itself as a data: address, null when the version cannot be drawn) of the version before,
+                previewUrl (the picture itself as a data: address, null when the version cannot be drawn) and notShownText (what of
+                the board that leaves out, such as embedded pages and links with their addresses) of the version before,
                 unless it is the first, and of the one compared
                 </description><parameter name="board" type="Map"/></parameter>
             <parameter name="basedText"><description>Of a review, as get#ReviewCompare says it, or that it is the page's first version</description></parameter>
+            <parameter name="comparedVersionName"><description>Of a review, for decide#Review (get#ReviewCompare)</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId || null,
@@ -1230,6 +1232,7 @@ along with this software (see the LICENSE.md file). If not, see
                 fromVersionName = asked.fromVersionName
                 toVersionName = asked.toVersionName
                 basedText = asked.basedText
+                comparedVersionName = asked.comparedVersionName
             }
             const short = (name) => name == null ? null : String(name).length > 12 ? String(name).substring(0, 10) : String(name)
             let out
@@ -1249,8 +1252,10 @@ along with this software (see the LICENSE.md file). If not, see
             toShort = short(toVersionName)
             const board = ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js')
             if (board.isBoard(ref.pageReference)) {
-                boardList = [fromVersionName, toVersionName].filter((name) => name).map((name) => (
-                    {versionName: name, shortName: short(name), previewUrl: board.versionPicture(ref.pageReference, name)}))
+                boardList = [fromVersionName, toVersionName].filter((name) => name).map((name) => {
+                    const picture = board.versionPicture(ref.pageReference, name)
+                    return {versionName: name, shortName: short(name), previewUrl: picture?.url || null, notShownText: picture?.notShownText || ''}
+                })
                 html = ''
                 stats = {}
                 return
@@ -1276,6 +1281,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="toVersionName"/>
             <parameter name="basedText"><description>That another version was published since the review was asked for, that this one is
                 published already, or that none is; else empty</description></parameter>
+            <parameter name="comparedVersionName"><description>The version published now, or none: given back with an approval
+                (decide#Review), it is refused when another is published by then</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
@@ -1291,6 +1298,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!version) { ec.message.addError(L('That version of the page was not found')); return }
             toVersionName = review.versionName
             const published = history.publishedVersionName || null
+            comparedVersionName = published || 'none'
             fromVersionName = published && published !== toVersionName ? published : version.previousVersionName || null
             basedText = ''
             if (!published) basedText = fromVersionName ? L('No version is published: it is compared with the one before it.') : ''
@@ -1319,7 +1327,8 @@ along with this software (see the LICENSE.md file). If not, see
                 changeText (which versions, and how many lines), text (a mark before each line, + for one added and - for one
                 taken out, a long line folded with its mark repeated), canRestore, canPublish, publishText (the question before it is
                 published, with the version it takes the place of), and review: wikiPageReviewId, basedText (that another version was
-                published since, that this one is already, or that none is), canDecide, canCancel</description></parameter>
+                published since, that this one is already, or that none is), comparedVersionName (for decide#Review), canDecide,
+                canCancel</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
@@ -1392,7 +1401,7 @@ along with this software (see the LICENSE.md file). If not, see
                 publishText: publishedName ? ec.resource.expand('Publish version ${version} in place of ${published}? It is the one the public and the help center read.', '',
                         {version: version.shortName, published: publishedShort})
                     : ec.resource.expand('Publish version ${version}? It is the one the public and the help center read.', '', {version: version.shortName}),
-                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId, basedText: compared.basedText, canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
+                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId, basedText: compared.basedText, comparedVersionName: compared.comparedVersionName, canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
         ]]></script></actions>
     </service>
 
@@ -1463,6 +1472,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="wikiPageReviewId" required="true"/>
             <parameter name="decision" required="true"><description>approve or changes</description></parameter>
             <parameter name="decisionNote"/>
+            <parameter name="comparedVersionName"><description>What the shown change was compared with (get#ReviewCompare): an approval is
+                refused when another version is published by now. Empty where no change was shown</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="statusId"/>
@@ -1471,7 +1482,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.decide#WikiPageReview').parameters({wikiPageReviewId: wikiPageReviewId,
-                decision: decision, decisionNote: decisionNote ? String(decisionNote).trim() : null}).call()
+                decision: decision, decisionNote: decisionNote ? String(decisionNote).trim() : null, comparedVersionName: comparedVersionName || null}).call()
             if (ec.message.hasError()) return
             statusId = out?.statusId
             publishedVersionName = out?.publishedVersionName

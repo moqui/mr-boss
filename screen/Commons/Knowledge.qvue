@@ -528,6 +528,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <img v-if="board.previewUrl" :src="board.previewUrl" :alt="t('Version') + ' ' + board.shortName" class="rounded-borders"
                                     style="max-width:100%;max-height:45vh;display:block;border:1px solid rgba(127,127,127,.3)" @error="board.previewUrl = null">
                             <div v-else class="text-body2 m-muted">{{t('This version has no picture.')}}</div>
+                            <div v-if="board.previewUrl && board.notShownText" class="text-body2 text-warning" style="overflow-wrap:anywhere">{{board.notShownText}}</div>
                         </div>
                     </div>
                     <q-btn flat dense no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(page.boardUrl)"></q-btn>
@@ -690,6 +691,9 @@ const normalizeParts = (parts) => {
     return out;
 };
 
+// a request that failed was not refused: the server gives no answer now
+const noAnswer = (err) => !(err && err.status >= 400 && err.status < 500 && err.status !== 429);
+
 module.exports = {
     name: 'BossKnowledge',
     data() {
@@ -704,7 +708,7 @@ module.exports = {
             // closed it, saved or was done, so not by itself until nobody writes any more
             following: '', stayOut: false,
             newTag: '', linkRecordValue: null, uploadOpen: false, uploadFiles: [], uploading: false,
-            history: { open: false, loading: false, versions: [], picked: [], canRestore: false, canPublish: false, storage: null, review: null, basedText: '' },
+            history: { open: false, loading: false, versions: [], picked: [], canRestore: false, canPublish: false, storage: null, review: null, basedText: '', comparedVersionName: null },
             diff: { open: false, loading: false, html: '', stats: {}, boards: [], fromShort: '', toShort: '' },
             newPage: { open: false, kind: 'md', name: '', parentPath: '', options: [], busy: false },
             rename: { open: false, name: '', busy: false },
@@ -779,7 +783,7 @@ module.exports = {
             return !!(this.page && this.page.exists && this.page.canUpdate && !this.page.viewingOld && !this.isBoard);
         },
         isBoard() { return !!this.page && this.page.wikiType === 'excalidraw'; },
-        // a whiteboard is approved beside the picture of the version asked about, the last of the compare
+        // a whiteboard is approved beside the picture of the version asked about, the last of the compare, which says what it leaves out
         changeShown() { return !this.diff.boards.length || !!this.diff.boards[this.diff.boards.length - 1].previewUrl; },
         canPublish() { return !this.inCommerce && !!(this.page && this.page.exists && this.page.canUpdate && !this.page.isNotes && this.page.wikiPageId && !this.page.isPublished && this.page.currentVersionName && !this.page.viewingOld); },
         canRequestReview() { return !this.inCommerce && !!(this.page && this.page.exists && this.page.canUpdate && !this.page.isNotes && this.page.wikiPageId && !this.page.viewingOld); },
@@ -954,6 +958,8 @@ module.exports = {
             if (p.versionName) query.versionName = p.versionName;
             if (!query.wikiPageId && !query.wikiSpaceId) { this.page = null; return; }
             const seq = ++this.pageSeq;
+            // the same page again: it stays until the answer is there
+            const again = !!this.page && key === this.loadedKey;
             this.loadingPage = true;
             this.editing = false;
             this.following = '';
@@ -978,10 +984,11 @@ module.exports = {
             }, (err) => {
                 if (seq !== this.pageSeq) return;
                 this.loadingPage = false;
+                if (noAnswer(err)) moqui.handleAjaxError(err);
+                if (again && noAnswer(err)) return;
                 this.loadedKey = key;
                 this.page = null;
                 this.notAvailable = true;
-                if (err && err.status && err.status >= 500) console.info('Knowledge: the page did not load', err.json || err.status);
                 if (this.spaceId && !this.inCommerce) this.ensureTree(this.spaceId);
             });
         },
@@ -1008,16 +1015,14 @@ module.exports = {
         },
         reloadPage() { this.loadCurrent(true); },
         // others changed what this screen loaded (Entity Watch) and the user wants it: the page being edited keeps its text, and
-        // the version it began from, by which a save finds a conflict
+        // the version it began from, by which a save finds a conflict. What gets no answer stays as it is. An open review is compared
+        // again, as another version may be published by now, which its approval would take the place of
         entityChanged({ paths }) {
             const names = paths.map((path) => path.slice(path.lastIndexOf('/') + 1));
             if (names.includes('setup')) this.loadSetup();
-            if (names.includes('children') && this.treeSpaceId) {
-                const spaceId = this.treeSpaceId;
-                this.treeSpaceId = null;
-                this.ensureTree(spaceId).then(() => { if (this.page && !this.page.isNotes) this.expandTo(this.page.pagePath); });
-            }
+            if (names.includes('children') && this.treeSpaceId) this.refreshTree();
             if (!names.includes('page') || !this.page) return;
+            if (this.history.open && this.history.review) this.openReviewCompare(this.history.review);
             if (!this.editing && !this.following) { this.reloadPage(); return; }
             const { wikiPageId, text } = this.page;
             this.request('page', { wikiPageId }).then(({ page }) => { if (page && this.page && this.page.wikiPageId === wikiPageId) this.page = Object.assign({}, page, { text }); }, () => {});
@@ -1086,14 +1091,20 @@ module.exports = {
             this.treeReady = false;
             return this.fetchChildren('').then(() => { this.treeReady = true; this.rebuildTree(); });
         },
-        fetchChildren(path) {
+        // no answer now takes nothing out of the tree that is there: failed is told
+        fetchChildren(path, failed) {
             const spaceId = this.treeSpaceId;
             return moqui.request(this.url('children'), { params: this.withProject({ wikiSpaceId: spaceId, pagePath: path }) }).then((result) => {
                 if (spaceId !== this.treeSpaceId) return [];
                 const list = (result.json || {}).childList || [];
                 this.treeCache[path] = list;
                 return list;
-            }, () => { delete this.treeCache[path]; return []; });
+            }, (err) => {
+                if (spaceId !== this.treeSpaceId) return [];
+                if (this.treeCache[path] && noAnswer(err)) { if (failed) failed(err); return this.treeCache[path]; }
+                delete this.treeCache[path];
+                return [];
+            });
         },
         buildNodes(path) {
             return (this.treeCache[path] || []).map((child) => {
@@ -1124,7 +1135,11 @@ module.exports = {
         },
         refreshTree() {
             const paths = Object.keys(this.treeCache);
-            return Promise.all(paths.map((path) => this.fetchChildren(path))).then(() => this.rebuildTree());
+            let error = null;
+            return Promise.all(paths.map((path) => this.fetchChildren(path, (err) => { error = err; }))).then(() => {
+                this.rebuildTree();
+                if (error) moqui.handleAjaxError(error);
+            });
         },
         onSelect(key) { if (key) this.openPath(key); },
         canDrag(node) { return !!(this.space && this.space.canUpdate && node.wikiPageId && this.wide); },
@@ -1496,18 +1511,19 @@ module.exports = {
             this.compare(first, second);
         },
         // of a review the server names both versions, and what an approval takes the place of; it is decided here once that is shown,
-        // and its buttons go with another compare: only the answer of the last one asked for counts
+        // and its buttons go with another compare: only the answer of the last one asked for counts. An approval says what was
+        // published when this was shown (comparedVersionName)
         compare(fromVersion, toVersion, review) {
             const page = this.page;
             const seq = ++this.compareSeq;
-            Object.assign(this.history, { review: null, basedText: '' });
+            Object.assign(this.history, { review: null, basedText: '', comparedVersionName: null });
             this.diff = { open: true, loading: true, html: '', stats: {}, boards: [], fromShort: '', toShort: '' };
             const query = Object.assign(page.wikiPageId ? { wikiPageId: page.wikiPageId } : { wikiSpaceId: page.wikiSpaceId, pagePath: page.pagePath },
                 review ? { wikiPageReviewId: review.wikiPageReviewId } : { fromVersionName: fromVersion || '', toVersionName: toVersion || '' });
             this.request('diff', query).then((json) => {
                 if (seq !== this.compareSeq) return;
                 this.diff = { open: true, loading: false, html: json.html || '', stats: json.stats || {}, boards: json.boardList || [], fromShort: json.fromShort || '', toShort: toVersion ? (json.toShort || '') : '' };
-                if (review) Object.assign(this.history, { review, basedText: json.basedText || '' });
+                if (review) Object.assign(this.history, { review, basedText: json.basedText || '', comparedVersionName: json.comparedVersionName || null });
             }, () => { if (seq === this.compareSeq) this.diff.open = false; });
         },
         viewVersion(version) {
@@ -1559,11 +1575,14 @@ module.exports = {
             }, () => { this.reviewRequest.busy = false; });
         },
         decide(review, decision) {
-            this.post('decideReview', { wikiPageReviewId: review.wikiPageReviewId, decision }).then(() => {
+            this.post('decideReview', { wikiPageReviewId: review.wikiPageReviewId, decision, comparedVersionName: this.history.comparedVersionName || '' }).then(() => {
                 this.history.open = false;
                 this.reviewCount = Math.max(0, this.reviewCount - 1);
                 this.reloadPage();
-            }, () => {});
+            }, (err) => {
+                // another version may be published by now: its compare is shown before it can be approved
+                if (this.history.open && !noAnswer(err)) this.openReviewCompare(review);
+            });
         },
         openChanges(review) { this.changes = { open: true, review, note: '', busy: false }; },
         submitChanges() {
@@ -1607,7 +1626,7 @@ module.exports = {
         },
         beforeUnload(event) { if (this.editDirty) { event.preventDefault(); event.returnValue = ''; } }
     },
-    created() { if (moqui.watch) moqui.watch.follow(this, this.url(''), this.entityChanged); },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, this.entityChanged, ['setup', 'children', 'page']); },
     mounted() {
         if (moqui.keymap && moqui.keymap.registerScope) this.keysOff = moqui.keymap.registerScope('knowledge', this.keyBindings());
         // Ctrl+F finds in the page's text by meaning where the shell loaded the find (an embedding model is set up; mr-moqui

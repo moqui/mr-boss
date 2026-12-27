@@ -186,7 +186,7 @@ feature("an edit of a file someone else saved, or moved away, since it was read 
     },
 })
 
-feature("a text on a drive that is a folder of the server's disk, with a byte order mark, is a conflict only when it was changed; one in Latin-1 is not opened to edit, there or on a drive in the database or in git", {
+feature("a text on a drive that is a folder of the server's disk, with a byte order mark, is a conflict only when it was changed; one in Latin-1 is not opened to edit, there or on a drive in the database or in git, nor are its versions compared", {
     when() {
         const root = "runtime://tmp/spec-files-disk", drive = { driveId: "SPEC_FILES_DISK" }
         const file = (name) => ec.resource.getLocationReference(`${root}/${name}`)
@@ -211,9 +211,11 @@ feature("a text on a drive that is a folder of the server's disk, with a byte or
             `${ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", driveId).one().rootLocation.replace(/\/+$/, "")}/${path}`)
         try {
             sys(() => { for (const item of latin) latinFile(item).putBytes(new Uint8Array([0x63, 0x61, 0x66, 0xe9])) })
+            // the drive in the database keeps versions
+            sys(() => latinFile(latin[1]).putBytes(new Uint8Array([0x63, 0x61, 0x66, 0xe8])))
             // the second has U+FFFD itself, which is no loss
             return { edits: [edit("mark.csv", [0xef, 0xbb, 0xbf, 0x6f, 0x6e, 0x65]), edit("replaced.txt", [0xef, 0xbb, 0xbf, 0xef, 0xbf, 0xbd])],
-                latin: latin.map((item) => get("text", item)),
+                latin: latin.map((item) => get("text", item)), compared: get("diff", { ...latin[1], fromVersion: "01", toVersion: "" }),
                 // what the editor goes by where it says that the old file stays as a version
                 versioned: [get("filesData").json.driveList.find((item) => item.driveId === drive.driveId).isVersioned,
                     get("folder", { ...drive, path: "" }).json.drive.isVersioned, get("folder", { driveId: personalDriveId, path: "" }).json.drive.isVersioned] }
@@ -230,7 +232,7 @@ feature("a text on a drive that is a folder of the server's disk, with a byte or
         }
     },
     allowMessageErrors: true,
-    then({ edits, latin, versioned }) {
+    then({ edits, latin, compared, versioned }) {
         edits.map((edit) => message(edit.unchanged)).join() == "Saved,Saved"
         edits.every((edit) => edit.met.json.changed === true && !!edit.met.json.diff)
         edits.map((edit) => message(edit.anyway)).join() == "Saved,Saved"
@@ -238,6 +240,8 @@ feature("a text on a drive that is a folder of the server's disk, with a byte or
         latin.map((answer) => answer.status).join() == "400,400,400"
         latin.every((answer) => answer.errors.includes("This file is not UTF-8 text"))
         latin.every((answer) => answer.json.text == null && answer.json.digest == null)
+        compared.status == 400
+        compared.errors.includes("its versions are not compared here")
         versioned.join() == "false,false,true"
     },
 })

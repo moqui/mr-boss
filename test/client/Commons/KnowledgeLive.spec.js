@@ -158,10 +158,11 @@ feature("a review is compared by the server's word on what an approval takes awa
         return page.evaluate(async () => {
             const screen = vm.$refs.screen
             const request = moqui.request
-            const asked = []
+            const [asked, decided] = [[], []]
             let answer
             moqui.request = (url, options) => {
                 const name = url.split("/").pop()
+                if (name === "decideReview") { decided.push(options.params); return Promise.reject({status: 400}) }
                 if (name !== "diff") return name === "history" ? Promise.resolve({json: {versionList: []}}) : request(url, options)
                 asked.push(options.params)
                 return new Promise((resolve, reject) => { answer = {resolve: json => resolve({json}), reject} })
@@ -170,7 +171,7 @@ feature("a review is compared by the server's word on what an approval takes awa
             const buttons = (within, text) => Array.from(document.querySelectorAll(within + " button")).some(one => one.textContent.includes(text))
             const now = () => ({approve: buttons(".q-dialog", "Approve and publish"),
                 told: document.body.textContent.includes("Version 04 was published")})
-            const out = {asked}
+            const out = {}
             const review = {wikiPageReviewId: "R1", versionName: "03", baseVersionName: "01", canDecide: true, requestedByName: "Ana"}
             // on the page itself it is only looked at, or sent back
             screen.page.reviews = [{...review, statusId: "WprRequested"}]
@@ -179,9 +180,23 @@ feature("a review is compared by the server's word on what an approval takes awa
             screen.openReviewCompare(review)
             await wait()
             out.before = now()
-            answer.resolve({html: "<p>change</p>", fromShort: "04", toShort: "03", basedText: "Version 04 was published since"})
+            out.first = asked[0]
+            answer.resolve({html: "<p>change</p>", fromShort: "04", toShort: "03", basedText: "Version 04 was published since", comparedVersionName: "04"})
             await wait()
             out.shown = now()
+            // another version is published, which the page is told of: it is compared with that before it can be approved
+            asked.length = 0
+            screen.entityChanged({paths: ["/apps/Commons/Knowledge/page"]})
+            await wait()
+            out.told = {asked: asked.map(one => one.wikiPageReviewId), approve: now().approve}
+            answer.resolve({html: "<p>change</p>", fromShort: "05", toShort: "03", comparedVersionName: "05"})
+            await wait()
+            // the approval says what the change was compared with, and is refused when another is published by then: compared again
+            screen.decide(review, "approve")
+            await wait()
+            out.stale = {decided, asked: asked.length, approve: now().approve}
+            answer.resolve({html: "<p>change</p>", fromShort: "05", toShort: "03", comparedVersionName: "05"})
+            await wait()
             // other versions are compared: the review's buttons go, also when its own answer comes after theirs
             screen.compare("01", "02")
             await wait()
@@ -209,6 +224,12 @@ feature("a review is compared by the server's word on what an approval takes awa
                 if (previewUrl && previewUrl !== picture) { await failed; await wait() }
                 out.boards.push([document.querySelectorAll(".q-dialog img").length, now().approve, buttons(".q-dialog", "Request changes")])
             }
+            // and with what the picture leaves out
+            screen.openReviewCompare(review)
+            await wait()
+            answer.resolve({html: "", stats: {}, boardList: [{versionName: "03", shortName: "03", previewUrl: picture, notShownText: "The picture leaves out: pictures (1)."}]})
+            await wait()
+            out.leftOut = [document.querySelector(".q-dialog").textContent.includes("The picture leaves out: pictures (1)."), now().approve]
             screen.openReviewCompare(review)
             await wait()
             answer.reject({status: 400})
@@ -220,11 +241,14 @@ feature("a review is compared by the server's word on what an approval takes awa
             return out
         })
     },
-    then({asked, onPage, before, shown, other, late, boards, refused}) {
+    then({first, onPage, before, shown, told, stale, other, late, boards, leftOut, refused}) {
         onPage == [true, true, false]
-        [asked[0].wikiPageReviewId, asked[0].fromVersionName] == ["R1", undefined]
+        [first.wikiPageReviewId, first.fromVersionName] == ["R1", undefined]
         before == {approve: false, told: false}
         shown == {approve: true, told: true}
+        told == {asked: ["R1"], approve: false}
+        stale == {decided: [{wikiPageReviewId: "R1", decision: "approve", comparedVersionName: "05"}], asked: 2, approve: false}
+        leftOut == [true, true]
         other == {approve: false, told: false}
         late == {approve: false, told: false, html: "<p>other</p>"}
         boards == [[2, true, true], [1, false, true], [1, false, true]]
