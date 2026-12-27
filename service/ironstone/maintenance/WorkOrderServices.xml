@@ -74,7 +74,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="message"/>
         </out-parameters>
         <actions>
-            <script>return ec.resource.script('component://mr-boss/service/ironstone/maintenance/WorkOrders.js').execute('take', context)</script>
+            <set field="answer" from="ec.resource.script('component://mr-boss/service/ironstone/maintenance/WorkOrders.js').execute('take', context)"/>
+            <set field="revision" from="answer.revision"/>
+            <set field="message" from="answer.message"/>
         </actions>
     </service>
 </services>

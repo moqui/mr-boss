@@ -120,6 +120,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canPlan" from="!!(can.plan || can.supervise)"/>
         <set field="canMove" from="!!(can.plan || can.supervise || can.execute)"/>
         <set field="filtered" from="!!(savedFind || text || organizationPartyId || facilityId || assetId || statusId || assigneePartyId || teamPartyId)"/>
+        <!-- what the list was asked for, which a row's button sends back in place of the row's own fields of those names -->
+        <set field="shownFilters" from="{savedFind:savedFind || '', text:text || '', organizationPartyId:organizationPartyId || '',
+                facilityId:facilityId || '', assetId:assetId || '', statusId:statusId || '', assigneePartyId:assigneePartyId || '',
+                teamPartyId:teamPartyId || '', pageIndex:pageIndex || ''}"/>
         <set field="emptyText" from="filtered ? 'No work order matches these filters.'
                 : (canPlan ? 'No work order is open. Plan one with New work order.' : (can.view ? 'No work order is open.' : 'No open work order is assigned to you or waits to be taken.'))"/>
         <set field="savedFinds" from="[{key:'mine', text:'My work', icon:'sym_o_person'}, {key:'team', text:'My team', icon:'sym_o_groups'},
@@ -290,11 +294,11 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="targetName"><header-field title="Equipment or facility"/><default-field><display/></default-field></field>
                     <field name="priorityText" align="right"><header-field title="Priority"/><default-field><display style="${highPriority ? 'text-negative' : ''}"/></default-field></field>
                     <field name="assignedText"><header-field title="Assigned to"/><default-field><display style="${unassigned ? 'text-warning' : ''}"/></default-field></field>
-                    <field name="take">
+                    <field name="take" hide="!workOrderList.some((row) =&gt; row.canTake)">
                         <header-field title="Take"/>
                         <default-field>
                             <link url="takeWorkOrder" text="Take" icon="sym_o_person_add" link-type="hidden-form-link" condition="canTake"
-                                    parameter-map="{workEffortId:workEffortId, expectedRevision:revision, savedFind:savedFind}"/>
+                                    parameter-map="{...shownFilters, workEffortId:workEffortId, expectedRevision:revision}"/>
                         </default-field>
                     </field>
                     <field name="windowText"><header-field title="Planned"/><default-field><display/></default-field></field>

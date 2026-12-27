@@ -122,6 +122,7 @@ feature(
 feature("A technician takes work nobody has from the list and from its page; one who only reads is not offered it", {
     when() {
         const listed = asUser(users.tech, () => page("WorkOrders/Find", {savedFind: "unassigned"}))
+        const buttons = listed.output.split("<m-form").filter(form => form.includes('/takeWorkOrder"'))
         const header = asUser(users.tech, () => page("WorkOrders/WorkOrderDetail", {workEffortId: ids.roomOrderId}))
         const mayTake = user =>
             asUser(user, () =>
@@ -140,11 +141,17 @@ feature("A technician takes work nobody has from the list and from its page; one
                 row => row.workEffortId
             )
         )
-        return {listed, header, readers, reader, taken, second, mine}
+        const told = asUser(users.tech2, () =>
+            invoke("ironstone.maintenance.WorkOrderServices.take#WorkOrder", {workEffortId: ids.waitingOrderId})
+        ).message
+        return {listed, buttons, header, readers, reader, taken, second, mine, told}
     },
-    then({listed, header, readers, reader, taken, second, mine}) {
+    then({listed, buttons, header, readers, reader, taken, second, mine, told}) {
         listed.errors.length == 0
         listed.output.includes("takeWorkOrder")
+        // the list stays as it was asked for: the button does not send the row's own organization, place or status as filters
+        buttons.length > 0
+        buttons.every(form => !/name="(organizationPartyId|facilityId|statusId)" value="[^"]/.test(form))
         header.errors.length == 0
         header.output.includes("takeWorkOrder")
         readers == [false, false]
@@ -152,6 +159,7 @@ feature("A technician takes work nobody has from the list and from its page; one
         taken.errors.length == 0
         second.errors.join().includes("has a technician now")
         mine.includes(ids.roomOrderId)
+        told == "Work order " + ids.waitingOrderId + " is yours"
     }
 })
 
