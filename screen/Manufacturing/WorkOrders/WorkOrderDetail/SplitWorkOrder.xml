@@ -244,7 +244,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ConfirmStep" condition="step === 'confirm' &amp;&amp; split">
                     <widgets>
                         <container-box>
-                            <box-header title="Confirm the ${mode === 'backorder' ? 'backorder' : 'split'} of ${split.quantity}"/>
+                            <box-header title="Confirm the ${mode === 'backorder' ? 'backorder' : 'split##Noun'} of ${split.quantity}"/>
                             <box-body>
                                 <label text="Work order ${workEffortId} keeps ${split.sourceTarget} with its receipts, issues, time and WIP; the new work order takes ${split.quantity} (${split.newStatusText})."
                                         type="p"/>

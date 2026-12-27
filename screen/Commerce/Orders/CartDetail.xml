@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Checkout"/>
                             <box-body>
                                 <label type="p" condition="checkout"
-                                        text="${checkout.statusText}${checkout.frozenText ? ', totals frozen ' + checkout.frozenText : ''}${checkout.dueText ? ', due ' + checkout.dueText : ''}${checkout.paymentText ? ', payment ' + checkout.paymentText : ''}."/>
+                                        text="${checkout.statusText}${checkout.frozenText ? ', totals frozen ' + checkout.frozenText : ''}${checkout.dueText ? ', due ##Amount' + checkout.dueText : ''}${checkout.paymentText ? ', payment ' + checkout.paymentText : ''}."/>
                                 <label type="p" condition="!checkout" text="No checkout started."/>
                                 <label type="p" style="text-caption m-muted q-mb-none" condition="access"
                                         text="Shop cart since ${access.createdText}${access.closedText ? '; closed ' + access.closedText : ''}."/>

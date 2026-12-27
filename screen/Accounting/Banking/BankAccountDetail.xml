@@ -360,8 +360,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Match automatically"
                                         link-type="hidden-form"
                                         condition="bankContext.canReconcile"
-                                        confirmation="Reconcile each open line with its one matching payment? Lines with more ${
-                                            'than one match'} stay open."
+                                        confirmation="Reconcile each open line with its one matching payment? Lines with more than one match stay open."
                                         parameter-map="{paymentMethodId:paymentMethodId}"/>
                                 <link url="${sharedLinks['Banking/Reconciliations']}"
                                         text="Start a statement"

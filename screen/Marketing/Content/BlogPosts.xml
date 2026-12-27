@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="Posts of the wiki spaces you may read. A post's body is its wiki page: write and review it in Knowledge; a public blog shows its published version from its publish date."/>
             </container>
             <container style="col-auto row items-center q-gutter-xs">
-                <container-dialog id="NewBlogPost" button-text="New post" icon="sym_o_add" type="primary" width="760" title="New blog post"
+                <container-dialog id="NewBlogPost" button-text="New post##Blog" icon="sym_o_add" type="primary" width="760" title="New blog post"
                         disable-condition="!canEdit"
                         disable-message="Needs content editing access, which an administrator can grant.">
                     <!-- hemp: mr-boss:outline/BlogPosts#eoa79 -->

@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Working schedules" type="h5"/>
             </container>
             <container style="col-auto row q-gutter-sm">
-                <container-dialog id="NewScheduleDialog" button-text="New schedule" icon="sym_o_add" type="primary" width="720"
+                <container-dialog id="NewScheduleDialog" button-text="New schedule##Working" icon="sym_o_add" type="primary" width="720"
                         title="Start a working schedule" condition="people.organizationPartyIds.length"
                         disable-condition="!canEdit"
                         disable-message="Needs HR editing access, which an administrator can grant.">
