@@ -66,8 +66,9 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.web.sendJsonResponse({failed: true, reasonCode: match ? match[1] : null,
                     message: message.replace(/^(Error: )*[A-Z][A-Z0-9_]*: /, ''), messageInfos: [{type: 'danger', message}]}); return }
             const result = out.result || {}
+            const operation = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', operationWorkEffortId).disableAuthz().one()
             ec.web.sendJsonResponse({result, messageInfos: [{type: 'success', message: (result.resultCode === 'JOINED' ? 'Timer started on '
-                : result.resultCode === 'RESUMED' ? 'Resumed ' : 'Started ') + (operationWorkEffortId || '')
+                : result.resultCode === 'RESUMED' ? 'Resumed ' : 'Started ') + (operation?.workEffortName || operationWorkEffortId)
                 + (result.switched ? '; your other timer was stopped' : '')}]})
         ]]></script></actions>
         <default-response type="none"/>
