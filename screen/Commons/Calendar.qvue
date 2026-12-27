@@ -394,7 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ===== the quick event: a popover by the slot, a dialog on a phone ===== -->
     <component :is="phone ? 'm-dialog' : 'q-menu'" v-model="quick.open" v-bind="popupBindings(t('New event'))">
-        <div :class="phone ? '' : 'q-pa-md'" :style="phone ? {} : {width: '420px', maxWidth: 'min(100%, 94vw)'}">
+        <div :class="phone ? '' : 'q-pa-md'" :style="phone ? {} : {width: '500px', maxWidth: 'min(100%, 94vw)'}">
             <div v-if="!phone" class="row items-center q-mb-sm"><div class="text-subtitle1 text-weight-medium col">{{t('New event')}}</div>
                 <q-btn flat dense round icon="close" :aria-label="t('Close event editor')" v-close-popup></q-btn></div>
             <m-form :key="'quick' + quick.key" :action="action('createEvent')" :fields-initial="quick.initial" focus-field="workEffortName" @submitted="afterQuick" v-slot="formProps">
