@@ -203,13 +203,21 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         const bobView = as("bob.developer", () => get("page", { wikiPageId: pageId("BOSSKB", "Office") }).json.page.reviews)
         const approved = call_("Knowledge/Review/decideReview", { wikiPageReviewId: anyone.json.wikiPageReviewId, decision: "approve", filter: "toDo" }, "post")
         const johnTrayAfter = approvalFor(anyone.json.wikiPageReviewId) != null
+        // another version is published while a review of Office waits: the list names that one, not the one of when it was asked for
+        const officeId = pageId("BOSSKB", "Office")
+        as("joe.developer", () => save(officeId, "# Office\n\nOpen from eight.\n"))
+        const waiting = as("joe.developer", () => post("requestReview", { wikiPageId: officeId, reviewerUserIds: "ORG_ZIZI_BD" })).json.wikiPageReviewId
+        const later = as("joe.developer", () => save(officeId, "# Office\n\nOpen from nine.\n")).json.currentVersionName
+        const publishedLater = post("publishVersion", { wikiPageId: officeId, versionName: later })
         const requestedList = as("joe.developer", () => render("Knowledge/Review", { filter: "requested", status: "any" }))
         const openList = as("joe.developer", () => render("Knowledge/Review", { filter: "requested" }))
-        return { asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList, openList,
-            cancelledReview: review(asked.json.wikiPageReviewId), anyoneReview: review(anyone.json.wikiPageReviewId), office: pageRow(pageId("BOSSKB", "Office")) }
+        const waitingReview = review(waiting)
+        as("joe.developer", () => post("cancelReview", { wikiPageReviewId: waiting }))
+        return { later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
+            openList, cancelledReview: review(asked.json.wikiPageReviewId), anyoneReview: review(anyone.json.wikiPageReviewId), office: pageRow(pageId("BOSSKB", "Office")) }
     },
-    then({ asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList, openList, cancelledReview,
-            anyoneReview, office }) {
+    then({ later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
+            openList, cancelledReview, anyoneReview, office }) {
         asked.errors == ""
         bobTray
         bobCancel.errors.includes("Only the one who asked for a review cancels it")
@@ -231,6 +239,9 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         requestedList.output.includes("Approved")
         requestedList.output.includes("Release process")
         !openList.output.includes("Cancelled")
+        publishedLater.errors == ""
+        waitingReview.baseVersionName != later
+        openList.output.includes(`${waitingReview.versionName} (published ${later})`)
         openList.output.includes("Release process")
     },
 })

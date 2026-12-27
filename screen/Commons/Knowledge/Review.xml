@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Knowledge Review (design-drawers-commons.md §10 Review; style-guide §3.2 List): page versions waiting for a review, from
     ironstone.commons.KnowledgeServices.find#Reviews over WikiServices.find#WikiPageReviews (only pages the user may read): To do (the
-    user's to decide), Requested by me, and All, open or of any status. A row opens the page on the review's compare (the
+    user's to decide), Requested by me, and All, open or of any status. A row names the version asked about and the one
+    published now, which approving replaces, and opens the page on the review's compare (the
     requested version against the one published when it was asked); Approve publishes the version, Request changes sends a
     note back to the requester (decide#WikiPageReview, which checks the review is the user's to decide), and the requester
     may cancel. The tray's Notifications tab decides the same reviews (topic WikiPageReview). In a terminal, whose lists show no
@@ -78,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="pageName"><default-field title="Page">
                     <link url="openPage" link-type="anchor" text="${pageName}" parameter-map="{wikiPageId:wikiPageId, review:wikiPageReviewId}"/></default-field></field>
                 <field name="spaceDescription"><default-field title="Space"><display style="text-caption m-muted"/></default-field></field>
-                <field name="shortVersionName"><default-field title="Version"><display text="${shortVersionName}${baseVersionName ? ' (published ' + (String(baseVersionName).length &gt; 12 ? String(baseVersionName).substring(0, 10) : baseVersionName) + ')' : ''}"/></default-field></field>
+                <field name="shortVersionName"><default-field title="Version"><display text="${shortVersionName}${publishedVersionName ? ' (published ' + (String(publishedVersionName).length &gt; 12 ? String(publishedVersionName).substring(0, 10) : publishedVersionName) + ')' : ''}"/></default-field></field>
                 <field name="requestedByName"><default-field title="Asked by"><display/></default-field></field>
                 <field name="reviewerText"><default-field title="Reviewer"><display/></default-field></field>
                 <field name="requestedText"><default-field title="Since"><display style="text-caption"/></default-field></field>
