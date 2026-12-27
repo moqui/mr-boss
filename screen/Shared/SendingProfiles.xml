@@ -260,7 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="purposeEnumId">
-                                        <default-field title="Purpose">
+                                        <default-field title="Purpose" tooltip="Transactional: customers who agreed to text messages are told by one that their order shipped. Promotional or empty: campaigns only">
                                             <drop-down allow-empty="true">
                                                 <option key="MtpPromotional" text="Promotional"/>
                                                 <option key="MtpTransactional" text="Transactional"/>
