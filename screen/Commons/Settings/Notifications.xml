@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <container-box><box-header title="Daily digest"/><box-body>
             <!-- hemp: mr-boss:outline/NotificationSettings#et0wm -->
-            <form-single name="DigestHour" transition="saveDigestHour" map="digestSettings">
+            <form-single name="DigestHour" transition="saveDigestHour" background-submit="true" map="digestSettings">
                 <field name="digestHour"><default-field title="Send the digest at">
                     <drop-down><list-options list="digestHourOptions" key="${hour}" text="${label}"/></drop-down>
                 </default-field></field>

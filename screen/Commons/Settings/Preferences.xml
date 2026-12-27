@@ -181,7 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
                 <container-box><box-header title="Mail"/><box-body>
                     <!-- hemp: mr-boss:outline/Preferences#eqgk5 -->
-                    <form-single name="MailDefaults" transition="saveMailDefaults" map="mailDefaultsOut.mailDefaults">
+                    <form-single name="MailDefaults" transition="saveMailDefaults" background-submit="true" map="mailDefaultsOut.mailDefaults">
                         <field name="readingPane"><default-field title="Reading pane"><radio>
                             <option key="right" text="On the right"/><option key="bottom" text="Below the list"/><option key="off" text="Off: open a message on its own"/></radio></default-field></field>
                         <field name="markReadSeconds"><default-field title="Mark a message read"><drop-down>
