@@ -361,15 +361,15 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="${inSplit ? 'col-12 row items-center q-gutter-y-xs m-contact-actions' : 'col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions m-contact-actions'}">
                                 <section name="EmailAction" condition="composeUrl"><widgets>
                                     <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(composeUrl)}"><q-btn unelevated no-caps dense color="primary" icon="sym_o_mail" label="${ec.l10n.localize('Email')}"></q-btn></m-link>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('Email'), url: composeUrl})}]]></text></render-mode>
+                                        <text type="tui"><![CDATA[${JSON.stringify({t: "link", id: "ContactEmail", text: ec.l10n.localize('Email'), url: composeUrl})}]]></text></render-mode>
                                 </widgets></section>
                                 <section name="ChatAction" condition="chatUrl"><widgets>
                                     <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(chatUrl)}" class="q-ml-xs"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_chat" label="${ec.l10n.localize('Chat')}"></q-btn></m-link>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('Chat'), url: chatUrl})}]]></text></render-mode>
+                                        <text type="tui"><![CDATA[${JSON.stringify({t: "link", id: "ContactChat", text: ec.l10n.localize('Chat'), url: chatUrl})}]]></text></render-mode>
                                 </widgets></section>
                                 <render-mode><text type="qvt"><![CDATA[${quickHtml}]]></text>
                                     <!-- the terminal: Quick create's screen on the contact -->
-                                    <text type="tui"><![CDATA[${JSON.stringify(quickLinks.map((quickLink) => ({t: "link", text: quickLink.text, url: quickLink.url})))}]]></text></render-mode>
+                                    <text type="tui"><![CDATA[${JSON.stringify(quickLinks.map((quickLink, index) => ({t: "link", id: "ContactQuick_" + index, text: quickLink.text, url: quickLink.url})))}]]></text></render-mode>
                                 <button-menu text="More" icon="more_horiz" style="q-ml-xs">
                                     <container-dialog id="ContactAddToBookDialog" button-text="Add to a book or group" icon="sym_o_bookmark_add" width="520" title="Add to a book or group"
                                             condition="bookOptions.length">
@@ -456,7 +456,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <render-mode><text type="qvt"><![CDATA[${tabsHtml}]]></text>
                         <!-- the terminal: the tabs as links, the open one as text -->
                         <text type="tui"><![CDATA[${JSON.stringify(tabLinks.map((tabLink) => tabLink.key === tab ? {t: "text", text: '[' + tabLink.text + ']'}
-                            : {t: "link", text: tabLink.text, url: tabLink.url}))}]]></text></render-mode>
+                            : {t: "link", id: "ContactTab_" + tabLink.key, text: tabLink.text, url: tabLink.url}))}]]></text></render-mode>
 
                     <!-- ===== Overview ===== -->
                     <section name="OverviewTab" condition="tab === 'overview'"><widgets>
@@ -521,7 +521,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-box><box-header title="Contact info"/>
                                             <box-toolbar>
                                                 <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(showExpiredUrl)}" class="q-mr-sm text-caption">${showExpired === 'Y' || rec.expiredCount ? WebUtilities.encodeHtml(expiredText) : ''}</m-link>]]></text>
-                                                    <text type="tui"><![CDATA[${JSON.stringify(showExpired === 'Y' || rec.expiredCount ? [{t: "link", text: expiredText, url: showExpiredUrl}] : [])}]]></text></render-mode>
+                                                    <text type="tui"><![CDATA[${JSON.stringify(showExpired === 'Y' || rec.expiredCount ? [{t: "link", id: "ContactExpired", text: expiredText, url: showExpiredUrl}] : [])}]]></text></render-mode>
                                                 <container-dialog id="ContactInfoAddDialog" button-text="Add" icon="add" width="520" title="Add contact info" condition="canEditIdentity">
                                                     <form-single name="ContactInfoAdd" transition="contactInfoStore" focus-field="emailAddress">
                                                         <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
@@ -923,7 +923,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-list name="ContactEventList" list="eventList" skip-form="true" paginate="false">
                                 <field name="whenText"><default-field title="When"><display style="${upcoming ? 'text-weight-medium' : 'm-muted'}"/></default-field></field>
                                 <field name="title"><default-field title="Event">
-                                    <render-mode><text type="qvt"><![CDATA[${linkHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(url ? {t: "link", text: String(title ?? ''), url: url} : {t: "text", text: String(title ?? '')})}]]></text></render-mode>
+                                    <render-mode><text type="qvt"><![CDATA[${linkHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(url ? {t: "link", id: "ContactEvent_" + workEffortId + "_" + startMillis, text: String(title ?? ''), url: url} : {t: "text", text: String(title ?? '')})}]]></text></render-mode>
                                 </default-field></field>
                                 <field name="statusText"><default-field title="Status"><display/></default-field></field>
                             </form-list>
@@ -938,7 +938,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="Tasks"/><box-body-nopad>
                             <form-list name="ContactTaskList" list="taskList" skip-form="true" paginate="false">
                                 <field name="workEffortName"><default-field title="Task">
-                                    <render-mode><text type="qvt"><![CDATA[${linkHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(url ? {t: "link", text: String(workEffortName ?? ''), url: url} : {t: "text", text: String(workEffortName ?? '')})}]]></text></render-mode>
+                                    <render-mode><text type="qvt"><![CDATA[${linkHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(url ? {t: "link", id: "ContactTask_" + workEffortId, text: String(workEffortName ?? ''), url: url} : {t: "text", text: String(workEffortName ?? '')})}]]></text></render-mode>
                                 </default-field></field>
                                 <field name="statusText"><default-field title="Status"><display/></default-field></field>
                                 <field name="dueText"><default-field title="Due"><display/></default-field></field>
@@ -955,7 +955,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="Requests"/><box-body-nopad>
                             <form-list name="ContactRequestList" list="requestList" skip-form="true" paginate="false">
                                 <field name="requestName"><default-field title="Request">
-                                    <render-mode><text type="qvt"><![CDATA[${linkHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(url ? {t: "link", text: String(requestName ?? ''), url: url} : {t: "text", text: String(requestName ?? '')})}]]></text></render-mode>
+                                    <render-mode><text type="qvt"><![CDATA[${linkHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(url ? {t: "link", id: "ContactRequest_" + requestId, text: String(requestName ?? ''), url: url} : {t: "text", text: String(requestName ?? '')})}]]></text></render-mode>
                                 </default-field></field>
                                 <field name="statusText"><default-field title="Status"><display/></default-field></field>
                                 <field name="roleText"><default-field title="Role"><display style="text-caption"/></default-field></field>
@@ -989,13 +989,13 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="ConsentTabLink" condition="isConsentAdmin &amp;&amp; consentPageUrl"><widgets>
                             <container style="row justify-end q-mb-sm">
                                 <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(consentPageUrl)}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History and export in Comms Consent')}"></q-btn></m-link>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('History and export in Comms Consent'), url: consentPageUrl})}]]></text></render-mode>
+                                    <text type="tui"><![CDATA[${JSON.stringify({t: "link", id: "ContactConsentHistory", text: ec.l10n.localize('History and export in Comms Consent'), url: consentPageUrl})}]]></text></render-mode>
                             </container>
                         </widgets></section>
                         <section name="ConsentTabMarketingLink" condition="marketingConsentUrl"><widgets>
                             <container style="row justify-end q-mb-sm">
                                 <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(marketingConsentUrl)}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History in Marketing Consent')}"></q-btn></m-link>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('History in Marketing Consent'), url: marketingConsentUrl})}]]></text></render-mode>
+                                    <text type="tui"><![CDATA[${JSON.stringify({t: "link", id: "ContactMarketingConsent", text: ec.l10n.localize('History in Marketing Consent'), url: marketingConsentUrl})}]]></text></render-mode>
                             </container>
                         </widgets></section>
                         <section-include name="ConsentRecordSection" location="component://mr-boss/template/ConsentRecord.xml"/>

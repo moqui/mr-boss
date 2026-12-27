@@ -15,16 +15,17 @@ const KNOWN = {
     "component://mr-boss/template/PurchasingReceiptDetail.xml": ["purchaseReceiptChoices"]
 }
 
-feature("every link of a BOSS screen names a screen or a transition, and every form sends the record its page is of", {
+feature("every link of a BOSS screen names a screen or a transition and has its id in the terminal, and every form sends the record its page is of", {
     when() {
         const mounts = Object.fromEntries(APPS.map(app => [app, `${SCREEN}${app}.xml`]))
         for (const tool of ["System", "Tools", "Dashboards"]) mounts[tool.toLowerCase()] = `component://tools/screen/${tool}.xml`
-        const {count, unresolved: boss, unsent} = unresolved(mounts, SCREEN, KNOWN)
-        return {count, boss, unsent}
+        const {count, unresolved: boss, unsent, unnamed} = unresolved(mounts, SCREEN, KNOWN)
+        return {count, boss, unsent, unnamed}
     },
-    then({count, boss, unsent}) {
+    then({count, boss, unsent, unnamed}) {
         count > 3000
         boss.join("\n") == ""
         unsent.join("\n") == ""
+        unnamed.join("\n") == ""
     }
 })
