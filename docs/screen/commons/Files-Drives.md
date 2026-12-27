@@ -17,7 +17,8 @@ details, the **Sharing**, the **Versions** and the **Activity**.
 When someone else saved the file while you had it open in **Edit**, **Save** does not write over theirs: the editor says
 so and keeps your text until you save it or press **Cancel**. **Compare** shows what differs between the file as it is and your
 text, also after you edited it further, and **Save anyway** makes yours the newest version (theirs stays as one). When the
-file was moved or deleted meanwhile, **Save anyway** makes it again where it was.
+file was moved or deleted meanwhile, **Save anyway** makes it again where it was. A text file that is not in UTF-8 does not
+open in **Edit**, as saving it would lose characters: download it.
 
 ### Drives
 

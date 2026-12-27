@@ -174,7 +174,7 @@ feature("an edit of a file someone else saved, or moved away, since it was read 
     },
 })
 
-feature("a text on a drive that is a folder of the server's disk, with a byte order mark or in Latin-1, is a conflict only when it was changed", {
+feature("a text on a drive that is a folder of the server's disk, with a byte order mark, is a conflict only when it was changed, and one in Latin-1 is not opened to edit", {
     when() {
         const root = "runtime://tmp/spec-files-disk", drive = { driveId: "SPEC_FILES_DISK" }
         const file = (name) => ec.resource.getLocationReference(`${root}/${name}`)
@@ -195,20 +195,27 @@ feature("a text on a drive that is a folder of the server's disk, with a byte or
             return { unchanged, met, anyway, text: sys(() => file(path).getText()) }
         }
         try {
-            return { edits: [edit("mark.csv", [0xef, 0xbb, 0xbf, 0x6f, 0x6e, 0x65]), edit("latin.txt", [0x63, 0x61, 0x66, 0xe9])] }
+            sys(() => file("latin.txt").putBytes(new Uint8Array([0x63, 0x61, 0x66, 0xe9])))
+            // the second has U+FFFD itself, which is no loss
+            return { edits: [edit("mark.csv", [0xef, 0xbb, 0xbf, 0x6f, 0x6e, 0x65]), edit("replaced.txt", [0xef, 0xbb, 0xbf, 0xef, 0xbf, 0xbd])],
+                latin: get("text", { ...drive, path: "latin.txt" }) }
         } finally {
             sys(() => {
-                for (const name of ["mark.csv", "latin.txt"]) file(name).delete()
+                for (const name of ["mark.csv", "replaced.txt", "latin.txt"]) file(name).delete()
                 ec.entity.find("moqui.resource.ResourceRecent").condition(drive).deleteAll()
                 ec.entity.find("moqui.resource.ResourceDrive").condition(drive).deleteAll()
             })
         }
     },
-    then({ edits }) {
+    allowMessageErrors: true,
+    then({ edits, latin }) {
         edits.map((edit) => message(edit.unchanged)).join() == "Saved,Saved"
         edits.every((edit) => edit.met.json.changed === true && !!edit.met.json.diff)
         edits.map((edit) => message(edit.anyway)).join() == "Saved,Saved"
         edits.every((edit) => edit.text === "yours")
+        latin.errors.includes("This file is not UTF-8 text")
+        latin.json.text == null
+        latin.json.digest == null
     },
 })
 

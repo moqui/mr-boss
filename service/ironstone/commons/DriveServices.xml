@@ -674,7 +674,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="ItemText">
         <description>The whole text of a text file to edit (at most 2 MB), through FileServices.get#ResourceInfo; refused for a
-            binary file.</description>
+            binary file, and for a text that is not UTF-8, as its save would lose characters.</description>
         <in-parameters>
             <parameter name="driveId" required="true"/>
             <parameter name="path" required="true"/>
@@ -697,7 +697,15 @@ along with this software (see the LICENSE.md file). If not, see
             // of its bytes, as getText leaves out a byte order mark on some storage, and before the text: a change between the two
             // is then met by the save, not gone over
             digest = ec.resource.digest(resource.location)
-            text = ec.resource.getLocationReference(resource.location).getText() ?? ''
+            const read = ec.resource.getLocationReference(resource.location).getText() ?? ''
+            // a folder of the server's disk reads bytes that are not UTF-8 (Latin-1) as U+FFFD, which a save would write over them;
+            // a file that has that character itself, with or without a byte order mark, is told by its digest
+            if (read.includes('\uFFFD') && ![read, '\uFEFF' + read].some((whole) => ec.resource.digestText(whole) === digest)) {
+                digest = null
+                ec.message.addError(ec.l10n.localize('This file is not UTF-8 text, and editing it here would lose characters; download it'))
+                return
+            }
+            text = read
             versionName = resource.versionName ?? null
             canWrite = resource.canWrite === true
         ]]></script></actions>
