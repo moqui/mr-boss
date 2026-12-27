@@ -361,7 +361,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="name"><default-field title="Component">
                             <editable id="ComponentName_${componentId}" text="${name}" transition="saveComponent" widget-type="text-line" parameter-map="{workEffortId, componentId, field:'name'}">
                                 <editable-load transition="componentValue" parameter-map="{workEffortId, componentId, field:'name'}"/></editable></default-field></field>
-                        <field name="lead"><default-field title="Lead">
+                        <field name="lead"><default-field title="Lead##Team">
                             <editable id="ComponentLead_${componentId}" text="${leadText || '–'}" transition="saveComponent" widget-type="select" parameter-map="{workEffortId, componentId, field:'lead'}">
                                 <editable-load transition="componentValue" parameter-map="{workEffortId, componentId, field:'lead'}"/></editable></default-field></field>
                         <field name="description"><default-field title="Description">

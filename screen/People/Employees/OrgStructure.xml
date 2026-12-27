@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field>
                         </field>
                         <field name="headPartyId">
-                            <default-field title="Lead" tooltip="An employee of its employer; optional">
+                            <default-field title="Lead##Team" tooltip="An employee of its employer; optional">
                                 <drop-down allow-empty="true">
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'employees'}"/>
@@ -213,7 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <status-chip text="${kindText}" color="${kindColors[unitKind] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
-                                    <field name="headName"><default-field title="Lead"><display/></default-field></field>
+                                    <field name="headName"><default-field title="Lead##Team"><display/></default-field></field>
                                     <field name="peopleCount" align="right"><default-field title="People"><display format="#,##0"/></default-field></field>
                                     <field name="sinceText"><default-field title="Since"><display/></default-field></field>
                                     <field name="employerName"><default-field title="Employer"><display/></default-field></field>
@@ -255,7 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </default-field>
                                         </field>
                                         <field name="headPartyId">
-                                            <default-field title="Lead">
+                                            <default-field title="Lead##Team">
                                                 <drop-down allow-empty="true">
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:(unit.unitKind === 'team' ? 'staff' : 'employees'),
@@ -354,7 +354,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </field>
                                                 <field name="memberRole">
                                                     <default-field title="Role">
-                                                        <radio><option key="member" text="Member"/><option key="lead" text="Lead"/></radio>
+                                                        <radio><option key="member" text="Member"/><option key="lead" text="Lead##Team"/></radio>
                                                     </default-field>
                                                 </field>
                                                 <field name="fromDate"><default-field title="From" tooltip="Today when empty"><date-time type="date"/></default-field></field>
