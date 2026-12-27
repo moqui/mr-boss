@@ -611,6 +611,10 @@ feature("an arrow is one step more or less that a step leads to, and the drawn m
         rendered.errors.join(" | ") == ""
         rendered.output.includes("FlowMapEditor/placeStep")
         rendered.output.includes("FlowMapEditor/linkStep")
+        // each form of the page says which map it is for
+        ;["AddStepForm", "AddLaneForm", "EditLaneForm", "MapIdentity"].every(name =>
+            rendered.output.includes("'moquiFormName':'" + name + "','definitionId':'" + copyId + "'")
+        )
         rendered.output.includes("Check stock")
         large.applied == true
         over.reasonCode == "MAP_TOO_LARGE"

@@ -32,13 +32,15 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the step whose Edit dialog opens (a step row's Edit reloads with it and _openDialog=EditStep) -->
     <parameter name="editStepId"/>
 
+    <!-- what the forms post: each sends the map's id and the version it was read at. A refusal is an error, so the form stays
+        open with what was typed -->
     <!-- hemp: mr-boss:outline/FlowMapEditor#ez4qg -->
     <transition name="storeIdentity" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.store#Map" out-map="saved"
                     in-map="{definitionId:definitionId, expectedVersion:expectedVersion, title:(mapTitle || ''), description:(mapDescription || ''),
                         userGroupId:(mapUserGroupId || null), versionNote:'Name and sharing'}"/>
-            <script>ec.message.addMessage(saved.applied ? ec.l10n.localize('Map saved') : saved.reason, saved.applied ? 'success' : 'danger')</script>
+            <script>if (saved.applied) ec.message.addMessage(ec.l10n.localize('Map saved'), 'success'); else ec.message.addError(saved.reason)</script>
         </actions>
         <default-response url="."/>
     </transition>
@@ -48,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.insights.FlowMapServices.store#MapLane" out-map="saved"
                     in-map="{definitionId:definitionId, expectedVersion:expectedVersion, laneId:(editLaneId || null), title:laneTitle,
                         description:laneDescription, move:(move || null), remove:(remove === 'true')}"/>
-            <script>ec.message.addMessage(saved.applied ? ec.l10n.localize('Lanes saved') : saved.reason, saved.applied ? 'success' : 'danger')</script>
+            <script>if (saved.applied) ec.message.addMessage(ec.l10n.localize('Lanes saved'), 'success'); else ec.message.addError(saved.reason)</script>
         </actions>
         <default-response url="."/>
     </transition>
@@ -63,8 +65,9 @@ along with this software (see the LICENSE.md file). If not, see
                         targetParametersText:(targetParametersText || null), countProviderKey:(countProviderKey || null),
                         countMetricId:(countMetricId || null), catalogEntryId:(catalogEntryId || null), wikiPageId:(wikiPageId || null),
                         nextStepIds:nextIds.join(','), ends:(ends === 'true'), move:(move || null), remove:(remove === 'true')}"/>
-            <script>ec.message.addMessage(saved.applied ? ec.l10n.localize('Steps saved') : saved.reason, saved.applied ? 'success' : 'danger')</script>
-            <!-- a refused change opens the step's dialog again; a saved one closes it -->
+            <script>if (saved.applied) ec.message.addMessage(ec.l10n.localize('Steps saved'), 'success'); else ec.message.addError(saved.reason)</script>
+            <!-- where the answer draws the page again (the plain page): a refused change opens the step's dialog again; a saved one
+                closes it -->
             <set field="editStepId" from="saved.applied || move || remove === 'true' ? null : (storeStepId || null)"/>
             <set field="_openDialog" from="editStepId ? 'EditStep' : null"/>
         </actions>
@@ -192,11 +195,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="AddStep" button-text="Add step" type="primary" width="700" condition="canEdit &amp;&amp; laneRows.length">
                         <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
                         <form-single name="AddStepForm" transition="storeStep" map="newStepValues">
+                            <field name="definitionId"><default-field><hidden/></default-field></field>
                             <field name="expectedVersion"><default-field><hidden/></default-field></field>
                             <field name="laneId"><default-field title="Lane">
                                 <drop-down><list-options list="options.lanes" key="${value}" text="${label}"/></drop-down>
                             </default-field></field>
-                            <field name="stepTitle"><default-field title="Name"><text-line size="50"/></default-field></field>
+                            <field name="stepTitle"><default-field title="Name" required="true"><text-line size="50"/></default-field></field>
                             <field name="stepDescription"><default-field title="What happens"><text-area rows="3"/></default-field></field>
                             <field name="targetRegistrationId"><default-field title="Worklist" tooltip="The registered list this step's work waits in. Without one the step is information.">
                                 <drop-down allow-empty="true"><list-options list="options.targets" key="${value}" text="${label}"/></drop-down>
@@ -314,8 +318,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="AddLane" button-text="Add lane" condition="canEdit">
                         <!-- hemp: mr-boss:outline/FlowMapEditor#egtke -->
                         <form-single name="AddLaneForm" transition="storeLane">
+                            <field name="definitionId"><default-field><hidden/></default-field></field>
                             <field name="expectedVersion"><default-field><hidden/></default-field></field>
-                            <field name="laneTitle"><default-field title="Name" tooltip="Who does these steps: a party, a team or an app."><text-line size="40"/></default-field></field>
+                            <field name="laneTitle"><default-field title="Name" required="true" tooltip="Who does these steps: a party, a team or an app."><text-line size="40"/></default-field></field>
                             <field name="laneDescription"><default-field title="Description"><text-area rows="2"/></default-field></field>
                             <field name="save"><default-field><submit text="Save lane"/></default-field></field>
                         </form-single>
@@ -331,9 +336,10 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="EditLane_${laneId}" button-text="Edit" title="Edit lane ${title}" condition="canEdit">
                                 <!-- hemp: mr-boss:outline/FlowMapEditor#egtke -->
                                 <form-single name="EditLaneForm" transition="storeLane">
+                                    <field name="definitionId"><default-field><hidden/></default-field></field>
                                     <field name="expectedVersion"><default-field><hidden/></default-field></field>
                                     <field name="editLaneId"><default-field><hidden default-value="${laneId}"/></default-field></field>
-                                    <field name="laneTitle"><default-field title="Name"><text-line size="40" default-value="${title}"/></default-field></field>
+                                    <field name="laneTitle"><default-field title="Name" required="true"><text-line size="40" default-value="${title}"/></default-field></field>
                                     <field name="laneDescription"><default-field title="Description"><text-area rows="2" default-value="${description}"/></default-field></field>
                                     <field name="save"><default-field><submit text="Save lane"/></default-field></field>
                                 </form-single>
@@ -361,8 +367,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <!-- hemp: mr-boss:outline/FlowMapEditor#ez4qg -->
                         <form-single name="MapIdentity" transition="storeIdentity" map="identityValues">
+                            <field name="definitionId"><default-field><hidden/></default-field></field>
                             <field name="expectedVersion"><default-field><hidden/></default-field></field>
-                            <field name="mapTitle"><default-field title="Name"><text-line size="50"/></default-field></field>
+                            <field name="mapTitle"><default-field title="Name" required="true"><text-line size="50"/></default-field></field>
                             <field name="mapDescription"><default-field title="Description"><text-area rows="3"/></default-field></field>
                             <field name="organization"><default-field title="Organization" tooltip="A map stays with its organization; copy it for another.">
                                 <display text="${flowDoc.organizationName}"/>
