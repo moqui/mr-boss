@@ -441,18 +441,35 @@ feature(
     "Home shows an HR officer their employer's counts and due work, not another's; Settings shows the administrator the setup checks",
     {
         when() {
-            const hrHome = asUser(users.hr, () => webPage("Home"))
+            // as of a day in the past: what a card's link asks the directory for, and how many it finds, beside the card's count
+            const asOf = {asOfDate: "2026-10-31"}
+            const hrHome = asUser(users.hr, () => webPage("Home", asOf))
+            const counts = asUser(users.hr, () => system(() => invoke("mantle.humanres.PeopleServices.get#Home", asOf))).counts
+            const links = hrHome.output.replace(/&amp;/g, "&").match(/People\/Employees(?:\/List)?\?[^"]*/g) || []
+            const found = {}
+            for (const link of links) {
+                const asked = name => link.match(new RegExp("[?&]" + name + "=([^&]*)"))?.[1] || null
+                const parameters = {change: asked("change"), asOfDate: asked("asOfDate")}
+                found[parameters.change || "all"] = asUser(users.hr, () =>
+                    system(() => invoke("mantle.humanres.PeopleServices.find#Employees", parameters))
+                ).employeesCount
+            }
             const settings = asUser(users.admin, () => page("Settings", {}, "html"))
             // P7 (the user's call, Nov 11): Settings stays the People administrator's; HR's editors are under Employees
             return {
                 hrHome,
+                counts,
+                found,
                 settings,
                 hrSettings: screenRefusal(users.hr, "Settings"),
                 readerSettings: screenRefusal(users.reader, "Settings")
             }
         },
-        then({hrHome, settings, hrSettings, readerSettings}) {
+        then({hrHome, counts, found, settings, hrSettings, readerSettings}) {
             hrHome.errors.length == 0
+            // the employments, who joined and who left are counted as of the day asked for, and the links open those rows
+            counts.joins > 0
+            found == {all: counts.employments, joined: counts.joins, left: counts.exits}
             hrHome.output.includes("Headcount")
             hrHome.output.includes("Joined, last 30 days")
             hrHome.output.includes("Due work")

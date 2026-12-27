@@ -38,14 +38,36 @@ feature("Home shows the plant's Kpis this month, each opening its report with th
     when() {
         const reader = home(users.read)
         const finance = home(users.finance)
+        const planner = home(users.plan)
         // Home's one html render, as the planner (a production reader without financial read, with Supply planning)
         const page = asUser(users.plan, () => lib.page("Home", {}, "html"))
         const oee = (reader.kpis || []).find(kpi => kpi.kpiId == "oee") || {}
-        return {reader, finance, page, oee}
+        const shortList = asUser(users.read, () =>
+            lib.system(() => invoke("mantle.work.ProductionServices.find#ProductionOrders", {short: "Y", facilityId: reader.plantId}))
+        )
+        // the hours booked of the planner's Home, and those of the page it opens for the same plant and days
+        const utilization = (planner.kpis || []).find(kpi => kpi.kpiId == "utilization") || {}
+        const filters = Object.fromEntries(
+            String(utilization.url || "")
+                .split("?")[1]
+                ?.split("&")
+                .map(pair => pair.split("=").map(decodeURIComponent)) || []
+        )
+        const capacity = asUser(users.plan, () => lib.page("Planning/Capacity", filters, "csv"))
+        return {reader, finance, page, oee, shortList, utilization, filters, capacity, plannedPlantId: planner.plantId}
     },
-    then({reader, finance, page, oee}) {
+    then({reader, finance, page, oee, shortList, utilization, filters, capacity, plannedPlantId}) {
         reader.kpis.map(kpi => kpi.kpiId) == ["completed", "onTime", "oee", "utilization", "scrapRate"]
-        reader.kpis.every(kpi => kpi.url.startsWith("/qapps/Manufacturing/Reports/") && kpi.valueText != "")
+        // each with its number and what it is of, for who draws it and does not print it
+        reader.kpis.every(kpi => kpi.asOf != null && typeof kpi.complete == "boolean" && kpi.value !== undefined)
+        reader.kpis.find(kpi => kpi.kpiId == "completed").valueText == String(reader.kpis.find(kpi => kpi.kpiId == "completed").value)
+        reader.kpis.filter(kpi => kpi.kpiId != "utilization").every(kpi => kpi.url.startsWith("/qapps/Manufacturing/Reports/"))
+        reader.kpis.every(kpi => kpi.valueText != "")
+        // utilization is Capacity's, by the names of its filters, and no link for a reader, who may not open Planning
+        reader.kpis.find(kpi => kpi.kpiId == "utilization").url == null
+        utilization.url.startsWith("/qapps/Manufacturing/Planning/Capacity?")
+        filters.plantId == plannedPlantId && filters.loadDate_from != null && filters.loadDate_thru != null
+        capacity.errors == [] && capacity.output.includes("Utilization")
         oee.url.startsWith("/qapps/Manufacturing/Reports/OperationPerformanceReport?")
         !reader.plantId || oee.url.includes("facilityId=" + reader.plantId)
         // the month as the days of the report's date-period field
@@ -58,9 +80,15 @@ feature("Home shows the plant's Kpis this month, each opening its report with th
         page.errors == []
         page.output.includes("On-time completion")
         page.output.includes("Scrap rate")
-        // the work order cards are screen paths beside Home, not literal /qapps URLs (R8)
-        /href="(?:\/[^\/"][^"]*)?\/WorkOrders\/Find\?late=Y"/.test(page.output)
+        // the work order cards are screen paths beside Home, not literal /qapps URLs (R8), each at the plant that was counted
+        ["late=Y", "short=Y", "statusId=WeInProgress"].every(filter =>
+            new RegExp('href="(?:/[^/"][^"]*)?/WorkOrders/Find\\?(?=[^"]*' + filter + '["&])(?=[^"]*facilityId=[^"&]+["&])').test(page.output)
+        )
         !page.output.includes('href="/qapps/Manufacturing/WorkOrders/Find')
+        // the short ones' list has as many as the card says
+        shortList.orderRowsCount == reader.summary.shortCount
+        // of how many open ones, and whether these are all
+        reader.summary.shortTruncated == false && reader.summary.shortCheckedCount == reader.summary.openCount
         page.output.includes("Left out without financial read: WIP value")
         // the planner's link to the plant's supply plan (SUPPLY_PLAN_RUN)
         page.output.includes("Supply planning")

@@ -40,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="due_pdate"/>
     <parameter name="due_from"/>
     <parameter name="due_thru"/>
+    <parameter name="managed"/>
 
     <!-- a new milestone or release (planWorkEffortId empty); in a project's tab workEffortId is the project's, kept by the response -->
     <!-- hemp: mr-boss:outline/Roadmap#ep7bq mr-boss:outline/Roadmap#etob6 -->
@@ -94,17 +95,11 @@ along with this software (see the LICENSE.md file). If not, see
             if (projectFixed) rootWorkEffortId = null
             pageWorkEffortId = projectFixed ? projectId : null
             const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }
-            let dueFrom = null
-            let dueThru = null
-            if (ctx('due_period')) {
-                const range = ec.user.getPeriodRange(ctx('due_period'), ctx('due_poffset') || '0', ctx('due_pdate'))
-                if (range) { dueFrom = range[0]; dueThru = range[1] }
-            } else {
-                if (ctx('due_from')) dueFrom = ec.l10n.parseTimestamp(ctx('due_from').substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')
-                if (ctx('due_thru')) dueThru = new Date(Number(String(ec.l10n.parseTimestamp(ctx('due_thru').substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) + 86400000)
-            }
+            // the day given last is in it, whole
+            const due = Object.fromEntries(['due_period', 'due_poffset', 'due_pdate', 'due_from', 'due_thru'].map((name) => [name, ctx(name)]))
+            const [dueFrom, dueThru] = ec.user.getPeriodRange('due', due) || []
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.find#RoadmapItems').parameters({list: list || null, kind: kind || null,
-                rootWorkEffortId: projectId, text: text || null, dueFrom: dueFrom, dueThru: dueThru}).call() || {}
+                rootWorkEffortId: projectId, text: text || null, dueFrom: dueFrom, dueThru: dueThru, managed: managed === 'Y'}).call() || {}
             ec.message.clearErrors()
             list = out.list || 'upcoming'
             kind = out.kind || 'all'
@@ -115,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the find narrows every chip; a chip keeps it
             const kept = {}
             for (const [key, value] of [['text', text], ['rootWorkEffortId', projectFixed ? null : rootWorkEffortId], ['due_period', ctx('due_period')],
-                    ['due_poffset', ctx('due_poffset')], ['due_pdate', ctx('due_pdate')], ['due_from', ctx('due_from')], ['due_thru', ctx('due_thru')]]) if (value) kept[key] = value
+                    ['due_poffset', ctx('due_poffset')], ['due_pdate', ctx('due_pdate')], ['due_from', ctx('due_from')], ['due_thru', ctx('due_thru')], ['managed', projectFixed ? null : ctx('managed')]]) if (value) kept[key] = value
             const lists = [['upcoming', 'Upcoming', 'sym_o_upcoming'], ['overdue', 'Overdue', 'sym_o_event_busy'], ['awaiting', 'Awaiting approval', 'sym_o_approval'],
                 ['completed', 'Completed', 'sym_o_task_alt'], ['all', 'All', 'sym_o_select_all']]
             listChips = lists.map(([key, label, icon]) => ({label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list, params: Object.assign({list: key, kind: kind}, kept)}))
@@ -235,6 +230,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <status-chip text="${kindLabel ?? ''}"
                         color="${kind === 'release' ? 'secondary' : kind === 'sprint' ? 'info' : 'primary'}" icon="${kindIcon}"/>
                 </default-field></field>
+                <field name="managed">
+                    <conditional-field condition="false"><ignored/></conditional-field>
+                    <header-field title="Projects"><check><option key="Y" text="Open ones I manage"/></check></header-field></field>
                 <field name="startText"><default-field title="Start"><label text="${startText}" type="span" style="text-no-wrap"/></default-field></field>
                 <field name="due"><header-field title="Due"><date-period allow-empty="true"/></header-field>
                     <conditional-field condition="canUpdate &amp;&amp; isOpen" title="Due">

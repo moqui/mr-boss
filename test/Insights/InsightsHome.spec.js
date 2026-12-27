@@ -63,7 +63,7 @@ const registeredKeys = [
 // authors only.
 const specProviders = [
     {key: "Answers", service: G + "get#Home", field: "revision", route: "Insights/Reports", routeParameters: "pinnedOnly=true"},
-    {key: "NoCount", service: G + "get#Home", field: "noSuchCount", route: "Insights/Reports"},
+    {key: "NoCount", service: G + "get#Home", field: "noSuchCount", route: "Insights/Reports", isTotal: "Y"},
     {
         key: "Fails",
         service: G + "store#HomeLayout",
@@ -130,6 +130,7 @@ spec({
                         routeParameters: provider.routeParameters || null,
                         organizationParameter: "organizationPartyId",
                         requiredPermission: provider.permission || null,
+                        isTotal: provider.isTotal || null,
                         sequenceNum: 9000 + index
                     })
                     .call()
@@ -194,6 +195,8 @@ feature("a failing provider affects its own card; an unreadable or refusing one 
         typeof cards["InsightsSpec.Answers"].count == "number"
         cards["InsightsSpec.Answers"].url == "/qapps/Insights/Reports?pinnedOnly=true&organizationPartyId=ORG_ZIZI_RETAIL"
         cards["InsightsSpec.NoCount"].state == "failed"
+        // a card that is only a total says so, and no other
+        reader.groups[0].cards.filter(card => card.isTotal).map(card => card.providerKey) == ["InsightsSpec.NoCount"]
         cards["InsightsSpec.Fails"].state == "failed"
         cards["InsightsSpec.Fails"].countText == "Unavailable"
         cards["InsightsSpec.Fails"].url == null
@@ -249,15 +252,21 @@ feature("the registered providers name existing services and owner screens, and 
             operations,
             readerOperations,
             keys: rows.map(row => row.attentionProviderKey).sort(),
+            totals: rows
+                .filter(row => row.isTotal === "Y")
+                .map(row => row.attentionProviderKey)
+                .sort(),
             problems,
             warehouseCards: cards.map(card => card.providerKey + " " + card.state + " " + card.message),
             receiving: cards.find(card => card.providerKey === "Warehouse.Receiving") || {}
         }
     },
-    then({operations, readerOperations, keys, problems, warehouseCards, receiving}) {
+    then({operations, readerOperations, keys, totals, problems, warehouseCards, receiving}) {
         typeof operations.count == "number"
         readerOperations != ""
         keys == registeredKeys.slice().sort()
+        // those that say how much there is, and not what is left to do
+        totals == ["Accounting.PostedEntries", "Products.ActiveSkus", "Products.Variants"]
         problems == []
         warehouseCards == ["Warehouse.Receiving available "]
         receiving.url == "/qapps/Warehouse/Receiving/Receipts?facilityId=BOSS_WH_EAST"

@@ -9,7 +9,8 @@ dispatchers; **Message templates** beside it holds the templates a send may star
 **Draft**, **Awaiting approval**, **Approved**, **Scheduled** (released for a later time), **Sending**, **Paused**,
 **Sample sent** (an A/B test's samples went out; the rest waits for the winner), **Completed**, **Completed with
 failures** and **Cancelled**. The messages an automation sends are its steps, kept with the automation, and are not
-listed here.
+listed here. **Due** finds the ones sending
+now or scheduled within a day, **Failed or uncertain** those with such a delivery.
 
 The list shows the open sends of your organizations as a list, a board by state or a calendar by schedule, filtered by
 name, subject or id, organization, campaign, state, scheduled dates and **Mine** (sends you started).

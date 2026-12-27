@@ -5,9 +5,9 @@ A work order is one job on one piece of equipment, or on a facility or room. It 
 
 ### Work orders
 
-The list shows open work orders by default. A technician who does not read all work sees only their own, and of the
-saved finds across the top only My work; the others are My team, Unassigned, Overdue, Blocked (work on hold) and
-Preventive. The filters take the work order, organization, facility (with those inside it), status, technician and
+The list shows open work orders by default. A technician who does not read all work sees their own and the work they may
+take, and of the saved finds across the top My work and Unassigned; the others are My team, High priority (3 or more
+urgent), Overdue, Blocked (work on hold) and Preventive. The filters take the work order, organization, facility (with those inside it), status, technician and
 team; the Status filter takes each status, **Done or cancelled** for complete, closed and cancelled work together, and
 **Any status** for everything.
 
@@ -17,6 +17,14 @@ and Complete; the calendar places each order on its planned window.
 
 Moving a card to Approved or In progress approves, starts or resumes it, with the same checks as the order's own page.
 A move that needs input, a hold or a completion, is refused with "Open work order ... to ...".
+
+### Taking work
+
+**Take**, in the list and on the work order's page, makes work that has no technician your own. It is for technicians:
+any of the organization's for work without a team, the team's own members for work of a team. Someone who took it before
+you is not displaced; you are told that it has a technician. A missing or expired qualification is named, or refused
+where the work policy blocks it. You can read such work and leave a note on it before you take it. To give work back, ask
+a planner.
 
 ### Creating work
 

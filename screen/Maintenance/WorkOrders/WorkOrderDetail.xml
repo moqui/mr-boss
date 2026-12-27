@@ -13,8 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Maintenance › Work orders › WorkOrderDetail (design-maintenance §3 WorkOrderDetail; style-guide §3.3 Detail; impl-maintenance P3):
-    one work order the user may read (check#Record: a broad reader of its service organization, or the technician it is assigned to;
-    else "not available"). The record header: its id and name, the equipment or facility, the organization, kind, type, priority and
+    one work order the user may read (check#Record: a broad reader of its service organization, or the technician it is assigned to
+    or who may take it; else "not available"). Take makes work without a technician the user's own (take#MaintenanceWorkOrder). The record header: its id and name, the equipment or facility, the organization, kind, type, priority and
     team, the planned window and due, and its status; the primary action by status (Approve, Start, Resume, Complete, Close), the
     Lifecycle dialog with every action open from the status, each allowed or with why not (the user's authority, a running timer,
     the threshold), and its input (a hold or cancel reason; for Complete the outcome, the equipment's state after the work, the
@@ -47,6 +47,16 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <transition-include name="lifecycleAction" location="component://mr-boss/template/MaintenanceWorkOrderParts.xml"/>
+    <!-- hemp: mr-boss:outline/MaintenanceOrder#eq4tk -->
+    <transition name="takeWorkOrder" method="post">
+        <actions>
+            <service-call name="ironstone.maintenance.WorkOrderServices.take#WorkOrder" out-map="taken"
+                    in-map="{workEffortId:workEffortId, expectedRevision:expectedRevision}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${taken.message}</message></if>
+        </actions>
+        <default-response url="."><parameter name="workEffortId"/></default-response>
+        <error-response url="."><parameter name="workEffortId"/></error-response>
+    </transition>
     <!-- P19: the planned window as a calendar file, and a video call about the work order (Mantle checks the work and the authority) -->
     <!-- hemp: mr-boss:outline/MaintenanceOrder#eqgcf -->
     <transition name="calendarFile" method="get" read-only="true">
@@ -122,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box type="warning">
                     <box-header title="Not available"/>
                     <box-body>
-                        <label text="Work order ${workEffortId} is not available: it does not exist, it is not one of your organizations', or it is not assigned to you."
+                        <label text="Work order ${workEffortId} is not available: it does not exist, it is not one of your organizations', or it is another technician's."
                                 type="p"/>
                         <link url="${sharedLinks['WorkOrders/Find']}" text="Back to the work orders" link-type="anchor"/>
                     </box-body>
@@ -159,6 +169,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
                         <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
+                            <link url="takeWorkOrder" text="Take" icon="sym_o_person_add" link-type="hidden-form"
+                                    btn-type="${primaryAction ? 'default' : 'primary'}" condition="workOrderDetail?.canTake"
+                                    parameter-map="{workEffortId:workEffortId, expectedRevision:workOrder.revision}"/>
                             <section name="PrimaryAction" condition="primaryAction">
                                 <widgets>
                                     <container-dialog id="PrimaryLifecycle" button-text="${primaryAction.label}" type="primary"

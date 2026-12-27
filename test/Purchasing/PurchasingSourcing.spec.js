@@ -127,13 +127,15 @@ feature("Home counts RFQs due, quotes expiring and quotes to compare; Today list
             asUser(user, () =>
                 Array.from(invoke(B + "get#TodayItems", {userId: ec.user.userId}).items || []).map(item => item.requestId)
             )
-        return {home, buyer: today(users.buyer), reader: today(users.read)}
+        const compare = asUser(users.buyer, () => invoke(B + "find#QuoteRequests", {view: "compare", pageSize: 100})).rfqRows
+        return {home, buyer: today(users.buyer), reader: today(users.read), compare}
     },
-    then({home, buyer, reader}) {
+    then({home, buyer, reader, compare}) {
         home.quoteDueCount >= 1
         home.quoteExpiringCount >= 1
         // P15: the RFQ with Ziddleman's proposed quote is one to compare
-        home.quoteCompareCount >= 1
+        home.quoteCompareCount == compare.length
+        compare.some(row => row.requestId == state.requestId)
         buyer.includes(state.requestId)
         reader.length == 0
     }

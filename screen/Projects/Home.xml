@@ -138,6 +138,9 @@ along with this software (see the LICENSE.md file). If not, see
             reviewList = Array.from(home.reviewList || [])
             const me = ec.user.userAccount?.partyId || ''
             dueWeekLink = '../WorkItems?list=week&assigneePartyId=' + encodeURIComponent(me)
+            // the milestones counted: due today and in the thirteen days after, of the open projects they manage
+            const dueDay = (offset) => ec.l10n.format(ec.user.getPeriodRange('day', offset, ec.user.nowTimestamp)[0], 'yyyy-MM-dd')
+            milestonesLink = '../Projects/Roadmap?kind=milestone&managed=Y&due_from=' + dueDay('0') + '&due_thru=' + dueDay('13')
             overdueLink = '../WorkItems?list=overdue&assigneePartyId=' + encodeURIComponent(me)
             projectDetailPath = sri.buildUrl('../Projects/ProjectDetail').path
             workItemList = Array.from(home.workItemList || [])
@@ -359,7 +362,7 @@ along with this software (see the LICENSE.md file). If not, see
             <number-card title="Allocation requests" value="${allocationsText}" icon="sym_o_event_available" link="../Resources/Allocations?list=requested" condition="allocationsShown"/>
             <number-card title="Unbilled" value="${unbilledText}" icon="sym_o_request_quote" link="../Billing/Unbilled" condition="unbilledShown"/>
             <number-card title="At risk" value="${atRiskText}" icon="sym_o_warning" link="../Projects?list=atRisk" condition="isManager"/>
-            <number-card title="Milestones" value="${milestonesText}" icon="sym_o_flag_circle" link="../Projects/Roadmap" condition="isManager"/>
+            <number-card title="Milestones" value="${milestonesText}" icon="sym_o_flag_circle" link="${milestonesLink}" condition="isManager"/>
         </dashboard>
 
         <container-row>

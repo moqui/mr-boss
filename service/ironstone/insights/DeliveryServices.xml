@@ -147,8 +147,9 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The Insights today-source (Insights.xml shell-providers; get#UserTodayItems calls it): the user's own
             report failures to act on, never a KPI reading: the schedules they own whose last run failed or was incomplete,
             and those paused until they resume them after a transfer, each opening the schedule. Read through the report
-            engine as the user, whose own grant of its operations decides. A user without Insights, or another user's Today,
-            gets none.</description>
+            engine as the user, whose own grant of its operations decides. A user without Insights or that grant, or another
+            user's Today, gets none; schedules or runs that could not be read fail the call, so that Today names the
+            source.</description>
         <in-parameters>
             <parameter name="userId"/>
             <parameter name="partyId"/>

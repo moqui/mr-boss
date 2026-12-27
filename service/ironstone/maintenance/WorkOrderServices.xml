@@ -18,9 +18,9 @@ along with this software (see the LICENSE.md file). If not, see
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
     <service verb="find" noun="WorkOrderRows" allow-remote="false" read-only="true">
         <description>WorkOrders' rows: Mantle's find#MaintenanceWorkOrders with a saved find applied (savedFind: mine, team (the
-            user's first team), unassigned, overdue, blocked, preventive) and each row's state color, calendar title, assignee text
+            user's first team), unassigned, high (priority), overdue, blocked, preventive) and each row's state color, calendar title, assignee text
             and priority text for the list, board and calendar. The user's maintenance scope decides what is found; a technician with
-            the assigned view finds their own.</description>
+            the assigned view finds their own and what they may take (canTake).</description>
         <in-parameters>
             <parameter name="savedFind"/>
             <parameter name="text"/>
@@ -58,6 +58,25 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="workOrderListPageMaxIndex" from="answer.workOrderListPageMaxIndex"/>
             <set field="workOrderListPageRangeLow" from="answer.workOrderListPageRangeLow"/>
             <set field="workOrderListPageRangeHigh" from="answer.workOrderListPageRangeHigh"/>
+        </actions>
+    </service>
+    <service verb="take" noun="WorkOrder" allow-remote="false">
+        <description>Makes a work order that has no technician the user's own, from the list or its page: for who has
+            Maintenance, Mantle's take#MaintenanceWorkOrder, which has the rule. Adds a warning for a qualification the user
+            lacks, and answers what to tell them.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="expectedRevision"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="workEffortId"/>
+            <parameter name="revision" type="Integer"/>
+            <parameter name="message"/>
+        </out-parameters>
+        <actions>
+            <set field="answer" from="ec.resource.script('component://mr-boss/service/ironstone/maintenance/WorkOrders.js').execute('take', context)"/>
+            <set field="revision" from="answer.revision"/>
+            <set field="message" from="answer.message"/>
         </actions>
     </service>
 </services>

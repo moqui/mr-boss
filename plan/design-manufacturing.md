@@ -184,7 +184,7 @@ screen, and where it was built at another path; a `later` row waits for its item
 
 **Actions.** New work order opens NewWorkOrder; shortages open Components or SupplyPlanning with the same organization, plant and as-of date. Counts include only authorized records; missing projection is “Unavailable” with source age, never zero shortage. Kpis are dashboard widget providers (crosscut §3.17) over the report services; WIP value shows only with Accounting's financial reader capability.
 
-Built (impl-manufacturing P16): the Kpis are `get#ProductionDashboard`'s completed, on-time completion, OEE, utilization (booked over available hours, as Capacity), scrap rate and WIP value (financial read only), at the selected plant this month, each opening its report with the same filters.
+Built (impl-manufacturing P16): the Kpis are `get#ProductionDashboard`'s completed, on-time completion, OEE, utilization (booked over available hours, as Capacity), scrap rate and WIP value (financial read only), at the selected plant this month, each opening its report with the same filters; utilization opens Planning › Capacity, which has it by work center for the same days, and is no link for a user who may not open Planning.
 
 **Navigation.** Today contributes assigned overdue operations, blocked quality gates and planner exceptions; it does not create a second notification inbox.
 

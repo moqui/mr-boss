@@ -67,7 +67,7 @@ feature("WorkOrderDetail shows the technician their assigned work order and thei
 })
 
 feature(
-    "WorkOrders lists the planner's open work with its saved finds; Retail's planner and an unassigned technician find none of it",
+    "WorkOrders lists the planner's open work with its saved finds; a technician finds their own and what they may take, Retail's planner none of it",
     {
         when() {
             const rendered = asUser(users.planner, () => page("WorkOrders/Find", {}))
@@ -81,12 +81,19 @@ feature(
                 rendered,
                 unassigned: rows(users.planner, {savedFind: "unassigned"}),
                 overdue: rows(users.planner, {savedFind: "overdue"}),
+                high: asUser(users.planner, () =>
+                    invoke("ironstone.maintenance.WorkOrderServices.find#WorkOrderRows", {savedFind: "high", pageNoLimit: "true"})
+                ),
+                home: asUser(users.planner, () =>
+                    system(() => invoke("mantle.work.MaintenanceReportServices.get#MaintenanceHome", {}))
+                ).counters,
+                toTake: rows(users.tech, {savedFind: "unassigned"}),
                 retail: rows(users.retailPlanner, {statusId: "all"}),
                 tech: rows(users.tech, {}),
                 team: rows(users.tech2, {savedFind: "mine"})
             }
         },
-        then({rendered, unassigned, overdue, retail, tech, team}) {
+        then({rendered, unassigned, overdue, high, home, toTake, retail, tech, team}) {
             rendered.errors.length == 0
             rendered.output.includes("Air handler coil leak")
             rendered.output.includes("Room 201 projector bracket loose")
@@ -100,6 +107,14 @@ feature(
             unassigned.includes(ids.waitingOrderId) && unassigned.includes(ids.roomOrderId)
             !unassigned.includes(ids.inProgressOrderId)
             overdue.includes(ids.overdueOrderId)
+            // Home's counts open the same rows
+            high.workOrderListCount == home.highPriorityCount && home.highPriorityCount > 0
+            high.workOrderList.every(row => row.highPriority)
+            unassigned.length == home.unassignedCount
+            // one who may only plan is offered nothing to take
+            !rendered.output.includes("takeWorkOrder")
+            toTake.includes(ids.waitingOrderId) && toTake.includes(ids.roomOrderId)
+            !toTake.includes(ids.inProgressOrderId)
             retail.length == 0
             tech.includes(ids.inProgressOrderId) && tech.includes(ids.overdueOrderId)
             !tech.includes(ids.plannedOrderId)
@@ -107,6 +122,50 @@ feature(
         }
     }
 )
+
+feature("A technician takes work nobody has from the list and from its page; one who only reads is not offered it", {
+    when() {
+        const listed = asUser(users.tech, () => page("WorkOrders/Find", {savedFind: "unassigned"}))
+        const buttons = listed.output.split("<m-form").filter(form => form.includes('/takeWorkOrder"'))
+        const header = asUser(users.tech, () => page("WorkOrders/WorkOrderDetail", {workEffortId: ids.roomOrderId}))
+        const mayTake = user =>
+            asUser(user, () =>
+                system(() => invoke("mantle.work.MaintenanceServices.get#MaintenanceWorkOrder", {workEffortId: ids.roomOrderId}))
+            ).canTake
+        const readers = [users.reader, users.supervisor].map(mayTake)
+        const reader = asUser(users.reader, () =>
+            refusal("ironstone.maintenance.WorkOrderServices.take#WorkOrder", {workEffortId: ids.roomOrderId})
+        )
+        const post = (user, screenPath) =>
+            asUser(user, () => page(screenPath + "/takeWorkOrder", {workEffortId: ids.roomOrderId, savedFind: "unassigned"}))
+        const taken = post(users.tech2, "WorkOrders/Find")
+        const second = post(users.tech, "WorkOrders/Find")
+        const mine = asUser(users.tech2, () =>
+            Array.from(
+                invoke("ironstone.maintenance.WorkOrderServices.find#WorkOrderRows", {savedFind: "mine"}).workOrderList
+            ).map(row => row.workEffortId)
+        )
+        const told = asUser(users.tech2, () =>
+            invoke("ironstone.maintenance.WorkOrderServices.take#WorkOrder", {workEffortId: ids.waitingOrderId})
+        ).message
+        return {listed, buttons, header, readers, reader, taken, second, mine, told}
+    },
+    then({listed, buttons, header, readers, reader, taken, second, mine, told}) {
+        listed.errors.length == 0
+        listed.output.includes("takeWorkOrder")
+        // the list stays as it was asked for: the button does not send the row's own organization, place or status as filters
+        buttons.length > 0
+        buttons.every(form => !/name="(organizationPartyId|facilityId|statusId)" value="[^"]/.test(form))
+        header.errors.length == 0
+        header.output.includes("takeWorkOrder")
+        readers == [false, false]
+        reader.includes("PERMISSION_DENIED")
+        taken.errors.length == 0
+        second.errors.join().includes("has a technician now")
+        mine.includes(ids.roomOrderId)
+        told == "Work order " + ids.waitingOrderId + " is yours"
+    }
+})
 
 feature(
     "Commons treats a work order as no task: its task check and Today's Mark done refuse it, and Maintenance's Today lists it",

@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen-outline title="Work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>The page of one work order and what is done with it as a whole, for those who may read all
-        maintenance work, and for the technician it is assigned to. Its tabs are in outlines of their own.</description>
+        maintenance work, and for the technician it is assigned to or who may take it. Its tabs are in outlines of their own.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Instructions.xml"/>
     <link type="code" file="template/MaintenanceWorkOrderParts.xml"/>
@@ -31,6 +31,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd" pin="4b5f0ae0"/>
             <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd" pin="0c1a1ed0"/>
             <link type="designs" ref="mr-mantle:story/MaintainAssets#alzyt" pin="cc5af6de"/>
+        </element>
+        <element id="eq4tk" kind="button" label="Take">
+            <response>work that has no technician becomes that of the technician who takes it, with a warning when a
+                certificate it needs is missing</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm" pin="90fa6709"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#takeWorkOrder:post"/>
         </element>
         <element id="e0ut4" kind="button" label="Hold, Cancel">
             <interaction>a reason</interaction>

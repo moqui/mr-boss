@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="soy93" title="Employees">
         <element id="eq6dp" kind="form" label="Find">
             <interaction>by name, employer, manager and as of a day; human resources also find employments that
-                ended</interaction>
+                ended, and who joined or left in the last 30 days</interaction>
             <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/List.xml#FindEmployees"/>
         </element>

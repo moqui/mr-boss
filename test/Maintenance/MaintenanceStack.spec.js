@@ -192,6 +192,15 @@ feature("Assist's Log as note and Send as message file the answer on the work or
                 record
             )
         )
+        // who may read a record may note it: a reader, and a technician on work nobody has, which is theirs to take
+        const readerNoted = post(users.reader, "LogNote/logNote", Object.assign({noteText: "Seen on the round"}, record))
+        const freeNoted = post(users.tech2, "LogNote/logNote", {
+            entityName: WORK,
+            recordId: ids.roomOrderId,
+            noteText: "Which ladder reaches it?"
+        })
+        // but not work another technician has
+        const othersNoted = post(users.tech2, "LogNote/logNote", Object.assign({noteText: "Not mine"}, record))
         // Retail's planner may not note Services' work order
         const otherNoted = post(users.retailPlanner, "LogNote/logNote", Object.assign({noteText: "Not theirs"}, record))
         // nor file a message on it by the form's hidden fields; nor maint.tech2 on work not assigned to them (review R2)
@@ -212,18 +221,21 @@ feature("Assist's Log as note and Send as message file the answer on the work or
             )
         const otherSent = forged(users.retailPlanner)
         const unassignedSent = forged(users.tech2)
-        return {noteForm, messageForm, noted, sent, otherNoted, otherSent, unassignedSent, added: linked() - before}
+        const refused = {otherNoted, othersNoted, otherSent, unassignedSent}
+        return {noteForm, messageForm, noted, sent, readerNoted, freeNoted, refused, added: linked() - before}
     },
-    then({noteForm, messageForm, noted, sent, otherNoted, otherSent, unassignedSent, added}) {
+    then({noteForm, messageForm, noted, sent, readerNoted, freeNoted, refused, added}) {
         noteForm.errors.length == 0
         noteForm.output.includes("Log the note")
         messageForm.errors.length == 0
         messageForm.output.includes("Work order " + ids.inProgressOrderId + ": Air handler coil leak")
         noted.length == 0
         sent.length == 0
-        otherNoted.join(" ").includes("not available")
-        otherSent.join(" ").includes("not available")
-        unassignedSent.join(" ").includes("not assigned") || unassignedSent.join(" ").includes("not available")
-        added == 2
+        readerNoted == [] && freeNoted == []
+        refused.otherNoted.join(" ").includes("not available")
+        refused.othersNoted.join(" ").includes("not assigned to you")
+        refused.otherSent.join(" ").includes("not available")
+        refused.unassignedSent.join(" ").includes("not assigned to you")
+        added == 3
     }
 })

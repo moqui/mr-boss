@@ -9,8 +9,8 @@ procedures give the work its checklist. Each person sees only what their role an
 - **Requesters** report a problem from Report a problem in the + menu and follow it in Commons' Requests. They do not
   open Maintenance itself; every Maintenance role may also report.
 - **Readers** see the work orders, equipment, facilities and reports of their organizations, without costs.
-- **Technicians** see the work orders assigned to them, work their steps, record time, issue parts and complete the
-  work.
+- **Technicians** see the work orders assigned to them, take work nobody has, work their steps, record time, issue parts
+  and complete the work.
 - **Planners** create work orders, triage requests, assign and schedule, plan parts, ask Purchasing for what the work
   needs and make preventive work from due plans.
 - **Supervisors** approve work over the approval threshold, hold and resume approved work, waive steps that allow it,

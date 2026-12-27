@@ -650,7 +650,8 @@ along with this software (see the LICENSE.md file). If not, see
             rootWorkEffortId; the sprints too when kind is sprint or, in a project, all), by list (upcoming: open, the default;
             overdue: open and due before today; awaiting: a milestone whose gate's approval waits; completed: Complete or Closed;
             all), kind (all, milestone, release, sprint) and
-            text in the name or id; due period (dueFrom, dueThru exclusive). Sorted by project, then due date (none last); up to
+            text in the name or id; due period (dueFrom, dueThru exclusive); with managed, of the open projects the user manages
+            (every open one for who sees all), as Home's Milestones counts them. Sorted by project, then due date (none last); up to
             500, decorated (decorate#PlanItemRows), with the count of each list.</description>
         <in-parameters>
             <parameter name="list" default-value="upcoming"/>
@@ -659,6 +660,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="text"/>
             <parameter name="dueFrom" type="Timestamp"/>
             <parameter name="dueThru" type="Timestamp"/>
+            <parameter name="managed" type="Boolean"/>
         </in-parameters>
         <out-parameters>
             <parameter name="list"/>
@@ -682,6 +684,13 @@ along with this software (see the LICENSE.md file). If not, see
                 projectIds = [rootWorkEffortId]
             } else if (!vis.allProjects) {
                 projectIds = Array.from(vis.visibleProjectIds || [])
+                if (!projectIds.length) return
+            }
+            if (managed && !rootWorkEffortId) {
+                let projects = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', 'WetProject')
+                        .condition('statusId', 'not-in', ['WeComplete', 'WeClosed', 'WeCancelled'])
+                if (!vis.allProjects) projects = projects.condition('workEffortId', 'in', Array.from(vis.managedProjectIds || []).concat('_NA_'))
+                projectIds = Array.from(projects.selectField('workEffortId').limit(1000).list()).map((row) => row.workEffortId)
                 if (!projectIds.length) return
             }
             const types = rootWorkEffortId ? ['WetMilestone', 'WetRelease', 'WetSprint'] : ['WetMilestone', 'WetRelease']

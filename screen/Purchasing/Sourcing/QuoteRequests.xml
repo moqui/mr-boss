@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- QuoteRequests (design-purchasing §5 QuoteRequests; style-guide §3.2 List; impl-purchasing P11): QuoteRequestFind and
     QuoteRequestList over ironstone.purchasing.SourcingServices.find#QuoteRequests (the RFQs of the user's organizations by
-    view: Open, Drafts, Responses due, Changed since sent, Closed, All; each with its response date, revision, items and its
+    view: Open, Drafts, Responses due, Quotes to compare, Changed since sent, Closed, All; each with its response date, revision, items and its
     suppliers invited and answered), with saved finds; NewQuoteRequest (New RFQ: mantle.order.SourcingServices
     create#QuoteRequest, for a buyer; it opens the draft in QuoteRequestDetail to add its items and invite suppliers). -->
 <!-- hemp: mr-boss:outline/QuoteRequests -->
@@ -57,7 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="viewLabel" from="found?.viewLabel || 'Open'"/>
         <set field="can" from="purchasing.capabilities"/>
         <set field="newRfq" from="{organizationPartyId:purchasing.activeOrganizationPartyId || purchasing.organizationPartyIds[0] || ''}"/>
-        <set field="viewLinks" from="[['', 'Open'], ['draft', 'Drafts'], ['due', 'Responses due'], ['changed', 'Changed since sent'],
+        <set field="viewLinks" from="[['', 'Open'], ['draft', 'Drafts'], ['due', 'Responses due'], ['compare', 'Quotes to compare'],
+                ['changed', 'Changed since sent'],
                 ['closed', 'Closed'], ['all', 'All']].map(([key, label]) =&gt; ({key, label: ec.l10n.localize(label), current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || statusId || organizationPartyId || vendorPartyId || text)"/>
         <set field="emptyText" from="filtered ? 'No RFQ matches these filters.' : can.buy
