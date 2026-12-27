@@ -598,7 +598,7 @@ along with this software (see the LICENSE.md file). If not, see
             WikiPage when search is available, else the page paths; never a page the user may not view), in one space or
             all; scope knowledge leaves every notes space out, notes keeps only the user's own notes. Knowledge's search
             also finds pages by meaning where the install has an embedding model (search#WikiPages' hybrid retrieval;
-            usedMeaning), else by the words (mr-moqui plans/Big-Reviews1.md B-11).</description>
+            usedMeaning), else by the words (mr-moqui plans/archive/Big-Reviews1.md B-11).</description>
         <in-parameters>
             <parameter name="text"/>
             <parameter name="wikiSpaceId"/>

@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
     <!-- the plant display (BOSS_MANUFACTURING_DISPLAY, design-manufacturing §1.1: "Read one plant's WallDisplay and nothing else";
-        mr-moqui plans/Big-Reviews1.md, Joins): the wall display's screen alone, view only, which its read inherits, and
+        mr-moqui plans/archive/Big-Reviews1.md, Joins): the wall display's screen alone, view only, which its read inherits, and
         PRODUCTION_VIEW, which Mantle's get#ShopFloorQueue asks with the user's organizations; the root and every other screen
         stay the Manufacturing groups' (screen/Manufacturing/WallDisplay.xml). -->
     <artifactGroups artifactGroupId="BOSS_MFG_WALL_DISPLAY" description="Manufacturing: the plant display's wall display alone">

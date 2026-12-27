@@ -103,7 +103,7 @@ function run(p) {
     return out
 }
 // The engine's first frame as the rows show it, for a chart (an MCP client's ui://moqui/report-chart; mr-moqui
-// plans/Big-Reviews1.md B-10): the rows' buckets and measures, a text bucket by its label, the engine's flags of a bucket left
+// plans/archive/Big-Reviews1.md B-10): the rows' buckets and measures, a text bucket by its label, the engine's flags of a bucket left
 // out, the empty rest skipped and at most the rows' 500, so the frame says nothing the rows do not.
 function chartFrames(answer) {
     const frame = Array.from(answer?.frames || [])[0]
