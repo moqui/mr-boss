@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- hemp: mr-boss:outline/AccountingHome#ecz3c -->
         <form-single name="CreateDraft" transition="create" map="context">
             <field name="organizationPartyId">
-                <default-field title="Organization">
+                <default-field title="Organization" required="true">
                     <drop-down allow-empty="true">
                         <dynamic-options transition="choices"
                                 server-search="true"

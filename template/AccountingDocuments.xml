@@ -226,7 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="organizationPartyId">
-                        <default-field title="Organization">
+                        <default-field title="Organization" required="true">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices"
                                         server-search="true"
@@ -237,7 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="otherPartyId">
-                        <default-field title="${counterpartyTitle}">
+                        <default-field title="${counterpartyTitle}" required="true">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices"
                                         server-search="true"
