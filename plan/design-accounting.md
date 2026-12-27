@@ -159,7 +159,8 @@ screens are reached from the listed entry screens; §2 enumerates them all.
 - Tax — `TaxAuthorities`, `TaxRates`, `TaxStatements`; later `ElectronicInvoices`.
 - Budgets — `Budgets`, `BudgetControls`; the Budget variance entry opens `BudgetVariance` in Reports.
 - Reports — `Reports` with the named report screens of §13.
-- Approvals — `Approvals`, the Commons Notifications mount filtered by Accounting's approval topics.
+- Approvals — `Approvals`, the Commons Notifications mount filtered by Accounting's approval topics. An invoice's own is
+  `InvoiceApproval`; an Un-approve asks the approvers again, and the page says when nobody may approve (Dec 26, 2026).
 - Settings — `Settings`, `Setup`, `AccountingPreferences`, `PostingDefaults`, `PaymentTerms`,
   `Currencies`, `PaymentMethods`, `CollectionPolicies`, `DocumentSettings`,
   `MatchPolicies`, `CostingPolicies`; `CostingPolicies` is built (impl-manufacturing P15).

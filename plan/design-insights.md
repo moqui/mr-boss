@@ -828,6 +828,12 @@ New map input is `{definitionId, title, description, organizationPartyId, userGr
 - **ProcessStory** mounts Commons Knowledge (and its terminal twin) under `Insights/Flows/ProcessStory`, with the way back to the map and step above it. Nothing below the mount is served unless the viewer's own grants open Commons Knowledge, since the Insights root's grant would otherwise cover Knowledge's transitions.
 - **Grants.** No screen grant: every Insights user opens Business flows and each service checks `INSIGHTS_VIEW` or `INSIGHTS_FLOW_EDIT`. The flow editor's group holds no engine authoring operation: its grant is on FlowMapServices' six writing operations (`BOSS_INS_REPORT_FLOW`, an inheritable ALWAYS), so the engine's save, restore and delete are reached only below them, after their checks, and a flow editor saves no playlist, search or dashboard (the P9 review).
 
+### As built (Dev-HEMP H36 and H40, Dec 26, 2026)
+
+- **The lanes** of FlowMap and FlowMapEditor are the framework's `view-lanes` over the map's steps, in place of the XML columns and of a node graph (§17 Q1). The steps have one order over the whole map; an alternate flow is dotted. The editor has Steps, Lanes, and Name and sharing, in that order; print and the terminal show the list.
+- **Arrows.** `store#MapStep` takes a place and an arrow, each with the version read (`expectedVersion`). A step may say that it is an end (`ends`), and an arrow may carry a condition (`conditions`). A map stores no style or name of an arrow.
+- **NewFromStory.** Find a process story, look at it, make a map of it: `find#ProcessStories`, `get#ProcessStory` and `create#MapFromStory`, over the framework's `org.moqui.hemp.StoryServices` and its permission `HEMP_STORY_VIEW`. A lane is a first actor, a step an activity. A story over the limits of a map (12 lanes, 100 steps) is refused with its counts. The body records the story in `sourceStory`; the map is a copy from then on. The business components' stories are listed first.
+
 ## 10. Shared screen contexts
 
 All mounts use crosscut §1.1: the server resolves shared capabilities from permissions and record scope; appRoot supplies navigation only. Report return context contains permitted definition/metric IDs, filters and range, never frames, recipient artifacts or client-supplied authority. The default Insights action set is read-only. A user who needs an operational action follows the authorized owning-app route, preserving source identity and filters.

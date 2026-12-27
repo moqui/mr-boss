@@ -143,7 +143,6 @@ names shown to users replaced by words.
 - **Sales order approval settings.** The seller's every-order approval and the auto-approval of accepted net-terms
   quotes (Mantle SalesApprovals.js) have no fields on Sales › Settings › Defaults (impl-sales P11); small to add.
 - **Purchase approvals across currencies.** A band step fits only orders in its currency; converting is not built.
-- **Quick create's More options** does not carry what was typed into the full form (no target takes it yet).
 - **Insights field classes.** The cost-free dataset is guarded from widening; per-field classes (design-insights §17)
   remain the general answer.
 - **Return policy settings** with no screen: a policy's own exception approver group and self-approval.
