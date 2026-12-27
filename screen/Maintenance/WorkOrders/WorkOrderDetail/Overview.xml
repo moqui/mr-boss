@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="projectWorkEffortId">
+                                <field name="projectWorkEffortId" co-edit="false">
                                     <default-field title="Project" tooltip="Charges the repair's parts and labor to a project">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0"

@@ -10,7 +10,8 @@ feature("a form filled in together is of a watched record whose key and page are
         count > 20
         faults.join("\n") == ""
         // the choices of these are the user's own calendars and projects, so another's choice is none of theirs
-        ["EventDetails.calendarId", "RequestHeader.rootWorkEffortId", "ClaimHeader.workEffortId"].filter(field => !left.includes(field)).join() == ""
+        ["EventDetails.calendarId", "RequestHeader.rootWorkEffortId", "ClaimHeader.workEffortId", "WorkHeaderEdit.projectWorkEffortId"]
+            .filter(field => !left.includes(field)).join() == ""
     }
 })
 
@@ -28,15 +29,18 @@ feature("a form that nobody could share is found", {
             cached: faults("mantle.product.store.ProductStore", '<field name="productStoreId"/>'),
             keyless: faults("mantle.request.Request", '<field name="description"/>'),
             otherKey: faults("mantle.request.Request", '<field name="requestId" from="parentRequestId"/>'),
-            pageless: faults("mantle.request.Request", key, "")
+            pageless: faults("mantle.request.Request", key, ""),
+            hidden: faults("mantle.request.Request", key, about.replace("/>", ' viewers="false"/>'))
         }
     },
-    then({sound, byParameter, none, cached, keyless, otherKey, pageless}) {
+    then({sound, byParameter, none, cached, keyless, otherKey, pageless, hidden}) {
         sound.length == 0 && byParameter.length == 0
         none.join() == "there is no entity mantle.request.NoSuch"
         cached.length == 1 && cached[0].includes("is not watched")
         keyless.length == 1 && keyless[0].includes("requestId")
         otherKey.length == 1 && otherKey[0].includes("requestId")
         pageless.length == 1 && pageless[0].includes("names no record")
+        // who has a job offer open is shown to nobody, so a form of its page is not offered either
+        hidden.length == 1 && hidden[0].includes("names no record")
     }
 })
