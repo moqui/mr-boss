@@ -295,10 +295,18 @@ feature("a Marketing consent editor may change a contact's consent but not expor
         return as("marketing.audience", () => ({
             state: sys(() => call("ironstone.comms.ConsentServices.get#ContactConsent", { partyId: "BOSS_MKT_CON_MAYA" })),
             exported: sys(() => errorOf("ironstone.comms.ConsentServices.export#ConsentHistory", { partyId: "BOSS_MKT_CON_MAYA" })),
+            recorded: sys(() => call("ironstone.comms.ConsentServices.record#Consent", { partyId: "BOSS_MKT_CON_MAYA", purposeEnumId: "PcpMarketingEmail",
+                statusId: "PconWithdrawn", organizationPartyId: "ORG_ZIZI_RETAIL", evidenceText: "Asked by phone" })),
+            after: sys(() => call("ironstone.comms.ConsentServices.get#ContactConsent", { partyId: "BOSS_MKT_CON_MAYA" })),
         }))
     },
-    then({ state, exported }) {
+    then({ state, exported, recorded, after }) {
         state.found == true && state.canEdit == true && state.canExport == false
+        // recording one asks for the organization it is for, which the form offers
+        state.organizationOptions.some((option) => option.key === "ORG_ZIZI_RETAIL")
+        // and what they recorded shows with that organization, when they have several
+        recorded.partyConsentId != null && state.organizationOptions.length > 1
+        after.addressList.some((address) => /Marketing Email: Withdrawn · Biziwork Retail/.test(address.consentText))
         String(exported).includes("Only contact admins export")
     },
 })

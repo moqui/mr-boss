@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.comms.ConsentServices.record#Consent" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Consent recorded</message></if>
         </actions>
-        <default-response url="."/>
+        <default-response url="."><parameter name="tab"/></default-response>
     </transition>
     <transition name="consentListSet" method="post">
         <actions>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{partyId:partyId, contactListId:contactListId, subscribe:(subscribe === 'Y'), contactMechId:(contactMechId || null), evidenceText:evidenceText}"/>
             <if condition="!ec.message.hasError()"><message type="success">${subscribe === 'Y' ? 'Subscribed' : 'Unsubscribed'}${setOut.changed ? '' : ' (no change)'}</message></if>
         </actions>
-        <default-response url="."/>
+        <default-response url="."><parameter name="tab"/></default-response>
     </transition>
     <!-- the contact's whole history as CSV, for a data request -->
     <transition name="consentHistoryExport" method="post">
@@ -90,8 +90,10 @@ along with this software (see the LICENSE.md file). If not, see
                             .map((address) => ({key: address.contactMechId, text: address.addressText}))
                     consPurposeOptions = Array.from(cons.purposeOptions || [])
                     consSourceOptions = Array.from(cons.sourceOptions || [])
-                    // impl-marketing P3: the organizations a Marketing consent editor records for (the including screen's, if any)
-                    consOrgOptions = Array.from(ec.context.consentOrgOptions || [])
+                    // impl-marketing P3: the organizations a Marketing consent editor records for, none for a contact admin
+                    consOrgOptions = Array.from(cons.organizationOptions || [])
+                    // the contact record's tab this is on, which the answer of a form shows again; none on Comms' own page
+                    consTab = ec.context.tab || null
                     consStatusOptions = [{key: 'PconGranted', text: ec.l10n.localize('Granted')}, {key: 'PconWithdrawn', text: ec.l10n.localize('Withdrawn')}]
                 ]]></script>
             </actions>
@@ -114,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="A grant or withdrawal with what shows it: the form and its wording, the email or call it came in, the file it was imported from." style="m-muted"/>
                                 <form-single name="ConsentRecordForm" transition="consentRecord" focus-field="purposeEnumId">
                                     <field name="partyId" from="consentPartyId"><default-field><hidden/></default-field></field>
+                                    <field name="tab" from="consTab"><default-field><hidden/></default-field></field>
                                     <field name="purposeEnumId"><default-field title="Purpose">
                                         <drop-down no-current-selected-key="PcpMarketingEmail"><list-options list="consPurposeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                                     <field name="statusId"><default-field title="Consent">
@@ -126,8 +129,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="evidenceText"><default-field title="Evidence"><text-area rows="3" cols="60"/></default-field></field>
                                     <field name="comments"><default-field title="Note"><text-line size="60"/></default-field></field>
                                     <field name="organizationPartyId">
-                                        <conditional-field title="For" condition="consOrgOptions.length">
-                                            <drop-down><list-options list="consOrgOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                                        <conditional-field title="For" condition="consOrgOptions.length" required="true">
+                                            <drop-down required-manual-select="true"><list-options list="consOrgOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
                                         <default-field><hidden/></default-field></field>
                                     <field name="submitButton"><default-field title="Record"><submit/></default-field></field>
                                     <field-layout>
@@ -156,7 +159,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="ConsentAddressDialog" button-text="Change" icon="sym_o_edit" width="560" title="Consent for ${addressText}">
                                         <form-single name="ConsentAddressForm" transition="consentRecord">
                                             <field name="partyId" from="consentPartyId"><default-field><hidden/></default-field></field>
+                                            <field name="tab" from="consTab"><default-field><hidden/></default-field></field>
                                             <field name="contactMechId"><default-field><hidden/></default-field></field>
+                                            <field name="organizationPartyId">
+                                                <conditional-field title="For" condition="consOrgOptions.length" required="true">
+                                                    <drop-down required-manual-select="true"><list-options list="consOrgOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                                                <default-field><hidden/></default-field></field>
                                             <field name="purposeEnumId"><default-field title="Purpose">
                                                 <drop-down><list-options list="purposeChoices" key="${key}" text="${text}"/></drop-down></default-field></field>
                                             <field name="statusId" from="allowSolicitation === 'Y' ? 'PconWithdrawn' : 'PconGranted'"><default-field title="Consent">
@@ -187,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="consCanEdit &amp;&amp; consAddListOptions.length">
                                 <form-single name="ConsentListAdd" transition="consentListSet">
                                     <field name="partyId" from="consentPartyId"><default-field><hidden/></default-field></field>
+                                    <field name="tab" from="consTab"><default-field><hidden/></default-field></field>
                                     <field name="subscribe" from="'Y'"><default-field><hidden/></default-field></field>
                                     <field name="contactListId"><default-field title="List">
                                         <drop-down><list-options list="consAddListOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -212,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 condition="canUnsubscribe">
                                             <form-single name="ConsentUnsubscribeForm" transition="consentListSet">
                                                 <field name="partyId" from="consentPartyId"><default-field><hidden/></default-field></field>
+                                                <field name="tab" from="consTab"><default-field><hidden/></default-field></field>
                                                 <field name="contactListId"><default-field><hidden/></default-field></field>
                                                 <field name="subscribe" from="'N'"><default-field><hidden/></default-field></field>
                                                 <field name="evidenceText"><default-field title="Where the request came from"><text-line size="50"/></default-field></field>
@@ -222,6 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 condition="canSubscribe">
                                             <form-single name="ConsentSubscribeForm" transition="consentListSet">
                                                 <field name="partyId" from="consentPartyId"><default-field><hidden/></default-field></field>
+                                                <field name="tab" from="consTab"><default-field><hidden/></default-field></field>
                                                 <field name="contactListId"><default-field><hidden/></default-field></field>
                                                 <field name="subscribe" from="'Y'"><default-field><hidden/></default-field></field>
                                                 <field name="evidenceText"><default-field title="Where the request came from"><text-line size="50"/></default-field></field>
