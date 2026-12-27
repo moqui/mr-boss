@@ -115,9 +115,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="MovePreviewShown" condition="movePreview">
                             <widgets>
                                 <label text="${movePreview.operationName} of ${movePreview.runName}: ${movePreview.fromFacilityName} ${movePreview.fromStartText} to ${movePreview.fromEndText}"
-                                        type="p" style="m-muted"/>
+                                        type="p" style="m-muted" condition="movePreview.fromStartText"/>
+                                <label text="${movePreview.operationName} of ${movePreview.runName}: not scheduled yet" type="p" style="m-muted"
+                                        condition="!movePreview.fromStartText"/>
                                 <label text="Preview: ${movePreview.facilityName} ${movePreview.startText} to ${movePreview.endText}${movePreview.endComputed ? ' (end from its hours)' : ''}"
                                         type="p" style="text-weight-medium" condition="movePreview.endText"/>
+                                <section name="MoveFindingsShown" condition="moveFindings.length"><widgets>
                                 <form-list name="MoveFindings" list="moveFindings" skip-form="true" paginate="false">
                                     <field name="kind">
                                         <default-field title="">
@@ -126,9 +129,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="message"><default-field title="Finding"><display/></default-field></field>
                                 </form-list>
+                                </widgets></section>
                                 <label text="No conflict." type="p" style="text-positive" condition="!moveFindings.length"/>
                                 <section name="ApplyMoveShown" condition="movePreview.canApply || (movePreview.needsOverride &amp;&amp; movePreview.canOverride &amp;&amp; !!manufacturing.capabilities.schedule)"><widgets>
                                     <form-single name="ApplyMove" transition="applyMove" map="moveValues">
+                                        <!-- the work order whose Operations show the preview, for the page that answers -->
+                                        <field name="workEffortId" from="ec.context.get('workEffortId')"><default-field><hidden/></default-field></field>
                                         <field name="moveOperationId"><default-field><hidden/></default-field></field>
                                         <field name="moveFacilityId"><default-field><hidden/></default-field></field>
                                         <field name="moveStart"><default-field><hidden/></default-field></field>
@@ -150,6 +156,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </widgets></section>
                                 <section name="RequestOverrideShown" condition="movePreview.canRequestOverride"><widgets>
                                     <form-single name="RequestOverride" transition="requestOverride" map="moveValues">
+                                        <!-- the work order whose Operations show the preview, for the page that answers -->
+                                        <field name="workEffortId" from="ec.context.get('workEffortId')"><default-field><hidden/></default-field></field>
                                         <field name="moveOperationId"><default-field><hidden/></default-field></field>
                                         <field name="moveFacilityId"><default-field><hidden/></default-field></field>
                                         <field name="moveStart"><default-field><hidden/></default-field></field>
@@ -165,6 +173,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </widgets></section>
                                 <section name="UnscheduleOperationShown" condition="moveUnschedulable"><widgets>
                                     <form-single name="UnscheduleOperation" transition="unscheduleOperation" map="moveValues">
+                                        <!-- the work order whose Operations show the preview, for the page that answers -->
+                                        <field name="workEffortId" from="ec.context.get('workEffortId')"><default-field><hidden/></default-field></field>
                                         <field name="moveOperationId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="expectedRunRevision"><default-field><hidden/></default-field></field>
