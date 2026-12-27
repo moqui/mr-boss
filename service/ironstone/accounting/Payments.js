@@ -205,7 +205,7 @@ function gatewayTransactionsContext(parameters) {
     const records = rows(nativeRows).map(row =>
         Object.assign(row, {
             currencyUomId: row.amountUomId,
-            actionText: gatewayActionTexts[row.action] || row.action || "",
+            actionText: row.action ? ec.l10n.localize(gatewayActionTexts[row.action] || row.action) : "",
             outcomeText: gatewayOutcomeText[row.outcome] || row.outcome || "",
             outcomeColor: gatewayOutcomeColors[row.outcome] || "warning",
             providerName: providerNames[row.paymentGatewayConfigId] || row.paymentGatewayConfigId || "",
