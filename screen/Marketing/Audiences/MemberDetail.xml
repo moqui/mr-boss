@@ -150,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="reasonCode"><default-field title="Reason"><display/></default-field></field>
-                            <field name="askText"><default-field title="Confirmation"><display text="${askText}${askUntilText ? ', until ' + askUntilText : ''}"/></default-field></field>
+                            <field name="askText"><default-field title="Confirmation"><display text="${askUntilText ? ec.resource.expand('${askText}, until ${until}', '', {askText, until: askUntilText}) : askText}"/></default-field></field>
                             <field name="sourceText"><default-field title="Evidence source"><display/></default-field></field>
                             <field name="evidenceDateText"><default-field title="Evidence of"><display/></default-field></field>
                             <field name="evidenceText"><default-field title="Evidence"><display/></default-field></field>

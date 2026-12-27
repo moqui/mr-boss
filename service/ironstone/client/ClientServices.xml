@@ -466,7 +466,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (const file of files) {
                 const name = String(file.getName ? file.getName() : (file.name || 'file')).split(/[\\/]/).pop()
                         .replace(/[^A-Za-z0-9._ -]/g, '_').replace(/^\.+/, '').substring(0, 120) || 'file'
-                if (!allowed.test(name)) { ec.message.addError(ec.resource.expand('This kind of file is not taken: ${name}', '', {name})); return }
+                if (!allowed.test(name)) { ec.message.addError(ec.resource.expand('This kind of file is not accepted: ${name}', '', {name})); return }
                 const size = Number(file.size || (file.getSize ? file.getSize() : 0) || 0)
                 if (size > 10 * 1048576) { ec.message.addError(ec.resource.expand('${name} is larger than 10 MB', '', {name})); return }
                 fileList.push(file)

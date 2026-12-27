@@ -289,7 +289,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                             <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
-                                            <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
+                                            <field name="submitButton"><default-field title="Save, in effect from now"><submit/></default-field></field>
                                             <field-layout>
                                                 <field-row><field-ref name="requestCategoryId"/><field-ref name="channelEnumId"/></field-row>
                                                 <field-row><field-ref name="emailAccountId"/><field-ref name="replyEmailIdentityId"/></field-row>

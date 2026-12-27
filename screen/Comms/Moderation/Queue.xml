@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- hemp: mr-boss:outline/ForumModeration#e8h4l -->
                             <form-single name="BulkDecide" transition="decideReviews">
                                 <field name="scope"><default-field><hidden default-value="${scope}"/></default-field></field>
-                                <field name="appealNote"><conditional-field condition="reviewList.some(row =&gt; row.reasonFamily === 'appeal' &amp;&amp; !row.ownPost)">
+                                <field name="appealNote"><conditional-field condition="reviewList.some(row =&gt; row.reasonFamily === 'appeal' &amp;&amp; !row.ownPost)" title="">
                                     <label type="p" text="Approving an appeal shows its post again."/></conditional-field></field>
                                 <field name="decision"><default-field title="Decision">
                                     <drop-down allow-empty="false"><option key="approved" text="Approve"/><option key="rejected" text="Reject"/><option key="dismissed" text="Dismiss"/></drop-down></default-field></field>

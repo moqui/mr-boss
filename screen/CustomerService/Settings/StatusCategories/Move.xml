@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
-        <label type="p" text="The case workflow is not yours to change." condition="!mayChange"/>
+        <label type="p" text="You may not change the case workflow." condition="!mayChange"/>
         <label type="p" text="The Default flow has no move from ${fromText} to ${toText} for requests, so it cannot be added." condition="mayChange &amp;&amp; isMissing"/>
         <section name="MoveSection" condition="mayChange &amp;&amp; !isMissing"><widgets>
             <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="resolutionRequired"><default-field title="Needs a resolution"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field></field>
                 <field name="reasonRequired"><default-field title="Needs a reason"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field></field>
                 <field name="manageRequired"><default-field title="Managers only"><radio><option key="Y" text="Yes"/><option key="N" text="No"/></radio></default-field></field>
-                <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
+                <field name="submitButton"><default-field title="Save, in effect from now"><submit/></default-field></field>
             </form-single>
             <link url="../saveMove" text="Remove" icon="sym_o_block" link-type="hidden-form" btn-type="danger" condition="isMade &amp;&amp; linkAction"
                     parameter-map="{caseWorkflowId:moveValue.caseWorkflowId, organizationPartyId:moveValue.organizationPartyId, statusId:statusId, toStatusId:toStatusId, end:'Y'}"

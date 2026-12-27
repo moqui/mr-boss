@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 map="{serviceKnowledgeSourceId:serviceKnowledgeSourceId, organizationPartyId:orgId}">
                                             <field name="serviceKnowledgeSourceId"><default-field><hidden/></default-field></field>
                                             <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
-                                            <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
+                                            <field name="submitButton"><default-field title="Save, in effect from now"><submit/></default-field></field>
                                             <field-layout>
                                                 <field-row><field-ref name="wikiSpaceId"/><field-ref name="pagePathPrefix"/></field-row>
                                                 <field-row><field-ref name="audienceEnumId"/><field-ref name="localeLanguage"/></field-row>

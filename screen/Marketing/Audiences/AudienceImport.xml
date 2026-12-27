@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="1. File and evidence"/>
                     <box-body>
-                        <label text="Choosing a list is not consent: give the evidence of what the people did or said, or the column that gives each row's. Where a list has each person confirm, its confirmation message asks them after the import; on another list a consent editor accepts with the evidence. A withdrawal or a suppression is never cleared."
+                        <label text="Choosing a list is not consent: give the evidence of what people did or said, or the column that has it. A list where each person confirms asks them after the import; on others a consent editor accepts. A withdrawal or suppression is never cleared."
                                 type="p" style="m-muted"/>
                         <!-- hemp: mr-boss:outline/AudienceImport#ex4bd -->
                         <form-single name="ImportFile" transition="previewImport" map="fileValues">
@@ -226,9 +226,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
                             <container-dialog id="ApplyImportDialog" button-text="Apply" icon="sym_o_playlist_add_check" type="primary"
                                     title="Apply import ${audienceImportId}" width="560" condition="importCan.canApply">
-                                <label text="Each row not yet applied files one subscription request, ${imported.acceptEvidence === 'Y' ? 'accepted with the evidence' : asking.required ? 'pending until the person confirms' : 'pending until staff accept it'}. A withdrawal after the evidence is refused; a suppressed address stays suppressed. A row that fails does not stop the others."
-                                        type="p"/>
-                                <label text="Each is asked by the list's confirmation message. The messages wait in the queue: up to 200 go out every two minutes, within the hourly limit and quiet hours of the sending profile. Who left before or has a suppressed address is not asked."
+                                <label text="Each row not yet applied files one subscription request, ${stateText}. A withdrawal after the evidence is refused; a suppressed address stays suppressed. A row that fails does not stop the others."
+                                        text-map="{stateText:ec.l10n.localize(imported.acceptEvidence === 'Y' ? 'accepted with the evidence' : asking.required ? 'pending until the person confirms' : 'pending until staff accept it')}" type="p"/>
+                                <label text="Each is asked by the list's confirmation message. The messages wait in the queue: up to 200 go out every two minutes, within the hourly limit and quiet hours of the sending profile. People who left before, or whose address is suppressed, are not asked."
                                         type="p" style="m-muted" condition="asking.required &amp;&amp; asking.canAsk"/>
                                 <label text="This list asks nobody to confirm yet, so they get nothing. ${asking.reasonText}." type="p" style="text-warning"
                                         condition="asking.required &amp;&amp; !asking.canAsk"/>

@@ -302,7 +302,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field></field>
                             </form-list>
                         </widgets><fail-widgets>
-                            <label type="p" text="${calendar.link ? 'Shared with nobody by name.' : 'Not shared: only you see it.'}" style="m-muted q-mb-none"/>
+                            <label type="p" text="${ec.l10n.localize(calendar.link ? 'Shared with nobody by name.' : 'Not shared: only you see it.')}" style="m-muted q-mb-none"/>
                         </fail-widgets></section>
                         <section name="CalendarLink" condition="calendar.link || calendar.mayPublish"><widgets>
                             <label type="div" text="Link for anyone" style="text-subtitle2 q-mt-sm q-mb-xs"/>
@@ -315,7 +315,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <text type="tui">${JSON.stringify({t: 'text', text: calendar.linkAddress})}</text>
                             </render-mode></widgets></section>
                             <container style="row items-center q-gutter-xs">
-                                <container-dialog id="CalendarLinkDialog" button-text="${calendar.link ? 'Change the link' : 'Make a link'}" icon="sym_o_link" width="560"
+                                <container-dialog id="CalendarLinkDialog" button-text="${ec.l10n.localize(calendar.link ? 'Change the link' : 'Make a link')}" icon="sym_o_link" width="560"
                                         title="Link to the calendar ${calendar.calendarName}" condition="calendar.mayPublish">
                                     <label type="p" text="Anyone who has the link can read this calendar, without signing in, and can pass the link on. Send it only to those who should read it."/>
                                     <!-- hemp: mr-boss:outline/CalendarSettings#ek4wd -->
@@ -324,13 +324,13 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="permissionEnumId"><default-field title="It shows">
                                             <radio><list-options list="linkPermissionOptions" key="${key}" text="${text}"/></radio></default-field></field>
                                         <field name="lastDay"><default-field title="Last day" tooltip="Empty: the link does not end by itself"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
-                                        <field name="linkPassword"><default-field title="${calendar.link?.hasPassword ? 'New password (empty: as it is)' : 'Password (optional)'}"><password size="30"/></default-field></field>
+                                        <field name="linkPassword"><default-field title="${ec.l10n.localize(calendar.link?.hasPassword ? 'New password (empty: as it is)' : 'Password (optional)')}"><password size="30"/></default-field></field>
                                         <field name="removePassword"><conditional-field condition="calendar.link?.hasPassword" title=""><check><option key="Y" text="Remove the password"/></check></conditional-field>
                                             <default-field><ignored/></default-field></field>
-                                        <field name="submitButton"><default-field title="${calendar.link ? 'Save' : 'Make the link'}"><submit/></default-field></field>
+                                        <field name="submitButton"><default-field title="${ec.l10n.localize(calendar.link ? 'Save' : 'Make the link')}"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <link url="renewLink" link-type="hidden-form-link" icon="sym_o_autorenew" text="New address" style="m-btn-flat" condition="calendar.link &amp;&amp; calendar.mayPublish"
+                                <link url="renewLink" link-type="hidden-form-link" icon="sym_o_autorenew" text="New address##Link" style="m-btn-flat" condition="calendar.link &amp;&amp; calendar.mayPublish"
                                         confirmation="Give the link to ${calendar.calendarName} a new address? The one you sent stops working at once." parameter-map="{calendarId:calendar.calendarId}"/>
                                 <link url="endLink" link-type="hidden-form-link" icon="sym_o_link_off" text="End the link" style="m-btn-flat" condition="calendar.link"
                                         confirmation="End the link to ${calendar.calendarName}? Whoever has it no longer reads the calendar." parameter-map="{calendarId:calendar.calendarId}"/>

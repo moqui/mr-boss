@@ -313,7 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <radio><option key="Y" text="Use this template"/><option key="N" text="Stop using it"/></radio>
                                                 </default-field>
                                             </field>
-                                            <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
+                                            <field name="submitButton"><default-field title="Save, in effect from now"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>
                                     <container-dialog id="RenameTemplate" button-text="Rename" icon="sym_o_edit" width="520"

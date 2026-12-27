@@ -1362,10 +1362,10 @@ const fieldWords = {
     title: "name",
     description: "description",
     laneId: "lane",
-    sequenceNum: "order",
+    sequenceNum: "order##Lane",
     targetRegistrationId: "worklist",
     targetParameters: "opened with",
-    countProviderKey: "count",
+    countProviderKey: "count##Worklist",
     countMetricId: "measure",
     catalogEntryId: "report",
     wikiPageId: "procedure",
@@ -1408,12 +1408,13 @@ function movedSteps(before, after) {
     })
     return moved
 }
+const L = text => ec.l10n.localize(text)
 // What one version changed, in the map's own terms: its name, sharing and description, and each lane and step added, removed
 // or changed, field by field (the engine's diff answers a list as one value). At most a hundred rows.
 function mapChanges(from, to) {
     const changes = []
     const add = (op, where, oldValue, newValue) =>
-        changes.push({op, path: shown(where, 200), oldText: valueText(oldValue), newText: valueText(newValue)})
+        changes.push({op: L(op), path: shown(where, 200), oldText: valueText(oldValue), newText: valueText(newValue)})
     const field = (where, oldValue, newValue) => {
         if (JSON.stringify(oldValue ?? null) === JSON.stringify(newValue ?? null)) return
         add(
@@ -1425,26 +1426,26 @@ function mapChanges(from, to) {
     }
     const before = from?.body || {}
     const after = to?.body || {}
-    field("Name", from?.title, to?.title)
+    field(L("Name"), from?.title, to?.title)
     field(
-        "Shared with",
+        L("Shared with"),
         from?.userGroupId ? groupName(from.userGroupId) : null,
         to?.userGroupId ? groupName(to.userGroupId) : null
     )
-    field("Description", before.description, after.description)
+    field(L("Description"), before.description, after.description)
     const rowsOf = (what, key, oldList, newList) => {
         const byId = list => new Map((Array.isArray(list) ? list : []).map(row => [String(row?.[key]), row || {}]))
         const old = byId(oldList)
         const now = byId(newList)
         for (const [id, row] of now) {
             const was = old.get(id)
-            if (!was) add("Added", what + " " + (row.title || id), "", row.title || id)
+            if (!was) add("Added", L(what) + " " + (row.title || id), "", row.title || id)
             else
                 for (const name of Object.keys(fieldWords))
                     // a step's place is told below, by the step it comes after
-                    if (what !== "Step" || name !== "sequenceNum") field(what + " " + (row.title || id) + ": " + fieldWords[name], was[name], row[name])
+                    if (what !== "Step" || name !== "sequenceNum") field(L(what) + " " + (row.title || id) + ": " + L(fieldWords[name]), was[name], row[name])
         }
-        for (const [id, row] of old) if (!now.has(id)) add("Removed", what + " " + (row.title || id), row.title || id, "")
+        for (const [id, row] of old) if (!now.has(id)) add("Removed", L(what) + " " + (row.title || id), row.title || id, "")
     }
     rowsOf("Lane", "laneId", before.lanes, after.lanes)
     rowsOf("Step", "stepId", before.steps, after.steps)
@@ -1452,12 +1453,12 @@ function mapChanges(from, to) {
     const newOrder = storedOrder(after)
     const placeOf = (steps, stepId) => {
         const index = steps.findIndex(step => step.stepId === stepId)
-        return index ? "after " + steps[index - 1].title : "first"
+        return index ? ec.resource.expand("after ${step}", "", {step: steps[index - 1].title}) : L("first##Step")
     }
     for (const stepId of movedSteps(oldOrder, newOrder))
         add(
             "Changed",
-            "Step " + newOrder.find(step => step.stepId === stepId).title + ": order",
+            L("Step") + " " + newOrder.find(step => step.stepId === stepId).title + ": " + L(fieldWords.sequenceNum),
             placeOf(oldOrder, stepId),
             placeOf(newOrder, stepId)
         )

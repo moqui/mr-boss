@@ -193,7 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                             <field name="changeReason"><default-field title="Reason for the change"><text-line/></default-field></field>
-                                            <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
+                                            <field name="submitButton"><default-field title="Save, in effect from now"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>
                                     <!-- the save writes the name and the parent with an End too, so it sends them back -->

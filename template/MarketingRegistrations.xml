@@ -74,12 +74,12 @@ along with this software (see the LICENSE.md file). If not, see
                 const told = (count, text) => count ? ec.resource.expand(text, '', {count, amount: again.sentText}) : null
                 ec.message.addMessage([
                     told(again.sentCount, registrationId ? 'The refund of ${amount} is sent again: the history says what comes of it.'
-                        : '${count} refunds are sent again, ${amount} together.'),
-                    told(again.doneCount, registrationId ? 'Nothing needed to be sent: the history says why.' : '${count} needed nothing sent: their history says why.'),
-                    told(again.underWayCount, registrationId ? 'It is being sent already.' : '${count} are being sent already.'),
-                    told(again.keptCount, registrationId ? 'It is not sent again: Accounting finishes it.' : '${count} are not sent again: Accounting finishes them.'),
-                    told(again.errorCount, '${count} could not be sent again now; the server log says why.'),
-                    told(again.leftCount, '${count} are left: send again for them.')
+                        : 'Refunds sent again: ${count}, ${amount} together.'),
+                    told(again.doneCount, registrationId ? 'Nothing needed to be sent: the history says why.' : 'Refunds that needed nothing sent: ${count}. Their history says why.'),
+                    told(again.underWayCount, registrationId ? 'It is being sent already.' : 'Being sent already: ${count}.'),
+                    told(again.keptCount, registrationId ? 'It is not sent again: Accounting finishes it.' : 'Not sent again: ${count}. Accounting finishes them.'),
+                    told(again.errorCount, 'Could not be sent again now: ${count}. The server log says why.'),
+                    told(again.leftCount, 'Still left: ${count}. Send again to go on.')
                 ].filter(Boolean).join(' ') || ec.l10n.localize('No refund is to be sent again.'), again.keptCount || again.errorCount ? 'warning' : 'success')
             ]]></script></if>
         </actions>

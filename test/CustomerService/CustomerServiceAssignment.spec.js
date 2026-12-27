@@ -316,7 +316,7 @@ feature("StatusCategories draws the workflow's moves, and an arrow's dialog adds
         edit.output.includes("StatusCategories/saveMove") && edit.output.includes("Remove the move from")
         missing.errors == []
         missing.output.includes("so it cannot be added") && !missing.output.includes("StatusCategories/saveMove")
-        readOnly.output.includes("not yours to change") && !readOnly.output.includes("StatusCategories/saveMove")
+        readOnly.output.includes("You may not change the case workflow") && !readOnly.output.includes("StatusCategories/saveMove")
         added.errors == ""
         afterAdd == ["ReqInProgress Y", "ReqOnHold Y"]
         removed.errors == ""

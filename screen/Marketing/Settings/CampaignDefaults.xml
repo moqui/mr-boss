@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="submitButton">
-                                <default-field title=""><submit text="Save from now" confirmation="Start these campaign defaults now, ending the ones in effect?"/></default-field>
+                                <default-field title=""><submit text="Save, in effect from now" confirmation="Start these campaign defaults now, ending the ones in effect?"/></default-field>
                             </field>
                             <field-layout>
                                 <field-row><field-ref name="currencyUomId"/><field-ref name="audienceLimit"/></field-row>

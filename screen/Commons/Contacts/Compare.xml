@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section name="MergeAllowed" condition="canMerge"><widgets>
                 <container-box><box-header title="Merge"/><box-body>
-                    <label type="p" text="The contact kept gets the other one's email addresses, phone numbers, addresses, books, groups, relationships, tasks, events, requests and messages, and the account they sign in with and its calendars; the other one is disabled. For the fields both have, choose the value to keep." style="m-muted"/>
+                    <label type="p" text="The contact kept gets the other's email addresses, phone numbers, addresses, books, groups, relationships, tasks, events, requests, messages, sign-in account and calendars; the other is disabled. Where both have a field, choose the value to keep." style="m-muted"/>
                     <!-- hemp: mr-boss:outline/ContactDuplicates#e1p5c -->
                     <form-single name="MergeForm" transition="mergeContacts" recent-auth="${pair.recentAuth}">
                         <field name="partyId"><default-field><hidden/></default-field></field>

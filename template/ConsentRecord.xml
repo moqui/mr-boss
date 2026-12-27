@@ -241,7 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets></section>
                             <section name="ConsentListsConfirmed" condition="cons.listsConfirmed"><widgets>
                                 <label type="p" style="text-caption m-muted q-pa-sm q-mb-none"
-                                        text="On a list where the person confirms, staff subscribe nobody. Marketing adds someone to it, who then gets a message to confirm. Who left it before comes back only by signing up themselves."/>
+                                        text="On a list where the person confirms, staff subscribe nobody. Marketing adds someone to it, who then gets a message to confirm. People who left it before come back only by signing up themselves."/>
                             </widgets></section>
                         </box-body-nopad>
                     </container-box>

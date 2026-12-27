@@ -137,7 +137,8 @@ along with this software (see the LICENSE.md file). If not, see
                         salesAccountPartyIdList:(selectedPartyIds ? selection : []), sourceEnumId:(sourceEnumId || null),
                         evidenceDate:(evidenceDate || null), evidenceText:(evidenceText || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="info">${filed.pendingCount} requests filed and pending; ${filed.existingCount} already on the list, ${filed.refusedCount} not filed${filed.refusedCount ? ': ' + filed.results.filter(r =&gt; r.outcome === 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') : ''}</message>
+                <set field="refusedText" from="filed.refusedCount ? ' (' + filed.results.filter(r =&gt; r.outcome === 'refused').map(r =&gt; (r.partyName || r.recordId) + ' ' + r.reasonCode).join(', ') + ')' : ''"/>
+                <message type="info">Requests filed and pending: ${filed.pendingCount}, already on the list: ${filed.existingCount}, not filed: ${filed.refusedCount}${refusedText}</message>
                 <if condition="filed.askedCount"><message type="success">${filed.askedCount} asked to confirm by email</message></if>
                 <if condition="filed.notAskedCount"><message type="warning">${filed.notAskedCount} not asked to confirm. ${filed.notAskedText}.</message></if>
             </if>

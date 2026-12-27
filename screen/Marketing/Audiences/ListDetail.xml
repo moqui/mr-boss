@@ -122,9 +122,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
                             <container-dialog id="AddMembersDialog" button-text="Add members" icon="sym_o_group_add" type="primary"
                                     title="Add members to ${list.contactListName}" width="760" condition="can.canRequest">
-                                <label text="Each person gets the list's confirmation message, and is on the list once they confirm with its link. Who left before or has a suppressed address is not asked: only they can come back."
+                                <label text="Each person gets the list's confirmation message, and is on the list once they confirm with its link. People who left before, or whose address is suppressed, are not asked: only they can come back."
                                         type="p" style="m-muted" condition="asking.required &amp;&amp; asking.canAsk"/>
-                                <label text="Each person confirms for this list, but nobody is asked yet: who you add stays pending and gets nothing. ${asking.reasonText}."
+                                <label text="Each person confirms for this list, but nobody is asked yet: anyone you add stays pending and gets nothing. ${asking.reasonText}."
                                         type="p" style="text-warning" condition="asking.required &amp;&amp; !asking.canAsk"/>
                                 <label text="Each person stays pending, and the list sends them nothing, until a consent editor accepts their request with evidence. This list asks nobody to confirm. A withdrawal or a suppression is never cleared here."
                                         type="p" style="m-muted" condition="!asking.required"/>
@@ -244,7 +244,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="offerFromDate"><default-field title="Offer opens" tooltip="Empty: now"><date-time type="timestamp"/></default-field></field>
                                 <field name="offerThruDate"><default-field title="Offer closes" tooltip="Empty: open while this policy is in effect"><date-time type="timestamp"/></default-field></field>
                                 <field name="confirmationRequired">
-                                    <default-field title="Confirmation" tooltip="Where the person confirms, staff accept nobody, by hand or by an import; who is accepted already stays so">
+                                    <default-field title="Confirmation" tooltip="Where the person confirms, staff accept nobody, by hand or by an import; people accepted already stay accepted">
                                         <radio><option key="Y" text="The person confirms each request"/><option key="N" text="Staff may accept with evidence"/></radio>
                                     </default-field>
                                 </field>

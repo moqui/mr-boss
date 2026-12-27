@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="procedureSelfApproval">
-                                <default-field title="A procedure's authors may approve it" tooltip="No: who changed it since it was last approved does not approve it">
+                                <default-field title="A procedure's authors may approve it" tooltip="No: someone who changed it since its last approval cannot approve it">
                                     <radio><option key="N" text="No"/><option key="Y" text="Yes"/></radio>
                                 </default-field>
                             </field>

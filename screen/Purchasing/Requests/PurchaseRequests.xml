@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="requestRowsPageMaxIndex" from="found?.requestRowsPageMaxIndex"/>
         <set field="requestRowsPageRangeLow" from="found?.requestRowsPageRangeLow"/>
         <set field="requestRowsPageRangeHigh" from="found?.requestRowsPageRangeHigh"/>
-        <set field="viewLabel" from="found?.viewLabel || 'All'"/>
+        <set field="viewLabel" from="ec.l10n.localize(found?.viewLabel || 'All')"/>
         <!-- the status filter in the words of the list's chips (mr-mantle StatusLabels.js purchaseRequest) -->
         <set field="statusOptions" from="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').statusOptions('purchaseRequest')"/>
         <set field="can" from="purchasing.capabilities"/>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="viewLinks" from="(can.listRead ? [['', 'All'], ['mine', 'My requests'], ['mineOpen', 'My open requests'],
                 ['sourcing', 'Awaiting sourcing'], ['due', 'Due']] : [['', 'My requests'], ['mineOpen', 'My open requests'],
                 ['sourcing', 'Awaiting sourcing'], ['due', 'Due']])
-                .map(([key, label]) =&gt; ({key, label, current: (view || '') === key}))"/>
+                .map(([key, label]) =&gt; ({key, label: ec.l10n.localize(label), current: (view || '') === key}))"/>
         <set field="filtered" from="!!(view || statusId || facilityId || text)"/>
         <set field="emptyText" from="filtered ? 'No purchase request matches these filters.' : can.requestCreate
                 ? 'No purchase request yet. Ask for what you need with New purchase request.'

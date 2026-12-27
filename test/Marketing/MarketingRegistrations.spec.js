@@ -64,7 +64,7 @@ feature("RegistrationDetail shows a confirmed staff registration, its terms and 
         // the cancelled event: what is open with a link to that date's own, and the step with a full refund filled in
         const openLink = (/href="([^"]*statusId=open[^"]*)"/.exec(list.output) || [])[1] || ""
         openLink.includes("workEffortId=" + ids.webinarEventId) && openLink.includes("eventRegistrationOfferId=" + ids.webinarOfferId)
-        list.output.includes("Registrations of a cancelled event") && list.output.includes("registrations are still open")
+        list.output.includes("Registrations of a cancelled event") && list.output.includes("registrations still open: ")
         list.output.includes("CancelEventRegistrationsDialog") && list.output.includes("Every open registration is cancelled")
         entered.reserved.state == "held" && entered.completed.state == "confirmed"
         detail.status == 200 && detail.errors.length == 0
@@ -147,7 +147,7 @@ feature("the cancelled event's registrations are cancelled by its transition, in
         r.reader.errors.join().includes("PERMISSION_DENIED") && r.afterReader == "EvrConfirmed"
         r.asked.errors.length == 0
         r.backgroundRun.failureMessage == null
-        r.backgroundRun.resultMessage == "1 registrations cancelled"
+        r.backgroundRun.resultMessage == "Registrations cancelled: 1"
         !r.backgroundRun.failed && !r.backgroundRun.hasProblems
         r.again.errors.length == 0
         stateOf(r.registrationId) == "EvrCancelled"

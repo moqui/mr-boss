@@ -191,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
                             <field name="submitButton">
-                                <conditional-field title="Save from now" condition="can.policyEdit"><submit/></conditional-field>
+                                <conditional-field title="Save, in effect from now" condition="can.policyEdit"><submit/></conditional-field>
                                 <default-field><ignored/></default-field>
                             </field>
                             <field-layout>

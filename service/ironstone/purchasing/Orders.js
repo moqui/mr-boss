@@ -530,7 +530,7 @@ function detail(p) {
         deciding,
         lastApprovalText:
             decides && !approves
-                ? ec.l10n.localize("This is the last approval: it is given by who may also approve purchase orders")
+                ? ec.l10n.localize("This is the last approval: only people who may also approve purchase orders can give it")
                 : "",
         purchaseHoldId: purchaseHold?.orderHoldReasonId || null,
         itemRows,

@@ -985,7 +985,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Give a change reason to move and link the operations here." type="p" style="m-muted" condition="!lanesMayMove"/>
                                 <label text="Drag an operation to another work center or place, or from its handle to one that waits for it; the operation's menu does the same. Click an arrow to remove it."
                                         type="p" style="m-muted" condition="lanesMayMove &amp;&amp; sri.getRenderMode() === 'qvt'"/>
-                                <label text="An operation as released moves once its standards are staged." type="p" style="m-muted"
+                                <label text="A released operation can be moved once its standards are staged." type="p" style="m-muted"
                                         condition="lanesMayMove &amp;&amp; nextOperationRows.some(row =&gt; row.methodDraft !== 'Y')"/>
                                 <label text="Only the work centers in use are drawn; choose another in the operation's form." type="p" style="m-muted"
                                         condition="lanesMayMove &amp;&amp; otherCentersHidden"/>
