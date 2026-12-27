@@ -510,18 +510,10 @@ const choiceSources = {
     // not internal, not another user's private contact; a store-limited staff member's those with an order in their
     // stores), by name or id, each checked by customerOf
     customers: (userScope, term, selected) => {
-        const factory = ec.entity.conditionFactory
         let query = checkedFind("mantle.party.PartyDetailAndRole", {roleTypeId: "Customer"})
         if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.ownerIds))
         if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["partyId", "pseudoId", "organizationName", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+            query = query.condition(lib.nameCondition(["partyId", "pseudoId", "organizationName", "firstName", "lastName"], term))
         const ids = Array.from(
             query
                 .selectField("partyId")

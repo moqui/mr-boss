@@ -477,15 +477,7 @@ const choiceSources = {
             .orderBy(["firstName", "lastName"])
             .limit(choiceLimit)
         if (term) {
-            const factory = ec.entity.conditionFactory
-            query = query.condition(
-                factory.makeCondition(
-                    ["partyId", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+            query = query.condition(lib.nameCondition(["partyId", "firstName", "lastName"], term))
         }
         const people = Array.from(query.list())
         const titles = {}
@@ -1194,15 +1186,7 @@ function peopleOptions(partyIds, term, userScope) {
     if (partyIds) query = query.condition("partyId", "in", partyIds)
     else if (userScope.mantle.organizationPartyIds != null)
         query = query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.mantle.organizationPartyIds))
-    if (term)
-        query = query.condition(
-            factory.makeCondition(
-                ["partyId", "pseudoId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "contains", term).ignoreCase()
-                ),
-                "or"
-            )
-        )
+    if (term) query = query.condition(lib.nameCondition(["partyId", "pseudoId", "firstName", "lastName"], term))
     return Array.from(query.list()).map(row => ({
         value: row.partyId,
         label: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.pseudoId || row.partyId

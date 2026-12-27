@@ -428,7 +428,6 @@ function organizationPartyOptions(userScope, term, selected) {
 // The holders equipment may be given to: the people employed now by the scope's organizations, and those organizations, by name
 // (as People's directory reaches them; nobody else's employees or contacts).
 function custodianOptions(userScope, term, selected) {
-    const factory = ec.entity.conditionFactory
     const organizations = organizationIds(userScope)
     if (!organizations.length) return []
     let query = find("mantle.party.PartyFromAndRelationship")
@@ -438,15 +437,7 @@ function custodianOptions(userScope, term, selected) {
         .selectField(["fromPartyId", "firstName", "lastName"])
         .orderBy(["^firstName", "^lastName"])
         .limit(choiceLimit)
-    if (term)
-        query = query.condition(
-            factory.makeCondition(
-                ["fromPartyId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "contains", term).ignoreCase()
-                ),
-                "or"
-            )
-        )
+    if (term) query = query.condition(lib.nameCondition(["fromPartyId", "firstName", "lastName"], term))
     const byParty = new Map()
     for (const row of Array.from(query.list()))
         if (!byParty.has(row.fromPartyId))
@@ -547,7 +538,6 @@ function teamOptions(userScope, term, selected, p) {
 // The people a work order may be assigned to: the persons employed by or agents of the scope's organizations now (one
 // organization's with organizationPartyId), by name, as Mantle's schedule#MaintenanceWorkOrder admits them.
 function workPeopleOptions(userScope, term, selected, p) {
-    const factory = ec.entity.conditionFactory
     const organizations = p?.organizationPartyId
         ? covers(userScope, p.organizationPartyId)
             ? [p.organizationPartyId]
@@ -562,15 +552,7 @@ function workPeopleOptions(userScope, term, selected, p) {
         .selectField(["fromPartyId", "firstName", "lastName"])
         .orderBy(["^firstName", "^lastName"])
         .limit(choiceLimit * 2)
-    if (term)
-        query = query.condition(
-            factory.makeCondition(
-                ["fromPartyId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "contains", term).ignoreCase()
-                ),
-                "or"
-            )
-        )
+    if (term) query = query.condition(lib.nameCondition(["fromPartyId", "firstName", "lastName"], term))
     const byParty = new Map()
     for (const row of Array.from(query.list()))
         if (!byParty.has(row.fromPartyId))

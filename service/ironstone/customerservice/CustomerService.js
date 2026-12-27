@@ -773,10 +773,12 @@ function search(p) {
     const limit = Math.max(1, Math.min(20, Number(p.limit || 5)))
     const factory = ec.entity.conditionFactory
     const condition = fields =>
-        factory.makeCondition(
-            fields.map(field => factory.makeCondition(field, "contains", text).ignoreCase()),
-            "or"
-        )
+        fields.includes("firstName")
+            ? lib.nameCondition(fields, text)
+            : factory.makeCondition(
+                  fields.map(field => factory.makeCondition(field, "contains", text).ignoreCase()),
+                  "or"
+              )
     const found = new Map()
     for (const definition of searchFinds) {
         if (definition.minimumDigits && text.replace(/[^0-9]/g, "").length < definition.minimumDigits) continue
@@ -814,17 +816,9 @@ function search(p) {
 const choiceSources = {
     // the customers the user may serve (their organizations' and the shared ones)
     customers: (userScope, term, selected) => {
-        const factory = ec.entity.conditionFactory
         let query = customerFind(userScope).selectField("partyId").distinct(true).orderBy("partyId").limit(choiceLimit)
         if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["partyId", "pseudoId", "organizationName", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+            query = query.condition(lib.nameCondition(["partyId", "pseudoId", "organizationName", "firstName", "lastName"], term))
         const options = Array.from(query.list()).map(row => ({value: row.partyId, label: partyName(row.partyId)}))
         if (selected && !options.some(option => option.value === selected) && customerOf(userScope, selected))
             options.push({value: selected, label: partyName(selected)})

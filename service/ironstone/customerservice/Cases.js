@@ -540,14 +540,7 @@ function serviceCustomers(p) {
     const ids = new Set()
     for (const row of cs
         .customerFind(userScope)
-        .condition(
-            factory().makeCondition(
-                ["partyId", "pseudoId", "organizationName", "firstName", "lastName"].map(field =>
-                    factory().makeCondition(field, "contains", term).ignoreCase()
-                ),
-                "or"
-            )
-        )
+        .condition(lib.nameCondition(["partyId", "pseudoId", "organizationName", "firstName", "lastName"], term))
         .selectField("partyId")
         .distinct(true)
         .limit(limit)
