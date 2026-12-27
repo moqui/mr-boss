@@ -813,7 +813,10 @@ never takes the user's own party, and where one of the two has a user account it
 holds nothing the user does not, and an organization the user administers for each one an account would gain. The owner of a
 personal contact merges it only while it is no more than a contact. The kept party then owns the calendars, events and tasks of
 the merged one and has the calendars shared with it by party, so that whoever signs in with an account of either reads and
-changes them.
+changes them. It also has the merged one's records as an employee (`mantle/humanres/PeopleMerge.js`): with an account of either
+one reads their payslips, leave and reviews as their own, and decides the requests that a rule gave to either. A request that
+waits is then about the kept party, who may not decide it. A refusal names no employer, date or amount, as a contact
+administrator may have no right to read them.
 
 **A party's files and typed content.** `PartyServices.create#PartyContent`, `update#PartyContent` and `save#PartyContentFile`
 (Marble's Files box, the photos of Contacts and My Account, a record's files) ask a person's call by
