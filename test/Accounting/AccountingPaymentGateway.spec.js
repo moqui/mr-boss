@@ -256,6 +256,16 @@ feature("the outcome of an authorization that was not answered is recorded on th
                 return id
             }
         )
+        app.call("create#mantle.account.method.PaymentGatewayResponse", {
+            paymentGatewayConfigId: gatewayId,
+            paymentOperationEnumId: "PgoAuthorize",
+            paymentId: asked,
+            amount: 40,
+            amountUomId: "USD",
+            transactionDate: sentDate,
+            resultUnknown: "Y",
+            idempotencyKey: "boss-spec-" + asked
+        })
         const read = id =>
             app.call("ironstone.accounting.PaymentScreenServices.get#PaymentContext", {
                 organizationPartyId: org,
@@ -305,6 +315,7 @@ feature("the outcome of an authorization that was not answered is recorded on th
         before.gatewayActionRows.length == 0
         other.canRecordGatewayOutcome == false
         other.canGatewayLookup == true
+        other.gatewayRows.map(row => row.outcomeText) == ["No answer yet"]
         tab.status == 200
         tab.errors == []
         tab.output.includes("Gateway answers")

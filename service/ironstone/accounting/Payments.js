@@ -580,11 +580,13 @@ function detailContext(parameters) {
             const outcome =
                 row.resultSuccess === "Y"
                     ? "accepted"
-                    : row.resultDeclined === "Y"
-                      ? "declined"
-                      : row.resultError === "Y"
-                        ? "failed"
-                        : "pending"
+                    : row.resultUnknown === "Y"
+                      ? "unknown"
+                      : row.resultDeclined === "Y"
+                        ? "declined"
+                        : row.resultError === "Y"
+                          ? "failed"
+                          : "pending"
             return Object.assign(row, {
                 currencyUomId: row.amountUomId || currency,
                 // who recorded it, and why
