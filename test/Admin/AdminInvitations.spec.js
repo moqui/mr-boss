@@ -80,6 +80,8 @@ feature("with no mail server InviteStaff's link is shown once on Invitations, as
         shown.status == 200 && shown.errors.length == 0
         token = (shown.output.match(/\/i\/([A-Za-z0-9_-]{43})/) || [])[1]
         token && shown.output.includes("m-invitation-link") && shown.output.includes("Copy the link")
+        // the whole address: it is passed on by hand
+        new RegExp("https?://[^/\"]+/i/" + token).test(shown.output)
         !shown.output.includes('href="' + "/i/" + token) && !shown.output.includes("/i/" + token + '"' + " class")
         shown.output.includes(address) && shown.output.includes("Purchasing app users")
         !again.output.includes("/i/" + token) && !again.output.includes("m-invitation-link") && kept

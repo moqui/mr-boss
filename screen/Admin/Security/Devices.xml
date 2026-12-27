@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                 idleTimeoutMinutes: chosenGroup?.defaultIdleMinutes || 10080, lifetimeDays: chosenGroup?.defaultLifetimeDays || 365,
                 operationKey: 'device-' + ec.user.userId + '-' + Date.now()}
             parameterTitle = chosenGroup?.parameterTitle || 'Shows'
-            try { devicePageUrl = (ec.web.getWebappRootUrl() || '') + '/Device' } catch (err) { devicePageUrl = '/Device' }
+            try { devicePageUrl = (ec.web.getWebappRootUrl(true, null) || '') + '/Device' } catch (err) { devicePageUrl = '/Device' }
         ]]></script>
         <set field="filtered" from="!!(text || routeGroupId || facilityId || state || seenSinceDays || deviceId)"/>
         <set field="findValues" from="{text:text, routeGroupId:routeGroupId, facilityId:facilityId, state:state, seenSinceDays:seenSinceDays}"/>
