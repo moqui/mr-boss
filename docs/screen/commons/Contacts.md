@@ -79,6 +79,24 @@ contact's from then on, and so are their calendars and those shared with them: a
 kept contact has no open account any more. Of the working hours of two persons those of the kept contact count. A merge
 cannot be undone, and is refused with its reason when the two are of different kinds or of different organizations.
 
+Of two people, the kept one also gets what the other has as an employee: employments and assignments, pay and payslips, tax
+statements, rates, time, attendance, shifts, leave, expense claims, reviews, goals, training, skills, qualifications,
+applications, letters and holds of their records. The people they manage and what they are asked to approve follow too. No
+amount, date or decision changes, and a request that waits for approval goes on waiting. What one person has only once is
+joined: the level of a skill (an evaluation counts before what the person said, then the later one), a reminder, the tax
+details, and an open week of time. Two weeks that were submitted or approved, two holds and the statements and overlapping
+employments of the past stay as they are, since they are the record of what happened.
+
+A merge of two people is refused while:
+
+- both work for the same employer now or later: end one of the two employments;
+- one of them is in a pay run that waits for approval or for payment: finish the run;
+- both have a payslip of the same pay period and employer: pay history does not change, so these two stay apart;
+- they have different rates for the same work, or different tax details: end one rate, make the details the same;
+- both have time in one week, submitted or approved for one and open for the other: submit that week, or return the other;
+- one manages the other, or answers in an open review of the other: choose somebody else for it;
+- both are in one training session that is not completed: take one out of it.
+
 ### Who may change contacts
 
 You change and delete your own personal contacts. Directory contacts are changed, merged and deleted by contact

@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Merge"/>
                             <box-body>
-                                <label type="p" style="m-muted" text="The one kept gets the other's contact details, contacts, relationships, opportunities, orders, agreements, calendars, files and history; the other is disabled. The one kept keeps its own name."/>
+                                <label type="p" style="m-muted" text="The one kept gets the other's contact details, contacts, relationships, opportunities, orders, agreements, calendars, employment records, files and history; the other is disabled. The one kept keeps its own name."/>
                                 <!-- hemp: mr-boss:outline/MergeAccounts#e83zs -->
                                 <form-single name="MergeAccountsForm" transition="mergeAccounts" recent-auth="${pair.recentAuth}">
                                     <field name="partyId"><default-field><hidden/></default-field></field>
