@@ -21,7 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the queues under each other, each with its team, the kinds of case it takes and who sees its
                 cases</shows>
             <interaction>one added, changed with a reason, or ended</interaction>
-            <response>a queue that new cases still go to cannot be ended</response>
+            <response>a queue that new cases still go to cannot be ended; Edit of an ended one has what it had, and says that
+                a save starts it again</response>
             <link type="designs" ref="mr-mantle:story/SetUpService#ar82d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/Queues.xml#QueueList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/Queues.xml#NewQueueForm"/>

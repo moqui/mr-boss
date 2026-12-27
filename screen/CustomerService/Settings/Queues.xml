@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     queues as a tree with a table (ironstone.customerservice.ConfigurationServices.find#ServiceQueues), and QueueEdit (New
     queue, Edit, End) over mantle.request.SupportCaseServices.save#ServiceQueue: a category the organization owns with its
     effective-dated service row (offered types, visibility, responsible team, fallback assignee). Saving starts a row from
-    now and ends the one it replaces; End refuses a queue new cases still go to. Edit of an ended queue offers what it had. -->
+    now and ends the one it replaces; End refuses a queue new cases still go to. Edit of an ended queue offers what it had and says
+    that a save starts it. -->
 <!-- hemp: mr-boss:outline/ServiceQueues -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Queues" default-menu-index="2">
@@ -35,7 +36,11 @@ along with this software (see the LICENSE.md file). If not, see
                         responsibleTeamPartyId:(responsibleTeamPartyId || null),
                         fallbackAssigneePartyId:(fallbackAssigneePartyId || null), changeReason:(changeReason || null),
                         end:(end === 'Y')}"/>
-            <message type="success">Saved the queue ${description || requestCategoryId}</message>
+            <if condition="end === 'Y'"><then>
+                <message type="success">Ended the queue ${description || requestCategoryId}</message>
+            </then><else>
+                <message type="success">Saved the queue ${description || requestCategoryId}</message>
+            </else></if>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
@@ -140,6 +145,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditQueue_${requestCategoryId}" button-text="Edit" icon="sym_o_edit" width="640"
                                             title="Queue ${description}" condition="can.policyEdit">
+                                        <label text="No new case goes to this queue now. Saving it starts it from now." type="p" style="m-muted"
+                                                condition="!active"/>
                                         <!-- hemp: mr-boss:outline/ServiceQueues#e3ovj -->
                                         <form-single name="EditQueueForm" transition="saveQueue"
                                                 map="{requestCategoryId:requestCategoryId, organizationPartyId:cfgOrganizationPartyId,
