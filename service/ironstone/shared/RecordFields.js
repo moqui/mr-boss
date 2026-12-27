@@ -338,12 +338,9 @@ function recordOptions({type, term}) {
         }
     }
     if (type !== "CftParty") return {optionList: []}
-    const factory = ec.entity.conditionFactory
-    const named = ["organizationName", "firstName", "lastName", "pseudoId"].map(name =>
-        factory.makeCondition(name, "contains", words, false, true)
-    )
+    const {nameCondition} = ec.resource.script("component://mr-mantle/service/mantle/party/PartyNames.js")
     const query = ec.entity.find("mantle.party.PartyDetail").condition("disabled", "not-equals", "Y", true)
-    if (words) query.condition(factory.makeCondition(named, "or"))
+    if (words) query.condition(nameCondition(["organizationName", "firstName", "lastName", "pseudoId"], words))
     const rows = Array.from(query.orderBy("^organizationName,^firstName,^lastName").limit(60).list())
     return {
         optionList: rows
