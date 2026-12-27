@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
             dueWeekLink = '../WorkItems?list=week&assigneePartyId=' + encodeURIComponent(me)
             // the milestones counted: due today and in the thirteen days after, of the open projects they manage
             const dueDay = (offset) => ec.l10n.format(ec.user.getPeriodRange('day', offset, ec.user.nowTimestamp)[0], 'yyyy-MM-dd')
-            milestonesLink = '../Projects/Roadmap?kind=milestone&managed=Y&due_from=' + dueDay('0') + '&due_thru=' + dueDay('13')
+            milestonesLink = '../Projects/Roadmap?kind=milestone&managed=Y&due_from=' + encodeURIComponent(dueDay('0')) + '&due_thru=' + encodeURIComponent(dueDay('13'))
             overdueLink = '../WorkItems?list=overdue&assigneePartyId=' + encodeURIComponent(me)
             projectDetailPath = sri.buildUrl('../Projects/ProjectDetail').path
             workItemList = Array.from(home.workItemList || [])
