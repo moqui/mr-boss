@@ -40,6 +40,7 @@ where there is one), who asked and since when.
 
 - **Approve** decides it at once. **Approve selected** approves the rows selected, each on its own: one that is
   refused is named in a message and the others are approved.
+- Its title opens the record, to look before you decide. The request stays here until it is decided.
 - **Refuse** asks you to confirm, or asks for a reason where the kind of approval needs one. A kind that cannot be
   refused here has no Refuse.
 - Some requests are decided on the record itself (a bill to approve, a payment run, an order held for credit): they

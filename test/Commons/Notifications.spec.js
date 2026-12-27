@@ -244,15 +244,18 @@ feature("an app's empty Approvals says an approval waits in other apps and links
     },
 })
 
-feature("opening a notification marks it read and answers its record's screen", {
+feature("opening a notification marks it read and answers its record's screen; an approval opened still waits", {
     when() {
         const opened = post("Panel/Notifications/openNotification", { notificationMessageId: "BOSS_DEMO_NM_MENTION" })
-        return { opened, viewed: viewedOf("BOSS_DEMO_NM_MENTION") }
+        const looked = post("Panel/Notifications/openNotification", { notificationMessageId: "BOSS_DEMO_NM_APPROVAL" })
+        return { opened, viewed: viewedOf("BOSS_DEMO_NM_MENTION"), looked, waiting: viewedOf("BOSS_DEMO_NM_APPROVAL") }
     },
-    then({ opened, viewed }) {
+    then({ opened, viewed, looked, waiting }) {
         opened.errors == ""
         opened.json.screenUrl == "/qapps/Commons/Requests/RequestDetail?requestId=BOSS_DEMO_REQUEST"
         viewed != null
+        looked.errors == "" && !!looked.json.screenUrl
+        waiting == null
     },
 })
 

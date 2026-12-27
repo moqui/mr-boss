@@ -370,7 +370,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="open" noun="Notification">
         <description>Open a notification of the current user: marks it viewed (org.moqui.ui.NotificationServices
-            mark#NotificationsViewed) and answers where to go, screenUrl for a screen of the shell or redirectUrl for another
+            mark#NotificationsViewed), except an approval waiting, which is decided and not read, and answers where to go, screenUrl for a screen of the shell or redirectUrl for another
             link. A notification whose record is gone, or with no link, goes to the Notifications center with a message.</description>
         <in-parameters><parameter name="notificationMessageId" required="true"/></in-parameters>
         <out-parameters><parameter name="screenUrl"/><parameter name="redirectUrl"/><parameter name="titleText"/>
@@ -386,9 +386,13 @@ along with this software (see the LICENSE.md file). If not, see
             titleText = asRead.titleText
             const decorated = ec.service.sync().name('ironstone.commons.CommonsServices.decorate#Notifications').parameters({notificationList: [{
                 notificationMessageId: row.notificationMessageId, topic: row.topic, recordEntityName: row.recordEntityName, recordId: row.recordId,
-                linkText: row.linkText, message: message, sentDate: row.sentDate, viewedDate: row.viewedDate}]}).call()
+                linkText: row.linkText, message: message, sentDate: row.sentDate, viewedDate: row.viewedDate,
+                canApprove: !!ec.entity.find('moqui.security.user.NotificationTopic').condition('topic', row.topic).useCache(true)
+                    .disableAuthz().one()?.approveServiceName}]}).call()
             const shown = (decorated?.rows || [])[0] || {}
-            ec.service.sync().name('org.moqui.ui.NotificationServices.mark#NotificationsViewed').parameters({notificationMessageId: notificationMessageId}).call()
+            // an approval waiting leaves the list by its decision (as mark#InboxRead leaves it): its record opened, it is still to decide
+            if (!shown.isApproval) ec.service.sync().name('org.moqui.ui.NotificationServices.mark#NotificationsViewed')
+                    .parameters({notificationMessageId: notificationMessageId}).call()
             if (ec.message.hasError()) return
             // a record that is gone (under the user's filters): the center, with a message
             const keys = {'mantle.party.Party': 'partyId', 'mantle.request.Request': 'requestId', 'mantle.work.effort.WorkEffort': 'workEffortId',
