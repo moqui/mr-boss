@@ -85,6 +85,9 @@ along with this software (see the LICENSE.md file). If not, see
             typeString="info" showAlert="Y" persistOnSend="Y" receiveNotifications="Y" isPrivate="Y" emailTemplateId="NOTIFICATION"
             titleTemplate="${failed ? 'The duplicate scan stopped before its end' : 'The duplicate scan is done'}"
             linkTemplate="/qapps/Commons/Contacts/Duplicates"/>
+    <!-- a page to review (org.moqui.resource.WikiServices.request#WikiPageReview) opens the page, whoever asks: a terminal approves it only
+        there, beside its change -->
+    <moqui.security.user.NotificationTopic topic="WikiPageReview" linkTemplate="/qapps/Commons/Knowledge?wikiPageId=${wikiPageId}&amp;review=open"/>
 
     <!-- Files (design-drawers-commons.md §9 Records, impl-drawers-commons.md M8, R25): the Records drive, a view over the record
         attachment folders Mantle's save#*ContentFile services write under the mantle@content-root setting (the default

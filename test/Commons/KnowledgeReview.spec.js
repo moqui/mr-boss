@@ -52,9 +52,14 @@ feature("the demo's review waits on john.doe in To do and on the page, and opens
         const found = sys(() => call("ironstone.commons.KnowledgeServices.find#Reviews", { filter: "toDo" })).reviewList
         const demo = found.find((row) => row.wikiPageReviewId === "BOSS_DEMO_WPR_RELEASE")
         const diff = get("diff", { wikiPageId: demo.wikiPageId, fromVersionName: demo.baseVersionName, toVersionName: demo.versionName })
-        return { toDo, demo, diff, list: render("Knowledge/Review") }
+        // the list of a terminal decides nothing (its condition, as a screen without a terminal's template is rendered in one mode)
+        const links = MNode.parse("component://mr-boss/screen/Commons/Knowledge/Review.xml").descendants("link")
+        const offered = (text, inTerminal) => ec.resource.condition(links.find((link) => link.attribute("text") === text).attribute("condition"), "",
+            { canDecide: true, inTerminal })
+        return { toDo, demo, diff, list: render("Knowledge/Review"), terminal: ["Approve", "See the change"].map((text) => offered(text, true)),
+            approvals: links.filter((link) => link.attribute("url") === "decideReview").length }
     },
-    then({ toDo, demo, diff, list }) {
+    then({ toDo, demo, diff, list, terminal, approvals }) {
         toDo.map((row) => row.wikiPageReviewId) == ["BOSS_DEMO_WPR_RELEASE"]
         demo.canDecide
         demo.baseVersionName == "02"
@@ -71,6 +76,8 @@ feature("the demo's review waits on john.doe in To do and on the page, and opens
         // in a browser the list approves; the change is a terminal's way, whose list has no Approve
         list.output.includes("Knowledge/Review/decideReview")
         !list.output.includes("See the change")
+        terminal == [false, true]
+        approvals == 1
     },
 })
 
@@ -134,6 +141,21 @@ feature("joe.developer asks john.doe; John refuses from the tray with what to ch
         review.decisionNote == "Add the Wi-Fi network"
         told.titleText == "John Doe asked for changes to Onboarding"
         told.message.decisionNote == "Add the Wi-Fi network"
+    },
+})
+
+feature("a review that is asked for without a link, as for an article drafted from a discussion, opens the page too", {
+    when() {
+        const wikiPageId = pageId("BOSSKB", "Onboarding")
+        const id = as("joe.developer", () => sys(() => call("org.moqui.resource.WikiServices.request#WikiPageReview", { wikiPageId, reviewerUserId: "EX_JOHN_DOE" })))
+            .wikiPageReviewId
+        const tray = approvalFor(id)
+        const cancelled = as("joe.developer", () => post("cancelReview", { wikiPageReviewId: id }))
+        return { wikiPageId, tray, cancelled }
+    },
+    then({ wikiPageId, tray, cancelled }) {
+        tray.linkText == `/qapps/Commons/Knowledge?wikiPageId=${wikiPageId}&review=open`
+        cancelled.errors == ""
     },
 })
 
