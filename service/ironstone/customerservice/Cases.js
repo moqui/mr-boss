@@ -118,7 +118,7 @@ const caseFields = [
     "lastUpdatedStamp",
     "caseWorkflowId"
 ]
-const clockViews = ["needsResponse", "slaRisk"]
+const clockViews = ["needsResponse", "slaRisk", "breached"]
 function clockCondition(kind) {
     const cf = factory()
     const now = ec.user.nowTimestamp
@@ -172,14 +172,17 @@ function clockCondition(kind) {
 }
 
 // The saved views of design Cases: Assigned to me (the default), New/unassigned, Waiting for customer, Needs response (its
-// first response clock running, or new with no clock), SLA risk (a running clock warned, due or breached; P4), Recently
-// resolved (the last 7 days) and All permitted.
+// first response clock running, or new with no clock), Overdue (open past its due date), SLA risk (a running clock warned, due or
+// breached; P4), SLA missed (one past its due time or breached), Recently resolved (the last 7 days) and All permitted. The
+// queues' counts (queueCounts) are of the same conditions, so a count opens its cases.
 const views = {
     mine: "Assigned to me",
     unassigned: "New/unassigned",
     waiting: "Waiting for customer",
     needsResponse: "Needs response",
+    overdue: "Overdue",
     slaRisk: "SLA risk",
+    breached: "SLA missed",
     resolved: "Recently resolved",
     all: "All permitted"
 }
@@ -205,9 +208,18 @@ function viewCondition(view, userScope) {
             return factory().makeCondition("statusId", "equals", "ReqWaitingCustomer")
         case "needsResponse":
             return clockCondition("awaiting")
-        case "slaRisk":
+        case "overdue":
             return factory().makeCondition(
-                [clockCondition("risk"), factory().makeCondition("statusId", "in", openStatuses)],
+                [
+                    factory().makeCondition("statusId", "in", openStatuses),
+                    factory().makeCondition("responseRequiredDate", "less", new Date(Number(ms(ec.user.nowTimestamp))))
+                ],
+                "and"
+            )
+        case "slaRisk":
+        case "breached":
+            return factory().makeCondition(
+                [clockCondition(view === "breached" ? "breached" : "risk"), factory().makeCondition("statusId", "in", openStatuses)],
                 "and"
             )
         case "resolved":

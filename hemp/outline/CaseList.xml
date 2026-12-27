@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml"/>
     <link type="code" file="template/CustomerServiceParts.xml"/>
     <section id="suk33" title="Cases">
-        <element id="egf62" kind="link" label="Assigned to me, New/unassigned, Waiting for customer, Needs response, SLA risk, Recently resolved">
+        <element id="egf62" kind="link" label="Assigned to me, New/unassigned, Waiting for customer, Needs response, Overdue, SLA risk, SLA missed, Recently resolved">
             <interaction>one of the views chosen, or the cases found by text, customer, queue, status, priority, tag
                 or who has them</interaction>
             <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>

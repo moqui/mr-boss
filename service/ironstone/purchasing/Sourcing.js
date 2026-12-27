@@ -28,6 +28,7 @@ const rfqViews = {
     open: {label: ec.l10n.localize("Open"), statuses: openStatuses},
     draft: {label: ec.l10n.localize("Drafts"), statuses: ["ReqDraft"]},
     due: {label: ec.l10n.localize("Responses due"), statuses: ["ReqSubmitted", "ReqReviewed"], due: true},
+    compare: {label: ec.l10n.localize("Quotes to compare"), statuses: openStatuses, compare: true},
     changed: {label: ec.l10n.localize("Changed since sent"), statuses: openStatuses, changed: true},
     closed: {label: ec.l10n.localize("Closed"), statuses: ["ReqCompleted", "ReqCancelled"]},
     all: {label: ec.l10n.localize("All")}
@@ -175,6 +176,7 @@ function findRfqs(p) {
     let list = found.slice(0, readLimit)
     const horizon = now() + dayMs
     if (definition.due) list = list.filter(row => row.responseRequiredDate && ms(row.responseRequiredDate) <= horizon)
+    if (definition.compare) list = quoted(userScope, list)
     const names = lib.partyNames(list.map(row => row.organizationPartyId))
     const rowsOut = []
     for (const row of list) {
@@ -594,11 +596,46 @@ function quoteDetail(p) {
 }
 
 // ===== Home and Today =====
-// Home's counts (P11): the RFQs sent whose response date has come with a supplier still to answer, and the proposed quotes
-// expiring within the buying policy's warning days, for the buying lists' groups.
+// Home's counts (P11): the RFQs sent whose response date has come with a supplier still to answer, the open RFQs with a quote to
+// compare (P15; the compare view's), and the proposed quotes expiring within the buying policy's warning days, for the buying
+// lists' groups.
 function homeCounts(userScope) {
-    if (!userScope.read || !userScope.capabilities.listRead) return {quoteDueCount: null, quoteExpiringCount: null}
-    return {quoteDueCount: dueRfqs(userScope, now() + dayMs).length, quoteExpiringCount: expiringQuotes(userScope).length}
+    if (!userScope.read || !userScope.capabilities.listRead) return {quoteDueCount: null, quoteCompareCount: null, quoteExpiringCount: null}
+    return {
+        quoteDueCount: dueRfqs(userScope, now() + dayMs).length,
+        quoteCompareCount: quoted(userScope, rfqsInScope(userScope, {statuses: openStatuses}).slice(0, readLimit)).length,
+        quoteExpiringCount: expiringQuotes(userScope).length
+    }
+}
+// Those of the RFQs with a proposed quote that has not expired: the buyers' quotes in one read, their RFQs in one per 500.
+function quoted(userScope, rfqs) {
+    if (!rfqs.length) return []
+    const buyers = buyerIdsOf(userScope)
+    const factory = ec.entity.conditionFactory
+    const quoteIds = Array.from(
+        find("mantle.order.OrderHeaderAndPart", {statusId: "OrderProposed"})
+            .condition("customerPartyId", "in", buyers.length ? buyers : ["_NA_"])
+            .condition(
+                factory.makeCondition(
+                    [
+                        factory.makeCondition("validThruDate", "is-null", null),
+                        factory.makeCondition("validThruDate", "greater-than", new Date(now()))
+                    ],
+                    "or"
+                )
+            )
+            .selectField("orderId")
+            .limit(2000)
+            .list()
+    ).map(row => row.orderId)
+    const found = new Set()
+    for (let start = 0; start < quoteIds.length; start += 500)
+        for (const link of find("mantle.request.RequestItemOrder")
+            .condition("orderId", "in", quoteIds.slice(start, start + 500))
+            .selectField("requestId")
+            .list())
+            found.add(link.requestId)
+    return rfqs.filter(row => found.has(row.requestId))
 }
 // The sent RFQs due by a time with a quote still requested.
 function dueRfqs(userScope, until) {

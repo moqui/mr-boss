@@ -67,7 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="stateText" from="{available: 'Available', notAvailable: 'Not available', failed: 'Could not be read'}"/>
         <set field="cardRows" from="Array.from(homeFound?.cards || []).map(card =&gt; Object.assign({}, card, {
                 shown: card.state === 'available' ? String(card.value ?? '') : stateText[card.state] || card.state,
-                cardUrl: card.linkPath ? places[card.linkPath] || null : null}))"/>
+                cardUrl: card.linkPath ? places[card.linkPath] || null : null,
+                cardParameters: card.parameters ? Object.assign({organizationPartyId: scope.organizationPartyId}, card.parameters) : {}}))"/>
         <set field="upcomingRows" from="Array.from(upcomingFound?.rows || []).map(row =&gt; Object.assign({}, row, {
                 registeredText: row.capacity == null ? '' : ec.resource.expand('${registeredCount} of ${capacity}', '', row),
                 rowUrl: row.route &amp;&amp; places[row.route] ? places[row.route] + (row.recordId ? '?' + (row.recordParameter || 'marketingCampaignId') + '=' + encodeURIComponent(row.recordId) : '') : null}))"/>
@@ -134,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="title">
                                 <conditional-field title="Card" condition="cardUrl">
                                     <link url="${cardUrl}" text="${title}" link-type="anchor"
-                                            parameter-map="cardKey === 'campaigns' ? {statusId:'MKTG_CAMP_INPROGRESS', organizationPartyId:scope.organizationPartyId} : {}"/>
+                                            parameter-map="cardParameters"/>
                                 </conditional-field>
                                 <default-field title="Card"><display/></default-field>
                             </field>

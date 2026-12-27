@@ -7,8 +7,8 @@ customer. What a status means and how the service clocks run is in "Case statuse
 ### Cases
 
 The buttons across the top are views: **Assigned to me** (the default), **New/unassigned**, **Waiting for customer**,
-**Needs response** (no reply sent yet), **SLA risk** (a clock warned, due or breached), **Recently resolved** (the
-last 7 days) and **All permitted**. The filters narrow by text, customer, queue, status category, priority, assignee
+**Needs response** (no reply sent yet), **Overdue** (open past its due date), **SLA risk** (a clock
+warned, due or breached), **SLA missed** (due or breached), **Recently resolved** (the last 7 days) and **All permitted**. The filters narrow by text, customer, queue, status category, priority, assignee
 and tag. Each row shows the customer, queue, status, priority, assignee, due time and the clock due first.
 
 The board shows the same cases by status, in the workflow's order. Moving a card is the same as the row's **Change

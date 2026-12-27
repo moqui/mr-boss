@@ -69,11 +69,11 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <dashboard min-width="170">
             <number-card title="Unsourced requests" value="${counterText.unsourcedCount}" icon="sym_o_add_task" size="sm"
-                    link="../Requests"/>
+                    link="../Requests/PurchaseRequests?view=sourcing"/>
             <number-card title="RFQs due" value="${counterText.quoteDueCount}" icon="sym_o_request_quote" size="sm"
                     link="../Sourcing/QuoteRequests?view=due" condition="can.listRead"/>
             <number-card title="Quotes to compare" value="${counterText.quoteCompareCount}" icon="sym_o_compare_arrows"
-                    size="sm" link="../Sourcing/QuoteRequests" condition="can.listRead"/>
+                    size="sm" link="../Sourcing/QuoteRequests?view=compare" condition="can.listRead"/>
             <number-card title="Quotes expiring" value="${counterText.quoteExpiringCount}" icon="sym_o_timer" size="sm"
                     link="../Sourcing/Quotes?view=expiring" condition="can.listRead"/>
             <number-card title="Shortfalls" value="${counterText.shortfallCount}" icon="sym_o_production_quantity_limits"

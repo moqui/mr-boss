@@ -28,9 +28,15 @@ spec({
 
 feature("a manager's Home: the counters with the projects at risk, my work items, the recent changes and the projects I manage", {
     when() {
-        return { home: sys(() => call("ironstone.projects.ProjectServices.get#ProjectsHome", {})).home, page: render("apps/Projects/Home", {}) }
+        const day = Number(String(ec.user.getPeriodRange("day", "0")[0]))
+        const milestones = sys(() => call("ironstone.projects.PlanningServices.find#RoadmapItems",
+                { kind: "milestone", managed: true, dueFrom: new Date(day), dueThru: new Date(day + 14 * 86400000) }))
+        return { home: sys(() => call("ironstone.projects.ProjectServices.get#ProjectsHome", {})).home, page: render("apps/Projects/Home", {}), milestones }
     },
-    then({ home, page }) {
+    then({ home, page, milestones }) {
+        // the milestones counted are the rows the card's link finds
+        home.counts.milestonesSoon == milestones.rowList.length
+        linkTo(page.output, "Projects/Roadmap").includes("managed=Y")
         home.isManager == true
         home.firstRun == false
         home.failedParts.length == 0

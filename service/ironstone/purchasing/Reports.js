@@ -1580,50 +1580,6 @@ function statement(p) {
 }
 
 // ===== Home =====
-// Home's quotes-to-compare count: the open RFQs of the user's organizations with a proposed quote not expired, for the buying
-// lists' groups.
-function compareCount(userScope) {
-    if (!userScope.read || !userScope.capabilities.listRead) return {quoteCompareCount: null}
-    const buyers = purchasing.buyerIds(userScope)
-    if (!buyers.length) return {quoteCompareCount: 0}
-    // a bounded count for Home: the proposed quotes not expired (one read), their RFQs (one read per 500), and those RFQs
-    // still open
-    const at = new Date(now())
-    const factory = ec.entity.conditionFactory
-    const quotes = Array.from(
-        find("mantle.order.OrderHeaderAndPart", {statusId: "OrderProposed"})
-            .condition("customerPartyId", "in", buyers)
-            .condition(
-                factory.makeCondition(
-                    [
-                        factory.makeCondition("validThruDate", "is-null", null),
-                        factory.makeCondition("validThruDate", "greater-than", at)
-                    ],
-                    "or"
-                )
-            )
-            .selectField("orderId")
-            .limit(2000)
-            .list()
-    ).map(row => row.orderId)
-    const rfqIds = new Set()
-    for (const ids of chunks(unique(quotes)))
-        for (const link of find("mantle.request.RequestItemOrder")
-            .condition("orderId", "in", ids)
-            .selectField("requestId")
-            .list())
-            rfqIds.add(link.requestId)
-    let count = 0
-    for (const ids of chunks(Array.from(rfqIds)))
-        count += Array.from(
-            find(REQUEST, {requestTypeEnumId: "RqtPurchaseRfq"})
-                .condition("requestId", "in", ids)
-                .condition("statusId", "in", ["ReqSubmitted", "ReqReviewed", "ReqInProgress"])
-                .selectField("requestId")
-                .list()
-        ).length
-    return {quoteCompareCount: count}
-}
 // Home's BuyerWork sources beyond P3's orders to send: the approvals waiting for the user, the approved requests to source, the
 // RFQs whose responses are due and the acknowledgements overdue, each from its module's Today source (due within a week),
 // by due date. A source that fails is logged and left out.
@@ -1675,7 +1631,6 @@ const operations = {
 }
 ;({
     requestChoices,
-    compareCount,
     buyerWork,
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Purchasing report operation " + op)

@@ -110,8 +110,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="boardLabels" from="Object.fromEntries(statusOptions.map((option) =&gt; [option.key, ec.l10n.localize(option.text)]))"/>
         <set field="filtered" from="!!(text || requestCategoryId || statusCategoryEnumId || bandEnumId || customerPartyId
                 || assigneePartyId || requestTypeEnumId || recordTagDefinitionId)"/>
-        <set field="emptyText" from="filtered ? 'No case matches these filters.' : found?.view === 'slaRisk'
-                ? 'SLA risk shows once service levels are set up.' : found?.view === 'mine'
+        <set field="emptyText" from="filtered ? 'No case matches these filters.' : ['slaRisk', 'breached'].includes(found?.view)
+                ? 'No case here. Service levels, once set up, give a case the times it is held to.' : found?.view === 'mine'
                 ? 'No case is assigned to you. New/unassigned lists the cases waiting for someone.'
                 : 'No case in this view.'"/>
     </actions>
