@@ -236,7 +236,7 @@ function approverChoices(userScope, term, selected) {
     const options = accounts
         .filter(row => members.has(row.partyId))
         .map(row => ({value: row.userId, label: row.userFullName || row.username || row.userId}))
-        .filter(option => !term || option.label.toLowerCase().includes(lower))
+        .filter(option => !term || option.label.toLowerCase().includes(lower) || option.value === term)
         .sort((a, b) => a.label.localeCompare(b.label))
         .slice(0, choiceLimit)
     if (selected && !options.some(option => option.value === selected) && accounts.some(row => row.userId === selected))
@@ -250,7 +250,13 @@ function approverGroupChoices(term, selected) {
     const lower = term.toLowerCase()
     return Array.from(find("moqui.security.UserGroup").condition("userGroupId", "in", groupIds).list())
         .map(row => ({value: row.userGroupId, label: row.description || row.userGroupId}))
-        .filter(option => !term || option.label.toLowerCase().includes(lower) || option.value === selected)
+        .filter(
+            option =>
+                !term ||
+                option.label.toLowerCase().includes(lower) ||
+                option.value === term ||
+                option.value === selected
+        )
         .sort((a, b) => a.label.localeCompare(b.label))
         .slice(0, choiceLimit)
 }

@@ -93,7 +93,9 @@ function methodChoices(term) {
             .sort((a, b) => Number(a.sequenceNum || 0) - Number(b.sequenceNum || 0))
             .map(row => ({value: row.enumId, label: row.description || row.enumId}))
     )
-    return term ? options.filter(option => option.label.toLowerCase().includes(term.toLowerCase())) : options
+    return term
+        ? options.filter(option => option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
+        : options
 }
 
 // ===== the plan's context =====

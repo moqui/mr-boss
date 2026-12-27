@@ -751,7 +751,7 @@ const choiceSources = {
         const ids = buyerIds(userScope)
         const options = ids
             .map(partyId => ({value: partyId, label: partyName(partyId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
             .slice(0, choiceLimit)
         if (selected && !options.some(option => option.value === selected) && ids.includes(selected))

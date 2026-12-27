@@ -835,7 +835,7 @@ const choiceSources = {
     queues: (userScope, term, selected, p) => {
         const options = userScope.queueIds
             .map(requestCategoryId => ({value: requestCategoryId, label: queueName(requestCategoryId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .filter(option => !p.organizationPartyId || queueOwner(option.value) === p.organizationPartyId)
             .sort((a, b) => a.label.localeCompare(b.label))
         return options.slice(0, choiceLimit)
@@ -847,7 +847,7 @@ const choiceSources = {
         return currentQueues()
             .filter(queue => queueOwner(queue.requestCategoryId) === p.organizationPartyId)
             .map(({requestCategoryId}) => ({value: requestCategoryId, label: queueName(requestCategoryId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
             .slice(0, choiceLimit)
     },
@@ -880,7 +880,7 @@ const choiceSources = {
         if (userScope.partyId && !queue) ids.add(userScope.partyId)
         const options = Array.from(ids)
             .map(partyId => ({value: partyId, label: partyName(partyId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
             .slice(0, choiceLimit)
         if (selected && !options.some(option => option.value === selected) && ids.has(selected))
@@ -909,7 +909,7 @@ const choiceSources = {
                 seen.set(row.requestTypeEnumId, row.customerLabel || enumText(row.requestTypeEnumId))
         return Array.from(seen.entries())
             .map(([value, label]) => ({value, label}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
     },
     tags: (userScope, term, selected, p) => {
@@ -921,7 +921,7 @@ const choiceSources = {
                     label: owners.length > 1 ? row.description + " (" + partyName(id) + ")" : row.description
                 }))
             )
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
     },
     contacts: (userScope, term, selected, p) => {
         if (!p.customerPartyId || !customerOf(userScope, p.customerPartyId)) return []
@@ -933,7 +933,7 @@ const choiceSources = {
         )
         return Array.from(ids)
             .map(partyId => ({value: partyId, label: partyName(partyId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .slice(0, choiceLimit)
     },
     // P3: the products a customer may be told about (the order lookup's product, the availability lookup): by id, name or
@@ -976,7 +976,7 @@ const choiceSources = {
             .map(facilityId => one("mantle.facility.Facility", {facilityId}))
             .filter(Boolean)
             .map(row => ({value: row.facilityId, label: row.facilityName || row.facilityId}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
         return options.slice(0, choiceLimit)
     },
@@ -1004,7 +1004,7 @@ const choiceSources = {
         const ids = vendorIds(userScope)
         const options = ids
             .map(partyId => ({value: partyId, label: partyName(partyId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
             .slice(0, choiceLimit)
         if (selected && !options.some(option => option.value === selected) && ids.includes(selected))
@@ -1043,7 +1043,7 @@ choiceSources.orderLines = (userScope, term, selected, p) => {
                 label: row.orderItemSeqId + " · " + (product?.productName || row.productId) + " · " + String(row.quantity)
             }
         })
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
 }
 // P10: the short picks of an order's open shipments, for a substitute
 choiceSources.shortPicks = (userScope, term, selected, p) => {
@@ -1066,7 +1066,7 @@ choiceSources.shortPicks = (userScope, term, selected, p) => {
                     exception.shipmentId +
                     (exception.resolutionEnumId ? " · " + enumText(exception.resolutionEnumId) : "")
             })
-    return options.filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+    return options.filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
 }
 // P10: the substitutes of an order line's product (current PatEquivalent and PatReplacement associations, Product360's)
 choiceSources.substitutes = (userScope, term, selected, p) => {
@@ -1083,7 +1083,7 @@ choiceSources.substitutes = (userScope, term, selected, p) => {
                 label: (product?.productName || row.toProductId) + " · " + enumText(row.productAssocTypeEnumId)
             }
         })
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
 }
 // P6: the cases the user sees (their queues', and those assigned to them), open ones, by id or subject, for LogCall
 choiceSources.cases = (userScope, term, selected) => {
@@ -1129,7 +1129,7 @@ choiceSources.returnReasons = (userScope, term) =>
     rows("moqui.basic.Enumeration", {enumTypeId: "ReturnReason"})
         .sort((a, b) => (a.sequenceNum ?? 99) - (b.sequenceNum ?? 99))
         .map(row => ({value: row.enumId, label: String(row.description || row.enumId).replace(/^\d+ /, "")}))
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
 choiceSources.returnResponses = () =>
     ["RrspCredit", "RrspRefund", "RrspReplace"].map(enumId => ({value: enumId, label: enumText(enumId)}))
 choiceSources.returnOrders = (userScope, term, selected, p) => {
@@ -1156,7 +1156,7 @@ choiceSources.returnAssignees = (userScope, term, selected) => {
     if (selected) ids.add(selected)
     return Array.from(ids)
         .map(partyId => ({value: partyId, label: partyName(partyId)}))
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
         .sort((a, b) => a.label.localeCompare(b.label))
 }
 choiceSources.returnStores = (userScope, term, selected, p) =>
@@ -1310,7 +1310,7 @@ const reportQueueRows = (userScope, p) =>
 choiceSources.reportQueues = (userScope, term, selected, p) =>
     reportQueueRows(userScope, p)
         .map(queue => ({value: queue.requestCategoryId, label: queueName(queue.requestCategoryId)}))
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
         .sort((a, b) => a.label.localeCompare(b.label))
         .slice(0, choiceLimit)
 choiceSources.reportTeams = (userScope, term, selected, p) =>
@@ -1322,7 +1322,7 @@ choiceSources.reportTeams = (userScope, term, selected, p) =>
         )
     )
         .map(partyId => ({value: partyId, label: partyName(partyId)}))
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
         .sort((a, b) => a.label.localeCompare(b.label))
         .slice(0, choiceLimit)
 const assignedCaseIds = userScope =>

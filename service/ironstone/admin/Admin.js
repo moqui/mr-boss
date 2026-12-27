@@ -767,7 +767,13 @@ const choiceSources = {
                 label: (row.appName ? row.appName + ": " : "") + (row.description || row.bundleGroupId),
                 sequence: row.bundleGroupId === "BOSS_USERS" ? 0 : 1
             }))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === selected)
+            .filter(
+                option =>
+                    !term ||
+                    option.label.toLowerCase().includes(term.toLowerCase()) ||
+                    option.value === term ||
+                    option.value === selected
+            )
             .sort((a, b) => a.sequence - b.sequence || a.label.localeCompare(b.label))
             .map(({value, label}) => ({value, label}))
     },
@@ -851,7 +857,7 @@ const choiceSources = {
         const ids = organizationIds(userScope)
         const options = ids
             .map(partyId => ({value: partyId, label: partyName(partyId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
             .slice(0, choiceLimit)
         if (selected && !options.some(option => option.value === selected) && ids.includes(selected))

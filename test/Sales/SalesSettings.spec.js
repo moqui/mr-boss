@@ -66,7 +66,13 @@ feature("TeamMembers' lookup offers the people who work for the manager's organi
             asUser(user, () => invoke(choices, {choice: "teamMembers", organizationPartyId, term}).options || []).map(
                 option => option.value
             )
+        // a page asks for its current value's label with the value as the term
+        const pipelines = term =>
+            asUser(users.manager, () => invoke(choices, {choice: "pipelines", organizationPartyId: ids.organizationId, term}).options)
+        const pipeline = pipelines("")[0]
         return {
+            byValue: pipeline.label + ": " + pipelines(pipeline.value).map(option => option.label),
+            pipelineName: pipeline.label,
             // Retail has many people: the Sales users among them
             retail: people(users.manager, ids.organizationId, "Sales"),
             searched: people(users.manager, ids.organizationId, "Second"),
@@ -77,7 +83,7 @@ feature("TeamMembers' lookup offers the people who work for the manager's organi
             )
         }
     },
-    then({retail, searched, other, rep, teams}) {
+    then({retail, searched, other, rep, teams, byValue, pipelineName}) {
         retail.includes("BOSS_SAL_REP") && retail.includes("BOSS_SAL_REP2")
         !retail.includes("BOSS_SAL_REP3")
         JSON.stringify(searched) == '["BOSS_SAL_REP2"]'
@@ -85,6 +91,7 @@ feature("TeamMembers' lookup offers the people who work for the manager's organi
         // a representative keeps no team
         rep.length == 0
         JSON.stringify(teams) == '["Retail East","Retail West"]'
+        byValue == pipelineName + ": " + pipelineName
     }
 })
 

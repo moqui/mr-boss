@@ -673,7 +673,7 @@ const choiceSources = {
                 value: roleTypeId,
                 label: one("mantle.party.RoleType", {roleTypeId})?.description || roleTypeId
             }))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
     },
     readingReasons: (userScope, term, selected) =>
         enumOptions("AssetMeterReadingReason", term, selected, row => row.enumId !== "AmrCorrection"),
@@ -1029,7 +1029,7 @@ function chargeOptions(userScope, term, selected, p, kind) {
         )
         options = ids
             .map(partyId => ({value: partyId, label: partyLabel(partyId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
     } else {
         const seen = ec.service.sync().name("mantle.work.ProjectServices.get#VisibleProjectInfo").call() || {}
         const visible = Array.from(seen.visibleProjectIds || [])
