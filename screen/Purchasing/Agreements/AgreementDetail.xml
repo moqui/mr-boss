@@ -313,7 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="AgreementEdit" button-text="Edit agreement" icon="sym_o_edit" width="720"
                                         title="Edit agreement ${agreementId}" condition="act.edit">
                                     <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
-                                    <form-single name="EditAgreement" transition="updateAgreement" map="headerValue">
+                                    <form-single name="EditAgreement" transition="updateAgreement" map="headerValue" co-edit="mantle.party.agreement.Agreement">
                                         <field name="agreementId"><default-field><hidden/></default-field></field>
                                         <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                         <field name="otherPartyId">

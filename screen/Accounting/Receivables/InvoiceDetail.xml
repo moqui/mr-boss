@@ -320,7 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <!-- hemp: mr-boss:outline/CustomerInvoice#er4sk -->
                                     <form-single name="FinanceInvoiceHeader"
                                             transition="financeSaveHeader"
-                                            map="invoiceHeaderValue">
+                                            map="invoiceHeaderValue" co-edit="mantle.account.invoice.Invoice">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field title="">
                                                 <hidden/>

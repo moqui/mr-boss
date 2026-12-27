@@ -85,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="AgreementFound" condition="recordFound">
             <widgets>
+                <context record-entity="mantle.party.agreement.Agreement" record-id="${agreementId}" title="Agreement ${agreementId}"/>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
@@ -176,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="AgreementEdit" button-text="Edit agreement" icon="sym_o_edit" width="640"
                                     title="Edit agreement ${agreementId}" condition="ag.canEdit">
                                 <!-- hemp: mr-boss:outline/CustomerAgreement#ewv9o -->
-                                <form-single name="AgreementEditForm" transition="salesStoreAgreement" map="headerValues">
+                                <form-single name="AgreementEditForm" transition="salesStoreAgreement" map="headerValues" co-edit="mantle.party.agreement.Agreement">
                                     <field name="agreementId"><default-field><hidden/></default-field></field>
                                     <field name="agreementRevision"><default-field><hidden/></default-field></field>
                                     <field name="description"><default-field title="Name"><text-line/></default-field></field>

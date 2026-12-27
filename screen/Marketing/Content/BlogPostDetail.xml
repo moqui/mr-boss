@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-header title="Post"/>
                 <box-body>
                     <!-- hemp: mr-boss:outline/BlogPosts#e04i0 -->
-                    <form-single name="BlogPost" transition="storeBlogPost" map="postValues">
+                    <form-single name="BlogPost" transition="storeBlogPost" map="postValues" co-edit="moqui.resource.wiki.WikiBlog">
                         <field name="wikiBlogId"><default-field><hidden/></default-field></field>
                         <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
                         <field name="title">

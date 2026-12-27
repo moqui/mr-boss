@@ -343,7 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <button-menu text="More" icon="more_horiz">
                                             <container-dialog id="PurchaseOrderEdit" button-text="Edit order" icon="sym_o_edit"
                                                     width="560" title="Edit purchase order ${orderId}" condition="act.edit">
-                                                <form-single name="EditPurchaseOrder" transition="updateOrder" map="headerValue">
+                                                <form-single name="EditPurchaseOrder" transition="updateOrder" map="headerValue" co-edit="mantle.order.OrderHeader">
                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                     <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                                     <field name="orderName"><default-field title="Reference"><text-line/></default-field></field>

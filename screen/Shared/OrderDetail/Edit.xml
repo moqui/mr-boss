@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="${found.facts}" style="text-caption m-muted" condition="found.facts"/>
             <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
             <section name="OrderEditOpen" condition="!refusedText"><widgets>
-                <form-single name="OrderEditForm" transition="saveOrder" map="found.values">
+                <form-single name="OrderEditForm" transition="saveOrder" map="found.values" co-edit="mantle.order.OrderPart">
                     <field name="orderId"><default-field><hidden/></default-field></field>
                     <field name="orderRevision"><default-field><hidden/></default-field></field>
                     <field name="orderPartSeqId"><default-field><hidden/></default-field></field>

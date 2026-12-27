@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="EditEquipmentDialog" button-text="Edit equipment" title="Edit ${asset.assetName}"
                             icon="sym_o_edit" width="760" type="primary" condition="found.canEdit">
                         <!-- hemp: mr-boss:outline/EquipmentRecord#euwr3 -->
-                        <form-single name="EditEquipment" transition="storeEquipment" map="editValues">
+                        <form-single name="EditEquipment" transition="storeEquipment" map="editValues" co-edit="mantle.product.asset.Asset">
                                 <field name="assetId">
                                     <default-field>
                                         <hidden/>
