@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econdition field-name="partyTypeEnumId" value="PtyOrganization"/>
-                <econdition field-name="organizationName" operator="like" value="%${term}%" ignore-case="true" ignore="!term"/>
+                <econdition field-name="organizationName" operator="contains" value="${term}" ignore-case="true" ignore="!term"/>
                 <econdition field-name="disabled" operator="not-equals" value="Y" or-null="true"/>
                 <econdition field-name="privateOwnerUserId" from="ec.user.userId" or-null="true"/>
                 <order-by field-name="^organizationName"/>
