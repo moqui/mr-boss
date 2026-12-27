@@ -776,7 +776,7 @@ function paymentChoices(parameters, scope) {
                   [
                       row.paymentApplicationId,
                       row.invoiceId || row.toInvoiceId || row.toPaymentId,
-                      ec.l10n.formatCurrency(row.amountApplied, row.currencyUomId)
+                      ec.l10n.formatCurrency(row.amountApplied, row.currencyUomId || detail.payment?.currencyUomId)
                   ]
                       .filter(Boolean)
                       .join(" · ")
