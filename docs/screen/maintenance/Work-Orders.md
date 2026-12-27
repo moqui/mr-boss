@@ -23,7 +23,8 @@ A move that needs input, a hold or a completion, is refused with "Open work orde
 **Take**, in the list and on the work order's page, makes work that has no technician your own. It is for technicians:
 any of the organization's for work without a team, the team's own members for work of a team. Someone who took it before
 you is not displaced; you are told that it has a technician. A missing or expired qualification is named, or refused
-where the work policy blocks it. To give work back, ask a planner.
+where the work policy blocks it. You can read such work and leave a note on it before you take it. To give work back, ask
+a planner.
 
 ### Creating work
 

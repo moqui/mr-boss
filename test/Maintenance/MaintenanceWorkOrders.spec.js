@@ -81,8 +81,12 @@ feature(
                 rendered,
                 unassigned: rows(users.planner, {savedFind: "unassigned"}),
                 overdue: rows(users.planner, {savedFind: "overdue"}),
-                high: asUser(users.planner, () => invoke("ironstone.maintenance.WorkOrderServices.find#WorkOrderRows", {savedFind: "high", pageNoLimit: "true"})),
-                home: asUser(users.planner, () => system(() => invoke("mantle.work.MaintenanceReportServices.get#MaintenanceHome", {}))).counters,
+                high: asUser(users.planner, () =>
+                    invoke("ironstone.maintenance.WorkOrderServices.find#WorkOrderRows", {savedFind: "high", pageNoLimit: "true"})
+                ),
+                home: asUser(users.planner, () =>
+                    system(() => invoke("mantle.work.MaintenanceReportServices.get#MaintenanceHome", {}))
+                ).counters,
                 toTake: rows(users.tech, {savedFind: "unassigned"}),
                 retail: rows(users.retailPlanner, {statusId: "all"}),
                 tech: rows(users.tech, {}),
@@ -137,9 +141,9 @@ feature("A technician takes work nobody has from the list and from its page; one
         const taken = post(users.tech2, "WorkOrders/Find")
         const second = post(users.tech, "WorkOrders/Find")
         const mine = asUser(users.tech2, () =>
-            Array.from(invoke("ironstone.maintenance.WorkOrderServices.find#WorkOrderRows", {savedFind: "mine"}).workOrderList).map(
-                row => row.workEffortId
-            )
+            Array.from(
+                invoke("ironstone.maintenance.WorkOrderServices.find#WorkOrderRows", {savedFind: "mine"}).workOrderList
+            ).map(row => row.workEffortId)
         )
         const told = asUser(users.tech2, () =>
             invoke("ironstone.maintenance.WorkOrderServices.take#WorkOrder", {workEffortId: ids.waitingOrderId})
