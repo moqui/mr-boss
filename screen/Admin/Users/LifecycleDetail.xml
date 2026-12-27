@@ -141,7 +141,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="whenText"><default-field title="When"><display/></default-field></field>
                             <field name="actions">
                                 <default-field title="">
-                                    <link url="retryStep" text="Retry" link-type="hidden-form-link" icon="sym_o_replay" condition="canRetry"
+                                    <!-- one that waited for an operator has not run yet -->
+                                    <link url="retryStep" text="Run" link-type="hidden-form-link" icon="sym_o_play_arrow"
+                                            condition="canRetry &amp;&amp; !attemptCount" confirmation="Run '${stepText}' for ${operation.userName}?"
+                                            parameter-map="{operationId:operationId, stepSeqId:stepSeqId}"/>
+                                    <link url="retryStep" text="Retry" link-type="hidden-form-link" icon="sym_o_replay" condition="canRetry &amp;&amp; attemptCount"
                                             confirmation="Run '${stepText}' again for ${operation.userName}?"
                                             parameter-map="{operationId:operationId, stepSeqId:stepSeqId}"/>
                                     <container-dialog id="TransferOwnership_${stepSeqId}" button-text="Transfer" icon="sym_o_move_up" width="560"
