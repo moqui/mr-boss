@@ -1451,7 +1451,8 @@ along with this software (see the LICENSE.md file). If not, see
                         const key = item.orderId + ':' + item.orderItemSeqId
                         if (linked.has(key)) continue
                         const label = item.orderId + ' ' + item.orderItemSeqId + ' · ' + (item.itemDescription || header?.orderName || '') + ' · '
-                            + ec.l10n.formatCurrency(ec.l10n.roundCurrency(toDecimal(item.quantity ?? 1).multiply(toDecimal(item.unitAmount ?? 0)), header?.currencyUomId || 'USD'), header?.currencyUomId || 'USD')
+                            + ec.l10n.formatCurrency(ec.service.sync().name('mantle.order.OrderServices.get#OrderItemTotal')
+                                    .parameters({orderItem: item, currencyUomId: header?.currencyUomId || 'USD'}).call().itemTotal, header?.currencyUomId || 'USD')
                         if (words && !label.toLowerCase().includes(words) && !String(header?.orderName || '').toLowerCase().includes(words)) continue
                         optionList.push({value: key, label: label})
                         if (optionList.length >= 20) return
@@ -1701,7 +1702,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const links = Array.from(ec.entity.find('mantle.order.OrderItemWorkEffort').condition('orderId', orderId).list())
                 let total = toDecimal(0)
                 const lineRows = items.map((item) => {
-                    const lineTotal = ec.l10n.roundCurrency(toDecimal(item.quantity ?? 1).multiply(toDecimal(item.unitAmount ?? 0)), uom)
+                    const lineTotal = ec.service.sync().name('mantle.order.OrderServices.get#OrderItemTotal')
+                            .parameters({orderItem: item, currencyUomId: uom}).call().itemTotal
                     total = total.add(lineTotal)
                     const lineShares = shares.filter((share) => share.orderItemSeqId === item.orderItemSeqId)
                     const projectLinks = links.filter((link) => link.orderItemSeqId === item.orderItemSeqId && access.projectIds.includes(link.workEffortId))
