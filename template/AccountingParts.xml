@@ -60,11 +60,18 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <widgets>
         <section name="OrganizationPicker">
+            <!-- named apart: a server-static screen has the picker too (New payment), whose template reads names alone -->
+            <actions>
+                <set field="pickerCustomer" from="!!ec.context.get('customerPartyId')"/>
+                <set field="pickerSupplier" from="!!ec.context.get('supplierPartyId')"/>
+                <set field="pickerWorkEffort" from="!!ec.context.get('workEffortId')"/>
+            </actions>
             <widgets>
                 <form-single name="Organization" transition="selectOrganization" map="context">
-                    <!-- the record whose page the picker is on: Customer360's, a work order's cost close -->
-                    <field name="customerPartyId"><conditional-field condition="ec.context.get('customerPartyId')"><hidden/></conditional-field><default-field><ignored/></default-field></field>
-                    <field name="workEffortId"><conditional-field condition="ec.context.get('workEffortId')"><hidden/></conditional-field><default-field><ignored/></default-field></field>
+                    <!-- the record whose page the picker is on: Customer360's, Supplier360's, a work order's cost close -->
+                    <field name="customerPartyId"><conditional-field condition="pickerCustomer"><hidden/></conditional-field><default-field><ignored/></default-field></field>
+                    <field name="supplierPartyId"><conditional-field condition="pickerSupplier"><hidden/></conditional-field><default-field><ignored/></default-field></field>
+                    <field name="workEffortId"><conditional-field condition="pickerWorkEffort"><hidden/></conditional-field><default-field><ignored/></default-field></field>
                     <field name="activeOrganizationPartyId" from="organizationPartyId">
                         <default-field title="Organization">
                             <drop-down allow-empty="true">
