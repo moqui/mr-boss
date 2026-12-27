@@ -77,7 +77,6 @@ along with this software (see the LICENSE.md file). If not, see
                 transaction="force-new" ignore-error="true"
                 in-map="{facilityId:(assetId ? null : (facilityId || null)), assetId:assetId || null, text:text || null,
                     status:status || null, fromDate:bookingRange.from, thruDate:bookingRange.thru, pageIndex:pageIndex || 0}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="requestsAvailable" from="requestList != null"/>
         <set field="requestList" from="requestList || []"/>
         <set field="waiting" from="!status || status === 'requested'"/>

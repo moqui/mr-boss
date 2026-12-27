@@ -54,7 +54,6 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- ignore-error clears a refusal's message: a list answered is the sign it was read; the service says why not -->
         <set field="available" from="!!found?.accessList &amp;&amp; !found.unavailable"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             accessList = Array.from(found?.accessList || []).map(row => Object.assign({}, row, {
                 traceText: row.correlation ? row.correlation.slice(0, 12) : ''}))
             accessListCount = Number(found?.accessListCount || 0)

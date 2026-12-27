@@ -39,7 +39,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.public.ThemeServices.find#SitePages" out-map="pageFound" transaction="force-new" ignore-error="true"
                     in-map="{sitePageId:(sitePageId || '')}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <!-- a page of the registration's app only (Commerce's pages under Commerce, the landing pages under Marketing) -->
         <set field="sitePage" from="pagesContext.app &amp;&amp; (pageFound?.pages?.[0]?.app ?? null) === pagesContext.pageApp ? pageFound.pages[0] : null"/>
         <set field="recordFound" from="!!sitePage"/>

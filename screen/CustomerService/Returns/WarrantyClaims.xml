@@ -52,7 +52,6 @@ along with this software (see the LICENSE.md file). If not, see
                         serialNumber:(serialNumber || null), orderId:(orderId || null), state:(state || null),
                         fromDate:claimedRange.from, thruDate:claimedRange.thru, queueIds:(customerService.queueIds || []),
                         visibleAssigneePartyId:(ec.user.userAccount?.partyId || '_NONE_'), pageIndex:pageIndex, pageSize:pageSize}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="claimList" from="found?.claimList || []"/>
         <set field="claimListCount" from="found?.claimListCount"/>

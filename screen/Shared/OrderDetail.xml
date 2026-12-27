@@ -215,7 +215,6 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- Maintenance (impl-maintenance P10): read only, the lines of the user's work orders -->
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceOrder" in-map="{orderId:orderId}"
                     out-map="maintenanceOrderOut" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="maintenanceOrder" from="maintenanceOrderOut?.maintenanceOrder || null"/>
             <set field="recordFound" from="false"/>
         </else-if><else>
