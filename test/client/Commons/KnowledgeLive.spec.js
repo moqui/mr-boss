@@ -182,6 +182,21 @@ feature("a review is compared by the server's word on what an approval takes awa
             answer.resolve({html: "<p>change</p>", fromShort: "04", toShort: "03", basedText: "Version 04 was published since"})
             await wait()
             out.shown = now()
+            // other versions are compared: the review's buttons go, also when its own answer comes after theirs
+            screen.compare("01", "02")
+            await wait()
+            answer.resolve({html: "<p>other</p>", fromShort: "01", toShort: "02"})
+            await wait()
+            out.other = now()
+            screen.openReviewCompare(review)
+            await wait()
+            const late = answer
+            screen.compare("01", "02")
+            await wait()
+            answer.resolve({html: "<p>other</p>", fromShort: "01", toShort: "02"})
+            late.resolve({html: "<p>change</p>", fromShort: "04", toShort: "03", basedText: "Version 04 was published since"})
+            await wait()
+            out.late = Object.assign(now(), {html: screen.diff.html})
             screen.openReviewCompare(review)
             await wait()
             answer.reject({status: 400})
@@ -193,11 +208,13 @@ feature("a review is compared by the server's word on what an approval takes awa
             return out
         })
     },
-    then({asked, onPage, before, shown, refused}) {
+    then({asked, onPage, before, shown, other, late, refused}) {
         onPage == [true, true, false]
         [asked[0].wikiPageReviewId, asked[0].fromVersionName] == ["R1", undefined]
         before == {approve: false, told: false}
         shown == {approve: true, told: true}
+        other == {approve: false, told: false}
+        late == {approve: false, told: false, html: "<p>other</p>"}
         refused == {approve: false, told: false}
     }
 })

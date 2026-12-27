@@ -698,7 +698,7 @@ module.exports = {
             changes: { open: false, review: null, note: '', busy: false },
             confirmOpen: false,
             preview: { open: false, src: '', name: '' },
-            handledReviewKey: '', handledEditKey: '',
+            handledReviewKey: '', handledEditKey: '', compareSeq: 0,
             project: null, linkPageValue: null, setup: { storage: 'repository', repositoryId: null, busy: false },
             service: null, suggest: { open: false, note: '', busy: false },
             commerce: null
@@ -1456,6 +1456,7 @@ module.exports = {
             this.history = Object.assign({}, this.history, { open: true, loading: true, versions: [], picked: [], review: null, basedText: '' });
             this.diff = { open: false, loading: false, html: '', stats: {}, fromShort: '', toShort: '' };
             const page = this.page;
+            const seq = ++this.compareSeq;
             const loaded = this.request('history', page.wikiPageId ? { wikiPageId: page.wikiPageId } : { wikiSpaceId: page.wikiSpaceId, pagePath: page.pagePath }).then((json) => {
                 this.history.versions = json.versionList || [];
                 this.history.canRestore = !!json.canRestore;
@@ -1463,7 +1464,7 @@ module.exports = {
                 this.history.storage = json.storage;
                 this.history.loading = false;
             }, () => { this.history.loading = false; });
-            if (fromVersion !== undefined) loaded.then(() => this.compare(fromVersion, toVersion || '', review));
+            if (fromVersion !== undefined) loaded.then(() => { if (seq === this.compareSeq) this.compare(fromVersion, toVersion || '', review); });
             return loaded;
         },
         pick(version) {
@@ -1476,16 +1477,20 @@ module.exports = {
             const [first, second] = this.history.picked.slice().sort((a, b) => order.indexOf(b) - order.indexOf(a));
             this.compare(first, second);
         },
-        // of a review the server names both versions, and what an approval takes the place of; it is decided here once that is shown
+        // of a review the server names both versions, and what an approval takes the place of; it is decided here once that is shown,
+        // and its buttons go with another compare: only the answer of the last one asked for counts
         compare(fromVersion, toVersion, review) {
             const page = this.page;
+            const seq = ++this.compareSeq;
+            Object.assign(this.history, { review: null, basedText: '' });
             this.diff = { open: true, loading: true, html: '', stats: {}, fromShort: '', toShort: '' };
             const query = Object.assign(page.wikiPageId ? { wikiPageId: page.wikiPageId } : { wikiSpaceId: page.wikiSpaceId, pagePath: page.pagePath },
                 review ? { wikiPageReviewId: review.wikiPageReviewId } : { fromVersionName: fromVersion || '', toVersionName: toVersion || '' });
             this.request('diff', query).then((json) => {
+                if (seq !== this.compareSeq) return;
                 this.diff = { open: true, loading: false, html: json.html || '', stats: json.stats || {}, fromShort: json.fromShort || '', toShort: toVersion ? (json.toShort || '') : '' };
                 if (review) Object.assign(this.history, { review, basedText: json.basedText || '' });
-            }, () => { this.diff.open = false; });
+            }, () => { if (seq === this.compareSeq) this.diff.open = false; });
         },
         viewVersion(version) {
             this.history.open = false;
