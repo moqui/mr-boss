@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             termsWhyText = termsWhy ? ec.l10n.localize(termsWhy) : null
             // a refund that failed: whether it may be sent again, and with how much
             const refund = found.failedRefund
-            refundAgainText = {again: 'Send the refund again', done: 'Record the refund'}[refund?.state] || null
+            refundAgainText = ec.l10n.localize({again: 'Send the refund again', done: 'Record the refund'}[refund?.state] || '') || null
             refundAgainAsk = refund?.state === 'done' ? 'Record it as refunded? Nothing is sent.' : 'Send ${amountText} back to the buyer again?'
             refundText = !refund ? null : ec.resource.expand({
                 again: refund.short

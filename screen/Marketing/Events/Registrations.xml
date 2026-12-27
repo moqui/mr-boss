@@ -110,6 +110,9 @@ along with this software (see the LICENSE.md file). If not, see
                 refunds?.leftCount ? words('${count} more are looked at when these are done.', {count: refunds.leftCount}) : null
             ].filter(Boolean).map(lineText => ({lineText}))
             refundsAgain = !!(refunds?.againCount || refunds?.doneCount)
+            // when nothing is left to send, the button only records what was refunded after all
+            refundsAgainText = refunds?.againCount ? 'Send these refunds again' : 'Record these refunds'
+            refundsAgainAsk = refunds?.againCount ? 'Send the declined refunds of this event again?' : 'Record them as refunded? Nothing is sent.'
             calledOffAttended = calledOff.some(row => row.attendedCount > 0)
             calledOffEnded = calledOffOpen.some(row => row.kind === 'ended')
             calledOffBegan = calledOffOpen.some(row => row.began && row.kind !== 'ended')
@@ -230,7 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                                 <field name="submitButton"><default-field title="">
-                                    <submit text="Send these refunds again" icon="sym_o_undo" confirmation="Send the declined refunds of this event again?"/>
+                                    <submit text="${ec.l10n.localize(refundsAgainText)}" icon="sym_o_undo" confirmation="${ec.l10n.localize(refundsAgainAsk)}"/>
                                 </default-field></field>
                             </form-single>
                         </widgets></section>
