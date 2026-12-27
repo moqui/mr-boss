@@ -104,12 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
                             <container style="row items-center no-wrap">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${
-                                        WebUtilities.encodeHtml(finAccountId)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "FinancialAccountKey",
-                                        style: "strong", text: finAccountId})}]]></text>
-                                </render-mode>
+                                <status-chip id="FinancialAccountKey" text="${finAccountId}" look="filled" style="q-mr-sm text-mono"/>
                                 <label text="${financialAccount.finAccountName || finAccountId}" type="h5"/>
                             </container>
                         </container>
