@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Marketing Home (design-marketing §3 Home, §1.2; style-guide §3.1 Landing; impl-marketing P1): HomeScope (the organization, from
     those of the user's marketing scope, checked by ironstone.marketing.ContextServices.check#Record and shown "not available"
-    when refused), and the frame of design §3's panels over Mantle's mantle.marketing.MarketingWorkspaceServices: MarketingCards
-    (get#Home), Upcoming (get#Upcoming) and Attention (get#Attention). Each panel answers by source: a source whose records are not
+    when refused; with none chosen the active one, which narrows the numbers, is named), and the frame of design
+    §3's panels over Mantle's mantle.marketing.MarketingWorkspaceServices: MarketingCards (get#Home), Upcoming (get#Upcoming) and Attention (get#Attention). Each panel answers by source: a source whose records are not
     built yet shows "Not available" (never zero) until its phase, a source that fails is named and the others are shown, and a panel
     whose service fails says so alone. P1's one answered source is Attention's records awaiting adoption, the administrator's. A
     Marketing user who reads nothing of Marketing (an edit permission alone) is told what Home holds. P2: New campaign (the author's
@@ -34,9 +34,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="createCampaign" location="component://mr-boss/template/MarketingCampaigns.xml"/>
     <actions>
         <set field="can" from="marketing.capabilities"/>
-        <if condition="can.anyRead &amp;&amp; organizationPartyId">
+        <!-- the organization the numbers are of, to name it: the one asked for, else the active one, which narrows them -->
+        <set field="namedOrganizationId" from="organizationPartyId || marketing.activeOrganizationPartyId || null"/>
+        <if condition="can.anyRead &amp;&amp; namedOrganizationId">
             <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="organizationRecord" transaction="force-new"
-                    ignore-error="true" in-map="{appRoot:appRoot, recordType:'organization', recordId:organizationPartyId}"/>
+                    ignore-error="true" in-map="{appRoot:appRoot, recordType:'organization', recordId:namedOrganizationId}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="organizationRefused" from="!!organizationPartyId &amp;&amp; !organizationRecord?.recordId"/>

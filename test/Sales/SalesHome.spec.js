@@ -79,6 +79,24 @@ feature("Home's counters are their lists' counts, with the rep's assigned work, 
     }
 })
 
+feature("Home names the active organization, which narrows an administrator's numbers, and not every organization", {
+    when() {
+        return asUser(users.admin, () => {
+            ec.user.setPreference("ACTIVE_ORGANIZATION", ids.organizationId)
+            try {
+                return {home: page("Home", {}, "html")}
+            } finally {
+                ec.user.setPreference("ACTIVE_ORGANIZATION", null)
+            }
+        })
+    },
+    then({home}) {
+        home.errors.length == 0
+        home.output.includes("Biziwork Retail")
+        !home.output.includes("Every organization")
+    }
+})
+
 feature("Today names the rep's deal due to close and none of another user's; quick create schedules an activity on a deal", {
     when() {
         const thruDate = new Date(Date.now() + 400 * 86400000)
