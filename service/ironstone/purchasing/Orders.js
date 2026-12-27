@@ -211,10 +211,12 @@ function findOrders(p) {
         row => row.orderId,
         row => (row.acceptedQuantity != null ? dec(row.acceptedQuantity) : receivedOf(row))
     )
+    // what each part of a line came to when it was billed (get#OrderDisplayInfo adds them the same way)
+    const currencyOf = new Map(pageRows.map(row => [row.orderId, row.currencyUomId]))
     const billed = sumBy(
         billings,
         row => row.orderId,
-        row => dec(row.quantity).multiply(dec(row.amount))
+        row => dec(row.partAmount ?? lib.money(dec(row.quantity).multiply(dec(row.amount)), currencyOf.get(row.orderId)))
     )
     const due = {}
     for (const item of items)

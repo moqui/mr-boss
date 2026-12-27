@@ -405,7 +405,14 @@ function returnDetail(p) {
         const sent = issuances.filter(row => mySources.includes(row.shipmentItemSourceId))
         const myBillings = billings.filter(row => row.returnItemSeqId === item.returnItemSeqId)
         const settled = number(creditedOf(item)) + number(item.replacedQuantity)
-        const credited = myBillings.reduce((total, row) => total + number(row.quantity) * number(row.amount), 0)
+        // each credit as it was billed, else its quantity at its price, rounded to the currency
+        const credited = myBillings.reduce(
+            (total, row) =>
+                total.add(
+                    row.partAmount ?? lib.money(toDecimal(row.quantity ?? 0).multiply(row.amount ?? 0), header.currencyUomId)
+                ),
+            toDecimal(0)
+        )
         return {
             returnItemSeqId: item.returnItemSeqId,
             productId: item.productId,

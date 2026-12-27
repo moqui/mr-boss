@@ -523,3 +523,26 @@ feature("a receiver opens a customer return against their facility's organizatio
         ownMade.length == 1 && ownMade[0].vendorPartyId == "ORG_ZIZI_RETAIL"
     }
 })
+
+// Big-Reviews1 3.6: two credits of a half at 0.25 are 0.13 each, and one that kept what it came to counts as that
+feature("a finance reader sees a return line's credit as its credits were rounded", {
+    when() {
+        withAuthzOff(() => {
+            const invoiceId = "BOSS_WH_P14_CREDIT"
+            create("mantle.account.invoice.Invoice", {invoiceId, invoiceTypeEnumId: "InvoiceReturn", statusId: "InvoiceInProcess",
+                fromPartyId: "CustJqp", toPartyId: "BOSS_WH_RETURNS", invoiceDate: ec.user.nowTimestamp, currencyUomId: "USD"})
+            for (const [invoiceItemSeqId, partAmount] of [["01", null], ["02", null], ["03", 0.14]]) {
+                const line = {invoiceId, invoiceItemSeqId, quantity: 0.5, amount: 0.25}
+                create("mantle.account.invoice.InvoiceItem", {...line, itemTypeEnumId: "ItemProduct"})
+                create("mantle.order.return.ReturnItemBilling", {...line, returnId: rma, returnItemSeqId: "01", partAmount})
+            }
+        })
+        const detail = user =>
+            asUser(user, () => invoke("ironstone.warehouse.ReturnServices.get#ReturnDetail", {returnId: rma}).itemRows[0].creditedText)
+        return {finance: detail("john.doe"), receiver: detail("warehouse.receive")}
+    },
+    then({finance, receiver}) {
+        finance == "$0.40"
+        receiver == ""
+    }
+})

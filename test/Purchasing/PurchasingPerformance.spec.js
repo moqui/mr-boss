@@ -3,7 +3,8 @@
 // committed and billed apart and withholds the supplier prices from a reader; the procurement tracker shows a buyer the bill's
 // payment withheld and a payables reader its state; an evaluation's detail (one qvt render of ScorecardDetail) and the
 // scorecards' export with its filters, snapshot time and what it left out, a supplier name a spreadsheet would read as a
-// formula guarded. The scorecard rules are Mantle's (mr-mantle test/party/SupplierScorecards); access is PurchasingRecordAccess's
+// formula guarded. Amounts are rounded to their currency line by line (Big-Reviews1 3.6). The scorecard rules are Mantle's
+// (mr-mantle test/party/SupplierScorecards); access is PurchasingRecordAccess's
 // P15 feature; the usable-when walk is the acceptance PurchasingPerformanceWalk.
 // Run: ./moq test mr-boss --spec PurchasingPerformance
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
@@ -12,6 +13,8 @@ const R = "ironstone.purchasing.ReportServices."
 const prefix = "BOSS_PUR_PERF_SPEC"
 // a supplier of Retail's whose name a spreadsheet would read as a formula
 const formulaSupplier = prefix + "_SUP"
+// a supplier with an order, receipts and a bill of two lines of 3 at 0.125
+const centSupplier = prefix + "_CENT"
 
 spec({
     setupSpec() {
@@ -26,7 +29,17 @@ spec({
             // a request line's reservation of 100, its purchase order line converting all of it and the bill's actual
             // converting the order's, and another request line's open reservation of 40, all in January 2001; an open
             // reservation of 5 on its last day and one of 7 on the first day after it
-            const commitment = (id, stageEnumId, statusId, amount, convertedFromId, recordEntityName, recordId, commitmentDate) =>
+            const commitment = (
+                id,
+                stageEnumId,
+                statusId,
+                amount,
+                convertedFromId,
+                recordEntityName,
+                recordId,
+                commitmentDate,
+                currencyUomId = "USD"
+            ) =>
                 invoke("create#mantle.other.budget.BudgetCommitment", {
                     budgetCommitmentId: prefix + "_" + id,
                     organizationPartyId: ids.organizationId,
@@ -39,7 +52,7 @@ spec({
                     stageEnumId,
                     statusId,
                     amount,
-                    currencyUomId: "USD",
+                    currencyUomId,
                     convertedFromId,
                     createdDate: ec.user.nowTimestamp
                 })
@@ -49,6 +62,18 @@ spec({
             commitment("OPEN", "BcsRequest", "BcReserved", 40, null, "mantle.request.Request", prefix + "_REQ2")
             commitment("LAST", "BcsRequest", "BcReserved", 5, null, "mantle.request.Request", prefix + "_REQ3", "2001-01-31")
             commitment("AFTER", "BcsRequest", "BcReserved", 7, null, "mantle.request.Request", prefix + "_REQ4", "2001-02-01")
+            // in March, one of a currency with three digits
+            commitment(
+                "KWD",
+                "BcsRequest",
+                "BcReserved",
+                1.125,
+                null,
+                "mantle.request.Request",
+                prefix + "_REQ5",
+                "2001-03-10",
+                "KWD"
+            )
         })
     },
     cleanupSpec() {
@@ -81,6 +106,82 @@ feature("Commitments counts a reservation, its order and its actual once; a buye
         buyer.totalRows[0].actualText == "Withheld"
         buyer.omittedText.includes("Commitment amounts are withheld")
         buyer.complete == false
+    }
+})
+
+feature("a commitment's amounts have its currency's digits", {
+    when() {
+        const options = {organizationPartyId: ids.organizationId, fromDate: "2001-03-01", thruDate: "2001-04-01"}
+        return asUser("john.doe", () => invoke(R + "get#PurchaseCommitments", options).answer)
+    },
+    then({commitmentRows, totalRows}) {
+        commitmentRows.map(row => [row.amount, row.openAmount, row.actualAmount].join(" ")) == ["1.125 1.125 0.000"]
+        totalRows.map(row => [row.reserved, row.ordered].join(" ")) == ["1.125 0.000"]
+    }
+})
+
+feature("Spend adds the lines as they are rounded: two of 3 at 0.125 are 0.76 ordered, received and billed", {
+    when() {
+        system(() => {
+            const orderId = centSupplier,
+                invoiceId = centSupplier,
+                now = ec.user.nowTimestamp
+            const make = (entity, values) => invoke("create#" + entity, values)
+            make("mantle.party.Party", {
+                partyId: centSupplier,
+                partyTypeEnumId: "PtyOrganization",
+                ownerPartyId: ids.organizationId
+            })
+            make("mantle.party.Organization", {partyId: centSupplier, organizationName: "Cent supplies"})
+            make("mantle.party.PartyRole", {partyId: centSupplier, roleTypeId: "Supplier"})
+            make("mantle.order.OrderHeader", {
+                orderId,
+                statusId: "OrderApproved",
+                currencyUomId: "USD",
+                entryDate: now,
+                placedDate: now
+            })
+            make("mantle.order.OrderPart", {
+                orderId,
+                orderPartSeqId: "01",
+                statusId: "OrderApproved",
+                vendorPartyId: centSupplier,
+                customerPartyId: ids.organizationId
+            })
+            make("mantle.account.invoice.Invoice", {
+                invoiceId,
+                invoiceTypeEnumId: "InvoiceSales",
+                statusId: "InvoiceIncoming",
+                fromPartyId: centSupplier,
+                toPartyId: ids.organizationId,
+                invoiceDate: now,
+                currencyUomId: "USD"
+            })
+            for (const seqId of ["01", "02"]) {
+                const line = {itemTypeEnumId: "ItemInventory", productId: "DEMO_1_1", quantity: 3}
+                make("mantle.order.OrderItem", {
+                    orderId,
+                    orderItemSeqId: seqId,
+                    orderPartSeqId: "01",
+                    unitAmount: 0.125,
+                    ...line
+                })
+                invoke("mantle.product.AssetServices.receive#Asset", {
+                    ...{orderId, orderItemSeqId: seqId, productId: "DEMO_1_1", quantity: 3, facilityId: ids.facilityId},
+                    ...{ownerPartyId: ids.organizationId, acquireCost: 0.125, acquireCostUomId: "USD"}
+                })
+                make("mantle.account.invoice.InvoiceItem", {invoiceId, invoiceItemSeqId: seqId, amount: 0.125, ...line})
+            }
+        })
+        const spendBy = groupBy =>
+            invoke(R + "get#PurchaseSpend", {supplierPartyId: centSupplier, groupBy}).answer.spendRows.map(row =>
+                [row.committed, row.received, row.billed].join(" ")
+            )
+        return asUser("john.doe", () => ({bySupplier: spendBy("supplier"), byProduct: spendBy("product")}))
+    },
+    then({bySupplier, byProduct}) {
+        bySupplier == ["0.76 0.76 0.76"]
+        byProduct == ["0.76 0.76 0.76"]
     }
 })
 

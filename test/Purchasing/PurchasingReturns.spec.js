@@ -136,3 +136,36 @@ feature("ReturnDetail shows the eligible receipts and the item by receipt; the b
         reader.returnHeader.canReplace == false
     }
 })
+
+// Big-Reviews1 3.6: two credits of a half at 0.25 are 0.13 each, and one that kept what it came to counts as that
+feature("a finance reader sees the return's credit as its credits were rounded", {
+    when() {
+        system(() => {
+            const invoiceId = "BOSS_PUR_RET_CREDIT"
+            invoke("create#mantle.account.invoice.Invoice", {
+                invoiceId,
+                invoiceTypeEnumId: "InvoiceReturn",
+                statusId: "InvoiceInProcess",
+                fromPartyId: ids.organizationId,
+                toPartyId: ids.sharedSupplierId,
+                invoiceDate: ec.user.nowTimestamp,
+                currencyUomId: "USD"
+            })
+            const [item] = Array.from(ec.entity.find("mantle.order.return.ReturnItem").condition("returnId", state.returnId).list())
+            for (const [invoiceItemSeqId, partAmount] of [["01", null], ["02", null], ["03", 0.14]]) {
+                const line = {invoiceId, invoiceItemSeqId, quantity: 0.5, amount: 0.25}
+                invoke("create#mantle.account.invoice.InvoiceItem", {...line, itemTypeEnumId: "ItemInventory"})
+                invoke("create#mantle.order.return.ReturnItemBilling", {
+                    ...line,
+                    ...{returnId: state.returnId, returnItemSeqId: item.returnItemSeqId, partAmount}
+                })
+            }
+        })
+        return asUser("john.doe", () => invoke(R + "get#ReturnDetail", {appRoot: "Purchasing", returnId: state.returnId}))
+    },
+    then({itemRows, returnHeader}) {
+        itemRows[0].creditText == "$0.40"
+        returnHeader.creditTotalText == "$0.40"
+        returnHeader.settlementText.includes("($0.40)")
+    }
+})
