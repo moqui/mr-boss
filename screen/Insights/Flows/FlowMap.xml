@@ -88,6 +88,8 @@ along with this software (see the LICENSE.md file). If not, see
             the ordered list of its steps with their lanes, the links and counts the viewer reads -->
         <set field="printParameters" from="{definitionId:(flowDoc?.definitionId || ''), organizationPartyId:(flow?.organizationPartyId || ''),
                 counts:(flow?.countsShown === false ? 'N' : ''), stepId:(sel?.stepId || ''), renderMode:'html-print'}"/>
+        <!-- the printed page has no actions -->
+        <set field="printing" from="String(ec.web?.requestParameters?.renderMode || '') === 'html-print'"/>
         <set field="factsText" from="flowDoc ? [flowDoc.kindText, flowDoc.organizationName, 'version ' + flowDoc.version,
                 flowDoc.sourceText, flowDoc.template ? '' : flowDoc.sharing].filter(Boolean).join(' · ') : ''"/>
     </actions>
@@ -96,12 +98,12 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-12 col-md"><label text="${flowDoc ? flowDoc.title : 'Business flows'}" type="h5"/></container>
             <container style="col-12 col-md-auto row q-gutter-sm">
                 <link url="${sel?.url}" url-type="plain" text="Open ${sel?.targetTitle}" link-type="anchor-button" btn-type="primary"
-                        icon="sym_o_open_in_new" condition="sel?.url"/>
+                        icon="sym_o_open_in_new" condition="sel?.url &amp;&amp; !printing"/>
                 <link url="." text="Print" link-type="anchor-button" icon="sym_o_print" target-window="_blank" parameter-map="printParameters"
-                        condition="flowDoc"/>
-                <link url="../FlowMapEditor" text="Edit map" link-type="anchor-button" icon="sym_o_edit" condition="flowDoc?.canEdit"
+                        condition="flowDoc &amp;&amp; !printing"/>
+                <link url="../FlowMapEditor" text="Edit map" link-type="anchor-button" icon="sym_o_edit" condition="flowDoc?.canEdit &amp;&amp; !printing"
                         parameter-map="{definitionId:flowDoc?.definitionId}"/>
-                <container-dialog id="CopyMap" button-text="Copy for an organization" condition="flowDoc?.canCopy">
+                <container-dialog id="CopyMap" button-text="Copy for an organization" condition="flowDoc?.canCopy &amp;&amp; !printing">
                     <label type="p" style="m-muted" text="Your copy is yours to change: rename its steps, choose their worklists and link your procedures. It records what it was copied from; a later change of this map leaves your copy as it is."/>
                     <!-- hemp: mr-boss:outline/FlowMaps#emez2 -->
                     <form-single name="CopyMapForm" transition="copyMap" map="copyValues">
@@ -117,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="copy"><default-field><submit text="Copy map"/></default-field></field>
                     </form-single>
                 </container-dialog>
-                <link url="setDefault" link-type="hidden-form" text="Open here by default" condition="flowDoc &amp;&amp; !flowDoc.isDefault"
+                <link url="setDefault" link-type="hidden-form" text="Open here by default" condition="flowDoc &amp;&amp; !flowDoc.isDefault &amp;&amp; !printing"
                         parameter-map="{definitionId:flowDoc?.definitionId}"/>
             </container>
         </container>
