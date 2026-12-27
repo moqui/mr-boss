@@ -420,7 +420,7 @@ along with this software (see the LICENSE.md file). If not, see
             consequences = Array.from(preview?.consequences || [])
             previewTitle = preview ? preview.kindText + ': ' + account.userFullName + (preview.isGlobal ? '' : ' from ' + preview.organizationName) : ''
             ownedParticipants = Array.from(owned?.participantList || []).map(row => Object.assign({}, row, {
-                resourcesText: row.state === 'ready' ? (row.resourceList.length ? row.resourceList.map(item => item.resourceName + (item.note ? ' (' + ec.l10n.localize(item.note) + ')' : '')).join(', ') : 'None')
+                resourcesText: row.state === 'ready' ? (row.resourceList.length ? row.resourceList.map(item => item.resourceName + (item.note ? ' (' + ec.l10n.localize(item.note) + ')' : '')).join(', ') : ec.l10n.localize('None'))
                     : row.reason}))
             confirmValues = preview ? {userId, kind: preview.kind, organizationPartyId: preview.organizationPartyId, effectiveDate:
                 previewEffectiveDate || null, reason: previewReason || null, expectedRevision: preview.account.revision,
