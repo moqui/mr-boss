@@ -174,7 +174,7 @@ feature("an edit of a file someone else saved, or moved away, since it was read 
     },
 })
 
-feature("a text on a drive that is a folder of the server's disk, with a byte order mark, is a conflict only when it was changed, and one in Latin-1 is not opened to edit", {
+feature("a text on a drive that is a folder of the server's disk, with a byte order mark, is a conflict only when it was changed; one in Latin-1 is not opened to edit, there or on a drive in the database or in git", {
     when() {
         const root = "runtime://tmp/spec-files-disk", drive = { driveId: "SPEC_FILES_DISK" }
         const file = (name) => ec.resource.getLocationReference(`${root}/${name}`)
@@ -194,28 +194,39 @@ feature("a text on a drive that is a folder of the server's disk, with a byte or
             const anyway = save("yours", met.json.digest)
             return { unchanged, met, anyway, text: sys(() => file(path).getText()) }
         }
+        const latin = [drive.driveId, personalDriveId, "BOSS_DEMO_WEB"].map((driveId) => ({ driveId, path: "spec latin.txt" }))
+        const latinFile = ({ driveId, path }) => ec.resource.getLocationReference(
+            `${ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", driveId).one().rootLocation.replace(/\/+$/, "")}/${path}`)
         try {
-            sys(() => file("latin.txt").putBytes(new Uint8Array([0x63, 0x61, 0x66, 0xe9])))
+            sys(() => { for (const item of latin) latinFile(item).putBytes(new Uint8Array([0x63, 0x61, 0x66, 0xe9])) })
             // the second has U+FFFD itself, which is no loss
             return { edits: [edit("mark.csv", [0xef, 0xbb, 0xbf, 0x6f, 0x6e, 0x65]), edit("replaced.txt", [0xef, 0xbb, 0xbf, 0xef, 0xbf, 0xbd])],
-                latin: get("text", { ...drive, path: "latin.txt" }) }
+                latin: latin.map((item) => get("text", item)),
+                // what the editor goes by where it says that the old file stays as a version
+                versioned: [get("filesData").json.driveList.find((item) => item.driveId === drive.driveId).isVersioned,
+                    get("folder", { ...drive, path: "" }).json.drive.isVersioned, get("folder", { driveId: personalDriveId, path: "" }).json.drive.isVersioned] }
         } finally {
             sys(() => {
-                for (const name of ["mark.csv", "replaced.txt", "latin.txt"]) file(name).delete()
+                for (const name of ["mark.csv", "replaced.txt"]) file(name).delete()
+                for (const item of latin) {
+                    latinFile(item).delete()
+                    ec.entity.find("moqui.resource.ResourceRecent").condition({ driveId: item.driveId, path: item.path }).deleteAll()
+                }
                 ec.entity.find("moqui.resource.ResourceRecent").condition(drive).deleteAll()
                 ec.entity.find("moqui.resource.ResourceDrive").condition(drive).deleteAll()
             })
         }
     },
     allowMessageErrors: true,
-    then({ edits, latin }) {
+    then({ edits, latin, versioned }) {
         edits.map((edit) => message(edit.unchanged)).join() == "Saved,Saved"
         edits.every((edit) => edit.met.json.changed === true && !!edit.met.json.diff)
         edits.map((edit) => message(edit.anyway)).join() == "Saved,Saved"
         edits.every((edit) => edit.text === "yours")
-        latin.errors.includes("This file is not UTF-8 text")
-        latin.json.text == null
-        latin.json.digest == null
+        latin.map((answer) => answer.status).join() == "400,400,400"
+        latin.every((answer) => answer.errors.includes("This file is not UTF-8 text"))
+        latin.every((answer) => answer.json.text == null && answer.json.digest == null)
+        versioned.join() == "false,false,true"
     },
 })
 

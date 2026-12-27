@@ -697,10 +697,14 @@ along with this software (see the LICENSE.md file). If not, see
             // of its bytes, as getText leaves out a byte order mark on some storage, and before the text: a change between the two
             // is then met by the save, not gone over
             digest = ec.resource.digest(resource.location)
-            const read = ec.resource.getLocationReference(resource.location).getText() ?? ''
-            // a folder of the server's disk reads bytes that are not UTF-8 (Latin-1) as U+FFFD, which a save would write over them;
-            // a file that has that character itself, with or without a byte order mark, is told by its digest
-            if (read.includes('\uFFFD') && ![read, '\uFEFF' + read].some((whole) => ec.resource.digestText(whole) === digest)) {
+            // bytes that are not UTF-8 (Latin-1) are an error of getText on a drive in the database or in git; a folder of the
+            // server's disk reads them as U+FFFD, which a save would write over them, and a file that has that character itself,
+            // with or without a byte order mark, is told by its digest
+            let read = null
+            try { read = ec.resource.getLocationReference(resource.location).getText() ?? '' } catch (err) {
+                if (!/not utf-8/i.test(String(err?.message ?? err))) throw err
+            }
+            if (read == null || (read.includes('\uFFFD') && ![read, '\uFEFF' + read].some((whole) => ec.resource.digestText(whole) === digest))) {
                 digest = null
                 ec.message.addError(ec.l10n.localize('This file is not UTF-8 text, and editing it here would lose characters; download it'))
                 return
