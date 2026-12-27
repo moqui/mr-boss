@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="partyId">
-                        <default-field title="Counterparty">
+                        <default-field title="Counterparty" required="true">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices"
                                         server-search="true"
@@ -108,12 +108,12 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="amount">
-                        <default-field title="Amount">
+                        <default-field title="Amount" required="true">
                             <text-line/>
                         </default-field>
                     </field>
                     <field name="currencyUomId">
-                        <default-field title="Currency">
+                        <default-field title="Currency" required="true">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices"
                                         server-search="true"
@@ -125,12 +125,12 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="effectiveDate">
-                        <default-field title="Payment date">
+                        <default-field title="Payment date" required="true">
                             <date-time type="date"/>
                         </default-field>
                     </field>
                     <field name="paymentInstrumentEnumId">
-                        <default-field title="Instrument">
+                        <default-field title="Instrument" required="true">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices"
                                         server-search="true"
@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="organizationMethodToken">
-                        <default-field title="Organization method">
+                        <default-field title="Organization method" required="true">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices"
                                         server-search="true"

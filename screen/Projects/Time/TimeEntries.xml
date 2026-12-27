@@ -305,6 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Move" button-icon="sym_o_drive_file_move" title="Move the selected entries to a work item"/>
                         <!-- hemp: mr-boss:outline/TimeEntries#ebrud -->
                         <form-single name="BulkMove" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'move'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Work item (a key or title)">
@@ -314,6 +315,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Work type" button-icon="sym_o_category" title="Work type of the selected entries"/>
                         <!-- hemp: mr-boss:outline/TimeEntries#ebrud -->
                         <form-single name="BulkWorkType" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'workType'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Work type (empty: none)">
@@ -321,18 +323,21 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set work type"><submit/></default-field></field>
                         </form-single></action>
                     <action><!-- hemp: mr-boss:outline/TimeEntries#ebrud --><form-single name="BulkBillable" transition="bulkAction">
+                        <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                         <field name="bulk" from="'billable'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="value" from="'Y'"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Billable"><submit icon="sym_o_paid"/></default-field></field>
                     </form-single></action>
                     <action><!-- hemp: mr-boss:outline/TimeEntries#ebrud --><form-single name="BulkNotBillable" transition="bulkAction">
+                        <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                         <field name="bulk" from="'billable'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="value" from="'N'"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Not billable"><submit icon="sym_o_money_off"/></default-field></field>
                     </form-single></action>
                     <action><!-- hemp: mr-boss:outline/TimeEntries#ebrud --><form-single name="BulkRates" transition="bulkAction">
+                        <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                         <field name="bulk" from="'rates'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><conditional-field condition="isMoneyManager" title="Update rates"><submit icon="sym_o_currency_exchange"
@@ -340,6 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field><hidden/></default-field></field>
                     </form-single></action>
                     <action><!-- hemp: mr-boss:outline/TimeEntries#ebrud --><form-single name="BulkDelete" transition="bulkAction">
+                        <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                         <field name="bulk" from="'delete'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Delete"><submit icon="sym_o_delete" confirmation="Remove the selected entries? Invoiced ones and those of submitted weeks stay."/></default-field></field>

@@ -126,6 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="New agreement from ${ag.description}" condition="primaryAction === 'agree'">
                             <!-- hemp: mr-boss:outline/CustomerAgreement#empr0 -->
                             <form-single name="AgreementFromTemplateForm" transition="createSalesAgreement" map="newFromTemplate">
+                                <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="templateAgreementId"><default-field><hidden/></default-field></field>
                                 <field name="agreementTypeEnumId"><default-field><hidden/></default-field></field>

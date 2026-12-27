@@ -49,6 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
                     &amp;&amp; ['WeApproved', 'WeOnHold'].includes(row.statusId),
                 rescheduleValues: {moveOperationId: row.workEffortId, moveFacilityId: row.workCenterFacilityId,
                     moveStart: row.estimatedStartDate ? ec.l10n.format(row.estimatedStartDate, 'yyyy-MM-dd HH:mm') : null}}))"/>
+        <!-- the work order, where a row's workEffortId is its operation -->
+        <set field="orderId" from="workEffortId"/>
         <set field="routed" from="!!operationsFound?.routed"/>
         <set field="draftOperations" from="!!operationsFound?.draft"/>
         <!-- those of a routing, still to start, that neither its release nor a scheduler gave a work center, and of which that
@@ -94,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p" style="text-caption m-muted"/>
                                 <!-- hemp: mr-boss:outline/WorkOrderOperations#eu0jg -->
                                 <form-single name="RescheduleOperation" transition="previewMove" map="rescheduleValues">
+                                    <field name="workEffortId" from="orderId"><default-field><hidden/></default-field></field>
                                     <field name="moveOperationId"><default-field><hidden/></default-field></field>
                                     <field name="moveFacilityId">
                                         <default-field title="Work center" tooltip="The work center of its routing's release or one of its alternates; any, where the release names none">

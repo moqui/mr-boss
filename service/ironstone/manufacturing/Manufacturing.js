@@ -587,11 +587,18 @@ const choiceSources = {
                     "or"
                 )
             )
+        const found = Array.from(query.orderBy("workEffortName").limit(choiceLimit).list()).filter(row => row.removed !== "Y"),
+            routingIds = [...new Set(found.map(row => row.parentWorkEffortId).filter(Boolean))],
+            routings = routingIds.length
+                ? find("mantle.work.effort.WorkEffort", {}).condition("workEffortId", "in", routingIds).list()
+                : [],
+            routingNames = new Map(Array.from(routings).map(row => [row.workEffortId, row.workEffortName]))
+        // an operation goes by the name of its routing
         const label = row =>
-            (row.workEffortName || row.workEffortId) + (row.parentWorkEffortId ? " · " + row.parentWorkEffortId : " · template")
-        const options = Array.from(query.orderBy("workEffortName").limit(choiceLimit).list())
-            .filter(row => row.removed !== "Y")
-            .map(row => ({value: row.workEffortId, label: label(row)}))
+            (row.workEffortName || row.workEffortId) +
+            " · " +
+            (row.parentWorkEffortId ? routingNames.get(row.parentWorkEffortId) || row.parentWorkEffortId : "template")
+        const options = found.map(row => ({value: row.workEffortId, label: label(row)}))
         if (selected && !options.some(option => option.value === selected)) {
             const row = one("mantle.work.effort.WorkEffort", {workEffortId: selected})
             if (row?.purposeEnumId === "WepRoutingTask" && owns(userScope, row.ownerPartyId))

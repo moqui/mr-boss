@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="captionText" from="[list.typeText, list.channelText, list.organizationName, list.campaignName ? 'campaign ' + list.campaignName : null,
                 list.singleUse === 'Y' ? 'single use' : null, list.reservationText || null].filter(Boolean).join(' · ')"/>
         <set field="factsText" from="(counts.subscribed || 0) + ' subscribed · ' + (counts.pending || 0) + ' pending · ' + (counts.unsubscribed || 0) + ' unsubscribed'"/>
-        <set field="policyText" from="policy ? [policy.publicOffer === 'Y' ? (policy.offerText + (policy.publicSiteId ? ' on ' + policy.publicSiteId : '')) : 'Not offered publicly',
+        <set field="policyText" from="policy ? [policy.publicOffer === 'Y' ? (policy.offerText + (policy.publicSiteId ? ' on ' + (siteOptions.find(site =&gt; site.siteId === policy.publicSiteId)?.name || policy.publicSiteId) : '')) : 'Not offered publicly',
                 policy.confirmationRequired === 'N' ? 'accepted with evidence' : 'confirmation required', policy.unsubscribeConfirmationRequired === 'Y' ? 'confirm unsubscribes' : 'immediate unsubscribe', list.purposeText].join(' · ')
                 : 'No policy yet: requests wait for confirmation, for ' + list.purposeText"/>
         <set field="listValues" from="Object.assign({}, list, {expectedRevision: list.revision})"/>
@@ -132,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-single name="AddMembers" transition="requestSubscriptions" map="requestValues">
                                     <field name="contactListId"><default-field><hidden/></default-field></field>
                                     <field name="partyIdList">
-                                        <default-field title="Contacts">
+                                        <default-field title="Contacts" required="true">
                                             <drop-down allow-multiple="true">
                                                 <dynamic-options transition="contactSearch" server-search="true" min-length="2"
                                                         parameter-map="{directoryOnly:'Y'}"/>
@@ -150,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="evidenceDate"><default-field title="Evidence date" tooltip="When the person asked; now when empty"><date-time type="date-time"/></default-field></field>
-                                    <field name="evidenceText"><default-field title="Evidence" tooltip="What the person did or said, and where"><text-area rows="3" cols="60"/></default-field></field>
+                                    <field name="evidenceText"><default-field title="Evidence" required="true" tooltip="What the person did or said, and where"><text-area rows="3" cols="60"/></default-field></field>
                                     <field name="accept">
                                         <conditional-field title="Accept now" condition="can.canAccept">
                                             <check><option key="Y" text="Accept with this evidence; otherwise they stay pending"/></check>

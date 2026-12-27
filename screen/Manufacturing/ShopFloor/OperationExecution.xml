@@ -128,12 +128,17 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!ec.message.hasError()) {
                     const good = done.quantity ? done.quantity.good : ''
                     const remaining = done.quantity ? done.quantity.remaining : ''
-                    const template = done.quantity && done.message
+                    // output that waits to be inspected or put away is not good yet
+                    const held = Number(done.quantity?.held || 0) ? done.quantity.held : null
+                    const template = held && done.message
+                        ? 'Operation completed: good ${good}, held ${held}, remaining ${remaining}. ${message}'
+                        : held ? 'Operation completed: good ${good}, held ${held}, remaining ${remaining}'
+                        : done.quantity && done.message
                         ? 'Operation completed: good ${good}, remaining ${remaining}. ${message}'
                         : done.quantity ? 'Operation completed: good ${good}, remaining ${remaining}'
                         : done.message ? 'Operation completed. ${message}' : ''
                     ec.message.addMessage(done.resultCode === 'APPROVAL_REQUESTED' ? done.message
-                        : template ? ec.resource.expand(template, '', {good: good, remaining: remaining, message: done.message})
+                        : template ? ec.resource.expand(template, '', {good: good, held: held, remaining: remaining, message: done.message})
                         : ec.l10n.localize('Operation completed'),
                         done.resultCode === 'APPROVAL_REQUESTED' ? 'warning' : 'success')
                 }
@@ -213,6 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <!-- hemp: mr-boss:outline/OperationWork#e5qco -->
         <form-single name="OperationScan" transition="openScanned">
+            <field name="operationWorkEffortId" from="operationWorkEffortId"><default-field><hidden/></default-field></field>
             <field name="scannedOperationId">
                 <default-field title="Scan">
                     <scan-input resolver="ironstone.manufacturing.ShopFloorServices.resolve#OperationScan"

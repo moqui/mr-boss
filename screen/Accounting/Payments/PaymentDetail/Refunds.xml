@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </column>
                                     </columns>
                                 </form-list>
-                                <label text="Not refundable now: the payment is not delivered, is a refund, or is all refunded."
+                                <label text="${financePayment.refundBlockedText}"
                                         type="p"
                                         style="m-muted"
                                         condition="!financePayment.canPreviewRefund &amp;&amp; !financePayment.canGatewayRefund"/>

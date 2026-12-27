@@ -86,7 +86,7 @@ second one.
 
 A registration whose refund did not go through, or may not have, says so on its page, and the event's **Registrations**
 count them under **Refunds not confirmed**. Events managers can send them again, one by one with **Send the refund again**
-or together with **Send these refunds again**.
+or together with **Send these refunds again** (**Record these refunds** when none of them is left to send).
 
 - **Only a refund that was certainly not made is sent again**: the payment provider declined it, also when it only
   turned out later, or it was never sent. The registration's history says which, and why. A common reason is a part of

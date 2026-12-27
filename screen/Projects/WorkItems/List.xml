@@ -225,6 +225,8 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             // in ProjectDetail's Work items tab (its always-actions put the project it shows in projectTabId) the project is fixed
             projectFixed = !!ec.context.get('projectTabId')
+            // the forms and posting links of the tab send it, as those of ProjectDetail's other tabs do: its page is not shown without
+            fixedProjectId = ec.context.get('projectTabId') || null
             if (projectFixed) rootWorkEffortId = ec.context.get('projectTabId')
             const L = (text) => ec.l10n.localize(text)
             const lists = [['open', 'Open', 'sym_o_checklist'], ['mine', 'Assigned to me', 'sym_o_person'], ['reported', 'Reported by me', 'sym_o_edit_note'],
@@ -394,6 +396,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the filters used all day; the rest are in the list's Find Options, which writes the same parameters -->
         <!-- hemp: mr-boss:outline/WorkItemList#e3fbr -->
         <form-single name="WorkItemFindBar" transition="narrow" map="bar">
+            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
             <field name="text"><default-field title="Text or key"><text-line size="20"/></default-field></field>
             <field name="rootWorkEffortId" hide="projectFixed"><conditional-field condition="projectFixed"><ignored/></conditional-field>
@@ -454,6 +457,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="q-px-sm q-pt-sm m-task-quick-add gt-xs">
                     <!-- hemp: mr-boss:outline/WorkItemList#er8sa -->
                     <form-single name="NewWorkItem" transition="quickAdd" focus-field="workEffortName">
+                        <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="purposeEnumId" from="addTypeId"><default-field title="Type">
                             <drop-down><list-options list="addTypeOptions" key="${enumId}" text="${label}"/></drop-down></default-field></field>
@@ -479,6 +483,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Edit" button-icon="sym_o_edit" title="Edit the selected work items: a field left empty stays as it is"/>
                         <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkEdit" transition="bulkAction" map="bulkValues">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'edit'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="type"><default-field title="Type"><drop-down allow-empty="true"><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -528,6 +533,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Assign" button-icon="sym_o_person_add" title="Assign the selected work items"/>
                         <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkAssign" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'edit'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="peopleMode" from="'set'"><default-field title="Assignees"><drop-down><option key="set" text="Only these"/><option key="add" text="Add these"/>
@@ -539,6 +545,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Status" button-icon="sym_o_flag" title="Status of the selected work items (along each one's flow)"/>
                         <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkStatus" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'edit'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="status"><default-field title="Status"><drop-down allow-empty="true"><list-options list="statusOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -549,6 +556,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Move to project" button-icon="sym_o_drive_file_move" title="Move the selected work items to a project (each with its sub-items)"/>
                         <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkMoveToProject" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'move'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="toProjectId"><default-field title="Project"><drop-down><list-options list="moveProjectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -557,6 +565,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Copy" button-icon="sym_o_content_copy" title="Copy the selected work items, each beside its original or to a project"/>
                         <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkCopy" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'copy'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="operationKey" from="StringUtilities.getRandomString(12)"><default-field><hidden/></default-field></field>
@@ -567,6 +576,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Delete" button-icon="sym_o_delete" title="Delete the selected work items (those with no time, sub-items, comments or files)"/>
                         <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkDelete" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'delete'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="submitButton"><default-field title="Delete"><submit confirmation="Delete the selected work items?"/></default-field></field>
@@ -737,7 +747,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="isOpen &amp;&amp; addProjectIds.has(rootWorkEffortId)" transition="//Projects/WorkItems/NewItem"
                                 parameter-map="{rootWorkEffortId:rootWorkEffortId, parent:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
                         <link url="rowTimer" link-type="hidden-form" text="${timedIds.has(workEffortId) ? ec.l10n.localize('Stop timer') : ec.l10n.localize('Start timer')}" icon="sym_o_timer" condition="isOpen"
-                                parameter-map="{timedId:workEffortId, timer:(timedIds.has(workEffortId) ? 'stop' : 'start'), keep:keepJson}"/>
+                                parameter-map="{workEffortId:fixedProjectId, timedId:workEffortId, timer:(timedIds.has(workEffortId) ? 'stop' : 'start'), keep:keepJson}"/>
                         <dynamic-dialog id="RowCopy_${workEffortId}" button-text="Copy" icon="sym_o_content_copy" title="Copy ${workEffortId}" width="560" transition="//Projects/WorkItems/WorkItemDetail/Copy"
                                 parameter-map="{workEffortId:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
                     </button-menu>

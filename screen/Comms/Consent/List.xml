@@ -151,8 +151,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="consentDate"><default-field title="When (empty: now)"><date-time type="date-time"/></default-field></field>
                         <field name="evidenceText"><default-field title="Evidence"><text-area rows="3" cols="60"/></default-field></field>
                         <field name="organizationPartyId">
-                            <conditional-field title="For" condition="consentOrgOptions.length">
-                                <drop-down><list-options list="consentOrgOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                            <conditional-field title="For" condition="consentOrgOptions.length" required="true">
+                                <drop-down required-manual-select="true"><list-options list="consentOrgOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
                             <default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Record"><submit/></default-field></field>
                         <field-layout>

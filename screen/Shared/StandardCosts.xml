@@ -360,6 +360,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ComponentDialog" button-text="Add or edit component" title="Manual estimate component" condition="costAccess.edit &amp;&amp; standardCost.statusId === 'PscDraft' &amp;&amp; !standardCost.calculationId" width="640">
                             <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
                             <form-single name="StandardCostComponent" transition="component" map="componentDraft">
+                                <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
                                     <default-field>
                                         <hidden/>
@@ -420,6 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Approval freezes this estimate and stores its PDF. Stock values and the ledger remain unchanged." type="p"/>
                             <!-- hemp: mr-boss:outline/ProductCosts#eyxl4 -->
                             <form-single name="ApproveStandardCost" transition="approve">
+                                <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
                                     <default-field>
                                         <hidden/>
@@ -455,6 +457,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="CloneCostDialog" button-text="Clone estimate" title="Clone as a new draft" condition="costAccess.edit" width="640">
                             <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
                             <form-single name="CloneStandardCost" transition="clone">
+                                <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
                                     <default-field>
                                         <hidden/>

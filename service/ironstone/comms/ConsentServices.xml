@@ -186,7 +186,8 @@ along with this software (see the LICENSE.md file). If not, see
             (get#PartyConsentHistory). canEdit is whether the user may change it (a contact admin, or a Marketing consent editor
             for a contact of their organizations), canExport whether they may export its history for a data request (a contact
             admin alone, as export#ConsentHistory decides). The choices of the forms:
-            the lists the party may be added to, its addresses, the purposes and the sources. A list whose people confirm for
+            the lists the party may be added to, its addresses, the purposes, the sources and, for a Marketing consent editor, the
+            organizations a consent may be for (record#Consent asks for one). A list whose people confirm for
             themselves is not among these and has canSubscribe false (its confirmText says why), as set#ListSubscription
             refuses it for anyone but the user's own contact; listsConfirmed is whether one was left out so.</description>
         <in-parameters>
@@ -216,10 +217,11 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="addressOptions" type="List"/>
             <parameter name="purposeOptions" type="List"/>
             <parameter name="sourceOptions" type="List"/>
+            <parameter name="organizationOptions" type="List"/>
         </out-parameters>
         <actions><script><![CDATA[
             found = false; canEdit = false; canExport = false; addressList = []; listList = []; partyConsentList = []; historyList = []; historyListCount = 0
-            addListOptions = []; listsConfirmed = false; addressOptions = []; purposeOptions = []; sourceOptions = []
+            addListOptions = []; listsConfirmed = false; addressOptions = []; purposeOptions = []; sourceOptions = []; organizationOptions = []
             const admin = ec.service.sync().name('ironstone.comms.ConsentServices.check#ConsentAdmin').call() || {}
             const orgIds = admin.organizationPartyIds == null ? null : Array.from(admin.organizationPartyIds)
             let partyRow = null
@@ -237,6 +239,8 @@ along with this software (see the LICENSE.md file). If not, see
             partyName = ec.resource.expand('PartyFullNameTemplate', '', partyRow).trim() || partyId
             canEdit = !!admin.isConsentAdmin
             canExport = !!admin.isContactAdmin
+            organizationOptions = (orgIds || []).map((id) => ({key: id,
+                text: ec.entity.find('mantle.party.Organization').condition('partyId', id).useCache(true).one()?.organizationName || id}))
             const state = ec.service.sync().name('mantle.party.ConsentServices.get#PartyConsentState').parameters({partyId: partyId,
                 organizationPartyId: orgIds != null && orgIds.length === 1 ? orgIds[0] : null}).call()
             if (ec.message.hasError()) return
@@ -247,7 +251,17 @@ along with this software (see the LICENSE.md file). If not, see
             const enc = (value) => WebUtilities.encodeHtml(value)
             const chip = (label, color, tooltip) => '<q-chip dense square class="m-tonal ' + color + ' q-ml-none q-mr-xs">' + enc(label)
                     + (tooltip ? '<q-tooltip>' + enc(tooltip) + '</q-tooltip>' : '') + '</q-chip>'
+            // for an editor of several organizations the state is that for every organization: each of theirs has its own latest one beside it
+            const orgNames = orgIds != null && orgIds.length > 1 ? new Map(organizationOptions.map((option) => [option.key, option.text])) : new Map()
+            const ofOrgs = new Map()
+            if (orgNames.size) for (const row of ec.entity.find('mantle.party.PartyConsent').condition('partyId', partyId)
+                    .condition('organizationPartyId', 'in', orgIds).orderBy('-consentDate,-partyConsentId').list()) {
+                const key = [row.contactMechId, row.purposeEnumId, row.organizationPartyId].join('|')
+                if (!row.contactListId && !ofOrgs.has(key)) ofOrgs.set(key, Object.assign({}, row.getMap(), {granted: row.statusId === 'PconGranted'}))
+            }
+            const orgConsents = (contactMechId) => Array.from(ofOrgs.values()).filter((row) => (row.contactMechId || null) === contactMechId)
             const consentLabel = (consent) => enumText(consent.purposeEnumId) + ': ' + statusText(consent.statusId)
+                    + (orgNames.has(consent.organizationPartyId) ? ' · ' + orgNames.get(consent.organizationPartyId) : '')
             const consentChips = (consents) => consents.map((consent) => chip(consentLabel(consent),
                     consent.granted ? 'text-positive' : 'text-negative', [when(consent.consentDate), enumText(consent.sourceEnumId)].filter((part) => part).join(' · '))).join('')
             // the purposes that solicit through each kind of address
@@ -257,18 +271,19 @@ along with this software (see the LICENSE.md file). If not, see
                     || Array.from(address.consentList || []).length).map((address) => {
                 const kind = address.contactMechTypeEnumId === 'CmtTelecomNumber' ? 'phone' : 'email'
                 const purposes = purposesOf[address.contactMechTypeEnumId] || []
+                const consents = Array.from(address.consentList || []).concat(orgConsents(address.contactMechId))
                 return {contactMechId: address.contactMechId, kind: kind, kindText: kind === 'phone' ? L('Phone') : L('Email'),
                     addressText: address.addressText || address.contactMechId, isCurrent: !!address.isCurrent, leftOut: !!address.leftOut,
                     allowSolicitation: address.allowSolicitation ?? null,
                     allowText: address.allowSolicitation === 'Y' ? L('Allows contact') : address.allowSolicitation === 'N' ? L('Does not allow contact') : L('Not asked'),
                     allowColor: address.allowSolicitation === 'Y' ? 'positive' : address.allowSolicitation === 'N' ? 'negative' : 'grey-7',
-                    consentHtml: consentChips(Array.from(address.consentList || [])) || '<span class="m-muted">' + enc(L('No consent recorded')) + '</span>',
+                    consentHtml: consentChips(consents) || '<span class="m-muted">' + enc(L('No consent recorded')) + '</span>',
                     // the same consents as plain text, for the terminal and the standard page
-                    consentText: Array.from(address.consentList || []).map(consentLabel).join(' · ') || L('No consent recorded'),
+                    consentText: consents.map(consentLabel).join(' · ') || L('No consent recorded'),
                     purposeEnumId: purposes[0] || null, purposeChoices: purposes.map((id) => ({key: id, text: enumText(id)}))}
             })
-            partyConsentList = Array.from(state.consentList || []).filter((consent) => !consent.contactMechId).map((consent) => ({purposeEnumId: consent.purposeEnumId,
-                purposeText: enumText(consent.purposeEnumId), statusText: statusText(consent.statusId), granted: !!consent.granted,
+            partyConsentList = Array.from(state.consentList || []).filter((consent) => !consent.contactMechId).concat(orgConsents(null)).map((consent) => ({purposeEnumId: consent.purposeEnumId,
+                purposeText: [enumText(consent.purposeEnumId), orgNames.get(consent.organizationPartyId)].filter((part) => part).join(' · '), statusText: statusText(consent.statusId), granted: !!consent.granted,
                 statusColor: consent.granted ? 'positive' : 'negative', whenText: when(consent.consentDate),
                 sourceText: enumText(consent.sourceEnumId), evidenceText: consent.evidenceText || ''}))
             grantedText = Array.from(state.grantedPurposeEnumIds || []).map(enumText).join(', ')
@@ -388,7 +403,7 @@ along with this software (see the LICENSE.md file). If not, see
                         partyIdList: [partyId], contactMechId: contactMechId || null, sourceEnumId: 'PcsStaff', evidenceText: evidenceText || null, accept: true}).call()
                     if (ec.message.hasError()) return
                     const result = Array.from(filed.results || [])[0] || {}
-                    if (result.outcome === 'refused') { ec.message.addError(`Not subscribed: ${result.reasonCode}`); return }
+                    if (result.outcome === 'refused') { ec.message.addError(`Not subscribed: ${result.reasonText || result.reasonCode}`); return }
                     statusId = result.outcome === 'accepted' || result.outcome === 'existing' ? 'CLPT_ACCEPTED' : null
                     changed = result.outcome === 'accepted'
                     return

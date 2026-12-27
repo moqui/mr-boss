@@ -121,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="SettingsForm" condition="canAdmin"><widgets>
                             <!-- hemp: mr-boss:outline/KnowledgeSpaces#eqlqh -->
                             <form-single name="SpaceSettings" transition="updateSettings" map="space">
+                                <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                                 <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
                                 <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
                                 <field name="restrictView"><default-field title="Who may read"><radio>
@@ -158,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="MemberDialog" button-text="${permissionText}" width="440" title="${name}">
                                         <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
                                         <form-single name="MemberForm" transition="storeMember">
+                                            <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                                             <field name="wikiSpaceId" from="wikiSpaceId"><default-field><hidden/></default-field></field>
                                             <field name="userId" from="userId"><default-field><hidden/></default-field></field>
                                             <field name="permission" from="permission"><default-field title="May"><radio>
@@ -179,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="Add a member"/><box-body>
                             <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
                             <form-single name="AddMember" transition="storeMember">
+                                <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                                 <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
                                 <field name="userId"><default-field title="User">
                                     <drop-down allow-empty="true"><dynamic-options transition="searchUsers" server-search="true" min-length="1"/></drop-down></default-field></field>
@@ -203,6 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="PageMemberDialog" button-text="Add a person" width="460" title="${pagePath}">
                                 <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
                                 <form-single name="PageMemberForm" transition="storePageMember">
+                                    <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                                     <field name="wikiSpaceId" from="wikiSpaceId"><default-field><hidden/></default-field></field>
                                     <field name="wikiPageId" from="wikiPageId"><default-field><hidden/></default-field></field>
                                     <field name="userId"><default-field title="User">
@@ -227,6 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Restrict a page"/><box-body>
                     <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
                     <form-single name="RestrictPage" transition="restrictPage">
+                        <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                         <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
                         <field name="pagePath"><default-field title="Page"><drop-down><list-options list="pageOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                         <field name="restrictView"><default-field title="Read"><radio no-current-selected-key="Y">

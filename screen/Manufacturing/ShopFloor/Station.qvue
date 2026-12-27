@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         {{failed ? failed : 'No released or running work order has operations here' + (mine ? ' assigned to you' : '') + '.'}}
     </div>
     <!-- the columns side by side from sm, stacked on a phone (no sideways scroll) -->
-    <div class="q-pb-sm" :class="$q.screen.lt.sm ? 'column q-gutter-y-sm' : 'row no-wrap scroll'">
+    <div class="q-pb-sm" :class="$q.screen.lt.sm ? 'column no-wrap q-gutter-y-sm' : 'row no-wrap scroll'">
         <q-card v-for="group in groups" :key="group.id" flat bordered class="column no-wrap"
                 :class="$q.screen.lt.sm ? '' : 'col q-mr-sm'" :style="$q.screen.lt.sm ? '' : 'min-width:240px;max-width:340px;'">
             <q-card-section class="q-py-xs q-px-sm row items-center no-wrap">

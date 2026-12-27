@@ -197,6 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body>
                 <!-- hemp: mr-boss:outline/Features#e5rsy -->
                 <form-single name="InteractionPreview" transition="preview">
+                    <field name="productFeatureId" from="productFeatureId"><default-field><hidden/></default-field></field>
                     <field name="productId">
                         <default-field title="Product">
                             <drop-down allow-empty="true">

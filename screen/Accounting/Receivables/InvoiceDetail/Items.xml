@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddReceivableLine"
                                 button-text="Add line"
-                                title="Add invoice line"
+                                title="Add a line"
                                 width="720"
                                 type="primary"
                                 condition="receivable.canEdit">
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="itemTypeEnumId">
-                                    <default-field title="Line type">
+                                    <default-field title="Line type" required="true">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices"
                                                     server-search="true"
@@ -297,7 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </column>
                             </columns>
                         </form-list>
-                        <label text="This invoice has no lines. Add a line before finalizing it."
+                        <label text="No lines yet. Add the first one."
                                 type="p"
                                 style="m-muted"
                                 condition="!receivable.lines.length"/>

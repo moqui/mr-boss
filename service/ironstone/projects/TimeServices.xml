@@ -97,11 +97,11 @@ along with this software (see the LICENSE.md file). If not, see
                         .map((type) => ({value: type.enumId, label: type.label}))
                 // the people: mine, the time keepers of the projects I manage and my live reports (get#TimePeople)
                 personOptions = Array.from(ec.service.sync().name('ironstone.projects.TimeServices.get#TimePeople').parameters({partyId: person,
-                    date: new Date(week.fromDate)}).call()?.personOptions || [])
+                    date: new Date(ec.user.timestampMillis(week.fromDate))}).call()?.personOptions || [])
                         .map((option) => ({value: option.key, label: option.text}))
                 const lastFrom = new Date(week.fromDate - 7 * 86400000)
                 lastWeekItemCount = new Set(Array.from(ec.entity.find('mantle.work.time.TimeEntry').condition('partyId', person)
-                        .condition('fromDate', 'greater-equals', lastFrom).condition('fromDate', 'less-than', new Date(week.fromDate))
+                        .condition('fromDate', 'greater-equals', lastFrom).condition('fromDate', 'less-than', new Date(ec.user.timestampMillis(week.fromDate)))
                         .condition('workEffortId', 'is-not-null', null).selectField('workEffortId').list()).map((row) => row.workEffortId)).size
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             const timer = person === me ? ec.service.sync().name('mantle.work.TimesheetServices.get#Timer').call()?.timer || null : null

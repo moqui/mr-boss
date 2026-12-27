@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         server-static="qvt">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/AccountingHome#ept6n -->
     <transition-include name="savePaymentDraft" location="component://mr-boss/template/AccountingPayments.xml"/>
     <actions>
@@ -30,8 +31,22 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{organizationPartyId:organizationPartyId, pageSize:1}"
                 out-map="listContext"/>
         <set field="paymentDraftValue" from="listContext.paymentDraftValue"/>
+        <entity-find-one entity-name="mantle.party.Organization" value-field="payingOrganization" cache="true">
+            <field-map field-name="partyId" from="paymentDraftValue.organizationPartyId"/>
+        </entity-find-one>
+        <set field="payingOrganizationName" from="payingOrganization?.organizationName || null"/>
     </actions>
     <widgets>
-        <section-include name="PaymentDraftForm" location="component://mr-boss/template/AccountingPayments.xml"/>
+        <label text="New payment" type="h5"/>
+        <label text="${payingOrganizationName}" type="p" style="text-caption m-muted" condition="payingOrganizationName"/>
+        <section name="ChooseOrganization" condition="!payingOrganizationName">
+            <widgets>
+                <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
+                <label text="Choose the organization of the payment." type="p"/>
+            </widgets>
+            <fail-widgets>
+                <section-include name="PaymentDraftForm" location="component://mr-boss/template/AccountingPayments.xml"/>
+            </fail-widgets>
+        </section>
     </widgets>
 </screen>

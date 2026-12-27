@@ -71,6 +71,12 @@ const sentTexts = {
     PgoRefund: "Refund",
     PgoStoreCim: "New card"
 }
+// where a payment came from
+const sourceKindTexts = {
+    invoice: ec.l10n.localize("Invoice"),
+    order: ec.l10n.localize("Order"),
+    payment: ec.l10n.localize("Payment")
+}
 const gatewayReasonMessages = {
     PERMISSION_DENIED: ec.l10n.localize("Gateway actions require treasury access."),
     GATEWAY_UNAVAILABLE: ec.l10n.localize("This payment has no gateway."),
@@ -205,7 +211,7 @@ function gatewayTransactionsContext(parameters) {
     const records = rows(nativeRows).map(row =>
         Object.assign(row, {
             currencyUomId: row.amountUomId,
-            actionText: gatewayActionTexts[row.action] || row.action || "",
+            actionText: row.action ? ec.l10n.localize(gatewayActionTexts[row.action] || row.action) : "",
             outcomeText: gatewayOutcomeText[row.outcome] || row.outcome || "",
             outcomeColor: gatewayOutcomeColors[row.outcome] || "warning",
             providerName: providerNames[row.paymentGatewayConfigId] || row.paymentGatewayConfigId || "",
@@ -408,6 +414,16 @@ function detailContext(parameters) {
         : ["validate", "deliver", "confirm"].find(action => cap[capabilityOf(action)] === true) || null
     const primaryAction = gatewayPrimary || statePrimary
     const refundable = result.refundSummary?.refundableAmount ?? null
+    // delivered money with a part that was never refunded, none of it unapplied
+    const allApplied =
+        !!result.refundSummary &&
+        !payment.refundForPaymentId &&
+        ["PmntDelivered", "PmntConfirmed"].includes(payment.statusId) &&
+        toDecimal(result.refundSummary.unappliedTotal).compare(0) === 0 &&
+        toDecimal(result.refundSummary.amount)
+            .subtract(result.refundSummary.completedRefundAmount)
+            .subtract(result.refundSummary.pendingRefundAmount)
+            .compare(0) > 0
     const stateRows = Object.keys(stateTitles)
         .filter(action => cap[capabilityOf(action)] === true)
         .map(action => stateAction(action, action === statePrimary ? "primary" : "more", sourceVersion))
@@ -472,7 +488,9 @@ function detailContext(parameters) {
             ? paymentParameters(organizationPartyId, payment.refundForPaymentId)
             : null,
         maskedMethodRows: rows(result.maskedMethodRows),
-        sourceRows: rows(result.sourceRows),
+        sourceRows: rows(result.sourceRows).map(row =>
+            Object.assign(row, {kindText: sourceKindTexts[row.sourceKind] || row.sourceKind})
+        ),
         transferSummary: policy.display(transfer),
         transferAmountText: transfer.paymentId ? money(transfer.principalAmount, transfer.currencyUomId) : "",
         transferLegRows: rows(result.transferLegRows).map(row =>
@@ -562,11 +580,13 @@ function detailContext(parameters) {
             const outcome =
                 row.resultSuccess === "Y"
                     ? "accepted"
-                    : row.resultDeclined === "Y"
-                      ? "declined"
-                      : row.resultError === "Y"
-                        ? "failed"
-                        : "pending"
+                    : row.resultUnknown === "Y"
+                      ? "unknown"
+                      : row.resultDeclined === "Y"
+                        ? "declined"
+                        : row.resultError === "Y"
+                          ? "failed"
+                          : "pending"
             return Object.assign(row, {
                 currencyUomId: row.amountUomId || currency,
                 // who recorded it, and why
@@ -595,6 +615,9 @@ function detailContext(parameters) {
             Object.assign(paymentRow(value), {recordParameters: paymentParameters(organizationPartyId, value.paymentId)})
         ),
         canPreviewRefund: cap.canPreviewRefund === true,
+        refundBlockedText: allApplied
+            ? ec.l10n.localize("All of it is applied. Release the part to refund first, under Applications.")
+            : ec.l10n.localize("Not refundable now: the payment is not delivered, is a refund, or is all refunded."),
         refundValue: {
             organizationPartyId,
             paymentId,

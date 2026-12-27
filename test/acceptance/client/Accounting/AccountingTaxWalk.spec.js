@@ -72,7 +72,7 @@ feature("an AR user finalizes a product invoice to a Utah customer and it gets i
         page.getByRole("tab", {name: "Items and taxes", exact: true}).click()
         page.getByRole("button", {name: "Add line", exact: true}).click()
         dialog = page.getByRole("dialog")
-        choose(page, dialog, "Line type", "Product", /^Product$/, "Add invoice line")
+        choose(page, dialog, "Line type", "Product", /^Product$/, "Add a line")
         dialog.locator("input[name=description]").fill("Browser trail gear")
         dialog.locator("input[name=quantity]").fill("1")
         dialog.locator("input[name=amount]").fill("200")

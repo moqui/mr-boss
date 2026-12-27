@@ -51,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- hemp: mr-boss:outline/ProductStock#ecpqd -->
                             <form-single name="RelocateStock" transition="relocateAssets"
                                     map="{operationKey:relocateOperationKey}">
+                                <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                 <field name="operationKey">
                                     <default-field>
                                         <hidden/>
@@ -83,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <dialog button-text="Request a count" title="Count the selected stock"/>
                             <!-- hemp: mr-boss:outline/ProductStock#ecpqd -->
                             <form-single name="RequestCount" transition="requestCount">
+                                <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                 <field name="plannedDate">
                                     <default-field title="Count by">
                                         <date-time type="date"/>

@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                         evidenceText:(evidenceText || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="info">${filed.pendingCount ? ec.l10n.localize('Filed a subscription request') : filed.existingCount ? ec.l10n.localize('Already on the list or waiting for confirmation')
-                        : ec.resource.expand('Not filed: ${reasons}', '', {reasons: filed.results.map(r =&gt; r.reasonCode).join(', ')})}</message>
+                        : ec.resource.expand('Not filed: ${reasons}', '', {reasons: filed.results.map(r =&gt; r.reasonText).join('; ')})}</message>
                 <if condition="filed.askedCount"><message type="success">Asked to confirm by email</message></if>
                 <if condition="filed.notAskedCount"><message type="warning">Not asked to confirm. ${filed.notAskedText}.</message></if>
             </if>
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="evidenceText">
-                                    <default-field title="Evidence" tooltip="What the person asked for, and where"><text-area rows="2" cols="50"/></default-field>
+                                    <default-field title="Evidence" required="true" tooltip="What the person asked for, and where"><text-area rows="2" cols="50"/></default-field>
                                 </field>
                                 <field name="submitButton">
                                     <default-field title=""><submit text="Add to list" icon="sym_o_playlist_add"

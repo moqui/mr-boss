@@ -109,6 +109,23 @@ feature("treasury reviews and confirms a manual refund on the Refunds tab; the r
     }
 })
 
+feature("a receipt applied in full to an invoice says that a part has to be released before it can be refunded", {
+    when() {
+        const paymentId = receipt("10")
+        app.call("create#mantle.account.payment.PaymentApplication", {
+            paymentId,
+            invoiceId: app.ids.finalizedInvoiceId,
+            amountApplied: 10,
+            appliedDate: ec.user.nowTimestamp
+        })
+        return app.asUser("finance.treasury", () => context({paymentId}).financePayment)
+    },
+    then(detail) {
+        detail.canPreviewRefund == false
+        detail.refundBlockedText.startsWith("All of it is applied")
+    }
+})
+
 feature("a receivables user reads the receipt but is offered no refund and cannot review one", {
     when() {
         const paymentId = receipt("20")

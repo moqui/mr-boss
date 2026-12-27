@@ -189,9 +189,12 @@ feature("the Work items tab is WorkItems with the project fixed, its links absol
         const added = post("Projects/ProjectDetail/WorkItems/quickAdd", { workEffortId: "IRON", workEffortName: "BOSS_TEST From the project tab",
             projectId: "IRON", purposeEnumId: "WepTask", keep: "{\"list\":\"open\",\"rootWorkEffortId\":\"IRON\"}" })
         const made = sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortName", "BOSS_TEST From the project tab").list()))
-        return { tab, added, made }
+        // what a form or a posting link of the tab posts has the project, without which ProjectDetail's page is not shown again
+        const sends = (id) => (tab.output.match(new RegExp("<m-form[^>]*" + id + "[\\s\\S]*?</m-form>")) || [""])[0]
+        return { tab, added, made, forms: ["WorkItemFindBar", "NewWorkItem", "rowTimer"].filter((id) => !/workEffortId\W+(value=")?IRON\W/.test(sends(id).replace(/&\w+;/g, "'"))) }
     },
-    then({ tab, added, made }) {
+    then({ tab, added, made, forms }) {
+        forms == []
         tab.status == 200
         tab.errors == ""
         !tab.broken

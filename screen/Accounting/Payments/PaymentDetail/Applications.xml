@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="paymentId"><default-field><hidden/></default-field></field>
                                 <field name="sourceVersion"><default-field><hidden/></default-field></field>
                                 <field name="applicationTokenList">
-                                    <default-field title="Applications to release"
+                                    <default-field title="Applications to release" required="true"
                                             tooltip="Their postings are reversed on their original dates">
                                         <drop-down allow-empty="true" allow-multiple="true">
                                             <dynamic-options transition="choices"
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="reason">
-                                    <default-field title="Reason">
+                                    <default-field title="Reason" required="true">
                                         <text-area rows="3"/>
                                     </default-field>
                                 </field>
