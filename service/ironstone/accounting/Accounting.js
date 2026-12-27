@@ -651,6 +651,8 @@ function paymentChoices(parameters, scope) {
     const chosen = selectedValues(parameters.selected),
         native = "mantle.account.PaymentServices.",
         request = {organizationPartyId: scope.organizationPartyId}
+    // a form asks before a counterparty is chosen, whose methods these are
+    if (parameters.choice === "reviewedCounterpartyPaymentMethods" && !parameters.partyId) return {options: []}
     if (parameters.choice === "internalTransferFeeAccounts") {
         const result = policy.call(
                 native + "find#InternalTransferFeeAccounts",

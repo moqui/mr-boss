@@ -131,10 +131,13 @@ feature("an Accounting administrator can choose accounts in another organization
         return as("finance.admin", () => ({
             users: choices({organizationPartyId: org, choice: "users", term: "finance"}),
             outsider: choices({organizationPartyId: org, choice: "users", term: "john.doe"}),
-            groups: choices({organizationPartyId: org, choice: "groups", term: "accounting"})
+            groups: choices({organizationPartyId: org, choice: "groups", term: "accounting"}),
+            // a payment's form asks for them before its counterparty is chosen
+            nobodysMethods: choices({organizationPartyId: org, choice: "reviewedCounterpartyPaymentMethods"})
         }))
     },
-    then({users, outsider, groups}) {
+    then({users, outsider, groups, nobodysMethods}) {
+        nobodysMethods.length == 0
         users.includes("BOSS_ACCT_AR")
         outsider.includes("EX_JOHN_DOE")
         groups.includes("BOSS_ACCOUNTING_AR")
