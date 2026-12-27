@@ -6,6 +6,19 @@ changed gets the change only by loading its file; one made before December 2026 
 has the order). A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## A business alert by email (December 2026)
+
+A user may choose email for **Business alerts** in Settings, Notifications, which the alert's topic had no message for. Load its
+file, with the server stopped:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData12DeliveryAlertsAndFlows.xml
+```
+
+It writes the file's topics, templates and grants as shipped, so redo a deployment's own changes to those rows afterwards. The same
+page now lists the notices of chat, shared locations, vault members, report alerts, a full mail account and an ending fixed term,
+which needs no file.
+
 ## Work orders without a work center (December 2026)
 
 A work order's operation is no longer scheduled at a work center that only the routing's draft names. One without a work center is
