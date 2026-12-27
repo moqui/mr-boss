@@ -306,3 +306,16 @@ moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupDat
 
 They write Accounting's groups and topics, Mantle's accounting jobs and its payment reminder's email as shipped, so redo a deployment's
 own changes to them afterwards.
+
+## The notice of what was decided on a quote opens the quote (December 2026)
+
+Who asked for a quote's approval, and its owner, are told what was decided and why. Mantle has the notice's topic, and the Sales setup
+data its link. With the server stopped, load both, in this order:
+
+```
+moqui load location=runtime/components/addon/mr-mantle/data/15-seed-initial/Notifications.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupSalesData.xml
+```
+
+They write Mantle's topics and email templates and the setup rows of Sales as shipped, so redo a deployment's own changes to them
+afterwards.

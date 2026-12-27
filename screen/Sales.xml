@@ -155,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
         <today-source service="ironstone.sales.ContextServices.get#TodayItems" label="Sales"/>
         <!-- P9: the approval topics a sales approver decides (Sales/Quotes/Approvals): a quote's exception and a commercial order change -->
         <notification-topic topic="SalesQuoteApproval"/>
+        <notification-topic topic="SalesQuoteDecision"/>
         <notification-topic topic="OrderChangeApproval"/>
         <!-- P8 review (the user's call of Nov 13, 2026): a warranty claim's chargeable repair for Sales to quote -->
         <notification-topic topic="SalesRepairToQuote"/>
