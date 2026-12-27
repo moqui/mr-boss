@@ -1104,7 +1104,7 @@ function storeDefaultMap(p) {
     }, "Your default map could not be saved")
 }
 
-// ===== a map from a process story (plans/Dev-HEMP.md H40) =====
+// ===== a map from a process story (plans/archive/Dev-HEMP.md H40) =====
 // The components' process stories (their hemp/story files, on the server as shipped) are read by the framework's
 // org.moqui.hemp.StoryServices, by a component's and a story's name; it asks for its own permission, which BOSS grants its flow
 // editors, after editor() here. A map made from one is a copy: it keeps where it came from and what was read (sourceStory), and

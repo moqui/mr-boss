@@ -406,6 +406,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- due counts (Mantle's notify#DueCounts, impl-warehouse P10) open the Due saved find of the facility -->
     <moqui.security.user.NotificationTopic topic="WarehouseCountsDue" digestDefault="Y"
             linkTemplate="/qapps/Warehouse/Counts/Counts?view=due&amp;facilityId=${facilityId}"/>
+    <!-- a short pick and a receipt exception open their shipment, through Commons' record-link resolver -->
+    <moqui.security.user.NotificationTopic topic="WarehouseShortPick"
+            linkTemplate="/apps/Commons/openRecord?recordEntityName=mantle.shipment.Shipment&amp;id=${shipmentId}"/>
+    <moqui.security.user.NotificationTopic topic="WarehouseReceiptException"
+            linkTemplate="/apps/Commons/openRecord?recordEntityName=mantle.shipment.Shipment&amp;id=${shipmentId}"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0687" userGroupId="BOSS_PRODUCTS" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0699" userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0698" userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_EDIT" fromDate="0"/>

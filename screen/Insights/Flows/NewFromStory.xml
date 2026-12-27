@@ -12,7 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- Insights › Business flows › Maps › New from a process story (design-insights §9 NewFromStory; mr-moqui plans/Dev-HEMP.md H40):
+<!-- Insights › Business flows › Maps › New from a process story (design-insights §9 NewFromStory; mr-moqui plans/archive/Dev-HEMP.md H40):
     a flow editor (INSIGHTS_FLOW_EDIT, checked by each service) makes a map of their own from a process story of the server's
     components (ironstone.insights.FlowMapServices find#ProcessStories, get#ProcessStory, create#MapFromStory). Stories lists them
     by title with their counts, those of the framework and development components when asked for; one chosen shows as the map

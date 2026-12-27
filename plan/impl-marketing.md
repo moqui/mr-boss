@@ -7909,7 +7909,7 @@ design-marketing.md or the owner's design.
 | Q7. (answered Nov 13, §4) Before P18: the new `MARKETING_CHECKIN` permission for a door tablet's display account | P18 | Recommended: yes, held by a display group alone, as People's `PEOPLE_KIOSK_PUNCH` (F83); without it the tablet waits (§7) and CheckIn runs under a staff sign-in |
 | Further issues discovered during implementation | the affected phase | Record findings and decisions here |
 
-**Built after this plan (Dec 26, 2026).** An event called off has a step of its own that cancels its registrations and refunds what was paid, by default all of it, with a reason; the right is `MARKETING_EVENT_MANAGE`. A list's two notices are sent, and "The person confirms each request" holds for people whom staff add: they get the confirmation message, and staff accept for nobody on such a list.
+**Built after this plan (Dec 26, 2026).** An event called off has a step of its own that cancels its registrations and refunds what was paid, by default all of it, with a reason; the right is `MARKETING_EVENT_MANAGE`. A list's two notices are sent, and "The person confirms each request" holds for people whom staff add: they get the confirmation message, and staff accept for nobody on such a list. Once the event or its date is called off, a buyer's own cancellation refunds all that was paid, whatever the terms say, and so does staff's with the percent left empty; a percent that is given still counts. A refund that the provider declined, or that was never sent, is sent again from the registration or for the whole event; one whose outcome is not known is not.
 
 ## 6. Findings
 

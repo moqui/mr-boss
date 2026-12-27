@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     party), shown when they have any, where they set their own PIN (set#MyKioskPin: the one-time PIN HR gave, if any, or the PIN they
     have) before the badge works at a kiosk, and change it any time; HR never learns it. P26: My payslips, the user's own issued slips
     (mantle.humanres.PayrollResultServices find#Payslips with mine: never a preview, a slip not issued or another person's), shown
-    when they have any, each opening MyPayslip beside this screen (none in this build outside a live payroll: pay groups are in preview
+    when they have any, each opening MyPayslip beside this screen (none outside a live payroll: a pay group calculated here is in preview
     mode, design §5 Q3); the net is opted out of AI. P26 review (the user's call of Nov 12, 2026): their own legacy pay history in the
     same list, labelled historical, opening the record read only by its key (MyPayslip with legacyKey). -->
 <!-- hemp: mr-boss:outline/PeopleSelfService -->

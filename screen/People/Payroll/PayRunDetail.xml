@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     opened shows its lines with their explanations, how its period was split and the inputs it took), and Approval (the totals by
     type, the counts, the exclusions and warnings; Ask for approval, submit#Run, a payroll editor's; Approve and Return, the payroll
     approver's who neither selected nor calculated it, approve#Run and return#Run, confirming the count and net). P27: Finalize
-    (finalize#Run, a payroll editor's, confirming the count: why the group is not live when it is not, which every group of this build
+    (finalize#Run, a payroll editor's, confirming the count: why the group is not live when it is not, as every group calculated here
     is not; a pending finalization's reason and Finalize again) and Settlement (get#Settlement: each obligation's invoice, its state,
     posting, unpaid and payments, linked to Payroll's InvoiceDetail; each person's wage net, reimbursement due and payment
     instruction; the overpayments to recover). Cancel run (P25 review): a run not approved cancelled with its reason, cancel#Run, its inputs released and the
