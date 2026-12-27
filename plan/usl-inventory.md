@@ -1556,10 +1556,6 @@ Added in the Projects build (Oct 21–22, 2026; impl-projects.md P1–P10), call
 | SubscriptionServices | fulfill#OrderSubscriptions |  |  |
 | SubscriptionServices | fulfill#OrderPartSubscriptions |  |  |
 | SubscriptionServices | fulfill#ProductSubscriptionResource |  |  |
-| TenantSubscriptionServices | init#Tenant |  |  |
-| TenantSubscriptionServices | revoke#TenantAccess |  |  |
-| TenantSubscriptionServices | restore#TenantAccess |  |  |
-| TenantSubscriptionServices | destroy#Tenant |  |  |
 
 ### Added in the Maintenance build: parts and stock (P9)
 
