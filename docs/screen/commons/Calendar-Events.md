@@ -66,7 +66,8 @@ occurrences, those changed on their own and its last one go along by their place
 
 **Book a room** and **Book equipment** on the Where box show whether each is free at the event's time. One with an
 approver waits for the approval; the others are booked at once. A booking's **Cancel the booking** frees it. Calendar >
-Rooms and equipment shows the schedules of the rooms and equipment and books them.
+Rooms and equipment shows the schedules of the rooms and equipment and books them; find one by its name or its site, by
+type, and by the seats a room must have.
 
 ### Sharing a calendar
 

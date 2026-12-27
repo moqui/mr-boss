@@ -75,10 +75,14 @@ feature("the bookable rooms and equipment with their policies; the type, text an
         // "Scheduling admin" (impl-maintenance P16): Maintenance's Scheduling for john.doe, who has it; none for Joe Developer
         const joeAdminUrl = as("joe.developer", () => get("resources")).json.adminUrl ?? null
         const list = everything.json.resourceList || []
-        return { everything, joeAdminUrl, list, rooms: rooms.json.resourceList || [], kit: kit.json.resourceList || [], seats: seats.json.resourceList || [],
+        // the terminal's search is the same
+        const terminal = ec.screen.makeTest().rootScreen(commons).renderMode("tui").render("Calendar/SchedulesTui", { lastStandalone: "-2", text: "video", minCapacity: "10" }, null)
+        ec.message.clearErrors()
+        const options = get("resourceOptions", { term: "board" }).json
+        return { terminal: String(terminal.output || ""), options, everything, joeAdminUrl, list, rooms: rooms.json.resourceList || [], kit: kit.json.resourceList || [], seats: seats.json.resourceList || [],
             board: list.find((item) => item.key === "room|BOSS_DEMO_ROOM_BOARD") || {}, maple: list.find((item) => item.key === "room|BOSS_DEMO_ROOM_MAPLE") || {} }
     },
-    then({ everything, joeAdminUrl, list, rooms, kit, seats, board, maple }) {
+    then({ terminal, options, everything, joeAdminUrl, list, rooms, kit, seats, board, maple }) {
         everything.status == 200
         everything.json.adminUrl == "/apps/Maintenance/Scheduling/Resources"
         joeAdminUrl == null
@@ -99,6 +103,10 @@ feature("the bookable rooms and equipment with their policies; the type, text an
         Number(kit[0].capacity) == 1
         seats.filter((item) => item.resourceType === "room").map((item) => item.resourceId) == ["BOSS_DEMO_ROOM_BOARD"]
         seats.some((item) => item.key === "equipment|BOSS_DEMO_PROJECTOR")
+        terminal.includes("Video") && !terminal.includes("Board room")
+        options.map((option) => option.value) == ["room|BOSS_DEMO_ROOM_BOARD"]
+        options[0].label == "Board room · needs approval"
+        options[0].policyText == board.policyText
     },
 })
 

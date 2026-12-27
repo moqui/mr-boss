@@ -23,4 +23,14 @@ function withSelected(options, selected, admits, label) {
         options.push({value: selected, label: label(selected)})
     return options
 }
-;({organizationOptions, withSelected})
+// Rooms and equipment as Commons' Schedules component lists them (Commons' get#Resources, Maintenance's calendarResources), for its
+// Book's picker, each with its policy in words.
+function resourceOptions(resources) {
+    const needsApproval = " · " + ec.l10n.localize("needs approval")
+    return Array.from(resources || []).map(resource => ({
+        value: resource.key,
+        label: resource.name + (resource.requiresApproval ? needsApproval : ""),
+        policyText: resource.policyText
+    }))
+}
+;({organizationOptions, withSelected, resourceOptions})

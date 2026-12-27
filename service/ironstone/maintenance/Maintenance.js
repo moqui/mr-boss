@@ -24,7 +24,7 @@ const {find, one, oneWith, denied} = lib
 const L = (words) => ec.l10n.localize(words)
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
-const {organizationOptions, withSelected} = ec.resource.script("component://mr-boss/service/ironstone/shared/Choices.js")
+const {organizationOptions, withSelected, resourceOptions} = ec.resource.script("component://mr-boss/service/ironstone/shared/Choices.js")
 
 const rootLocation = "component://mr-boss/screen/Maintenance.xml"
 const areaLocation = area => "component://mr-boss/screen/Maintenance/" + area + ".xml"
@@ -1235,9 +1235,12 @@ function recordLink(p) {
 // calendarResources (P16): the bookable rooms and equipment of the user's scope (Mantle's find#BookableResources, which checks the
 // permission and scope: a booking approver gets those they approve) in the shape Commons' Schedules component reads, for
 // ResourceCalendar: a facility as a room, an asset as equipment, its name opening its policy; resourceType all, room or equipment,
-// and text narrow it. Nothing for a user without Maintenance or the read.
+// text and minCapacity narrow it, and keys (room|id, equipment|id) asks which of those are the calendar's, wherever they are in
+// the list. Nothing for a user without Maintenance or the read.
 function calendarResources(p) {
     if (!scope().read) return {resourceList: []}
+    if (p.keys && !p.keys.some(key => /^(room|equipment)\|./.test(key))) return {resourceList: []}
+    const idsOf = kind => p.keys.filter(key => key.startsWith(kind + "|")).map(key => key.substring(kind.length + 1))
     ec.message.pushErrors()
     let found = []
     try {
@@ -1248,6 +1251,9 @@ function calendarResources(p) {
                 .parameters({
                     resourceType: p.resourceType === "room" ? "facility" : p.resourceType === "equipment" ? "asset" : null,
                     text: p.text || null,
+                    minCapacity: Number(p.minCapacity) > 0 ? Math.floor(Number(p.minCapacity)) : null,
+                    facilityIdList: p.keys ? idsOf("room") : null,
+                    assetIdList: p.keys ? idsOf("equipment") : null,
                     pageSize: 100
                 })
                 .disableAuthz()
@@ -1293,7 +1299,9 @@ const operations = {
     resolveScan,
     recordLink,
     costSourceLinks,
-    calendarResources
+    calendarResources,
+    // those a search finds, for Book's picker
+    calendarResourceOptions: p => resourceOptions(calendarResources({text: p.term}).resourceList)
 }
 function run(op, p) {
     if (!Object.hasOwn(operations, op)) throw new Error("Unknown Maintenance operation " + op)
