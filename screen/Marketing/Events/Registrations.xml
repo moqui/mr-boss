@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                 openCount: row.openCount,
                 attendedCount: row.attendedCount,
                 lineText: [row.occurrenceText, row.kindText].filter(Boolean).join(' · ') + ': ' + [
-                    row.openCount ? words(row.paidCount ? '${open} registrations are still open, ${paid} of them paid' : '${open} registrations are still open',
+                    row.openCount ? words(row.paidCount ? '${open} still open, ${paid} of them paid' : '${open} still open',
                         {open: row.openCount, paid: row.paidCount}) + (row.paidText ? ' (' + row.paidText + ')' : '') : null,
                     row.attendedCount ? words('${count} checked in', {count: row.attendedCount}) : null,
                     row.cancelledCount ? words('${count} cancelled with it', {count: row.cancelledCount}) : null,
