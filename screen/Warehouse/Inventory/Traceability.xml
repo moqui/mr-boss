@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
                         maxDepth:maxDepth}">
                     <field name="rootType">
                         <default-field title="Start from">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <option key="lot" text="Lot"/>
                                 <option key="asset" text="Asset"/>
                                 <option key="shipment" text="Shipment"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="direction">
                         <default-field title="Direction">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <option key="both" text="Where it came from and went"/>
                                 <option key="upstream" text="Where it came from"/>
                                 <option key="downstream" text="Where it went"/>

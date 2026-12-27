@@ -160,7 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="organizationPartyId">
                                 <conditional-field condition="ownerOptions.length &gt; 0" title="${scopeLabel}">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="ownerOptions" key="${value}" text="${label}"/>
                                     </drop-down>
                                 </conditional-field>
@@ -170,7 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="kindId">
                                 <conditional-field condition="!!features.kinds" title="Import kind">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="kindOptions" key="${value}" text="${label}"/>
                                     </drop-down>
                                 </conditional-field>
@@ -195,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="delimiter">
                                 <default-field title="Delimiter">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <option key="," text="Comma"/>
                                         <option key=";" text="Semicolon"/>
                                         <option key="tab" text="Tab"/>
@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="updateMode">
                                 <conditional-field condition="!!features.updateMode" title="Update mode">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <option key="upsert" text="Create or update"/>
                                         <option key="create" text="Create only"/>
                                         <option key="update" text="Update only"/>
@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="forceNew">
                                 <default-field title="Start a separate run for the same file">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <option key="false" text="Resume existing run"/>
                                         <option key="true" text="Start a new run"/>
                                     </drop-down>
@@ -237,7 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="organizationPartyId">
                                 <conditional-field condition="ownerOptions.length &gt; 0 &amp;&amp; !!features.kinds" title="${scopeLabel}">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="ownerOptions" key="${value}" text="${label}"/>
                                     </drop-down>
                                 </conditional-field>
@@ -247,7 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="kindId">
                                 <conditional-field condition="!!features.kinds" title="Sample kind">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="kindOptions" key="${value}" text="${label}"/>
                                     </drop-down>
                                 </conditional-field>
@@ -398,7 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="targetField">
                                             <default-field title="${fieldLabel}">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <list-options list="targetOptions" key="${value}" text="${label}"/>
                                                 </drop-down>
                                             </default-field>
@@ -410,7 +410,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="removeValue">
                                             <default-field title="Action">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="false" text="Save mapping"/>
                                                     <option key="true" text="Remove mapping"/>
                                                 </drop-down>
@@ -448,7 +448,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="targetField">
                                             <default-field title="${fieldLabel}">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <list-options list="targetOptions" key="${value}" text="${label}"/>
                                                 </drop-down>
                                             </default-field>
@@ -465,7 +465,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="removeValue">
                                             <default-field title="Action">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="false" text="Save mapping"/>
                                                     <option key="true" text="Remove mapping"/>
                                                 </drop-down>
@@ -546,7 +546,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="updateMode">
                                             <default-field title="Update mode">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="upsert" text="Create or update"/>
                                                     <option key="create" text="Create only"/>
                                                     <option key="update" text="Update only"/>
@@ -555,7 +555,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="dateFormat">
                                             <default-field title="Date format">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="iso" text="ISO date or timestamp"/>
                                                     <option key="yyyy-MM-dd" text="Year-month-day"/>
                                                     <option key="MM/dd/yyyy" text="Month/day/year"/>
@@ -565,7 +565,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="decimalSeparator">
                                             <default-field title="Decimal separator">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="." text="Point"/>
                                                     <option key="," text="Comma"/>
                                                 </drop-down>
@@ -573,7 +573,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="groupSeparator">
                                             <default-field title="Thousands separator">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="" text="None"/>
                                                     <option key="," text="Comma"/>
                                                     <option key="." text="Point"/>

@@ -154,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="CaseIdentity" transition="identify" map="identity">
                             <field name="customerPartyId">
                                 <default-field title="Customer" tooltip="By name, account, email or phone">
-                                    <drop-down allow-empty="false" current-description="${prepared.customerName}">
+                                    <drop-down current-description="${prepared.customerName}">
                                         <dynamic-options transition="customerSearch" server-search="true" min-length="1"
                                                 parameter-map="{selected:customerPartyId}"/>
                                     </drop-down>

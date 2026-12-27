@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                 <field name="operation">
                                     <default-field title="Change">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="add" text="Add a file"/>
                                             <option key="rename" text="Rename the file"/>
                                             <option key="remove" text="Remove the file"/>

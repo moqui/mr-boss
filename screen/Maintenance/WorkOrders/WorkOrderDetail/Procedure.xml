@@ -136,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="amendStepName"><default-field title="New step's name" tooltip="For a step that is added"><text-line size="50"/></default-field></field>
                                         <field name="amendParentId">
                                             <default-field title="Under" tooltip="For a step that is added">
-                                                <drop-down allow-empty="false"><list-options list="parentOptions" key="${key}" text="${text}"/></drop-down></default-field>
+                                                <drop-down><list-options list="parentOptions" key="${key}" text="${text}"/></drop-down></default-field>
                                         </field>
                                         <field name="amendResponseKindEnumId">
                                             <default-field title="Response" tooltip="For a step that is added">

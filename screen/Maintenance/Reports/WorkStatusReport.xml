@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="groupBy">
                 <default-field title="Group by">
-                    <drop-down allow-empty="false" no-current-selected-key="team"><list-options list="groupOptions" key="${value}" text="${label}"/></drop-down>
+                    <drop-down no-current-selected-key="team"><list-options list="groupOptions" key="${value}" text="${label}"/></drop-down>
                 </default-field>
             </field>
             <field name="submitButton"><default-field title=""><submit text="Show report" type="primary"/></default-field></field>

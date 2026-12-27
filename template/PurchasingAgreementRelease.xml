@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="agreementId">
                             <conditional-field condition="releaseFixed"><hidden/></conditional-field>
                             <default-field title="Agreement">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             depends-optional="true" parameter-map="{choice:'releaseAgreements'}">
                                         <depends-on field="vendorPartyId" parameter="partyId"/>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="agreementItemSeqId">
                             <default-field title="Item" tooltip="With what it has left">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="false" min-length="0"
                                             parameter-map="{choice:'agreementItems'}">
                                         <depends-on field="agreementId"/>

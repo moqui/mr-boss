@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="StoreChoice" transition="." map="storeValues">
             <field name="productStoreId">
                 <default-field title="Store">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'stores', selected:productStoreId}"/>
                     </drop-down>
                 </default-field>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="productStoreId"><default-field><hidden/></default-field></field>
                                 <field name="storeCategoryTypeEnumId">
                                     <default-field title="Role">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <entity-options key="${enumId}" text="${description}">
                                                 <entity-find entity-name="moqui.basic.Enumeration" cache="true">
                                                     <econdition field-name="enumTypeId" value="ProductStoreCategoryType"/>
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="roleCategoryId">
                                     <default-field title="Category">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="catalogChoices" server-search="true" min-length="0" parameter-map="{choice:'categories'}"/>
                                         </drop-down>
                                     </default-field>
@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="fromParentCategoryId"><default-field><hidden/></default-field></field>
                                             <field name="toParentCategoryId">
                                                 <default-field title="Parent">
-                                                    <drop-down allow-empty="false"><list-options list="parentOptions" key="${value}" text="${label}"/></drop-down>
+                                                    <drop-down><list-options list="parentOptions" key="${value}" text="${label}"/></drop-down>
                                                 </default-field>
                                             </field>
                                             <field name="sequenceNum"><default-field title="Sequence"><text-line size="6"/></default-field></field>

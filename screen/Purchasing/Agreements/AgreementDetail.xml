@@ -318,7 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                         <field name="otherPartyId">
                                             <default-field title="Supplier">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'suppliers', selected:headerValue.otherPartyId}"/>
                                                 </drop-down>
@@ -326,7 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="currencyUomId">
                                             <default-field title="Currency">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'currencies', selected:headerValue.currencyUomId}"/>
                                                 </drop-down>
@@ -448,7 +448,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="productId">
                                     <default-field title="Product">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'orderProducts'}"/>
                                         </drop-down>
@@ -690,7 +690,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="partyId">
                                     <default-field title="Person">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'agreementSigners', agreementId:agreementId}"/>
                                         </drop-down>
@@ -729,7 +729,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="contentFile"><default-field title="File"><file/></default-field></field>
                                 <field name="contentTypeEnumId">
                                     <default-field title="Kind">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="AcntDocument" text="Agreement document"/>
                                             <option key="AcntSupporting" text="Supporting document"/>
                                             <option key="AcntPriceSheet" text="Price sheet"/>

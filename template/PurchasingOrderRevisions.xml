@@ -190,7 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="acknowledgementEnumId">
                                             <default-field title="Response">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="PakAccepted" text="Accepted"/>
                                                     <option key="PakChanged" text="Accepted with changes"/>
                                                     <option key="PakRejected" text="Rejected"/>

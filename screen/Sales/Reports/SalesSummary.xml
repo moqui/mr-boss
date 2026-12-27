@@ -239,12 +239,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="maPeriods"><default-field title="MA Periods" tooltip="Moving Average look back periods, set to 0 to disable">
                     <text-line size="2" default-value="0"/></default-field></field>
 
-                <field name="organizationPartyId"><default-field title="Organization"><drop-down allow-empty="false">
+                <field name="organizationPartyId"><default-field title="Organization"><drop-down>
                     <dynamic-options transition="choices" server-search="true" min-length="0"
                             parameter-map="{choice:'organizations', selected:organizationPartyId}"/>
                 </drop-down></default-field></field>
                 <field name="currencyUomId"><default-field title="Currency" tooltip="One currency at a time: amounts in two currencies are never added">
-                    <drop-down allow-empty="false"><dynamic-options transition="choices" server-search="true" min-length="0"
+                    <drop-down><dynamic-options transition="choices" server-search="true" min-length="0"
                             parameter-map="{choice:'currencies', selected:currencyUomId}"/></drop-down></default-field></field>
                 <field name="productStoreIds"><default-field title="Stores"><drop-down allow-empty="true" allow-multiple="true">
                     <dynamic-options transition="choices" server-search="true" min-length="0"

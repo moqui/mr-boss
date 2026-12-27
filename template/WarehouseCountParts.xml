@@ -322,7 +322,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="NewCount" transition="createCount" map="newCountParams">
                     <field name="facilityId">
                         <default-field title="Facility">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'facilities', selected:facilityId}"/>
                             </drop-down>
@@ -330,7 +330,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="countModeEnumId">
                         <default-field title="Mode" tooltip="A full count needs no scope: it counts the whole facility">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <dynamic-options transition="countChoices" parameter-map="{choice:'countModes'}" server-search="false"/>
                             </drop-down>
                         </default-field>

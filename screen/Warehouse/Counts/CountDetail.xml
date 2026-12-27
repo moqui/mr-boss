@@ -86,14 +86,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="countModeEnumId">
                                     <default-field title="Mode">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="countChoices" parameter-map="{choice:'countModes'}" server-search="false"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
                                 <field name="blindIndicator">
                                     <default-field title="Blind">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="Y" text="Blind: counters see no expected quantity"/>
                                             <option key="N" text="Not blind"/>
                                         </drop-down>

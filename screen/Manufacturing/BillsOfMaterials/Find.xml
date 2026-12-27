@@ -117,14 +117,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="NewBom" transition="createBom" map="{organizationPartyId:organizationPartyId, methodCode:'MAIN'}">
                         <field name="organizationPartyId">
                             <default-field title="Organization">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="organizationOptions" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="newProductId">
                             <default-field title="Product">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'products'}"/>
                                 </drop-down>
@@ -194,7 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="legacyProductId">
                                 <default-field title="Product">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'products'}"/>
                                     </drop-down>

@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="sourceLocale">
                 <default-field title="Source language">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="localeOptions" key="${value}" text="${label}"/>
                     </drop-down>
                 </default-field>
@@ -181,7 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="markReviewed">
                                 <default-field title="Reviewed against this source">
-                                    <drop-down allow-empty="false" no-current-selected-key="false">
+                                    <drop-down no-current-selected-key="false">
                                         <option key="true" text="Yes" />
                                         <option key="false" text="No" />
                                     </drop-down>

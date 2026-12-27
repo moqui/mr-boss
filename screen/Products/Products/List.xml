@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-single name="BulkPriceStart" transition="bulkPrice">
                                 <field name="direction">
                                     <default-field title="Prices to change">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <list-options list="bulkPriceDirections" key="${value}" text="${label}"/>
                                         </drop-down>
                                     </default-field>

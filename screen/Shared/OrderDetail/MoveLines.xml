@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="to"><default-field><hidden/></default-field></field>
                     <field name="asRead"><default-field><hidden/></default-field></field>
                     <field name="lineIds"><default-field title="Lines"><check><list-options list="found.lineOptions" key="${value}" text="${label}"/></check></default-field></field>
-                    <field name="toOrderPartSeqId"><conditional-field title="Move to" condition="found.toPart"><drop-down allow-empty="false"><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down></conditional-field></field>
+                    <field name="toOrderPartSeqId"><conditional-field title="Move to" condition="found.toPart"><drop-down><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down></conditional-field></field>
                     <field name="postalContactMechId">
                         <conditional-field title="Ship to" condition="!found.toPart &amp;&amp; found.addressListed"><radio><list-options list="found.addressOptions" key="${value}" text="${label}"/></radio></conditional-field>
                         <conditional-field title="Ship to" condition="!found.toPart"><drop-down allow-empty="true"><list-options list="found.addressOptions" key="${value}" text="${label}"/></drop-down></conditional-field>

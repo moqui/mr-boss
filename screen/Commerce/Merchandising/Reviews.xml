@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="SelectedDecision" transition="moderate">
                                         <field name="decision">
                                             <default-field title="Decision">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="approve" text="Approve"/>
                                                     <option key="delete" text="Delete"/>
                                                 </drop-down>
@@ -237,7 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
                                                 <field name="decision">
                                                     <default-field title="Decision">
-                                                        <drop-down allow-empty="false">
+                                                        <drop-down>
                                                             <option key="approve" text="Approve"/>
                                                             <option key="delete" text="Delete"/>
                                                         </drop-down>

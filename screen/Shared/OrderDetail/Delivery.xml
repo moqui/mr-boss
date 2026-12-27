@@ -109,13 +109,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="shipBeforeDate"><default-field title="Ship by"><date-time type="date"/></default-field></field>
                     <field name="estimatedShipDate"><default-field title="Expected to ship"><date-time type="date"/></default-field></field>
                     <field name="estimatedDeliveryDate"><default-field title="Expected to arrive"><date-time type="date"/></default-field></field>
-                    <field name="priority"><default-field title="Place in line for short stock"><drop-down allow-empty="false"><list-options list="found.priorityOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                    <field name="priority"><default-field title="Place in line for short stock"><drop-down><list-options list="found.priorityOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
                     <field name="shippingInstructions"><default-field title="Shipping instructions"><text-area rows="2" cols="50"/></default-field></field>
                     <field name="maySplit"><default-field title="May ship in several shipments">
                         <drop-down allow-empty="true"><option key="Y" text="Yes"/><option key="N" text="No"/></drop-down></default-field></field>
                     <field name="signatureRequiredEnumId"><default-field title="Signature"><drop-down allow-empty="true"><list-options list="found.signatureOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
                     <field name="isGift"><default-field title="Gift">
-                        <drop-down allow-empty="false"><option key="N" text="No"/><option key="Y" text="Yes"/></drop-down></default-field></field>
+                        <drop-down><option key="N" text="No"/><option key="Y" text="Yes"/></drop-down></default-field></field>
                     <field name="giftMessage"><default-field title="Gift message"><text-area rows="2" cols="50"/></default-field></field>
                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                     <field-layout>

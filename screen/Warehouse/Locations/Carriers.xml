@@ -105,14 +105,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="AddMethod" transition="storeCarrierMethod">
                         <field name="carrierPartyId">
                             <default-field title="Carrier">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="carrierOptions" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="shipmentMethodEnumId">
                             <default-field title="Method">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="methodEnumOptions" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
@@ -303,14 +303,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="BindGateway" transition="storeGatewayCarrier">
                         <field name="shippingGatewayConfigId">
                             <default-field title="Gateway">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="gatewayOptions" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="carrierPartyId">
                             <default-field title="Carrier">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <list-options list="carrierOptions" key="${value}" text="${label}"/>
                                 </drop-down>
                             </default-field>
@@ -401,14 +401,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 map="{testShipmentId:testShipmentId, testGatewayId:testGatewayId}">
                             <field name="testShipmentId">
                                 <default-field title="Packed shipment">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="testShipmentOptions" key="${value}" text="${label}"/>
                                     </drop-down>
                                 </default-field>
                             </field>
                             <field name="testGatewayId">
                                 <default-field title="Gateway">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="gatewayOptions" key="${value}" text="${label}"/>
                                     </drop-down>
                                 </default-field>

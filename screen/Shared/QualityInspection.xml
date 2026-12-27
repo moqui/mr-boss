@@ -332,7 +332,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="dispositionEnumId">
                                         <default-field title="Disposition">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="inspectionChoices"
                                                         parameter-map="{choice:'dispositions'}" server-search="false"/>
                                             </drop-down>

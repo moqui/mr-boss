@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="statusId">
                 <default-field title="Losses">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="lossStatusOptions" key="${value}" text="${label}"/>
                     </drop-down>
                 </default-field>

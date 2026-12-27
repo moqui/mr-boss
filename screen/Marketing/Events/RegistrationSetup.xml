@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="occurrenceStart">
                                     <conditional-field condition="!event.repeats"><hidden/></conditional-field>
                                     <default-field title="Occurrence">
-                                        <drop-down allow-empty="false"><list-options list="occurrenceList" key="${occurrenceStart}" text="${label}"/></drop-down>
+                                        <drop-down><list-options list="occurrenceList" key="${occurrenceStart}" text="${label}"/></drop-down>
                                     </default-field>
                                 </field>
                                 <field name="publicTitle"><default-field title="Public title"><text-line size="40" maxlength="255"/></default-field></field>
@@ -400,7 +400,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                                 <field name="triggerEnumId">
                                     <default-field title="When">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <entity-options key="${enumId}" text="${description}">
                                                 <entity-find entity-name="moqui.basic.Enumeration"><econdition field-name="enumTypeId" value="EventCommunicationTrigger"/><order-by field-name="sequenceNum"/></entity-find>
                                             </entity-options>
@@ -410,7 +410,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="offsetMinutes"><default-field title="Minutes before or after" tooltip="For before the start or after the end"><text-line size="6" input-type="number"/></default-field></field>
                                 <field name="messageTemplateId">
                                     <default-field title="Template">
-                                        <drop-down allow-empty="false"><dynamic-options transition="choices" server-search="true" min-length="0"
+                                        <drop-down><dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'eventTemplates', organizationPartyId:organizationPartyId, selected:messageTemplateId}"/></drop-down>
                                     </default-field>
                                 </field>

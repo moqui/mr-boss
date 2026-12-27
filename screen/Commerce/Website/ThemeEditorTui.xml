@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="themeId"><default-field><hidden/></default-field></field>
                 <field name="template">
                     <default-field title="Page template">
-                        <drop-down allow-empty="false"><list-options list="templates" key="${name}" text="${name}"/></drop-down>
+                        <drop-down><list-options list="templates" key="${name}" text="${name}"/></drop-down>
                     </default-field>
                 </field>
                 <field name="submitButton"><default-field title="Show"><submit/></default-field></field>

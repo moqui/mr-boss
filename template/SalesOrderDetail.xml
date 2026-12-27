@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="orderRevision"><default-field><hidden/></default-field></field>
                                                 <field name="productId">
                                                     <default-field title="Product">
-                                                        <drop-down allow-empty="false" required-manual-select="true">
+                                                        <drop-down required-manual-select="true">
                                                             <dynamic-options transition="salesChoices" server-search="true" min-length="0"
                                                                     parameter-map="{choice:'products', organizationPartyId:sq.organizationPartyId, selected:productId}"/>
                                                         </drop-down>
@@ -229,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
                                                     <field name="facilityId">
                                                         <default-field title="Ships from" tooltip="A warehouse, store or plant of the seller">
-                                                            <drop-down allow-empty="false" required-manual-select="true">
+                                                            <drop-down required-manual-select="true">
                                                                 <dynamic-options transition="salesChoices" server-search="true" min-length="0"
                                                                         parameter-map="{choice:'facilities', organizationPartyId:sq.organizationPartyId, selected:facilityId}"/>
                                                             </drop-down>

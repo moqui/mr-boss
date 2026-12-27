@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="orderRevision"><default-field><hidden/></default-field></field>
                     <field name="operationKey"><default-field><hidden/></default-field></field>
                     <field name="atOnceKinds"><default-field><hidden/></default-field></field>
-                    <field name="orderChangeKindEnumId"><default-field title="Change"><drop-down allow-empty="false"><list-options list="found.kindOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                    <field name="orderChangeKindEnumId"><default-field title="Change"><drop-down><list-options list="found.kindOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
                     <field name="orderItemSeqId"><default-field title="Line"><drop-down allow-empty="true"><list-options list="found.lineOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCancel,OckPrice,OckQuantity,OckShipDate"/></default-field></field>
                     <field name="productId"><default-field title="Product of a new line" tooltip="Leave the line empty to add a product"><drop-down allow-empty="true">
                         <dynamic-options transition="productChoices" server-search="true" min-length="1"
@@ -67,13 +67,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="proposedUnitAmount"><default-field title="New price"><text-line size="10"/><visible-when field="orderChangeKindEnumId" value="OckPrice"/></default-field></field>
                     <field name="requiredByDate"><default-field title="New ship date"><date-time type="date"/><visible-when field="orderChangeKindEnumId" value="OckShipDate"/></default-field></field>
                     <field name="orderPartSeqId">
-                        <conditional-field title="Part" condition="found.partOptions.length"><drop-down allow-empty="false"><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckAddress,OckShipMethod,OckCarrier,OckCharge"/></conditional-field>
+                        <conditional-field title="Part" condition="found.partOptions.length"><drop-down><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckAddress,OckShipMethod,OckCarrier,OckCharge"/></conditional-field>
                         <default-field><hidden/></default-field>
                     </field>
                     <field name="addressContactMechId"><default-field title="New address"><drop-down allow-empty="true"><list-options list="found.addressOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckAddress"/></default-field></field>
                     <field name="shipmentMethodEnumId"><default-field title="New method"><drop-down allow-empty="true"><list-options list="found.methodOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckShipMethod"/></default-field></field>
                     <field name="carrierPartyId"><default-field title="New carrier"><drop-down allow-empty="true"><list-options list="found.carrierOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCarrier"/></default-field></field>
-                    <field name="itemTypeEnumId"><default-field title="Kind of charge"><drop-down allow-empty="false"><list-options list="found.chargeOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
+                    <field name="itemTypeEnumId"><default-field title="Kind of charge"><drop-down><list-options list="found.chargeOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
                     <field name="amount"><default-field title="Amount"><text-line size="10"/><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
                     <field name="itemDescription"><default-field title="What it is for" tooltip="As the customer reads it on the order and the invoice"><text-line size="40"/><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
                     <field name="customerConsentRef"><default-field title="Customer's agreement" tooltip="The call, message or reference where the customer agreed">
