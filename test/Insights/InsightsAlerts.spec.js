@@ -338,6 +338,15 @@ feature("one evaluation tells each recipient separately with the value; each rea
         // the Services reader opens the shared rule and reads no state: not in its audience, and not what its owner reads
         const outsider = shown(users.services, alerts => alerts.detail({definitionId: ruleId}))
         const outsiderReceived = shown(users.services, alerts => alerts.list({view: "received"}))
+        // Firing: the rules of the count, whoever sets them, for those whose state it is to know
+        const firingFor = user => ({
+            listed: shown(user, alerts => alerts.list({view: "firing"})),
+            counted: asUser(user, () => invoke(R + "find#FiringAlerts", {businessOnly: true, hiddenComponents: ["tools"]}))
+        })
+        const firing = [users.distributor, users.reader, users.services].map(firingFor)
+        insights(users.distributor, "Rules/pauseAlerts", {definitionIds: ruleId, paused: "true"})
+        const pausedFiring = firingFor(users.reader)
+        insights(users.distributor, "Rules/pauseAlerts", {definitionIds: ruleId, paused: "false"})
         // the one qvt render: the header, the audience with each recipient's result, the state and the deliveries
         const page = asUser(users.distributor, () => {
             const result = ec.screen
@@ -355,9 +364,9 @@ feature("one evaluation tells each recipient separately with the value; each rea
                 )
             }
         })
-        return {pass, messages, mine, readerView, received, outsider, outsiderReceived, page}
+        return {pass, messages, mine, readerView, received, outsider, outsiderReceived, firing, pausedFiring, page}
     },
-    then({pass, messages, mine, readerView, received, outsider, outsiderReceived, page}) {
+    then({pass, messages, mine, readerView, received, outsider, outsiderReceived, firing, pausedFiring, page}) {
         pass.failed == 0
         // one notification a recipient a series, each to one user: the two named, nobody else
         Array.from(new Set(messages.map(message => message.to)))
@@ -371,7 +380,7 @@ feature("one evaluation tells each recipient separately with the value; each rea
         row.kindText == "Business"
         // the distributor's own rule alone: not the author's, and none of Tools' or the templates
         Array.from(mine.alerts).length == 1
-        mine.viewOptions.map(option => option.value).join() == "mine,received,templates"
+        mine.viewOptions.map(option => option.value).join() == "mine,firing,received,templates"
         readerView.found == true
         readerView.canEdit == false
         // the owner by name, from the engine's answer
@@ -383,7 +392,12 @@ feature("one evaluation tells each recipient separately with the value; each rea
         Array.from(readerView.deliveries).length >= 1
         Array.from(readerView.audience).length == 0
         received.view == "received"
-        received.viewOptions.map(option => option.value).join() == "received"
+        received.viewOptions.map(option => option.value).join() == "received,firing"
+        firing.map(found => Array.from(found.listed.alerts, alert => alert.definitionId).join()) == [ruleId, ruleId, ""]
+        firing.map(found => Number(found.counted.alertCount)) == [1, 1, 0]
+        firing[1].listed.alerts[0].stateText == "Firing" && firing[1].listed.alerts[0].changeable == false
+        // a paused rule is not evaluated, so it is not said to fire now
+        Array.from(pausedFiring.listed.alerts).length == 0 && pausedFiring.counted.alertCount == 0
         Array.from(received.received).map(entry => entry.definitionId) == [ruleId]
         received.received[0].toldText == "Firing"
         Array.from(outsider.states).length == 0

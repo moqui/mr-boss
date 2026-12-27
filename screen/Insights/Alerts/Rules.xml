@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     Track I): the framework's Dashboards › Alerts at this location, with the three transitions Insights offers: copyAlert (a
     shipped rule copied to the caller, with Insights' fixed parts, inactive until they activate it), pauseAlerts and
     deleteAlert, each of the caller's own rule and each refused to one who may set no alert here (a reader, a dataset
-    steward). Under Insights' policy the views are Mine, Received (every reader's) and Templates, and only business rules
+    steward). Under Insights' policy the views are Mine, Firing and Received (every reader's) and Templates, and only business rules
     are listed: Tools' telemetry rules and its shared contact points, silences and mute timings are not shown, and their
     transitions (evaluate, deleteShared) are not taken in, so they do not exist on this route. A new rule over a panel
     starts from that panel's menu on a dashboard (New alert rule). -->
