@@ -87,6 +87,39 @@ feature("a reader sees dated packaging and resolves a pack without global unit o
         unitDenied.error.length > 0
     }
 })
+feature("a product's Packaging refuses a pack definition that names no pack, and does not take the page's product", {
+    when() {
+        const stored = as("catalog.admin", () =>
+            ec.screen
+                .makeTest()
+                .rootScreen("component://mr-boss/screen/Products.xml")
+                .renderMode("html")
+                .render(
+                    "Products/Product360/Packaging/storePack",
+                    {
+                        productId: "BOSS_PRD_OWN",
+                        organizationPartyId: "ORG_ZIZI_SERVICES",
+                        packProductId: "",
+                        baseProductId: "BOSS_PRD_PACK",
+                        quantity: "3",
+                        quantityUomId: "OTH_ea",
+                        changeReason: "No pack chosen"
+                    },
+                    "post"
+                )
+        )
+        const packs = ec.entity
+            .find("mantle.product.ProductAssoc")
+            .condition({productId: "BOSS_PRD_OWN", toProductId: "BOSS_PRD_PACK"})
+            .disableAuthz()
+            .count()
+        return {errors: stored.errorMessages.join(), packs}
+    },
+    then({errors, packs}) {
+        errors != ""
+        packs == 0
+    }
+})
 feature("catalog administrator cannot write framework units or currencies and foreign products stay masked", {
     when() {
         return as("catalog.admin", () => ({

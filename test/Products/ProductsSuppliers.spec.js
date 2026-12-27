@@ -277,28 +277,60 @@ feature("supplier screen #path renders in #mode with the canonical guarded sourc
         !/Error rendering|Exception in render/.test(result.output)
     }
 })
-feature("an offer correction form carries the offer's own change stamp", {
+feature("an offer's Correct form carries its change stamp, and End on a supplier's page ends the offer and stays there", {
     when() {
-        const page = as("john.doe", () =>
-            ec.screen
-                .makeTest()
-                .rootScreen("component://mr-boss/screen/Products.xml")
-                .renderMode("html")
-                .render(
-                    "Products/Product360/Suppliers",
-                    {productId: "BOSS_PRD_OWN", organizationPartyId: "ORG_ZIZI_SERVICES"},
-                    null
-                )
+        const products = (path, parameters, method = null) =>
+            as("john.doe", () =>
+                ec.screen
+                    .makeTest()
+                    .rootScreen("component://mr-boss/screen/Products.xml")
+                    .renderMode("html")
+                    .render(path, parameters, method)
+            )
+        const prices = "SupplierPrices/Supplier360/Prices",
+            productPriceId = "BOSS_P6_ENDED"
+        as("john.doe", () =>
+            call("create#" + P + "ProductPrice", {
+                productPriceId,
+                productId: "BOSS_PRD_OWN",
+                vendorPartyId: "BOSS_PRD_SUPPLIER",
+                customerPartyId: "ORG_ZIZI_SERVICES",
+                price: 6,
+                priceUomId: "USD",
+                priceTypeEnumId: "PptCurrent",
+                minQuantity: 777,
+                fromDate: "2026-01-01T00:00:00Z"
+            })
         )
+        const page = products(prices, {vendorPartyId: "BOSS_PRD_SUPPLIER", organizationPartyId: "ORG_ZIZI_SERVICES"})
         const output = String(page.output || "")
+        // what the form of the offer sends
+        const form = [...output.matchAll(/<form [^>]*name="EndOffer[^>]*>[^]*?<\/form>/g)]
+                .map(m => m[0])
+                .find(text => text.includes(productPriceId)),
+            sent = Object.fromEntries(
+                [...String(form).matchAll(/<input[^>]*type="hidden"[^>]*>/g)].map(([tag]) =>
+                    ["name", "value"].map(name => (new RegExp(` ${name}="([^"]*)"`).exec(tag) || [])[1] || "")
+                )
+            ),
+            ended = products(prices + "/expire", Object.assign(sent, {changeReason: "The supplier stopped it"}), "post")
         const stamps = [...output.matchAll(/<input[^>]*name="expectedLastUpdatedStamp"[^>]*>/g)].map(
             m => (m[0].match(/value="([^"]*)"/) || [])[1] || ""
         )
-        return {stamps}
+        const offer = ec.entity
+            .find(P + "ProductPrice")
+            .condition({productPriceId})
+            .disableAuthz()
+            .one()
+        return {stamps, sent, errors: ended.errorMessages.join(), offer, location: String(ended.header?.("Location") || "")}
     },
-    then({stamps}) {
+    then({stamps, sent, errors, offer, location}) {
         stamps.length > 0
         stamps.every(stamp => stamp !== "")
+        sent.productPriceId == "BOSS_P6_ENDED" && sent.productId == "BOSS_PRD_OWN"
+        errors == ""
+        offer.thruDate != null
+        location.includes("vendorPartyId=BOSS_PRD_SUPPLIER") && !location.includes("productId=")
     }
 })
 feature("a reviewed supplier bulk change pins its buyer and vendor and retries without creating another successor", {

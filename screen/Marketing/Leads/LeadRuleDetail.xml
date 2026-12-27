@@ -305,6 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <dialog button-text="Try again" button-icon="sym_o_replay" title="Try the chosen handoffs again"/>
                                             <!-- hemp: mr-boss:outline/LeadRules#e1pte -->
                                             <form-single name="ReprocessCapture" transition="processLeadCaptures">
+                                                <field name="leadRuleId" from="rule?.leadRuleId"><default-field><hidden/></default-field></field>
                                                 <field name="reason"><default-field title="Why now" required="true"><text-line size="50"/></default-field></field>
                                                 <field name="submitButton">
                                                     <default-field title="Try again">

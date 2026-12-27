@@ -47,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Change the account manager" condition="customerDetail.canManage">
                                     <!-- hemp: mr-boss:outline/CustomerSelling#e7rq4 -->
                                     <form-single name="ChangeManager" transition="setAccountManager">
+                                        <field name="customerPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                         <field name="accountPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision" from="customerDetail.managerRevision"><default-field><hidden/></default-field></field>
                                         <field name="managerPartyId">

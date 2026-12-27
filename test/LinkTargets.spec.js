@@ -14,12 +14,51 @@ const KNOWN = {
     "component://mr-boss/template/WorkRequirementParts.xml": ["linkWorkRequirement", "unlinkWorkRequirement"],
     "component://mr-boss/template/PurchasingReceiptDetail.xml": ["purchaseReceiptChoices"]
 }
+// record pages that say themselves what is not there, so their record is not marked required, by its parameter
+const RECORDS = {
+    bankReconciliationId: ["Accounting/Banking/ReconciliationDetail"],
+    budgetId: ["Accounting/Budgets/BudgetDetail"],
+    customerPartyId: ["Shared/Customer360"],
+    definitionId: ["Insights/Alerts/AlertDetail"],
+    emplPositionClassId: ["People/Staffing/JobClassDetail"],
+    emplPositionId: ["People/Staffing/PositionDetail"],
+    employmentApplicationId: ["People/Staffing/ApplicantDetail"],
+    employmentOfferId: ["People/Staffing/OfferDetail"],
+    finAccountId: ["Accounting/Banking/FinancialAccountDetail"],
+    formId: ["Shared/SurveyFormDetail"],
+    formResponseId: ["Shared/SurveyResponseDetail"],
+    invoiceId: ["Accounting/Payables/BillDetail", "Accounting/Receivables/InvoiceDetail", "People/Expenses/ExpenseClaimDetail"],
+    leadRuleId: ["Marketing/Leads/LeadRuleDetail"],
+    leavePolicyId: ["People/Time/LeavePolicyDetail"],
+    leaveRequestId: ["People/Time/LeaveRequestDetail"],
+    partyId: ["Projects/Resources/PersonDetail", "Shared/Employee360"],
+    paymentId: ["Accounting/Payments/PaymentDetail"],
+    paymentMethodId: ["Accounting/Banking/BankAccountDetail"],
+    paymentRunId: ["Accounting/Payables/PaymentRunDetail"],
+    payrollComponentId: ["People/Payroll/PayComponentDetail"],
+    payrollRunId: ["People/Payroll/PayRunDetail"],
+    payrollStructureId: ["People/Payroll/PayStructureDetail"],
+    payslipId: ["People/Payroll/PayslipDetail"],
+    priceListId: ["Shared/PriceListDetail"],
+    repositoryId: ["Projects/Code/RepositoryDetail"],
+    requestId: ["Shared/OrderChangeDetail"],
+    supplierPartyId: ["Accounting/Payables/Supplier360"],
+    taxStatementId: ["Accounting/Tax/TaxStatementDetail"],
+    timePeriodId: ["Accounting/PeriodClose/PeriodCloseDetail"],
+    vendorPartyId: ["Shared/Supplier360"],
+    workEffortId: ["People/Development/TrainingDetail"],
+    workingScheduleId: ["People/Time/WorkingScheduleDetail"]
+}
 
 feature("every link of a BOSS screen names a screen or a transition and has its id in the terminal, and every form sends the record its page is of", {
     when() {
         const mounts = Object.fromEntries(APPS.map(app => [app, `${SCREEN}${app}.xml`]))
         for (const tool of ["System", "Tools", "Dashboards"]) mounts[tool.toLowerCase()] = `component://tools/screen/${tool}.xml`
-        const {count, unresolved: boss, unsent, unnamed} = unresolved(mounts, SCREEN, KNOWN)
+        const records = Object.fromEntries(
+            Object.entries(RECORDS).flatMap(([name, screens]) => screens.map(screen => [`${SCREEN}${screen}.xml`, [name]]))
+        )
+        const {count, unresolved: boss, unsent, unnamed} = unresolved(mounts, SCREEN, KNOWN, records)
+        for (const line of unsent) log.warn(line)
         return {count, boss, unsent, unnamed}
     },
     then({count, boss, unsent, unnamed}) {

@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="organizationPartyId"/>
-            <parameter name="vendorPartyId"/>
-            <parameter name="productId"/>
+            <parameter name="vendorPartyId" from="pageVendorPartyId"/>
+            <parameter name="productId" from="pageProductId"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -51,8 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="organizationPartyId"/>
-            <parameter name="vendorPartyId"/>
-            <parameter name="productId"/>
+            <parameter name="vendorPartyId" from="pageVendorPartyId"/>
+            <parameter name="productId" from="pageProductId"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -63,8 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="organizationPartyId"/>
-            <parameter name="vendorPartyId"/>
-            <parameter name="productId"/>
+            <parameter name="vendorPartyId" from="pageVendorPartyId"/>
+            <parameter name="productId" from="pageProductId"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -89,6 +89,9 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.products.SupplierServices.get#SupplierOptions" in-map="context" out-map="context"/>
         <service-call name="ironstone.products.SupplierServices.find#SupplierPrices" in-map="context" out-map="context"/>
+        <!-- the page's product and supplier, which its forms send beside an offer's own: the answer is the page they were on -->
+        <set field="pageProductId" from="productId || null"/>
+        <set field="pageVendorPartyId" from="vendorPartyId || null"/>
         <script>offerRowsPageIndex=pageIndex;offerRowsPageSize=pageSize;offerRowsPageMaxIndex=Math.max(0,Math.ceil(offerRowsCount/pageSize)-1);offerRowsPageRangeLow=offerRows.length?pageIndex*pageSize+1:0;offerRowsPageRangeHigh=pageIndex*pageSize+offerRows.length;newOffer={organizationPartyId:organizationPartyId,productId:productId||null,vendorPartyId:vendorPartyId||null,customerPartyId:organizationPartyId,priceTypeEnumId:'PptCurrent',pricePurposeEnumId:'PppPurchase',priceUomId:pricingDefaults.defaultCurrencyUomId||'USD',quantityUomId:'OTH_ea',minQuantity:'0'}</script>
     </actions>
     <widgets>
@@ -172,6 +175,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewSupplierOfferDialog" button-text="New supplier offer" title="New supplier offer" width="960" disable-condition="!(canSupplierPriceEdit)" disable-message="Needs supplier price editing access, which an administrator can grant.">
                     <!-- hemp: mr-boss:outline/SupplierPrices#encsq -->
                     <form-single name="NewSupplierOffer" transition="store" map="newOffer">
+                        <field name="pageProductId" from="pageProductId"><default-field><hidden/></default-field></field>
+                        <field name="pageVendorPartyId" from="pageVendorPartyId"><default-field><hidden/></default-field></field>
                         <field name="organizationPartyId">
                             <default-field title="">
                                 <hidden/>
@@ -477,6 +482,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog condition="canEdit" id="Offer_replace" button-text="Schedule" icon="sym_o_event_repeat" title="Schedule successor" width="800">
                                 <!-- hemp: mr-boss:outline/SupplierPrices#esse1 -->
                                 <form-single name="ScheduleOffer" transition="replace">
+                                    <field name="pageProductId" from="pageProductId"><default-field><hidden/></default-field></field>
+                                    <field name="pageVendorPartyId" from="pageVendorPartyId"><default-field><hidden/></default-field></field>
                                     <field name="productPriceId">
                                         <default-field title="">
                                             <hidden/>
@@ -584,6 +591,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="Offer_store" button-text="Correct" icon="sym_o_edit" title="Correct offer" condition="canEdit &amp;&amp; canCorrect" width="800">
                                 <!-- hemp: mr-boss:outline/SupplierPrices#esse1 -->
                                 <form-single name="CorrectOffer" transition="store">
+                                    <field name="pageProductId" from="pageProductId"><default-field><hidden/></default-field></field>
+                                    <field name="pageVendorPartyId" from="pageVendorPartyId"><default-field><hidden/></default-field></field>
                                     <field name="productPriceId">
                                         <default-field title="">
                                             <hidden/>
@@ -686,7 +695,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog condition="canEdit" id="EndOffer" button-text="End" icon="sym_o_event_busy" title="End supplier offer" width="600">
                                 <!-- hemp: mr-boss:outline/SupplierPrices#esse1 -->
                                 <form-single name="EndOffer" transition="expire">
-                                    <field name="productId" from="productId"><default-field><hidden/></default-field></field>
+                                    <field name="pageProductId" from="pageProductId"><default-field><hidden/></default-field></field>
+                                    <field name="pageVendorPartyId" from="pageVendorPartyId"><default-field><hidden/></default-field></field>
+                                    <!-- the offer's own, by which the record page it is on is read before it is ended -->
+                                    <field name="productId"><default-field><hidden/></default-field></field>
+                                    <field name="vendorPartyId"><default-field><hidden/></default-field></field>
                                     <field name="productPriceId">
                                         <default-field title="">
                                             <hidden/>

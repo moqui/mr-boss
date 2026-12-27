@@ -41,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 disable-message="Needs customer editing access, which an administrator can grant.">
                             <!-- hemp: mr-boss:outline/CustomerSelling#e1yhc -->
                             <form-single name="NewAccountContact" transition="createContact">
+                                <field name="customerPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="accountPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="firstName">
                                     <default-field title="First name">
@@ -91,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 disable-message="Needs customer editing access, which an administrator can grant.">
                             <!-- hemp: mr-boss:outline/CustomerSelling#e1yhc -->
                             <form-single name="AddAccountPerson" transition="addContact">
+                                <field name="customerPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="accountPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="partyId">
                                     <default-field title="Person">
