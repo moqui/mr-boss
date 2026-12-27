@@ -182,7 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
             waitingCorrectionId = opened?.waitingCorrectionId || null
             findValues = {show: showing, exceptionsOnly: exceptionsOnly || null}
             // a missed day of the user's own: their current employments (several need a visible choice)
-            ownEmployments = Array.from(people?.employments || []).filter(row => !row.thruDate || new Date(row.thruDate).getTime() > Date.now())
+            ownEmployments = Array.from(people?.employments || []).filter(row => !row.thruDate || ec.user.timestampMillis(row.thruDate) > Date.now())
             ownEmploymentOptions = ownEmployments.map(row => ({key: row.partyRelationshipId,
                 text: (ec.entity.find('mantle.party.Organization').condition('partyId', row.organizationPartyId).disableAuthz().one()?.organizationName) || row.organizationPartyId}))
             correctionKey = 'AC' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8)

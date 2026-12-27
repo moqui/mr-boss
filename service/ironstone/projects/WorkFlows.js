@@ -150,7 +150,7 @@ const ruleOptions = statusFlowId => ({
 /* why the flow's field rules may not be changed, or null */
 const ruleRefusal = statusFlowId =>
     flowRefusal(statusFlowId) || (one(WORK_FLOW, {statusFlowId}) ? null : L("Other work follows the Default flow too, so it has no rules of fields: make a flow for projects"))
-const isEnded = flow => !!flow.thruDate && Number(new Date(flow.thruDate)) <= Number(ec.user.nowTimestamp)
+const isEnded = flow => !!flow.thruDate && Number(flow.thruDate) <= Number(ec.user.nowTimestamp)
 /* how many projects have each flow, for their items or a type of them: (statusFlowId) => text, the number of those the user sees,
  * "and others" when there are more */
 function projectCounts() {

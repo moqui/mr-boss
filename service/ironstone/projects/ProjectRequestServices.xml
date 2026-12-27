@@ -595,7 +595,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // a support case's due date is its service level's (impl-customer-service P2, F64): an unchanged one is left
                 const stored = access.request.responseRequiredDate
                 const same = (stored == null && fields.responseRequiredDate == null) || (stored != null && fields.responseRequiredDate != null
-                        && Number(new Date(stored)) === Number(new Date(fields.responseRequiredDate)))
+                        && ec.user.timestampMillis(stored) === ec.user.timestampMillis(fields.responseRequiredDate))
                 if (same) delete fields.responseRequiredDate
                 else ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js').refuseDue(requestId)
             }

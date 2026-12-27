@@ -344,12 +344,12 @@ along with this software (see the LICENSE.md file). If not, see
                 selectedMilestoneIds: Array.from(row?.milestoneDueList || []).map((share) => share.workEffortId + ':' + share.orderId + ':' + share.orderItemSeqId),
                 milestoneDueText: row?.milestoneDueCount ? money(row.milestoneDueAmount) : '',
                 entryOptions: ready.map((entry) => ({key: entry.timeEntryId, missingRate: entry.missingRate,
-                    text: [ec.l10n.format(new Date(entry.fromDate), 'MMM d'), entry.personName, (entry.workEffortId === workEffortId ? '' : entry.workEffortId + ' ') + entry.workEffortName,
+                    text: [ec.l10n.format(new Date(ec.user.timestampMillis(entry.fromDate)), 'MMM d'), entry.personName, (entry.workEffortId === workEffortId ? '' : entry.workEffortId + ' ') + entry.workEffortName,
                         hoursText(entry.hours) + ' h', entry.missingRate ? L('no rate') : money(entry.amount)].filter((part) => part).join(' · ')
                         + (entry.comments ? ' — ' + entry.comments.substring(0, 60) : '')})),
                 selectedIds: ready.filter((entry) => !entry.missingRate).map((entry) => entry.timeEntryId),
                 draftOptions: Array.from(row?.draftInvoiceList || []).map((inv) => ({key: inv.invoiceId,
-                    text: inv.invoiceId + ' · ' + (draftDays[inv.invoiceId]?.invoiceDay || (inv.invoiceDate != null ? ec.l10n.format(new Date(inv.invoiceDate), 'MMM d, yyyy') : '')) + ' · ' + money(inv.invoiceTotal)}))}
+                    text: inv.invoiceId + ' · ' + (draftDays[inv.invoiceId]?.invoiceDay || (inv.invoiceDate != null ? ec.l10n.format(new Date(ec.user.timestampMillis(inv.invoiceDate)), 'MMM d, yyyy') : '')) + ' · ' + money(inv.invoiceTotal)}))}
         ]]></script></actions>
     </service>
 
@@ -602,12 +602,12 @@ along with this software (see the LICENSE.md file). If not, see
                 })
                 const entryRows = clientView ? shownEntries.map((entry) => {
                     const shared = !!entry.workEffortId && sharedItems.has(entry.workEffortId)
-                    return {invoiceItemSeqId: entry.invoiceItemSeqId || '', dayText: entry.fromDate == null ? '' : ec.l10n.format(new Date(entry.fromDate), 'EEE MMM d'),
+                    return {invoiceItemSeqId: entry.invoiceItemSeqId || '', dayText: entry.fromDate == null ? '' : ec.l10n.format(new Date(ec.user.timestampMillis(entry.fromDate)), 'EEE MMM d'),
                         itemText: !shared ? L('Other work') : entry.workEffortId === entry.rootWorkEffortId ? entry.workEffortName : entry.workEffortId + ' ' + entry.workEffortName,
                         itemUrl: shared && entry.workEffortId !== entry.rootWorkEffortId ? '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId) : null,
                         hoursText: hoursText(entry.hours)}
                 }) : entries.map((entry) => ({timeEntryId: entry.timeEntryId, invoiceItemSeqId: entry.invoiceItemSeqId || '', personName: entry.personName,
-                    dayText: entry.fromDate == null ? '' : ec.l10n.format(new Date(entry.fromDate), 'EEE MMM d'),
+                    dayText: entry.fromDate == null ? '' : ec.l10n.format(new Date(ec.user.timestampMillis(entry.fromDate)), 'EEE MMM d'),
                     itemText: entry.workEffortId ? (entry.workEffortId === entry.rootWorkEffortId ? entry.workEffortName : entry.workEffortId + ' ' + entry.workEffortName) : entry.workEffortName,
                     itemUrl: entry.workEffortId && entry.workEffortId !== entry.rootWorkEffortId ? '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(entry.workEffortId) : null,
                     hoursText: hoursText(entry.hours), rateText: entry.rate == null ? '' : money(entry.rate), amountText: entry.amount == null ? '' : money(entry.amount),
