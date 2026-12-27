@@ -88,13 +88,14 @@ feature("they fill in its form together: what each types in one text stays, and 
         press(sales, "[data-watch=together]")
         shows(john, "[data-watch=together-told]", "Sales Administrator")
         press(john, "[data-watch=together]")
-        const stamp = String(Date.now())
+        // a number for each: in an empty description, what both type at one place with much the same in it is taken for one text
+        const [first, last] = [Date.now(), Date.now() + 5551234567].map(String)
         // neither waits for the other
-        type(sales, area, "First " + stamp + ". ", false) == true
-        type(john, area, " Last " + stamp + ".", true) == true
+        type(sales, area, "First " + first + ". ", false) == true
+        type(john, area, " Last " + last + ".", true) == true
         for (const page of [john, sales]) {
-            shows(page, area, "First " + stamp + ". ")
-            shows(page, area, " Last " + stamp + ".")
+            shows(page, area, "First " + first + ".")
+            shows(page, area, "Last " + last + ".")
         }
         john.evaluate(area => document.querySelector(area).value, area) ==
             sales.evaluate(area => document.querySelector(area).value, area)
@@ -103,7 +104,7 @@ feature("they fill in its form together: what each types in one text stays, and 
         sales.waitFor(() => moqui.screenForms.filter(form => form.coEdit).every(form => !moqui.watch.typedNames(form).length))
         sales.evaluate(() => !!moqui.watch.state.notice) == false
         sales.goto(OPPORTUNITY).status == 200
-        shows(sales, "main", "Last " + stamp + ".")
+        shows(sales, "main", "Last " + last + ".")
     }
 })
 
