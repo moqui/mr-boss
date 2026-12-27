@@ -56,11 +56,14 @@ feature("Copy operations offers the operation templates for a new routing", {
                 choice: "operationSources",
                 workEffortId: routing.workEffortId
             }).options
-            return {sources: options.map(row => row.value)}
+            const ofRouting = invoke(access + "get#Choices", {choice: "operationSources", term: "Assemble"}).options
+            return {sources: options.map(row => row.value), labels: ofRouting.map(row => row.label)}
         })
     },
-    then({sources}) {
+    then({sources, labels}) {
         ids.templateIds.every(id => sources.includes(id))
+        // told apart by the name of the routing, not by its id
+        labels.includes("Assemble · Line A assembly")
     }
 })
 
@@ -118,6 +121,13 @@ feature(
                 const linked = post1("linkOperation", {operationWorkEffortId: pack, nextId: cut, linkAction: "add"})
                 const changed = read()
                 const loop = post1("linkOperation", {operationWorkEffortId: cut, nextId: pack, linkAction: "add"})
+                // the operation's form names those it waits for; one that is not in the routing is refused in words
+                const stranger = post1("saveOperation", {
+                    operationWorkEffortId: cut,
+                    centerNeedAsked: "Y",
+                    methodPredecessorIds: [pack, "NO_SUCH_OPERATION"],
+                    changeReason: "Order"
+                })
                 const noReason = post1("placeOperation", {
                     operationWorkEffortId: pack,
                     methodWorkCenterId: "_NONE_",
@@ -176,6 +186,7 @@ feature(
                     linked,
                     changed,
                     loop,
+                    stranger,
                     noReason,
                     none,
                     kept,
@@ -187,7 +198,7 @@ feature(
                 }
             })
         },
-        then({cut, pack, drawn, reader, placed, linked, changed, loop, noReason, none, kept, end, ticked, both, unticked, dragged}) {
+        then({cut, pack, drawn, reader, placed, linked, changed, loop, stranger, noReason, none, kept, end, ticked, both, unticked, dragged}) {
             drawn.mayPlace == true
             drawn.nextOperationRows.map(row => row.laneId).join() == "BOSS_MFG_LINE_A,_NONE_"
             drawn.nextLanes[0] == "BOSS_MFG_LINE_A"
@@ -208,6 +219,7 @@ feature(
             JSON.stringify(changed.nextOperationRows.map(row => row.previous)) == JSON.stringify([[], [{id: pack}]])
             // a refusal is one error in the service's own words
             loop == "Pack would wait for itself; its predecessors make a loop"
+            stranger == "Predecessor NO_SUCH_OPERATION is not in this routing"
             noReason.includes("change reason")
             none == ""
             kept == "Balance"

@@ -53,9 +53,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/Routing#e4s40 -->
     <transition name="saveOperation" method="post">
         <actions>
-            <!-- a box that is not ticked posts nothing, so the form says that it had the box -->
+            <!-- a box that is not ticked and a list with nothing chosen post nothing, so the form says that it had them -->
             <if condition="centerNeedAsked">
                 <set field="methodWorkCenterNotNeeded" from="methodWorkCenterNotNeeded === 'Y' ? 'Y' : 'N'"/>
+                <set field="methodPredecessorIds" from="[].concat(methodPredecessorIds || []).join(',')"/>
             </if>
             <service-call name="ironstone.products.MethodServices.store#RoutingOperation" in-map="context" />
         </actions>
@@ -230,6 +231,12 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- what keeps the next release back, for who asks for it and who approves it: neither a work center nor the mark -->
         <set field="withoutCenter" from="(nextOperationRows || []).filter(row =&gt; row.laneId === '_NONE_' &amp;&amp; !row.notNeededText)
                 .map(row =&gt; row.workEffortName).join(', ')"/>
+        <!-- the operations by name, for the operation a requirement is of and those another one waits for -->
+        <set field="operationOptions" from="(nextOperationRows || []).map(row =&gt; ({value:row.operationWorkEffortId,
+                label:row.sequenceNum + ' ' + row.workEffortName}))"/>
+        <set field="predecessorIds" from="String(operationEdit?.methodPredecessorIds || '').split(',').filter(Boolean)"/>
+        <set field="predecessorOptions" from="operationOptions.filter(option =&gt; option.value !== operationEdit?.operationWorkEffortId)
+                .concat(predecessorIds.filter(id =&gt; !operationOptions.some(option =&gt; option.value === id)).map(id =&gt; ({value:id, label:id})))"/>
     </actions>
     <widgets>
         <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm q-mb-sm">
@@ -864,8 +871,10 @@ along with this software (see the LICENSE.md file). If not, see
                                             </default-field>
                                         </field>
                                         <field name="methodPredecessorIds">
-                                            <default-field title="Predecessor operation IDs" tooltip="Separate several with commas">
-                                                <text-line />
+                                            <default-field title="Predecessors">
+                                                <drop-down allow-multiple="true" allow-empty="true">
+                                                    <list-options list="predecessorOptions" key="${value}" text="${label}" />
+                                                </drop-down>
                                             </default-field>
                                         </field>
                                         <field name="methodRemoved">
@@ -919,8 +928,10 @@ along with this software (see the LICENSE.md file). If not, see
                                             </default-field>
                                         </field>
                                         <field name="operationWorkEffortId">
-                                            <default-field title="Operation ID">
-                                                <text-line />
+                                            <default-field title="Operation">
+                                                <drop-down required="true" required-manual-select="true">
+                                                    <list-options list="operationOptions" key="${value}" text="${label}" />
+                                                </drop-down>
                                             </default-field>
                                         </field>
                                         <field name="assetProductId">
