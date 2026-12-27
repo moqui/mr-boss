@@ -266,6 +266,11 @@ function budgetDetail(p) {
             revisionNumber == null ? "Draft" : revisionNumber === 0 ? "As approved" : "As of revision " + revisionNumber,
         canEdit: !!c.budgetEdit && statusId === "BudgetDraft",
         canApprove: !!c.budgetApprove && statusId === "BudgetDraft",
+        // why not, for one who wrote it
+        approveRefusal:
+            c.budgetApprove && statusId === "BudgetDraft"
+                ? ec.resource.script("component://mr-mantle/service/mantle/other/Budgets.js").ownRefusal(budget, period.partyId) || ""
+                : "",
         canRevise:
             !!c.budgetEdit &&
             statusId === "BudgetApproved" &&
