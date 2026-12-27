@@ -220,7 +220,7 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
             sys(() => ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll())
         }
         // ended: offered no more, and there for the projects that have it
-        const ended = go("updateFlow", { statusFlowId, ended: "Y" }).errors
+        const ended = [go("updateFlow", { statusFlowId, ended: "Y" }).errors, page(statusFlowId).flowEnded]
         refused.fromEnded = go("createFlow", { description: "BOSS_TEST X", fromFlowId: statusFlowId }).errors
         const offered = sys(() => ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js").choices().map((flow) => flow.statusFlowId))
         const taken = [move("WeInProgress", statusId, { remove: "Y" }), move(statusId, "WeInProgress", { remove: "Y" })].map((answer) => answer.errors)
@@ -275,7 +275,8 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
         joe.page.output.includes("Your projects may take: Default")
         joe.page.output.includes("All organizations share the work statuses and flows")
         !joe.page.output.includes("New flow")
-        ended == ""
+        // the page has it as ended, and so with its Offer again
+        ended == ["", true]
         !offered.includes(statusFlowId)
         taken == ["", "", true, ""]
         kept == 2

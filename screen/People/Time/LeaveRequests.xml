@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
             leaveTypeOptions = Array.from(ec.entity.find('moqui.basic.Enumeration').condition('enumTypeId', 'PeopleLeaveType')
                 .condition('thruDate', 'is-null', null).orderBy('sequenceNum').disableAuthz().list())
                 .map(row => ({key: row.enumId, text: row.description || row.enumId}))
-            ownEmployments = Array.from(people?.employments || []).filter(row => !row.thruDate || new Date(row.thruDate).getTime() > Date.now())
+            ownEmployments = Array.from(people?.employments || []).filter(row => !row.thruDate || ec.user.timestampMillis(row.thruDate) > Date.now())
             employmentOptions = ownEmployments.map(row => ({key: row.partyRelationshipId,
                 text: (ec.entity.find('mantle.party.Organization').condition('partyId', row.organizationPartyId).disableAuthz().one()?.organizationName) || row.organizationPartyId}))
             findValues = {show: showing, partyId: partyId || null, statusId: statusId || null, leaveTypeEnumId: leaveTypeEnumId || null}

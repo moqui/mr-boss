@@ -67,7 +67,18 @@ feature(
     "Attendance as the manager: Tomas's day open with its punch as it came, what is missing, his correction and Approve; she approves it from Approvals",
     {
         when() {
+            // her own employment is for a time that has not ended
+            const employment = thruDate =>
+                system(() =>
+                    ec.entity
+                        .find("mantle.party.PartyRelationship")
+                        .condition("relationshipTypeEnumId", "PrtEmployee")
+                        .condition("fromPartyId", asUser(users.manager, () => ec.user.userAccount.partyId))
+                        .updateAll({thruDate})
+                )
+            employment(new Date(Date.now() + 90 * 86400000))
             const rendered = asUser(users.manager, () => page("Time/Attendance", {attendanceDayId: state.dayId}))
+            employment(null)
             const notice = system(
                 () =>
                     Array.from(
@@ -92,6 +103,7 @@ feature(
             state.asked.statusId == "AcsRequested"
             rendered.status == 200 && rendered.errors.length == 0
             rendered.output.includes("Tomas Lindqvist: Mon 2026-10-05")
+            rendered.output.includes("Correct a missed day")
             rendered.output.includes("Missing out-punch") &&
                 rendered.output.includes("Shop door") &&
                 rendered.output.includes("DOOR-1")
