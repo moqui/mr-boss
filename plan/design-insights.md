@@ -169,7 +169,8 @@ Chatter and RecordFiles remain hidden app-root mounts of the Commons shared defi
 **As built (impl-insights P5, Nov 7, 2026).**
 - `ironstone.insights.AttentionProvider` (mr-boss's registry entity file) holds key, owner, label, the owner's count service and
   its fixed parameters, the count's path in its answer (and an overdue part), the organization parameter it honors or the scope
-  it keeps, and the worklist's route and filter (a filter value may be taken from the answer, such as the plant counted).
+  it keeps, and the worklist's route and filter (a filter value may be taken from the answer, such as the plant counted). `isTotal`
+  marks a count that says how much there is and not what is left to do (Posted entries, Active SKUs, Variants).
   Providers that share an owner's Home summary share one call per board.
   `get#Attention` shows a provider only when its route opens to the viewer and they hold its permission; an owner's refusal or a
   null count leaves it out, and any other failure is a card that names its owner. The counts are grouped by owner and never

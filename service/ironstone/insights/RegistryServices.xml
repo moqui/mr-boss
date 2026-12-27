@@ -407,7 +407,10 @@ along with this software (see the LICENSE.md file). If not, see
                 is answered as refusalCode and refusal instead of failing the call</description></parameter>
         </in-parameters>
         <out-parameters>
-            <parameter name="groups" type="List"/>
+            <parameter name="groups" type="List"><description>Each owner's ownerApp, ownerName and cards: providerKey, title,
+                description, scopeText, url, state (available or failed), count, countText, overdueCount, overdueText, message
+                and isTotal, true for a card that says how much there is of something and not what is left to
+                do</description></parameter>
             <parameter name="organizationPartyId"/>
             <parameter name="asOf" type="Long"/>
             <parameter name="asOfText"/>

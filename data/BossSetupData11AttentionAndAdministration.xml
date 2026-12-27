@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.AttentionProvider attentionProviderKey="Accounting.PostedEntries" descriptorRevision="1" ownerAppCode="Accounting" title="Posted entries"
             description="Journal entries posted to the ledger."
             countService="mantle.ledger.AccountingServices.find#Records" countParameters='{"kind":"journals","isPosted":"Y","pageSize":1}'
-            countField="recordCount"
+            countField="recordCount" isTotal="Y"
             routePath="Accounting/GeneralLedger/JournalEntries" routeParameters="isPosted=Y" organizationParameter="organizationPartyId"
             organizationScope="Your active organization" sequenceNum="120"/>
     <ironstone.insights.AttentionProvider attentionProviderKey="Accounting.BillsAwaitingApproval" descriptorRevision="1" ownerAppCode="Accounting" title="Bills awaiting approval"
@@ -86,13 +86,13 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.AttentionProvider attentionProviderKey="Products.ActiveSkus" descriptorRevision="1" ownerAppCode="Products" title="Active SKUs"
             description="Products that are sold and not ended."
             countService="ironstone.products.CatalogServices.get#CatalogSummary" countParameters='{"appRoot":"Products"}'
-            countField="summary.active"
+            countField="summary.active" isTotal="Y"
             routePath="Products/Products" routeParameters="list=activeSkus"
             organizationScope="Your active organization's catalog and the shared one" sequenceNum="210"/>
     <ironstone.insights.AttentionProvider attentionProviderKey="Products.Variants" descriptorRevision="1" ownerAppCode="Products" title="Variants"
             description="Variant products of a virtual product."
             countService="ironstone.products.CatalogServices.get#CatalogSummary" countParameters='{"appRoot":"Products"}'
-            countField="summary.variants"
+            countField="summary.variants" isTotal="Y"
             routePath="Products/Products" routeParameters="list=variants"
             organizationScope="Your active organization's catalog and the shared one" sequenceNum="220"/>
     <ironstone.insights.AttentionProvider attentionProviderKey="Products.EndingSoon" descriptorRevision="1" ownerAppCode="Products" title="Ending in 30 days"
