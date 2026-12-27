@@ -72,8 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/WorkItemSettings#efb5v -->
             <form-list name="LabelList" list="labelList" skip-form="true" paginate="false">
                 <field name="description"><default-field title="Label">
-                    <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${colorName}" data-label="${WebUtilities.encodeHtml(workEffortCategoryId)}">${WebUtilities.encodeHtml(description ?? '')}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(description ?? "")}}]]></text></render-mode></default-field></field>
+                    <status-chip text="${description ?? ''}" color="${colorName}"/></default-field></field>
                 <field name="colorName"><default-field title="Color"><display/></default-field></field>
                 <field name="itemCount" align="right"><default-field title="Work items"><display/></default-field></field>
                 <field name="edit"><default-field title="">

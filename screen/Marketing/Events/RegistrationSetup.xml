@@ -93,10 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(workEffortId)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "EventKey", style: "strong", text: workEffortId})}]]></text>
-                            </render-mode>
+                            <status-chip id="EventKey" text="${workEffortId}" look="filled" style="q-mr-sm text-mono"/>
                             <label text="${event.eventName}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>
