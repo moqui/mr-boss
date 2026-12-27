@@ -203,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
             lookupService="org.moqui.resource.FileServices.find#OwnedDrives" transferService="org.moqui.resource.FileServices.transfer#DriveOwner"
             resourceParameter="driveId" requiredPermission="DRIVE_OWNER_CHANGE" sequenceNum="10"/>
     <ironstone.admin.LifecycleParticipant participantKey="commons.calendars" descriptorRevision="1" ownerAppCode="Commons" title="Shared calendars"
-            description="The shared and resource calendars the user owns, and an organization's calendars the user alone manages; personal calendars stay with their user."
+            description="The user's calendars that others use, and an organization's calendars the user alone manages; the main calendar and those shared with nobody stay with their user."
             resourceKindCode="calendar" lookupService="mantle.work.CalendarServices.find#OwnedCalendars"
             transferService="mantle.work.CalendarServices.transfer#CalendarOwner" resourceParameter="calendarId"
             requiredPermission="CALENDAR_OWNER_CHANGE" sequenceNum="20"/>

@@ -89,7 +89,8 @@ it. Someone else who manages your calendar sees that it has a link and may end i
 only edit the calendar sees nothing of it. A link that a program made shows here too.
 
 When a calendar is handed to a new owner, as after someone leaves, its link ends. The new owner can make a new one and send
-it to those who used the old one.
+it to those who used the old one. When you leave, a calendar you shared with others gets a new owner, who then reads all of its
+events, also the private ones. Your main calendar stays yours, so keep what is private there.
 
 The links of your own calendars also end when your account is closed for good: when it is disabled, or its end date comes. A lock
 for a while after wrong passwords ends nothing. Someone else who manages your calendar then sees no link and cannot make one, until

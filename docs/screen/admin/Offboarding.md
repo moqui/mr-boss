@@ -37,7 +37,13 @@ shared calendars, shared contact books and shared mail accounts wait for a new o
 and maintenance work, marketing campaigns and People approvals wait to be reassigned. Report schedules and business
 alerts are paused, at once or on the date the access ends, and wait for a new owner; a transferred schedule stays paused
 until its new owner resumes it.
-Personal drives, calendars, contact books and mail accounts are never handed on.
+Personal drives, contact books and mail accounts are never handed on.
+
+Of the person's calendars, the ones that others use wait for a new owner: shared ones, and those they made in
+**Settings** and shared with somebody. The new owner reads and changes all of their events, also those private to the
+people on them. The main calendar stays with the person, shared or not, and so do a calendar shared with nobody (a link
+for anyone is no share) and their working hours. A calendar handed on counts as a shared one from then on, beside the
+new owner's own main calendar.
 
 The links by which anyone could read the person's calendars end with the account, whoever closes it: here, by an end date that
 comes, or anywhere else in Admin. A lock for a while after wrong passwords closes nothing. An account you restore has no links
