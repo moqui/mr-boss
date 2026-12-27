@@ -22,8 +22,8 @@ const openStatuses = ["WeInPlanning", "WeApproved", "WeInProgress", "WeOnHold"]
 const {textOrNull: text, yes: flag} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // ===== find#WorkOrderRows =====
-// The saved finds of design §3 WorkOrders, each a set of Mantle's filters: my work, my team's, unassigned, overdue, blocked,
-// preventive. My team: the teams the user is a current member of (People's PrtMember rows).
+// The saved finds of design §3 WorkOrders, each a set of Mantle's filters: my work, my team's, unassigned, high priority,
+// overdue, blocked, preventive. My team: the teams the user is a current member of (People's PrtMember rows).
 function myTeamIds() {
     const partyId = ec.user.userAccount?.partyId
     if (!partyId) return []
@@ -56,6 +56,7 @@ function rows(p) {
     const saved = text(p.savedFind)
     if (saved === "mine") filters.mine = "Y"
     else if (saved === "unassigned") filters.unassigned = "Y"
+    else if (saved === "high") filters.highPriority = "Y"
     else if (saved === "overdue") filters.overdue = "Y"
     else if (saved === "blocked") filters.blocked = "Y"
     else if (saved === "preventive") filters.maintenanceKindEnumId = "MkPreventive"
@@ -70,6 +71,24 @@ function rows(p) {
         })
     )
     return Object.assign({}, found, {workOrderList: list})
+}
+
+// ===== take#WorkOrder =====
+// Work without a technician made the user's own, and what to tell them: the list's Take and the work order's. The record is
+// Mantle's to check, which says of one another took meanwhile that it is taken.
+function take(p) {
+    const workEffortId = text(p.workEffortId)
+    if (!maintenance.scope().read) denied("MAINTENANCE_UNAVAILABLE", L("Maintenance is not available"))
+    const taken = lib.call("mantle.work.MaintenanceServices.take#MaintenanceWorkOrder", {workEffortId, expectedRevision: p.expectedRevision})
+    for (const warning of Array.from(taken.qualificationWarnings || []))
+        ec.message.addMessage(
+            ec.resource.expand("Qualification warning: ${personName}: ${explanation}", "", {
+                personName: warning.personName,
+                explanation: warning.explanation
+            }),
+            "warning"
+        )
+    return {workEffortId, revision: taken.revision, message: ec.resource.expand("Work order ${workEffortId} is yours", "", {workEffortId})}
 }
 
 // ===== get#TodayItems =====
@@ -308,7 +327,7 @@ function amendmentChange(p) {
     return change
 }
 
-const operations = {rows, today, findAssignments, transferAssignments}
+const operations = {rows, take, today, findAssignments, transferAssignments}
 ;({
     execute: (op, parameters) => {
         if (!Object.hasOwn(operations, op)) throw new Error("Unknown Maintenance work order operation " + op)

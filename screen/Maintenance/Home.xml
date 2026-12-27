@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="counterRows" from="[
                 {counter: 'Open work orders', source: 'Work orders', count: counters.openCount, saved: null},
                 {counter: 'Unassigned', source: 'Work orders', count: counters.unassignedCount, saved: 'unassigned'},
-                {counter: 'High priority', source: 'Work orders', count: counters.highPriorityCount, saved: null, high: true},
+                {counter: 'High priority', source: 'Work orders', count: counters.highPriorityCount, saved: 'high'},
                 {counter: 'Overdue work orders', source: 'Work orders', count: counters.overdueCount, saved: 'overdue'},
                 {counter: 'Overdue preventive maintenance', source: 'Preventive plans', count: counters.overduePmCount ?? null,
                     linkUrl: sharedLinks['Preventive/DueMaintenance'], linkParameters: Object.assign({state: 'overdue'}, scopeParameters)},
