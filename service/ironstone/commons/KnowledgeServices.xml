@@ -1256,10 +1256,11 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="PageCompare" allow-remote="false">
         <description>What a version of a page changed, as lines of text for a screen that shows no HTML (the terminal's): against
-            the version before it, or with wikiPageReviewId the version a review asks about against the one published when it was
-            asked for (the version before, when none was). The first version is all of its lines. A review's canDecide and
-            canCancel, and canRestore and canPublish, are there only when the change was read: a screen that offers them by
-            these offers nothing whose change it could not show.</description>
+            the version before it, or with wikiPageReviewId the version a review asks about against the one published now, which
+            an approval takes the place of (the version before, when none is), also where another was published since the review
+            was asked for. The first version is all of its lines. A review's canDecide and canCancel, and canRestore and
+            canPublish, are there only when the change was read: a screen that offers them by these offers nothing whose change
+            it could not show.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
@@ -1271,8 +1272,9 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters>
             <parameter name="pageChange" type="Map"><description>wikiPageId, wikiSpaceId, pagePath, versionName, fromShort, toShort,
                 changeText (which versions, and how many lines), text (a mark before each line, + for one added and - for one
-                taken out, a long line folded with its mark repeated), canRestore, canPublish, and review: wikiPageReviewId,
-                basedText (that nothing was published to compare with), canDecide, canCancel</description></parameter>
+                taken out, a long line folded with its mark repeated), canRestore, canPublish, publishText (the question before it is
+                published, with the version it takes the place of), and review: wikiPageReviewId, basedText (that another version was
+                published since, that this one is already, or that none is), canDecide, canCancel</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
@@ -1297,7 +1299,15 @@ along with this software (see the LICENSE.md file). If not, see
             const toName = asked ? asked.versionName : toVersionName || history.currentVersionName
             const version = versions.find((row) => row.versionName === toName)
             if (!version) { ec.message.addError(L('That version of the page was not found')); return }
-            const fromName = asked?.baseVersionName || version.previousVersionName || null
+            const publishedName = history.publishedVersionName || null
+            const publishedShort = publishedName ? versions.find((row) => row.versionName === publishedName)?.shortName || publishedName : null
+            const fromName = asked && publishedName && publishedName !== toName ? publishedName : version.previousVersionName || null
+            let basedText = ''
+            if (asked && !publishedName) basedText = fromName ? L('No version is published: it is compared with the one before it.') : ''
+            else if (asked && publishedName === toName) basedText = L('This version is published already.')
+            else if (asked && publishedName !== asked.baseVersionName) basedText = ec.resource.expand(
+                'Version ${published} was published since this was asked for: approving puts version ${version} in its place.', '',
+                {published: publishedShort, version: version.shortName})
 
             // a dialog of 80 columns shows about 63 characters beside the line numbers; a letter of Chinese or an emoji takes two
             const LINE_COLUMNS = 60
@@ -1344,9 +1354,10 @@ along with this software (see the LICENSE.md file). If not, see
             }
             pageChange = Object.assign(at, {versionName: toName, fromShort: fromShort, toShort: version.shortName, changeText: changeText, text: text,
                 canRestore: !asked && !!history.canRestore && !version.isCurrent, canPublish: !asked && !!history.canPublish && !version.isPublished,
-                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId,
-                    basedText: asked.baseVersionName || !fromName ? '' : L('No version was published when this was asked: it is compared with the one before it.'),
-                    canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
+                publishText: publishedName ? ec.resource.expand('Publish version ${version} in place of ${published}? It is the one the public and the help center read.', '',
+                        {version: version.shortName, published: publishedShort})
+                    : ec.resource.expand('Publish version ${version}? It is the one the public and the help center read.', '', {version: version.shortName}),
+                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId, basedText: basedText, canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
         ]]></script></actions>
     </service>
 

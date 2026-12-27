@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="wikiPageId"><default-field><hidden/></default-field></field>
                         <field name="versionName"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Publish">
-                            <submit confirmation="Publish version ${pageChange.toShort}? It is the one the public and the help center read."/></default-field></field>
+                            <submit confirmation="${pageChange.publishText}"/></default-field></field>
                     </form-single>
                 </widgets></section>
             </container>

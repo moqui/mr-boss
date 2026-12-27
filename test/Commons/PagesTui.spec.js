@@ -261,6 +261,21 @@ feature("who may only read a page is refused with the browser's words, and a not
     },
 })
 
+feature("a page opened from a review, and a history, are on the first screen, without the list of spaces", {
+    when() {
+        const screen = (name) => MNode.parse("component://mr-boss/screen/Commons/" + name + ".xml")
+        const spaces = screen("KnowledgeTui").descendants("section").find((node) => node.attribute("name") === "KnowledgeTuiSpacesBox").attribute("condition")
+        const shown = (page, review, showHistory) => ec.resource.condition(spaces, "", { projectMode: false, spaceList: [{}], page, review, showHistory })
+        return { asked: shown({}, "open", false), history: shown({}, null, true), read: shown({}, null, false), noPage: shown(null, "open", false),
+            tui: screen("Knowledge").descendants("text").find((node) => node.attribute("type") === "tui").text }
+    },
+    then({ asked, history, read, noPage, tui }) {
+        !asked && !history && read && noPage
+        // the terminal's part of Knowledge gives it on
+        tui.includes('review: ec.context.get("review")')
+    },
+})
+
 /** What a version changed, for the user logged in: the service's pageChange, or its errors. */
 const changeOf = (parameters) => service(pages + "get#PageCompare", parameters)
 
@@ -284,6 +299,7 @@ feature("what a version changed is text a terminal shows: against the version be
         first.pageChange.text == TEXT.trimEnd().split("\n").map((line) => "+" + line).join("\n")
         first.pageChange.changeText == "Version 01, the first of this page"
         first.pageChange.canRestore && first.pageChange.canPublish
+        first.pageChange.publishText.startsWith("Publish version 01? It is the one")
         second.pageChange.changeText == "Version 01 to 02: +1 -1"
         const lines = second.pageChange.text.split("\n")
         // the two versions are not named again, and a line that is folded has its mark on each part
@@ -306,13 +322,18 @@ feature("what a version changed is text a terminal shows: against the version be
     },
 })
 
-feature("a review's decisions come with its change, against the version published when it was asked for, and with none that cannot be shown", {
+feature("a review's decisions come with its change, against the version published now, and with none that cannot be shown", {
     when() {
         const asked = (wikiPageId) => as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE" })).wikiPageReviewId
         const save = (pagePath, pageText) => service(pages + "save#Page", { wikiSpaceId: "BOSSKB", pagePath, pageText }).wikiPageId
         const wikiPageId = save(`Reviewed ${RUN}`, TEXT)
         const early = asked(wikiPageId)
         const unpublished = changeOf({ wikiPageId, wikiPageReviewId: early })
+        const secondId = save(`Unpublished ${RUN}`, TEXT)
+        save(`Unpublished ${RUN}`, TEXT.replace("First", "Second"))
+        const secondReview = asked(secondId)
+        const second = changeOf({ wikiPageId: secondId, wikiPageReviewId: secondReview })
+        as("joe.developer", () => service(pages + "cancel#Review", { wikiPageReviewId: secondReview }))
         as("joe.developer", () => service(pages + "cancel#Review", { wikiPageReviewId: early }))
         service(pages + "publish#Version", { wikiPageId, versionName: "01" })
         save(`Reviewed ${RUN}`, TEXT.replace("First", "Second"))
@@ -326,22 +347,39 @@ feature("a review's decisions come with its change, against the version publishe
         sys(() => { row.versionName = "77"; row.update() })
         const lost = changeOf({ wikiPageId, wikiPageReviewId })
         sys(() => { row.versionName = "03"; row.update() })
+        // a correction is published while the review waits: approving puts the version asked about in its place
+        save(`Reviewed ${RUN}`, TEXT.replace("None.", "Corrected."))
+        const offered = changeOf({ wikiPageId, toVersionName: "04" })
+        service(pages + "publish#Version", { wikiPageId, versionName: "04" })
+        const since = changeOf({ wikiPageId, wikiPageReviewId })
+        service(pages + "publish#Version", { wikiPageId, versionName: "03" })
+        const already = changeOf({ wikiPageId, wikiPageReviewId })
         const decide = (parameters) => call_("KnowledgeTui/decideReview", { wikiPageReviewId, ...parameters }, "post").errors
         const published = () => service(pages + "get#PageView", { wikiPageId }).page.publishedVersionName
         const noNote = decide({ decision: "changes" })
         const approved = decide({ decision: "approve" })
-        const out = { wikiPageReviewId, unpublished, reviewer, requester, elsewhere, lost, noNote, approved, published: published(), after: changeOf({ wikiPageId, wikiPageReviewId }) }
+        const out = { wikiPageReviewId, unpublished, second, offered, since, already, reviewer, requester, elsewhere, lost, noNote, approved, published: published(), after: changeOf({ wikiPageId, wikiPageReviewId }) }
         const last = as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "ORG_ZIZI_BD" })).wikiPageReviewId
         const cancel = () => call_("KnowledgeTui/cancelReview", { wikiPageReviewId: last }, "post").errors
         return { ...out, cancelOther: as("bob.developer", cancel), cancelOwn: as("joe.developer", cancel) }
     },
-    then({ wikiPageReviewId, unpublished, reviewer, requester, elsewhere, lost, noNote, approved, published, after, cancelOther, cancelOwn }) {
+    then({ wikiPageReviewId, unpublished, second, offered, since, already, reviewer, requester, elsewhere, lost, noNote, approved, published, after, cancelOther, cancelOwn }) {
         unpublished.pageChange.review.canDecide
         // the first version has no other to be compared with
         unpublished.pageChange.review.basedText == ""
+        second.pageChange.changeText == "Version 01 to 02: +1 -1"
+        second.pageChange.review.basedText == "No version is published: it is compared with the one before it."
         reviewer.pageChange.changeText == "Version 01 to 03: +2 -2"
         reviewer.pageChange.text.includes("-First words.") && reviewer.pageChange.text.includes("+- three")
         reviewer.pageChange.review == { wikiPageReviewId, basedText: "", canDecide: true, canCancel: false }
+        // against the correction, which it takes away, and says so; the history's Publish names it as well
+        offered.pageChange.publishText.startsWith("Publish version 04 in place of 01?")
+        since.pageChange.changeText == "Version 04 to 03: +3 -3"
+        since.pageChange.text.includes("-Corrected.")
+        since.pageChange.review.basedText == "Version 04 was published since this was asked for: approving puts version 03 in its place."
+        since.pageChange.review.canDecide
+        already.pageChange.changeText == "Version 02 to 03: +1 -1"
+        already.pageChange.review.basedText == "This version is published already."
         // a review is decided there, not gone round
         !reviewer.pageChange.canPublish && !reviewer.pageChange.canRestore
         !requester.pageChange.review.canDecide && requester.pageChange.review.canCancel

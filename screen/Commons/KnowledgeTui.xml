@@ -21,8 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
     dialog of this screen (edit, section), saved with save#PageText, makes a new page, and sets the tags and the pin. The page's
     versions (show) and what each changed are template/PageVersions.xml's. The reviews open on the page are above its text, and are
     decided only in the dialog that shows what the version changes (get#PageCompare): an approval whose change was not to be seen is
-    offered nowhere in the terminal. Asking for a review, adding files, moving pages, formatted editing, and where others are in the
-    text are the browser's.
+    offered nowhere in the terminal. The list of spaces is left out over the history, and over a page that was opened from a review
+    (review), so that these are on the first screen. Asking for a review, adding files, moving pages, formatted editing, and where
+    others are in the text are the browser's.
     The project mode (impl-projects.md P11): ProjectDetail mounts this screen as its hidden KnowledgeTui beside its Docs tab
     (Knowledge.xml), so its always-actions put the project in projectTabId and inProjectDetail. Then the space is the project's
     documentation space only (ironstone.projects.ProjectServices.get#ProjectDocs), with the pages of other spaces linked to the project;
@@ -40,7 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="show"/>
     <!-- in place of the page, for a dialog: page for its text, or that of section, to edit; sections for its sections to choose from;
         new for a new page under it; create for the page itself, which a link leads to and nobody has written; compare for what the
-        version toVersionName changed, or the one the review (wikiPageReviewId) asks about -->
+        version toVersionName changed, or the one the review (wikiPageReviewId) asks about. With no edit, review says that the page was
+        opened from a review -->
     <parameter name="edit"/>
     <parameter name="section"/>
     <parameter name="toVersionName"/>
@@ -341,7 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body-nopad></container-box>
             </widgets></section>
         </widgets></section>
-        <section name="KnowledgeTuiSpacesBox" condition="!projectMode || spaceList.length"><widgets>
+        <section name="KnowledgeTuiSpacesBox" condition="(!projectMode || spaceList.length) &amp;&amp; !(page &amp;&amp; (review || showHistory))"><widgets>
         <container-box><box-header title="Spaces"/><box-body-nopad>
             <!-- hemp: mr-boss:outline/KnowledgePages#efotd -->
             <form-list name="KnowledgeTuiSpaces" list="spaceList" skip-form="true" paginate="false">
