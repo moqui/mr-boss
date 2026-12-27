@@ -68,6 +68,9 @@ feature("the demo's review waits on john.doe in To do and on the page, and opens
         list.status == 200
         list.output.includes("Release process")
         list.output.includes("To do")
+        // in a browser the list approves; the change is a terminal's way, whose list has no Approve
+        list.output.includes("Knowledge/Review/decideReview")
+        !list.output.includes("See the change")
     },
 })
 
