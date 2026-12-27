@@ -1549,6 +1549,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!emailMessageId) { ec.message.addError('An emailMessageId or communicationEventId is required'); return }
             const row = ec.entity.find('moqui.basic.email.EmailMessage').condition('emailMessageId', emailMessageId).disableAuthz().one()
             if (row == null) { ec.message.addError(`Email message ${emailMessageId} not found`); return }
+            const systemAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').systemAdmin()
             let message = null
             let canSend = false
             if (row.emailAccountId) {
@@ -1558,7 +1559,7 @@ along with this software (see the LICENSE.md file). If not, see
                 canSend = message.canSend === true
             } else {
                 // mail the system sent: for administrators
-                if (!ec.user.isInGroup('ADMIN')) { ec.message.addError(`Email message ${emailMessageId} not found`); return }
+                if (!systemAdmin) { ec.message.addError(`Email message ${emailMessageId} not found`); return }
                 message = row.getMap()
                 message.attachmentList = []
             }
@@ -1586,7 +1587,7 @@ along with this software (see the LICENSE.md file). If not, see
                 commEventList: events.map((event) => ({communicationEventId: event.communicationEventId, typeText: describe('mantle.party.communication.CommunicationEventType',
                     'communicationEventTypeId', event.communicationEventTypeId), statusText: describe('moqui.basic.StatusItem', 'statusId', event.statusId), subject: event.subject})),
                 linkList: linkList, threadKey: row.emailAccountId ? 'email:' + (row.rootEmailMessageId || emailMessageId) : null,
-                canResend: (!row.emailAccountId && ec.user.isInGroup('ADMIN')) || (row.statusId === 'ES_BOUNCED' && canSend),
+                canResend: (!row.emailAccountId && systemAdmin) || (row.statusId === 'ES_BOUNCED' && canSend),
                 isSystemMail: !row.emailAccountId}
         ]]></script></actions>
     </service>
