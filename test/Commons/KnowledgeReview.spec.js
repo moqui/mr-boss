@@ -52,9 +52,14 @@ feature("the demo's review waits on john.doe in To do and on the page, and opens
         const found = sys(() => call("ironstone.commons.KnowledgeServices.find#Reviews", { filter: "toDo" })).reviewList
         const demo = found.find((row) => row.wikiPageReviewId === "BOSS_DEMO_WPR_RELEASE")
         const diff = get("diff", { wikiPageId: demo.wikiPageId, fromVersionName: demo.baseVersionName, toVersionName: demo.versionName })
-        return { toDo, demo, diff, list: render("Knowledge/Review") }
+        // the list of a terminal decides nothing (its condition, as a screen without a terminal's template is rendered in one mode)
+        const links = MNode.parse("component://mr-boss/screen/Commons/Knowledge/Review.xml").descendants("link")
+        const offered = (text, inTerminal) => ec.resource.condition(links.find((link) => link.attribute("text") === text).attribute("condition"), "",
+            { canDecide: true, inTerminal })
+        return { toDo, demo, diff, list: render("Knowledge/Review"), terminal: ["Approve", "See the change"].map((text) => offered(text, true)),
+            approvals: links.filter((link) => link.attribute("url") === "decideReview").length }
     },
-    then({ toDo, demo, diff, list }) {
+    then({ toDo, demo, diff, list, terminal, approvals }) {
         toDo.map((row) => row.wikiPageReviewId) == ["BOSS_DEMO_WPR_RELEASE"]
         demo.canDecide
         demo.baseVersionName == "02"
@@ -68,6 +73,11 @@ feature("the demo's review waits on john.doe in To do and on the page, and opens
         list.status == 200
         list.output.includes("Release process")
         list.output.includes("To do")
+        // in a browser the list approves; the change is a terminal's way, whose list has no Approve
+        list.output.includes("Knowledge/Review/decideReview")
+        !list.output.includes("See the change")
+        terminal == [false, true]
+        approvals == 1
     },
 })
 
@@ -134,6 +144,26 @@ feature("joe.developer asks john.doe; John refuses from the tray with what to ch
     },
 })
 
+feature("a review that is asked for without a link, as for an article drafted from a discussion, opens the page too, also after a load of the framework's seed data", {
+    when() {
+        // the topic as the framework's seed data has it, which an upgrade loads again
+        const topic = MNode.parse("component://framework/entity/ResourceEntities.xml").descendants("moqui.security.user.NotificationTopic")
+            .find((row) => row.attribute("topic") === "WikiPageReview")
+        const loaded = sys(() => ec.entity.makeDataLoader().xmlText(`<entity-facade-xml type="seed">${topic}</entity-facade-xml>`).load())
+        const wikiPageId = pageId("BOSSKB", "Onboarding")
+        const id = as("joe.developer", () => sys(() => call("org.moqui.resource.WikiServices.request#WikiPageReview", { wikiPageId, reviewerUserId: "EX_JOHN_DOE" })))
+            .wikiPageReviewId
+        const tray = approvalFor(id)
+        const cancelled = as("joe.developer", () => post("cancelReview", { wikiPageReviewId: id }))
+        return { wikiPageId, loaded, tray, cancelled }
+    },
+    then({ wikiPageId, loaded, tray, cancelled }) {
+        loaded == 1
+        tray.linkText == `/qapps/Commons/Knowledge?wikiPageId=${wikiPageId}&review=open`
+        cancelled.errors == ""
+    },
+})
+
 feature("on the page: the review is the reviewer's to decide, and a note is not reviewed", {
     when() {
         const expenses = pageId("BOSSKB", "Policies/Expenses")
@@ -173,13 +203,21 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         const bobView = as("bob.developer", () => get("page", { wikiPageId: pageId("BOSSKB", "Office") }).json.page.reviews)
         const approved = call_("Knowledge/Review/decideReview", { wikiPageReviewId: anyone.json.wikiPageReviewId, decision: "approve", filter: "toDo" }, "post")
         const johnTrayAfter = approvalFor(anyone.json.wikiPageReviewId) != null
+        // another version is published while a review of Office waits: the list names that one, not the one of when it was asked for
+        const officeId = pageId("BOSSKB", "Office")
+        as("joe.developer", () => save(officeId, "# Office\n\nOpen from eight.\n"))
+        const waiting = as("joe.developer", () => post("requestReview", { wikiPageId: officeId, reviewerUserIds: "ORG_ZIZI_BD" })).json.wikiPageReviewId
+        const later = as("joe.developer", () => save(officeId, "# Office\n\nOpen from nine.\n")).json.currentVersionName
+        const publishedLater = post("publishVersion", { wikiPageId: officeId, versionName: later })
         const requestedList = as("joe.developer", () => render("Knowledge/Review", { filter: "requested", status: "any" }))
         const openList = as("joe.developer", () => render("Knowledge/Review", { filter: "requested" }))
-        return { asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList, openList,
-            cancelledReview: review(asked.json.wikiPageReviewId), anyoneReview: review(anyone.json.wikiPageReviewId), office: pageRow(pageId("BOSSKB", "Office")) }
+        const waitingReview = review(waiting)
+        as("joe.developer", () => post("cancelReview", { wikiPageReviewId: waiting }))
+        return { later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
+            openList, cancelledReview: review(asked.json.wikiPageReviewId), anyoneReview: review(anyone.json.wikiPageReviewId), office: pageRow(pageId("BOSSKB", "Office")) }
     },
-    then({ asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList, openList, cancelledReview,
-            anyoneReview, office }) {
+    then({ later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
+            openList, cancelledReview, anyoneReview, office }) {
         asked.errors == ""
         bobTray
         bobCancel.errors.includes("Only the one who asked for a review cancels it")
@@ -201,6 +239,9 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         requestedList.output.includes("Approved")
         requestedList.output.includes("Release process")
         !openList.output.includes("Cancelled")
+        publishedLater.errors == ""
+        waitingReview.baseVersionName != later
+        openList.output.includes(`${waitingReview.versionName} (published ${later})`)
         openList.output.includes("Release process")
     },
 })

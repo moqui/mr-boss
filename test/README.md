@@ -62,6 +62,8 @@ What each app's specs prove, phase by phase, is in its `plan/impl-<app>.md`.
 - `ServerStaticLib.js` is shared by the server-static sweeps.
 - `LinksLib.js` holds the link checks the specs share: `webPage` (a render from the web root, where a `//App` or `sharedLinks`
   path resolves), `linkTo` (a rendered link to a screen) and `hostHrefs` (an `href="//..."`, a screen path written as a plain URL).
+- `CoEditForms` (a spec) reads from the screens whether each form that names an entity to be filled in together (`co-edit`) can be: a
+  watched entity, its key, and a page that names a record and shows who has it open.
 - `screens/` and `files/` hold screens and files the specs mount and read.
 - `skill-retrieval.json` has the cases for the Assist skill retrieval check (`moqui test mr-boss --skills`).
 

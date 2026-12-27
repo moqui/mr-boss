@@ -370,6 +370,29 @@ feature("a component of a project: added, changed in its place and closed by who
     },
 })
 
+// the form's picker asks for the label of a client whom another who fills it in too has just chosen
+feature("the client search of the Settings tab finds the organization whose partyId is asked for, and none that is disabled or another user's own", {
+    when() {
+        const parties = [["BOSS_TEST_CLIENT", {}], ["BOSS_TEST_CLIENT_OFF", { disabled: "Y" }], ["BOSS_TEST_CLIENT_OWN", { privateOwnerUserId: "ORG_ZIZI_JD" }]]
+        sys(() => parties.forEach(([partyId, more]) => {
+            ec.entity.makeValue("mantle.party.Party").setAll({ partyId, partyTypeEnumId: "PtyOrganization", ...more }).createOrUpdate()
+            ec.entity.makeValue("mantle.party.Organization").setAll({ partyId, organizationName: "Zebrawood Clinic" }).createOrUpdate()
+        }))
+        const search = (term) => JSON.parse(String(ec.screen.makeTest().rootScreen(projectsRoot)
+            .render("Projects/ProjectDetail/Settings/clientSearch", { workEffortId: "IRON", term, selected: term }, "get").output))
+        try {
+            return { byKey: parties.map(([partyId]) => search(partyId)), byName: search("zebrawood"), all: search("").length }
+        } finally {
+            sys(() => parties.forEach(([partyId]) => ["Organization", "Party"].forEach((name) => ec.entity.find("mantle.party." + name).condition("partyId", partyId).deleteAll())))
+        }
+    },
+    then({ byKey, byName, all }) {
+        byKey == [[{ value: "BOSS_TEST_CLIENT", label: "Zebrawood Clinic" }], [], []]
+        byName == [{ value: "BOSS_TEST_CLIENT", label: "Zebrawood Clinic" }]
+        all > 1
+    },
+})
+
 feature("the Settings tab saves the general fields, the modules, the work item settings and the client access; Files and the status report render", {
     when() {
         const general = post("Projects/ProjectDetail/Settings/saveGeneral", { workEffortId: "HIRE", workEffortName: "Hiring plan 2027", purposeEnumId: "WepPrOrgMgmt",

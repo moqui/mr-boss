@@ -322,9 +322,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="search" noun="Users">
         <description>The people of the @ mention list, the To of an internal message, the followers to add and the assignee
-            drop-down: active user accounts with a party whose name or username has the term, as {id (the userId), value (the
-            same), label, partyId}. Only the people the user may reach, as the framework's people search: a user the apps'
-            chat-target providers refuse (IronStone's: the users of parties the user may see, Comms.xml) is left out, as one that
+            drop-down: active user accounts with a party whose name or username has the term, or whose partyId it is, as {id
+            (the userId), value (the same), label, partyId}. Only the people the user may reach, as the framework's people search:
+            a user the apps' chat-target providers refuse (IronStone's: the users of parties the user may see, Comms.xml) is left out, as one that
             does not exist (org.moqui.chat.ChatServices get#RefusedUsers; SEC-COM-01). A project's client contact may be found,
             as Projects mentions them.</description>
         <in-parameters>
@@ -340,6 +340,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <econditions combine="or">
                     <econdition field-name="username" operator="contains" value="${termText}" ignore-case="true"/>
                     <econdition field-name="userFullName" operator="contains" value="${termText}" ignore-case="true"/>
+                    <econdition field-name="partyId" from="String(term || '').trim()"/>
                 </econditions>
                 <econdition field-name="partyId" operator="is-not-null"/>
                 <econdition field-name="disabled" operator="not-equals" value="Y" or-null="true"/>

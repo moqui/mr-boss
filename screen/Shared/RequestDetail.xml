@@ -255,6 +255,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <econdition field-name="firstName" operator="contains" value="${term}" ignore-case="true"/>
                     <econdition field-name="lastName" operator="contains" value="${term}" ignore-case="true"/>
                     <econdition field-name="pseudoId" operator="contains" value="${term}" ignore-case="true"/>
+                    <!-- the label of one that is chosen already, as by another who fills in the form too -->
+                    <econdition field-name="partyId" from="term"/>
                 </econditions>
                 <econdition field-name="disabled" operator="not-equals" value="Y" or-null="true"/>
                 <econdition field-name="privateOwnerUserId" from="ec.user.userId" or-null="true"/>
@@ -800,7 +802,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="RequestHeaderDialog" button-text="Edit" icon="sym_o_edit" width="720" title="Edit request ${requestId}" condition="canTriage">
                                 <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
-                                <form-single name="RequestHeader" transition="saveRequest" map="requestEdit" focus-field="requestName">
+                                <form-single name="RequestHeader" transition="saveRequest" map="requestEdit" co-edit="mantle.request.Request" focus-field="requestName">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="tab"><default-field><hidden/></default-field></field>
                                     <field name="requestName"><default-field title="Request"><text-line size="50"/></default-field></field>
@@ -816,7 +818,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="customerPartyId"><default-field title="Customer">
                                         <drop-down allow-empty="true" current-description="${customerName}">
                                             <dynamic-options transition="customerSearch" server-search="true" min-length="1"/></drop-down></default-field></field>
-                                    <field name="rootWorkEffortId"><default-field title="Project">
+                                    <field name="rootWorkEffortId" co-edit="false"><default-field title="Project">
                                         <drop-down allow-empty="true"><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                                     <field name="assigneePartyId">
                                         <conditional-field condition="!canAssign" title="Assignee"><display text="${assigneeName || ec.l10n.localize('Unassigned')}" also-hidden="false"/></conditional-field>

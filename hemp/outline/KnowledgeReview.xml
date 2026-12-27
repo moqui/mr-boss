@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
         </element>
         <element id="e8013" kind="table" label="Pages">
-            <shows>each version that waits, who asked, whom, by when, and their note</shows>
+            <shows>each version that waits and the one published now, who asked, whom, by when, and their note</shows>
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
             <link type="target" ref="outline/KnowledgePages"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Review.xml#ReviewList"/>
@@ -30,7 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="et8c1" kind="button" label="Approve">
             <interaction>by the reviewer named, or, if none is, by another who may edit the page</interaction>
-            <response>the version is published</response>
+            <response>the version is published; in a terminal, whose list shows no change, the page opens instead, which has
+                Approve beside it</response>
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
             <link type="designs" ref="framework:story/FilesAndPages#adf53" pin="2afa524f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#decideReview:post"/>

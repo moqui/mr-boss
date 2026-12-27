@@ -267,7 +267,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="LiveSettings" condition="!isArchived"><widgets>
                 <container-box><box-header title="General"/><box-body>
                     <!-- hemp: mr-boss:outline/RepositorySettings#eyouw -->
-                    <form-single name="RepositoryGeneral" transition="saveGeneral" map="generalValue">
+                    <form-single name="RepositoryGeneral" transition="saveGeneral" map="generalValue" co-edit="moqui.resource.GitRepository">
                         <field name="repositoryId"><default-field><hidden/></default-field></field>
                         <field name="description"><default-field title="Description"><text-line size="50"/></default-field></field>
                         <field name="branch"><default-field title="Default branch"><drop-down><list-options list="branchOptions" key="${key}" text="${text}"/></drop-down></default-field></field>

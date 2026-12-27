@@ -322,6 +322,19 @@ feature("RequestDetail: the assignee reassigns; someone not the assignee cannot"
     },
 })
 
+// the pickers of a form ask for the label of a customer or an assignee whom another who fills it in too has just chosen
+feature("the customer and assignee searches find who has the partyId asked for", {
+    when() {
+        const found = (picker, term) => Array.from(get("Requests/RequestDetail/" + picker, { term }).json).find((option) => option.value === term)?.label
+        return { customer: found("customerSearch", "BOSS_DEMO_BRIGHTWATER"), assignee: found("assigneeSearch", "ORG_ZIZI_JD"), nobody: get("Requests/RequestDetail/assigneeSearch", { term: "ORG_ZIZI_" }).json }
+    },
+    then({ customer, assignee, nobody }) {
+        customer.endsWith("(BRIGHTWATER)")
+        assignee == "Joe Developer"
+        nobody.length == 0
+    }
+})
+
 feature("a request Joe Developer is not on is not available to him, and his changes of it are refused; his own shows", {
     allowMessageErrors: true,
     when() {

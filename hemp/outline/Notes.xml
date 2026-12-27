@@ -14,9 +14,11 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <screen-outline title="Notes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
-    <description>Only the user reads their notes. In a terminal they can be read and written.</description>
+    <description>Only the user reads their notes. In a terminal they can be read and written, with
+        their tags and history.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Notes.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/NotesTui.xml"/>
+    <link type="code" file="template/PageVersions.xml"/>
     <section id="st4xc" title="Notes">
         <element id="ejnn2" kind="table" label="Notes">
             <shows>the notes, those pinned first</shows>
@@ -26,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#setPinned:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#setTags:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/NotesTui.xml#NotesTuiList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/NotesTui.xml#NotesTuiTagsForm"/>
         </element>
         <element id="ed2sr" kind="form" label="New note">
             <response>the text is saved while it is written; if the note was changed on another device, the user

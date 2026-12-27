@@ -217,7 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Edit ${send.sendName}" width="640" condition="can.canEdit">
                                     <label text="A change of the topic or sender ends an approval." type="p" style="m-muted"/>
                                     <!-- hemp: mr-boss:outline/SendRecord#euj90 -->
-                                    <form-single name="EditSend" transition="storeSend" map="headerValues">
+                                    <form-single name="EditSend" transition="storeSend" map="headerValues" co-edit="mantle.marketing.campaign.CampaignSend">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="sendName"><default-field title="Name"><text-line size="40"/></default-field></field>

@@ -201,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="ClaimRecord" condition="recordFound">
             <widgets>
+                <context record-entity="mantle.humanres.expense.ExpenseClaim" record-id="${claim.invoiceId}" title="Claim ${claim.invoiceId}"/>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
@@ -282,11 +283,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Claim"/>
                             <box-body>
                                 <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
-                                <form-single name="ClaimHeader" transition="saveHeader" map="headerValues">
+                                <form-single name="ClaimHeader" transition="saveHeader" map="headerValues" co-edit="mantle.humanres.expense.ExpenseClaim">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
                                     <field name="revision"><default-field><hidden/></default-field></field>
                                     <field name="purpose"><default-field title="Purpose"><text-line size="50"/></default-field></field>
-                                    <field name="workEffortId">
+                                    <field name="workEffortId" co-edit="false">
                                         <conditional-field condition="projectOptions.length" title="Project">
                                             <drop-down allow-empty="true"><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down>
                                         </conditional-field>

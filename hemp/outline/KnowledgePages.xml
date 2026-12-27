@@ -16,9 +16,10 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>Pages that people write together. A project shows the pages of its own as its documentation, and
         customer service answers with them. In a terminal they can be read, as others write them, and written as
-        Markdown.</description>
+        Markdown, with their files, tags, history and reviews.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Knowledge.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/KnowledgeTui.xml"/>
+    <link type="code" file="template/PageVersions.xml"/>
     <section id="swkhx" title="Find">
         <element id="efotd" kind="table" label="Pages">
             <shows>the spaces the user may read and the pages in each, one under the other</shows>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/FilesAndPages#aqdjx" pin="b34d7f20"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#page:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#followPage:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiFiles"/>
         </element>
     </section>
     <section id="susik" title="Write">
@@ -65,22 +67,32 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#dropPage:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#duplicatePage:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#deletePage:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiNewPage"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/KnowledgeTui.xml#createPage:post"/>
         </element>
         <element id="el3n3" kind="table" label="Tags and records">
             <link type="designs" ref="story/KeepOwnOffice#arwlh" pin="aa62ef30"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#setTags:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#linkRecord:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#unlinkRecord:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiTagsForm"/>
         </element>
     </section>
     <section id="snqr5" title="Publish">
         <element id="e32mh" kind="form" label="Request review">
             <interaction>the reviewers, by when, and a note to them</interaction>
+            <response>on the page the review waits with its decisions beside what the version changes; in a terminal they are
+                nowhere else</response>
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
             <link type="target" ref="outline/KnowledgeReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#requestReview:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#decideReview:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#cancelReview:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiApproveForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiChangesForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiCancelForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/KnowledgeTui.xml#decideReview:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/KnowledgeTui.xml#cancelReview:post"/>
         </element>
         <element id="efx04" kind="button" label="Publish">
             <interaction>by who may edit the page, with or without a review</interaction>
