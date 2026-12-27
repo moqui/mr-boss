@@ -144,16 +144,21 @@ feature("joe.developer asks john.doe; John refuses from the tray with what to ch
     },
 })
 
-feature("a review that is asked for without a link, as for an article drafted from a discussion, opens the page too", {
+feature("a review that is asked for without a link, as for an article drafted from a discussion, opens the page too, also after a load of the framework's seed data", {
     when() {
+        // the topic as the framework's seed data has it, which an upgrade loads again
+        const topic = MNode.parse("component://framework/entity/ResourceEntities.xml").descendants("moqui.security.user.NotificationTopic")
+            .find((row) => row.attribute("topic") === "WikiPageReview")
+        const loaded = sys(() => ec.entity.makeDataLoader().xmlText(`<entity-facade-xml type="seed">${topic}</entity-facade-xml>`).load())
         const wikiPageId = pageId("BOSSKB", "Onboarding")
         const id = as("joe.developer", () => sys(() => call("org.moqui.resource.WikiServices.request#WikiPageReview", { wikiPageId, reviewerUserId: "EX_JOHN_DOE" })))
             .wikiPageReviewId
         const tray = approvalFor(id)
         const cancelled = as("joe.developer", () => post("cancelReview", { wikiPageReviewId: id }))
-        return { wikiPageId, tray, cancelled }
+        return { wikiPageId, loaded, tray, cancelled }
     },
-    then({ wikiPageId, tray, cancelled }) {
+    then({ wikiPageId, loaded, tray, cancelled }) {
+        loaded == 1
         tray.linkText == `/qapps/Commons/Knowledge?wikiPageId=${wikiPageId}&review=open`
         cancelled.errors == ""
     },
