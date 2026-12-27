@@ -477,15 +477,7 @@ const choiceSources = {
             .orderBy(["firstName", "lastName"])
             .limit(choiceLimit)
         if (term) {
-            const factory = ec.entity.conditionFactory
-            query = query.condition(
-                factory.makeCondition(
-                    ["partyId", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+            query = query.condition(lib.nameCondition(["partyId", "firstName", "lastName"], term))
         }
         const people = Array.from(query.list())
         const titles = {}
@@ -518,7 +510,9 @@ function choiceOrganization(userScope, p) {
 }
 const byTerm = (options, term) => {
     const lower = term.toLowerCase()
-    return options.filter(option => !term || String(option.label).toLowerCase().includes(lower)).slice(0, choiceLimit)
+    return options
+        .filter(option => !term || String(option.label).toLowerCase().includes(lower) || option.value === term)
+        .slice(0, choiceLimit)
 }
 Object.assign(choiceSources, {
     // the pipelines the organization uses now (its own and the shared one)
@@ -883,7 +877,7 @@ choiceSources.orderLines = (userScope, term, selected, p) => {
                 " · " +
                 ec.l10n.format(row.quantity ?? 0, "#,##0.###")
         }))
-        .filter(option => !lower || option.label.toLowerCase().includes(lower))
+        .filter(option => !lower || option.label.toLowerCase().includes(lower) || option.value === term)
 }
 // An address change's address: the postal addresses of the order's customer
 choiceSources.customerAddresses = (userScope, term, selected, p) => {
@@ -902,7 +896,7 @@ choiceSources.customerAddresses = (userScope, term, selected, p) => {
             value: row.contactMechId,
             label: [row.toName, row.address1, row.city, row.postalCode].filter(Boolean).join(", ")
         }))
-        .filter(option => !lower || option.label.toLowerCase().includes(lower))
+        .filter(option => !lower || option.label.toLowerCase().includes(lower) || option.value === term)
 }
 // A carrier change's carrier: the parties with the Carrier role
 choiceSources.carriers = (userScope, term) => {
@@ -912,7 +906,7 @@ choiceSources.carriers = (userScope, term) => {
     const lower = String(term || "").toLowerCase()
     return ids
         .map(partyId => ({value: partyId, label: partyLabel(one("mantle.party.Party", {partyId}))}))
-        .filter(option => !lower || option.label.toLowerCase().includes(lower))
+        .filter(option => !lower || option.label.toLowerCase().includes(lower) || option.value === term)
         .slice(0, choiceLimit)
 }
 // ===== end of P14 =====
@@ -1192,15 +1186,7 @@ function peopleOptions(partyIds, term, userScope) {
     if (partyIds) query = query.condition("partyId", "in", partyIds)
     else if (userScope.mantle.organizationPartyIds != null)
         query = query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.mantle.organizationPartyIds))
-    if (term)
-        query = query.condition(
-            factory.makeCondition(
-                ["partyId", "pseudoId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "contains", term).ignoreCase()
-                ),
-                "or"
-            )
-        )
+    if (term) query = query.condition(lib.nameCondition(["partyId", "pseudoId", "firstName", "lastName"], term))
     return Array.from(query.list()).map(row => ({
         value: row.partyId,
         label: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.pseudoId || row.partyId

@@ -171,7 +171,7 @@ const choiceSources = {
             return recordTags
                 .choices(organizationPartyId)
                 .map(tag => ({value: tag.recordTagDefinitionId, label: tag.description}))
-                .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+                .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
         const enumTypeId = mantle.enumTypeOf[p.fieldEnumId]
         if (enumTypeId)
             return rows("moqui.basic.Enumeration", {enumTypeId})
@@ -181,7 +181,7 @@ const choiceSources = {
                         String(a.description).localeCompare(String(b.description))
                 )
                 .map(row => ({value: row.enumId, label: row.description || row.enumId}))
-                .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+                .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
         if (p.fieldEnumId === "AcfPriority")
             return ["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(value => ({value, label: value}))
         if (p.fieldEnumId === "AcfCustomer") {

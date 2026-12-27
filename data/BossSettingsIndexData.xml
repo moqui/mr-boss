@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The entries of the settings index that IronStone Admin takes over from the framework, whose own rows name System's pages
+    (framework/data/AdminConfigurationData.xml). They are seed data as the framework's are: a seed load writes the framework's,
+    then these, so Admin's Settings goes on listing them. Each is shown to a user its screen opens to. -->
+<entity-facade-xml type="seed">
+    <moqui.server.SettingsEntry settingsKey="admin.instanceSettings" version="1" ownerApp="Admin" title="Instance settings"
+            description="What the instance is called, its default locale and time zone, the new-device sign-in window, the group recipient ceiling, and where each deployment value comes from"
+            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
+            destinationRoute="adminInstanceSettings" screenLocation="component://mr-boss/screen/Admin/Settings/InstanceSettings.xml" viewPermission="ADMIN_SETTINGS_VIEW"
+            configuredBy="Configuration administrator" sequenceNum="101"/>
+    <moqui.server.SettingsEntry settingsKey="admin.localization" version="1" ownerApp="Admin" title="Localization"
+            description="Translations of messages and of the names of statuses, options, units and places"
+            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
+            destinationRoute="adminLocalization" screenLocation="component://mr-boss/screen/Admin/Settings/Localization.xml" viewPermission="ADMIN_SETTINGS_VIEW"
+            configuredBy="Configuration administrator" sequenceNum="102"/>
+    <moqui.server.SettingsEntry settingsKey="admin.connections" version="1" ownerApp="Admin" title="Connections"
+            description="The payment, shipping and tax gateways, remote systems, mail sign-in providers and printers this instance reaches, with their addresses and credentials, and the organizations a payment gateway is permitted for"
+            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
+            destinationRoute="adminConnection" screenLocation="component://mr-boss/screen/Admin/Integrations/Connections.xml"
+            viewPermission="ADMIN_CONNECTION_VIEW" configuredBy="Integration administrator" sequenceNum="111"/>
+    <moqui.server.SettingsEntry settingsKey="admin.mailRelays" version="1" ownerApp="Admin" title="Mail relays"
+            description="The outgoing mail servers the instance sends its own mail through" settingsGroupEnumId="AdmSgInstance"
+            scopeEnumId="AdmScInstance" destinationRoute="adminMailRelay" screenLocation="component://mr-boss/screen/Admin/Protocols/MailRelays.xml"
+            viewPermission="ADMIN_CONNECTION_VIEW" configuredBy="Integration administrator" sequenceNum="112"/>
+    <moqui.server.SettingsEntry settingsKey="admin.protocols" version="1" ownerApp="Admin" title="Mail and protocols"
+            description="What the server speaks besides the web (mail reception, SSH and Git, chat, calls and phones), the configuration each runs with and the checks of it"
+            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
+            destinationRoute="adminProtocols" screenLocation="component://mr-boss/screen/Admin/Protocols/Home.xml" viewPermission="ADMIN_CONNECTION_VIEW"
+            configuredBy="Whoever operates the server" sequenceNum="113"/>
+    <moqui.server.SettingsEntry settingsKey="admin.messageTypes" version="1" ownerApp="Admin" title="Message types"
+            description="The kinds of message exchanged with other systems: what sends and consumes each, among the handlers its owner registered, and its transport options"
+            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
+            destinationRoute="adminMessageTypes" screenLocation="component://mr-boss/screen/Admin/Integrations/MessageTypes.xml"
+            viewPermission="ADMIN_CONNECTION_VIEW" configuredBy="Integration administrator" sequenceNum="114"/>
+    <moqui.server.SettingsEntry settingsKey="admin.topics" version="1" ownerApp="Admin" title="Notification topics"
+            description="What people are notified about and how each topic is delivered when a person chose nothing, for the topics their owners registered"
+            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
+            destinationRoute="adminTopics" screenLocation="component://mr-boss/screen/Admin/Operations/Topics.xml" viewPermission="ADMIN_SETTINGS_VIEW"
+            configuredBy="Configuration administrator" sequenceNum="116"/>
+</entity-facade-xml>

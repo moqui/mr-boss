@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ChangeDraftNote" condition="changeDraftId">
                     <widgets>
                         <container style="row items-center q-gutter-sm text-caption m-muted">
-                            <label text="A change you started ${changeDraftSince}, resumed"/>
+                            <label text="You started this change ${changeDraftSince}."/>
                             <link url="discardDraft" link-type="hidden-form-link" text="Discard it" confirmation="Discard the change you started and start again?"
                                     parameter-map="{partyRelationshipId:partyRelationshipId, changeKind:changeKind}"/>
                         </container>

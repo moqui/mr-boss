@@ -509,15 +509,8 @@ function signerChoices(userScope, term, selected, p) {
         )
     ]
     if (!peopleIds.length) return []
-    const factory = ec.entity.conditionFactory
     let query = find("mantle.party.Person").condition("partyId", "in", peopleIds).orderBy("firstName").limit(choiceLimit)
-    if (term)
-        query = query.condition(
-            factory.makeCondition(
-                ["firstName", "lastName", "partyId"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
-                "or"
-            )
-        )
+    if (term) query = query.condition(lib.nameCondition(["firstName", "lastName", "partyId"], term))
     const names = row => [row.firstName, row.lastName].filter(Boolean).join(" ") || row.partyId
     return Array.from(query.list()).map(row => ({value: row.partyId, label: names(row)}))
 }

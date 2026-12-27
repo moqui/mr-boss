@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="HireDraftNote" condition="hireDraftId">
             <widgets>
                 <container style="row items-center q-gutter-sm text-caption m-muted">
-                    <label text="A hire you started ${hireDraftSince}, resumed"/>
+                    <label text="You started this hire ${hireDraftSince}."/>
                     <link url="discardDraft" link-type="hidden-form-link" text="Discard it" confirmation="Discard the hire you started and start again?"/>
                 </container>
             </widgets>

@@ -275,6 +275,9 @@ feature("a user's suppliers are their organization's and the shared ones, in the
         const selected = user => choices(user, "suppliers", {term: "zzz-none", selected: ids.supplierId})
         if (!selected(users.read).includes(ids.supplierId)) problems.push("the reader's selected supplier is left out")
         if (selected(users.services).includes(ids.supplierId)) problems.push("the other organization gets the selected supplier")
+        // a page asks for its current value's label with the value as the term
+        const byValue = choices(users.read, "organizations", {term: ids.organizationId})
+        if (String(byValue) !== ids.organizationId) problems.push(`an organization by its value: ${byValue}`)
         const organizations = choices(users.read, "organizations", {})
         if (!organizations.includes(ids.organizationId) || organizations.includes(ids.otherOrganizationId))
             problems.push(`the reader's organizations: ${organizations}`)

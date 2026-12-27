@@ -689,10 +689,12 @@ function search(p) {
     const limit = Math.max(1, Math.min(20, Number(p.limit || 5)))
     const factory = ec.entity.conditionFactory
     const condition = fields =>
-        factory.makeCondition(
-            fields.map(field => factory.makeCondition(field, "contains", text).ignoreCase()),
-            "or"
-        )
+        fields.includes("firstName")
+            ? lib.nameCondition(fields, text)
+            : factory.makeCondition(
+                  fields.map(field => factory.makeCondition(field, "contains", text).ignoreCase()),
+                  "or"
+              )
     const found = new Map()
     for (const definition of searchFinds) {
         let rowsFound = []
@@ -730,17 +732,9 @@ function search(p) {
 const choiceSources = {
     // the suppliers the user may work with (their organizations' and the shared ones)
     suppliers: (userScope, term, selected) => {
-        const factory = ec.entity.conditionFactory
         let query = supplierFind(userScope).selectField("partyId").distinct(true).orderBy("partyId").limit(choiceLimit)
         if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["partyId", "pseudoId", "organizationName", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+            query = query.condition(lib.nameCondition(["partyId", "pseudoId", "organizationName", "firstName", "lastName"], term))
         const options = Array.from(query.list()).map(row => ({value: row.partyId, label: partyName(row.partyId)}))
         if (selected && !options.some(option => option.value === selected) && supplierOf(userScope, selected))
             options.push({value: selected, label: partyName(selected)})
@@ -751,7 +745,7 @@ const choiceSources = {
         const ids = buyerIds(userScope)
         const options = ids
             .map(partyId => ({value: partyId, label: partyName(partyId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
             .slice(0, choiceLimit)
         if (selected && !options.some(option => option.value === selected) && ids.includes(selected))
@@ -764,7 +758,6 @@ const choiceSources = {
     planningMethods: (userScope, term) => replenishment().methodChoices(term),
     // P2: the people of the user's organizations (agents, employees, members) a supplier's buyer may be, by name
     buyers: (userScope, term, selected) => {
-        const factory = ec.entity.conditionFactory
         const now = Number(ec.user.nowTimestamp)
         const active = row =>
             (row.fromDate == null || Number(row.fromDate) <= now) && (row.thruDate == null || Number(row.thruDate) > now)
@@ -782,15 +775,7 @@ const choiceSources = {
         )
         if (!peopleIds.length) return []
         let query = find("mantle.party.Person").condition("partyId", "in", peopleIds).orderBy("firstName").limit(choiceLimit)
-        if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["firstName", "lastName", "partyId"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+        if (term) query = query.condition(lib.nameCondition(["firstName", "lastName", "partyId"], term))
         const options = Array.from(query.list()).map(row => ({value: row.partyId, label: partyName(row.partyId)}))
         if (selected && !options.some(option => option.value === selected) && peopleIds.includes(selected))
             options.push({value: selected, label: partyName(selected)})

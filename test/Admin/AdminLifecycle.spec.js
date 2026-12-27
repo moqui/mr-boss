@@ -73,17 +73,22 @@ feature("the operator confirms a disable: access revoked at once, the shared dri
         const preview = asUser(users.identity, () =>
             invoke("ironstone.admin.LifecycleServices.find#OwnedResources", {userId: leaverId})
         )
-        const confirmed = asUser(users.identity, () =>
-            page(
-                "Users/UserDetail/startLifecycle",
-                {userId: leaverId, kind: "disable", reason: "Left Retail", operationKey: "ADM-LIFE-" + run},
-                "html"
-            )
-        )
+        const disable = operationKey =>
+            page("Users/UserDetail/startLifecycle", {userId: leaverId, kind: "disable", reason: "Left Retail", operationKey}, "html")
+        const bulk = () => page("Users/Users/bulkDisable", {userIds: leaverId, reason: "Left Retail"}, "html")
+        // with no recent sign-in: refused by the page's own answer, on which its form asks who the user is, not by a thrown error
+        const stale = asUser(users.identity, () => {
+            for (const username of ["john.doe", users.identity]) ec.user.internalLoginUser(username)
+            return [disable("ADM-LIFE-STALE-" + run), bulk()]
+        })
+        const open = one("moqui.security.UserAccount", {userId: leaverId}).disabled
+        const confirmed = asUser(users.identity, () => disable("ADM-LIFE-" + run))
         operationId = one("mantle.party.UserLifecycleOperation", {operationKey: "ADM-LIFE-" + run})?.userLifecycleOperationId
-        return {preview, confirmed}
+        return {preview, stale, open, confirmed}
     },
-    then({preview, confirmed}) {
+    then({preview, stale, open, confirmed}) {
+        stale.every(({status, errors}) => status == 302 && errors.join() == "Confirm it is you: sign in again to do this")
+        open != "Y"
         const drives = preview.participantList.find(row => row.participantKey == "commons.drives")
         drives.state == "ready" && drives.resourceList.map(row => row.resourceId).join() == driveId
         confirmed.errors.length == 0 && operationId != null
@@ -240,6 +245,7 @@ feature(
         },
         then(out) {
             out.applied == false && out.reason.includes("not authorized") && out.reason.includes("transfer#Assignments")
+            !out.reason.startsWith("Error: ")
             steps().find(step => step.stepSeqId == "91").statusId == "UlstFailed"
         }
     }

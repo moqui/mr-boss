@@ -448,7 +448,11 @@ feature("the service administrator sees queue creation and editing with offered 
         }
         post({requestCategoryId, ...had})
         // as its End sends it
+        ec.message.clearAll()
         post({requestCategoryId, description: had.description, parentCategoryId: had.parentCategoryId, end: "Y"})
+        const said = Array.from(ec.message.messageInfos || [])
+            .map(info => info.message)
+            .join()
         const result = asUser(users.admin, () => lib.page("Settings/Queues", {organizationPartyId: ids.organizationId}))
         const dialog = result.output.split("EditQueue_" + requestCategoryId)[1]?.split("EditQueue_")[0] || ""
         const {queues} = asUser(users.admin, () =>
@@ -457,7 +461,7 @@ feature("the service administrator sees queue creation and editing with offered 
             })
         )
         const ended = Array.from(queues).find(row => row.requestCategoryId === requestCategoryId)
-        return Object.assign({dialog, ended, had}, result)
+        return Object.assign({dialog, ended, had, said}, result)
     },
     then(result) {
         result.dialog.includes("parentCategoryId") && result.dialog.includes(ids.privacyQueueId)
@@ -465,7 +469,8 @@ feature("the service administrator sees queue creation and editing with offered 
         Object.entries(result.had)
             .filter(([name, value]) => result.ended[name] !== value)
             .join() === ""
-        result.dialog.includes(result.had.responsibleTeamPartyId)
+        result.dialog.includes(result.had.responsibleTeamPartyId) && result.dialog.includes("Saving it starts it from now")
+        result.said === "Ended the queue Spec child queue"
         result.status == 200
         result.errors.length == 0
         result.output.includes("New queue")

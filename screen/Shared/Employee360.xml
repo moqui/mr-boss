@@ -274,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
             const opened = employments.find(row => row.partyRelationshipId && row.partyRelationshipId === record.partyRelationshipId) || employments[0] || null
             stateColors = {current: 'positive', future: 'primary', ended: 'grey-8'}
             openedState = opened ? {stateText: opened.stateText, stateColor: stateColors[opened.state] || 'grey-8'} : null
-            captionText = [employments.map(row => [row.jobTitle, row.organizationName].filter(Boolean).join(', ')).join(' · '),
+            captionText = [Array.from(new Set(employments.map(row => [row.jobTitle, row.organizationName].filter(Boolean).join(', ')))).join(' · '),
                 overview.managers?.length ? 'Reports to ' + overview.managers.map(row => row.personName).join(', ') : ''].filter(Boolean).join(' · ')
             employmentRows = employments
             // the employments the record may be opened on (the person's and HR's, each with its id), when there is a choice
@@ -284,7 +284,8 @@ along with this software (see the LICENSE.md file). If not, see
             // P6: the employment changes the user may see, the waiting ones first, and what each changes as text
             changeRows = Array.from(changesFound?.changes || []).slice(0, 10).map(row => Object.assign({}, row, {
                 termsText: row.changeKindEnumId === 'EckSeparation'
-                    ? [row.terminationType, row.terminationReason, row.closeAccount ? ec.l10n.localize('The account closes') : '']
+                    ? [row.terminationType, row.terminationReason, row.closeAccount
+                            ? ec.l10n.localize('The account closes, unless another employer still employs them') : '']
                         .filter(Boolean).join(' · ')
                     // a pay change's salary is opted out of AI (the user's call of Nov 12, 2026): an agent's render names none
                     : row.isPayChange ? (row.salaryText && !sri.isAgentRender() ? 'Salary ' + row.salaryText : 'A new salary')

@@ -511,6 +511,11 @@ feature(
                 problems.push("the administrator is refused Services' identity")
             const choices = (user, selected) =>
                 asUser(user, () => values(invoke(context + "get#Choices", {choice: "organizations", selected})))
+            // a page asks for its current value's label with the value as the term
+            const byValue = asUser(users.identity, () =>
+                values(invoke(context + "get#Choices", {choice: "organizations", term: ids.organizationId}))
+            )
+            if (String(byValue) !== ids.organizationId) problems.push(`an organization by its value: ${byValue}`)
             const identityChoices = choices(users.identity, ids.otherOrganizationId)
             if (!identityChoices.includes(ids.organizationId) || identityChoices.includes(ids.otherOrganizationId))
                 problems.push(`the identity operator's organizations: ${identityChoices}`)

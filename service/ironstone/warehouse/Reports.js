@@ -159,13 +159,7 @@ function choices(p) {
     const nameOf = row => [row.firstName, row.lastName].filter(Boolean).join(" ")
     const partyQuery = () => {
         let query = find("mantle.party.PartyDetail").orderBy("organizationName").orderBy("lastName").limit(choiceLimit)
-        if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["partyId", "organizationName", "firstName", "lastName"].map(field => like(field, term)),
-                    "or"
-                )
-            )
+        if (term) query = query.condition(lib.nameCondition(["partyId", "organizationName", "firstName", "lastName"], term))
         return query
     }
     const selected = (options, allowed) => {

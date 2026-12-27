@@ -883,7 +883,7 @@ function costCenterChoices(userScope, term, selected) {
     const names = lib.partyNames([...ids])
     const options = [...ids]
         .map(partyId => ({value: partyId, label: names[partyId] || partyId}))
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
         .sort((a, b) => a.label.localeCompare(b.label))
     const limited = options.slice(0, choiceLimit)
     if (selected && !limited.some(option => option.value === selected)) {

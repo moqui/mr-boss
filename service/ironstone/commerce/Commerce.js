@@ -483,7 +483,7 @@ const choiceSources = {
         const ids = vendorIds(userScope)
         const options = ids
             .map(partyId => ({value: partyId, label: partyName(partyId)}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .sort((a, b) => a.label.localeCompare(b.label))
             .slice(0, choiceLimit)
         if (selected && !options.some(option => option.value === selected) && ids.includes(selected))
@@ -510,18 +510,10 @@ const choiceSources = {
     // not internal, not another user's private contact; a store-limited staff member's those with an order in their
     // stores), by name or id, each checked by customerOf
     customers: (userScope, term, selected) => {
-        const factory = ec.entity.conditionFactory
         let query = checkedFind("mantle.party.PartyDetailAndRole", {roleTypeId: "Customer"})
         if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.ownerIds))
         if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["partyId", "pseudoId", "organizationName", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+            query = query.condition(lib.nameCondition(["partyId", "pseudoId", "organizationName", "firstName", "lastName"], term))
         const ids = Array.from(
             query
                 .selectField("partyId")
@@ -652,7 +644,7 @@ Object.assign(choiceSources, {
         return options
     },
     themeStarters: (userScope, term) =>
-        themeStarters.filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase())),
+        themeStarters.filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term),
     // P5: the releases of the user's stores' themes (a store's, when given), newest first, to copy as a new theme
     storeReleases: (userScope, term, selected, p) => {
         const themes = Array.from(
@@ -666,7 +658,7 @@ Object.assign(choiceSources, {
                     release => ({value: release.releaseId, label: row.name + " release " + release.releaseSeq})
                 )
             )
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
             .slice(0, choiceLimit)
     },
     // P5: the sites that sell a theme's store (get#ThemeBindings)
@@ -675,7 +667,7 @@ Object.assign(choiceSources, {
         const sites = Array.from(call("mantle.public.ThemeServices.get#ThemeBindings", {themeId: p.themeId}).sites || [])
         return sites
             .map(site => ({value: site.siteId, label: site.siteName}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()) || option.value === term)
     }
 })
 function choices(p) {

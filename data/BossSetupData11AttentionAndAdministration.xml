@@ -301,17 +301,8 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="component://mr-boss/screen/Admin/Settings/Localization.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="Y"/>
     </artifactGroups>
-    <!-- Admin's own settings index entries of P8, each shown to a user Admin › Settings opens them to -->
-    <moqui.server.SettingsEntry settingsKey="admin.instanceSettings" version="1" ownerApp="Admin" title="Instance settings"
-            description="What the instance is called, its default locale and time zone, the new-device sign-in window, the group recipient ceiling, and where each deployment value comes from"
-            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
-            destinationRoute="adminInstanceSettings" screenLocation="component://mr-boss/screen/Admin/Settings/InstanceSettings.xml" viewPermission="ADMIN_SETTINGS_VIEW"
-            configuredBy="Configuration administrator" sequenceNum="101"/>
-    <moqui.server.SettingsEntry settingsKey="admin.localization" version="1" ownerApp="Admin" title="Localization"
-            description="Translations of messages and of the names of statuses, options, units and places"
-            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
-            destinationRoute="adminLocalization" screenLocation="component://mr-boss/screen/Admin/Settings/Localization.xml" viewPermission="ADMIN_SETTINGS_VIEW"
-            configuredBy="Configuration administrator" sequenceNum="102"/>
+    <!-- Admin's own settings index entry of P8, shown to a user Admin › Settings opens it to; those of InstanceSettings and
+        Localization are in BossSettingsIndexData.xml -->
     <moqui.server.SettingsEntry settingsKey="admin.referenceData" version="1" ownerApp="Admin" title="Reference data"
             description="Where units, currencies, tax, types, statuses and workflows are changed, each by its owner"
             settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance" destinationRoute="adminReferenceData"

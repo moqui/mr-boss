@@ -331,7 +331,9 @@ function transferOwnedResource(p) {
 
 // ===== startOperation (screens) =====
 // A lifecycle request as a screen makes it: for a disable, or a removal (which Mantle records participant steps for only when it
-// leaves no organization), the participants' steps first; then Mantle's start#Lifecycle, as the caller. Each refusal is a reason.
+// leaves no organization), the participants' steps first; then Mantle's start#Lifecycle, as the caller. Each refusal is a reason;
+// an error stays a message for the screen to answer with, not thrown, so that one for want of a recent sign-in keeps the header
+// by which the form asks who the user is and sends again (docs/security/Recent-Auth.md).
 function startOperation(p) {
     const kind = text(p.kind)
     let participantSteps = []
@@ -352,21 +354,24 @@ function startOperation(p) {
                 participantSteps
             })
             .call() || {}
-    if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
     return out
 }
-// Users' bulk disable: one operation per identity, each checked on its own in its own transaction; the refused ones named.
+// Users' bulk disable: one operation per identity, each checked on its own in its own transaction; the refused ones named. Each
+// needs the operator's own recent sign-in, asked once for all.
 function bulkDisable(p) {
     const ids = (Array.isArray(p.userIds) ? p.userIds : String(p.userIds || "").split(",")).map(text).filter(Boolean)
     if (!ids.length) throw new Error(ec.l10n.localize("Select one or more users first"))
     let doneCount = 0
     const failures = []
+    const signedIn = ec.service.sync().name("org.moqui.sso.RecentAuthServices.require#RecentAuth").call()?.recent
+    if (!signedIn) return {doneCount, failedCount: 0, failures}
     for (const userId of ids) {
         ec.message.pushErrors()
         let reason = null
         try {
             const out = startOperation({userId, kind: "disable", reason: p.reason})
-            if (!out.applied) reason = out.reason || out.reasonCode
+            if (ec.message.hasError()) reason = ec.message.getErrorsString()
+            else if (!out.applied) reason = out.reason || out.reasonCode
         } catch (error) {
             reason = String(error.message || error)
         } finally {
@@ -504,8 +509,16 @@ function transferAssignments(p) {
             }
         }
     if (failures.length)
+        // each owner decides for the caller: a task or request they are not on, or a project they may not edit, is others' to reassign
         throw new Error(
-            failures.length + " of " + ids.length + " " + assignmentNames[kind].toLowerCase() + " not reassigned: " + failures[0]
+            failures.length +
+                " of " +
+                ids.length +
+                " " +
+                assignmentNames[kind].toLowerCase() +
+                " not reassigned: " +
+                failures[0].replace(/^(Error: )+/, "") +
+                ". Someone who may edit it, or an administrator, can reassign it."
         )
     ec.logger.info(
         ids.length + " " + kind + " of " + text(p.fromUserId) + " reassigned to " + text(p.toUserId) + " by " + ec.user.username

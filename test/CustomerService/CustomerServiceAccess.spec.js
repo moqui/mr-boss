@@ -230,6 +230,9 @@ feature("the drop-downs and palette follow organization membership and the admin
         const retail = choices(users.read, "customers", {term: "joe"})
         for (const partyId of [ids.customerId, ids.companyCustomerId])
             if (!retail.includes(partyId)) problems.push(`the reader is not offered ${partyId}: ${retail}`)
+        // the first and the last name typed together
+        const named = choices(users.read, "customers", {term: "Joe Public"})
+        if (!named.includes(ids.customerId)) problems.push(`the reader does not find Joe Public by the whole name: ${named}`)
         const services = choices(users.services, "customers", {term: "customer"})
         if (!services.includes(ids.otherCustomerId)) problems.push(`the other organization's customers: ${services}`)
         if (choices(users.read, "customers", {term: "customer"}).includes(ids.otherCustomerId))
@@ -266,6 +269,9 @@ feature("the drop-downs and palette follow organization membership and the admin
             )
         )
             problems.push("the administrator's palette lacks the other organization's order")
+        // a page asks for its current value's label with the value as the term
+        const byValue = choices(users.read, "organizations", {term: ids.organizationId})
+        if (String(byValue) !== ids.organizationId) problems.push(`an organization by its value: ${byValue}`)
         const organizations = choices(users.read, "organizations", {})
         if (!organizations.includes(ids.organizationId) || organizations.includes(ids.otherOrganizationId))
             problems.push(`the reader's organizations: ${organizations}`)

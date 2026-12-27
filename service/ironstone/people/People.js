@@ -437,15 +437,7 @@ const choiceSources = {
             .selectField(["fromPartyId", "firstName", "lastName"])
             .orderBy(["^firstName", "^lastName"])
             .limit(choiceLimit)
-        if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["fromPartyId", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+        if (term) query = query.condition(lib.nameCondition(["fromPartyId", "firstName", "lastName"], term))
         // a person employed by two employers is one option
         const byParty = new Map()
         for (const row of Array.from(query.list()))
@@ -771,7 +763,6 @@ const choiceSources = {
     employments: (userScope, term, selected, p) => {
         if (!userScope.capabilities.hrView || !p?.organizationPartyId || !employerIds(userScope).includes(p.organizationPartyId))
             return []
-        const factory = ec.entity.conditionFactory
         const base = () =>
             find("mantle.party.PartyFromAndRelationship")
                 .condition("relationshipTypeEnumId", "PrtEmployee")
@@ -780,15 +771,7 @@ const choiceSources = {
                 .selectField(["partyRelationshipId", "fromPartyId", "firstName", "lastName"])
                 .orderBy(["^firstName", "^lastName"])
         let query = base().limit(choiceLimit)
-        if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["fromPartyId", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "contains", term).ignoreCase()
-                    ),
-                    "or"
-                )
-            )
+        if (term) query = query.condition(lib.nameCondition(["fromPartyId", "firstName", "lastName"], term))
         const label = row => lib.personName(row.firstName, null, row.lastName) || row.fromPartyId
         const options = Array.from(query.list()).map(row => ({value: row.partyRelationshipId, label: label(row)}))
         return withSelected(
@@ -890,7 +873,6 @@ function employeeOptions(userScope, term, selected, p, relationshipTypes = ["Prt
         ? employerIds(userScope).filter(partyId => partyId === p.organizationPartyId)
         : employerIds(userScope)
     if (!employers.length) return []
-    const factory = ec.entity.conditionFactory
     const base = () =>
         find("mantle.party.PartyFromAndRelationship")
             .condition("relationshipTypeEnumId", "in", relationshipTypes)
@@ -899,15 +881,7 @@ function employeeOptions(userScope, term, selected, p, relationshipTypes = ["Prt
             .selectField(["fromPartyId", "firstName", "lastName"])
             .orderBy(["^firstName", "^lastName"])
     let query = base().limit(choiceLimit)
-    if (term)
-        query = query.condition(
-            factory.makeCondition(
-                ["fromPartyId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "contains", term).ignoreCase()
-                ),
-                "or"
-            )
-        )
+    if (term) query = query.condition(lib.nameCondition(["fromPartyId", "firstName", "lastName"], term))
     const byParty = new Map()
     for (const row of Array.from(query.list()))
         if (!byParty.has(row.fromPartyId))
@@ -1014,18 +988,11 @@ choiceSources.applicants = (userScope, term, selected, p) => {
             .list()
     ).map(row => row.applyingPartyId)
     if (applicantIds.length) {
-        const factory = ec.entity.conditionFactory
         let query = find("mantle.party.Person")
             .condition("partyId", "in", applicantIds)
             .orderBy(["^firstName", "^lastName"])
             .limit(choiceLimit)
-        if (term)
-            query = query.condition(
-                factory.makeCondition(
-                    ["firstName", "lastName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
-                    "or"
-                )
-            )
+        if (term) query = query.condition(lib.nameCondition(["firstName", "lastName"], term))
         for (const row of Array.from(query.list()))
             if (!options.some(option => option.value === row.partyId))
                 options.push({
@@ -1158,7 +1125,6 @@ choiceSources.reviewColleagues = (userScope, term, selected, p) => {
             .conditionDate("fromDate", "thruDate", null)
             .count() > 0
     if (!worksThere && !employerIds(userScope).includes(organizationPartyId)) return []
-    const factory = ec.entity.conditionFactory
     let query = find("mantle.party.PartyFromAndRelationship")
         .condition("relationshipTypeEnumId", "in", ["PrtEmployee", "PrtAgent"])
         .condition("toPartyId", organizationPartyId)
@@ -1166,15 +1132,7 @@ choiceSources.reviewColleagues = (userScope, term, selected, p) => {
         .selectField(["fromPartyId", "firstName", "lastName"])
         .orderBy(["^firstName", "^lastName"])
         .limit(choiceLimit)
-    if (term)
-        query = query.condition(
-            factory.makeCondition(
-                ["fromPartyId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "contains", term).ignoreCase()
-                ),
-                "or"
-            )
-        )
+    if (term) query = query.condition(lib.nameCondition(["fromPartyId", "firstName", "lastName"], term))
     const byParty = new Map()
     for (const row of Array.from(query.list()))
         if (!byParty.has(row.fromPartyId))
@@ -1296,7 +1254,9 @@ choiceSources.payEmployments = (userScope, term, selected, p) => {
             .selectField(["partyRelationshipId", "fromPartyId", "firstName", "lastName"])
             .orderBy(["^firstName", "^lastName"])
     const label = row => lib.personName(row.firstName, null, row.lastName) || row.fromPartyId
-    const rows = Array.from(searched(base(), term, ["fromPartyId", "firstName", "lastName"]).limit(choiceLimit).list())
+    let query = base().limit(choiceLimit)
+    if (term) query = query.condition(lib.nameCondition(["fromPartyId", "firstName", "lastName"], term))
+    const rows = Array.from(query.list())
     return withSelected(
         rows.map(row => ({value: row.partyRelationshipId, label: label(row)})),
         selected,

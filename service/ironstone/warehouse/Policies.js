@@ -538,7 +538,7 @@ function choices(p) {
                 .distinct(true)
                 .orderBy("organizationName,lastName,firstName")
                 .limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["partyId", "organizationName", "firstName", "lastName"]))
+            if (term) query = query.condition(lib.nameCondition(["partyId", "organizationName", "firstName", "lastName"], term))
             const label = row => row.organizationName || [row.firstName, row.lastName].filter(Boolean).join(" ") || row.partyId
             return withSelected(
                 Array.from(query.list()).map(row => ({value: row.partyId, label: label(row)})),

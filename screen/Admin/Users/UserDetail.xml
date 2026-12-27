@@ -497,7 +497,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="LifecycleConfirm" condition="preview?.allowed">
                                     <widgets>
                                         <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
-                                        <form-single name="LifecycleConfirm" transition="startLifecycle" map="confirmValues">
+                                        <form-single name="LifecycleConfirm" transition="startLifecycle" map="confirmValues"
+                                                recent-auth="${confirmValues.kind === 'disable' &amp;&amp; !confirmValues.effectiveDate}">
                                             <field name="userId"><default-field><hidden/></default-field></field>
                                             <field name="kind"><default-field><hidden/></default-field></field>
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>

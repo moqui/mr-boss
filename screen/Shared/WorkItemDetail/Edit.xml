@@ -185,9 +185,12 @@ along with this software (see the LICENSE.md file). If not, see
             <field-layout>
                 <field-ref name="title"/>
                 <field-row><field-ref name="type"/><field-ref name="status"/><field-ref name="resolution"/></field-row>
-                <field-row><field-ref name="priority"/><field-ref name="assignees"/><field-ref name="visibility"/></field-row>
+                <!-- those of several values have a line each: their names show whole, also in the dialog of the one field -->
+                <field-ref name="assignees"/>
+                <field-row><field-ref name="priority"/><field-ref name="visibility"/></field-row>
                 <field-row><field-ref name="milestone"/><field-ref name="release"/><field-ref name="sprint"/></field-row>
-                <field-row><field-ref name="component"/><field-ref name="parent"/><field-ref name="labels"/></field-row>
+                <field-row><field-ref name="component"/><field-ref name="parent"/></field-row>
+                <field-ref name="labels"/>
                 <field-row><field-ref name="start"/><field-ref name="due"/><field-ref name="points"/></field-row>
                 <field-row><field-ref name="estimate"/><field-ref name="remaining"/><field-ref name="budget"/></field-row>
                 <field-ref name="description"/>
