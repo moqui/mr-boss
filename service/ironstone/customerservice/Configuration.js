@@ -7,7 +7,8 @@ const cs = ec.resource.script("component://mr-boss/service/ironstone/customerser
 const facilityScope = ec.resource.script("component://mr-mantle/service/mantle/facility/FacilityScope.js")
 const {find, one, rows, denied, ms} = lib
 
-const dayText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
+// "" for the time 0 too, which seed data gives what was always so
+const dayText = value => (value == null || !ms(value) ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
 const listOf = value =>
     value == null
         ? []
