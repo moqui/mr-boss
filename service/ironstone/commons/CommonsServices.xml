@@ -498,8 +498,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="NotificationTopicRows">
         <description>The notification topics the user can set, for Commons/Settings/Notifications: the topics that are not
             private, the notification-topic providers of the apps the user may open (providerTopics, from the shell data) and
-            those the user has a setting for, each with the user's in-app, email and daily digest values (NotificationTopicUser,
-            else the topic's defaults) and by inbox (an approval topic is always in Notifications).</description>
+            those the user has a setting for, by description in the user's language, each with the user's in-app, email and
+            daily digest values (NotificationTopicUser, else the topic's defaults) and by inbox (an approval topic is always in
+            Notifications).</description>
         <in-parameters><parameter name="providerTopics" type="List"/></in-parameters>
         <out-parameters>
             <parameter name="notificationsRows" type="List"/>
@@ -516,10 +517,11 @@ along with this software (see the LICENSE.md file). If not, see
             const yn = (value) => value === 'Y' ? 'Y' : 'N'
             const topics = Array.from(ec.entity.find('moqui.security.user.NotificationTopic').useCache(true).disableAuthz().list())
                     .filter((topic) => topic.isPrivate !== 'Y' || provided.has(topic.topic) || settings.has(topic.topic))
-                    .sort((a, b) => String(a.description || a.topic).localeCompare(String(b.description || b.topic)))
-            for (const topic of topics) {
+                    .map((topic) => ({topic, label: ec.l10n.localize(topic.description || topic.topic)}))
+                    .sort((a, b) => a.label.localeCompare(b.label))
+            for (const {topic, label} of topics) {
                 const mine = settings.get(topic.topic)
-                const row = {topic: topic.topic, description: topic.description || topic.topic,
+                const row = {topic: topic.topic, description: label,
                     receiveNotifications: yn(mine?.receiveNotifications || topic.receiveNotifications),
                     emailNotifications: yn(mine?.emailNotifications || topic.emailNotifications),
                     digest: yn(mine?.digest || topic.digestDefault), hasEmail: !!topic.emailTemplateId, isApproval: !!topic.approveServiceName}
