@@ -95,15 +95,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (projectFixed) rootWorkEffortId = null
             pageWorkEffortId = projectFixed ? projectId : null
             const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }
-            let dueFrom = null
-            let dueThru = null
-            if (ctx('due_period')) {
-                const range = ec.user.getPeriodRange(ctx('due_period'), ctx('due_poffset') || '0', ctx('due_pdate'))
-                if (range) { dueFrom = range[0]; dueThru = range[1] }
-            } else {
-                if (ctx('due_from')) dueFrom = ec.l10n.parseTimestamp(ctx('due_from').substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')
-                if (ctx('due_thru')) dueThru = new Date(Number(String(ec.l10n.parseTimestamp(ctx('due_thru').substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) + 86400000)
-            }
+            // the day given last is in it, whole
+            const due = Object.fromEntries(['due_period', 'due_poffset', 'due_pdate', 'due_from', 'due_thru'].map((name) => [name, ctx(name)]))
+            const [dueFrom, dueThru] = ec.user.getPeriodRange('due', due) || []
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.find#RoadmapItems').parameters({list: list || null, kind: kind || null,
                 rootWorkEffortId: projectId, text: text || null, dueFrom: dueFrom, dueThru: dueThru, managed: managed === 'Y'}).call() || {}
             ec.message.clearErrors()
