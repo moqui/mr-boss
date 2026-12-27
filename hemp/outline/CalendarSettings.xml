@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="es12l" kind="table" label="My calendars and calendars shared with me">
             <response>a calendar deleted is gone, but its events stay with those who are on them; the default one is
                 not deleted</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t" pin="a74bef5e"/>
             <link type="target" ref="outline/CalendarView"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Calendars"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#EditCalendar"/>
@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#exportCalendar:post"/>
         </element>
         <element id="er86b" kind="form" label="New calendar">
-            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t" pin="a74bef5e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#NewCalendar"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#createCalendar:post"/>
         </element>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
                 read the events, change them, or manage the calendar</interaction>
             <response>the owner is told that when they leave, a calendar they share gets a new owner, who reads all of its
                 events; the default one stays theirs</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t" pin="a74bef5e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ShareCalendar"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#CalendarShareList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#shareCalendar:post"/>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
                 day if wanted; change it; copy it; give it a new address; end it</interaction>
             <response>the address before a new one, and a link that is ended, open nothing from then on. Someone else
                 who manages the calendar can end the link, not make or change it</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#aam47"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aam47" pin="79f0013f"/>
             <link type="target" ref="outline/PublishedCalendarPage"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#CalendarLinkForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#storeLink:post"/>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the address of a calendar kept elsewhere, such as holidays or a school's</interaction>
             <response>it is read again at set times and cannot be changed here; if that fails, the reason is
                 told</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t" pin="a74bef5e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Subscribe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Subscriptions"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#subscribe:post"/>
@@ -69,13 +69,13 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ejc3d" kind="form" label="Import .ics">
             <response>an event that was imported before is updated</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
-            <link type="designs" ref="framework:story/PrintAndConvert#a3pf0"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t" pin="a74bef5e"/>
+            <link type="designs" ref="framework:story/PrintAndConvert#a3pf0" pin="1e9695e5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ImportIcs"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#importIcs:post"/>
         </element>
         <element id="eygab" kind="table" label="Phones and desktop apps">
-            <link type="designs" ref="framework:story/FilesAndPages#avosv"/>
+            <link type="designs" ref="framework:story/FilesAndPages#avosv" pin="8d54a7ea"/>
             <link type="target" ref="outline/DeviceSync"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#CalDavCalendars"/>
         </element>

@@ -22,30 +22,30 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eh2s7" kind="table" label="Contacts">
             <shows>each contact with their account, title, email and phone</shows>
             <interaction>one who no longer works there ended</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl" pin="ec5e0034"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v" pin="ded11195"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/Contacts.xml#ContactList"/>
         </element>
         <element id="ec0fb" kind="form" label="New contact">
-            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu" pin="7ed2334d"/>
             <link type="target" ref="outline/SalesQuickCreate"/>
         </element>
         <element id="edpa5" kind="table" label="Accounts">
             <shows>every account the contact belongs to, with their title there</shows>
-            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs" pin="3cc9556b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/ContactDetail.xml#ContactAccounts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/ContactDetail.xml#AddToAccount"/>
         </element>
         <element id="esq4i" kind="label" label="Contact">
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/ManageParties#a1qye"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a1qye" pin="f6396f66"/>
             <link type="target" ref="outline/ContactRecord"/>
         </element>
         <element id="e7np7" kind="form" label="Invite">
             <interaction>one of the contact's own addresses chosen</interaction>
             <response>a link is shown once, for the user to send; signed in, the contact reads the quotes of their
                 account and accepts them</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#apl19"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apl19" pin="930c7c99"/>
         </element>
     </section>
 </screen-outline>

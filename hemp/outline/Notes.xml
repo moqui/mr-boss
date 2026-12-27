@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ejnn2" kind="table" label="Notes">
             <shows>the notes, those pinned first</shows>
             <interaction>found by words or tag</interaction>
-            <link type="designs" ref="story/KeepOwnOffice#a3v29"/>
+            <link type="designs" ref="story/KeepOwnOffice#a3v29" pin="4b9358b9"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#notes:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#setPinned:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#setTags:post"/>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ed2sr" kind="form" label="New note">
             <response>the text is saved while it is written; if the note was changed on another device, the user
                 chooses which text stays</response>
-            <link type="designs" ref="story/KeepOwnOffice#a3v29"/>
+            <link type="designs" ref="story/KeepOwnOffice#a3v29" pin="4b9358b9"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#createNote:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#saveNote:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#deleteNote:post"/>
@@ -40,8 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/NotesTui.xml#saveNote:post"/>
         </element>
         <element id="ewqd3" kind="table" label="History, Save a named version">
-            <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>
-            <link type="designs" ref="framework:story/FilesAndPages#aqdjx"/>
+            <link type="designs" ref="framework:story/FilesAndPages#acv9h" pin="cc55fd56"/>
+            <link type="designs" ref="framework:story/FilesAndPages#aqdjx" pin="b34d7f20"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#history:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#diff:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#restoreVersion:post"/>
@@ -49,13 +49,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ec6p8" kind="form" label="Move to a space">
             <interaction>the space, the page it goes under, and its name</interaction>
             <response>the note is a page there with its history, and those who read the space can read it</response>
-            <link type="designs" ref="story/KeepOwnOffice#aoodd"/>
+            <link type="designs" ref="story/KeepOwnOffice#aoodd" pin="f646a028"/>
             <link type="target" ref="outline/KnowledgePages"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#moveNote:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#moveTargets:get"/>
         </element>
         <element id="ew8vu" kind="table" label="Linked tasks and requests">
-            <link type="designs" ref="story/KeepOwnOffice#arwlh"/>
+            <link type="designs" ref="story/KeepOwnOffice#arwlh" pin="aa62ef30"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#linkRecord:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#unlinkRecord:post"/>
         </element>

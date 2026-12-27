@@ -29,27 +29,27 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="spsf7" title="Stock policies">
         <element id="e6beo" kind="table" label="Warehouse settings">
             <shows>each kind of rule with what is in effect at the facility, and who may change it</shows>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/Index.xml#SettingsIndex"/>
         </element>
         <element id="ee8f0" kind="form" label="Show policy">
             <interaction>a facility, or the organization itself</interaction>
-            <link type="designs" ref="story/RunWarehouse#aa2p4"/>
+            <link type="designs" ref="story/RunWarehouse#aa2p4" pin="982e9458"/>
         </element>
         <element id="exbbf" kind="form" label="Change operations">
             <interaction>in how many steps goods come and go, the locations for that, how much more than ordered may
                 come or go, what happens when stock is short, blind counts and automatic printing</interaction>
             <response>for the warehouse manager</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7" pin="2f3b5ff4"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
         </element>
         <element id="e0wt6" kind="form" label="Change tracking">
             <interaction>whether lots or serial numbers are required, how they look, how long goods keep, when to
                 warn, whether expired stock is blocked and whether receipts are inspected</interaction>
             <response>for the warehouse manager; a facility cannot lift a block on expired stock that the
                 organization set</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7" pin="2f3b5ff4"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/TrackingPolicy.xml#TrackingPolicy"/>
             <field id="fcc4l" label="Block expired stock">
                 <link type="maps" artifact="field:mantle.facility.WarehousePolicy.expiryBlock"/>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eb0rg" kind="table" label="Product tracking exceptions">
             <shows>the products with rules of their own</shows>
             <response>a stock planner may add these too</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7" pin="2f3b5ff4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/ProductTrackingExceptions.xml#Exceptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/ProductTrackingExceptions.xml#NewExceptionForm"/>
         </element>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>locations or products counted every so many days, once a year, or a location when it
                 becomes empty; who counts and whether blind</interaction>
             <response>for the warehouse manager</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a7oje"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a7oje" pin="f32f72c5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#CountScheduleList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#AddCountSchedule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#EndCountSchedule"/>
@@ -78,11 +78,11 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ef9t3" kind="form" label="Policy in effect">
             <shows>every value with where it was set: organization, facility, store or product</shows>
             <interaction>a facility, a product, a store and a day</interaction>
-            <link type="designs" ref="story/RunWarehouse#aa2p4"/>
+            <link type="designs" ref="story/RunWarehouse#aa2p4" pin="982e9458"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/PolicyPreview.xml#PreviewFor"/>
         </element>
         <element id="e0ro0" kind="table" label="Policies set here">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
         </element>
     </section>
 </screen-outline>

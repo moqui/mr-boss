@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each template with its purpose, language, subject and since when it is in use</shows>
             <interaction>a new one started, empty or as a copy; Use</interaction>
             <response>a new send opens with the text of the template</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplates.xml#TemplateList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplates.xml#NewTemplate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplates.xml#createTemplate:post"/>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>subject, body and a plain text, with the places where a recipient's own data goes and what
                 stands there if it is missing</interaction>
             <response>a text with an unknown place, or with something that is not safe in mail, is refused</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateContent"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#storeTemplate:post"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e8sk0" kind="form" label="Preview">
             <shows>the message as it would look with sample values, and what is to be checked</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplatePreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#Findings"/>
         </element>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>every text that was published, with its dates</shows>
             <interaction>a day from which it holds, and a reason</interaction>
             <response>the text used so far ends then; nothing is sent by publishing</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateRelease"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#EndTemplate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#ContentHistory"/>

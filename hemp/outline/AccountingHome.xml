@@ -31,41 +31,41 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sjkeo" title="Home">
         <element id="e1z6p" kind="form" label="Organization">
             <shows>only organizations the user works in and may read something of</shows>
-            <link type="designs" ref="story/KeepAccounts#aqu5z"/>
-            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="designs" ref="story/KeepAccounts#aqu5z" pin="7c06333e"/>
+            <link type="designs" ref="story/StartTheDay#aqlva" pin="ea32e934"/>
         </element>
         <element id="e89dn" kind="label" label="Accounting">
             <shows>what customers owe and how much of it is late, what is owed to suppliers, the balance of the bank
                 accounts, bank lines not matched and documents not posted; each only for who may read it</shows>
             <response>a figure that could not be worked out is named as unavailable, never shown as zero</response>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="target" ref="outline/OpenItemReports"/>
         </element>
         <element id="ejde8" kind="table" label="Your work">
             <shows>how many bills wait for approval or are on hold, batches with entries that did not post, the last
                 month if it is still open, production orders whose cost is to be closed, and follow-ups with customers;
                 each leads to its list</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Home.xml#WorkRows"/>
         </element>
         <element id="ekijt" kind="link" label="Set up accounting, Setup needs attention">
             <shows>as long as the books are not open, the way to set them up; later, what is missing in them</shows>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie" pin="ff4e90f8"/>
             <link type="target" ref="outline/AccountingSetup"/>
         </element>
         <element id="erumk" kind="link" label="Approvals">
             <shows>the messages that ask the user for a decision: a bill, a customer invoice or credit sent for approval,
                 a hold, a payment run, an order over the budget or a customer over the limit</shows>
             <response>the record opens, and the decision is made there</response>
-            <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#an70q"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#amr73"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#a22dh"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#at5ph" pin="13ef0799"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#an70q" pin="a62afb7d"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#abci4" pin="be276043"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg" pin="fe34d5c0"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#amr73" pin="b4e404f3"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a22dh" pin="153e25f9"/>
         </element>
     </section>
     <section id="sge6i" title="Something new">
@@ -73,14 +73,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the organization, the other party, a description and the currency; for a payment also its
                 direction, amount and day, and how it is paid</interaction>
             <response>a draft opens</response>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#ahd1b"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#a931t"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ahd1b" pin="03d63466"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969" pin="760ae8dc"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a931t" pin="bf5efc4f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/QuickCreate/NewPayment.xml#savePaymentDraft:any"/>
         </element>
         <element id="ecz3c" kind="form" label="New journal entry">
             <response>a draft opens for its lines</response>
-            <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm" pin="65b53735"/>
             <link type="target" ref="outline/LedgerEntry"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/QuickCreate/NewEntry.xml#CreateDraft"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/QuickCreate/NewEntry.xml#create:post"/>

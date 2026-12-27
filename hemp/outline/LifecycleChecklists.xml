@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eqe1u" kind="table" label="Templates">
             <interaction>a checklist for hiring, transfer or leaving, for one employer; an old one ended</interaction>
             <response>an ended checklist stays, and so do the tasks it started</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#aopxv"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aopxv" pin="ea605c4a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#FindChecklists"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#Templates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#NewChecklist"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>each task with who does it, how many days before or after it is due, whether it is
                 required, what it links to and who sees it</interaction>
             <response>when a hire, transfer or separation is made, each task goes to who is to do it</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#aopxv"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aopxv" pin="ea605c4a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#ChecklistTasks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#AddStep"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#EditStep"/>

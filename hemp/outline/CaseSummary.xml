@@ -21,13 +21,13 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for the customer: the messages to and from them, the files shared with them and their orders and
                 returns; for colleagues also notes, all files, queue, priority and who has it</shows>
             <interaction>one of the two printed</interaction>
-            <link type="designs" ref="story/AnswerCustomers#aq2uc"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/AnswerCustomers#aq2uc" pin="fd1e8807"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
         </element>
         <element id="esqzs" kind="form" label="Send to the customer">
             <interaction>one of the known addresses of the customer or its people, and a note</interaction>
             <response>only the customer's copy can be sent; it is kept with the files of the case</response>
-            <link type="designs" ref="story/AnswerCustomers#aq2uc"/>
+            <link type="designs" ref="story/AnswerCustomers#aq2uc" pin="fd1e8807"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/CaseSummary.xml#SendCaseSummaryForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/CaseSummary.xml#sendSummary:post"/>
         </element>

@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sjuip" title="Admin Home">
         <element id="eyswm" kind="link" label="Health, Monitoring, Users, Settings, Agents, System, Tools">
             <shows>the areas the user may open</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
         </element>
         <element id="e4eo6" kind="table" label="Needs attention">
             <shows>what fails or gives a warning, the worst first, and what could not be checked; failed jobs,
@@ -30,14 +30,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>on to where it is put right, if the user may open that</interaction>
             <response>only for those who may read the state of the instance; others are told why they see
                 nothing</response>
-            <link type="designs" ref="tools:story/KeepOperating#aavvn"/>
-            <link type="designs" ref="tools:story/KeepOperating#a4cik"/>
+            <link type="designs" ref="tools:story/KeepOperating#aavvn" pin="fe848b9a"/>
+            <link type="designs" ref="tools:story/KeepOperating#a4cik" pin="6abac0e0"/>
             <link type="target" ref="outline/AdminOperations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Home.xml#Attention"/>
         </element>
         <element id="e38ld" kind="table" label="Setup checks">
             <shows>what is still missing before people can work with the suite</shows>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Home.xml#SetupChecks"/>
         </element>
     </section>

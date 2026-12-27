@@ -36,9 +36,9 @@ along with this software (see the LICENSE.md file). If not, see
                 customer service, who hear of it; with open work under it or in its way a task is not completed, and
                 that work is named to who may open it; its duplicates are completed after it, but one that repeats,
                 that has open work of its own or that the user may not change, which is named with the reason</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6" pin="e51fbaa4"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1" pin="c01d943f"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changeStatus:post"/>
         </element>
         <element id="e5grc" kind="form" label="Edit, Add to Today, Move to project">
@@ -46,9 +46,9 @@ along with this software (see the LICENSE.md file). If not, see
                 in this stage as text with the reason, and what it asks for marked</shows>
             <interaction>several fields changed and saved together, put on today's list, or taken to another project with
                 its parts</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa" pin="b5ba2926"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk" pin="b029ea3b"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9" pin="866b9e4f"/>
             <response>an edit is saved whole or not at all; a field that someone else changed since it was opened is
                 named, with who changed it, and what was typed is kept; those who follow the task, do it or reported it are told of each save by
                 someone else, once, and only of what they may see</response>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="echrq" kind="form" label="Repeat">
             <interaction>how often, until when, and whether it counts from the day it was due or done</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a6npx"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a6npx" pin="78855106"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setRepeat:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRepeat"/>
         </element>
@@ -66,8 +66,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a copy has the sub-items, files, people on the project and link to the original that are asked for, never the notes, time or
                 history, stays internal when the original is, and no one on the original is told; a deleted task takes its links and labels along; time logged on it goes to another item of the project;
                 one with parts, requests, a branch or a timer running on it is not deleted</response>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
-            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw" pin="3d668a85"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addToToday:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveToProject:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Copy.xml#copyItem:post"/>
@@ -84,9 +84,9 @@ along with this software (see the LICENSE.md file). If not, see
                 ones only when asked for, which is remembered; in People, the checklist it is a step of, and the exit
                 interview if that is the step</shows>
             <interaction>a field, or the title, changed in its place; a label put on or taken off</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#akoze"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#akoze" pin="1e71aa4d"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveField:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#fieldValue:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addLabel:post"/>
@@ -96,8 +96,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>who made it, does it, watches it, or has another part in it, in a group each</shows>
             <interaction>someone put on it in a role, or as a follower if they may open it, or taken off; taken by oneself;
                 watched or no longer; what a follower is told of chosen</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
-            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa" pin="b5ba2926"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw" pin="3d668a85"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changePerson:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#watch:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unwatch:post"/>
@@ -107,12 +107,12 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="esqts" kind="table" label="Requirements">
             <shows>what the work must meet, such as a standard, and whether it does</shows>
             <interaction>a requirement added or linked, or taken off</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6" pin="e51fbaa4"/>
         </element>
         <element id="e5f62" kind="label" label="Public conversation">
             <shows>if the work item is an issue of a public repository, what is read and written there, apart from
                 the conversation of the team</shows>
-            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw"/>
+            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw" pin="90757a4c"/>
         </element>
     </section>
     <section id="sgzip" title="Time and talk">
@@ -121,8 +121,8 @@ along with this software (see the LICENSE.md file). If not, see
                 managers of the project everyone's with its amounts</shows>
             <interaction>a timer started and stopped, or hours given with what was done</interaction>
             <response>a timer that runs on another task stops</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf" pin="6d092aa9"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe" pin="fae302a6"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#startTimer:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#stopTimer:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail/AllTime.xml#ItemTime"/>
@@ -132,8 +132,8 @@ along with this software (see the LICENSE.md file). If not, see
                 people, labels and links too, and the change of its description line by line; what is linked to it and
                 the reader may not see is not named; a private note, to its author and those who may read private
                 notes, and no sign of it to others</shows>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addFile:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemAddFile"/>

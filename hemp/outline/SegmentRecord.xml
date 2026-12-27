@@ -21,25 +21,25 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s6iyl" title="Segments">
         <element id="ejczn" kind="table" label="Segments">
             <interaction>a new one started, on its own or inside another</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp" pin="a726df7a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/Segments.xml#SegmentList"/>
         </element>
     </section>
     <section id="s67nh" title="Segment">
         <element id="ecneq" kind="form" label="Edit, Archive">
             <response>one that holds other segments in use cannot be archived</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp" pin="a726df7a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#EditSegment"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#ArchiveSegment"/>
         </element>
         <element id="e88iz" kind="form" label="Duplicate">
-            <link type="designs" ref="story/PlanMarketing#am0qr"/>
+            <link type="designs" ref="story/PlanMarketing#am0qr" pin="4bc728fa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#DuplicateSegment"/>
         </element>
         <element id="empbr" kind="table" label="Classifications, Places, Figures">
             <interaction>kinds of people, places, and figures with a lowest and highest value</interaction>
             <response>one of the kinds and one of the places is enough, the figures must all fit</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp" pin="a726df7a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#AddClassification"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#Classifications"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#RemoveClassification"/>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>conditions on what people did, all or any of which must hold</interaction>
             <response>conditions on deals or purchases only by who may read those; what is not known of a person
                 never fits</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp" pin="a726df7a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#AddCondition"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#FilterMatchForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#Conditions"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="er4yq" kind="table" label="People added or left out">
             <interaction>single people taken in or left out whatever the rules say</interaction>
             <response>who is left out stays out, even if taken in elsewhere</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp" pin="a726df7a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#AddSegmentMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#SegmentMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#EndSegmentMember"/>
@@ -73,8 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>who belongs to it at a time, and by which rule; no count if it asks for something the user may
                 not read</shows>
             <response>to belong to a segment is not consent: who may be written to is seen in the preview</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
-            <link type="designs" ref="story/PlanMarketing#akkqh"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp" pin="a726df7a"/>
+            <link type="designs" ref="story/PlanMarketing#akkqh" pin="ac3a9913"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#EvaluationOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#Evaluation"/>
         </element>

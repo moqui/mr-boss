@@ -28,42 +28,42 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ees9e" kind="table" label="Health">
             <shows>the checks of all apps, for the whole instance or for one organization the user administers</shows>
             <interaction>on to where it is put right; or, by who may, fresh data asked for with a reason</interaction>
-            <link type="designs" ref="tools:story/KeepOperating#a4cik"/>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="tools:story/KeepOperating#a4cik" pin="6abac0e0"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="target" ref="tools:outline/SystemHome"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Health.xml#ReadinessFind"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Operations/Health.xml#requestRefresh:post"/>
         </element>
         <element id="e639w" kind="button" label="Run extended checks">
             <shows>the checks that take longer</shows>
-            <link type="designs" ref="tools:story/KeepOperating#a4cik"/>
+            <link type="designs" ref="tools:story/KeepOperating#a4cik" pin="6abac0e0"/>
         </element>
         <element id="el1p2" kind="link" label="Jobs, Job runs">
             <shows>also the jobs that belong to an app, such as making maintenance work that is due</shows>
             <response>changed only by those who look after operations, and as far as the owner of the job
                 allows</response>
-            <link type="designs" ref="tools:story/KeepOperating#ajy1y"/>
-            <link type="designs" ref="tools:story/KeepOperating#ag5sw"/>
-            <link type="designs" ref="tools:story/KeepOperating#alela"/>
+            <link type="designs" ref="tools:story/KeepOperating#ajy1y" pin="874c7c67"/>
+            <link type="designs" ref="tools:story/KeepOperating#ag5sw" pin="5e972923"/>
+            <link type="designs" ref="tools:story/KeepOperating#alela" pin="23e33327"/>
             <link type="target" ref="tools:outline/JobsAndTopics"/>
         </element>
         <element id="ebddb" kind="link" label="Notification topics">
             <response>how a topic reaches people by default is changed by those who look after settings, who is
                 subscribed by those who look after operations</response>
-            <link type="designs" ref="tools:story/KeepOperating#a7yty"/>
+            <link type="designs" ref="tools:story/KeepOperating#a7yty" pin="b9b64e7c"/>
             <link type="target" ref="tools:outline/JobsAndTopics"/>
         </element>
         <element id="eetol" kind="table" label="Monitoring">
             <shows>the monitoring tools the user may open, what reports to them, and incidents that are open; a role
                 in Admin alone opens none of them</shows>
-            <link type="designs" ref="tools:story/WatchServers#a965w"/>
+            <link type="designs" ref="tools:story/WatchServers#a965w" pin="d36329f3"/>
             <link type="target" ref="tools:outline/MonitorOverview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Monitoring.xml#MonitoringDestinations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Monitoring.xml#TelemetrySources"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Monitoring.xml#OpenIncidents"/>
         </element>
         <element id="evxaq" kind="link" label="Support summary">
-            <link type="designs" ref="tools:story/KeepOperating#auj8z"/>
+            <link type="designs" ref="tools:story/KeepOperating#auj8z" pin="186b085f"/>
             <link type="target" ref="tools:outline/SystemHome"/>
         </element>
     </section>

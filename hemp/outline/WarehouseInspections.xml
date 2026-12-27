@@ -26,35 +26,35 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the open ones with product, source, sample, inspector and due day; as a list, a board or a
                 calendar</shows>
             <interaction>narrowed to those assigned to the user; closed ones shown on request</interaction>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ayetb"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin" pin="f8ade239"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ayetb" pin="5bcca0e6"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inspection/Inspections.xml#InspectionList"/>
         </element>
         <element id="eusqv" kind="form" label="Assign">
             <interaction>several marked and given to one inspector; or a card moved on the board</interaction>
             <response>moving a card only assigns; a result is never given that way</response>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj" pin="367ace33"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inspection/Inspections.xml#ReassignInspections"/>
         </element>
         <element id="e6gi6" kind="link" label="Inspection">
-            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#aksxb"/>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#arrgx"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin" pin="f8ade239"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#aksxb" pin="00ecbf2e"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#arrgx" pin="15ace15d"/>
             <link type="target" ref="outline/InspectionRecord"/>
         </element>
         <element id="eaylk" kind="link" label="Inspection templates">
-            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp" pin="57a817d9"/>
             <link type="target" ref="outline/InspectionTemplates"/>
         </element>
         <element id="e36bs" kind="button" label="Print a template">
             <shows>the characteristics and limits as they were on a day</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inspection/TemplatePrint.xml#PrintItems"/>
         </element>
         <element id="er8k4" kind="button" label="Print certificate">
             <shows>what was checked, each reading, the result and what became of the stock</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/InspectionCertificate.xml#CertificateItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/InspectionCertificate.xml#CertificateReadings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/InspectionCertificate.xml#CertificateDispositions"/>

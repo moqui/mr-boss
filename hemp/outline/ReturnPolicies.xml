@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
                 in return for what; where the goods go, the fee, whether customers can ask on the site, and whether a
                 credit is given before the goods are back</interaction>
             <response>a return is checked again by the policy of the day it is authorized, and keeps that one</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#auupc"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#auupc" pin="b457ee11"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#NewReturnPolicyForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnPolicyEditForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#savePolicy:post"/>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etzj1" kind="table" label="Return reasons">
             <interaction>what customers call a reason, whether they may choose it, and whether it needs evidence or
                 an inspection</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpService#auupc"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#auupc" pin="b457ee11"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnReasonRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#SaveReturnReasonForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#saveReason:post"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e8krh" kind="form" label="Policy preview">
             <shows>for each of its lines which policy holds, what could be returned and until when</shows>
             <interaction>an order</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpService#auupc"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#auupc" pin="b457ee11"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnPolicyPreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnPolicyPreviewLines"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#previewPolicy:get"/>

@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="si4ji" title="Who">
         <element id="endwh" kind="table" label="Accepted offers to hire from">
             <interaction>Start from the offer, which fills in the person and the terms</interaction>
-            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57" pin="b4207829"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#AcceptedOfferRows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#startFromOffer:post"/>
         </element>
@@ -32,13 +32,13 @@ along with this software (see the LICENSE.md file). If not, see
                 person with work email and phone</interaction>
             <response>when someone known may be the same person, that has to be answered before a new person is
                 made</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14" pin="4ec8c920"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#HireIdentity"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#saveIdentity:post"/>
         </element>
         <element id="e3jfd" kind="button" label="Resumed, Discard it">
             <shows>since when the hire was left unfinished</shows>
-            <link type="designs" ref="story/HelpYourself#ah7c4"/>
+            <link type="designs" ref="story/HelpYourself#ah7c4" pin="8ac031e6"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee.xml#discardDraft:post"/>
         </element>
     </section>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>vacant positions first</shows>
             <interaction>first day and, if there is one, last day; department, position, manager and work
                 location</interaction>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14" pin="4ec8c920"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/EmploymentTerms.xml#HireTerms"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/EmploymentTerms.xml#saveTerms:post"/>
         </element>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e8wkw" kind="table" label="Hire">
             <shows>the terms in words, other dealings the person has with the employer, and what stands in the way
                 or should be known</shows>
-            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="designs" ref="story/HelpYourself#ani52" pin="9bc4355f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#HireReview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#HireRelationships"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#HireFindings"/>
@@ -66,9 +66,9 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the employment is recorded and its checklist started; the administrator gives the account; the
                 pay approved with an offer becomes the first salary, otherwise payroll records the pay. An offer can be
                 hired from once</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57" pin="b4207829"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14" pin="4ec8c920"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt" pin="7842643f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#ConfirmHireForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#hireEmployee:post"/>
         </element>

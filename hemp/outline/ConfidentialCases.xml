@@ -23,13 +23,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ex8o1" kind="form" label="Raise a concern">
             <interaction>what it is about, what happened and when, and how to be contacted</interaction>
             <response>it goes to the employer's case handlers alone; files are added on the case</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr" pin="21298756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/Grievances.xml#SubmitCase"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/Grievances.xml#fileCase:post"/>
         </element>
         <element id="edyrx" kind="table" label="Grievances">
             <shows>the cases the user filed or handles, open or closed, with who handles each</shows>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr" pin="21298756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/Grievances.xml#FindCases"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/Grievances.xml#CaseList"/>
         </element>
@@ -39,22 +39,22 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a handler takes it up and settles it with its outcome, closes it and says why, or takes it
                 up again; who filed it takes it back</interaction>
             <response>the outcome is read by the people of the case</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ay8t0"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr" pin="21298756"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ay8t0" pin="f2de52b1"/>
         </element>
         <element id="ei824" kind="form" label="Add a handler, Remove a handler">
             <response>a new handler reads the whole case; one handler always stays</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr" pin="21298756"/>
         </element>
         <element id="en8s7" kind="form" label="Ask for work">
             <interaction>a task for someone else, named so that it says nothing of the case</interaction>
             <response>they see the task alone, never the case</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca" pin="7c5199d0"/>
         </element>
         <element id="ewav3" kind="link" label="Conversation, Files">
             <shows>read by the people of the case only</shows>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
     </section>

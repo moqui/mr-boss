@@ -27,9 +27,9 @@ along with this software (see the LICENSE.md file). If not, see
                 how the customer agreed to it, and the reason</interaction>
             <response>it waits for a decision. In Customer Service it can be corrected until it is made, and an
                 approval given before then no longer counts; in Sales it is withdrawn and proposed anew</response>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#a476p"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#ageeo"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51" pin="284d6196"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a476p" pin="fa49df98"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#ageeo" pin="1fb1016c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeProposal"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeProposalEdit"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#saveChange:post"/>
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each line before and after, with what of it is reserved, picked, packed, shipped and billed
                 already; the new total and what becomes of tax, freight and the customer's credit; and what would keep
                 the change from being made</shows>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51" pin="284d6196"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeImpact"/>
         </element>
     </section>
@@ -52,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
                 the seller's rules for sales orders by who decides those, never by who wrote it</interaction>
             <response>an approval holds for some days, by the organization's rule; a refusal ends the
                 proposal</response>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5" pin="2da040e1"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeDecision"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeDecisions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeRules"/>
@@ -63,22 +63,22 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>by who may make order changes, while the approval holds</interaction>
             <response>the order is checked once more as it is now; if something was picked, packed or shipped since,
                 the order stays as it was and the page says why</response>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51" pin="284d6196"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p" pin="8a6a2b5a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ApplyChange"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#applyChange:post"/>
         </element>
         <element id="ewyy2" kind="form" label="Withdraw">
             <interaction>by who proposed it or who may approve it, with a reason</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51" pin="284d6196"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeWithdraw"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#withdrawChange:post"/>
         </element>
         <element id="ewxoa" kind="form" label="Send confirmation">
             <shows>the change as it was made, as a document kept with the order</shows>
             <interaction>who gets it, from which address, and a message</interaction>
-            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5" pin="ea310ad0"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeConfirmation"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#sendChangeConfirmation:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#appliedFile:get"/>

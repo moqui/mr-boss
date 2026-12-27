@@ -20,40 +20,40 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="edawm" kind="form" label="New reminder run">
             <interaction>the day as of which invoices are overdue</interaction>
             <response>nothing is sent yet</response>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1" pin="87449458"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#NewDunningRunForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#previewDunning:post"/>
         </element>
         <element id="eirgk" kind="table" label="Run">
             <shows>for each customer the level of the reminder, the invoices, the amount and the recipients; later
                 whether it was sent, or why not</shows>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1" pin="87449458"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#DunningNotices"/>
         </element>
         <element id="ebu9p" kind="table" label="Left out">
             <shows>overdue invoices nobody is reminded of in this run, with the reason</shows>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aykx8"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1" pin="87449458"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aykx8" pin="19f4e46d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#DunningLeftOutList"/>
         </element>
         <element id="e7d7m" kind="button" label="Send reminders">
             <response>one that fails keeps its reason; sending again sends only what has not gone out</response>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
-            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1" pin="87449458"/>
+            <link type="designs" ref="story/KeepAccounts#akgod" pin="32a0e983"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#SendDunningForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#sendDunning:post"/>
         </element>
         <element id="e82zk" kind="form" label="Settle">
             <interaction>for a reminder of which it is not known whether it went out: sent or failed, and how that
                 was found out</interaction>
-            <link type="designs" ref="story/KeepAccounts#aplbo"/>
+            <link type="designs" ref="story/KeepAccounts#aplbo" pin="904ee397"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#resolveNotice:post"/>
         </element>
         <element id="e0k5c" kind="table" label="Reminder runs">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1" pin="87449458"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#DunningRunList"/>
         </element>
     </section>

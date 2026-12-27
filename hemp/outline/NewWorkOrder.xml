@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ey3jp" kind="form" label="What to make, where and for what demand">
             <interaction>product, quantity, plant or line, start and due day, and the sales order or requirement it
                 is for</interaction>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey" pin="0916e038"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#Identity"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#toStep:post"/>
         </element>
@@ -30,25 +30,25 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>its routing, and what is wrong with the method; with no released method there is no work
                 order</shows>
             <interaction>one of the released methods of the product, as of a day</interaction>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey" pin="0916e038"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#Method"/>
         </element>
         <element id="enimt" kind="table" label="Review">
             <shows>each component with what is needed, free and short, and how many can be made with what is
                 there</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey" pin="0916e038"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97" pin="26a2c63d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#Requirements"/>
         </element>
         <element id="e5f2f" kind="button" label="Create draft">
             <response>the draft is made also when something is short; its release waits</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey" pin="0916e038"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#createDraft:post"/>
         </element>
         <element id="eer8a" kind="form" label="New work order">
             <interaction>only product, quantity, plant or line and due day; the product's main method is
                 used</interaction>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey" pin="0916e038"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/QuickCreate.xml#QuickDraft"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/QuickCreate.xml#createDraft:post"/>
         </element>

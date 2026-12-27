@@ -19,12 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/SprintReport.xml"/>
     <section id="s3yis" title="Sprint">
         <element id="edngr" kind="label" label="Committed, Completed, Remaining, Days left">
-            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
         </element>
         <element id="egc2d" kind="table" label="Items">
             <interaction>a card dragged to its next state</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
-            <link type="designs" ref="story/FollowProjects#ah06k"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6" pin="e51fbaa4"/>
+            <link type="designs" ref="story/FollowProjects#ah06k" pin="676da658"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#SprintItems"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#moveCard:post"/>
@@ -33,12 +33,12 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eskpb" kind="table" label="Burndown, Scope changes">
             <shows>what is left day by day against an even pace, and what was added or taken out since the start, by
                 whom</shows>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#BurndownDays"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#ScopeChanges"/>
         </element>
         <element id="ehg6m" kind="form" label="Start sprint, Complete sprint, Edit">
-            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7" pin="5ca181cd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#StartSprint"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#CompleteSprint"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#SprintForm"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#saveSprint:post"/>
         </element>
         <element id="embd3" kind="link" label="Print">
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
         </element>
     </section>
 </screen-outline>

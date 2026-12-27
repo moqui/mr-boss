@@ -22,15 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a table or contact cards of at most 1000 people, the list, and what shows that they agreed:
                 for all of them, or in columns of the file</interaction>
             <response>the file is read and checked; nobody is added yet</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp"/>
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp" pin="71f8af25"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ImportFile"/>
         </element>
         <element id="ey8c1" kind="table" label="Preview">
             <shows>which column was read as what, and for each row whether it is accepted, is there already or is
                 refused, with the reason</shows>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp"/>
-            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp" pin="71f8af25"/>
+            <link type="designs" ref="story/BringInRecords#a825n" pin="ff069628"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ImportMapping"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ImportRows"/>
         </element>
@@ -39,20 +39,20 @@ along with this software (see the LICENSE.md file). If not, see
                 asks them, a part at a time after the import; else they get nothing until someone who may edit consent
                 accepts what was recorded about them, here for all or later for each. Who left the list before or is
                 blocked is not brought back and not asked</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp"/>
-            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp" pin="71f8af25"/>
+            <link type="designs" ref="story/BringInRecords#aczdm" pin="a6ee0517"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ApplyImport"/>
         </element>
         <element id="es8z9" kind="form" label="Retry failed rows">
-            <link type="designs" ref="story/BringInRecords#aay5z"/>
+            <link type="designs" ref="story/BringInRecords#aay5z" pin="89af3037"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#RetryImport"/>
         </element>
         <element id="ecqou" kind="link" label="Download errors">
             <shows>the refused rows with their reasons, as a file to put right</shows>
-            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h" pin="7d2e8c38"/>
         </element>
         <element id="egbcj" kind="table" label="Recent imports">
-            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="designs" ref="story/BringInRecords#awzi6" pin="51719a96"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#RecentImports"/>
         </element>
     </section>

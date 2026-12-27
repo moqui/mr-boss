@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website/Navigation.xml"/>
     <section id="su0qu" title="Navigation">
         <element id="e1bbz" kind="table" label="Menus">
-            <link type="designs" ref="mr-mantle:story/PublishSite#ahhvc"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ahhvc" pin="98b3793c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#NavigationSite"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#NewMenuForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#RenameMenuForm"/>
@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e2zvs" kind="table" label="Items">
             <shows>whether each can be shown, checked anew when the menu is published</shows>
             <interaction>a category, a product, a page or an address, under each other up to three levels</interaction>
-            <link type="designs" ref="mr-mantle:story/PublishSite#ahhvc"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ahhvc" pin="98b3793c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#MenuItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#AddItemForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveItem:post"/>
@@ -38,14 +38,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="es4du" kind="form" label="Publish, Withdraw">
             <interaction>now or from a date, with the reason</interaction>
             <response>visitors see the earlier menu until then; only a publisher can</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc" pin="207e4bcf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#PublishMenuForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#PublishMenuItems"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#publishNavigation:post"/>
         </element>
         <element id="euhye" kind="table" label="Redirects">
             <interaction>the old address, where it leads, whether for good or for a time, and until when</interaction>
-            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8" pin="ea7f5ea1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#Redirects"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#AddRedirectForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveRedirect:post"/>

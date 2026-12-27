@@ -20,29 +20,29 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s6u9b" title="Sending profiles">
         <element id="ehsib" kind="table" label="Profiles">
             <shows>each profile with its sender, purpose, limits and whether it is ready</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8"/>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8" pin="3f2d8b8a"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SendingProfiles.xml#Profiles"/>
         </element>
         <element id="exdil" kind="form" label="New profile">
             <interaction>an approved relay, the sender and where answers go, the most messages an hour, the hours
                 nothing is sent, and whether opens and clicks are counted</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8"/>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8" pin="3f2d8b8a"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SendingProfiles.xml#SendingProfile"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#storeProfile:post"/>
         </element>
         <element id="ega58" kind="form" label="New text message profile">
             <interaction>one of the organization's numbers, its limits and what a message costs</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8"/>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8" pin="3f2d8b8a"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SendingProfiles.xml#SmsSendingProfile"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#storeSmsProfile:post"/>
         </element>
         <element id="ern68" kind="table" label="Readiness">
             <shows>each thing that is checked, what was found and where it is put right</shows>
             <response>while something blocks it, nothing goes out from the profile</response>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SendingProfiles.xml#SenderReadiness"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#checkProfile:post"/>
         </element>

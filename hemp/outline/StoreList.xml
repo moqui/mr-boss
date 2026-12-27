@@ -20,8 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sld30" title="Stores">
         <element id="esz6f" kind="table" label="Stores">
             <shows>each store with its organization, sales channel, language, currency and the sites it sells on</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/TendStores#a0kcb"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/TendStores#a0kcb" pin="5e84778e"/>
             <link type="target" ref="outline/StoreRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/Stores.xml#StoreFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/Stores.xml#StoreList"/>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>name, organization, sales channel, currency, language and warehouse</interaction>
             <response>the store opens with a list of what it still needs; it has no site, no payment and no delivery
                 yet. Only a store manager can, and not one who works in certain stores only</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#assg5" pin="3d06bcdd"/>
             <link type="target" ref="outline/StoreRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/Stores.xml#NewStoreForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/Stores.xml#createStore:post"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sz8iy" title="Store groups">
         <element id="ep3fq" kind="table" label="Store groups">
             <response>a group is for finding and reporting; its stores share no settings</response>
-            <link type="designs" ref="story/TendStores#a0kcb"/>
+            <link type="designs" ref="story/TendStores#a0kcb" pin="5e84778e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#GroupList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#NewStoreGroupForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#GroupEdit"/>
@@ -47,8 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="egaem" kind="table" label="Stores and people of a group">
             <interaction>a store or a member of staff added from a date, or ended</interaction>
-            <link type="designs" ref="story/TendStores#a0kcb"/>
-            <link type="designs" ref="mr-mantle:story/RunStore#a3jtf"/>
+            <link type="designs" ref="story/TendStores#a0kcb" pin="5e84778e"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a3jtf" pin="e3289f90"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#Members"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#AddGroupStoreForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#Parties"/>

@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ewwj7" kind="table" label="Review cycles">
             <shows>how many reviews are done</shows>
             <interaction>the period, who is reviewed, the template and until when each part is due</interaction>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q" pin="2cead273"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#FindCycles"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#CycleList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#NewCycle"/>
@@ -32,14 +32,14 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>who will be reviewed by whom, and who is left out because they have no manager</shows>
             <response>each review begins, and the employee and the reviewer are told; those left out can be added by
                 starting it again</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q"/>
-            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q" pin="2cead273"/>
+            <link type="designs" ref="story/HelpYourself#ani52" pin="9bc4355f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#ParticipantList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewCycles.xml#startCycle:post"/>
         </element>
         <element id="e7yyo" kind="form" label="Close">
             <response>reviews still open have to be left out with a reason first</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q" pin="2cead273"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#CloseCycle"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewCycles.xml#storeCycle:post"/>
         </element>
@@ -47,15 +47,15 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>whether there is a self assessment, feedback and an approval, whether the employee reads
                 the feedback, and the form for each</interaction>
             <response>a template in use is not changed; it is ended and another one made</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q"/>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q" pin="2cead273"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#TemplateList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#NewTemplate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#ChangeTemplate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewCycles.xml#storeTemplate:post"/>
         </element>
         <element id="eeysm" kind="link" label="Review forms">
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="target" ref="outline/SurveyForms"/>
         </element>
     </section>

@@ -20,8 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5rtt" kind="form" label="Email preferences">
             <shows>the lists the address is on</shows>
             <interaction>those to stay on</interaction>
-            <link type="designs" ref="story/OpenByLink#a2z1h"/>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aspzt"/>
+            <link type="designs" ref="story/OpenByLink#a2z1h" pin="4b572a7f"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aspzt" pin="62441957"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Unsubscribe.xml#state:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Unsubscribe.xml#preferences:post"/>
         </element>
@@ -29,14 +29,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>from this list or from all marketing mail, with a reason if they like; or by the button of
                 their mail program</interaction>
             <response>no more of it is sent; a list that asks for it sends a mail to confirm first</response>
-            <link type="designs" ref="story/OpenByLink#a2z1h"/>
-            <link type="designs" ref="mr-mantle:story/KeepLists#addnu"/>
+            <link type="designs" ref="story/OpenByLink#a2z1h" pin="4b572a7f"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#addnu" pin="ce5897fa"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Unsubscribe.xml#unsubscribe:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Unsubscribe.xml#oneClick:post"/>
         </element>
         <element id="eaygn" kind="button" label="Resubscribe">
             <response>they are on the list again, if they left by mistake</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aboxp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aboxp" pin="3ccfbf7b"/>
         </element>
     </section>
 </screen-outline>

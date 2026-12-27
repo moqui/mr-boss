@@ -21,30 +21,30 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sxell" title="Create picklists">
         <element id="ewa5k" kind="table" label="Short of stock">
             <shows>the approved orders with less in stock than was ordered, by product</shows>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn" pin="ab546793"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#ShortOfStockList"/>
         </element>
         <element id="e23r1" kind="form" label="1. Choose the orders">
             <interaction>orders named, or all approved ones of the facility, or those of one carrier; how many
                 orders a picklist takes; only those reserved at pick locations, if wanted</interaction>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn" pin="ab546793"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#LoadSelection"/>
         </element>
         <element id="evk28" kind="table" label="2. Preview">
             <shows>each picklist with its orders and their bins</shows>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn" pin="ab546793"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#PreviewGroups"/>
         </element>
         <element id="enrb8" kind="table" label="Excluded">
             <shows>the orders that cannot go out now, and why: on hold, not approved, on a picklist already, nothing
                 left to ship, or not reserved at a pick location</shows>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn" pin="ab546793"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#PreviewExcluded"/>
         </element>
         <element id="eyqe5" kind="form" label="3. Create">
             <interaction>a picker</interaction>
             <response>a shipment is made for each order, on its picklist</response>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn" pin="ab546793"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#LoadCreate"/>
         </element>
     </section>

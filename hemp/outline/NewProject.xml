@@ -28,8 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
                 to</interaction>
             <response>a template brings its work items, members and settings; Create now leaves out the other
                 steps</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
-            <link type="designs" ref="story/FollowProjects#a23ou"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm" pin="df15e9d9"/>
+            <link type="designs" ref="story/FollowProjects#a23ou" pin="c87a27ad"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Start.xml#ProjectStart"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Start.xml#ProjectStartDone"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Start.xml#createProject:post"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>people with their role, and for how many hours a week</interaction>
             <response>the hours are a request that someone else approves, unless a rule of the organization lets
                 them decide on their own requests</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g" pin="0f6b2cc5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#AddMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#NewProjectMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#NewProjectAllocations"/>
@@ -48,15 +48,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ekeus" kind="form" label="Modules">
             <interaction>which parts of Projects it uses, estimates in hours or points, the steps of its work, a
                 repository and where its documentation is kept</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm" pin="df15e9d9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Modules.xml#ProjectModulesStep"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Modules.xml#saveModules:post"/>
         </element>
         <element id="epusu" kind="form" label="Money">
             <interaction>how it is billed, the budget in hours and money, the sales order it fulfills and rates of
                 its own</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm" pin="df15e9d9"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc" pin="cbfd185c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#ProjectMoneyStep"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#NewProjectLinkOrderLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#NewProjectOrderLines"/>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e7dcp" kind="table" label="Review">
             <shows>everything chosen, each with the way back to change it</shows>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm" pin="df15e9d9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Review.xml#ProjectReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Review.xml#finish:post"/>
         </element>

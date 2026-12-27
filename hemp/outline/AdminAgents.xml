@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="exd65" kind="table" label="Agents">
             <shows>agents, models, tools and usage, each with its state</shows>
             <response>a link opens only for who may administer agents, a right that no role of Admin brings</response>
-            <link type="designs" ref="tools:story/FollowAgents#a7cgo"/>
+            <link type="designs" ref="tools:story/FollowAgents#a7cgo" pin="65432d5d"/>
             <link type="target" ref="tools:outline/AgentOverview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Agents/AgentsHome.xml#AgentAdminLinks"/>
         </element>

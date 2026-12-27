@@ -22,33 +22,33 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="service/ironstone/accounting/Returns.js"/>
     <section id="s2ba0" title="Orders, shipments and returns in Accounting">
         <element id="eym1e" kind="link" label="Order">
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/OrderRecord"/>
         </element>
         <element id="e73w3" kind="table" label="Shipment">
             <shows>what was shipped, accepted and rejected, for which order, and where it is billed</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/ShipmentRecord"/>
         </element>
         <element id="e146w" kind="button" label="Bill accepted receipts">
             <response>the bill has only what was accepted; charges and services come with the supplier's own
                 bill</response>
-            <link type="designs" ref="mr-mantle:story/PayBills#aidhj"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aidhj" pin="7897f755"/>
         </element>
         <element id="e2alu" kind="table" label="Return">
             <shows>for each item what was authorized, received, accepted and settled and what is still to be
                 settled, and the credits and refunds made for it</shows>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh" pin="251c8911"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/ReturnRecord"/>
         </element>
         <element id="ebt48" kind="form" label="Settle">
             <shows>what will be credited, refunded or replaced</shows>
             <interaction>confirmed; or, by who may do that, a credit given with a reason for products that were not
                 received, which is recorded with the user's name and makes no stock</interaction>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh"/>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh" pin="251c8911"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
         </element>
     </section>
 </screen-outline>

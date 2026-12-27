@@ -22,34 +22,34 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Compose.xml"/>
     <section id="s6vmd" title="Comms in BOSS">
         <element id="ev0ws" kind="link" label="Home, Inbox, Chat, Calls, Boards">
-            <link type="designs" ref="basic-comms:story/Communicate#a2mb3"/>
-            <link type="designs" ref="basic-comms:story/Communicate#azgrh"/>
-            <link type="designs" ref="basic-comms:story/Communicate#ab9ug"/>
+            <link type="designs" ref="basic-comms:story/Communicate#a2mb3" pin="e745772e"/>
+            <link type="designs" ref="basic-comms:story/Communicate#azgrh" pin="c9f936b2"/>
+            <link type="designs" ref="basic-comms:story/Communicate#ab9ug" pin="e162b57a"/>
             <link type="target" ref="basic-comms:outline/CommsHome"/>
         </element>
         <element id="ektzt" kind="table" label="Follow-ups due">
             <shows>the calls and emails the user planned for this week, on whatever record</shows>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb" pin="38e7327e"/>
             <link type="target" ref="outline/OwnTasks"/>
             <link type="implements" artifact="form:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Home.xml#FollowUps"/>
         </element>
         <element id="en1lo" kind="table" label="Upcoming meetings">
             <shows>the meetings of today and the next two days</shows>
             <interaction>joined, if the meeting is a call</interaction>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8" pin="10271869"/>
             <link type="target" ref="outline/CalendarView"/>
             <link type="implements" artifact="form:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Home.xml#Meetings"/>
         </element>
         <element id="eiva6" kind="button" label="Attach from Files">
             <shows>the folders of records under the names of the records</shows>
-            <link type="designs" ref="basic-comms:story/HandleMail#a3qbw"/>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="basic-comms:story/HandleMail#a3qbw" pin="32fc6a61"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="target" ref="basic-comms:outline/Compose"/>
         </element>
         <element id="eolay" kind="link" label="Calls, Reading and keys">
-            <link type="designs" ref="story/KeepOwnOffice#aihw5"/>
+            <link type="designs" ref="story/KeepOwnOffice#aihw5" pin="385f2328"/>
             <link type="target" ref="outline/Preferences"/>
         </element>
     </section>

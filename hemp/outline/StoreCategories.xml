@@ -20,8 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="stjb9" title="Store categories">
         <element id="exus4" kind="table" label="Categories">
             <shows>the categories under each other, with how many products each has</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3" pin="e0d57621"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv" pin="9d773866"/>
             <link type="target" ref="outline/CategoryRecord"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategories.xml#tree:get"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#StoreChoice"/>
@@ -31,22 +31,22 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>if other stores show it too, which ones the move reaches, to be confirmed</shows>
             <interaction>a category dragged under another or to another place among its neighbors</interaction>
             <response>it counts at once; it is refused if one of those stores is not one the user works in</response>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv"/>
-            <link type="designs" ref="story/TendStores#apwqj"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv" pin="9d773866"/>
+            <link type="designs" ref="story/TendStores#apwqj" pin="d521be91"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategories.xml#move:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#moveCategory:post"/>
         </element>
         <element id="euy8i" kind="form" label="Give a category a store role">
             <interaction>the category the store's menu starts from, or one for another use, from a date</interaction>
-            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3" pin="e0d57621"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#StoreRoots"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#AddStoreRoleForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#storeRole:post"/>
         </element>
         <element id="edpxl" kind="table" label="Products">
             <interaction>products added, put in another order, or taken out</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv"/>
-            <link type="designs" ref="story/TendStores#apwqj"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv" pin="9d773866"/>
+            <link type="designs" ref="story/TendStores#apwqj" pin="d521be91"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#CategoryProducts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#AddMembersForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#storeMembers:post"/>

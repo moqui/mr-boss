@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each with the room or equipment, when, who asks and what for if the user may know that, the
                 bookings it clashes with, and how long it has waited</shows>
             <interaction>narrowed by name, state and time; taken out as a file</interaction>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BookingFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BookingRows"/>
         </element>
@@ -32,19 +32,19 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only by someone named as an approver of that room or equipment. If the meeting has moved
                 since, it is shown again; if it clashes with a booked one, the approval is refused. Who asked is
                 told</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BookingDecision"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#decideBooking:post"/>
         </element>
         <element id="ez2d9" kind="form" label="Decide several">
             <interaction>several marked and decided alike</interaction>
             <response>each by itself; one that could not be decided is named</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BulkBookingDecision"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#decideBookings:post"/>
         </element>
         <element id="ee4at" kind="link" label="Resource calendar">
-            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j" pin="dbd8ecd5"/>
             <link type="target" ref="outline/ResourceCalendar"/>
         </element>
     </section>

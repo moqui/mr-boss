@@ -19,21 +19,21 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="se8kq" title="Merge lists">
         <element id="ejucd" kind="form" label="Lists to merge">
             <interaction>the lists to take from and the one to keep, of one organization and one channel</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp" pin="ecd5eabe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceMerge.xml#MergeSelection"/>
         </element>
         <element id="e6zfe" kind="table" label="What would happen">
             <shows>for each person whether they are carried over, wait unconfirmed or stay out</shows>
             <response>consent goes along only if it is on record and was given for the same purpose; who left stays
                 out, and on a list where each person confirms everyone else waits and is asked</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp" pin="ecd5eabe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceMerge.xml#MergeMembers"/>
         </element>
         <element id="ekh28" kind="form" label="Merge">
             <interaction>the reason, and whether the lists taken from are archived</interaction>
             <response>consent is carried over only by who may edit it; if a list changed since the preview, nothing
                 is merged and it is looked at again</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp" pin="ecd5eabe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceMerge.xml#ApplyMerge"/>
         </element>
     </section>

@@ -24,33 +24,33 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the person gets a mail with a link that works once. Only access the user may give is offered,
                 and never that of administrators. Someone who works for an organization the user does not administer is
                 invited by an administrator of all accounts</response>
-            <link type="designs" ref="story/AdministerSuite#a0ecp"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt"/>
+            <link type="designs" ref="story/AdministerSuite#a0ecp" pin="aeaab4dc"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt" pin="7842643f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/InviteStaff.xml#InviteStaff"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/InviteStaff.xml#inviteStaff:post"/>
         </element>
         <element id="emkbv" kind="table" label="Invitations">
             <shows>each with its organization, access, who sent it, until when it holds and whether it was
                 accepted</shows>
-            <link type="designs" ref="story/AdministerSuite#a0ecp"/>
+            <link type="designs" ref="story/AdministerSuite#a0ecp" pin="aeaab4dc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Invitations.xml#InvitationFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Invitations.xml#InvitationList"/>
         </element>
         <element id="egcfn" kind="button" label="Resend, Revoke">
             <response>either way the earlier link no longer works</response>
-            <link type="designs" ref="story/AdministerSuite#a0ecp"/>
+            <link type="designs" ref="story/AdministerSuite#a0ecp" pin="aeaab4dc"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Invitations.xml#resendInvitation:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Invitations.xml#revokeInvitation:post"/>
         </element>
         <element id="eh9rh" kind="label" label="Acceptance link">
             <shows>if the instance cannot send mail, the link to be handed over by the user, once and never
                 again</shows>
-            <link type="designs" ref="story/AdministerSuite#a0ecp"/>
+            <link type="designs" ref="story/AdministerSuite#a0ecp" pin="aeaab4dc"/>
         </element>
         <element id="epsaq" kind="link" label="Invite from a file">
             <response>for who may also run imports</response>
-            <link type="designs" ref="story/AdministerSuite#a0ecp"/>
-            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="story/AdministerSuite#a0ecp" pin="aeaab4dc"/>
+            <link type="designs" ref="story/BringInRecords#aczdm" pin="a6ee0517"/>
             <link type="target" ref="outline/ImportData"/>
         </element>
     </section>

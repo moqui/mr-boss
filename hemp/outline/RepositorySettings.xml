@@ -19,8 +19,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sg0s7" title="Settings of a repository">
         <element id="eyouw" kind="form" label="General, Projects">
             <interaction>description, main branch, how changes are merged, and the projects it belongs to</interaction>
-            <link type="designs" ref="framework:story/GitHosting#axwo1"/>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="framework:story/GitHosting#axwo1" pin="c64dc2bd"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#RepositoryGeneral"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#RepositoryProjects"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#LinkProject"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
                 needs</interaction>
             <response>they hold for each push and merge, whoever makes it; only release notes the app writes pass
                 them</response>
-            <link type="designs" ref="framework:story/GitHosting#a3gqi"/>
+            <link type="designs" ref="framework:story/GitHosting#a3gqi" pin="e190eb7f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#BranchRules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#NewRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#EditRule"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="etjpp" kind="table" label="Webhooks">
             <shows>another system that is told of pushes and merge requests, and what became of each message</shows>
-            <link type="designs" ref="framework:story/GitHosting#apxkp"/>
+            <link type="designs" ref="framework:story/GitHosting#apxkp" pin="ccd44b67"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#Webhooks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#WebhookDeliveries"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#NewWebhook"/>
@@ -53,8 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ebg77" kind="form" label="Large files, Mirror, Storage, Export and import">
             <response>mirror, storage, export and import are for administrators</response>
-            <link type="designs" ref="framework:story/GitHosting#axwo1"/>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="framework:story/GitHosting#axwo1" pin="c64dc2bd"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#LargeFiles"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#MirrorSource"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#ExportRepository"/>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ezz3f" kind="button" label="Archive, Unarchive">
             <response>an archived repository can only be read, and its open merge requests are closed</response>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#archive:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#unarchive:post"/>
         </element>

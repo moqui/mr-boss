@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e1xhv" kind="table" label="Setup readiness">
             <shows>each check with what was found</shows>
             <interaction>the place where it is put right opened</interaction>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Readiness.xml#ReadinessFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Readiness.xml#ReadinessRows"/>
         </element>
@@ -31,14 +31,14 @@ along with this software (see the LICENSE.md file). If not, see
                 customers are told of orders and invoices, above which amount an online acceptance needs a sign-in; from
                 a day on, with the reason</interaction>
             <response>tried out first, if wanted, without publishing</response>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td" pin="cf778652"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#PublishDefaults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#publishDefaults:post"/>
         </element>
         <element id="emnud" kind="table" label="In effect, Scheduled and earlier">
             <shows>what holds today, and what held or will hold with the reason</shows>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#DefaultsFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#DefaultsInEffect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#DefaultsVersions"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="euqcs" kind="form" label="Commercial revision">
             <shows>whether only changes the customer would see make a new version of a quote; without it no quote
                 can be issued</shows>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#CommercialRevision"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#setCommercialRevision:post"/>
         </element>

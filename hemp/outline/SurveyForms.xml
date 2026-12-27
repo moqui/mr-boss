@@ -23,9 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6wxs" kind="table" label="Forms">
             <shows>each form with its purpose, version, state and how many answered</shows>
             <interaction>a new one made, empty or as a copy</interaction>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
-            <link type="designs" ref="mr-mantle:story/SetUpService#a3l1p"/>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl" pin="9e2b40af"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a3l1p" pin="20edb0b2"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#FeedbackForms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#NewFeedbackFormForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#SurveyFormsOrganization"/>
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a new question is a draft until the form is published. Of a published one the wording, the
                 options and whether it must be answered change at once; another kind of answer, or a change from a later
                 day, makes a new question that follows it. The answers given stay as they were</response>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#amcec"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl" pin="9e2b40af"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#amcec" pin="e1fd5a66"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#AddQuestionForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#EditQuestionForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#EndQuestionForm"/>
@@ -49,25 +49,25 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="epeuc" kind="table" label="Options and scores">
             <shows>what can be chosen for a question, and what each counts</shows>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl" pin="9e2b40af"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FieldOptions"/>
         </element>
         <element id="ezuci" kind="table" label="Rules">
             <interaction>a question shown or required by the answer to another</interaction>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl" pin="9e2b40af"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FormRules"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#saveCondition:post"/>
         </element>
         <element id="e2305" kind="form" label="Preview">
             <shows>the form as those who answer see it, drafts included</shows>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl" pin="9e2b40af"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FeedbackFormPreview"/>
         </element>
         <element id="edlvy" kind="form" label="Publish">
             <shows>what is to be put right before</shows>
             <interaction>the day from which it holds</interaction>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32"/>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#amcec"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32" pin="946530cb"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#amcec" pin="e1fd5a66"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#PublishFeedbackFormForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#RenameFeedbackFormForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#Problems"/>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#renameForm:post"/>
         </element>
         <element id="euw4n" kind="table" label="Who may change and read it">
-            <link type="designs" ref="story/SetUpApp#a6uwj"/>
+            <link type="designs" ref="story/SetUpApp#a6uwj" pin="02a81032"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FormAccess"/>
         </element>
     </section>

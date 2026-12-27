@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="evpub" kind="table" label="Members, Teams">
             <interaction>a person with their role, or a whole team, added or ended</interaction>
             <response>only by who manages the project</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g" pin="0f6b2cc5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#TeamMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#AddMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#TeamGroups"/>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="evmqd" kind="table" label="Client contacts">
             <shows>the people of the customer with their role and whether they can sign in</shows>
             <interaction>a contact of the customer added or ended, by who manages the project</interaction>
-            <link type="designs" ref="story/FollowProjects#a4qsd"/>
+            <link type="designs" ref="story/FollowProjects#a4qsd" pin="c5a7e5d7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#ClientContacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#AddClientContact"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#partySearch:get"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a person, or only a role still to be filled, with days and hours a week</interaction>
             <response>someone else than who asked approves it, unless a rule of the organization lets them decide on
                 their own requests</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g" pin="0f6b2cc5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#ProjectAllocations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#RequestAllocation"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#requestAllocation:post"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#allocationPeople:get"/>
         </element>
         <element id="eazr4" kind="link" label="Team planner">
-            <link type="designs" ref="story/FollowProjects#av9o1"/>
+            <link type="designs" ref="story/FollowProjects#av9o1" pin="c2ca8304"/>
             <link type="target" ref="outline/TeamPlanner"/>
         </element>
     </section>

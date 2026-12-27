@@ -22,28 +22,28 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>how many products are active, how many are variants, how many are no longer sold within 30 days,
                 and how many miss something required</shows>
             <response>each count opens its list</response>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="story/KeepCatalog#ai0yb" pin="82795d44"/>
         </element>
         <element id="eduae" kind="button" label="Check prices">
             <shows>the products without a price, found when asked</shows>
-            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+            <link type="designs" ref="story/KeepCatalog#ai0yb" pin="82795d44"/>
         </element>
         <element id="e3wjs" kind="table" label="Recently changed">
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
             <link type="target" ref="outline/ProductRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Home.xml#RecentProducts"/>
         </element>
         <element id="e0dhw" kind="table" label="My catalog tasks">
             <shows>open tasks of the user that belong to a product, a category or a feature</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Home.xml#MyActivities"/>
         </element>
         <element id="eam5c" kind="link" label="Shortcuts">
             <shows>a product created or a catalog imported, and the lists of the app; in an empty catalog these two
                 come first</shows>
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
-            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
+            <link type="designs" ref="story/StartTheDay#aqlva" pin="ea32e934"/>
         </element>
     </section>
 </screen-outline>

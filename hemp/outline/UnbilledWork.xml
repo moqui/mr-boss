@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="euyqp" kind="table" label="Client billing">
             <shows>for each project the hours and amount ready, what still waits for approval, expenses, the last
                 invoice and an open draft</shows>
-            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog" pin="de150082"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Unbilled.xml#UnbilledList"/>
         </element>
         <element id="e65vf" kind="form" label="Create invoice">
@@ -30,15 +30,15 @@ along with this software (see the LICENSE.md file). If not, see
                 or an open draft they are added to</interaction>
             <response>by who manages the project too: a draft is made; only approved time is taken, and none without
                 a rate; expenses of the project not billed yet go with it</response>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8" pin="1102bf04"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9" pin="9b80bf46"/>
             <link type="target" ref="outline/InvoiceRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml#CreateProjectInvoice"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml#createInvoice:post"/>
         </element>
         <element id="e6ven" kind="table" label="Milestones due">
             <shows>shares of an order that are due because their milestone is reached</shows>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9" pin="9b80bf46"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Unbilled.xml#MilestonesDueList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Unbilled.xml#invoiceMilestone:post"/>
         </element>

@@ -21,17 +21,17 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="szv6d" title="Stored-value accounts">
         <element id="e4b44" kind="table" label="Stored-value accounts">
             <shows>whose each account is, its balance and what of it can be spent</shows>
-            <link type="designs" ref="mr-mantle:story/ManageCash#a5yeg"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#a5yeg" pin="841d54c5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/FinancialAccounts.xml#FinancialAccounts"/>
         </element>
         <element id="e6lnk" kind="form" label="New account">
-            <link type="designs" ref="mr-mantle:story/ManageCash#a5yeg"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#a5yeg" pin="841d54c5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/FinancialAccounts.xml#NewFinancialAccount"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/FinancialAccounts.xml#createFinancialAccount:post"/>
         </element>
         <element id="e5nj8" kind="form" label="Deposit, Withdraw, Adjust">
             <interaction>the amount, the reason and the day</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageCash#a5yeg"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#a5yeg" pin="841d54c5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/FinancialAccountDetail.xml#DepositValueForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/FinancialAccountDetail.xml#WithdrawValueForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/FinancialAccountDetail.xml#AdjustValueForm"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="erv1b" kind="table" label="Transactions">
             <shows>each with its reason and the balance after it</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/FinancialAccountDetail.xml#FinancialTransactions"/>
         </element>
     </section>

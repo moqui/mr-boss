@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="soncb" title="Repack stock">
         <element id="eqfmz" kind="form" label="Choose the stock">
             <shows>the stock of the product, and how much of each is free</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#amt00"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#amt00" pin="8a432a20"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#ScanSelect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackSelect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackSources"/>
@@ -28,19 +28,19 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="euygr" kind="form" label="Into, Quantity">
             <interaction>what it becomes, and how much of it</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#amt00"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#amt00" pin="8a432a20"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackTarget"/>
         </element>
         <element id="eeeci" kind="form" label="Before and after">
             <shows>what leaves stock and what comes in, or why it cannot be done</shows>
             <response>the new stock keeps the lot, the expiration date and the owner, and takes over the cost; both
                 happen or neither; for people who may move stock</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#amt00"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#amt00" pin="8a432a20"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackConfirm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#repackStock:post"/>
         </element>
         <element id="efqhc" kind="table" label="Your recent repacks">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RecentRepacks"/>
         </element>
     </section>

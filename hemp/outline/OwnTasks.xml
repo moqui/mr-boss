@@ -20,28 +20,28 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s2q27" title="Find">
         <element id="eax73" kind="link" label="All open, Today, Next 7 days, Overdue, Assigned to me, Created by me, Watching, Done">
             <shows>ready lists, each with its count</shows>
-            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8" pin="10271869"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
         </element>
         <element id="enexy" kind="form" label="Find">
             <interaction>by words, status, purpose, due date, project or the record it is linked to</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8" pin="10271869"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#TaskFind"/>
         </element>
     </section>
     <section id="stwst" title="Work">
         <element id="ez6kh" kind="form" label="Add a task">
             <interaction>a name and a due date in one line</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a54in" pin="ae1d4847"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#NewTask"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#quickAdd:post"/>
         </element>
         <element id="ekjrw" kind="table" label="Tasks">
             <shows>each task with its record, status, due date, priority, project and who has it</shows>
             <interaction>ticked as done, a value changed in its row, or put on today</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8" pin="10271869"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1" pin="c01d943f"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk" pin="b029ea3b"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#Tasks"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#taskDetail:get"/>
@@ -52,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="elzf7" kind="table" label="Board, Calendar">
             <shows>the same tasks by status, or on the day they are due</shows>
             <interaction>a task dragged to another status or day</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk" pin="b029ea3b"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1" pin="c01d943f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#moveTaskStatus:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#moveTaskDue:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#calendarAdd:post"/>
@@ -61,9 +61,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebehh" kind="form" label="Complete, Reassign, Set due, Set priority, Move">
             <interaction>several tasks chosen, and what is to change</interaction>
             <response>each task is changed on its own, and those the user may not change are told</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1" pin="c01d943f"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa" pin="b5ba2926"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk" pin="b029ea3b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkComplete"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkReassign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkSetDue"/>

@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
                 registration and the account</interaction>
             <response>the authority itself is shared by all organizations; once it is there, only an administrator
                 of the system changes its name or region</response>
-            <link type="designs" ref="mr-mantle:story/HandleTaxes#a2jdc"/>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#a2jdc" pin="19244d48"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxAuthorities.xml#Authorities"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxAuthorities.xml#TaxAuthority"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxAuthorities.xml#EditAuthority"/>
@@ -33,8 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e3tua" kind="table" label="Tax rates">
             <interaction>a rate for an authority, for all products or a category or a store, whether shipping is
                 taxed, and from when; a new version from a day on, or its end</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleTaxes#aqefk"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#aqefk" pin="53977320"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxRates.xml#FindRates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxRates.xml#Rates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxRates.xml#TaxRate"/>
@@ -45,13 +45,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ejryr" kind="form" label="Simulate">
             <interaction>where it is delivered, the customer, the product, the amount, the shipping and the
                 day</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleTaxes#a4kgw"/>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#a4kgw" pin="44dbaa3b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxRates.xml#TaxSimulation"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Tax/TaxRates.xml#simulateTax:post"/>
         </element>
         <element id="eiajx" kind="table" label="Explain the tax">
             <shows>line by line which rate applies to what, how it was rounded, and why something is not taxed</shows>
-            <link type="designs" ref="mr-mantle:story/HandleTaxes#a4kgw"/>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#a4kgw" pin="44dbaa3b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxRates.xml#SimulationRows"/>
         </element>
     </section>

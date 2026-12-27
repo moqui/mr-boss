@@ -26,51 +26,51 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etpf3" kind="table" label="Transfers">
             <shows>from where to where, what was shipped and received, what is on its way and the day it is due; as
                 a list, a board or a calendar</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aa5kn"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5" pin="7ccbe0aa"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aa5kn" pin="b1efc4ac"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Transfers.xml#TransferList"/>
         </element>
         <element id="eph5l" kind="table" label="Custody at supplier">
             <shows>the components at suppliers, who holds them and who owns them</shows>
-            <link type="designs" ref="story/RunWarehouse#aj9by"/>
+            <link type="designs" ref="story/RunWarehouse#aj9by" pin="bb6180c2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Transfers.xml#CustodyStock"/>
         </element>
         <element id="edakg" kind="form" label="New transfer">
             <interaction>from and to, products and quantities, the days; or the service order it serves</interaction>
             <response>refused between two owners; for people who may move stock</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5" pin="7ccbe0aa"/>
         </element>
     </section>
     <section id="s6se1" title="Transfer">
         <element id="e7lsr" kind="table" label="Items">
             <shows>each line with what was picked, sent, is on its way, arrived and was rejected</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/ShipmentRecord"/>
         </element>
         <element id="ecx4i" kind="form" label="Pick, Send stock, Ship">
             <interaction>a quantity for each line; shipped short only when confirmed</interaction>
             <response>once shipped it is on its way: still the owner's, but not usable at the other facility until
                 it is received; each step needs the right to pick, issue or ship</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5" pin="7ccbe0aa"/>
         </element>
         <element id="egvl6" kind="form" label="Receive">
             <interaction>how much came and how much is rejected, with the reason</interaction>
             <response>for people at the other facility who may receive</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aa5kn"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aa5kn" pin="b1efc4ac"/>
         </element>
         <element id="ew5ho" kind="form" label="Move to the supplier">
             <response>the components are held by the supplier and stay the organization's stock at their cost</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05" pin="6f6092c5"/>
         </element>
         <element id="enyqd" kind="form" label="Receive output">
             <interaction>what the supplier made, and how much of the service is accepted</interaction>
             <response>the components it took are used up, and the service order counts as received; what must be
                 inspected goes to quarantine</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#alshp"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05" pin="6f6092c5"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#alshp" pin="da151854"/>
         </element>
         <element id="e9k4e" kind="link" label="Transfer sheet">
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/TransferSheet.xml#SheetLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/TransferSheet.xml#SheetIssues"/>
         </element>

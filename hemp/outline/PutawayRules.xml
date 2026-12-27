@@ -20,20 +20,20 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml"/>
     <section id="s6r4v" title="Putaway rules">
         <element id="eqgkv" kind="form" label="Show rules">
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq" pin="6ef4f19b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#RuleFacility"/>
         </element>
         <element id="e8yks" kind="table" label="Rules">
             <shows>in the order they are tried, each with what it applies to, from where to where, and since
                 when</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq" pin="6ef4f19b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#RuleList"/>
         </element>
         <element id="e95n5" kind="form" label="New rule, Change, End rule">
             <interaction>a product, a category or a storage type, or where it comes from; the location or kind of
                 location it goes to; how far each is filled; from which day and why</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq" pin="6ef4f19b"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#NewRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#ChangeRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#EndRule"/>
@@ -50,8 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>where it would go, and each location tried with why not</shows>
             <interaction>a product and a quantity, today or on a later day</interaction>
             <response>nothing is moved</response>
-            <link type="designs" ref="story/RunWarehouse#a7bm8"/>
-            <link type="designs" ref="story/RunWarehouse#adovg"/>
+            <link type="designs" ref="story/RunWarehouse#a7bm8" pin="ae2b1241"/>
+            <link type="designs" ref="story/RunWarehouse#adovg" pin="0153a476"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#RuleTest"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#RuleTestCandidates"/>
         </element>

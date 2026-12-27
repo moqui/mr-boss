@@ -21,8 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e8xt3" kind="table" label="Merge requests">
             <shows>first those that wait for the user's review; each with its checks, comments, work items and
                 whether it conflicts</shows>
-            <link type="designs" ref="framework:story/GitHosting#ai69z"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="framework:story/GitHosting#ai69z" pin="94c7f5a6"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/MergeRequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequests.xml#MergeRequestList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequests.xml#mergeRequestDetail:get"/>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="egpa6" kind="form" label="Compare">
             <shows>the commits and files in which they differ, and whether they can be merged</shows>
             <interaction>two branches</interaction>
-            <link type="designs" ref="framework:story/GitHosting#ah6ro"/>
+            <link type="designs" ref="framework:story/GitHosting#ah6ro" pin="2cf87d42"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareRefs"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareCommits"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareFiles"/>
@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ed1mb" kind="form" label="New merge request">
             <interaction>title, description and who reviews it; a draft if it is not ready</interaction>
             <response>a work item named in it is linked, and completed when it is merged if that is said</response>
-            <link type="designs" ref="framework:story/GitHosting#ah6ro"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="designs" ref="framework:story/GitHosting#ah6ro" pin="2cf87d42"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6" pin="08e3c96f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#NewMergeRequest"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Compare.xml#openMergeRequest:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequests.xml#NewMergeRequestPick"/>

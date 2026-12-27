@@ -23,36 +23,36 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebsi4" kind="table" label="Requests">
             <shows>those that wait, are quoted, overdue, declined, or for repairs; each with its customer, by when
                 an answer is wanted, how it came in, and how many quotes there are</shows>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr" pin="6b65b065"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/RequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteRequests.xml#QuoteRequestList"/>
         </element>
         <element id="e91qk" kind="form" label="New request for quote">
             <interaction>recorded for a customer who asked by phone or mail</interaction>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr" pin="6b65b065"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteRequests.xml#NewQuoteRequest"/>
         </element>
     </section>
     <section id="smy93" title="The request">
         <element id="ep3gt" kind="table" label="Lines">
             <interaction>the product found for what the customer described, with its quantity and day</interaction>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr" pin="6b65b065"/>
         </element>
         <element id="eyu0a" kind="form" label="Edit request, Assign">
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr" pin="6b65b065"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7" pin="63f52437"/>
         </element>
         <element id="ec8g7" kind="form" label="Create quote">
             <interaction>the lines to quote, and how long it holds</interaction>
             <response>a draft with each line at the price for this customer; the request stays open for other
                 quotes</response>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv" pin="69155325"/>
             <link type="target" ref="outline/QuoteInSales"/>
         </element>
         <element id="eg956" kind="form" label="Decline">
             <interaction>the reason, and a message to the one who asked if they are to be told</interaction>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr" pin="6b65b065"/>
         </element>
     </section>
 </screen-outline>

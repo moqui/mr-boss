@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ei8b7" kind="form" label="Work center">
             <shows>its plant, calendar and how work is scheduled on it, and how much of its time is booked</shows>
             <interaction>a facility made a work center, or its settings changed</interaction>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu" pin="de1fb7de"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#CenterFacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#MakeCenter"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#EditCenter"/>
@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the operations booked in that time and where each would move</shows>
             <interaction>from when to when it cannot be used, and why</interaction>
             <response>nothing moves until that is confirmed; the time can be withdrawn</response>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu" pin="de1fb7de"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#OfflineTimes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#TakeOffline"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#OfflineAffected"/>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="esaf8" kind="table" label="Capacity">
             <interaction>how many operations at a time, or how much of a product in an hour, from a date</interaction>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu" pin="de1fb7de"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#Capacities"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#AddCapacity"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#EndCapacity"/>
@@ -53,15 +53,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e8tql" kind="table" label="Hourly rates">
             <shows>for who may read costs, the rates of labor, machine and overhead, and whether each is
                 approved</shows>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu" pin="de1fb7de"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea" pin="a9b486ce"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#Rates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#AddRate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeRate:post"/>
         </element>
         <element id="evq9u" kind="table" label="Alternates">
             <interaction>another work center that can do the same work, for all products or for one</interaction>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#a9p79"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a9p79" pin="c6b5ac90"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#Alternates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#AddAlternate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#EndAlternate"/>

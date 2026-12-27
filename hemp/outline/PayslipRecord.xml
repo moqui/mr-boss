@@ -22,27 +22,27 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebuqk" kind="table" label="Payslips">
             <shows>each with period, pay date, gross and net; also corrections, and pay records of an earlier
                 program</shows>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr" pin="fc5b04f9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/Payslips.xml#FindPayslips"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/Payslips.xml#SlipList"/>
         </element>
         <element id="eezr4" kind="table" label="Pay breakdown, Inputs paid">
             <shows>each line with how it was worked out, the hours, leave and claims behind it, and how it was
                 paid</shows>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr" pin="fc5b04f9"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#SlipLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#InputList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#SlipObligations"/>
         </element>
         <element id="e98p6" kind="table" label="Year to date">
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#YearToDateLines"/>
         </element>
         <element id="ezzcn" kind="button" label="Issue">
             <response>the statement is made once and kept, and the employee is told that it is there, without an
                 amount; a slip of a preview is never issued</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr" pin="fc5b04f9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#IssuePayslip"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#issuePayslip:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#statementFile:get"/>
@@ -52,14 +52,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what changed, and the pay date</interaction>
             <response>a pay run of its own works out the difference and is approved like any other; the slip stays
                 as it was</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#arhc8"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#arhc8" pin="f8671c13"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#CorrectPay"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#ChainList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#createCorrection:post"/>
         </element>
         <element id="ed6z9" kind="link" label="Files">
             <shows>for payroll, never shown to the employee</shows>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
     </section>

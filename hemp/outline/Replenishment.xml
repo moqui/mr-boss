@@ -23,8 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/PurchasingReplenishmentParts.xml"/>
     <section id="ssjhu" title="Replenishment">
         <element id="e40o1" kind="link" label="Supply planning">
-            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#awhzz"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv" pin="153e5809"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#awhzz" pin="6e9b140a"/>
             <link type="target" ref="outline/SupplyPlan"/>
         </element>
         <element id="ecfur" kind="table" label="Reorder rules">
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
                 day</interaction>
             <response>a rule put off orders nothing by itself until that day; the plan still says what is
                 short</response>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a1kyc"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a1kyc" pin="465f1b09"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/Rules.xml#ReorderFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/Rules.xml#ReorderRuleList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/Rules.xml#NewReorderRuleForm"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the levels now beside those the demand and the supplier's lead time suggest</shows>
             <interaction>how many days of past demand count, and for how many days to keep stock</interaction>
             <response>only the ones selected are changed, with the reason</response>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a33ka"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a33ka" pin="3e2a26dd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#LevelOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#SuggestedLevels"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#ApplyLevels"/>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the last run and what went wrong in it</shows>
             <interaction>how often the plan runs and for how many days ahead, for all facilities or for one on its
                 own; tried once before</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a24ue"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a24ue" pin="b93e34b3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#ScheduleScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#PlanScheduleForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#storeSchedule:post"/>

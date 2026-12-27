@@ -23,34 +23,34 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sjbdz" title="Facilities">
         <element id="eaalk" kind="table" label="Facilities">
             <shows>as a list or a tree of what lies in what, with type, owner and the number of open locations</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t" pin="c766fbe7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Facilities.xml#Facilities"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/Facilities.xml#facilityChildren:get"/>
         </element>
         <element id="ekcs2" kind="form" label="New facility">
             <interaction>its name, type and owner, and what it is part of</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t" pin="c766fbe7"/>
         </element>
         <element id="eraen" kind="link" label="Facility">
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t" pin="c766fbe7"/>
             <link type="target" ref="outline/FacilityRecord"/>
         </element>
         <element id="e9lxr" kind="link" label="Locations, Products, Policies">
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a6v0t"/>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#anu99"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a6v0t" pin="1d1fb25a"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#anu99" pin="c2f0bac0"/>
             <link type="target" ref="outline/FacilitySetup"/>
         </element>
         <element id="emylc" kind="link" label="Equipment">
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/EquipmentRecord"/>
         </element>
         <element id="em332" kind="table" label="Labels">
             <shows>a sheet of labels with barcodes for locations, lots, serial numbers, containers or box types,
                 whichever page it was opened from</shows>
             <response>a scan of the code finds the record again</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#aqi4f"/>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#aqi4f" pin="9a82d04f"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6" pin="0d82f697"/>
         </element>
     </section>
 </screen-outline>

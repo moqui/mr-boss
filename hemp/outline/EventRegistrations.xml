@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>each open registration is cancelled and paid back on its own, and its buyer is told that the
                 event does not take place. Who was checked in to a date that had begun keeps theirs. One that fails is
                 named and stays open; the same step takes what is left. A refund that fails is counted</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s" pin="91b2f958"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#CancelEventRegistrations"/>
         </element>
         <element id="erf4n" kind="button" label="Send these refunds again">
@@ -37,13 +37,13 @@ along with this software (see the LICENSE.md file). If not, see
                 were made after all, and how many are left to Accounting, as nobody knows yet what became of them</shows>
             <response>those that were declined, or never sent, are sent again; those that were made are recorded; the
                 others stay as they are</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s" pin="91b2f958"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#SendRefundsAgain"/>
         </element>
         <element id="eg7e6" kind="table" label="Attendees">
             <shows>each attendee with their ticket and state: held, paid, confirmed, on the waiting list, to be
                 reviewed, run out or cancelled</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#Attendees"/>
         </element>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>ticket, who buys it, who comes, and that the terms were accepted</interaction>
             <response>a free place is confirmed; one with a price is held for a time until it is paid. With no place
                 left they go on the waiting list, if there is one with room, or are refused</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e" pin="0ddd5a13"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#StaffRegistration"/>
         </element>
         <element id="ea99w" kind="button" label="Cancel, Send again">
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>each is dealt with on its own: cancelled, with a refund of the part entered, or with none
                 entered of what the terms allow on that day, which can be nothing, or of all of it when the event is
                 cancelled; or sent their ticket or state once more</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e" pin="0ddd5a13"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchCancel"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchNotify"/>
         </element>
@@ -70,21 +70,21 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for a free place that is held, or one that was paid for after it was given away</shows>
             <response>the first is confirmed; the second only if there are places enough for all that were paid with
                 it. A place that is not paid yet is confirmed only by its payment</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a8ccu"/>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a8ccu" pin="6e36af1c"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e" pin="0ddd5a13"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#ConfirmRegistration"/>
         </element>
         <element id="et8rn" kind="form" label="Change the attendee">
             <interaction>a name put right, or someone else who comes instead</interaction>
             <response>in both cases a new ticket is sent, and the old one lets nobody in any more</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#aghbj"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aghbj" pin="ff961e76"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#CorrectRegistration"/>
         </element>
         <element id="ev2en" kind="button" label="Send again, New entry code">
             <interaction>the ticket sent once more; or a new code, with the reason, if the old one was lost or
                 passed on</interaction>
             <response>a new code is sent, and the one before lets nobody in any more</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e" pin="0ddd5a13"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#NotifyRegistration"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#ReissueRegistrationCode"/>
         </element>
@@ -93,8 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
                 another series, that the terms count and how to pay back all of it</shows>
             <response>the place is free again, and the attendee gets back what the terms they accepted say, or all of
                 it when the event is cancelled; another part only with a reason</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a8ccu"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e" pin="0ddd5a13"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a8ccu" pin="6e36af1c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#CancelRegistration"/>
         </element>
         <element id="erf8d" kind="button" label="Send the refund again">
@@ -102,11 +102,11 @@ along with this software (see the LICENSE.md file). If not, see
                 was made after all; or that Accounting finishes it, as nobody knows yet what became of it</shows>
             <response>the refund is sent again, once however many ask, and the history says who asked and what came of
                 it</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e" pin="0ddd5a13"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#SendRefundAgain"/>
         </element>
         <element id="eo3yg" kind="table" label="History">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#RegistrationHistory"/>
         </element>
     </section>

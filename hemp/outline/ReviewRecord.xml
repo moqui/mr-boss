@@ -26,8 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eftqu" kind="table" label="Reviews">
             <shows>what waits for the user, their own reviews, those they write and, for who looks after reviews,
                 all others of the employer</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo" pin="4264f784"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Reviews.xml#FindReviews"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Reviews.xml#ReviewList"/>
         </element>
@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a draft saved, then handed in once with an overall rating</interaction>
             <response>the reviewer reads the self assessment; the employee reads the review only when it is
                 released</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#aqotv"/>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#aqotv" pin="b7225cdb"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo" pin="4264f784"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#OwnAssessment"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#StepList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#assess:post"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a colleague and a day, if the kind of review allows it</interaction>
             <response>the colleague answers once; the employee reads it later only if the kind of review says so,
                 and then with who wrote it</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#az8l5"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#az8l5" pin="32420714"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#AskFeedback"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#OwnFeedback"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#WithdrawFeedback"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="egfod" kind="table" label="Your private notes">
             <response>only their author ever reads them</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a9r9j"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a9r9j" pin="7a1c5fc5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#NoteList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#AddNote"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#storeNote:post"/>
@@ -64,9 +64,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e1vhy" kind="button" label="Finalize, Release">
             <response>where the kind of review asks for it, someone other than the reviewer approves it first;
                 released, it is kept as it is and the employee can read it</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#akj6l"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo" pin="4264f784"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#akj6l" pin="39b2375b"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ApproveReview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#RefuseReview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ApprovalDecisions"/>
@@ -75,13 +75,13 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ez7hb" kind="form" label="Acknowledge">
             <interaction>a comment of the employee, kept with it</interaction>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#aotj7"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#aotj7" pin="c3c3ffda"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#Acknowledge"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:post"/>
         </element>
         <element id="emzow" kind="form" label="Return, Change the reviewer, Exclude">
             <response>a reviewer can return the self assessment; the rest is for who looks after reviews</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#axbv2"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#axbv2" pin="f0fe23a4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ReturnSelf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ReturnManager"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#Reassign"/>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a goal with how it is measured, its target and day; progress noted, or closed with its
                 outcome</interaction>
             <response>the employee, their manager or who looks after reviews can do it</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#ag62y"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#ag62y" pin="15eb3991"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#FindGoals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#GoalList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#AddGoal"/>

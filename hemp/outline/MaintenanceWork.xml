@@ -22,15 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5c65" kind="link" label="My work, My team, Unassigned, Overdue, Blocked, Preventive">
             <interaction>one of the views chosen, or work found by text, organization, facility, status, technician
                 or team</interaction>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="story/DispatchMaintenance#ap1qc"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="story/DispatchMaintenance#ap1qc" pin="bf065f32"/>
         </element>
         <element id="eocme" kind="table" label="Work orders">
             <shows>each with what it is for, its priority, who has it, when it is planned and due, and why it is
                 held; as a list, a board by status or a calendar of the planned times</shows>
             <interaction>taken out as a file</interaction>
-            <link type="designs" ref="story/DispatchMaintenance#ap1qc"/>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
+            <link type="designs" ref="story/DispatchMaintenance#ap1qc" pin="bf065f32"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm" pin="90fa6709"/>
             <link type="target" ref="outline/MaintenanceOrder"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#WorkOrderList"/>
         </element>
@@ -38,17 +38,17 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>work approved, started or resumed by moving its card on the board</interaction>
             <response>the same rules hold as on the work order; what needs a reason or a result is done there, and a
                 card that may not move goes back</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd"/>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd"/>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#alzyt"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd" pin="4b5f0ae0"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd" pin="0c1a1ed0"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#alzyt" pin="cc5af6de"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#moveCard:post"/>
         </element>
         <element id="ejsdp" kind="form" label="Assign, Schedule">
             <interaction>several marked, and given the same team and technicians, or the same time</interaction>
             <response>each is taken by itself, and one that could not be is named with the reason; so is a
                 technician whose certificate is missing or has run out. For planners and supervisors</response>
-            <link type="designs" ref="story/DispatchMaintenance#am37a"/>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
+            <link type="designs" ref="story/DispatchMaintenance#am37a" pin="d1cd46af"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm" pin="90fa6709"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#BulkAssign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#BulkSchedule"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#bulkAction:post"/>
@@ -57,14 +57,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>several marked and approved, or cancelled with a reason</interaction>
             <response>a planner approves only what the organization lets a planner approve, and cancels only what
                 has not begun; the rest is for a supervisor</response>
-            <link type="designs" ref="story/DispatchMaintenance#am37a"/>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd"/>
+            <link type="designs" ref="story/DispatchMaintenance#am37a" pin="d1cd46af"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd" pin="4b5f0ae0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#BulkApprove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#BulkCancel"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#bulkAction:post"/>
         </element>
         <element id="ergqz" kind="button" label="New work order">
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="target" ref="outline/NewMaintenanceWork"/>
         </element>
     </section>

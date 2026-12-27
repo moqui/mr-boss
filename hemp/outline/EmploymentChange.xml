@@ -25,16 +25,16 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the terms now, and whether this kind of change waits for an approval</shows>
             <interaction>from which day, what changes, and why; for a separation, whether the person's account closes on
                 that day (yes unless unticked)</interaction>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48" pin="7842144b"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu" pin="573baca3"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn" pin="b9b56322"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/Change.xml#EmploymentChangeForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange/Change.xml#saveChange:post"/>
         </element>
         <element id="e6sd6" kind="table" label="What else moves, Who decides">
             <shows>the terms now and from the day on; the position that becomes vacant, people left without a
                 manager, teams left without a lead; who has to approve</shows>
-            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="designs" ref="story/HelpYourself#ani52" pin="9bc4355f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ChangeCompare"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ChangeImpact"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ChangeRoute"/>
@@ -44,21 +44,21 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a transfer or the end of employment waits for the person's manager, unless the employer's
                 rules name someone else; a new manager alone, a leave of absence and the return from it hold without an
                 approval</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48" pin="7842144b"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu" pin="573baca3"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn" pin="b9b56322"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ConfirmChangeForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#applyChange:post"/>
         </element>
         <element id="e3v5r" kind="button" label="Resumed, Discard it">
-            <link type="designs" ref="story/HelpYourself#ah7c4"/>
+            <link type="designs" ref="story/HelpYourself#ah7c4" pin="8ac031e6"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange.xml#discardDraft:post"/>
         </element>
         <element id="e94nx" kind="label" label="Letter">
             <shows>the letter about the change as it would be issued, to be printed; one that is issued is kept as
                 it was</shows>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a31yr"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a31yr" pin="b84923ec"/>
         </element>
     </section>
 </screen-outline>

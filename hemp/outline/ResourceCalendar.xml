@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ee4ad" kind="table" label="Resource calendar">
             <shows>over a day or a week what is booked, asked for, blocked and out of service, for the rooms and
                 equipment the user looks after or approves for</shows>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j" pin="dbd8ecd5"/>
             <link type="target" ref="outline/RoomsAndEquipment"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#resources:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#bookings:get"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ec2ti" kind="form" label="Book, Cancel">
             <interaction>a time booked for oneself, or an own booking cancelled</interaction>
             <response>the same rules hold as for everyone</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j" pin="dbd8ecd5"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#bookSlot:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#cancelBooking:post"/>
         </element>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ef5ac" kind="table" label="Blackouts">
             <shows>the times planned, with the reason, who planned them and the bookings they fall on; also the time
                 production takes a work center off; as a list or a calendar</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita" pin="01b019d0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/Blackouts.xml#BlockFind"/>
         </element>
         <element id="e65fw" kind="form" label="Plan blackout">
@@ -50,12 +50,12 @@ along with this software (see the LICENSE.md file). If not, see
                 why</interaction>
             <response>new bookings in that time are refused, those made before are kept and pointed out. For
                 supervisors and those who look after booking rules</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita" pin="01b019d0"/>
         </element>
         <element id="ext7t" kind="form" label="Correct, End">
             <response>one that has not begun is withdrawn, one in effect ends now; what was planned first is kept on
                 record</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita" pin="01b019d0"/>
         </element>
     </section>
 </screen-outline>

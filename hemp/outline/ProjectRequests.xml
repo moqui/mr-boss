@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>new ones first for managers, those given to them for the team; each with its project, customer,
                 how it came and the work made of it</shows>
             <interaction>as a list or a board</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof" pin="14e10933"/>
             <link type="target" ref="outline/RequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#ProjectRequestList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#requestDetail:get"/>
@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eo617" kind="form" label="New request">
             <interaction>what is asked for, its type and priority; a customer sends one for a project shared with
                 them, with a file</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a72oi"/>
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a72oi" pin="e2032fd0"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#NewProjectRequest"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#NewClientRequest"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#createRequest:post"/>
@@ -42,9 +42,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eujri" kind="form" label="Assign, Set project, Accept, Make work items">
             <response>by who works on the project; each is changed on its own, and those that could not be are
                 named</response>
-            <link type="designs" ref="story/FollowProjects#aie5p"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
+            <link type="designs" ref="story/FollowProjects#aie5p" pin="7d8471c6"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof" pin="14e10933"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca" pin="7c5199d0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkAssign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkProject"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkPriority"/>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e67j7" kind="button" label="Intake">
             <shows>in a project, the mail address and the link of its public form</shows>
             <interaction>the form turned on or off, or given a new link</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="target" ref="outline/RequestForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#changeForm:post"/>
         </element>

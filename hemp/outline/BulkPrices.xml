@@ -20,20 +20,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ehd9m" kind="form" label="Price change setup">
             <interaction>the products or prices, a fixed price or a change by percent or amount, how it is rounded,
                 the day it starts and the reason</interaction>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
-            <link type="designs" ref="story/KeepCatalog#a0lra"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w" pin="75c90376"/>
+            <link type="designs" ref="story/KeepCatalog#a0lra" pin="9d2766ef"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#BulkPriceSetup"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/BulkPrice.xml#preview:post"/>
         </element>
         <element id="e4jmg" kind="table" label="Reviewed prices">
             <shows>each price before and after, and those that cannot be changed with the reason</shows>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w" pin="75c90376"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#PriceChangePreview"/>
         </element>
         <element id="e4ph8" kind="form" label="Apply reviewed changes">
             <response>each present price is followed by its new one from the day; a price someone changed meanwhile
                 is left out and named; done again, only the rest is taken</response>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w" pin="75c90376"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#ApplyPriceChanges"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#PriceChangeResults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/BulkPrice.xml#apply:post"/>

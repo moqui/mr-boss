@@ -22,15 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efi7t" kind="table" label="Readings">
             <shows>each characteristic with its limits and what was read</shows>
             <interaction>a value, or pass or fail, for each sample</interaction>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ayetb"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin" pin="f8ade239"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ayetb" pin="5bcca0e6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#Characteristics"/>
         </element>
         <element id="e9v5p" kind="form" label="Pass, Fail, Save and next">
             <shows>at an inspection station in Manufacturing, one reading after the other, with what is still to
                 read</shows>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#a48ne"/>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#a48ne" pin="82d65d4c"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin" pin="f8ade239"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#OperatorPass"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#OperatorFail"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#OperatorValueForm"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="el12v" kind="form" label="Submit result">
             <interaction>how many are accepted and how many rejected, with the reason</interaction>
             <response>refused while a required reading is missing; who verifies results is notified</response>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#aksxb"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#aksxb" pin="00ecbf2e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#SubmitResult"/>
             <field id="f4p86" label="Accepted">
                 <link type="maps" artifact="field:mantle.product.quality.QualityInspection.quantityAccepted"/>
@@ -49,37 +49,37 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e2nhy" kind="form" label="Verify">
             <interaction>the result confirmed, or given back to the inspector with a comment; not by who gave the
                 result</interaction>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#arrgx"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#arrgx" pin="15ace15d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#VerifyInspection"/>
         </element>
         <element id="eyqs6" kind="form" label="Dispose">
             <interaction>once the result is verified: what was accepted released; what was rejected kept in
                 quarantine, repaired, given back, used as it is or scrapped, with the reason</interaction>
             <response>released stock goes first to the orders that wait for it</response>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#ayvt1"/>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#aebwh"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#ayvt1" pin="b4481492"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#aebwh" pin="7a74dfa4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#DisposeInspection"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#Dispositions"/>
         </element>
         <element id="ekdu8" kind="button" label="Inspect again">
             <response>a new inspection opens for what is still held</response>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj" pin="367ace33"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#ReinspectInspection"/>
         </element>
         <element id="ep1vo" kind="form" label="Assign, Cancel inspection">
             <interaction>an inspector and a date given; or the inspection cancelled with a reason</interaction>
             <response>the stock of a cancelled inspection stays held and can be inspected again; one that is
                 verified is not cancelled</response>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj" pin="367ace33"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#AssignInspection"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#CancelInspection"/>
         </element>
         <element id="e9clb" kind="table" label="History, Evidence, Conversation">
             <shows>who did what and when; the photos and files; a certificate to print in Warehouse and
                 Manufacturing</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#History"/>
         </element>

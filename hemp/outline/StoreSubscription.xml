@@ -21,22 +21,22 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="evuob" kind="form" label="Contract">
             <shows>the terms the customer agreed to, the price, the next renewal, and what the subscription gives
                 until when</shows>
-            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp" pin="6314da1d"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/SubscriptionList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#Contract"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#Access"/>
         </element>
         <element id="eak6d" kind="table" label="Renewals">
             <shows>each renewal with its order and payment, and why one failed</shows>
-            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp" pin="6314da1d"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#Renewals"/>
         </element>
         <element id="ea5dt" kind="form" label="Retry renewal">
             <response>the same renewal is charged once more, to the card the customer agreed to; refused while a
                 payment is under way</response>
-            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp" pin="6314da1d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#RetryRenewalForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#retryRenewal:post"/>
         </element>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the reason</interaction>
             <response>what is paid lasts until its end, and nothing is paid back. Only who looks after subscriptions
                 can retry or cancel</response>
-            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp" pin="6314da1d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#CancelRenewalForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#cancelRenewal:post"/>
         </element>

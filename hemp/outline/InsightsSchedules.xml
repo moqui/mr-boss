@@ -22,28 +22,28 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sk7gp" title="Scheduled reports">
         <element id="ejdbo" kind="table" label="Schedules">
             <shows>what the user has sent, how it went last and when it goes next</shows>
-            <link type="designs" ref="story/ReadReports#amjf0"/>
-            <link type="designs" ref="tools:story/DeliverReports#aovif"/>
-            <link type="designs" ref="tools:story/DeliverReports#ao4nb"/>
+            <link type="designs" ref="story/ReadReports#amjf0" pin="24e6c6e8"/>
+            <link type="designs" ref="tools:story/DeliverReports#aovif" pin="85b5c405"/>
+            <link type="designs" ref="tools:story/DeliverReports#ao4nb" pin="31611574"/>
             <link type="target" ref="tools:outline/ReportDelivery"/>
         </element>
         <element id="edupy" kind="form" label="New schedule">
             <interaction>a dashboard or digest, the times and the format; for oneself, or for others by who may
                 distribute</interaction>
-            <link type="designs" ref="story/ReadReports#amjf0"/>
-            <link type="designs" ref="tools:story/DeliverReports#an35h"/>
+            <link type="designs" ref="story/ReadReports#amjf0" pin="24e6c6e8"/>
+            <link type="designs" ref="tools:story/DeliverReports#an35h" pin="167884c3"/>
             <link type="target" ref="tools:outline/ReportDelivery"/>
         </element>
         <element id="exooq" kind="form" label="Recipients">
             <response>only readers of Insights, and groups the sender is in, no more than the organization allows;
                 who may not read the same as the sender is refused. That is looked at again each time it is sent, and
                 who has come to read more or less is left out</response>
-            <link type="designs" ref="tools:story/DeliverReports#ald41"/>
+            <link type="designs" ref="tools:story/DeliverReports#ald41" pin="8f1ac3f5"/>
             <link type="target" ref="tools:outline/ReportDelivery"/>
         </element>
         <element id="e69jw" kind="table" label="Received">
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="tools:story/DeliverReports#aftm3"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="tools:story/DeliverReports#aftm3" pin="70b7927e"/>
             <link type="target" ref="tools:outline/ReportDelivery"/>
         </element>
     </section>

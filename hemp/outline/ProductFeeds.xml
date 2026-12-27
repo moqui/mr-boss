@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sh136" title="Product feeds">
         <element id="e458a" kind="table" label="Product feeds">
             <shows>each feed with its store, whether it is served, and how the last build went</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o" pin="e41dc550"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#FeedFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#FeedList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#NewFeedForm"/>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
                 day</interaction>
             <response>after a change of site, address, format or category it is not served until it is published
                 again</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o" pin="e41dc550"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedConfig"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#EndFeedForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#saveFeed:post"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="er0h8" kind="form" label="Build">
             <shows>the first products as they will be sent, those left out and why, and errors</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o" pin="e41dc550"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#BuildFeed"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedBuilds"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedSample"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e2uqf" kind="form" label="Publish this build">
             <response>refused if a product in it was withdrawn since; a feed that is built each hour or day is
                 published by itself if it has no errors</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o" pin="e41dc550"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#PublishFeedForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#publishFeed:post"/>
         </element>

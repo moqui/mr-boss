@@ -27,24 +27,24 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what shows that the person agreed</interaction>
             <response>only by who may edit consent, and only where the list lets staff accept; the subscription
                 begins</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#ConfirmMember"/>
         </element>
         <element id="ek7qa" kind="button" label="Ask to confirm">
             <response>the person who still waits gets the list's confirmation message once more; not one who left
                 before or is blocked</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aly3k" pin="2beb4ebd"/>
         </element>
         <element id="etpvz" kind="form" label="Withdraw">
             <interaction>where the request came from</interaction>
             <response>only by who may edit consent; it holds at once</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1" pin="6ffc03c4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#WithdrawMember"/>
         </element>
         <element id="e0dcp" kind="table" label="Consent history, Requests">
             <shows>when the person was asked, agreed or left, by which text and from where</shows>
-            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2" pin="6a2202dd"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#MembershipRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#Requests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#ConsentHistory"/>
@@ -52,19 +52,19 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="s3pd8" title="The person">
         <element id="e22si" kind="label" label="Contact">
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/ContactRecord"/>
         </element>
         <element id="e0lb7" kind="form" label="Add to a list">
             <interaction>the list, and what the person agreed to</interaction>
             <response>where the list has each person confirm, its message asks them; else they get nothing until
                 someone who may edit consent accepts it</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#AddContactToList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#addContactToList:post"/>
         </element>
         <element id="ev0ur" kind="link" label="Customer">
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/CustomerRecord"/>
         </element>
     </section>

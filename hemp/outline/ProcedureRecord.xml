@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what it applies to, the hours it takes, who approved it and who changed it last; and what must be
                 resolved before it can be approved</shows>
             <interaction>corrected, or copied as a new draft</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4" pin="829cc77c"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Overview.xml#ProcessHeaderEdit"/>
         </element>
         <element id="e57jp" kind="table" label="Steps">
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 is checked off, passed or read from a gauge with its limits, whether it needs evidence or a comment, and
                 whether a supervisor may let it go; and which steps it waits for</interaction>
             <response>steps that would wait for each other are refused</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4" pin="829cc77c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Steps.xml#AddStepForm"/>
             <field id="fr6qq" label="Response">
                 <link type="maps" artifact="field:mantle.work.effort.WorkEffortStepPolicy.responseKindEnumId"/>
@@ -46,25 +46,25 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the parts, the equipment and the skills it needs, with the least level and the certificate
                 that proves it</interaction>
             <response>work made from it plans the same parts, and asks its technicians for the certificate</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4" pin="829cc77c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Resources.xml#RequirementList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Resources.xml#AddRequirementForm"/>
         </element>
         <element id="ete1t" kind="table" label="Instructions">
             <interaction>the instruction of the whole and of each step written</interaction>
             <response>what is written is a draft until the procedure is approved again</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4" pin="829cc77c"/>
         </element>
         <element id="eo2u3" kind="link" label="Request approval, Approve">
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="target" ref="outline/ProcedureApproval"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail.xml#RequestApproval"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail.xml#ApproveProcedure"/>
         </element>
         <element id="eh1au" kind="link" label="Approved definition">
             <shows>the procedure as it was approved</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail.xml#publishedPdf:get"/>
         </element>
     </section>

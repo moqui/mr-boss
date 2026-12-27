@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e82b5" kind="link" label="Changes">
             <shows>changes of accounts, access, organizations, connections and other records of administration, with
                 before, after and reason; only for organizations the user administers, and never a secret</shows>
-            <link type="designs" ref="tools:story/AdministerAccess#a346c"/>
+            <link type="designs" ref="tools:story/AdministerAccess#a346c" pin="c827061b"/>
             <link type="target" ref="tools:outline/AccessEvidence"/>
         </element>
         <element id="e11im" kind="table" label="Access log">
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
                 counted, and addresses are not told; of the people of the organizations the user administers</shows>
             <interaction>narrowed to one user, one report or one trace; printed or taken out as a file</interaction>
             <response>it goes back only as far as the instance keeps its logs, a week unless set otherwise</response>
-            <link type="designs" ref="story/AdministerSuite#ahjcl"/>
+            <link type="designs" ref="story/AdministerSuite#ahjcl" pin="c291fb58"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Audit/AccessLog.xml#AccessFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Audit/AccessLog.xml#AccessEvidence"/>
         </element>

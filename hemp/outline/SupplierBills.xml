@@ -23,23 +23,23 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="erc91" kind="table" label="Supplier bills">
             <shows>each bill with its order, status, amount, due date and whether it agrees with order and receipt;
                 lists for new, to approve, held, not matched, not paid and paid</shows>
-            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969" pin="760ae8dc"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um" pin="20639a53"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/BillList.xml#SupplierBillList"/>
         </element>
         <element id="evasi" kind="form" label="Upload supplier bill">
             <interaction>the file with the supplier, order, number, date and amount; what is left empty can be read
                 from the file, if the organization has a reader for it</interaction>
             <response>a draft for accounts payable; a number the supplier used before is refused</response>
-            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969" pin="760ae8dc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/BillList.xml#UploadSupplierBill"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/BillList.xml#uploadBill:post"/>
         </element>
         <element id="e9si0" kind="table" label="Bill">
             <shows>in Purchasing, the lines, what does not agree, what holds it, its orders and receipts, and its
                 payments</shows>
-            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
-            <link type="designs" ref="story/SourceSupplies#a8hyq"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um" pin="20639a53"/>
+            <link type="designs" ref="story/SourceSupplies#a8hyq" pin="17fabd6a"/>
             <link type="target" ref="outline/InvoiceRecord"/>
         </element>
     </section>
@@ -48,8 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each bill with what does not agree, since when it is held and who is next</shows>
             <interaction>its release asked for with the reason, or the comparison made again</interaction>
             <response>asking releases nothing: finance releases it, and not the one who placed it</response>
-            <link type="designs" ref="story/SourceSupplies#a8hyq"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
+            <link type="designs" ref="story/SourceSupplies#a8hyq" pin="17fabd6a"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akkja" pin="6676bb3c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#MatchFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#MatchExceptionBills"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#ReevaluateMatch"/>
@@ -58,14 +58,14 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eq6x4" kind="table" label="Received, not billed; Billed, not received">
             <shows>order lines whose receipts have no bill, or whose bills are for more than was accepted</shows>
-            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
-            <link type="designs" ref="story/SourceSupplies#aangn"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um" pin="20639a53"/>
+            <link type="designs" ref="story/SourceSupplies#aangn" pin="0815f052"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#MatchExceptionLines"/>
         </element>
         <element id="epvrf" kind="form" label="Link earlier bills">
             <shows>bills from before the comparison was used, and the order lines they can be linked to</shows>
             <response>only what is certain is linked; the rest is named</response>
-            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um" pin="20639a53"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#LegacyFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#LegacyPreviewRows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#linkLegacyBills:post"/>

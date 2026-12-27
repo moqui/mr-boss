@@ -21,15 +21,15 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s6gi3" title="Expense posting">
         <element id="eqank" kind="table" label="Awaiting finance, Approved for payment">
             <shows>each bill with the person, its kind, date and total</shows>
-            <link type="designs" ref="mr-mantle:story/ClaimExpenses#awhso"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#awhso" pin="b2aca9af"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#at5ph" pin="13ef0799"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml#ExpenseQueue"/>
         </element>
         <element id="e08si" kind="form" label="Approve for payment, Hold">
             <interaction>by a finance approver: the day it counts in the books; or a reason to hold it</interaction>
             <response>a claim that payroll is to pay is refused here</response>
-            <link type="designs" ref="mr-mantle:story/ClaimExpenses#awhso"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#awhso" pin="b2aca9af"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akkja" pin="6676bb3c"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml#approveExpense:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml#holdExpense:post"/>
         </element>
@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what each employee was given, what of it was set against claims and what is outstanding</shows>
             <interaction>an advance that was paid applied to a claim of the same employee</interaction>
             <response>an approved advance is paid like any other bill</response>
-            <link type="designs" ref="mr-mantle:story/ClaimExpenses#asdxi"/>
-            <link type="designs" ref="mr-mantle:story/ClaimExpenses#a3rh7"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#asdxi" pin="fae61aa7"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#a3rh7" pin="efd3246c"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml#applyAdvance:post"/>
         </element>
     </section>

@@ -29,15 +29,15 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>who looks after the account and since when, how to reach it, the accounts it is part of and those
                 that are part of it, and its notes</shows>
             <interaction>another manager given; or Take this account, if nobody has it</interaction>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7" pin="63f52437"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesOverview.xml#ChangeManager"/>
         </element>
         <element id="e1yhc" kind="table" label="Contacts">
             <shows>the people of the account with their title, address and number</shows>
             <interaction>a new person recorded, someone known added, or their place at the account ended</interaction>
             <response>who is ended here stays on record as a person</response>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v"/>
-            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v" pin="ded11195"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs" pin="3cc9556b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesContacts.xml#NewAccountContact"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesContacts.xml#AddAccountPerson"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesContacts.xml#SalesAccountContacts"/>
@@ -45,20 +45,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e3o9n" kind="table" label="Quotes">
             <shows>the account's quotes the user may see, with state, end and owner</shows>
             <interaction>New quote</interaction>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv" pin="69155325"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesQuotes.xml#SalesAccountQuotes"/>
         </element>
         <element id="elxjn" kind="table" label="Orders, Invoices">
             <shows>the account's orders, for who sees the whole team's, and its invoices, for who may read them</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesOrders.xml#SalesAccountOrders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesInvoices.xml#SalesAccountInvoices"/>
         </element>
         <element id="e37t0" kind="table" label="Agreements">
             <interaction>New agreement with its name and dates</interaction>
             <response>the agreement opens for its terms</response>
-            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j" pin="9369d6ee"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesAgreements.xml#SalesAccountAgreements"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesAgreements.xml#AccountNewAgreement"/>
         </element>

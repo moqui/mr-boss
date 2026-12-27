@@ -20,32 +20,32 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s5mor" title="Work order costs">
         <element id="e14ng" kind="table" label="Frozen estimate">
             <shows>the approved estimate in effect when the order was released</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1" pin="bc588bd3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#EstimateComponents"/>
         </element>
         <element id="e0af8" kind="table" label="Actual cost">
             <shows>material, labor, machine and outside work beside the estimate, and what is still in work in
                 process</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1" pin="bc588bd3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#ActualComponents"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#EstimateActual"/>
         </element>
         <element id="esc74" kind="table" label="Cost events">
             <shows>each issue, return and output with the entry it made, and what has no value yet</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1" pin="bc588bd3"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#CostEvents"/>
         </element>
         <element id="evjmu" kind="form" label="Request cost review">
             <interaction>the day it should be posted, and a note</interaction>
             <response>it needs a right of its own; who posts costs in Accounting is told, and only they close the
                 order</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1" pin="bc588bd3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#CloseReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#requestReview:post"/>
         </element>
         <element id="e46zj" kind="link" label="Cost close">
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1" pin="bc588bd3"/>
             <link type="target" ref="outline/ProductionCostClose"/>
         </element>
     </section>

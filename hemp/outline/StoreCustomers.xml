@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="evip9" kind="table" label="Customers">
             <shows>those who ordered or have a cart in the user's stores, with their orders, open carts and whether
                 they have an account</shows>
-            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl" pin="ec5e0034"/>
             <link type="target" ref="outline/CustomerRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Customers.xml#CustomerFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Customers.xml#CustomerList"/>
@@ -35,19 +35,19 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e0jou" kind="table" label="Requests">
             <shows>the cases about these stores and their orders, with their status, queue, who has them and when
                 they are due</shows>
-            <link type="designs" ref="story/TendStores#acigv"/>
+            <link type="designs" ref="story/TendStores#acigv" pin="73dffac3"/>
             <link type="target" ref="outline/RequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Requests.xml#RequestFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Requests.xml#RequestList"/>
         </element>
         <element id="e82jo" kind="form" label="Conversation, Add note">
             <response>a note is internal and read in Customer Service, not here; only Customer Service answers the customer</response>
-            <link type="designs" ref="story/TendStores#a3r38"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/TendStores#a3r38" pin="e8b57466"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
         </element>
         <element id="e1es5" kind="table" label="Returns">
             <shows>what comes back from orders of these stores, and how far each return is</shows>
-            <link type="designs" ref="story/TendStores#acigv"/>
+            <link type="designs" ref="story/TendStores#acigv" pin="73dffac3"/>
             <link type="target" ref="outline/ReturnRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Returns.xml#ReturnFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Returns.xml#ReturnList"/>

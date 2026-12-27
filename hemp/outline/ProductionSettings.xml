@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="srw4y" title="Rules">
         <element id="e2e2e" kind="form" label="Show policy">
             <interaction>a plant, or the organization itself</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#PolicyScope"/>
         </element>
         <element id="ejupd" kind="form" label="Consumption">
@@ -33,8 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
                 change</interaction>
             <response>a change counts from its day; a released work order keeps the rules it was released
                 with</response>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn" pin="bda598e1"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#ConsumptionPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#ConsumptionTrace"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#storeProductionPolicy:post"/>
@@ -49,16 +49,16 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="elqc6" kind="form" label="Time and cost">
             <interaction>how strictly time and machine runtime are recorded, whether pieces are counted for pay,
                 whether approved time becomes labor cost, and whether the cost close needs a review</interaction>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn" pin="bda598e1"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#TimeAndCostPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#TimeAndCostTrace"/>
         </element>
         <element id="e5qbr" kind="form" label="Planning">
             <interaction>how far ahead is planned, within how many days nothing firm is changed, what may start
                 short, and the calendar used where a work center has none</interaction>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn" pin="bda598e1"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#PlanningPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#PlanningTrace"/>
             <field id="frwj1" label="Shortage release">
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
         </element>
         <element id="e7mgc" kind="table" label="Policies set here">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#PolicyHistory"/>
         </element>
     </section>
@@ -76,8 +76,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>whether it is a fault of a machine or a planned stop, and above what an approval is
                 needed</interaction>
             <response>a reason can be put out of use but never deleted, as records name it</response>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn"/>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn" pin="bda598e1"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#ReasonScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#ReasonList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#AddReason"/>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ei4uh" kind="table" label="Work calendars">
             <shows>the working hours of each calendar and the work centers that keep them</shows>
             <interaction>the holiday calendar on which work stops too</interaction>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu" pin="de1fb7de"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#WorkCalendars"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#HolidaysForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#storeHolidays:post"/>

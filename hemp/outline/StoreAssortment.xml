@@ -26,26 +26,26 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="enwuy" kind="table" label="Products">
             <shows>the products of a store, and whether each is published, starts later, was withdrawn or was never
                 published</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3" pin="e0d57621"/>
             <link type="target" ref="outline/ProductRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#AssortmentFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#Assortment"/>
         </element>
         <element id="etqzl" kind="table" label="Nothing is published in this store yet">
             <shows>in a new store, the products of its categories that could be sold</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3" pin="e0d57621"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#ProposalList"/>
         </element>
         <element id="e1znh" kind="form" label="Storefront details">
             <interaction>badge, place in lists, page template and whether delivery needs a signature, from a
                 date</interaction>
-            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3" pin="e0d57621"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#storeProduct:post"/>
         </element>
         <element id="ew219" kind="form" label="Publish or withdraw">
             <interaction>products selected, and published, withdrawn, or a variant left out or let in
                 again</interaction>
-            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3" pin="e0d57621"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#SelectedPublication"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#reviewPublication:any"/>
         </element>
@@ -55,23 +55,23 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>from when, and the reason</interaction>
             <response>a warning keeps nothing back; those that cannot be done, as they are published already or
                 changed since, are left out with why, and the others are done</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3" pin="e0d57621"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublicationItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublicationVariants"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublishForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#publish:post"/>
         </element>
         <element id="elfer" kind="link" label="Price lists, Explain price">
-            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1" pin="4dba8017"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u" pin="d4248418"/>
             <link type="target" ref="outline/PriceLists"/>
         </element>
         <element id="er2iq" kind="link" label="Promotions, Promo codes">
-            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7" pin="bd03aa3e"/>
             <link type="target" ref="outline/Promotions"/>
         </element>
         <element id="etle6" kind="link" label="Documents">
-            <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x" pin="18e83795"/>
             <link type="target" ref="outline/CatalogDocuments"/>
         </element>
     </section>

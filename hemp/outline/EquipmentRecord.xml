@@ -36,8 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="euwr3" kind="form" label="Identity">
             <shows>its model, class, numbers, owner and place, whether it can be used, the supplier's warranty, what
                 it is part of and what is part of it</shows>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy" pin="f3eb54f0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#EquipmentIdentity"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#EquipmentWarranty"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#EditEquipment"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6yjj" kind="form" label="Move">
             <shows>what the move changes; a move to another organization is refused</shows>
             <interaction>another facility and location</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy" pin="f3eb54f0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#MoveEquipmentPreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#MoveEffect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#MoveEquipment"/>
@@ -54,14 +54,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e190h" kind="table" label="Who holds it">
             <shows>who is responsible for it, now and before</shows>
             <interaction>a new holder from a date; in People, equipment taken back from an employee</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy" pin="f3eb54f0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Assignments.xml#EquipmentHolders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Assignments.xml#ChangeCustody"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#returnEquipment:post"/>
         </element>
         <element id="etve3" kind="table" label="Registrations">
             <shows>its registrations and licenses with the agency and the dates</shows>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#a7p46"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#a7p46" pin="f68c7733"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Registrations.xml#EquipmentRegistrations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Registrations.xml#AddRegistration"/>
         </element>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s358k" title="Care">
         <element id="ef504" kind="table" label="Meters">
             <interaction>a reading recorded with its time and why it was taken</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#aplr3"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#aplr3" pin="2651f0d3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Meters.xml#EquipmentMeters"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Meters.xml#EquipmentReadings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Meters.xml#RecordReading"/>
@@ -78,17 +78,17 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the work open for it, the plans it is under with when each is due next, what is required of it,
                 and earlier maintenance</shows>
             <interaction>new work or a new plan begun; an old record taken up as a work order</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg"/>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg" pin="c5c09836"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm" pin="90fa6709"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst" pin="d3b64e71"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Maintenance.xml#EquipmentWorkOrders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Maintenance.xml#EquipmentPlanList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Maintenance.xml#EquipmentMaintenanceRecords"/>
         </element>
         <element id="emr3e" kind="table" label="Schedule">
             <shows>what books or blocks it in the next two weeks</shows>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j" pin="dbd8ecd5"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h" pin="806fbcde"/>
         </element>
     </section>
     <section id="stspx" title="In other apps">
@@ -96,12 +96,12 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>in Manufacturing, whether it may be used, its instructions, the operations it is for and its last
                 stops; in Warehouse, its state, bookings and assignments</shows>
             <interaction>a stop reported from the floor, and maintenance asked for</interaction>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk" pin="93a3266f"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h" pin="806fbcde"/>
         </element>
         <element id="eud7d" kind="table" label="Files, Conversation">
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Files.xml#EquipmentMaintenanceFiles"/>
         </element>

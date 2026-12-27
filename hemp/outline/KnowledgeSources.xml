@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sfr6v" title="Knowledge sources">
         <element id="e2dj5" kind="table" label="Knowledge sources">
             <shows>each space or part of one, with whom it is for, its language and since when it is used</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpService#avxrk"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#avxrk" pin="d2c16cff"/>
             <link type="target" ref="outline/KnowledgeSpaces"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#ServiceKnowledgeSources"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#EndSourceForm"/>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
                 team reviews what readers say; and where drafts from cases go</interaction>
             <response>an internal source is never offered to customers, and a space with a public address cannot be
                 one</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#avxrk"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#avxrk" pin="d2c16cff"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#AddSourceForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#EditSourceForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#saveSource:post"/>

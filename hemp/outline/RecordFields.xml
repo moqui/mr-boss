@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>Edit, for who may change the record on this page and one of the fields</interaction>
             <response>a field that someone else changed meanwhile is refused with who and what; an approved or issued record's
                 fields change too, and the history has it</response>
-            <link type="designs" ref="story/SetUpApp#arf03"/>
+            <link type="designs" ref="story/SetUpApp#arf03" pin="426d3939"/>
         </element>
     </section>
     <section id="srf02" title="Settings, in each app">
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the fields of the app's records, with where each shows by record and app; in Admin those of every app</shows>
             <interaction>made, changed and ended by who changes the app's settings, for its own records alone and with a limit to
                 groups of the app</interaction>
-            <link type="designs" ref="story/SetUpApp#arf03"/>
+            <link type="designs" ref="story/SetUpApp#arf03" pin="426d3939"/>
             <link type="target" ref="tools:outline/CustomFields"/>
         </element>
     </section>

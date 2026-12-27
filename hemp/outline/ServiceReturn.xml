@@ -23,15 +23,15 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>its number, the customer's reference, the order, who has it, and what the policy says about
                 it</shows>
             <interaction>given to someone</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh" pin="a0d74e77"/>
             <link type="target" ref="outline/ReturnRecord"/>
         </element>
         <element id="eb3jo" kind="form" label="Request exception, Decide exception">
             <interaction>why the policy should not hold; or approved, or refused with a reason</interaction>
             <response>a service manager decides, and not on what they asked for or recorded themselves, unless the
                 organization allows that; if the return is changed, it needs a new decision</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w" pin="c980e051"/>
         </element>
         <element id="e8ytd" kind="form" label="Authorize">
             <shows>until when it will hold, and the fee</shows>
@@ -39,25 +39,25 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only who authorizes returns can; the shipment it is expected with is made. The customer gets
                 nothing for it yet, unless the policy allows that at once and the user has the right to it in
                 accounting</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0" pin="3579d7b0"/>
         </element>
         <element id="e9ve6" kind="form" label="Cancel return">
             <response>refused once anything was received, replaced or paid back; once authorized, only by who
                 authorizes returns and with a reason</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0" pin="3579d7b0"/>
         </element>
     </section>
     <section id="sr9v8" title="Tell the customer">
         <element id="e9h6p" kind="form" label="Send RMA, Print RMA">
             <shows>what to send back, by when, where to and how; no amounts</shows>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0" pin="3579d7b0"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
         </element>
         <element id="ej08l" kind="form" label="Issue return label">
             <interaction>the weight of the package</interaction>
             <response>only for an authorized return; if the carrier does not answer it is asked again later, and no
                 second label is bought; without a carrier's service there is none</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#aq8y7"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#aq8y7" pin="25146726"/>
         </element>
     </section>
     <section id="srbzu" title="What comes back">
@@ -65,12 +65,12 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each line with its reason and what was authorized, received and settled</shows>
             <interaction>before the authorization, quantity, reason and what is asked for changed; when a box
                 arrives, how many are accepted and how many rejected, by who may receive goods</interaction>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh" pin="a0d74e77"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2" pin="9502f888"/>
         </element>
         <element id="e7uwg" kind="table" label="Shipment and label, Inspection and disposition">
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#ascq4"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ascq4" pin="eac8d778"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/InspectionRecord"/>
         </element>
         <element id="ephnd" kind="form" label="Settle, Close remainder">
@@ -78,8 +78,8 @@ along with this software (see the LICENSE.md file). If not, see
                 amounts</shows>
             <response>only who has the right to it in accounting settles; what never arrives is closed with a
                 reason</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a4z9w"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh" pin="251c8911"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a4z9w" pin="3b02c23f"/>
         </element>
     </section>
 </screen-outline>

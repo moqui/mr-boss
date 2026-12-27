@@ -33,48 +33,48 @@ along with this software (see the LICENSE.md file). If not, see
                 cases; of a customer several organizations share, only what is with those the user works for</shows>
             <interaction>a figure opened</interaction>
             <response>the list behind it opens</response>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
         </element>
         <element id="ej5j4" kind="link" label="Contact record, View map">
             <shows>the contact record the customer has in Commons, where names, addresses and numbers are kept, and
                 the address on a map</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
         </element>
         <element id="e1s3v" kind="table" label="Conversation, Files">
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
         <element id="eugqq" kind="form" label="Invite to the Billing app, Invite to Sales">
             <interaction>a contact of the customer named by their email address</interaction>
             <response>a link is shown once, to send to them; with it they see the customer's invoices, or accept its
                 quotes, on the public site</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#apl19"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apl19" pin="930c7c99"/>
         </element>
     </section>
     <section id="s617a" title="Commerce">
         <element id="emvzz" kind="table" label="Orders, Carts, Cases, Returns, Subscriptions">
             <shows>what the customer did in the stores the user works for</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
         </element>
         <element id="eq7qz" kind="table" label="Account, Addresses, Payment methods">
             <shows>whether the customer has an account and a confirmed address, and the ways to pay they keep, with
                 the last four digits only</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
         </element>
     </section>
     <section id="sw9m4" title="Marketing">
         <element id="er6qu" kind="table" label="Campaigns, Sends, Opens and clicks, Lists and segments">
             <shows>what reached the contact and what they did with it: sends, events, forms and promotions; opens
                 and clicks only while the person allows it; what the user may not read is named, not left out</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq" pin="053c7572"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
         </element>
         <element id="ezmtk" kind="table" label="Consent">
             <shows>for which purpose they may be written to, at which address and since when</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2" pin="6a2202dd"/>
         </element>
     </section>
 </screen-outline>

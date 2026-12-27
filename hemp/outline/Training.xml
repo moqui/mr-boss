@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what it teaches, whether it ends with an assessment, and which qualification it gives and
                 for how long</interaction>
             <response>only who looks after training</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi" pin="0add5ead"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#CourseList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#NewCourse"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#ChangeCourse"/>
@@ -34,22 +34,22 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>sessions to come, one's own and those one gives, with seats left</shows>
             <interaction>a session set up with days, trainer, room and seats</interaction>
             <response>it is in the calendars of the trainer and those enrolled, and its room is booked</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi"/>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi" pin="0add5ead"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c" pin="c960afcd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#FindTraining"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#SessionList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#ScheduleSession"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Training.xml#storeTraining:post"/>
         </element>
         <element id="erfoj" kind="link" label="Assessment forms">
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi" pin="0add5ead"/>
             <link type="target" ref="outline/SurveyForms"/>
         </element>
     </section>
     <section id="srxeu" title="A session">
         <element id="evl32" kind="form" label="Ask for a place">
             <response>the place waits for the employee's manager, unless a rule names someone else</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c" pin="c960afcd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#RequestPlace"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Training.xml#requestPlace:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#RequestPlace"/>
@@ -57,12 +57,12 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e1ufm" kind="form" label="Enroll">
             <response>whom the people who look after training enroll has the place at once</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c" pin="c960afcd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#EnrollPerson"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#enroll:post"/>
         </element>
         <element id="e8rzp" kind="form" label="Change, Cancel the session">
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi" pin="0add5ead"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#ChangeSession"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#CancelSession"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#storeTraining:post"/>
@@ -71,9 +71,9 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a place approved or refused by who decides on it; who attended marked after the start, and
                 for how long</interaction>
             <response>attendance is marked by the trainer or who looks after training, never one's own</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#afmnd"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c" pin="c960afcd"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#afmnd" pin="364ce1d5"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#EnrollmentList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#ApprovePlace"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#RefusePlace"/>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>passed or failed, with a score and the questions of the assessment answered</interaction>
             <response>who passed gets the certificate of the course and, if it gives one, the qualification; who
                 failed can try again</response>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#afmnd"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#afmnd" pin="364ce1d5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#AssessmentAnswer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#ResultList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#completeTraining:post"/>

@@ -21,8 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="es8s7" kind="form" label="Add policy">
             <interaction>for a budget or an account and a stage of spending: whether going over is ignored, warned
                 about or stopped, from which share of the budget on, and from when</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#acnm4"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#acnm4" pin="280b642b"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#BudgetPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#Policies"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#PolicyVersion"/>
@@ -32,19 +32,19 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="en0xr" kind="table" label="Exceptions">
             <shows>spending that was stopped, and what was let through, by whom and why; it is allowed on the order
                 or bill itself, not here</shows>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg" pin="fe34d5c0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#Exceptions"/>
         </element>
         <element id="enpxn" kind="table" label="Commitments">
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6" pin="2354fb56"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#FindCommitments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#CommitmentList"/>
         </element>
         <element id="ewp7t" kind="table" label="Budget variance">
             <shows>for each account the budget, what is ordered, what was spent, and what is left or over</shows>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#a4ct7"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a4ct7" pin="08a4f358"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/BudgetVariance.xml#VarianceOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/BudgetVariance.xml#VarianceRows"/>
         </element>

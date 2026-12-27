@@ -24,15 +24,15 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each order with its supplier, status and due date, and what is ordered, received and billed;
                 lists for drafts, to approve, not sent, open, late, on hold, received but not billed, drop-ship and
                 closed, and how many of each; the order itself beside the list</shows>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#aldh6"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n" pin="a77646a7"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#aldh6" pin="5ca89293"/>
             <link type="target" ref="outline/PurchaseOrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#PurchaseOrderList"/>
         </element>
         <element id="e280c" kind="form" label="New purchase order">
             <interaction>buying organization, supplier, where it is received and by when</interaction>
             <response>a draft opens for its lines</response>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4" pin="af6239e6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#CreatePurchaseOrder"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#createOrder:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/NewPurchaseOrder.xml#QuickPurchaseOrder"/>
@@ -41,12 +41,12 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="exe55" kind="form" label="Release from agreement">
             <interaction>an item of an agreement, a quantity and a date</interaction>
             <response>a draft at the agreed price; more than the agreement has left is refused</response>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#apxjb"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#apxjb" pin="f5de539a"/>
         </element>
         <element id="e7paz" kind="form" label="Approve, Close remainder">
             <response>each selected order is decided on its own, and one that fails is named</response>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n" pin="a77646a7"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv" pin="4b084eb2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#BulkApprove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#BulkClose"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#bulkAction:post"/>

@@ -23,28 +23,28 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s5h8k" title="Users">
         <element id="efv7e" kind="table" label="Users">
             <shows>each with their organizations, whether the account is in use, and the last sign-in</shows>
-            <link type="designs" ref="tools:story/AdministerSignIn#a39uu"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a39uu" pin="4d247190"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/StaffAccount"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#UserFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#UserList"/>
         </element>
         <element id="epbqe" kind="button" label="Invite users">
-            <link type="designs" ref="story/AdministerSuite#a0ecp"/>
+            <link type="designs" ref="story/AdministerSuite#a0ecp" pin="aeaab4dc"/>
             <link type="target" ref="outline/StaffInvitations"/>
         </element>
         <element id="ezuzb" kind="form" label="New staff account">
             <interaction>name, address, organization and access, for someone who is not to be invited</interaction>
             <response>the person gets a mail to set a password of their own; the one who creates the account never
                 knows it</response>
-            <link type="designs" ref="tools:story/AdministerSignIn#a39uu"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a39uu" pin="4d247190"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#NewStaffAccount"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#createStaffAccount:post"/>
         </element>
         <element id="eed68" kind="form" label="New display account">
             <interaction>what the screen is called, the organization it shows and its access</interaction>
             <response>it stands for a screen, not a person: nobody can sign in with it</response>
-            <link type="designs" ref="story/AdministerSuite#axa4b"/>
+            <link type="designs" ref="story/AdministerSuite#axa4b" pin="62cec42d"/>
             <link type="target" ref="outline/AdminDevices"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#NewDisplayAccount"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#createDisplayAccount:post"/>
@@ -54,8 +54,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>several accounts and the reason</interaction>
             <response>each is signed out and their keys are revoked, and what they looked after waits for a new
                 owner; one that is refused is named, and the others are disabled</response>
-            <link type="designs" ref="story/AdministerSuite#ajw7o"/>
-            <link type="designs" ref="story/AdministerSuite#aozvr"/>
+            <link type="designs" ref="story/AdministerSuite#ajw7o" pin="71731e53"/>
+            <link type="designs" ref="story/AdministerSuite#aozvr" pin="21a4554b"/>
             <link type="target" ref="outline/StaffLeaving"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#BulkDisablePreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#BulkDisableList"/>
@@ -67,8 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>several signed out at once</interaction>
             <response>someone who also works for an organization the user does not administer is signed out only by
                 who may administer accounts of all organizations</response>
-            <link type="designs" ref="tools:story/AdministerSignIn#azr0z"/>
-            <link type="designs" ref="tools:story/AdministerSignIn#av4jy"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#azr0z" pin="f7750053"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#av4jy" pin="f6f1e4aa"/>
             <link type="target" ref="tools:outline/SessionsAndVisits"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Sessions.xml#SessionFind"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Sessions.xml#revokeSessions:post"/>

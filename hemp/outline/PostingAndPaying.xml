@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etiwf" kind="table" label="Posting defaults">
             <interaction>a kind chosen, like items, payments, assets or products, and the account for each of its
                 values</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk" pin="cfaa2fc1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#MappingFilter"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#PostingMappings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#PostingMapping"/>
@@ -30,13 +30,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#save:post"/>
         </element>
         <element id="evmkm" kind="table" label="Missing mappings">
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk"/>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk" pin="cfaa2fc1"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie" pin="ff4e90f8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#MissingMappings"/>
         </element>
         <element id="e3axp" kind="table" label="Postings waiting in the error journal">
             <shows>what was not posted because an account was missing</shows>
-            <link type="designs" ref="mr-mantle:story/PostToLedger#adwyr"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#adwyr" pin="37e73263"/>
             <link type="target" ref="outline/LedgerEntry"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#ErrorJournal"/>
         </element>
@@ -44,8 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>after how many days it is due, in how many portions, and the discount for paying
                 early</interaction>
             <response>an invoice that was issued keeps the days it has</response>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#akz00"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#akz00" pin="5d87778c"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#SettlementTerms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#DueTerm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#TermLines"/>
@@ -55,8 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="en9zd" kind="table" label="Payment methods">
             <interaction>name, currency, dates, and which of the payment processors allowed for the organization it
                 uses; the access to those is kept in Admin</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ag7ng"/>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#at6hs"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ag7ng" pin="7bfd21ef"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#at6hs" pin="b4c77fe1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#PaymentMethodList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#NewMethod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#EditMethod"/>

@@ -23,13 +23,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sqyb5" title="Content of campaigns">
         <element id="epima" kind="table" label="Content">
             <shows>each piece with its campaign, kind, state and when it is published</shows>
-            <link type="designs" ref="story/PlanMarketing#awofb"/>
+            <link type="designs" ref="story/PlanMarketing#awofb" pin="c24c9738"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/Content.xml#ContentFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/Content.xml#CampaignContent"/>
         </element>
         <element id="ezvg1" kind="form" label="Link content">
             <interaction>a page, post or file linked to a campaign, or the link ended</interaction>
-            <link type="designs" ref="story/PlanMarketing#awofb"/>
+            <link type="designs" ref="story/PlanMarketing#awofb" pin="c24c9738"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/ContentDetail.xml#ContentLink"/>
         </element>
         <element id="eu4c2" kind="form" label="Create draft send">
@@ -37,22 +37,22 @@ along with this software (see the LICENSE.md file). If not, see
                 page</interaction>
             <response>a draft, for who may edit content and write messages; a newsletter takes the posts that are
                 out when it is prepared</response>
-            <link type="designs" ref="story/PlanMarketing#aim3r"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="story/PlanMarketing#aim3r" pin="4144a867"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
             <link type="target" ref="outline/SendRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/ContentDetail.xml#Distribution"/>
         </element>
         <element id="elb5l" kind="link" label="Landing pages">
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
-            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque" pin="26bdf2f0"/>
             <link type="target" ref="outline/SitePages"/>
         </element>
         <element id="e7ojb" kind="link" label="Blog posts">
-            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4" pin="e3589a2d"/>
             <link type="target" ref="outline/BlogPosts"/>
         </element>
         <element id="e780e" kind="link" label="Tracking links">
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr" pin="92c99d30"/>
             <link type="target" ref="outline/TrackingLinks"/>
         </element>
     </section>

@@ -24,42 +24,42 @@ along with this software (see the LICENSE.md file). If not, see
                 time, how long that took, and how satisfied customers were; each beside the 30 days before, and the
                 user's own beside their team's</shows>
             <response>what is not measured yet says so, and is never a zero</response>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#aglrm" pin="6d21b9e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#ServiceMetricsSplit"/>
         </element>
         <element id="e05u3" kind="table" label="My cases">
             <shows>the open cases given to the user, with their priority and when they are due</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof" pin="14e10933"/>
             <link type="target" ref="outline/CaseRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#MyCaseList"/>
         </element>
         <element id="ezxei" kind="table" label="Team queues">
             <shows>for each queue of the user's teams how many cases are open, how many nobody has, and how many are
                 late</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r" pin="92060ac6"/>
             <link type="target" ref="outline/CaseList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#TeamQueueList"/>
         </element>
         <element id="eon52" kind="table" label="Returns awaiting approval">
             <shows>to who authorizes returns: those that wait, until when an authorization would hold, and what in
                 them is an exception</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0" pin="3579d7b0"/>
             <link type="target" ref="outline/ServiceReturn"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#AwaitingReturnList"/>
         </element>
         <element id="ey0qr" kind="table" label="Approvals waiting">
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="target" ref="outline/ServiceApprovals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#ApprovalsWaitingList"/>
         </element>
         <element id="eo1pq" kind="button" label="New case, Request return">
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="target" ref="outline/NewCase"/>
         </element>
     </section>

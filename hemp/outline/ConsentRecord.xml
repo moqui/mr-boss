@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ed8j2" kind="table" label="Contacts">
             <shows>each contact with email and phone, the lists they are on, and what they agreed to</shows>
             <interaction>found by name, list, status, purpose or when it changed; taken out as a file</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#ConsentFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#Consents"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#exportCsv:post"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ec5o4" kind="form" label="Record consent">
             <interaction>given or withdrawn, for which purpose, since when, and what shows it: the form with its
                 words, the mail or call, or the file it came from</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#RecordConsentForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#recordConsent:post"/>
             <field id="fi183" label="Evidence">
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e1ivi" kind="form" label="Unsubscribe">
             <interaction>several contacts taken off a list, with where they asked for it</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1" pin="6ffc03c4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#BulkUnsubscribe"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#unsubscribeParties:post"/>
         </element>
@@ -50,22 +50,22 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s4e62" title="One contact">
         <element id="edlim" kind="table" label="Addresses and numbers">
             <shows>each address with whether it may be used, and by which consent</shows>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
-            <link type="designs" ref="mr-mantle:story/KeepLists#axjbu"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#axjbu" pin="be6f576f"/>
         </element>
         <element id="e6kip" kind="table" label="Lists">
             <shows>each list with where the contact stands on it. To subscribe them is offered only where the list lets
                 staff accept; elsewhere it says that the person confirms</shows>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
-            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1" pin="6ffc03c4"/>
         </element>
         <element id="e6q5x" kind="table" label="The contact as a whole">
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
         </element>
         <element id="eu50m" kind="table" label="History, Export for a data request">
             <shows>every grant and withdrawal with its date, source, evidence and who recorded it</shows>
             <response>the history is taken out as a file, for the contact who asks for it</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2" pin="6a2202dd"/>
         </element>
     </section>
 </screen-outline>

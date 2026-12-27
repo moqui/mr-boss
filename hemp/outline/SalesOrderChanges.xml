@@ -19,14 +19,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eju7d" kind="table" label="Order changes">
             <shows>the changes to decide, approved, applied, or out of date because the order changed; each with its
                 order, what it changes and who asked</shows>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5" pin="2da040e1"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/OrderChange"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/OrderChanges.xml#ChangeList"/>
         </element>
         <element id="eygdo" kind="form" label="New change">
             <interaction>the order it is for</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51" pin="284d6196"/>
             <link type="target" ref="outline/OrderChange"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/OrderChanges.xml#NewChange"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Orders/OrderChanges.xml#newChange:post"/>

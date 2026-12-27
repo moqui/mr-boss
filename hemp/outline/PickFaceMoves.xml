@@ -23,18 +23,18 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the pick locations with less than the least to keep there, and the bulk stock to fill each from,
                 the one that expires first on top</shows>
             <interaction>"Replenish" for the suggested quantity</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr" pin="517ec97d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PickLocationMoves.xml#BelowMinimum"/>
         </element>
         <element id="e025a" kind="table" label="Reserved outside pick locations">
             <shows>the orders whose stock is reserved somewhere else, and the pick location it belongs in</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr" pin="517ec97d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PickLocationMoves.xml#PickFaceNeeds"/>
         </element>
         <element id="ezm0h" kind="form" label="Quick move to a pick face">
             <interaction>the stock and the pick location scanned</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr" pin="517ec97d"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PickLocationMoves.xml#QuickPickMove"/>
         </element>
     </section>

@@ -23,20 +23,20 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="shvm2" title="Work items">
         <element id="em5jf" kind="link" label="Open, Assigned to me, Unassigned, Overdue">
             <shows>ready lists, each with its count</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6" pin="e51fbaa4"/>
         </element>
         <element id="e3fbr" kind="form" label="Text or key, Project, Type, Assignee, Release, Group by">
             <interaction>each choice narrows the list at once; every other filter is in the find dialog, where a filter
                 takes several values or all but them</interaction>
             <response>with Group by, the groups with their counts and hours, each a way to its items</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6" pin="e51fbaa4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#WorkItemFindBar"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#narrow:post"/>
         </element>
         <element id="er8sa" kind="form" label="Add a work item">
             <interaction>a kind, a title and who does it, in one line</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9" pin="866b9e4f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#NewWorkItem"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#quickAdd:post"/>
         </element>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>Create opens it; Create and add another keeps what the next one shares</interaction>
             <response>one part refused refuses the whole, and what was typed stays; the description starts with the text of
                 the type; with a component and no one chosen the item is its lead's</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9" pin="866b9e4f"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#NewWorkItemForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/NewItem.xml#create:post"/>
@@ -56,8 +56,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>a list, a board by state, a calendar or a tree with the hours of the parts added up</shows>
             <interaction>a value changed in its row, or an item dragged to another state, day or place in the
                 tree</interaction>
-            <link type="designs" ref="story/FollowProjects#ah06k"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="designs" ref="story/FollowProjects#ah06k" pin="676da658"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6" pin="e51fbaa4"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#WorkItemList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#updateField:post"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ecznf" kind="form" label="Edit, Assign, Status, Move to project, Copy, Delete">
             <response>each is changed on its own, and those that could not be are told with the reason; only
                 managers delete, and only items with no time, parts, comments or files</response>
-            <link type="designs" ref="story/FollowProjects#aie5p"/>
+            <link type="designs" ref="story/FollowProjects#aie5p" pin="7d8471c6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkEdit"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkAssign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkStatus"/>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BulkProgress.xml#state:get"/>
         </element>
         <element id="e7tzn" kind="link" label="Import">
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
             <link type="target" ref="outline/WorkItemImport"/>
         </element>
     </section>

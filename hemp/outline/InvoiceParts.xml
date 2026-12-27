@@ -25,8 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ejsc8" kind="table" label="Items and taxes">
             <interaction>a line of a draft added, changed or removed, with its type, product, quantity and
                 amount</interaction>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr" pin="37566d0e"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969" pin="760ae8dc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceAddInvoiceItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceEditInvoiceItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceInvoiceItems"/>
@@ -35,22 +35,22 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="egkla" kind="table" label="Payments and credits">
             <shows>what was applied to it, and when</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq" pin="1aa36127"/>
             <link type="target" ref="outline/PaymentRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#FinanceInvoicePayments"/>
         </element>
         <element id="edxlq" kind="form" label="Apply a credit">
             <interaction>the credit memo, the amount and a reason</interaction>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#aff4z"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#aff4z" pin="73360943"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d" pin="b510306f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#FinanceApplyCredit"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#financeApplyCredit:post"/>
         </element>
         <element id="ea2aq" kind="table" label="Orders, Shipments">
             <shows>the order lines and shipped or received items it is for; if the supplier sent the bill for an
                 order and its lines are not matched yet, that order</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Orders.xml#FinanceInvoiceOrders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Shipments.xml#FinanceInvoiceShipments"/>
@@ -58,14 +58,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e7rkh" kind="table" label="Budget details">
             <shows>which budget and account it counts against, the order it was counted for before, and why a budget
                 was overrun</shows>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6" pin="2354fb56"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg" pin="fe34d5c0"/>
             <link type="target" ref="outline/BudgetRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Budget.xml#FinanceInvoiceBudgets"/>
         </element>
         <element id="epmk3" kind="table" label="General ledger">
             <shows>the entries posted from it, for who may read the ledger</shows>
-            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c" pin="2bdcf4e3"/>
             <link type="target" ref="outline/LedgerEntry"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/GeneralLedger.xml#FinanceInvoiceLedger"/>
         </element>

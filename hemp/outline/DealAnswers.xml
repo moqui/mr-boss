@@ -20,24 +20,24 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Sales/SendMessage.xml"/>
     <section id="sbuuk" title="What an agent answered">
         <element id="exv71" kind="link" label="Suggested questions">
-            <link type="designs" ref="story/FollowDeals#ajnrz"/>
-            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="designs" ref="story/FollowDeals#ajnrz" pin="d00abd33"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip" pin="f61067a8"/>
             <link type="target" ref="webroot:outline/AssistDrawer"/>
         </element>
         <element id="e7tcs" kind="form" label="Log as note">
             <interaction>the answer, corrected first</interaction>
             <response>it is a note on the lead, opportunity or account</response>
-            <link type="designs" ref="story/FollowDeals#ajnrz"/>
-            <link type="designs" ref="story/StartTheDay#ay6ip"/>
-            <link type="designs" ref="mr-mantle:story/ManageParties#acm9x"/>
+            <link type="designs" ref="story/FollowDeals#ajnrz" pin="d00abd33"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip" pin="f61067a8"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#acm9x" pin="2de35e45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/LogNote.xml#LogNoteForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/LogNote.xml#logNote:post"/>
         </element>
         <element id="ejevs" kind="form" label="Send as message">
             <interaction>to a colleague or a shared mailbox, with a subject</interaction>
             <response>an internal message is sent and kept with the record; a customer is answered from Mail</response>
-            <link type="designs" ref="story/StartTheDay#ay6ip"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip" pin="f61067a8"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/SendMessage.xml#SendMessageForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/SendMessage.xml#sendMessage:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/SendMessage.xml#recipients:get"/>

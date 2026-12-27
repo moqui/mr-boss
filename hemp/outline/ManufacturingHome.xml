@@ -22,25 +22,25 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="szbw1" title="Manufacturing Home">
         <element id="ej9ht" kind="form" label="Plant">
             <response>it is kept for the next visit; it gives no access to another plant</response>
-            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="designs" ref="story/StartTheDay#aqlva" pin="ea32e934"/>
         </element>
         <element id="ex1vz" kind="link" label="Open, In progress, Late, Short, Completed this month">
             <shows>how many work orders are in each state</shows>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
             <link type="target" ref="outline/WorkOrderList"/>
         </element>
         <element id="e3al2" kind="link" label="This month">
             <shows>what was completed, how much of it on time, how well work centers were used, how much was
                 scrapped, and the value of work in process for those who may read financial figures</shows>
             <response>each figure opens the report it comes from; what could not be counted is named</response>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="target" ref="outline/ProductionReports"/>
         </element>
         <element id="edht7" kind="table" label="Due work and shortages">
             <shows>the work orders that are due next or short of components</shows>
             <interaction>a work order opened, or its components if they are short</interaction>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Home.xml#QueueRows"/>
         </element>
         <element id="elfll" kind="link" label="Approvals">
@@ -48,17 +48,17 @@ along with this software (see the LICENSE.md file). If not, see
                 output than planned, substitutes, amendments, long stops and changes of the schedule</shows>
             <response>the area opens for method approvers and supervisors; who asked for something does not approve
                 it, unless the organization's settings allow that</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="target" ref="outline/NotificationCenter"/>
         </element>
         <element id="eyz0c" kind="link" label="Supply planning">
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a6lfj"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a6lfj" pin="e0779b52"/>
             <link type="target" ref="outline/SupplyPlan"/>
         </element>
         <element id="e6f4s" kind="link" label="Work order, Downtime report">
             <response>a work order for planners, a downtime report for operators and supervisors</response>
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="target" ref="outline/QuickCreate"/>
         </element>
     </section>

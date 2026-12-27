@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
                 period counts, and whether hours come from timesheets or attendance</interaction>
             <response>a group pays for real only once it is made live. That needs the rules of its country, which
                 are not included and have to be added, or an outside provider that works out the pay</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#a4hr6"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#a4hr6" pin="62e0c565"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#Groups"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#GroupTerms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#NewGroup"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ed868" kind="table" label="Periods">
             <interaction>the next periods prepared, after a look at their days</interaction>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#a4hr6"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#a4hr6" pin="62e0c565"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#Periods"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#PreparePeriods"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#NextPeriodList"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebzjc" kind="form" label="Overpayment recovery">
             <interaction>the deduction by which what was paid too much is taken back, and the most in one
                 period</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRecovery.xml#Employers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRecovery.xml#EditSettings"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRecovery.xml#storeSettings:post"/>
@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="erxj2" kind="table" label="Pay assignments">
             <shows>each employee's structure, group, salary and rate, and what is missing before their pay can be
                 worked out</shows>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aicdb"/>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aicdb" pin="a5dfd211"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4" pin="e45bc072"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#FindAssignments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AssignmentList"/>
         </element>
@@ -67,8 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>employees, a structure and a group, from which day; a preview first shows who would be left
                 out</interaction>
             <response>no one assigns their own pay</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aicdb"/>
-            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aicdb" pin="a5dfd211"/>
+            <link type="designs" ref="story/HelpYourself#ani52" pin="9bc4355f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AssignPay"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AssignmentHistory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#EndAssignment"/>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e4dwo" kind="form" label="Payroll bank account">
             <response>numbers are never shown again in full, and the employee is told of the change. Nobody changes their
                 own: another payroll editor does</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#a01vj"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#a01vj" pin="4ef43e27"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#PaymentRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AddPayrollBank"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#ChangePayrollBank"/>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what the rules of the country ask for, and benefits with their cost and the employer's
                 part</interaction>
             <response>nobody records their own</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aicdb"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aicdb" pin="a5dfd211"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#ProfileRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#EditProfile"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#BenefitRows"/>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#storeBenefit:post"/>
         </element>
         <element id="eydug" kind="link" label="Rates">
-            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc" pin="cbfd185c"/>
             <link type="target" ref="outline/HourRates"/>
         </element>
     </section>

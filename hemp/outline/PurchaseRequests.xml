@@ -24,13 +24,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eix9l" kind="table" label="Purchase requests">
             <shows>each request with who asked, when it is wanted, its approval and what is still to be sourced; the
                 user's own, those to source and those due in lists of their own</shows>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
-            <link type="designs" ref="story/SourceSupplies#aw7z4"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27" pin="35fce254"/>
+            <link type="designs" ref="story/SourceSupplies#aw7z4" pin="e5639b73"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#PurchaseRequestList"/>
         </element>
         <element id="ee3zz" kind="form" label="New purchase request">
             <interaction>what it is for, where it goes and by when</interaction>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27" pin="35fce254"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#CreatePurchaseRequest"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#createRequest:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/NewPurchaseRequest.xml#QuickPurchaseRequest"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ei1ua" kind="button" label="Source">
             <interaction>requests selected to be bought together</interaction>
-            <link type="designs" ref="story/SourceSupplies#aw7z4"/>
+            <link type="designs" ref="story/SourceSupplies#aw7z4" pin="e5639b73"/>
             <link type="target" ref="outline/SourceRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#SourceRequests"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#sourceRequests:post"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each line with what was approved, ordered and received, and the orders made from it</shows>
             <interaction>a product or a description, a quantity, a date, a supplier if known and the most it may
                 cost</interaction>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27" pin="35fce254"/>
             <field id="fn7cq" label="Most to pay">
                 <description>what the approval and the budget count</description>
                 <link type="maps" artifact="field:mantle.request.RequestItem.maximumAmount"/>
@@ -60,19 +60,19 @@ along with this software (see the LICENSE.md file). If not, see
                 the budget only by who may do that, with the reason</interaction>
             <response>a request refused can be changed, and one changed after it was submitted is decided
                 again</response>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a4jja"/>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27" pin="35fce254"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4jja" pin="86600868"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg" pin="fe34d5c0"/>
         </element>
         <element id="e5dtx" kind="form" label="Complete request, Cancel request">
             <interaction>completed when at least a part was ordered, cancelled otherwise; the reason unless
                 everything was received</interaction>
             <response>what was not ordered is no longer needed; orders already made stay</response>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv" pin="4b084eb2"/>
         </element>
         <element id="ed7zz" kind="table" label="History, Conversation, Files">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
     </section>

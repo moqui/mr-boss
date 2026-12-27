@@ -19,14 +19,14 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="stbhl" title="Projects">
         <element id="egtsq" kind="link" label="Active, Mine, Planned, On hold, At risk">
             <shows>ready lists, each with its count</shows>
-            <link type="designs" ref="story/FollowProjects#ayp8w"/>
+            <link type="designs" ref="story/FollowProjects#ayp8w" pin="4b8ee234"/>
         </element>
         <element id="ezx9e" kind="table" label="Projects">
             <shows>client, manager, health, progress, next milestone, open items, hours and target date; for who may
                 see it how much of the budget is used</shows>
             <interaction>as a list or a board, with the projects of a program under it</interaction>
-            <link type="designs" ref="story/FollowProjects#ayp8w"/>
-            <link type="designs" ref="story/FollowProjects#ah06k"/>
+            <link type="designs" ref="story/FollowProjects#ayp8w" pin="4b8ee234"/>
+            <link type="designs" ref="story/FollowProjects#ah06k" pin="676da658"/>
             <link type="target" ref="outline/ProjectRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#ProjectList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#projectDetail:get"/>
@@ -34,14 +34,14 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="em07k" kind="form" label="Set manager, Hold, Close">
             <response>each project is changed on its own, and only by who manages it</response>
-            <link type="designs" ref="story/FollowProjects#aie5p"/>
+            <link type="designs" ref="story/FollowProjects#aie5p" pin="7d8471c6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkManager"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkHold"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkClose"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#bulkAction:post"/>
         </element>
         <element id="em2mo" kind="link" label="New project">
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="target" ref="outline/NewProject"/>
         </element>
     </section>

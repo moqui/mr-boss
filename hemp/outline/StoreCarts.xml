@@ -21,16 +21,16 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ec23x" kind="table" label="Carts">
             <shows>each cart with its customer or as a guest's, its value, when something was last done in it, and
                 whether it was left, is being checked out, or was paid but not placed</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#a0qt1"/>
-            <link type="designs" ref="mr-mantle:story/RunStore#axgl4"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a0qt1" pin="a5e9ddd3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#axgl4" pin="893c7c72"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Carts.xml#CartFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Carts.xml#CartList"/>
         </element>
         <element id="e5de3" kind="form" label="Cart">
             <shows>what is in it, and whether and why the customer may be reminded or not</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#a0qt1"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a0qt1" pin="a5e9ddd3"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#CartSummary"/>
         </element>
         <element id="eeije" kind="form" label="Send recovery">
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the reason</interaction>
             <response>only a customer who is signed in and agreed to reminders gets one, and no more often than the
                 store has set; the link in it works once</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#a0qt1"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a0qt1" pin="a5e9ddd3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#RecoverCartForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#RecoveryHistory"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#sendRecovery:post"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only an administrator of Commerce can; placed again it goes as it was paid, and is refused if
                 the cart changed since; when the payment is given back, nothing changes unless the payment provider
                 confirms it</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#axgl4"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#axgl4" pin="893c7c72"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#ResolvePlacementForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#resolvePlacement:post"/>
         </element>

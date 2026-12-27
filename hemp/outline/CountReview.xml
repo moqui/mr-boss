@@ -24,35 +24,35 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a reason for the differences</interaction>
             <response>each line is compared with the record at the start and with what moved since; a line that was
                 not counted changes nothing</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2" pin="35509e78"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountReview.xml#ReviewCount"/>
         </element>
         <element id="e95t5" kind="table" label="Variances">
             <shows>the record at the start, what was counted, what moved meanwhile, the difference and its value,
                 which only those see who may read financial figures</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2" pin="35509e78"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountReview.xml#VarianceReview"/>
         </element>
         <element id="enaax" kind="form" label="Resolve, Recount conflicts">
             <shows>the lines whose stock moved while it was counted</shows>
             <interaction>decided one by one, or counted again</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2" pin="35509e78"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountReview.xml#ResolveConflict"/>
         </element>
         <element id="e9qia" kind="form" label="Post approved lines">
             <interaction>as of now or an earlier day in an open period</interaction>
             <response>each difference changes the stock once; one that cannot be posted is named, and the others
                 are</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4" pin="133286f0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountReview.xml#PostCount"/>
         </element>
         <element id="erz5m" kind="table" label="Count variance">
             <shows>the reviewed and posted lines of a time, by facility, product and reason; for count reviewers and
                 for people who may adjust stock</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/CountVariance.xml#VarianceReport"/>
         </element>
     </section>

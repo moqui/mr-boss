@@ -21,34 +21,34 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sthz5" title="Review of a payment step">
         <element id="e7rzh" kind="table" label="Review">
             <shows>what changes and how it was before; or what keeps it from being done</shows>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ReviewEffects"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ReviewRefundAmounts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ReviewFiles"/>
         </element>
         <element id="e777h" kind="table" label="Applications, Balances">
             <shows>each invoice with what is open before and after</shows>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq" pin="1aa36127"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ReviewApplications"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ReviewBalances"/>
         </element>
         <element id="e1umq" kind="table" label="Planned entries">
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
         </element>
         <element id="ejs3y" kind="button" label="Confirm">
             <response>it is done once, however often it is confirmed; a review whose time has run out is made
                 again</response>
-            <link type="designs" ref="story/KeepAccounts#apel9"/>
-            <link type="designs" ref="story/KeepAccounts#aplbo"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#awm19"/>
+            <link type="designs" ref="story/KeepAccounts#apel9" pin="16dd180a"/>
+            <link type="designs" ref="story/KeepAccounts#aplbo" pin="904ee397"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#awm19" pin="bb553d30"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ConfirmReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#confirmReview:post"/>
         </element>
         <element id="eky1f" kind="table" label="Results">
             <shows>the entries that were posted, a refund and the documents issued</shows>
-            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c" pin="2bdcf4e3"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ReviewResultFacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ReviewResultPayments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ReviewResultApplications"/>

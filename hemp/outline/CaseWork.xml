@@ -22,21 +22,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eclk5" kind="table" label="Case, Linked records, Recent cases">
             <shows>the description, the people, how it was resolved, the orders, returns, claims and other records
                 it is about, and the other cases of the customer</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="story/AnswerCustomers#amckn"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="story/AnswerCustomers#amckn" pin="a499157b"/>
         </element>
         <element id="eyihj" kind="table" label="As submitted">
             <shows>what was answered to the questions of the template, in their words of that day, and which of it
                 the customer sees</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
         </element>
     </section>
     <section id="se72l" title="Work">
         <element id="ehopi" kind="table" label="Work">
             <interaction>a task added with its day</interaction>
             <response>when the work is done the case stays open until someone resolves it</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca" pin="7c5199d0"/>
             <link type="target" ref="outline/WorkItemRecord"/>
         </element>
     </section>
@@ -45,18 +45,18 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for the first answer and for each time the case was open: when it began, was due and was done,
                 the working time that took, and how long it waited for the customer; by which policy and
                 calendar</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r" pin="92060ac6"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/CaseAnalytics.xml#ClockFacts"/>
         </element>
         <element id="er885" kind="form" label="Correct">
             <interaction>another due time, with the reason</interaction>
             <response>only a service manager can; the earlier time stays in the history</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#au9n8"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#au9n8" pin="9b33fdac"/>
         </element>
         <element id="e9nj9" kind="table" label="What happened">
             <shows>each status, answer, reply, pause, warning and correction, with when, why and by whom</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/CaseAnalytics.xml#CaseEvents"/>
         </element>
     </section>

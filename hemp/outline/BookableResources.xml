@@ -24,13 +24,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="edusy" kind="table" label="Resources">
             <shows>each with how it is booked, who approves, what blocks it now or next, and how many requests wait;
                 who only approves bookings sees those they approve for</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah" pin="6449ac6f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/Resources.xml#ResourceFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/Resources.xml#ResourceRows"/>
         </element>
         <element id="e24k0" kind="form" label="Bookability">
             <interaction>whether it can be booked, at once or with an approval, and from when</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah" pin="6449ac6f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/Resources.xml#Bookability"/>
         </element>
     </section>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>how long and how far ahead it may be booked, whether over another booking, from a day on
                 and why</interaction>
             <response>if approval is asked for and nobody is named to give it, each booking is refused</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah" pin="6449ac6f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/ResourcePolicyDetail.xml#BookingPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/ResourcePolicyDetail.xml#PolicyHistory"/>
             <field id="f0nqc" label="Booked">
@@ -51,15 +51,15 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eahem" kind="table" label="Bookings its rules no longer allow">
             <shows>bookings made before, which are kept</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah" pin="6449ac6f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/ResourcePolicyDetail.xml#PolicyImpact"/>
         </element>
         <element id="ex68s" kind="form" label="Approvers">
             <interaction>a person added from a day on, or ended</interaction>
             <response>if requests wait for them, someone else takes these over, or the reason is given why they are
                 left</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#axlah" pin="6449ac6f"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi" pin="6db61f95"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/ResourcePolicyDetail.xml#BookingApprovers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/ResourcePolicyDetail.xml#AddApprover"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/ResourcePolicyDetail.xml#EndApprover"/>

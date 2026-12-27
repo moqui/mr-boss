@@ -24,13 +24,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="snsxe" title="Supplier in Accounting">
         <element id="eo714" kind="label" label="Supplier">
             <shows>what is owed to it in each currency, and how much of that is in review, held or overdue</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/SupplierRecord"/>
         </element>
         <element id="ejgg4" kind="table" label="Bills and payments">
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g" pin="1c31921e"/>
             <link type="target" ref="outline/SupplierBill"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Bills.xml#SupplierBills"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Bills.xml#SupplierPayments"/>
@@ -40,8 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
                 the agreements</shows>
             <interaction>other terms, or that the organization makes the bill when products are received, with the
                 reason</interaction>
-            <link type="designs" ref="mr-mantle:story/PayBills#aidhj"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aidhj" pin="7897f755"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Terms.xml#SupplierTermsForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Terms.xml#SupplierProfileRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Terms.xml#SupplierAgreements"/>
@@ -49,8 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ebwyx" kind="link" label="Finance details">
             <shows>its bank accounts, tax numbers and tax registrations, as on a customer's page</shows>
-            <link type="designs" ref="mr-mantle:story/ManageParties#aae3o"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#azvg1"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aae3o" pin="7f6d97c3"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#azvg1" pin="515ebbf4"/>
             <link type="target" ref="outline/CustomerMoney"/>
         </element>
     </section>

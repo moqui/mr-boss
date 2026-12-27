@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e8m3d" kind="form" label="Content, Text">
             <interaction>written as it will look, or as plain text</interaction>
             <response>saving makes a version and changes nothing on the site</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque" pin="26bdf2f0"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageContent.xml#savePage:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageText.xml#PageTextForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageText.xml#saveText:post"/>
@@ -32,16 +32,16 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e66d8" kind="form" label="Route and SEO">
             <interaction>title and address, and what search engines and shared links show</interaction>
             <response>on a published page the change shows at once</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
-            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque" pin="26bdf2f0"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8" pin="ea7f5ea1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#PageRouteForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#saveRoute:post"/>
         </element>
         <element id="erjny" kind="form" label="Request review, Review">
             <interaction>for a landing page: asked for this version, and approved or refused with a reason</interaction>
             <response>publishing does not wait for it</response>
-            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc"/>
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc" pin="ba7c4289"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail.xml#RequestReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#requestPageReview:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail.xml#DecideReview"/>
@@ -50,20 +50,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efery" kind="form" label="Publish">
             <interaction>the version, now or from a day on, and until when</interaction>
             <response>at its time the site shows it; one that waits can be cancelled</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc" pin="207e4bcf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#PublishPageForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#publishPage:post"/>
         </element>
         <element id="e0kkf" kind="form" label="Withdraw">
             <shows>the menus that lead to the page</shows>
             <response>the site no longer shows it</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc" pin="207e4bcf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#WithdrawPageForm"/>
         </element>
         <element id="ex0xj" kind="table" label="Versions, Publication activity">
             <shows>each version, and what was published or withdrawn when, by whom and why</shows>
-            <link type="designs" ref="mr-mantle:story/PublishSite#aez94"/>
-            <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aez94" pin="8711af0f"/>
+            <link type="designs" ref="framework:story/FilesAndPages#acv9h" pin="cc55fd56"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageHistory.xml#PageVersions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageHistory.xml#PageActivity"/>
         </element>

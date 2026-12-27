@@ -20,20 +20,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eo3cs" kind="form" label="Audience">
             <interaction>the list the message is for, lists and segments to look in or to leave out, and the
                 time</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh" pin="116caf2e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudiencePreview.xml#AudienceSelection"/>
         </element>
         <element id="edl2d" kind="table" label="Reasons">
             <shows>how many may be written to, and how many not: no address, blocked, not subscribed or left, no
                 proof that they agreed, or the same address twice</shows>
-            <link type="designs" ref="story/PlanMarketing#akkqh"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
+            <link type="designs" ref="story/PlanMarketing#akkqh" pin="ac3a9913"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh" pin="116caf2e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudiencePreview.xml#Reasons"/>
         </element>
         <element id="e1or9" kind="table" label="Recipients">
             <shows>each person with the reason; names and whole addresses only for who may read audiences, masked
                 addresses for others who write or release messages</shows>
-            <link type="designs" ref="story/PlanMarketing#akkqh"/>
+            <link type="designs" ref="story/PlanMarketing#akkqh" pin="ac3a9913"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudiencePreview.xml#RecipientPreview"/>
         </element>
     </section>

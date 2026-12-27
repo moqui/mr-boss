@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/MarketingAudiences.xml"/>
     <section id="schmz" title="What it is">
         <element id="ek9zz" kind="form" label="Edit">
-            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u" pin="816c2f96"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#EditList"/>
         </element>
         <element id="e98rp" kind="form" label="Subscription policy">
@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
                 confirms or staff may accept with evidence; and what the offer and the messages about it say</interaction>
             <response>the new terms hold from now; the earlier ones stay on record with the consent that was given
                 under them</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u" pin="816c2f96"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#EditPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#PolicyHistory"/>
         </element>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
                 one to welcome who joins, and one to say goodbye</interaction>
             <response>who joins or leaves gets the one named for it, once; for one that cannot be sent it says
                 why</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u" pin="816c2f96"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#BindTemplate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#ListTemplates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#EndTemplate"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eqk7a" kind="form" label="Archive">
             <response>it takes no new members and no new sends; what was recorded stays, and links to unsubscribe go
                 on working</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az1fu"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az1fu" pin="beccbdf7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#ArchiveList"/>
         </element>
     </section>
@@ -54,19 +54,19 @@ along with this software (see the LICENSE.md file). If not, see
                 message and the subscription begins when they do; nobody accepts for them. Where it does not, it begins
                 when someone who may edit consent accepts what was recorded. Who left the list or is blocked is not
                 asked, and a list without a message to ask with says so</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#AddMembers"/>
         </element>
         <element id="eo1ug" kind="table" label="Members">
             <shows>each with their state and since when; addresses are masked in the list</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/ListMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#MemberFilter"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#Members"/>
         </element>
         <element id="ef5gd" kind="button" label="Export members">
             <response>a file with the members, only for those who were given the right to take them out</response>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
         </element>
     </section>
 </screen-outline>

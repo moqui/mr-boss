@@ -23,32 +23,32 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sl9h6" title="Data of the suite">
         <element id="efqf6" kind="table" label="Imports">
             <shows>the runs of all apps, with their organization and how many rows failed</shows>
-            <link type="designs" ref="tools:story/MoveData#a5tsi"/>
-            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="designs" ref="tools:story/MoveData#a5tsi" pin="9463c3aa"/>
+            <link type="designs" ref="story/BringInRecords#awzi6" pin="51719a96"/>
             <link type="target" ref="tools:outline/DataTransfer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Data/Imports.xml#ImportFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Data/Imports.xml#ImportList"/>
         </element>
         <element id="ehbq2" kind="link" label="Import">
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
-            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
+            <link type="designs" ref="story/BringInRecords#aczdm" pin="a6ee0517"/>
             <link type="target" ref="outline/ImportData"/>
         </element>
         <element id="e6p6i" kind="link" label="Retry failed rows">
-            <link type="designs" ref="tools:story/MoveData#a324e"/>
-            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="designs" ref="tools:story/MoveData#a324e" pin="11668085"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h" pin="7d2e8c38"/>
             <link type="target" ref="tools:outline/DataTransfer"/>
         </element>
         <element id="euvz6" kind="link" label="Exports, Export data">
-            <link type="designs" ref="tools:story/MoveData#aeyib"/>
-            <link type="designs" ref="tools:story/MoveData#ahfsq"/>
+            <link type="designs" ref="tools:story/MoveData#aeyib" pin="7bd09624"/>
+            <link type="designs" ref="tools:story/MoveData#ahfsq" pin="7673660c"/>
             <link type="target" ref="tools:outline/DataTransfer"/>
         </element>
         <element id="euje7" kind="link" label="Backups">
             <response>for who looks after backups and the administrator of Admin, not for who runs imports. A backup
                 can be made now, but neither restored nor taken away here</response>
-            <link type="designs" ref="tools:story/MoveData#anm18"/>
-            <link type="designs" ref="tools:story/MoveData#a5g1m"/>
+            <link type="designs" ref="tools:story/MoveData#anm18" pin="b99ab746"/>
+            <link type="designs" ref="tools:story/MoveData#a5g1m" pin="fd040e08"/>
             <link type="target" ref="tools:outline/DataTransfer"/>
         </element>
     </section>

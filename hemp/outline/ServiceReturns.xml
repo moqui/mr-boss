@@ -25,16 +25,16 @@ along with this software (see the LICENSE.md file). If not, see
                 received and settled</shows>
             <interaction>those that wait for authorization, for the goods, for a decision on them, for the money, or
                 that run out soon</interaction>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh" pin="a0d74e77"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/ServiceReturn"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/Returns.xml#ReturnList"/>
         </element>
         <element id="eg7pd" kind="form" label="Authorize, Cancel returns">
             <response>for who authorizes returns: each is done on its own, and those that could not be are
                 named</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
-            <link type="designs" ref="story/AnswerCustomers#a6j1h"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0" pin="3579d7b0"/>
+            <link type="designs" ref="story/AnswerCustomers#a6j1h" pin="4a6881f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/Returns.xml#BatchAuthorize"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/Returns.xml#BatchCancel"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/Returns.xml#batchReturns:post"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sve41" title="New return">
         <element id="elta8" kind="form" label="The customer and the sale">
             <interaction>the customer and one of their orders; or begun from a case or an order</interaction>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa" pin="f26b5e29"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/NewReturn.xml#ReturnSource"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/NewReturn.xml#identify:get"/>
         </element>
@@ -51,8 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each line with what was shipped and invoiced, what is on other returns, and what is left to
                 return</shows>
             <interaction>how many, for which reason, and what the customer wants for them</interaction>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa" pin="f26b5e29"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh" pin="a0d74e77"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/NewReturn.xml#ReturnableLines"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/NewReturn.xml#previewLines:post"/>
         </element>
@@ -61,9 +61,9 @@ along with this software (see the LICENSE.md file). If not, see
                 exception, and what fee is due</shows>
             <interaction>the customer's reference, and why there should be an exception</interaction>
             <response>the return is requested, or kept as a draft; it is authorized on its page</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh" pin="a0d74e77"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa" pin="f26b5e29"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w" pin="c980e051"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/NewReturn.xml#ReturnPreviewLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/NewReturn.xml#ReturnRequest"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/NewReturn.xml#submitReturn:post"/>

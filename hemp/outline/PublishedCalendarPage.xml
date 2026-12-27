@@ -18,12 +18,12 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/PublishedCalendar.xml"/>
     <section id="s4hjh" title="Published calendar">
         <element id="eeqzg" kind="form" label="Password">
-            <link type="designs" ref="story/OpenByLink#astmg"/>
+            <link type="designs" ref="story/OpenByLink#astmg" pin="9809de9d"/>
         </element>
         <element id="ec33f" kind="table" label="Calendar">
             <shows>the events of a month, day by day</shows>
             <interaction>the month before or after</interaction>
-            <link type="designs" ref="story/OpenByLink#astmg"/>
+            <link type="designs" ref="story/OpenByLink#astmg" pin="9809de9d"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/PublishedCalendar.xml#events:post"/>
         </element>
     </section>

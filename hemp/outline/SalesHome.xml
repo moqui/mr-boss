@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eogxw" kind="form" label="Organization">
             <interaction>one of the organizations the user sells for</interaction>
             <response>every figure and list of the page is for that one</response>
-            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="designs" ref="story/StartTheDay#aqlva" pin="ea32e934"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Home.xml#HomeFilters"/>
         </element>
         <element id="ephwq" kind="link" label="Sales work">
@@ -30,28 +30,28 @@ along with this software (see the LICENSE.md file). If not, see
                 to send or about to end, and orders that are blocked</shows>
             <interaction>a figure chosen</interaction>
             <response>the list it counts opens</response>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
         </element>
         <element id="e9q3r" kind="table" label="Assigned to me, My pipeline">
             <shows>the user's leads and opportunities, the soonest to close first, with their next activity</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz" pin="ab247ee6"/>
             <link type="target" ref="outline/OpportunityRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Home.xml#AssignedWork"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Home.xml#MyPipeline"/>
         </element>
         <element id="e3rzx" kind="table" label="Pipeline by stage">
-            <link type="designs" ref="story/FollowDeals#axyrt"/>
+            <link type="designs" ref="story/FollowDeals#axyrt" pin="9bf974e6"/>
             <link type="target" ref="outline/Opportunities"/>
         </element>
         <element id="e7l3s" kind="button" label="New opportunity, New lead, Schedule activity, Import">
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
             <link type="target" ref="outline/SalesQuickCreate"/>
         </element>
         <element id="e9yp7" kind="link" label="Sales summary">
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="target" ref="outline/SalesReports"/>
         </element>
     </section>

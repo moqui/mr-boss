@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="emxko" kind="table" label="Teams">
             <shows>each team with its lead and members; who belongs to it is recorded in People, and gives nobody
                 any access here</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/OrganizationUnits"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Teams.xml#TeamsFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Teams.xml#TeamList"/>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
                 repairs are charged to, and the ending of the mail address that brings requests to the
                 team</interaction>
             <response>planners and supervisors only read it</response>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Teams.xml#TeamDefaults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/Teams.xml#storeTeamDefaults:post"/>
         </element>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="em4mv" kind="table" label="Lookups">
             <interaction>the types of work, severities, reasons, outcomes and ways to fail that people choose from,
                 added, renamed and put in order</interaction>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#FindLookups"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#LookupValues"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#AddValue"/>
@@ -49,18 +49,18 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="emw5z" kind="form" label="End">
             <response>the value is no longer offered; records that hold it keep it</response>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#EndValue"/>
         </element>
         <element id="eq5ps" kind="form" label="Applies to">
             <interaction>the class or the model of equipment a way to fail belongs to; without one it is offered for
                 all</interaction>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#AddApplicability"/>
         </element>
         <element id="e2bdr" kind="table" label="Kept by their owners">
             <shows>meters, classes of assets, units and statuses, each with the app that keeps it</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#CanonicalEditorRows"/>
         </element>
     </section>

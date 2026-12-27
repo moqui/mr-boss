@@ -25,9 +25,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="emqsv" kind="form" label="Catalog settings">
             <interaction>the type, unit and currency of a new product, what must be filled before it can be active,
                 and whether numbers are given by themselves</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
-            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
+            <link type="designs" ref="story/KeepCatalog#ai0yb" pin="82795d44"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogSettings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogPolicyDate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogPolicyHistory"/>
@@ -35,21 +35,21 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eew44" kind="form" label="Variant policy">
             <interaction>what variants may take over from their product, and how many are made in one go</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#a01yd"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a01yd" pin="a04789e9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/VariantSettings.xml#VariantPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/VariantSettings.xml#VariantPolicyHistory"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/VariantSettings.xml#save:post"/>
         </element>
         <element id="ea0pz" kind="form" label="Organization pricing defaults">
             <interaction>the sales price list, currency, purpose and rounding proposed for new prices</interaction>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g" pin="7909df77"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/PricingSettings.xml#PricingPolicy"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/PricingSettings.xml#save:post"/>
         </element>
         <element id="edi9j" kind="link" label="Identification types">
-            <link type="designs" ref="story/KeepCatalog#akrp1"/>
+            <link type="designs" ref="story/KeepCatalog#akrp1" pin="0a0ef65f"/>
             <link type="target" ref="outline/IdentificationTypes"/>
         </element>
     </section>

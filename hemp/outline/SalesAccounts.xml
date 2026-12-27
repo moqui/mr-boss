@@ -23,21 +23,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ehucl" kind="table" label="Accounts">
             <shows>each account with its kind, organization, manager, main contact and how many orders are open</shows>
             <interaction>narrowed by role, kind, manager or parent account</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl" pin="ec5e0034"/>
             <link type="target" ref="outline/CustomerSelling"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/Accounts.xml#AccountList"/>
         </element>
         <element id="eip4d" kind="form" label="New account">
-            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu" pin="7ed2334d"/>
             <link type="target" ref="outline/SalesQuickCreate"/>
         </element>
         <element id="e9isd" kind="form" label="Add to list">
             <interaction>several accounts put on a list of Marketing, with what shows that they agreed</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2" pin="b26d3d05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/Accounts.xml#AccountAddToList"/>
         </element>
         <element id="e8xg8" kind="link" label="Duplicates">
-            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5" pin="03bba8fb"/>
             <link type="target" ref="outline/MergeAccounts"/>
         </element>
     </section>

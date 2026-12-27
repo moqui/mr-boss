@@ -33,9 +33,9 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>only the steps the payment can take now, by who may take them; no Cancel or Void of money a gateway took,
                 which is refunded</shows>
             <interaction>the day, a reference, a reason or the files that prove it, as the step needs</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#a931t"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#am20v"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#a454x"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a931t" pin="bf5efc4f"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#am20v" pin="12c35ea4"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a454x" pin="6fdbfb29"/>
             <link type="target" ref="outline/PaymentReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#previewPaymentState:post"/>
         </element>
@@ -43,19 +43,19 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>that the payment is above the organization's amount and waits for another person, or who approved it</shows>
             <response>who may approve it hears of it, or whoever asks is told that no one else who works for the
                 organization may</response>
-            <link type="designs" ref="mr-mantle:story/PayBills#aq7vd"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aq7vd" pin="62c01568"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#requestPaymentApproval:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#approvePayment:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#deliverRefund:post"/>
         </element>
         <element id="eb7es" kind="button" label="Authorize, Capture, Release">
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ar93c"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#a1xas"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ar93c" pin="a5c6e6ac"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a1xas" pin="e3d99033"/>
             <link type="target" ref="outline/PaymentReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#previewGatewayAction:any"/>
         </element>
         <element id="erp5w" kind="form" label="Edit draft">
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#savePaymentDraft:any"/>
         </element>
     </section>
@@ -63,8 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="exsf6" kind="table" label="Overview">
             <shows>party, amount, dates, how it was paid with the last digits only, what it came from, and for a
                 transfer the payments it is made of</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8" pin="00db3359"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Overview.xml#PaymentSummary"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Overview.xml#PaymentMethods"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Overview.xml#PaymentSources"/>
@@ -74,8 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the invoices and payments it is applied to</shows>
             <interaction>what is left applied to the customer's oldest invoices, or an application taken back with a
                 reason</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq" pin="1aa36127"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d" pin="b510306f"/>
             <link type="target" ref="outline/SettlementWorkbench"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#PaymentApplications"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#PaymentAutoApply"/>
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what was refunded and what still can be</shows>
             <interaction>an amount, the day, how it is paid back and the reason; or the refund left to the payment
                 processor</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#awm19"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#awm19" pin="bb553d30"/>
             <link type="target" ref="outline/PaymentReview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#PaymentRefund"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#PaymentRefundSummary"/>
@@ -101,23 +101,23 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>who recorded an outcome, and why; what was recorded as not done and the gateway did later: an
                 approval to be released there, or a refund of more than was left</shows>
             <response>what became of it is recorded</response>
-            <link type="designs" ref="story/KeepAccounts#aplbo"/>
-            <link type="designs" ref="mr-mantle:story/BusinessByTheClock#anu15"/>
+            <link type="designs" ref="story/KeepAccounts#aplbo" pin="904ee397"/>
+            <link type="designs" ref="mr-mantle:story/BusinessByTheClock#anu15" pin="806e5bed"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#PaymentGatewayAnswers"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#lookupGatewayDetails:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#RecordGatewayOutcome"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#recordGatewayOutcome:post"/>
         </element>
         <element id="ezl1b" kind="table" label="General ledger">
-            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c" pin="2bdcf4e3"/>
             <link type="target" ref="outline/LedgerEntry"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/GeneralLedger.xml#PaymentLedger"/>
         </element>
         <element id="ei3hc" kind="table" label="Files, History, Print">
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
-            <link type="designs" ref="mr-mantle:story/ManageCash#apyeh"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#apyeh" pin="cad1a3a0"/>
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Files.xml#PaymentFiles"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/History.xml#PaymentHistory"/>

@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>found by name, by any of its numbers, by a supplier's or customer's number for it, by
                 category, feature or tag; ready lists such as variants, services, ending soon or without a
                 price</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#a2tty"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi" pin="861febef"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a2tty" pin="3ddcac7f"/>
             <link type="target" ref="outline/ProductRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/List.xml#ProductList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#productDetail:get"/>
@@ -33,23 +33,23 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ed7e0" kind="form" label="Create product">
             <interaction>a number or none, a name, type, owner and unit</interaction>
             <response>a draft opens for the rest</response>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi" pin="861febef"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/NewProduct.xml#NewProduct"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/NewProduct.xml#create:post"/>
         </element>
         <element id="eddrz" kind="form" label="Category, Feature">
             <interaction>products selected, and a category or a feature applied to them or ended</interaction>
             <response>each product is changed on its own, and what failed is told</response>
-            <link type="designs" ref="story/KeepCatalog#a0lra"/>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
+            <link type="designs" ref="story/KeepCatalog#a0lra" pin="9d2766ef"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq" pin="5ec2809a"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aenen" pin="d401b4ff"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/List.xml#BulkCategory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/List.xml#BulkFeature"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#bulk:post"/>
         </element>
         <element id="ektrj" kind="form" label="Prices">
-            <link type="designs" ref="story/KeepCatalog#a0lra"/>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
+            <link type="designs" ref="story/KeepCatalog#a0lra" pin="9d2766ef"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w" pin="75c90376"/>
             <link type="target" ref="outline/BulkPrices"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/List.xml#BulkPriceStart"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#bulkPrice:post"/>

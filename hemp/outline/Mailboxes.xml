@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>joined, or left</interaction>
             <response>a private one is not listed; whoever has its link asks to join, and is in once somebody who
                 looks after it agrees</response>
-            <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
+            <link type="designs" ref="story/KeepOwnOffice#akp2m" pin="465c6683"/>
             <link type="target" ref="basic-comms:outline/Inbox"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxes:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxJoin:post"/>
@@ -30,21 +30,21 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e18yf" kind="form" label="New mailbox">
             <interaction>a name, what it is for, and whether anyone may join; later changed, or archived</interaction>
-            <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
+            <link type="designs" ref="story/KeepOwnOffice#akp2m" pin="465c6683"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxCreate:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxUpdate:post"/>
         </element>
         <element id="eaiq4" kind="table" label="Members">
             <interaction>someone added or removed, or a request to join answered</interaction>
-            <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
+            <link type="designs" ref="story/KeepOwnOffice#akp2m" pin="465c6683"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxAddMember:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxRemoveMember:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxDecline:post"/>
         </element>
         <element id="eb5u8" kind="form" label="Delivery">
             <interaction>whether its messages also come to the user's inbox, or only show in the mailbox</interaction>
-            <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
-            <link type="designs" ref="framework:story/Notify#a92f3"/>
+            <link type="designs" ref="story/KeepOwnOffice#akp2m" pin="465c6683"/>
+            <link type="designs" ref="framework:story/Notify#a92f3" pin="c573dd66"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxDelivery:post"/>
         </element>
     </section>

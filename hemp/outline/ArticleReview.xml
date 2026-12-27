@@ -22,13 +22,13 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml"/>
     <section id="s0mfx" title="Articles from cases and their readers">
         <element id="exzme" kind="link" label="Knowledge">
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw" pin="008e2b56"/>
             <link type="target" ref="outline/KnowledgePages"/>
         </element>
         <element id="extbb" kind="form" label="The answers it is made from">
             <shows>the mails between the customer and customer service; how many internal messages were left out;
                 and the personal data found in the case</shows>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw" pin="008e2b56"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#AnswerSelection"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#chooseAnswers:post"/>
         </element>
@@ -37,14 +37,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the title and the text corrected</interaction>
             <response>a draft that nobody outside sees; it is reviewed and published as any other page, and is
                 linked to the case</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw" pin="008e2b56"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#ArticleDraft"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#createArticle:post"/>
         </element>
         <element id="ebpwt" kind="table" label="Article feedback">
             <shows>whether each article helped, what customers and colleagues wrote about it, on which version and
                 which case</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpService#aaovj"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aaovj" pin="ada2138e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#findFeedback:get"/>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>to be improved, nothing to change, or dismissed</interaction>
             <response>an improvement is a task for the one named, or for the team that keeps the article; the
                 article changes only when they edit it</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#aaovj"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aaovj" pin="ada2138e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#reviewFeedback:post"/>
         </element>

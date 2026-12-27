@@ -23,9 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e1mxu" kind="table" label="Bills">
             <interaction>a queue chosen: incoming, awaiting approval, held, approved, due, overdue, credits or all;
                 or found by words, supplier, currency or date</interaction>
-            <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#at5ph" pin="13ef0799"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g" pin="1c31921e"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/SupplierBill"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#BillList"/>
         </element>
@@ -34,26 +34,26 @@ along with this software (see the LICENSE.md file). If not, see
                 is left empty can be read from the file, if a model for it is set up</interaction>
             <response>a draft opens with the file; a number the supplier used before is refused, and the bill that
                 has it is named</response>
-            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969" pin="760ae8dc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#BillUploadForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Bills.xml#uploadBill:post"/>
         </element>
         <element id="eevu0" kind="link" label="New bill">
-            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969" pin="760ae8dc"/>
             <link type="target" ref="outline/AccountingHome"/>
         </element>
         <element id="ewwum" kind="form" label="Place hold">
             <interaction>bills selected, the reason, a day to look at them again and a note</interaction>
-            <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
-            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akkja" pin="6676bb3c"/>
+            <link type="designs" ref="story/KeepAccounts#akgod" pin="32a0e983"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#HoldSelectedBills"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Bills.xml#holdSelected:post"/>
         </element>
         <element id="e0naz" kind="table" label="Bills on hold">
             <shows>each hold with its reason, who placed it, whether its release was asked for and what is
                 unpaid</shows>
-            <link type="designs" ref="mr-mantle:story/PayBills#a34n9"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#a22dh"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a34n9" pin="508f5583"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a22dh" pin="153e25f9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#BillExceptionList"/>
         </element>
     </section>
@@ -62,16 +62,16 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for each line the link that its evidence supports, or that it has none or could be for more than
                 one</shows>
             <interaction>a supplier or the dates of the bills</interaction>
-            <link type="designs" ref="story/KeepAccounts#a9q8q"/>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="story/KeepAccounts#a9q8q" pin="78bf4d4e"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml#LegacyFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml#LegacyPreviewRows"/>
         </element>
         <element id="et8gb" kind="button" label="Link bills">
             <response>only what has evidence is linked; a line that fits more than one is noted as an exception; a
                 bill that fails does not stop the others</response>
-            <link type="designs" ref="story/KeepAccounts#a9q8q"/>
-            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="designs" ref="story/KeepAccounts#a9q8q" pin="78bf4d4e"/>
+            <link type="designs" ref="story/KeepAccounts#akgod" pin="32a0e983"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml#linkBills:post"/>
         </element>
     </section>

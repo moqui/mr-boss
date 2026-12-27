@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eukic" kind="form" label="Asset tag">
             <interaction>the tag scanned, or a serial number given</interaction>
             <response>the equipment opens, if the user may read it</response>
-            <link type="designs" ref="story/DispatchMaintenance#aj1u6"/>
+            <link type="designs" ref="story/DispatchMaintenance#aj1u6" pin="160ed906"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Find.xml#ScanTag"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Equipment/Find.xml#openScanned:post"/>
         </element>
@@ -32,8 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each with its serial number, model, owner, place, who is responsible for it, its state and the
                 supplier's warranty; never its cost</shows>
             <interaction>narrowed by facility, model, class, custodian and warranty</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy" pin="f3eb54f0"/>
             <link type="target" ref="outline/EquipmentRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Find.xml#EquipmentRows"/>
         </element>
@@ -41,14 +41,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>name, model, class, serial number, owner, facility, what it is a part of, since when it is
                 used and until when it has a warranty</interaction>
             <response>for who looks after equipment</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy" pin="f3eb54f0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Find.xml#CreateEquipment"/>
         </element>
         <element id="ewiw8" kind="form" label="Print tags">
             <shows>a label for each with its name, number and a code that opens its record; equipment the user may
                 not read is left out and counted</shows>
             <interaction>the equipment, the kind of code and the size</interaction>
-            <link type="designs" ref="story/DispatchMaintenance#a7w4y"/>
+            <link type="designs" ref="story/DispatchMaintenance#a7w4y" pin="ee54c826"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Find.xml#PrintChosenTags"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/AssetTags.xml#TagOptionsForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/AssetTags.xml#AddTag"/>
@@ -57,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="esidk" kind="link" label="Import">
             <response>for those who look after equipment and may import it</response>
-            <link type="designs" ref="story/BringInRecords#a825n"/>
-            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="story/BringInRecords#a825n" pin="ff069628"/>
+            <link type="designs" ref="story/BringInRecords#aczdm" pin="a6ee0517"/>
             <link type="target" ref="outline/ImportData"/>
         </element>
     </section>

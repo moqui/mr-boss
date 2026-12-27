@@ -20,8 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e2bjc" kind="table" label="Attempts, Receipts">
             <shows>each time the message was handed over, and what was reported back; the address is masked for who
                 may not read audiences</shows>
-            <link type="designs" ref="mr-mantle:story/KeepLists#alt98"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#alt98" pin="f1921955"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/RecipientDetail.xml#Attempts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/RecipientDetail.xml#Receipts"/>
         </element>
@@ -29,13 +29,13 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>that it went out, failed or never left, with what shows it and the reason</interaction>
             <response>only by who releases messages and may review deliveries; one that never left is tried again,
                 the others are not</response>
-            <link type="designs" ref="mr-mantle:story/KeepLists#alt98"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#alt98" pin="f1921955"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/RecipientDetail.xml#ResolveDelivery"/>
         </element>
         <element id="eqxic" kind="form" label="Retry">
             <response>only by who may release messages, for a message known to have failed and a person who may
                 still be written to</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b" pin="fdb51950"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/RecipientDetail.xml#RetryRecipient"/>
         </element>
     </section>

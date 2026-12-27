@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a card dragged to another stage</interaction>
             <response>it takes a scheduled interview to move to Interview and an offer to move to Offer; nobody is
                 moved to Hired by hand</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv" pin="4e0e2fbc"/>
             <link type="target" ref="outline/ApplicantRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#FindApplications"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#ApplicationList"/>
@@ -33,8 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5pr7" kind="form" label="Move to stage">
             <interaction>several applications chosen, the stage and why</interaction>
             <response>each is moved on its own, and one that cannot be moved is named</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
-            <link type="designs" ref="mr-mantle:story/HirePeople#aqtpr"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv" pin="4e0e2fbc"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aqtpr" pin="6b469870"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#MoveSelected"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#moveSelected:post"/>
         </element>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a mail address that is known finds its person, so nobody is recorded twice; where the
                 recruiting mailbox has a rule for it, mail to an open opening's address makes the application by
                 itself</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#atdpp"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#atdpp" pin="6b6d33de"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#AddApplication"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#addApplication:post"/>
         </element>

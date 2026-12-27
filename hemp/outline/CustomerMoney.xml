@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sv72i" title="Money">
         <element id="ehv0f" kind="table" label="Invoices and payments">
             <shows>what is open and for how long in each currency, the invoices and the payments</shows>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf" pin="0669af96"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/CustomerInvoice"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Money.xml#CustomerAgingSummary"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Money.xml#CustomerInvoices"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 was before</shows>
             <interaction>by who may release credit holds or administers accounting: a limit, the most days a payment
                 may be late, and whether an order beyond it is held or only warned about, with the reason</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ait01"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ait01" pin="c7e8e682"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Credit.xml#CreditPolicyForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Credit.xml#CreditPolicyHistoryList"/>
             <field id="fmm5a" label="When over">
@@ -52,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>one released by someone who may and who neither entered nor placed the order, with a reason
                 and, if wanted, a day until which the decision stands</interaction>
             <response>the order goes on once all who must approve did, unless something else holds it</response>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#amr73"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#asmd1"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#amr73" pin="b4e404f3"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#asmd1" pin="8ca17c7e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Credit.xml#CreditHolds"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Credit.xml#CreditDecisionList"/>
         </element>
@@ -63,8 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what was said before, the invoices the customer disputes and why, and what is to be done next</shows>
             <interaction>how the customer was reached, what came of it, the invoices it was about, and the next
                 action with its day and who does it</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aweso"/>
-            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aweso" pin="36a90cdd"/>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj" pin="924662c4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Activities.xml#CollectionContacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Activities.xml#NextActions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Activities.xml#DisputedInvoices"/>
@@ -72,14 +72,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ex8jc" kind="form" label="Promise to pay">
             <shows>each promise with what was paid since, and whether it was kept</shows>
             <interaction>the amount, the day and the invoices it is for; an open promise cancelled</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ak2qu"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ak2qu" pin="16319451"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Activities.xml#Promises"/>
         </element>
     </section>
     <section id="s61os" title="Facts">
         <element id="eyotx" kind="table" label="Contact, Orders, Agreements">
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j" pin="9369d6ee"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Contact.xml#CustomerContacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Orders.xml#CustomerOrders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Agreements.xml#CustomerAgreements"/>
@@ -88,13 +88,13 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the party's bank accounts, with the last digits only; the same on a supplier's page</shows>
             <interaction>by who may change payments and work with the bank: one added, given a new number or
                 ended</interaction>
-            <link type="designs" ref="mr-mantle:story/PayBills#azvg1"/>
-            <link type="designs" ref="mr-mantle:story/ManageParties#andcr"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#azvg1" pin="515ebbf4"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#andcr" pin="3108c032"/>
         </element>
         <element id="e3yka" kind="table" label="Identifications, Tax registrations">
             <interaction>a tax number with its authority and dates, and whether the party is exempt</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleTaxes#aewp5"/>
-            <link type="designs" ref="mr-mantle:story/ManageParties#aae3o"/>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#aewp5" pin="c843c441"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aae3o" pin="7f6d97c3"/>
         </element>
     </section>
 </screen-outline>

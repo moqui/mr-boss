@@ -25,15 +25,15 @@ along with this software (see the LICENSE.md file). If not, see
                 board by state</shows>
             <interaction>narrowed to vacant ones, a department or a job class</interaction>
             <response>a manager sees the positions of the departments they lead</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry" pin="7505d6a0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Positions.xml#FindPositions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Positions.xml#PositionList"/>
         </element>
         <element id="e0up5" kind="form" label="New position">
             <interaction>employer, department, job class, pay grade, hours a week and the first day</interaction>
             <response>human resources plan it; nobody can be recruited for it before it is approved</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry" pin="7505d6a0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Positions.xml#NewPosition"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Positions.xml#storePosition:post"/>
         </element>
@@ -41,8 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sw363" title="A position">
         <element id="e6kqb" kind="form" label="Terms, Edit">
             <response>another department, job class or grade is kept in its history with the reason</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry" pin="7505d6a0"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#PositionTerms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#EditPosition"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#storePosition:post"/>
@@ -50,8 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="elves" kind="form" label="Request activation">
             <interaction>from which day, and why it is needed</interaction>
             <response>a change of its terms before the decision means asking again</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry" pin="7505d6a0"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#RequestActivation"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#requestApproval:post"/>
         </element>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>who asked and why, who decides each step, and what was decided</shows>
             <response>the head of the department decides, unless the employer's rules say otherwise, and never who
                 asked; a refused position stays planned</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#amo2e"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#amo2e" pin="435d67a4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApproveActivation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#RefuseActivation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApprovalFacts"/>
@@ -68,14 +68,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#decideApproval:post"/>
         </element>
         <element id="eioyt" kind="table" label="Holders">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa" pin="80d475b7"/>
             <link type="target" ref="outline/EmployeeRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#Holders"/>
         </element>
         <element id="ez34l" kind="form" label="End position">
             <response>not before the last day of who holds it</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa" pin="80d475b7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#EndPosition"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#endPosition:post"/>
         </element>

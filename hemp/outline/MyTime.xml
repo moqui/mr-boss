@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>hours by work item and day against the working hours, with days off and holidays</shows>
             <interaction>hours typed into a day, or a whole entry with from, to, kind of work and comment; the rows
                 of last week taken over</interaction>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe" pin="fae302a6"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf" pin="6d092aa9"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#week:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#saveCell:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#saveEntry:post"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ecgeb" kind="button" label="Start, Stop">
             <response>only one timer runs at a time; another one stops when it starts</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe" pin="fae302a6"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#startTimer:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#stopTimer:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#updateTimer:post"/>
@@ -51,15 +51,15 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the days that are below their hours, before it is sent</shows>
             <response>not while a timer runs in it; a sent week cannot be changed until it is returned, unless the
                 organization leaves sent weeks open</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy" pin="090d8658"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#decide:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#decide:post"/>
         </element>
         <element id="eqtk7" kind="form" label="Approve, Return, Reopen">
             <shows>for an approver, the week of the person they chose</shows>
             <response>never one's own week</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3" pin="2579ffd6"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn" pin="ff5dd6a1"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#decide:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiReturn"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiReopen"/>

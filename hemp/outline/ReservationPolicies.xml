@@ -25,21 +25,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ewpvs" kind="form" label="Change reservation default">
             <interaction>which stock goes first, and whether it is reserved by itself; for orders without a store,
                 or whose store sets nothing</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx" pin="71ff93d0"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <field id="fytvt" label="Reservation order">
                 <link type="maps" artifact="field:mantle.facility.WarehousePolicy.reservationOrderEnumId"/>
             </field>
         </element>
         <element id="eriy8" kind="form" label="Show store">
             <shows>the store's facility and how its orders reserve</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx" pin="71ff93d0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#ChooseStore"/>
         </element>
         <element id="e2iou" kind="form" label="Change store settings">
             <interaction>the facility it ships from, which stock first, whether by itself, and whether only what is
                 in stock can be ordered</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx" pin="71ff93d0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#StoreReservation"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#storeStoreReservation:post"/>
         </element>
@@ -47,14 +47,14 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the reservations that do not fit any more, each with why: stock no longer available, stock set
                 aside for others, or stock that has come for an order that waits</shows>
             <response>checking changes nothing</response>
-            <link type="designs" ref="story/RunWarehouse#age2f"/>
+            <link type="designs" ref="story/RunWarehouse#age2f" pin="fc19e8dc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#CheckFor"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#Findings"/>
         </element>
         <element id="egnu9" kind="form" label="Repair reservations">
             <response>each is made again on stock that fits, and one that cannot be is named; refused if something
                 changed since the check</response>
-            <link type="designs" ref="story/RunWarehouse#age2f"/>
+            <link type="designs" ref="story/RunWarehouse#age2f" pin="fc19e8dc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#RepairReservations"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#repairReservations:post"/>
         </element>

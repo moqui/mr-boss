@@ -30,8 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
                 who may see them</shows>
             <response>only who manages it moves it on; a closed project can only be read. Anyone who sees it can
                 follow it</response>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
-            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw" pin="3d668a85"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#changeStatus:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#follow:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#unfollow:post"/>
@@ -39,15 +39,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eg7kg" kind="form" label="Post update">
             <interaction>on track, at risk or off track, how far it is, and what was done and comes next</interaction>
             <response>the team reads it, and the customer only if it is shared with them</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#amed2"/>
-            <link type="designs" ref="story/FollowProjects#ayp8w"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#amed2" pin="0bf5ea78"/>
+            <link type="designs" ref="story/FollowProjects#ayp8w" pin="4b8ee234"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#PostUpdate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#postUpdate:post"/>
         </element>
         <element id="ek93c" kind="form" label="Clone, Save as template">
             <response>work items, members and settings are copied, the work back in planning and without days</response>
-            <link type="designs" ref="story/FollowProjects#a23ou"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
+            <link type="designs" ref="story/FollowProjects#a23ou" pin="c87a27ad"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm" pin="df15e9d9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#CloneProject"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#SaveAsTemplate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#cloneProject:post"/>
@@ -55,16 +55,16 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eiy9u" kind="link" label="Print status report">
             <shows>health, milestones and work by state on paper; hours and budget only for who manages it</shows>
-            <link type="designs" ref="mr-mantle:story/RunProjects#amed2"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#amed2" pin="0bf5ea78"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
         </element>
     </section>
     <section id="sp5j4" title="Overview">
         <element id="ev0z3" kind="table" label="Status, Next milestones and releases, Breakdown, Time and budget">
             <shows>the last update and the ones before, work by state, the hours used of the estimate, who is on it
                 and what changed</shows>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#NextMilestones"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#TopLevelProgress"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#ProjectDescription"/>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what moved, by day, newest first: the changes of each save, comments, updates, commits and time; to a
                 customer the state of what is shared with it and the updates posted for it</shows>
             <interaction>by kind, person and until a day; older entries fifty at a time</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Activity.xml#ActivityFilter"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Activity.xml#ActivityList"/>
@@ -87,25 +87,25 @@ along with this software (see the LICENSE.md file). If not, see
                 work items that see to each; one the reader may not open is only counted</shows>
             <response>a requirement is met when all of its work is done; those who work on the project add or
                 withdraw one</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#anguk"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#anguk" pin="22d13576"/>
             <link type="target" ref="outline/WorkItemRecord"/>
         </element>
         <element id="e3mo8" kind="table" label="Hours">
             <shows>for a customer, if the project shares its hours: the billable hours that are approved or
                 invoiced, by work item shared with them and week, never who worked or at what rate</shows>
-            <link type="designs" ref="story/FollowProjects#aed3j"/>
+            <link type="designs" ref="story/FollowProjects#aed3j" pin="a34d23c5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/ClientHours.xml#ClientHoursByWeek"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/ClientHours.xml#ClientHoursByItem"/>
         </element>
     </section>
     <section id="sddap" title="Other tabs">
         <element id="e93do" kind="link" label="Docs">
-            <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
+            <link type="designs" ref="framework:story/FilesAndPages#ahdfj" pin="b4de2305"/>
             <link type="target" ref="outline/KnowledgePages"/>
         </element>
         <element id="ezuvr" kind="link" label="Files, Chatter">
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
     </section>

@@ -21,14 +21,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="es6lq" kind="table" label="Suppliers">
             <shows>each supplier with its buyer, category, approval, block and currency; those that wait for
                 approval or are blocked in lists of their own</shows>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8" pin="a848b1c8"/>
             <link type="target" ref="outline/SupplierRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#SupplierList"/>
         </element>
         <element id="eex24" kind="form" label="New supplier, New individual supplier">
             <interaction>name, number, mail address and phone</interaction>
             <response>where the organization approves its suppliers, the new one waits for that</response>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8" pin="a848b1c8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#CreateSupplierOrganization"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#CreateSupplierPerson"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#createSupplier:post"/>
@@ -36,20 +36,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="esfnv" kind="table" label="Is it one of these suppliers?">
             <shows>suppliers that may be the same one, before a new record is made</shows>
             <interaction>one of them opened, or the new one created anyway</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl" pin="ec5e0034"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#DuplicateList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#CreateAnyway"/>
         </element>
         <element id="epoby" kind="form" label="Assign buyer, Set category">
             <interaction>suppliers selected, and a buyer from a date or a category given to all</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2" pin="41e13601"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#BulkBuyer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#BulkCategory"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#bulkChange:post"/>
         </element>
         <element id="ef22g" kind="link" label="Supplier prices, Explain price">
-            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0" pin="884a5fcc"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u" pin="d4248418"/>
             <link type="target" ref="outline/SupplierPrices"/>
         </element>
     </section>

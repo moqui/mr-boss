@@ -33,29 +33,29 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="edlnx" kind="form" label="New lead">
             <interaction>what they are interested in, who they are if known already, where the lead came from, and
                 who takes it</interaction>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#aen43"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aen43" pin="02c9e696"/>
             <link type="target" ref="outline/OpportunityRecord"/>
         </element>
         <element id="eicct" kind="form" label="New opportunity">
             <interaction>the account, pipeline and stage, who owns it, amount and expected close</interaction>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#a0a4h"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a0a4h" pin="09317d73"/>
             <link type="target" ref="outline/OpportunityRecord"/>
         </element>
         <element id="egn7h" kind="form" label="New account, New person">
             <interaction>prospect or customer, of which of the user's organizations, its parent account and its
                 manager</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu" pin="7ed2334d"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7" pin="63f52437"/>
             <link type="target" ref="outline/CustomerRecord"/>
         </element>
         <element id="ezsv4" kind="form" label="New contact">
-            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
-            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu" pin="7ed2334d"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs" pin="3cc9556b"/>
             <link type="target" ref="outline/SalesContacts"/>
         </element>
         <element id="e47u5" kind="form" label="New activity">
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb" pin="38e7327e"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a54in" pin="ae1d4847"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/QuickCreate/NewActivity.xml#NewActivity"/>
         </element>
         <element id="e8k7y" kind="form" label="New quote">
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
                 holds</interaction>
             <response>the quote opens for its lines; from a template it has them already, at the prices of
                 today</response>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv" pin="69155325"/>
             <link type="target" ref="outline/QuoteInSales"/>
         </element>
     </section>

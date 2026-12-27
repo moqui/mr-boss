@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6n33" kind="label" label="Supplier">
             <shows>its name, contacts, addresses and roles, and why nothing may be bought from it if that is so</shows>
             <interaction>its contacts changed where the organization keeps its contacts</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8" pin="a848b1c8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Overview.xml#SupplierContacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Overview.xml#SupplierAddresses"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Overview.xml#SupplierRoles"/>
@@ -42,14 +42,14 @@ along with this software (see the LICENSE.md file). If not, see
                 purchase approver other than who put it up approves or refuses it</interaction>
             <response>a suspended supplier gets no new orders, and is approved again after it. One that is not
                 approved yet is warned about or stopped, as the organization's rule says</response>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a0q0m"/>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#alyny"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a0q0m" pin="9162df44"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#alyny" pin="e85975ba"/>
         </element>
         <element id="e37pn" kind="form" label="Invite to the Supplier app">
             <interaction>the mail address of a contact</interaction>
             <response>the contact can sign in and sees this supplier's quotes, orders and bills with the
                 organization, and nothing else</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#apl19"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apl19" pin="930c7c99"/>
         </element>
     </section>
     <section id="snhav" title="Buying from it">
@@ -57,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each earlier profile with its dates and who changed it</shows>
             <interaction>currency and terms of delivery from a date, and, by who may approve purchases, whether it
                 is approved; or buying blocked for some time, with the reason</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#alyny"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8" pin="a848b1c8"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#alyny" pin="e85975ba"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierProfile"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#ProfileFacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#ProfileHistory"/>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e6un9" kind="form" label="Buyer, Category">
             <interaction>the person who buys from it from a date, and the kind of supplier it is</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2" pin="41e13601"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierBuyer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#BuyerHistory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierCategory"/>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e34i4" kind="table" label="Drop-ship facilities">
             <interaction>by who sets the purchasing rules: a place the supplier ships to customers from, and how
                 orders reach it</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#DropShipFacilityList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#NewDropShipFacilityForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#EditDropShipFacilityForm"/>
@@ -84,22 +84,22 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ep22q" kind="table" label="Payment details">
             <shows>for who may read finance, its accounts with only their last digits, and its tax numbers</shows>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8" pin="a848b1c8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Finance.xml#SupplierPaymentMethods"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Finance.xml#SupplierIdentifications"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Finance.xml#SupplierTaxRegistrations"/>
         </element>
         <element id="e6q1g" kind="table" label="Latest evaluation, Active risks">
             <shows>its last score with each measure, and the risks recorded for it</shows>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#awffo"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924" pin="19da8754"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#awffo" pin="6b7babbc"/>
             <link type="target" ref="outline/SupplierScorecards"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingPerformance.xml#SupplierPerformanceMeasures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingPerformance.xml#SupplierPerformanceRisks"/>
         </element>
         <element id="e5rtw" kind="table" label="Documents, Conversation">
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
     </section>

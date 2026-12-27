@@ -21,14 +21,14 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s4166" title="Pick">
         <element id="et0nr" kind="form" label="Shipment">
             <interaction>on a handheld, the shipment scanned</interaction>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2" pin="ef0593b3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#ScanWork"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Picking/Pick.xml#selectWork:post"/>
         </element>
         <element id="evhdm" kind="form" label="Pick">
             <shows>the next product with its location, quantity, lot and bin</shows>
             <interaction>the location and the product scanned, the quantity confirmed</interaction>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2" pin="ef0593b3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PickScan"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Picking/Pick.xml#pickCurrent:post"/>
         </element>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>how much is missing, why, and whether it is to be counted again</interaction>
             <response>the quantity on record does not change; the pick supervisors are told, and the recount is
                 due</response>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#auuaf"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#auuaf" pin="ac8a51bd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#ShortPick"/>
             <field id="fjsxn" label="Missing quantity">
                 <link type="maps" artifact="field:mantle.shipment.ShipmentPickException.quantityShort"/>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ewr9x" kind="table" label="Put back">
             <shows>what was picked and is not needed any more</shows>
             <interaction>put back where it came from, or at another location</interaction>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#annca"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#annca" pin="0b83e4da"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PutBackLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PutBackLine"/>
         </element>
@@ -53,12 +53,12 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what was not picked is left for a later shipment</interaction>
             <response>refused while something is open and not left for later, and when nothing was picked at
                 all</response>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#apzzc"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apzzc" pin="5b9fbb5e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#FinishPick"/>
         </element>
         <element id="e1gti" kind="table" label="Lines">
             <shows>every line with what is to pick, picked and short</shows>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2" pin="ef0593b3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PickLines"/>
         </element>
     </section>

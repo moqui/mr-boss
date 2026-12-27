@@ -23,18 +23,18 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>tasks, events and activities by when they are due, and a group for each app that has something
                 waiting; an app whose items could not be read is named; the first 50 of each, with the number of all</shows>
             <interaction>an item opened, or the record it is about; all of a group shown</interaction>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8" pin="10271869"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Today.xml#TodayItemList"/>
         </element>
         <element id="ejwfb" kind="button" label="Done">
-            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1" pin="c01d943f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#markDone:post"/>
         </element>
         <element id="eujn2" kind="form" label="Snooze to tomorrow 9:00, Reschedule">
             <interaction>put off to the next morning, or a new due date given</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk" pin="b029ea3b"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#snooze:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Today.xml#RescheduleForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Today.xml#RescheduleRowForm"/>
@@ -43,13 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eq37b" kind="button" label="Stop the timer">
             <shows>the timer of the user's that is running on a project task</shows>
             <response>the timer ends and its time is recorded</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe" pin="fae302a6"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#stopTimer:post"/>
         </element>
         <element id="egzox" kind="link" label="Approvals waiting">
             <shows>how many approvals wait for the user</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="target" ref="outline/NotificationCenter"/>
         </element>
     </section>
@@ -58,13 +58,13 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the record the page beside it shows, which the task will be linked to</shows>
             <interaction>the task's name; the link removed if it is about something else</interaction>
             <response>the task is due today and assigned to the user</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a54in" pin="ae1d4847"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Today.xml#TodayQuickAdd"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#quickAdd:post"/>
         </element>
         <element id="ejmf7" kind="button" label="Add activity on this record">
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="target" ref="outline/QuickCreate"/>
         </element>
     </section>
@@ -73,8 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for administrators the slower checks of the instance, for those who keep prices the checks of the
                 catalog</shows>
             <response>the checks open over the page</response>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
-            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
+            <link type="designs" ref="story/KeepCatalog#ai0yb" pin="82795d44"/>
             <link type="target" ref="outline/CatalogChecks"/>
         </element>
     </section>

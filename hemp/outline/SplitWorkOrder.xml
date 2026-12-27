@@ -20,13 +20,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s73s3" title="Split work order">
         <element id="e9u1w" kind="form" label="Allocate what is left">
             <interaction>split or backorder, the quantity, the due day and the place</interaction>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq" pin="d7517b97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#Allocation"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#toStep:post"/>
         </element>
         <element id="ejkc0" kind="table" label="What moves">
             <shows>for each line, operation and customer order what goes over and what stays</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq" pin="d7517b97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#SplitLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#SplitOperations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#SplitDemand"/>
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ea14c" kind="form" label="Confirm split, Confirm backorder">
             <response>what was received, issued and worked stays with the first order, and the second has its custom
                 fields; with a backorder the first can be completed at once, which only a supervisor may do</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#adu0s"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq" pin="d7517b97"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#adu0s" pin="3451b447"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#ConfirmSplit"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#confirmSplit:post"/>
         </element>

@@ -22,16 +22,16 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eqcle" kind="table" label="Record">
             <shows>what the reports the user may read say of the record, by source; a source that could not be read
                 says so</shows>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
         </element>
         <element id="eww43" kind="link" label="Work on it">
             <shows>the screens of the record in the other apps of the user</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
         </element>
         <element id="ejmab" kind="link" label="Back to the report">
             <response>the report opens as it was left</response>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
         </element>
     </section>
 </screen-outline>

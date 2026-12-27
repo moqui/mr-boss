@@ -21,13 +21,13 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml"/>
     <section id="s8tmu" title="Asset pools">
         <element id="ekctk" kind="table" label="Asset pools">
-            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e" pin="7f2daf7b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#PoolList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#FindPools"/>
         </element>
         <element id="en7m8" kind="form" label="New pool, Edit pool">
             <interaction>its organization, which stays, its number and its name</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e" pin="7f2daf7b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#NewPoolForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#EditPoolForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#createPool:post"/>
@@ -35,13 +35,13 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e8k2r" kind="table" label="Parties that may consume this stock">
             <interaction>a party added from a day, or ended</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e" pin="7f2daf7b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#PoolPartys"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#AddPartyForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#storePoolParty:post"/>
         </element>
         <element id="e7fd9" kind="table" label="Stores that may consume this stock">
-            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e" pin="7f2daf7b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#PoolStores"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#AddStoreForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#storePoolStore:post"/>
@@ -49,8 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ey50p" kind="table" label="Open reservations on this stock">
             <shows>the orders that hold stock of the pool, and how many of them may not any more</shows>
             <response>ending a party or a store moves none of them</response>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="story/RunWarehouse#age2f"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="story/RunWarehouse#age2f" pin="fc19e8dc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#PoolReservations"/>
         </element>
     </section>

@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each with its description, how many skills it needs and how many positions are of it</shows>
             <response>human resources add and change them; one that also has positions with other employers only by
                 the administrator, or by who looks after those too</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9" pin="fcd10b7f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#FindJobClasses"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#JobClassList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#NewJobClass"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="evrdx" kind="form" label="Job profile">
             <interaction>title, description and the kinds of work</interaction>
             <response>one that is ended keeps its positions and takes no new one</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9" pin="fcd10b7f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#EditJobClass"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#storeJobClass:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#endJobClass:post"/>
@@ -41,21 +41,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebfta" kind="table" label="Requirements">
             <interaction>a skill with the least level, whether it is required or desired, and the certificate that
                 proves it</interaction>
-            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9" pin="fcd10b7f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#Requirements"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#AddSkill"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#ChangeRequirement"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#storeRequirement:post"/>
         </element>
         <element id="eun1c" kind="link" label="Skills matrix">
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/SkillsMatrix"/>
         </element>
     </section>
     <section id="sxnc5" title="Pay grades">
         <element id="edfan" kind="table" label="Pay grades">
             <shows>the grades by name for all who read positions; the amounts only for payroll</shows>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#an8xs"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#an8xs" pin="d0ada85d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#FindPayGrades"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#Grades"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#GradeBands"/>
@@ -64,8 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the least, the usual and the most pay in a currency, from a day on</interaction>
             <response>payroll alone sets them, those that all employers share only with the administrator's access;
                 the band before ends the day the new one starts</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#an8xs"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#an8xs" pin="d0ada85d"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#NewPayGrade"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#NewBand"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PayGrades.xml#storePayGrade:post"/>

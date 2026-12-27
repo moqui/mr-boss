@@ -22,21 +22,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eanlk" kind="form" label="Organization, Period">
             <interaction>one of the user's organizations, and a time</interaction>
             <response>all figures on the page follow; amounts in different currencies are never added up</response>
-            <link type="designs" ref="story/StartTheDay#aqlva"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/StartTheDay#aqlva" pin="ea32e934"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Home.xml#HomeContext"/>
         </element>
         <element id="eqq16" kind="label" label="Figures">
             <shows>up to six charts of the dashboard the user chose, or of the organization's, or of the one that
                 comes with the suite</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/BuildInsights#aa8qo"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/BuildInsights#aa8qo" pin="33506a72"/>
             <link type="target" ref="outline/InsightsDashboards"/>
         </element>
         <element id="eefup" kind="form" label="Arrange">
             <interaction>the organization Home opens with, the dashboard, and up to six of its charts</interaction>
             <response>it changes only what the user sees here, not what anyone may read</response>
-            <link type="designs" ref="story/BuildInsights#aa8qo"/>
+            <link type="designs" ref="story/BuildInsights#aa8qo" pin="33506a72"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Home.xml#ArrangeHomeForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Home.xml#storeLayout:post"/>
         </element>
@@ -44,17 +44,17 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for each app the user has, how much waits in its lists; the counts are not added up, since the
                 same work can be in two lists</shows>
             <interaction>a count opens the list it was made from</interaction>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
         </element>
         <element id="ecb73" kind="label" label="Management digest">
             <shows>the digest the user chose for Home, as they read it now</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="target" ref="outline/ManagementDigest"/>
         </element>
         <element id="e69as" kind="table" label="Favorites and recent, Pinned reports">
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="story/BuildInsights#azuav"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="story/BuildInsights#azuav" pin="caf5cf24"/>
             <link type="target" ref="outline/InsightsReports"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Home.xml#FavoritesAndRecents"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Home.xml#PinnedReports"/>

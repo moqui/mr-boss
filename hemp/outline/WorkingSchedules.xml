@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etbuh" kind="table" label="Working schedules">
             <interaction>a new schedule, or a copy of one</interaction>
             <response>human resources change them; a manager reads those their team follows</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5" pin="3d5d3f3c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingSchedules.xml#FindSchedules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingSchedules.xml#ScheduleList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingSchedules.xml#NewSchedule"/>
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="emr4v" kind="table" label="Week">
             <interaction>for a weekday begin, end and break, from a day on</interaction>
             <response>past weeks keep their hours; a night shift counts on the day it starts</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5" pin="3d5d3f3c"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#Lines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#AddLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#ChangeLine"/>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ewnyg" kind="form" label="Assign, Assignments">
             <interaction>an employee, from which day, and another holiday calendar if needed</interaction>
             <response>it holds at once, without an approval</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5" pin="3d5d3f3c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#AssignSchedule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#Assignments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#ReleaseSchedule"/>
@@ -54,13 +54,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eug6e" kind="form" label="Capacity preview">
             <shows>the hours planned and what is left of them after holidays and leave</shows>
             <interaction>a person and some days</interaction>
-            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="designs" ref="story/HelpYourself#ani52" pin="9bc4355f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#PreviewCapacity"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#PreviewDays"/>
         </element>
         <element id="e33sc" kind="form" label="Edit, End">
             <response>it cannot end while someone follows it after that day</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5" pin="3d5d3f3c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#EditSchedule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#EndSchedule"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#storeSchedule:post"/>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ee74f" kind="table" label="Calendars">
             <response>an employer's own calendar is changed by its human resources, a shared one by the
                 administrator</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5" pin="3d5d3f3c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#Calendars"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#NewCalendar"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#RenameCalendar"/>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eftnq" kind="table" label="Holidays">
             <interaction>a holiday still to come, added, moved or removed</interaction>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5" pin="3d5d3f3c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#FindYear"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#Holidays"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#NewHoliday"/>

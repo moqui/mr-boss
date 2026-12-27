@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each template with where it is used, the products it is for and its state</shows>
             <interaction>a draft created for receipts, returns, shipments or production, for a product, a category
                 or all</interaction>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp" pin="57a817d9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#Templates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#NewTemplate"/>
         </element>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                 not</interaction>
             <response>a change of a published template counts from now on; inspections begun keep what they started
                 with</response>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp" pin="57a817d9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#Characteristics"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#AddItem"/>
             <field id="f0urq" label="Lower limit">
@@ -42,19 +42,19 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eyfx8" kind="form" label="Edit template">
             <interaction>how many units are inspected: all, a number or a percentage; for which facility or
                 stage</interaction>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp" pin="57a817d9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#EditTemplate"/>
         </element>
         <element id="ek4aj" kind="button" label="Publish, Retire">
             <response>a published template applies to what comes from then on; a retired one to nothing new</response>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp" pin="57a817d9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#PublishTemplate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#RetireTemplate"/>
         </element>
         <element id="eqe5f" kind="table" label="Revision history, As of a date">
             <shows>what was checked at an earlier date, and each change with its reason</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#Revisions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#TemplateChanges"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#AsOf"/>

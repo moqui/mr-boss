@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each outage with since when, for how long and why, the stop of production or the work orders it
                 belongs to, and the bookings it falls on; on a work order only its own</shows>
             <interaction>narrowed by equipment, facility, reason, source and whether it still lasts</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h" pin="806fbcde"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Downtime.xml#DowntimeFind"/>
         </element>
         <element id="eel76" kind="form" label="Record outage">
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>what is out of service already gets no second outage: the one that is open is taken. Bookings
                 are kept for their owners to settle. For supervisors, those who look after equipment, and a technician
                 on work assigned to them</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h" pin="806fbcde"/>
             <field id="f9dqu" label="Reason">
                 <link type="maps" artifact="field:mantle.work.effort.ResourceUnavailability.unavailabilityReasonEnumId"/>
             </field>
@@ -43,13 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
                 why it is restored while work is open</interaction>
             <response>this alone puts it back into service, completing the work does not; only for a supervisor or
                 those who look after equipment</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h" pin="806fbcde"/>
         </element>
         <element id="e613d" kind="form" label="Correct">
             <interaction>other times or another reason, and why</interaction>
             <response>what was recorded first is kept; for the same people</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h" pin="806fbcde"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Downtime.xml#OutageHistoryList"/>
         </element>
     </section>

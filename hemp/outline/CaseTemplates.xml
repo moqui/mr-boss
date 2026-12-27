@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml"/>
     <section id="sk5ju" title="Case templates">
         <element id="eiryj" kind="table" label="Case templates">
-            <link type="designs" ref="mr-mantle:story/SetUpService#akqii"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#akqii" pin="a5fe6ebd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#Templates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#NewTemplateForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#RenameTemplateForm"/>
@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ex3gg" kind="table" label="Fields">
             <interaction>a text, a choice, checkboxes or a date; whether it is required, and whether the customer
                 sees it or only colleagues</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpService#akqii"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#akqii" pin="a5fe6ebd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#TemplateFields"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#AddFieldForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#EditFieldForm"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e372w" kind="table" label="Conditions">
             <interaction>a field shown or required by what another one says</interaction>
             <response>what the customer sees cannot depend on a field that is internal</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#akqii"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#akqii" pin="a5fe6ebd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#TemplateConditions"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#saveCondition:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#endCondition:post"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eeleh" kind="form" label="Publish, Use for a queue">
             <shows>what is to be put right before</shows>
             <response>new cases ask it from then on; earlier ones keep the questions they had</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#akqii"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#akqii" pin="a5fe6ebd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#PublishTemplateForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#UseForQueueForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#Problems"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6uqs" kind="form" label="Preview">
             <shows>the form as colleagues and as customers see it, and what is shown and required with the values
                 tried</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpService#akqii"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#akqii" pin="a5fe6ebd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#TemplatePreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#CustomerFields"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#PreviewResults"/>

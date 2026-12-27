@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each page with its site, address, language and policy, and which version is published, from when
                 until when</shows>
             <interaction>found by site, title, language, policy or whether it is published</interaction>
-            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
-            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque" pin="26bdf2f0"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc" pin="207e4bcf"/>
             <link type="target" ref="outline/SitePageRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Pages.xml#PageFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Pages.xml#PageList"/>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ehlo6" kind="form" label="New page">
             <interaction>site, title, address and language</interaction>
             <response>a page nobody outside sees yet</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque" pin="26bdf2f0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Pages.xml#NewPageForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Pages.xml#createPage:post"/>
         </element>

@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e56q7" kind="table" label="Clock in">
             <shows>the way from the + of every page to the user's own clock, if clocking is on for their
                 employment</shows>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm" pin="53043603"/>
             <link type="target" ref="outline/PeopleSelfService"/>
         </element>
         <element id="e7zok" kind="form" label="Badge, PIN">
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>it works only on a device the administrator registered for clocking; after wrong PINs the
                 badge is locked for a while, and after many in a day until human resources give a new PIN or
                 badge</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm" pin="53043603"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ClockingKiosk.xml#IdentifyAndClock"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ClockingKiosk.xml#punch:post"/>
         </element>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the badge with a barcode and its number, once</shows>
             <response>only who issued it can print it, within fifteen minutes; a lost badge is replaced by another
                 one</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#abqux"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#abqux" pin="3dc0ce48"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/BadgePrint.xml#print:post"/>
         </element>
     </section>

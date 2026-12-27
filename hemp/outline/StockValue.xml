@@ -22,19 +22,19 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s4baf" title="Value">
         <element id="erpeh" kind="form" label="Show valuation">
             <interaction>an organization, a facility, a product and a day</interaction>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc" pin="c78571de"/>
         </element>
         <element id="e7hkg" kind="table" label="Stock value and ledger">
             <shows>the value of the stock beside the inventory accounts and the difference; each product, the
                 movements that posted nothing, and what is tied up in open production</shows>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc" pin="c78571de"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
         </element>
         <element id="etavi" kind="form" label="Repair product cost">
             <interaction>by who administers the accounting: a product, the right cost and the reason</interaction>
             <response>the cost of its stock is written anew and what was posted from it is posted again; refused if
                 a period concerned is closed</response>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#azqby"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#azqby" pin="df884ae0"/>
         </element>
     </section>
     <section id="sfk1r" title="Revaluation">
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the stock concerned with its cost now and then, the accounts, and what keeps it from being
                 posted</shows>
             <interaction>an approved standard cost, a facility and a date</interaction>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8" pin="b73754cf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#ValuationAdjustment"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationFindings"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ef2jl" kind="form" label="Post reviewed revaluation">
             <response>the change of value is posted to the ledger; if anything changed since the preview, it must be
                 reviewed again</response>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8" pin="b73754cf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#PostRevaluation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationLedgerEntries"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryValuation.xml#post:post"/>

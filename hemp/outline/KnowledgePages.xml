@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efotd" kind="table" label="Pages">
             <shows>the spaces the user may read and the pages in each, one under the other</shows>
             <interaction>searched; a page dragged to another place</interaction>
-            <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
+            <link type="designs" ref="framework:story/FilesAndPages#a9rc9" pin="e6f73173"/>
             <link type="target" ref="outline/KnowledgeSpaces"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#children:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#search:get"/>
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the text, its headings, which pages lead to it, its files and tags, and what was said about
                 it</shows>
             <interaction>watched, to hear when it changes</interaction>
-            <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
-            <link type="designs" ref="framework:story/FilesAndPages#aqdjx"/>
+            <link type="designs" ref="framework:story/FilesAndPages#a9rc9" pin="e6f73173"/>
+            <link type="designs" ref="framework:story/FilesAndPages#aqdjx" pin="b34d7f20"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#page:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#followPage:post"/>
         </element>
@@ -45,8 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>written together with whoever else has the page open; saved as a version, with a note on
                 what changed</interaction>
             <response>if somebody else saved meanwhile, both texts can be compared and none is lost</response>
-            <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
-            <link type="designs" ref="framework:story/FilesAndPages#aqdjx"/>
+            <link type="designs" ref="framework:story/FilesAndPages#ahdfj" pin="b4de2305"/>
+            <link type="designs" ref="framework:story/FilesAndPages#aqdjx" pin="b34d7f20"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#savePage:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/KnowledgeTui.xml#savePage:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiEditPage"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a page of text or a whiteboard; a page moved with those under it</interaction>
             <response>links to an old name or place keep working; a page deleted is gone with its history, files and
                 tags, and one that has pages under it is not deleted</response>
-            <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
+            <link type="designs" ref="framework:story/FilesAndPages#ahdfj" pin="b4de2305"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#createPage:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#createBoard:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#renamePage:post"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#deletePage:post"/>
         </element>
         <element id="el3n3" kind="table" label="Tags and records">
-            <link type="designs" ref="story/KeepOwnOffice#arwlh"/>
+            <link type="designs" ref="story/KeepOwnOffice#arwlh" pin="aa62ef30"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#setTags:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#linkRecord:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#unlinkRecord:post"/>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="snqr5" title="Publish">
         <element id="e32mh" kind="form" label="Request review">
             <interaction>the reviewers, by when, and a note to them</interaction>
-            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
             <link type="target" ref="outline/KnowledgeReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#requestReview:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#decideReview:post"/>
@@ -85,12 +85,12 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efx04" kind="button" label="Publish">
             <interaction>by who may edit the page, with or without a review</interaction>
             <response>this version is the one the public or the help center reads, until another is published</response>
-            <link type="designs" ref="framework:story/FilesAndPages#adf53"/>
+            <link type="designs" ref="framework:story/FilesAndPages#adf53" pin="2afa524f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#publishVersion:post"/>
         </element>
         <element id="edpfy" kind="table" label="History">
             <interaction>two versions compared, or an earlier one restored as the newest</interaction>
-            <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>
+            <link type="designs" ref="framework:story/FilesAndPages#acv9h" pin="cc55fd56"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#history:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#diff:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#restoreVersion:post"/>
@@ -101,8 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>in a project, a space made for its documentation, or a page of another space linked; on a
                 case, an article linked, its published address mailed to the customer, or a change proposed to those who
                 keep it</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
-            <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw" pin="008e2b56"/>
+            <link type="designs" ref="framework:story/FilesAndPages#ahdfj" pin="b4de2305"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#setupProjectDocs:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#linkProjectPage:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#linkCaseArticle:post"/>

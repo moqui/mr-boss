@@ -27,53 +27,53 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>product, lot or serial number, status, owner, on hand, still free to promise and location; the
                 unit cost only for those who may read financial figures</shows>
             <interaction>on to the product's stock, its trace, its lot or its container</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
         </element>
         <element id="eerb4" kind="link" label="Move, Record adjustment, Scrap">
             <response>moving is for people who may move stock, the others for people who may adjust it; none is
                 offered for equipment</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#auoo0"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4" pin="133286f0"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#auoo0" pin="5caa9f20"/>
             <link type="target" ref="outline/StockAdjustment"/>
         </element>
         <element id="er7fv" kind="form" label="Change status">
             <interaction>a status the stock may take now, with a reason</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aqeu3"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a23um"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aqeu3" pin="e1a23d12"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a23um" pin="f5f41f6d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#ChangeAssetStatus"/>
         </element>
         <element id="efwp2" kind="form" label="Edit details">
             <interaction>only its name and comments</interaction>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#EditAsset"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#storeMetadata:post"/>
         </element>
         <element id="ercg0" kind="table" label="Ledger">
             <shows>each change of the quantity with its source, document and reason, and the correction that
                 followed it</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy" pin="4a7b01ff"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Ledger.xml#AssetLedger"/>
         </element>
         <element id="epo5f" kind="table" label="Reservations">
             <shows>the orders that hold it, what is still to go out for each, and what was found missing</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Reservations.xml#AssetReservations"/>
         </element>
         <element id="ewxhn" kind="table" label="Audit">
             <shows>each field that was changed, by whom and when</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Audit.xml#AssetAudit"/>
         </element>
         <element id="e7eom" kind="table" label="Notes, Files">
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
         <element id="emfas" kind="link" label="Serial label">
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6" pin="0d82f697"/>
             <link type="target" ref="outline/WarehouseFacilities"/>
         </element>
     </section>

@@ -26,9 +26,9 @@ along with this software (see the LICENSE.md file). If not, see
                 what waits for what</shows>
             <interaction>a bar dragged or made longer</interaction>
             <response>with Auto-schedule on, items that wait for it move with it by working days</response>
-            <link type="designs" ref="story/FollowProjects#ah06k"/>
-            <link type="designs" ref="story/FollowProjects#adot4"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="story/FollowProjects#ah06k" pin="676da658"/>
+            <link type="designs" ref="story/FollowProjects#adot4" pin="17364e3a"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#timeline:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#moveItem:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiRows"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="el2nz" kind="form" label="Dependency">
             <interaction>an item that starts after another is done, and how many working days later</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9" pin="866b9e4f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#saveDependency:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#removeDependency:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiDependency"/>
@@ -48,8 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e7v1q" kind="table" label="Calendar">
             <shows>the meetings of the project with its milestones, releases, sprints and due days</shows>
-            <link type="designs" ref="story/FollowProjects#ah06k"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
+            <link type="designs" ref="story/FollowProjects#ah06k" pin="676da658"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k" pin="a0c04c48"/>
             <link type="target" ref="outline/CalendarView"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#calendarSetup:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#calendarEvents:get"/>

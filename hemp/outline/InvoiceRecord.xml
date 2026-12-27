@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebtzv" kind="label" label="Invoice">
             <shows>from whom and to whom, its dates, terms, status, total and what is unpaid; amounts only for who
                 may read them</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr" pin="37566d0e"/>
             <link type="target" ref="outline/CustomerInvoice"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceDetails"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceProjects"/>
@@ -36,8 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="exuks" kind="table" label="Lines">
             <shows>its lines and what each of them bills: the shipment, the order line and receipt, the expense or
                 the pay; and the payments applied to it</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoicePayments"/>
         </element>
@@ -48,9 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
                 with the addresses and a message</interaction>
             <response>the client gets it as a document with the detail of the time; its project's client can also
                 read it there; where finance must approve invoices, that comes first, in Accounting</response>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#abci4" pin="be276043"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt" pin="49efee31"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog" pin="de150082"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#SendInvoice"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#changeStatus:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#sendInvoice:post"/>
@@ -60,8 +60,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the time or milestone of a line that is taken out can be billed again, and so can those of an
                 invoice that is cancelled. An approved invoice is opened again or cancelled only while nothing of it is
                 posted or paid; after that a credit corrects it</response>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#ao3y7"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr" pin="37566d0e"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ao3y7" pin="99c5dd2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#EditInvoiceHeader"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#updateHeader:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#removeLine:post"/>
@@ -69,8 +69,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ed5lo" kind="table" label="Milestones, Time">
             <shows>the milestones and each hour that was billed, by whom and for which work item; the client sees
                 the hours if the project shares them, but neither names nor rates</shows>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8" pin="1102bf04"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9" pin="9b80bf46"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceMilestoneLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceTime"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceClientTime"/>
@@ -82,15 +82,15 @@ along with this software (see the LICENSE.md file). If not, see
                 message</interaction>
             <response>the customer gets it again, with a link to pay it if the organization has a site for
                 that</response>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt" pin="49efee31"/>
         </element>
         <element id="evyvp" kind="form" label="Ask to release">
             <shows>in Purchasing, why a bill is on hold and what does not agree with its order and receipts</shows>
             <interaction>what was resolved is written, and the release asked for; Match, for who may match
                 bills</interaction>
             <response>those who can release it hear of it</response>
-            <link type="designs" ref="mr-mantle:story/PayBills#a34n9"/>
-            <link type="designs" ref="story/SourceSupplies#a8hyq"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a34n9" pin="508f5583"/>
+            <link type="designs" ref="story/SourceSupplies#a8hyq" pin="17fabd6a"/>
             <link type="target" ref="outline/BillMatch"/>
         </element>
     </section>

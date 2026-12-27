@@ -20,8 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="srza9" title="What an agent answered in Admin">
         <element id="eb0cv" kind="form" label="Log as note">
             <response>only for who may read that account or group, and read only by those</response>
-            <link type="designs" ref="story/StartTheDay#ay6ip"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip" pin="f61067a8"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/LogNote.xml#LogNoteForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/LogNote.xml#logNote:post"/>
         </element>

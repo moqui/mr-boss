@@ -24,26 +24,26 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etkbk" kind="table" label="Agreements">
             <shows>each agreement with its customer, state, and from when until when it is in effect; ready lists
                 for those in effect, about to end, drafts, ended, and templates</shows>
-            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j" pin="9369d6ee"/>
             <link type="target" ref="outline/CustomerAgreement"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Agreements/Agreements.xml#AgreementList"/>
         </element>
         <element id="e91xl" kind="form" label="New agreement">
             <interaction>customer, type and dates, from a template if there is one; or a template itself</interaction>
             <response>a draft opens for its terms and prices; quotes take its prices once it is active</response>
-            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j" pin="9369d6ee"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Agreements/Agreements.xml#NewAgreement"/>
         </element>
         <element id="e3kl9" kind="link" label="Customer prices">
-            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1" pin="4dba8017"/>
             <link type="target" ref="outline/ProductPrices"/>
         </element>
         <element id="e99mg" kind="link" label="Price lists">
-            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1" pin="4dba8017"/>
             <link type="target" ref="outline/PriceLists"/>
         </element>
         <element id="eiewg" kind="link" label="Subscriptions">
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/SubscriptionList"/>
         </element>
     </section>

@@ -20,13 +20,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s0pr4" title="Report a problem">
         <element id="ezmbo" kind="label" label="From">
             <shows>the chat message, voicemail or mail the report is made from; its words are filled in below</shows>
-            <link type="designs" ref="story/StartTheDay#apen8"/>
+            <link type="designs" ref="story/StartTheDay#apen8" pin="652c8333"/>
         </element>
         <element id="eeg1v" kind="form" label="Report problem">
             <interaction>the equipment or facility chosen, or its tag scanned; what is wrong, since when, how urgent
                 it is, and a photo</interaction>
             <response>maintenance gets the request, and the user can follow it among their own requests</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk" pin="93a3266f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/ReportProblem.xml#ReportProblem"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/ReportProblem.xml#reportProblem:post"/>
             <field id="f6nb9" label="Urgency">

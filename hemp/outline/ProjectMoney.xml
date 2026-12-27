@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ev96i" kind="table" label="Budget and actuals">
             <shows>the value of the work, how much of the budget is used, invoiced and not billed yet</shows>
             <interaction>how it is billed and the budget in hours and money</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#BudgetActuals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#EditBudget"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#saveBudget:post"/>
@@ -31,13 +31,13 @@ along with this software (see the LICENSE.md file). If not, see
             <response>it is kept with the project and the customer is asked to approve it, in place of one sent
                 before; the project's open orders are proposals until they do. Then the project and its orders are
                 approved</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ad176"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ad176" pin="bb37aaa8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#SendEstimate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#sendEstimate:post"/>
         </element>
         <element id="e6do7" kind="table" label="Commercial, Milestone billing">
             <shows>the lines of a sales order the project fulfills, and what share of them each milestone bills</shows>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9" pin="9b80bf46"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#CommercialLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#LinkOrderLine"/>
@@ -46,14 +46,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#orderLineSearch:get"/>
         </element>
         <element id="ed4z3" kind="button" label="Create invoice">
-            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog"/>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog" pin="de150082"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8" pin="1102bf04"/>
             <link type="target" ref="outline/UnbilledWork"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#UnbilledBox"/>
         </element>
         <element id="e23mt" kind="table" label="Invoices, Expenses, Maintenance, Rates">
-            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/InvoiceRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#ProjectInvoices"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#ProjectExpenses"/>

@@ -23,14 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etypb" kind="table" label="Clock">
             <shows>if the employee clocks in and out, whether they are in, since when, and today's time</shows>
             <interaction>Clock in or Clock out</interaction>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm" pin="53043603"/>
         </element>
         <element id="e2nn0" kind="table" label="My People tasks, My interviews">
             <shows>what waits for the employee: steps of a checklist, and interviews with whether they gave their
                 opinion</shows>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a2eso"/>
-            <link type="designs" ref="mr-mantle:story/HirePeople#aa8nz"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a2eso" pin="ff3f15e3"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aa8nz" pin="41381c8b"/>
             <link type="target" ref="outline/PeopleMyInterview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyTasks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyInterviews"/>
@@ -38,32 +38,32 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e9btu" kind="link" label="My time, Request leave, My expenses, My training">
             <shows>how many weeks still have to be sent; the ways to the employee's own time, leave, attendance,
                 expenses, advances, qualifications, training, reviews and goals, and to raise a concern</shows>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy"/>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu"/>
-            <link type="designs" ref="mr-mantle:story/ClaimExpenses#anobj"/>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy" pin="090d8658"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu" pin="a74186ef"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#anobj" pin="e86c7522"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c" pin="c960afcd"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr" pin="21298756"/>
         </element>
     </section>
     <section id="s0pdh" title="Mine">
         <element id="e2w4c" kind="table" label="My requests">
             <shows>what the employee asked for, for whom it waits, and why something was refused</shows>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1" pin="58876b17"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyRequests"/>
         </element>
         <element id="e3e7z" kind="table" label="My leave balances, My leave requests, My shifts">
             <shows>how much leave is left of each kind, the requests made, and the shifts of the next two weeks</shows>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#a09go"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#a09go" pin="54d93bd3"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov" pin="a5ecd75f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyLeaveBalances"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyLeaveRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyShifts"/>
         </element>
         <element id="erbrw" kind="table" label="My employment, My letters, My payslips">
             <shows>the employment with its manager, and the letters and pay slips that were issued</shows>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a31yr"/>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a31yr" pin="b84923ec"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr" pin="fc5b04f9"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/PeopleMyPayslip"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyEmployments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyLetters"/>
@@ -72,13 +72,13 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="elsen" kind="form" label="My clocking badge">
             <interaction>a PIN of their own set or changed, with the old one</interaction>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm" pin="53043603"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#SetMyPin"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyBadges"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleSelfService.xml#setMyPin:post"/>
         </element>
         <element id="eakeu" kind="form" label="Emergency contacts">
-            <link type="designs" ref="mr-mantle:story/EmployPeople#ac2dg"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#ac2dg" pin="fdc42834"/>
             <link type="target" ref="outline/EmployeeRecord"/>
         </element>
     </section>

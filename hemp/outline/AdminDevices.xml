@@ -23,9 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6xiy" kind="link" label="Sign-in policy, Identity providers">
             <response>how a provider is connected is for who manages connections; what a group's members need to
                 sign in, which access a provider's users get and whether it is in use, for who manages access</response>
-            <link type="designs" ref="tools:story/AdministerSignIn#aecd0"/>
-            <link type="designs" ref="tools:story/AdministerSignIn#a955t"/>
-            <link type="designs" ref="tools:story/AdministerSignIn#a6ent"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#aecd0" pin="159e5962"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a955t" pin="dfa658ef"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a6ent" pin="32894a71"/>
             <link type="target" ref="tools:outline/SignInRules"/>
         </element>
         <element id="e7l4e" kind="form" label="Register device">
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
                 made, and for how long</interaction>
             <response>a code is shown once and typed in on the screen; from then on it opens that one thing with no
                 one signed in; if it is not seen for longer than allowed, it stops and is registered again</response>
-            <link type="designs" ref="story/AdministerSuite#axa4b"/>
+            <link type="designs" ref="story/AdministerSuite#axa4b" pin="62cec42d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#RegisterDevice"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Security/Devices.xml#registerDevice:post"/>
         </element>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
                 its state</shows>
             <interaction>one revoked</interaction>
             <response>it stops the next time it asks for anything</response>
-            <link type="designs" ref="story/AdministerSuite#axa4b"/>
+            <link type="designs" ref="story/AdministerSuite#axa4b" pin="62cec42d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#DeviceFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#DeviceList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Security/Devices.xml#revokeDevice:post"/>
@@ -54,8 +54,8 @@ along with this software (see the LICENSE.md file). If not, see
                 key, a share given, and finished or cancelled</interaction>
             <response>only holders of the right to recover, after a recent sign-in; no one of them can open a vault
                 alone, and the vault's members are told and can cancel it. A key used once has to be replaced</response>
-            <link type="designs" ref="framework:story/Secrets#a9e60"/>
-            <link type="designs" ref="framework:story/Secrets#ak5pv"/>
+            <link type="designs" ref="framework:story/Secrets#a9e60" pin="ef62ba7a"/>
+            <link type="designs" ref="framework:story/Secrets#ak5pv" pin="8748626e"/>
         </element>
     </section>
 </screen-outline>

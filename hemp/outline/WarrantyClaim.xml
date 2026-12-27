@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each claim with the product, until when it is covered, what was decided, the repair or return,
                 and what is next</shows>
             <interaction>by customer, product, serial number, order or how far the claim is</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk" pin="13541cef"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyClaims.xml#WarrantyFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyClaims.xml#WarrantyList"/>
         </element>
@@ -34,14 +34,14 @@ along with this software (see the LICENSE.md file). If not, see
                 agreement</interaction>
             <response>a serial number that was not delivered to this customer is refused; evidence that changes
                 makes a new decision necessary</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk" pin="13541cef"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyEvidence"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#saveEvidence:post"/>
         </element>
         <element id="ejj9y" kind="table" label="Coverage">
             <shows>whether the product is covered, by a service agreement or by its own warranty, until when, and
                 how that was worked out</shows>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk" pin="13541cef"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#CoverageTrace"/>
         </element>
         <element id="ee6o2" kind="form" label="Decide, Record consent">
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>goodwill, and cover for a warranty that has ended, wait for an approval, unless the
                 organization lets who may approve them decide their own; what has no warranty can only be
                 goodwill</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk" pin="13541cef"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyDecision"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#ClaimConsentForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#ClaimDecisions"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>approved, or refused with a reason</interaction>
             <response>by who may approve warranties, and not by the one who asked, unless the organization allows
                 that</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aifot"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aifot" pin="1d8efc7e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyException"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#decideException:post"/>
         </element>
@@ -69,8 +69,8 @@ along with this software (see the LICENSE.md file). If not, see
                 result</interaction>
             <response>a repair that is not covered begins only when the customer has agreed to pay. One that
                 Maintenance carries out is followed here, and its report is sent to the customer</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca" pin="7c5199d0"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#RepairLink"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#linkWork:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#updateWork:post"/>
@@ -78,13 +78,13 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eniyo" kind="table" label="Sales quotes">
             <shows>what Sales quoted the customer for a repair they pay</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv" pin="69155325"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#ClaimSalesQuoteList"/>
         </element>
         <element id="ew44v" kind="link" label="Request return">
             <response>a replacement goes by a return</response>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa" pin="f26b5e29"/>
             <link type="target" ref="outline/ServiceReturns"/>
         </element>
     </section>

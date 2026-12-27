@@ -21,22 +21,22 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sf2u8" title="Settings">
         <element id="ekh2s" kind="table" label="Settings">
             <shows>each setting with who looks after it and whether it is ready</shows>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Index.xml#SettingsIndex"/>
         </element>
         <element id="ew17u" kind="table" label="Setup readiness">
             <shows>what was checked, what was found and where it is put right</shows>
             <interaction>an organization</interaction>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Index.xml#ReadinessFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Index.xml#ReadinessRows"/>
         </element>
         <element id="emhz9" kind="link" label="Sending profiles">
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8" pin="3f2d8b8a"/>
             <link type="target" ref="outline/SendingProfiles"/>
         </element>
         <element id="e56lz" kind="link" label="Lead sources">
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g" pin="39c1448d"/>
             <link type="target" ref="outline/LeadSources"/>
         </element>
     </section>
@@ -48,9 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
                 how many days; how long recipients are kept; the test addresses; and where tracking links may
                 lead</interaction>
             <response>it holds from now, and the earlier policy ends</response>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi" pin="6db61f95"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#MarketingPolicy"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#storePolicy:post"/>
@@ -58,13 +58,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="esnkz" kind="form" label="What a change would do">
             <shows>what would be different; nothing is changed yet</shows>
             <interaction>another currency, another choice for the one-person team or for the manager</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyPreviewChoice"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyPreview"/>
         </element>
         <element id="e5a3s" kind="table" label="History">
             <shows>each policy with its time and why it was made</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyHistory"/>
         </element>
     </section>

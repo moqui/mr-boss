@@ -29,8 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="else7" kind="table" label="Current inventory">
             <shows>on hand, reserved, available to promise, held and incoming, together and for each facility, and
                 the lots with their expiration dates</shows>
-            <link type="designs" ref="mr-mantle:story/PlaceOrder#all7a"/>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a33ka"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#all7a" pin="e0cc5eeb"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a33ka" pin="3e2a26dd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability.xml#InventoryScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Summary.xml#InventorySummary"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Summary.xml#InventoryLots"/>
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e0v33" kind="table" label="Inventory projection">
             <shows>what will be available by several dates, from open orders and production; where it is not known,
                 that is said</shows>
-            <link type="designs" ref="mr-mantle:story/PlaceOrder#all7a"/>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#all7a" pin="e0cc5eeb"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv" pin="153e5809"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Projection.xml#InventoryProjection"/>
         </element>
     </section>
@@ -47,21 +47,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ecpqd" kind="table" label="Stock by location and lot">
             <shows>each lot in each location with its status and expiration date</shows>
             <interaction>some of it selected and moved to another location, or a count of it asked for</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9" pin="163dbae2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Locations.xml#ProductLocations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Locations.xml#RelocateStock"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Locations.xml#RequestCount"/>
         </element>
         <element id="e0dmk" kind="table" label="Stock movements">
             <shows>every change of the quantity, with the paper behind it and who made it</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy" pin="4a7b01ff"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Movements.xml#ProductMovements"/>
         </element>
         <element id="ewuhx" kind="table" label="Open reservations">
             <shows>the orders that hold the product, what is still to be shipped, and what is missing for them</shows>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#ageeo"/>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#apzzc"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#ageeo" pin="1fb1016c"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apzzc" pin="5b9fbb5e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Reservations.xml#ProductReservations"/>
         </element>
     </section>
@@ -69,8 +69,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="effyr" kind="form" label="Facility stock policy">
             <interaction>the least and the most to keep in a facility and in a location, how much to order, how it
                 is refilled; or no reordering until a day, with the reason</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a1kyc"/>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#anu99"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a1kyc" pin="465f1b09"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#anu99" pin="c2f0bac0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#FacilityStockPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#LocationStockPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#FacilityPolicyRead"/>
@@ -87,8 +87,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>whether lots or serial numbers are required, how long the product keeps and whether expired stock
                 is blocked, and where each setting comes from</shows>
             <interaction>an exception for the product, in one facility or in all, from a date</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi" pin="861febef"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7" pin="2f3b5ff4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#TrackingScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#ProductTrackingPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#TrackingSources"/>

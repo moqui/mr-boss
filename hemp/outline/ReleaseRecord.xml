@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eeqvr" kind="table" label="Work items">
             <shows>what goes into the version, by kind, with how far it is</shows>
             <response>a work item is in one release at a time</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp" pin="0fac48d0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#AddReleaseItems"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#addItems:post"/>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                 are published</interaction>
             <response>it is complete with today's day; if the tag or the notes fail, that is told and the release
                 holds</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp" pin="0fac48d0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseRelease"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#releaseRelease:post"/>
         </element>
@@ -40,15 +40,15 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a draft made from the finished work, edited, then published in the documentation or the
                 repository</interaction>
             <response>a customer reads them once they are published</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#amed2"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp" pin="0fac48d0"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#amed2" pin="0bf5ea78"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseNotesForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#PublishNotes"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#saveNotes:post"/>
         </element>
         <element id="er32u" kind="table" label="Merge requests, Tag">
-            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp" pin="0fac48d0"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6" pin="08e3c96f"/>
             <link type="target" ref="outline/MergeRequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseMergeRequestList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseTagList"/>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#unlinkTag:post"/>
         </element>
         <element id="eyrmf" kind="form" label="Edit, Hold, Close, Re-open">
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#savePlanItem:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#changeStatus:post"/>

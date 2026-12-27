@@ -23,40 +23,40 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="so6g1" title="Warehouse reports">
         <element id="ep1au" kind="table" label="Reports">
             <shows>each report with what it is for and which dates it goes by</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/ReportIndex.xml#ReportIndex"/>
         </element>
         <element id="eq2z8" kind="form" label="Show history">
             <interaction>receipts, shipments, returns or transfers of a time, by facility, party, product and
                 carrier; by the day it happened or the day it was expected</interaction>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/OperationsHistory.xml#HistoryFind"/>
         </element>
         <element id="ez689" kind="table" label="Totals">
             <shows>what was expected, accepted, rejected, picked, shipped and delivered, apart for each unit</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/OperationsHistory.xml#HistoryTotals"/>
         </element>
         <element id="erw1v" kind="table" label="Documents">
             <shows>each document and product with the expected and the actual day and how many days lie between</shows>
             <interaction>on to the document, the product or its movements; taken out as a file</interaction>
-            <link type="designs" ref="story/ReadReports#aglrm"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#aglrm" pin="6d21b9e1"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/OperationsHistory.xml#HistoryReport"/>
         </element>
         <element id="e23gz" kind="link" label="Stock at date">
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="target" ref="outline/StockAtDate"/>
         </element>
         <element id="e060o" kind="link" label="Inventory valuation">
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc" pin="c78571de"/>
             <link type="target" ref="outline/StockValue"/>
         </element>
         <element id="e24ct" kind="link" label="Count variance">
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="target" ref="outline/CountReview"/>
         </element>
     </section>

@@ -27,28 +27,28 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s746i" title="System messages and mail">
         <element id="e8bcu" kind="table" label="System messages">
             <response>a message can be sent or handled again only as far as the app it belongs to allows that</response>
-            <link type="designs" ref="tools:story/KeepOperating#aiiql"/>
-            <link type="designs" ref="tools:story/KeepOperating#a8q30"/>
+            <link type="designs" ref="tools:story/KeepOperating#aiiql" pin="c0d85277"/>
+            <link type="designs" ref="tools:story/KeepOperating#a8q30" pin="688584b9"/>
             <link type="target" ref="tools:outline/SystemMessages"/>
         </element>
         <element id="ej38c" kind="table" label="Message types">
-            <link type="designs" ref="tools:story/ConnectSystems#aubc2"/>
+            <link type="designs" ref="tools:story/ConnectSystems#aubc2" pin="82adf5e1"/>
             <link type="target" ref="tools:outline/SystemMessages"/>
         </element>
         <element id="eitt3" kind="table" label="Protocols">
             <shows>what mail, phone and other protocols are doing, and which checks of them fail</shows>
-            <link type="designs" ref="tools:story/ConnectSystems#adg05"/>
-            <link type="designs" ref="tools:story/ConnectSystems#auml6"/>
+            <link type="designs" ref="tools:story/ConnectSystems#adg05" pin="535805a9"/>
+            <link type="designs" ref="tools:story/ConnectSystems#auml6" pin="615ca026"/>
             <link type="target" ref="tools:outline/MailAndProtocols"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Protocols/Home.xml#TransportHealth"/>
         </element>
         <element id="ec57a" kind="link" label="Mail accounts in Comms, Text blocks in Comms, Voice">
             <shows>where a person's or team's mail account and the phone system are set up</shows>
-            <link type="designs" ref="tools:story/ConnectSystems#adg05"/>
+            <link type="designs" ref="tools:story/ConnectSystems#adg05" pin="535805a9"/>
         </element>
         <element id="e9uwf" kind="table" label="Mail queue, Mail relays">
-            <link type="designs" ref="tools:story/KeepOperating#a1b7k"/>
-            <link type="designs" ref="tools:story/ConnectSystems#ac2ac"/>
+            <link type="designs" ref="tools:story/KeepOperating#a1b7k" pin="204417a5"/>
+            <link type="designs" ref="tools:story/ConnectSystems#ac2ac" pin="35d2743a"/>
             <link type="target" ref="tools:outline/MailAndProtocols"/>
         </element>
     </section>

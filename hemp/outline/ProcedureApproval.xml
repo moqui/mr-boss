@@ -22,15 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ef0zq" kind="button" label="Request approval">
             <response>refused while something in it is not right; the organization's approvers are told, and find it
                 among their approvals too</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4" pin="829cc77c"/>
         </element>
         <element id="eqgbp" kind="form" label="Approve, Refuse">
             <interaction>from when it holds, and a note; or the reason of a refusal</interaction>
             <response>only someone who approves procedures, and neither who asked nor anyone who changed it since it
                 was last approved, unless the organization allows that</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4" pin="829cc77c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml#ApproveFromTabForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml#RefuseFromTabForm"/>
             <field id="fg9f3" label="A procedure's authors may approve it">
@@ -39,16 +39,16 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="et35o" kind="button" label="Retire">
             <response>no new work is made from it; what was made is kept. For those who approve procedures</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4" pin="829cc77c"/>
         </element>
         <element id="eszwf" kind="table" label="History">
             <shows>who asked, who decided, when and why</shows>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a" pin="d670e3c4"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml#ApprovalHistory"/>
         </element>
         <element id="ewj0y" kind="table" label="Work made of this procedure">
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/MaintenanceOrder"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Usage.xml#ExecutionList"/>
         </element>

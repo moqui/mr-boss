@@ -26,9 +26,9 @@ along with this software (see the LICENSE.md file). If not, see
                 is not to go out as soon as it is released</interaction>
             <response>only who is subscribed to the list the message is for can get it, whatever else they are found
                 in</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b"/>
-            <link type="designs" ref="story/PlanMarketing#akkqh"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh" pin="116caf2e"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b" pin="fdb51950"/>
+            <link type="designs" ref="story/PlanMarketing#akkqh" pin="ac3a9913"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#EditSend"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#EditAudience"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendBuckets"/>
@@ -38,19 +38,19 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what is still missing before approval can be asked</shows>
             <response>recipients and text are fixed as they are now; a later change of text, sender, audience or
                 time makes it a draft again and ends the approval</response>
-            <link type="designs" ref="story/PlanMarketing#aa1s8"/>
+            <link type="designs" ref="story/PlanMarketing#aa1s8" pin="fba4cc57"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#PrepareSend"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#PrepareAgain"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#ApprovalProblems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#ContentFindings"/>
         </element>
         <element id="ef4mi" kind="form" label="Duplicate">
-            <link type="designs" ref="story/PlanMarketing#am0qr"/>
+            <link type="designs" ref="story/PlanMarketing#am0qr" pin="4bc728fa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#DuplicateSend"/>
         </element>
         <element id="e8zu6" kind="link" label="Compose, Experiment">
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk" pin="4dc083e6"/>
             <link type="target" ref="outline/ComposeMessage"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendExperimentVariants"/>
         </element>
@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="seyre" title="Approve">
         <element id="evvco" kind="form" label="Request approval">
             <response>only for a prepared send of an approved campaign</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a06nd"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a06nd" pin="1fa3348c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#RequestSendApproval"/>
         </element>
         <element id="e1zrg" kind="form" label="Decide">
@@ -67,9 +67,9 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>approved, or refused with a reason</interaction>
             <response>by someone who may approve for the organization and who neither wrote it nor asked; in a
                 one-person team the author may, for fewer than 500 recipients, and that is on record</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc" pin="ba7c4289"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a" pin="d670e3c4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendDecision"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendDecisions"/>
         </element>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only by who may release messages, for what was approved and within the most recipients the
                 organization allows; right before each message it is looked at again whether that person may still be
                 written to</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b" pin="fdb51950"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#ReleaseSend"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#ResumeSend"/>
         </element>
@@ -88,12 +88,12 @@ along with this software (see the LICENSE.md file). If not, see
             <response>by who may release messages; as long as it is not released, the author cancels it too. A
                 paused one goes on when it is resumed, a cancelled one never. Messages already handed over may still
                 arrive</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aja0f"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aja0f" pin="eb2a4fcc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#PauseSend"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#CancelSend"/>
         </element>
         <element id="e2vib" kind="link" label="Delivery">
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq" pin="053c7572"/>
             <link type="target" ref="outline/CampaignDelivery"/>
         </element>
     </section>

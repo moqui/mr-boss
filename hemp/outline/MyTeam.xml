@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>several people chosen, and Remind missing time</interaction>
             <response>a reminder goes to those whose timesheet the manager approves; how many were left out is
                 told</response>
-            <link type="designs" ref="story/HelpYourself#ak6hr"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#asnpr"/>
+            <link type="designs" ref="story/HelpYourself#ak6hr" pin="a231476e"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#asnpr" pin="b49f324e"/>
             <link type="target" ref="outline/EmployeeRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#TeamRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#RemindMissing"/>
@@ -33,21 +33,21 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="epah2" kind="table" label="Who is out">
             <shows>approved leave of the next two weeks, without its kind or reason</shows>
-            <link type="designs" ref="story/HelpYourself#ak6hr"/>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#aguw6"/>
+            <link type="designs" ref="story/HelpYourself#ak6hr" pin="a231476e"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#aguw6" pin="47bb8958"/>
             <link type="target" ref="outline/LeaveRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#OutRows"/>
         </element>
         <element id="e0kei" kind="table" label="Reviews due">
-            <link type="designs" ref="story/HelpYourself#ak6hr"/>
-            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
+            <link type="designs" ref="story/HelpYourself#ak6hr" pin="a231476e"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo" pin="4264f784"/>
             <link type="target" ref="outline/ReviewRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#ReviewRows"/>
         </element>
         <element id="er922" kind="table" label="Decisions waiting on you">
             <shows>each request the manager may decide now, with its step and since when it waits</shows>
             <response>it opens where it is decided</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="target" ref="outline/PeopleApprovals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#DecisionRows"/>
         </element>

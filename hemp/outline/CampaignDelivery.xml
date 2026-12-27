@@ -24,18 +24,18 @@ along with this software (see the LICENSE.md file). If not, see
                 the latest report on it and the reason</shows>
             <interaction>found by state or address</interaction>
             <response>an uncertain one is settled on the recipient's own page, and never sent again by itself</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
-            <link type="designs" ref="mr-mantle:story/KeepLists#alt98"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq" pin="053c7572"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#alt98" pin="f1921955"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CampaignDelivery.xml#DeliveryRows"/>
         </element>
         <element id="ezhbf" kind="button" label="Retry failures">
             <interaction>recipients whose message is known to have failed selected, or all of them</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b" pin="fdb51950"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CampaignDelivery.xml#RetrySelected"/>
         </element>
         <element id="e67iw" kind="link" label="CSV, PDF">
             <shows>all rows as a file</shows>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
         </element>
     </section>
 </screen-outline>

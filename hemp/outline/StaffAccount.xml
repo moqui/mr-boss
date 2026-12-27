@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ev96n" kind="form" label="Account">
             <interaction>user name, address, language, time zone, the network addresses they may sign in from, and
                 whether they must change the password</interaction>
-            <link type="designs" ref="tools:story/AdministerSignIn#a9sne"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a9sne" pin="f8363fd7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#Account"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#storeAccount:post"/>
         </element>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>an organization the user administers, added or ended from a day on</interaction>
             <response>the account and its other organizations stay as they are, and what has ended stays on
                 record</response>
-            <link type="designs" ref="story/AdministerSuite#alufp"/>
+            <link type="designs" ref="story/AdministerSuite#alufp" pin="d6ab2b5c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserOrganizations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AddRelationship"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#EndRelationship"/>
@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
                 administrators is given only by one who has it, and nobody gives themselves a role with sensitive
                 rights: another administrator does, unless they administer the whole instance. The roles of a person who also
                 works for an organization the user does not administer are changed by an administrator of all of them</response>
-            <link type="designs" ref="story/SetUpApp#a6uwj"/>
-            <link type="designs" ref="tools:story/AdministerAccess#ahdin"/>
+            <link type="designs" ref="story/SetUpApp#a6uwj" pin="02a81032"/>
+            <link type="designs" ref="tools:story/AdministerAccess#ahdin" pin="9d912654"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserMemberships"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AddMembership"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#EndMembership"/>
@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
                 second factor, how the administrator verified the person, then a code to hand over</interaction>
             <response>nobody learns or chooses the password of another; the code shows once, after a second administrator
                 approved it for an account with sealed access, and the user is told and can cancel it</response>
-            <link type="designs" ref="tools:story/AdministerSignIn#aa31m"/>
-            <link type="designs" ref="tools:story/AdministerSignIn#ak8td"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#aa31m" pin="54b4a9e2"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#ak8td" pin="40009881"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#Authentication"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccessCredentials"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#resetAuthentication:post"/>
@@ -76,15 +76,15 @@ along with this software (see the LICENSE.md file). If not, see
                 link itself</shows>
             <interaction>one ended, or all of them</interaction>
             <response>the link opens nothing any more</response>
-            <link type="designs" ref="framework:story/AccessControl#a1t32"/>
+            <link type="designs" ref="framework:story/AccessControl#a1t32" pin="231b7b23"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccountFileLinks"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endFileLinks:post"/>
         </element>
         <element id="ekls2" kind="table" label="Sessions and history">
             <shows>where they are signed in, and what was done to the account, by whom and why</shows>
             <interaction>signed out of one session or everywhere</interaction>
-            <link type="designs" ref="tools:story/AdministerSignIn#av4jy"/>
-            <link type="designs" ref="tools:story/AdministerSignIn#a179t"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#av4jy" pin="f6f1e4aa"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a179t" pin="29167239"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserSessions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccountHistory"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeSession:post"/>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                 for administrators and holders of protected rights the user does not have; what else that person may see
                 or do, the user then can too, and it is recorded. A person of two organizations is signed in as only by an
                 administrator of both</response>
-            <link type="designs" ref="tools:story/AdministerSignIn#az6hv"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#az6hv" pin="681e1cfe"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#loginAs:post"/>
         </element>
         <element id="ebd41" kind="form" label="Disable, Remove from organization, Restore">
@@ -106,9 +106,9 @@ along with this software (see the LICENSE.md file). If not, see
                 in stops. Removed from one organization, they keep the others; with the last one their roles end. A
                 restore only lets them sign in again: keys, roles, organizations and schedules that ended do not come
                 back</response>
-            <link type="designs" ref="story/AdministerSuite#ajw7o"/>
-            <link type="designs" ref="story/AdministerSuite#aozvr"/>
-            <link type="designs" ref="story/AdministerSuite#aqar8"/>
+            <link type="designs" ref="story/AdministerSuite#ajw7o" pin="71731e53"/>
+            <link type="designs" ref="story/AdministerSuite#aozvr" pin="21a4554b"/>
+            <link type="designs" ref="story/AdministerSuite#aqar8" pin="f401e3ae"/>
             <link type="target" ref="outline/StaffLeaving"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#DisablePreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#RemovePreview"/>

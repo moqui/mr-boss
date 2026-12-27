@@ -28,8 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
                 many need attention, by what; the order itself beside the list</shows>
             <interaction>found by number, name or store, by how far they are paid, or those that need attention: on
                 hold, cancellation asked for, paid but not placed, or a message not delivered</interaction>
-            <link type="designs" ref="story/TendStores#acigv"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/TendStores#acigv" pin="73dffac3"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Orders.xml#OrderFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Orders.xml#OrderList"/>
@@ -39,26 +39,26 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ey71x" kind="label" label="On hold, Change requested">
             <shows>why it is held and who releases it, and what the customer asked to have changed or cancelled; to
                 read, with a link to who decides it</shows>
-            <link type="designs" ref="story/TendStores#acigv"/>
+            <link type="designs" ref="story/TendStores#acigv" pin="73dffac3"/>
         </element>
         <element id="er3gj" kind="table" label="Items, Payments, Shipments, Linked records">
             <shows>the same as for the other apps, to read; among the records also which messages about it reached the
                 customer and which did not</shows>
-            <link type="designs" ref="story/TendStores#acigv"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/TendStores#acigv" pin="73dffac3"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/ShipmentRecord"/>
         </element>
         <element id="eatb4" kind="form" label="Order again">
             <interaction>by who works the store's carts or subscriptions, not by who only reads its orders</interaction>
             <response>a new open order with what the store still sells, at today's prices; nothing is placed or
                 charged</response>
-            <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4" pin="4e82ba4b"/>
         </element>
         <element id="e9trx" kind="form" label="Log as note">
             <interaction>what an agent answered about the order or the cart, corrected first</interaction>
             <response>it is an internal note there</response>
-            <link type="designs" ref="story/TendStores#a3r38"/>
-            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="designs" ref="story/TendStores#a3r38" pin="e8b57466"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip" pin="f61067a8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/LogNote.xml#LogNoteForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/LogNote.xml#logNote:post"/>
         </element>

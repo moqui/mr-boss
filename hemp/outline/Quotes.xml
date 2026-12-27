@@ -20,25 +20,25 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="snylt" title="Quotes">
         <element id="e1wzx" kind="link" label="Draft, To send, Proposed, Expiring, Expired">
             <shows>ready lists by what the quotes wait for</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6" pin="95bfabb7"/>
         </element>
         <element id="etuvs" kind="table" label="Quotes">
             <shows>each quote with its customer, state, total, end and owner; totals never added across
                 currencies</shows>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6" pin="95bfabb7"/>
             <link type="target" ref="outline/QuoteInSales"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/Quotes.xml#QuoteList"/>
         </element>
         <element id="e6jze" kind="form" label="New quote">
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv" pin="69155325"/>
             <link type="target" ref="outline/SalesQuickCreate"/>
         </element>
         <element id="e26i6" kind="form" label="Send, Withdraw">
             <response>each quote on its own; those that could not be sent are named with the reason</response>
-            <link type="designs" ref="story/FollowDeals#abb10"/>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#a6onj"/>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#a353a"/>
+            <link type="designs" ref="story/FollowDeals#abb10" pin="41cd5fdd"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a6onj" pin="50107669"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a353a" pin="d4397791"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/Quotes.xml#QuoteBatchSend"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/Quotes.xml#QuoteBatchWithdraw"/>
         </element>

@@ -22,34 +22,34 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s3tal" title="Blog posts">
         <element id="e35v9" kind="table" label="Posts">
             <shows>each post with its blog, author, day, and whether a version of it is public</shows>
-            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4" pin="e3589a2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPosts.xml#BlogPostFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPosts.xml#BlogPostList"/>
         </element>
         <element id="eoa79" kind="form" label="New post, Post from a page">
             <interaction>a title for a new page, or a page that is there already</interaction>
             <response>only for who may edit content and also write in the space of the blog</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4" pin="e3589a2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPosts.xml#NewBlogPostForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPosts.xml#NewBlogPostFromPageForm"/>
         </element>
         <element id="e04i0" kind="form" label="Post">
             <interaction>author, summary and the day it appears</interaction>
             <response>readers see the published version from that day on</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4" pin="e3589a2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml#BlogPost"/>
         </element>
         <element id="e9aee" kind="table" label="Categories">
-            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4" pin="e3589a2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml#AddCategoryForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml#Categories"/>
         </element>
         <element id="ekpm8" kind="link" label="Text">
-            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4" pin="e3589a2d"/>
             <link type="target" ref="outline/KnowledgePages"/>
         </element>
         <element id="ey13l" kind="table" label="Campaigns">
-            <link type="designs" ref="story/PlanMarketing#awofb"/>
+            <link type="designs" ref="story/PlanMarketing#awofb" pin="c24c9738"/>
             <link type="target" ref="outline/CampaignContent"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml#CampaignUse"/>
         </element>

@@ -20,8 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eq4y1" kind="button" label="Begin, Reach, Hold, Close">
             <interaction>work not done yet moved to another milestone</interaction>
             <response>where an approval is asked for, it is reached only by that</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#adc4h"/>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adc4h" pin="35ee2a7c"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MoveUnfinished"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#changeStatus:post"/>
@@ -30,8 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="erdvt" kind="table" label="Work items">
             <response>a work item is in one milestone at a time</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9" pin="866b9e4f"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#AddMilestoneItems"/>
@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e7b6n" kind="form" label="Gate">
             <shows>when it was asked for, by whom, and what was decided</shows>
             <interaction>whether someone has to approve it: a manager or a contact of the customer</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#adc4h"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adc4h" pin="35ee2a7c"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneGateForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#AskApproval"/>
@@ -52,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e3wgy" kind="form" label="Approve, Refuse">
             <response>the person named decides, or who manages the project records their answer, but never who
                 asked. If the milestone is the estimate, the project and its order are approved with it</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#adc4h"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a5gp0"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adc4h" pin="35ee2a7c"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a5gp0" pin="c2764c2f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#RefuseApproval"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#decideGate:post"/>
         </element>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the share of the order that is due when it is reached, and later the draft of an invoice
                 for it</interaction>
             <response>only for those who manage money and the project</response>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9" pin="9b80bf46"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneShares"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneShareForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#saveShare:post"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what is handed over, and that it was accepted</interaction>
             <response>accepted by who approves the milestone, or by who manages the project for them; what was
                 accepted stays</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#azl5a"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#azl5a" pin="4e6e2725"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneDeliverables"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneDeliverableForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#saveDeliverable:post"/>

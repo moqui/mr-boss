@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
                 and the cost center and project it is charged to</shows>
             <interaction>corrected by a planner or supervisor</interaction>
             <response>once the work is approved, only a supervisor changes the estimated hours</response>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#WorkFacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#WorkHeaderEdit"/>
         </element>
@@ -38,26 +38,26 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the team, the technicians and the time</interaction>
             <response>they are told. A certificate that is missing or has run out is pointed out, or the assignment
                 is refused, as the organization decided</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
-            <link type="designs" ref="story/DispatchMaintenance#agq20"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm" pin="90fa6709"/>
+            <link type="designs" ref="story/DispatchMaintenance#agq20" pin="f56a1ec8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#AssignmentRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#AssignScheduleForm"/>
         </element>
         <element id="ej4u4" kind="table" label="Fulfills">
             <shows>the requirements the work meets, such as a test by a standard</shows>
             <interaction>one linked, added or taken off, by a planner or supervisor</interaction>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
         </element>
         <element id="emkwh" kind="table" label="Follow-up tasks">
-            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj" pin="924662c4"/>
             <link type="target" ref="outline/WorkItemRecord"/>
         </element>
         <element id="eqjao" kind="table" label="Files, Conversation, History">
             <shows>beside messages and files, who changed the status, priority, estimate or the equipment, and
                 when</shows>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/History.xml#HistoryRows"/>
         </element>

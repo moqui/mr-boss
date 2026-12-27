@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e46iu" kind="table" label="Schedule">
             <shows>a row for each work center with its closed times, the released operations as bars, what follows
                 what, and what conflicts</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#schedule:get"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiLanes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiRows"/>
@@ -36,32 +36,32 @@ along with this software (see the LICENSE.md file). If not, see
                 machine or a skill that is missing</shows>
             <interaction>a bar dragged, or a work center and a start given</interaction>
             <response>nothing moves until it is applied; an operation that has started stays where it is</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#moveOperation:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiMove"/>
         </element>
         <element id="ealac" kind="button" label="Unschedule">
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
         </element>
         <element id="eheiz" kind="form" label="Request override">
             <interaction>a reason, if the move is needed in spite of a conflict</interaction>
             <response>a work center that the routing's release does not name, while it names another, or work that has
                 started, is never moved this way</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
         </element>
         <element id="etw95" kind="form" label="Decide override">
             <response>a supervisor approves or refuses what someone else asked for, or their own where the settings
                 allow it; the operation moves with the approval</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#decideOverride:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiDecide"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiRequestList"/>
         </element>
         <element id="e1gdm" kind="link" label="Snapshot">
             <shows>the schedule as it stands, on paper or as a file</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ScheduleSnapshot.xml#SnapshotCenters"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ScheduleSnapshot.xml#SnapshotOperations"/>
         </element>

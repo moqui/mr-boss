@@ -22,27 +22,27 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sxy19" title="Stock at date">
         <element id="ean5k" kind="form" label="Show stock">
             <interaction>a product, facility, location, lot or owner, from a day to a day</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy" pin="4a7b01ff"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StockAtDate.xml#StockDateFind"/>
         </element>
         <element id="eykba" kind="table" label="Stock by place">
             <shows>for each place what there was at the start, what came, went and was corrected, and what was left;
                 if the records do not go back far enough, that is said</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy" pin="4a7b01ff"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StockAtDate/Places.xml#StockTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StockAtDate/Places.xml#StockRows"/>
         </element>
         <element id="et0zt" kind="table" label="Stock history">
             <shows>each movement of the days with the balance after it; its paper opens</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy" pin="4a7b01ff"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StockAtDate/History.xml#StockHistory"/>
         </element>
         <element id="em8md" kind="link" label="In Customer Service">
             <shows>the same for one product, for a question about a past order</shows>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
         </element>
     </section>
 </screen-outline>

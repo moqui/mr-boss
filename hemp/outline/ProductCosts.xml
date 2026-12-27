@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eyda8" kind="table" label="Standard costs">
             <shows>each estimate with its state, dates, material, labor, machine and overhead; the open one with its
                 components and what is missing in it</shows>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea" pin="a9b486ce"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCostFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCosts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCostComponents"/>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eetde" kind="form" label="New draft, Clone estimate">
             <interaction>an estimate written by hand, component by component, or copied from another</interaction>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea" pin="a9b486ce"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#NewStandardCost"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCostComponent"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#CloneStandardCost"/>
@@ -44,14 +44,14 @@ along with this software (see the LICENSE.md file). If not, see
             <response>it can no longer be changed, and its PDF is kept; an incomplete estimate is refused, and so is
                 the approval by anyone who wrote a part of it, unless the settings allow it; stock keeps its
                 value</response>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#aaij9"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aaij9" pin="188255c2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#ApproveStandardCost"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#approve:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#approvedPdf:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#estimatePrint:get"/>
         </element>
         <element id="e1m5n" kind="link" label="Request revaluation">
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8" pin="b73754cf"/>
             <link type="target" ref="outline/StockValue"/>
         </element>
     </section>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e0qtj" kind="form" label="Cost roll-up">
             <interaction>product or method, facility, quantity and day, and what materials are priced by: the
                 approved estimate, the main supplier's price, the average or the last receipt</interaction>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea" pin="a9b486ce"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupInputs"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CostRollup.xml#preview:post"/>
         </element>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the total and the cost of a unit, each component with its quantity, rate and source, the share of
                 by-products, and which inputs are missing</shows>
             <interaction>kept as a draft estimate with a reason</interaction>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea" pin="a9b486ce"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupFindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostOutputAllocation"/>
@@ -79,8 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="elg4v" kind="table" label="Cost history">
             <shows>standard costs, what receipts cost and changes of the stock's value over time, each kind as its
                 own line in the chart</shows>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#ajqha"/>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ajqha" pin="3ddc31c8"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc" pin="c78571de"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostHistory.xml#CostHistoryFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostHistory.xml#CostHistory"/>
         </element>

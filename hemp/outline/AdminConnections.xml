@@ -22,21 +22,21 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="slstl" title="Connections of the suite">
         <element id="eiqh6" kind="table" label="Connections">
             <shows>each with its kind and state, and for a payment provider the organizations that may use it</shows>
-            <link type="designs" ref="tools:story/ConnectSystems#ac2ac"/>
+            <link type="designs" ref="tools:story/ConnectSystems#ac2ac" pin="35d2743a"/>
             <link type="target" ref="tools:outline/Connections"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/Connections.xml#ConnectionFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/Connections.xml#ConnectionList"/>
         </element>
         <element id="euap1" kind="form" label="Configuration, Test, Enable">
-            <link type="designs" ref="tools:story/ConnectSystems#ac2ac"/>
-            <link type="designs" ref="tools:story/ConnectSystems#a0c8g"/>
+            <link type="designs" ref="tools:story/ConnectSystems#ac2ac" pin="35d2743a"/>
+            <link type="designs" ref="tools:story/ConnectSystems#a0c8g" pin="06e524bf"/>
             <link type="target" ref="tools:outline/Connections"/>
         </element>
         <element id="eaqzu" kind="form" label="Permit an organization">
             <interaction>an organization the user administers, from when and until when; or its use ended</interaction>
             <response>only then Accounting and the online stores can choose the connection. When it ends, payments
                 that were begun are completed through it, and no new ones are taken</response>
-            <link type="designs" ref="story/AdministerSuite#adze4"/>
+            <link type="designs" ref="story/AdministerSuite#adze4" pin="25f00628"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml#PermitOrganization"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml#OrganizationAvailability"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml#storeAvailability:post"/>

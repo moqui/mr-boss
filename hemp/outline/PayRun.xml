@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e1us9" kind="table" label="Pay runs">
             <shows>each with its employees, errors, gross and net</shows>
             <interaction>the regular run of a period, or one in between for approved adjustments only</interaction>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t" pin="4791af9f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#FindRuns"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#RunList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#NewRun"/>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ern8x" kind="table" label="Population">
             <shows>who the group pays in the period</shows>
             <interaction>someone left out, with the reason, or taken in again</interaction>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t" pin="4791af9f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#RefreshPopulation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#PopulationList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ExcludeEmployment"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ef4ny" kind="form" label="Inputs">
             <shows>how many are ready, blocked or changed since</shows>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u" pin="80fe94af"/>
             <link type="target" ref="outline/PayrollInputs"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#PrepareInputs"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#prepareInputs:post"/>
@@ -53,8 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
                 how it was worked out</shows>
             <response>an error of one employee is named and the others go on; after a change only those it concerns
                 are worked out again</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t" pin="4791af9f"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4" pin="e45bc072"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#CalculateRun"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#UnitList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ResultLines"/>
@@ -64,8 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ea93p" kind="form" label="Approval">
             <response>by a payroll approver who did not prepare or calculate it and is not paid by it; approved,
                 each employee has a pay slip. Any change afterwards needs a new approval</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#a70c6"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#a70c6" pin="b6510050"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#SubmitRun"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ApproveRun"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ReturnRun"/>
@@ -77,15 +77,15 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for a group that is not live, why the run stays a preview</shows>
             <response>the wages become bills to be paid, what was kept back is owed to those it is for, and each
                 employee gets their pay slip; nothing is released before the pay of all is final</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#ai58y"/>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ai58y" pin="3324c2ba"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr" pin="fc5b04f9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#FinalizeRun"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#LiveReasons"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#finalizeRun:post"/>
         </element>
         <element id="e0sop" kind="table" label="Settlement">
             <shows>what is to be paid to whom, what is paid, and what is to be taken back</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/PaymentRun"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#SettlementPeople"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#SettlementObligations"/>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ei3w7" kind="form" label="Cancel run">
             <response>its hours and adjustments are free for another run of the period; only before it is approved,
                 with a reason</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t" pin="4791af9f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#CancelRun"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#cancelRun:post"/>
         </element>

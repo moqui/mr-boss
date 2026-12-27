@@ -25,13 +25,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s38wn" title="Method">
         <element id="ewm3l" kind="form" label="Show method">
             <interaction>one of the product's methods, and a day to see it at</interaction>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m" pin="5a40f2a6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#MethodSelection"/>
         </element>
         <element id="edhmu" kind="form" label="New method, Edit method draft">
             <interaction>name, the quantity the method makes, its routing and lead time; or components recorded in
                 the older form taken over</interaction>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m" pin="5a40f2a6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#NewBom"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#ImportLegacyBom"/>
@@ -43,16 +43,16 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="efpto" kind="table" label="Released components and outputs">
             <shows>each component and by-product with its quantity, scrap, operation and dates</shows>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#aq85z"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m" pin="5a40f2a6"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#aq85z" pin="199742bc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#ReleasedBomItems"/>
         </element>
         <element id="etzho" kind="table" label="Draft changes">
             <interaction>a component or by-product added, or a released line changed or removed</interaction>
             <response>nothing in use changes until the draft is released</response>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#aq85z"/>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m" pin="5a40f2a6"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#aq85z" pin="199742bc"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7" pin="04732165"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#DraftBomItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#BomItem"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#saveItem:post"/>
@@ -66,9 +66,9 @@ along with this software (see the LICENSE.md file). If not, see
                 unless the organization allows it</interaction>
             <response>a draft that fails its checks is not sent; who may release it is notified; a released method
                 counts for new work orders only</response>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq"/>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#azr2r"/>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#a6216"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq" pin="1d1c783e"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#azr2r" pin="9c955f4b"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a6216" pin="d54ec722"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomValidation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomRequest"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomRelease"/>
@@ -79,8 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#release:post"/>
         </element>
         <element id="e3an0" kind="table" label="Method discussion and files">
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
     </section>
@@ -88,8 +88,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ephg1" kind="table" label="Explosion">
             <shows>all components on every level for a quantity, what is in stock of each, how many can be built
                 from it, and the cost for who may read it</shows>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq"/>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq" pin="1d1c783e"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea" pin="a9b486ce"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsExplosion.xml#BillOfMaterialsExplosionParameters"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsExplosion.xml#BillOfMaterialsExplosionRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsExplosion.xml#BillOfMaterialsExplosionFindings"/>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e0i68" kind="table" label="Compare dates">
             <shows>what is different between two releases or two days; in Manufacturing also the work orders already
                 released, for which the change can be asked for</shows>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7" pin="04732165"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#BillOfMaterialsCompareParameters"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#BillOfMaterialsCompareRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#BillOfMaterialsCompareFindings"/>
@@ -108,8 +108,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e2b61" kind="table" label="Where used">
             <shows>the products and kits that contain it, on every level</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7" pin="04732165"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WhereUsed.xml#WhereUsedParameters"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WhereUsed.xml#WhereUsedRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WhereUsed.xml#WhereUsedFindings"/>

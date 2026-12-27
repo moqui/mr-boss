@@ -20,23 +20,23 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="srfst" title="Head">
         <element id="egf35" kind="form" label="Change stage">
             <shows>the stages of its pipeline and where the deal is; how long it has been there</shows>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz" pin="ab247ee6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#ChangeStage"/>
         </element>
         <element id="eb0td" kind="form" label="Close">
             <interaction>won, or lost with the reason, and since which day</interaction>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#akugo"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#akugo" pin="c0f953af"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#CloseOpportunity"/>
         </element>
         <element id="ewx76" kind="form" label="Reopen">
             <interaction>why, at which stage, and the new expected close</interaction>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#a54po"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a54po" pin="6b1e23c1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#ReopenOpportunity"/>
         </element>
         <element id="ea7ut" kind="form" label="Qualify, Disqualify">
             <shows>only while it is a lead</shows>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#a0a4h"/>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#aresk"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a0a4h" pin="09317d73"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aresk" pin="a1276c2b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#DisqualifyLead"/>
         </element>
     </section>
@@ -44,8 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5x5v" kind="form" label="Overview">
             <shows>account, amount and what comes again each period, probability, expected close, source, campaign,
                 next step</shows>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz"/>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz" pin="ab247ee6"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#Opportunity"/>
             <field id="fxa0w" label="Amount">
                 <link type="maps" artifact="field:mantle.sales.opportunity.SalesOpportunity.estimatedAmount"/>
@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5yzf" kind="table" label="People, Competitors">
             <shows>the contacts, the owner and the team, each with their dates; the competitors with their strengths
                 and weaknesses</shows>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v"/>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v" pin="ded11195"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7" pin="63f52437"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#PartyList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#AddContactParty"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#ChangeOwnerParty"/>
@@ -69,24 +69,24 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="evfwg" kind="table" label="Inquiries">
             <shows>what the prospect sent themselves, by a form, mail or link, as they wrote it</shows>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#arkls"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#arkls" pin="96a4e79d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#IntakeList"/>
         </element>
     </section>
     <section id="so54w" title="Work">
         <element id="e3lls" kind="table" label="Activities">
             <interaction>a call, meeting or task planned with its day and for whom</interaction>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
-            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb" pin="38e7327e"/>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj" pin="924662c4"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#ActivityList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#AddActivity"/>
         </element>
         <element id="efx0e" kind="table" label="Quotes, Orders">
             <interaction>New quote, for the account and contact of the deal</interaction>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ayire"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ayire" pin="e7285fc5"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/QuoteInSales"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#DealQuoteList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#RelatedSalesList"/>

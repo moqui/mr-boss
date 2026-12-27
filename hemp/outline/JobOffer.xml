@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eii4v" kind="form" label="Terms">
             <interaction>position, manager, place, working schedule, first day and until when it holds</interaction>
             <response>changed terms make an offer that waits or is approved a draft again</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm" pin="be9c7df9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#OfferTermRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#OfferTerms"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#storeTerms:post"/>
@@ -30,21 +30,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e8sdz" kind="form" label="Set pay">
             <response>only payroll sets and reads the pay; the recruiter does not see it, nor a letter that names
                 it</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm" pin="be9c7df9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#OfferPay"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#storePay:post"/>
         </element>
     </section>
     <section id="syxn9" title="Approval">
         <element id="ep2rd" kind="button" label="Submit">
-            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm" pin="be9c7df9"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#changeState:post"/>
         </element>
         <element id="em3hv" kind="form" label="Approve, Refuse">
             <response>human resources of the employer decide, unless its rules name others, and never who wrote it
                 or asked; refused, it is a draft again with the reason</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#ay478"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ay478" pin="970c92e2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#ApproveOffer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#RefuseOffer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#ApprovalSteps"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e9h3d" kind="button" label="Issue, Send the letter again">
             <shows>the letter as a draft before; and whether the mail to the applicant went out</shows>
             <response>the letter is made once, kept as it is and mailed to the applicant</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#azfvj"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#azfvj" pin="ee70866e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#LetterSendRows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#changeState:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#sendLetter:post"/>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e2zwe" kind="form" label="Accept, Decline">
             <interaction>the day of the applicant's answer, a note and the signed letter</interaction>
             <response>the recruiter records it, not later than the offer holds</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#aovi4"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aovi4" pin="7002aadb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#AcceptOffer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#DeclineOffer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#AnswerRows"/>
@@ -73,12 +73,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#evidence:get"/>
         </element>
         <element id="ea3ph" kind="form" label="Withdraw">
-            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm" pin="be9c7df9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#WithdrawOffer"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#changeState:post"/>
         </element>
         <element id="etlmh" kind="link" label="Hire">
-            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57" pin="b4207829"/>
             <link type="target" ref="outline/HireEmployee"/>
         </element>
     </section>

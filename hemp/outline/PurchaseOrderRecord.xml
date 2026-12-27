@@ -29,8 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
                 not acknowledged</shows>
             <interaction>the one next step stands first, and a hold is released where it is said; who changed what is under
                 More</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4" pin="af6239e6"/>
             <link type="target" ref="outline/OrderRecord"/>
         </element>
         <element id="ev0y8" kind="table" label="Lines">
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>in a draft, lines added with the supplier's price or another, bought as goods, a fixed asset or
                 supplies, and the supplier's charges for shipping and fees; later, a service accepted as
                 done</interaction>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4" pin="af6239e6"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs" pin="86175a9e"/>
             <link type="target" ref="outline/OrderRecord"/>
         </element>
         <element id="euq60" kind="button" label="Place, Approve, Refuse, Send">
@@ -48,10 +48,10 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a placed order waits for its approvers, who are others than those who wrote it, unless the
                 organization allows that; a refused order is ended; when sent, the supplier gets the PDF of this
                 revision by mail and a copy is kept</response>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#aou9d"/>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4" pin="af6239e6"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n" pin="a77646a7"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#aou9d" pin="7dc5e531"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6" pin="2354fb56"/>
             <field id="fho0q" label="Revision">
                 <description>an approval, a mail and a confirmation each hold for one revision</description>
                 <link type="maps" artifact="field:mantle.order.OrderHeader.orderRevision"/>
@@ -59,20 +59,20 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="elxyl" kind="form" label="Hold, Release hold">
             <interaction>held with a reason; released by an approver</interaction>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#ap1tg"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#ap1tg" pin="29b6196a"/>
         </element>
         <element id="ejyuw" kind="form" label="Close remainder, Cancel order, Clone">
             <response>only an order of which nothing was received or billed is cancelled; otherwise the rest is
                 closed, and the budget it held is free again</response>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv" pin="4b084eb2"/>
         </element>
     </section>
     <section id="snamq" title="What follows">
         <element id="enek1" kind="table" label="Receipts and inspection">
             <shows>what is expected and what came of each line and how it was inspected; a box that would be empty is not
                 shown, and what may be added to it stands below the others</shows>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#am55b"/>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#am55b" pin="ce13d4d0"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29" pin="df9ef4f2"/>
             <link type="target" ref="outline/PurchaseReceipts"/>
         </element>
         <element id="ep0tf" kind="table" label="Bills and match, Payments">
@@ -80,27 +80,27 @@ along with this software (see the LICENSE.md file). If not, see
                 see them</shows>
             <interaction>the supplier's bill uploaded; by accounts payable, a draft bill made for what was received,
                 or a prepayment asked for, no more than what is not paid yet</interaction>
-            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a7it8"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969" pin="760ae8dc"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um" pin="20639a53"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a7it8" pin="0d22ab86"/>
             <link type="target" ref="outline/SupplierBills"/>
         </element>
         <element id="eg0dj" kind="table" label="Linked records">
             <shows>the requests, plans and agreements each line comes from, and what went back to the supplier</shows>
-            <link type="designs" ref="story/SourceSupplies#aangn"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/SourceSupplies#aangn" pin="0815f052"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
         </element>
         <element id="edth0" kind="form" label="Drop-ship, Confirm delivery">
             <shows>the customer, the address and the customer's order the products go to</shows>
             <interaction>the delivery of all lines or of one confirmed, with the tracking number</interaction>
             <response>the customer's order is shipped and invoiced; nothing enters the organization's own
                 stock</response>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a5i35"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5i35" pin="0125e4c1"/>
         </element>
         <element id="e9a98" kind="table" label="Documents and emails, Print as of">
             <shows>each PDF sent and to whom; the order as it is or as it was at a date and time</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
     </section>

@@ -21,19 +21,19 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e9gi5" kind="table" label="Values">
             <shows>kinds of lists and links, and the sources, media and contents a link can name, each with its
                 dates</shows>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Vocabularies.xml#VocabularyScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Vocabularies.xml#Vocabulary"/>
         </element>
         <element id="e9vuy" kind="form" label="Offer a value">
             <interaction>its kind, code and label, and where it stands in the list</interaction>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Vocabularies.xml#AddValue"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Settings/Vocabularies.xml#storeVocabulary:post"/>
         </element>
         <element id="ekqcj" kind="form" label="End">
             <response>it is not offered any more, and stays on record where it was used</response>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Vocabularies.xml#EndValue"/>
         </element>
     </section>

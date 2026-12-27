@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the code of the ticket scanned, then the entry confirmed</interaction>
             <response>a ticket scanned twice gives the first answer again and is not counted twice; a ticket of
                 another event, cancelled or not confirmed is turned away</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#abifr"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#abifr" pin="e1f201b2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#EntryLookup"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Events/CheckIn.xml#checkIn:post"/>
         </element>
@@ -32,8 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
                 missed</interaction>
             <response>only for who manages the event, never on the tablet. An entry made by mistake cannot be taken
                 back</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#abifr"/>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#an9k9"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#abifr" pin="e1f201b2"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#an9k9" pin="6fef962f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#FindAttendee"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#Candidates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#CheckInByName"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the reason</interaction>
             <response>only for who manages the event, and only for a place that is held or not confirmed; what is
                 owed stays owed. Never for a place cancelled, run out, on the waiting list or under review</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#alswx"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#alswx" pin="a88f572d"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Events/CheckIn.xml#checkIn:post"/>
         </element>
     </section>

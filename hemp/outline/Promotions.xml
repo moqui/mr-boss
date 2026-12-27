@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eaivm" kind="table" label="Promotions">
             <shows>each with its store, rule, dates, limits, how often it was used and whether it holds now</shows>
             <interaction>a new one started for a store, with its rule and dates</interaction>
-            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7" pin="bd03aa3e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Promotions.xml#PromotionFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Promotions.xml#PromotionList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Promotions.xml#NewPromotionForm"/>
@@ -36,14 +36,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>dates, whether a code is needed, and how often it may be used by an order, by a customer
                 and in all, with the reason of a change</interaction>
             <response>the limits are counted once more when an order is placed</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7" pin="bd03aa3e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromotionDetail.xml#savePromotion:post"/>
         </element>
         <element id="eypwp" kind="table" label="Rule values, Products">
             <interaction>the values the rule asks for, and the products it is for or leaves out</interaction>
             <response>without a product it is for all of them</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7" pin="bd03aa3e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionParameters"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionProducts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#AddPromotionProductForm"/>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e4y0g" kind="form" label="Campaigns">
             <interaction>in Marketing, the campaign it belongs to linked, with its purpose</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h" pin="73bc1e54"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#LinkCampaignForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionCampaignLinks"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromotionDetail.xml#linkCampaign:post"/>
@@ -61,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ev2iu" kind="table" label="Redemptions">
             <shows>each placed order that used it, with its code and discount</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq" pin="053c7572"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionUses"/>
         </element>

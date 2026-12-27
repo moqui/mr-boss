@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
                 yet</shows>
             <interaction>found by class, type, method, location, the day it was acquired, or whether it is still in
                 use</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/EquipmentBook"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/FixedAssets.xml#Assets"/>
         </element>
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a class with its useful life, what is left at the end, the methods for the books and for
                 tax, and its accounts; a new version from a day on, or its end</interaction>
             <response>assets on the books already keep what they started with</response>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#aamgk"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aamgk" pin="1f9b5afa"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#FindClasses"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#Classes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#AssetClass"/>
@@ -44,16 +44,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#storeClass:post"/>
         </element>
         <element id="euzu7" kind="link" label="Run depreciation">
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d" pin="ac8be232"/>
             <link type="target" ref="outline/PeriodRuns"/>
         </element>
         <element id="ersj3" kind="link" label="Valuation">
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc" pin="c78571de"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8" pin="b73754cf"/>
             <link type="target" ref="outline/StockValue"/>
         </element>
         <element id="etn6v" kind="link" label="Production cost close">
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8jtq"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8jtq" pin="bf5eaa06"/>
             <link type="target" ref="outline/ProductionCostClose"/>
         </element>
     </section>

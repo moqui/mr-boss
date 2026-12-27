@@ -23,27 +23,27 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eq6dp" kind="form" label="Find">
             <interaction>by name, employer, manager and as of a day; human resources also find employments that
                 ended</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/List.xml#FindEmployees"/>
         </element>
         <element id="ebq6c" kind="table" label="Employees">
             <shows>one line for each employment, with title, department, manager, place, work email and phone</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa" pin="80d475b7"/>
             <link type="target" ref="outline/EmployeeRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/List.xml#EmployeeList"/>
         </element>
         <element id="e3wd0" kind="link" label="Hire employee">
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="target" ref="outline/HireEmployee"/>
         </element>
         <element id="enbu5" kind="link" label="Employee import">
             <response>for human resources who may import; each row is checked and recorded as a hire is. A first
                 salary in the file is recorded without an approval if who imports also does payroll, and left out
                 otherwise</response>
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
-            <link type="designs" ref="story/BringInRecords#aczdm"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
+            <link type="designs" ref="story/BringInRecords#aczdm" pin="a6ee0517"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14" pin="4ec8c920"/>
             <link type="target" ref="outline/ImportData"/>
         </element>
     </section>

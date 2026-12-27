@@ -24,13 +24,13 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a spreadsheet or a file of comma-separated values given, or its text pasted</interaction>
             <response>the rows are read and nothing is changed; the same file again opens the import already begun;
                 a file with passwords is refused</response>
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportUpload"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportSheet"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#stage:post"/>
         </element>
         <element id="erjkg" kind="button" label="Download sample CSV">
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportSample"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#sample:any"/>
         </element>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ekpnm" kind="table" label="Map columns and values">
             <interaction>a field for each column, a value where a cell is empty, and what the file's own words stand
                 for</interaction>
-            <link type="designs" ref="story/BringInRecords#agyn9"/>
+            <link type="designs" ref="story/BringInRecords#agyn9" pin="8bb03f50"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportColumnMapping"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportDefault"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportValueMapping"/>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="esrne" kind="form" label="Formats and clearing, Options of the whole import">
             <interaction>only new records, only changes or both; how dates and numbers are written; the fields an
                 empty cell clears</interaction>
-            <link type="designs" ref="story/BringInRecords#agyn9"/>
+            <link type="designs" ref="story/BringInRecords#agyn9" pin="8bb03f50"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportFormats"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportOptions"/>
         </element>
@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sfcwv" title="Check and apply">
         <element id="exdtx" kind="button" label="Validate mapped rows">
             <response>each row is checked and tells what it would change; nothing is changed</response>
-            <link type="designs" ref="story/BringInRecords#a825n"/>
-            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="designs" ref="story/BringInRecords#a825n" pin="ff069628"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h" pin="7d2e8c38"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportPreview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#validate:post"/>
         </element>
@@ -67,8 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>all rows that are right, or only some of them</interaction>
             <response>each row is recorded on its own; one that fails is named, and the others are kept; a row
                 already recorded is not taken twice</response>
-            <link type="designs" ref="story/BringInRecords#aczdm"/>
-            <link type="designs" ref="story/BringInRecords#aay5z"/>
+            <link type="designs" ref="story/BringInRecords#aczdm" pin="a6ee0517"/>
+            <link type="designs" ref="story/BringInRecords#aay5z" pin="89af3037"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportApply"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#apply:post"/>
         </element>
@@ -76,9 +76,9 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each row with the values it brings, what it changes, warnings, its error or the record it
                 became</shows>
             <interaction>all results, or only the errors, taken out as a file</interaction>
-            <link type="designs" ref="story/BringInRecords#a825n"/>
-            <link type="designs" ref="story/BringInRecords#a0m0h"/>
-            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="designs" ref="story/BringInRecords#a825n" pin="ff069628"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h" pin="7d2e8c38"/>
+            <link type="designs" ref="story/BringInRecords#awzi6" pin="51719a96"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportRows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#results:get"/>
         </element>

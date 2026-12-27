@@ -19,13 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml"/>
     <section id="s1fb3" title="Distribution of a survey">
         <element id="eo1q3" kind="link" label="Surveys">
-            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#amcec"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl" pin="9e2b40af"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#amcec" pin="e1fd5a66"/>
             <link type="target" ref="outline/SurveyForms"/>
         </element>
         <element id="evwrg" kind="table" label="Publications">
             <shows>each with who may answer, its site, state and end</shows>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32" pin="946530cb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#FormPublicationList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#NewPublicationForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#storePublication:post"/>
@@ -34,18 +34,18 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>anyone, those with an account or only those invited; once or again; site, campaign, last
                 day, what the page says, and a list people may join with their answer</interaction>
             <response>who may answer cannot be changed after the first answer</response>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32" pin="946530cb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#FormPublication"/>
         </element>
         <element id="eamek" kind="table" label="Readiness, Preview">
             <shows>what is still missing, and the page as visitors will see it</shows>
-            <link type="designs" ref="story/PlanMarketing#aa1s8"/>
+            <link type="designs" ref="story/PlanMarketing#aa1s8" pin="fba4cc57"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#PublicationReadiness"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#PreviewFields"/>
         </element>
         <element id="e2rcn" kind="form" label="Publish">
             <response>the form takes answers from now; its address and a QR code are there to share</response>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32" pin="946530cb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#PublishFormForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#publishPublication:post"/>
         </element>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the list of those who are asked</interaction>
             <response>a draft, for who may write messages; it is approved and released like every send, so only
                 those are asked who agreed to get mail, each with a link of their own that takes one answer</response>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#anfl5"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#anfl5" pin="1e2e408a"/>
             <link type="target" ref="outline/SendRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#NewInvitationSendForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#Invitations"/>
@@ -61,12 +61,12 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="er1yt" kind="form" label="Close">
             <response>no more answers are taken; those given are kept</response>
-            <link type="designs" ref="mr-mantle:story/GatherResponses#ao3ci"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#ao3ci" pin="070bb548"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#ClosePublicationForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#closePublication:post"/>
         </element>
         <element id="eys8s" kind="link" label="Responses">
-            <link type="designs" ref="mr-mantle:story/GatherResponses#auifr"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#auifr" pin="bb0da2f6"/>
             <link type="target" ref="outline/SurveyResponses"/>
         </element>
     </section>

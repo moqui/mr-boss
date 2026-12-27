@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each with its positions, who recruits for it, its dates, state and how many applied; a list or a
                 board</shows>
             <response>only for recruiters of the employer</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#a6i6z"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a6i6z" pin="c5acbbf2"/>
             <link type="target" ref="outline/Applicants"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Openings.xml#FindOpenings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Openings.xml#OpeningList"/>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="evvww" kind="form" label="New opening, Edit">
             <interaction>positions, title, who recruits, first and closing day, whether for employees only, the
                 scorecard interviewers fill in and a description</interaction>
-            <link type="designs" ref="mr-mantle:story/HirePeople#a6i6z"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a6i6z" pin="c5acbbf2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Openings.xml#NewOpening"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Openings.xml#EditOpening"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Openings.xml#storeOpening:post"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eu9p0" kind="button" label="Open, Close">
             <response>its positions are checked again when it opens; closing keeps the applications</response>
-            <link type="designs" ref="mr-mantle:story/HirePeople#a6i6z"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a6i6z" pin="c5acbbf2"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Openings.xml#storeOpening:post"/>
         </element>
     </section>

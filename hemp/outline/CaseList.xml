@@ -25,15 +25,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="egf62" kind="link" label="Assigned to me, New/unassigned, Waiting for customer, Needs response, SLA risk, Recently resolved">
             <interaction>one of the views chosen, or the cases found by text, customer, queue, status, priority, tag
                 or who has them</interaction>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
-            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof" pin="14e10933"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r" pin="92060ac6"/>
         </element>
         <element id="egk1z" kind="table" label="Cases">
             <shows>each case with its customer, queue, status, priority and who has it, and what is due first on it,
                 marked if that is near or past</shows>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
-            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof" pin="14e10933"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r" pin="92060ac6"/>
             <link type="target" ref="outline/CaseRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#CaseList"/>
         </element>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a case dragged to another column of the board, or its new status chosen, with a resolution
                 or a reason if that status asks for one</interaction>
             <response>a move the workflow does not allow, or allows to managers only, is refused</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1" pin="cef7e2d5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#ChangeCaseStatus"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#changeCaseStatus:post"/>
         </element>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                 reason</interaction>
             <response>one made a case has a link to it. Only who may change cases has this list. What is held in a restricted queue is its team's
                 alone</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15" pin="4a750d83"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml#HeldList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml#AcceptHeldForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml#DismissHeldForm"/>
@@ -65,8 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eci8h" kind="form" label="Assign, Set status, Tag">
             <interaction>cases selected, and one change for all of them</interaction>
             <response>each is changed on its own, and those that could not be are named</response>
-            <link type="designs" ref="story/AnswerCustomers#a6j1h"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="designs" ref="story/AnswerCustomers#a6j1h" pin="4a6881f4"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof" pin="14e10933"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkAssign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkStatus"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkTag"/>
@@ -77,8 +77,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a saved reply chosen for the selected cases, then confirmed</interaction>
             <response>each customer gets a message of their own on their case; one that was not delivered can be
                 sent again, and none is sent twice</response>
-            <link type="designs" ref="story/AnswerCustomers#a6j1h"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="story/AnswerCustomers#a6j1h" pin="4a6881f4"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkReplyPick"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#bulkReply:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml#BulkReplyList"/>

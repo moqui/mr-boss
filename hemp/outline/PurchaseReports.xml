@@ -26,9 +26,9 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="srli4" title="Purchasing reports">
         <element id="e08in" kind="table" label="Spend">
             <shows>what was ordered, received, billed and paid, by supplier, product or month</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Spend.xml#SpendOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Spend.xml#SpendTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Spend.xml#SpendRows"/>
@@ -36,9 +36,9 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="egjop" kind="table" label="Commitments">
             <shows>what requests and orders hold of the budget and what bills used of it, each amount once</shows>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#a4ct7"/>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a4ct7" pin="08a4f358"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Commitments.xml#CommitmentsOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Commitments.xml#CommitmentTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Commitments.xml#CommitmentsRows"/>
@@ -47,23 +47,23 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e7ulg" kind="table" label="Procurement tracker">
             <shows>each line from its request over quotes, award and order to receipt, inspection, bill and
                 payment</shows>
-            <link type="designs" ref="story/SourceSupplies#aangn"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/SourceSupplies#aangn" pin="0815f052"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ProcurementTracker.xml#ProcurementTrackerOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ProcurementTracker.xml#ProcurementTrackerRows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ProcurementTracker.xml#exportCsv:get"/>
         </element>
         <element id="e9d8v" kind="table" label="Purchase history">
             <shows>the prices a product was quoted, ordered and billed at, with supplier, date and quantity</shows>
-            <link type="designs" ref="story/ReadReports#aglrm"/>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#aglrm" pin="6d21b9e1"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/PurchaseHistory.xml#PurchaseHistoryOptions"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/PurchaseHistory.xml#exportCsv:get"/>
         </element>
         <element id="eu1i5" kind="table" label="Supplier statement">
             <shows>for who may read finance, the bills, credits and payments of a supplier with the balance before
                 and after</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/SupplierStatement.xml#SupplierStatementOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/SupplierStatement.xml#StatementBalances"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/SupplierStatement.xml#SupplierStatementRows"/>

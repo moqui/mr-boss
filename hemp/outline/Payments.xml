@@ -26,8 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>direction, date, amount and what of it is not applied</shows>
             <interaction>a queue chosen: incoming, outgoing, to validate, unapplied, refunds, transfers or all; or
                 found by words, party, instrument, currency, date or status</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq" pin="1aa36127"/>
             <link type="target" ref="outline/PaymentRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/Payments.xml#Payments"/>
         </element>
@@ -35,23 +35,23 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>incoming or outgoing, the party, amount, date, how it was paid, from and to which account,
                 and the reference</interaction>
             <response>a draft opens; nothing is posted before its next step is confirmed</response>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#a931t"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#am20v"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a931t" pin="bf5efc4f"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#am20v" pin="12c35ea4"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/Payments.xml#savePaymentDraft:any"/>
         </element>
         <element id="enryt" kind="form" label="Transfer funds">
             <interaction>from which account to which, the amount and day, and a fee with who took it</interaction>
             <response>the transfer is reviewed before it is made</response>
-            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8" pin="00db3359"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/Payments.xml#previewInternalTransfer:any"/>
         </element>
         <element id="etse7" kind="table" label="Gateway transactions">
             <shows>every answer of the payment processor: authorized, captured, released, refunded or checked,
                 whether it was accepted, and why not; above it, what was sent and has no answer recorded, also
                 for a payment that was never saved or a new card, with the reference to look for there</shows>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ar93c"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#a1xas"/>
-            <link type="designs" ref="story/KeepAccounts#aplbo"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ar93c" pin="a5c6e6ac"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a1xas" pin="e3d99033"/>
+            <link type="designs" ref="story/KeepAccounts#aplbo" pin="904ee397"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/GatewayTransactions.xml#GatewayTransactions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/GatewayTransactions.xml#OpenGatewaySendList"/>
         </element>
@@ -59,23 +59,23 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sc4tl" title="Transfer review">
         <element id="esweo" kind="table" label="Transfer">
             <shows>what moves, the fee, the payments and the entries it makes, or what keeps it from being made</shows>
-            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8" pin="00db3359"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#TransferPlannedPayments"/>
         </element>
         <element id="e89te" kind="form" label="Change transfer">
-            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8" pin="00db3359"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#previewInternalTransfer:any"/>
         </element>
         <element id="e5egx" kind="button" label="Confirm transfer">
-            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
-            <link type="designs" ref="story/KeepAccounts#apel9"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8" pin="00db3359"/>
+            <link type="designs" ref="story/KeepAccounts#apel9" pin="16dd180a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#ConfirmTransfer"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#confirmTransfer:post"/>
         </element>
         <element id="eqd0y" kind="table" label="Results">
-            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
-            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8" pin="00db3359"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c" pin="2bdcf4e3"/>
             <link type="target" ref="outline/PaymentRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#TransferPayments"/>
         </element>

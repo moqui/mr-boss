@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sbcck" title="Customer in Customer Service">
         <element id="ewpzp" kind="table" label="Overview">
             <shows>how to reach the customer and its people, and its orders that are on hold</shows>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15" pin="4a750d83"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOverview.xml#ServiceCustomerContacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOverview.xml#ServiceCustomerPeople"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOverview.xml#ServiceCustomerIdentifications"/>
@@ -37,14 +37,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eezfp" kind="table" label="Cases">
             <shows>its cases the user may see, those that are open first</shows>
             <interaction>one opened, or New case</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof" pin="14e10933"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceCases.xml#ServiceCustomerCases"/>
         </element>
         <element id="ega56" kind="table" label="Orders and shipments, Billing">
             <shows>orders with what was shipped and paid, invoices, and how much credit is left</shows>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOrders.xml#ServiceCustomerOrders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOrders.xml#ServiceCustomerShipments"/>
@@ -55,27 +55,27 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each serial number and lot that was delivered, on which order, and until when its warranty
                 lasts</shows>
             <interaction>New claim, or the claim that is open for it</interaction>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk" pin="13541cef"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceDeliveredItems.xml#DeliveredItems"/>
         </element>
         <element id="eloa7" kind="table" label="Returns">
             <interaction>a return opened, or Request return</interaction>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh" pin="a0d74e77"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/ReturnRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceReturns.xml#ServiceCustomerReturns"/>
         </element>
         <element id="ehbke" kind="table" label="Activities">
             <shows>the messages with the customer and its people, each with its case, and what is planned</shows>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceActivities.xml#ServiceCustomerEvents"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceActivities.xml#ServiceCustomerActivities"/>
         </element>
         <element id="exc27" kind="table" label="Service">
             <shows>over 30, 90 or 365 days: open cases, those answered too late, how long an answer and a solution
                 took, and how satisfied the customer was, each with of how many</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#ServicePeriod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#CustomerServiceStatistics"/>
         </element>
@@ -83,8 +83,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>an agreement with its dates, the product it covers and the terms of its warranty recorded
                 or changed</interaction>
             <response>a customer without one has the warranty of the product</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp" pin="89b21e6e"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk" pin="13541cef"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#NewServiceAgreementForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#ChangeAgreementForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#ServiceAgreements"/>

@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eskkd" kind="form" label="Budget">
             <interaction>the budget, what it is expected to cost, and the currency</interaction>
             <response>another budget ends the approval, and it cannot be changed while the campaign runs</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h" pin="73bc1e54"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#EditBudget"/>
         </element>
         <element id="ereaj" kind="table" label="Costs">
@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
                 may read those</interaction>
             <response>a line of a bill or the ledger counts once in a campaign; several campaigns can share it, up
                 to its amount. A wrong cost is reversed, never deleted</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#agve3"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#agve3" pin="0a953882"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#AddCost"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CostEntries"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#ReverseCost"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="scb4t" title="What belongs to it">
         <element id="ekijm" kind="table" label="Links">
             <interaction>a list or a segment the campaign is meant for, linked or ended</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh" pin="116caf2e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#AddLink"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#RelatedWork"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#EndLink"/>
@@ -46,15 +46,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etobu" kind="table" label="Sends, Automations">
             <shows>each message and automation of the campaign with its state</shows>
             <interaction>a new one started for this campaign</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg" pin="46dc7877"/>
             <link type="target" ref="outline/SendRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignSends"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignAutomations"/>
         </element>
         <element id="eybpf" kind="table" label="Content, Tracking links">
-            <link type="designs" ref="story/PlanMarketing#awofb"/>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+            <link type="designs" ref="story/PlanMarketing#awofb" pin="c24c9738"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr" pin="92c99d30"/>
             <link type="target" ref="outline/CampaignContent"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignContentList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignLinkList"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="el1pw" kind="table" label="Promotions, Events">
             <interaction>a promotion of a store or an event linked to the campaign; a promotion only by who may also
                 change promotions in Commerce</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h" pin="73bc1e54"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#LinkPromotion"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignPromotionList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#LinkEvent"/>
@@ -73,13 +73,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efh35" kind="label" label="Results">
             <shows>for who may read the reports, what was sent, visits, leads, registrations and orders beside the
                 cost, and how many leads were handed to Sales</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq" pin="053c7572"/>
             <link type="target" ref="outline/MarketingReports"/>
         </element>
         <element id="e8eh8" kind="table" label="Activity, Files">
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
-            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw" pin="3d668a85"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignNotes"/>
         </element>

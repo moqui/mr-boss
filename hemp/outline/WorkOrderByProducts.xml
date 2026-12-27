@@ -19,12 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s1kw3" title="Work order by-products">
         <element id="ensd2" kind="table" label="By-products and secondary outputs">
             <shows>planned, received and lost</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#alshp"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#alshp" pin="da151854"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ByProducts.xml#ByProductList"/>
         </element>
         <element id="eqhul" kind="form" label="Add by-product, Add output">
             <response>only while the order is a draft, by planners</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey" pin="0916e038"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ByProducts.xml#AddByProduct"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ByProducts.xml#ByProducts"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ByProducts.xml#storeOutput:post"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e7q34" kind="table" label="Allocation estimate, Actual allocation">
             <shows>for those who may read costs, the share of each product as estimated, and as Accounting posted
                 it</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1" pin="bc588bd3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ByProducts.xml#AllocationEstimate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ByProducts.xml#ActualAllocations"/>
         </element>

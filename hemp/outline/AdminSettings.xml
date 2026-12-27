@@ -24,23 +24,23 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="szh60" title="Settings of the suite">
         <element id="ejj0j" kind="link" label="Settings index">
             <shows>where the settings of each app are</shows>
-            <link type="designs" ref="tools:story/ConfigureInstance#aypsx"/>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="tools:story/ConfigureInstance#aypsx" pin="49c837f1"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="target" ref="tools:outline/InstanceSettings"/>
         </element>
         <element id="ee436" kind="form" label="Instance">
-            <link type="designs" ref="tools:story/ConfigureInstance#aybed"/>
+            <link type="designs" ref="tools:story/ConfigureInstance#aybed" pin="c5202a2d"/>
             <link type="target" ref="tools:outline/InstanceSettings"/>
         </element>
         <element id="e5zb0" kind="form" label="Localization">
             <shows>messages and labels; the texts of products are translated in Products</shows>
-            <link type="designs" ref="tools:story/ConfigureInstance#aai5g"/>
+            <link type="designs" ref="tools:story/ConfigureInstance#aai5g" pin="96362f06"/>
             <link type="target" ref="tools:outline/InstanceSettings"/>
         </element>
         <element id="e1zr1" kind="table" label="Reference data">
             <shows>for units, currencies, taxes, payment terms, types and statuses the app that looks after them and
                 who changes them there</shows>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/ReferenceData.xml#ReferenceFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/ReferenceData.xml#ReferenceOwners"/>
         </element>

@@ -26,16 +26,16 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each customer with how to reach them, their open cases, their latest order and why it is on
                 hold</shows>
             <interaction>a name, number, email address or phone number</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl" pin="ec5e0034"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15" pin="4a750d83"/>
             <link type="target" ref="outline/CustomerCare"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Customers/Customers.xml#CustomerFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Customers/Customers.xml#CustomerList"/>
         </element>
         <element id="edt6p" kind="label" label="Contact">
             <shows>the contact record of Commons, for people of the customers the user serves</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/ManageParties#a1qye"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a1qye" pin="f6396f66"/>
             <link type="target" ref="outline/ContactRecord"/>
         </element>
         <element id="e2vg6" kind="form" label="Invite to support">
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only a service manager or the administrator can, and only where the organization has support
                 pages on a site; a link is shown once, to send to the contact, who then reads and writes their cases
                 there</response>
-            <link type="designs" ref="mr-mantle:story/PublishSite#apl19"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apl19" pin="930c7c99"/>
         </element>
     </section>
 </screen-outline>

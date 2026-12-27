@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ew11a" kind="form" label="Log as note">
             <interaction>the answer, corrected first</interaction>
             <response>it is an internal note on the case, which the customer never sees</response>
-            <link type="designs" ref="story/StartTheDay#ay6ip"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip" pin="f61067a8"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/LogNote.xml#LogNoteForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/LogNote.xml#logNote:post"/>
         </element>
@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the answer, corrected first</interaction>
             <response>it is a draft of a mail to the customer; the user opens it, changes it and sends it, and once
                 sent it is on the case</response>
-            <link type="designs" ref="story/StartTheDay#ay6ip"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip" pin="f61067a8"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
             <link type="target" ref="basic-comms:outline/Compose"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/UseAsReply.xml#UseAsReplyForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/UseAsReply.xml#draftReply:post"/>

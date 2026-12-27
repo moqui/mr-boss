@@ -27,14 +27,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the chart to start from, the base currency, the fiscal year, how stock is costed, the
                 opening day and an account for the changeover</interaction>
             <response>the accounts and the periods are there</response>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w"/>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ar7p7"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w" pin="7815cfbb"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ar7p7" pin="0e7623be"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/Basis.xml#SetupBasis"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/Basis.xml#saveBasis:post"/>
         </element>
         <element id="eum9g" kind="table" label="Opening balances">
             <interaction>the balance of each account on the opening day, one by one or from a file</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#av532"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#av532" pin="af6c990b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#OpeningBalanceLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#AddOpeningBalanceForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#ImportOpeningBalancesForm"/>
@@ -43,17 +43,17 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e2lop" kind="table" label="Tie-out">
             <shows>whether what customers and suppliers owe adds up to the balance of its account</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#av532"/>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#av532" pin="af6c990b"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#OpeningTieOut"/>
         </element>
         <element id="euoac" kind="table" label="Open items">
             <interaction>a file with the invoices and bills that are open, only checked or taken in</interaction>
             <response>each is a real invoice or bill with its own due day, and is collected or paid like any other;
                 a row that was refused says why</response>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#aytx1"/>
-            <link type="designs" ref="story/BringInRecords#a825n"/>
-            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#aytx1" pin="93b6bbac"/>
+            <link type="designs" ref="story/BringInRecords#a825n" pin="ff069628"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h" pin="7d2e8c38"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#OpeningItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#ImportOpenItemsForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#RefusedOpenItems"/>
@@ -62,13 +62,13 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ep9jh" kind="table" label="Readiness">
             <shows>each check with what it found and the page where it is put right</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie"/>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie" pin="ff4e90f8"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/Readiness.xml#SetupReadiness"/>
         </element>
         <element id="eq8op" kind="button" label="Activate">
             <response>the opening balances are posted once, on the opening day</response>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#acc98"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#acc98" pin="afcb51c3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/Activate.xml#ActivateAccounting"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/Activate.xml#activate:post"/>
         </element>

@@ -26,8 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>its customer, queue, priority, who has it and its status, with the word the customer sees for it;
                 what is due first and how much time is left; and a warning, if the sender's address was only typed into
                 a public form</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r" pin="92060ac6"/>
             <link type="target" ref="outline/RequestRecord"/>
         </element>
         <element id="e0oz3" kind="form" label="Resolve, Reopen">
@@ -35,27 +35,27 @@ along with this software (see the LICENSE.md file). If not, see
                 note</interaction>
             <response>only the moves of the workflow are offered; the note is internal, and the customer hears
                 through a reply. After the days the organization has set, a case cannot be reopened any more</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ar2o0"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1" pin="cef7e2d5"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ar2o0" pin="e16efaca"/>
         </element>
         <element id="e02ay" kind="form" label="Assign">
             <interaction>a member of the queue's team, or nobody</interaction>
             <response>the one who gets it is told</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof" pin="14e10933"/>
         </element>
         <element id="egw9v" kind="form" label="Change priority, Move to queue, Tags, Suggest a type">
             <response>if a model is set up, it can suggest a type from what the customer wrote; the type changes
                 only when the user sets it</response>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#a4net"/>
-            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a4net" pin="cb12080f"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip" pin="f61067a8"/>
         </element>
     </section>
     <section id="sht6l" title="Conversation">
         <element id="e4drr" kind="table" label="Conversation">
             <shows>what the customer wrote and was answered, the notes of colleagues and what happened, the newest
                 first</shows>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
         <element id="en9mo" kind="form" label="Log a call">
@@ -63,13 +63,13 @@ along with this software (see the LICENSE.md file). If not, see
                 it</interaction>
             <response>a call with the customer counts as the first answer; one that reached nobody, or is internal,
                 does not</response>
-            <link type="designs" ref="story/AnswerCustomers#amuas"/>
+            <link type="designs" ref="story/AnswerCustomers#amuas" pin="8a6e5988"/>
         </element>
         <element id="erh04" kind="form" label="Reply publicly in forum">
             <shows>for a case that began in a forum topic, the reply as it will look and who can read it</shows>
             <response>it is posted in the topic under the user's own name, if they may post there; nothing else of
                 the case is</response>
-            <link type="designs" ref="mr-mantle:story/ModerateForum#aquq7"/>
+            <link type="designs" ref="mr-mantle:story/ModerateForum#aquq7" pin="b6acdef8"/>
         </element>
     </section>
     <section id="sn0bv" title="Go on from here">
@@ -78,13 +78,13 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only where the organization has support pages on a site: the link is shown once; whoever has
                 it sees the case as the customer does, and can reply, ask to reopen it or cancel it. It is ended with
                 the other outside links</response>
-            <link type="designs" ref="story/AnswerCustomers#a3pzd"/>
+            <link type="designs" ref="story/AnswerCustomers#a3pzd" pin="d65e69aa"/>
         </element>
         <element id="e34ma" kind="link" label="Request order change, Request RMA, Warranty assessment">
             <response>the change, the return or the claim stays linked to the case</response>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51" pin="284d6196"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa" pin="f26b5e29"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk" pin="13541cef"/>
             <link type="target" ref="outline/OrderChange"/>
         </element>
     </section>

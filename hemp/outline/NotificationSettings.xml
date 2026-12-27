@@ -20,14 +20,14 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the topics of the apps the user has</shows>
             <interaction>for each, whether it comes in the app, by email, in the daily digest, or not at
                 all</interaction>
-            <link type="designs" ref="framework:story/Notify#a92f3"/>
+            <link type="designs" ref="framework:story/Notify#a92f3" pin="c573dd66"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Notifications.xml#NotificationsTopics"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Notifications.xml#UpdatesTopics"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Notifications.xml#storeTopic:post"/>
         </element>
         <element id="et0wm" kind="form" label="Daily digest">
             <interaction>the hour it is sent at</interaction>
-            <link type="designs" ref="framework:story/Notify#apnyq"/>
+            <link type="designs" ref="framework:story/Notify#apnyq" pin="e12cb4c2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Notifications.xml#DigestHour"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Notifications.xml#saveDigestHour:post"/>
         </element>

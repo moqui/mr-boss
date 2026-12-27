@@ -27,38 +27,38 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eatxf" kind="table" label="Open items">
             <shows>payments and credits with what is left of them, and invoices with what is unpaid</shows>
             <interaction>the customer or supplier and the currency; then a payment or credit chosen</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq" pin="1aa36127"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d" pin="b510306f"/>
         </element>
         <element id="e77mu" kind="table" label="Allocations">
             <interaction>how much of the payment or credit goes to which invoice</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq" pin="1aa36127"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d" pin="b510306f"/>
         </element>
         <element id="et5tl" kind="table" label="Adjustments">
             <interaction>the discount the terms still give, or a write-off for what is missing on an invoice, with
                 the reason; more than the organization lets anyone write off, only by who may approve
                 invoices</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ayw7k"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#agc4f"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ayw7k" pin="1b6c27f6"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#agc4f" pin="8d33cd94"/>
         </element>
     </section>
     <section id="sc4oz" title="Review">
         <element id="e7487" kind="table" label="Settlement review">
             <shows>each invoice and payment with its balance before and after, and the entries that will be
                 posted</shows>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
-            <link type="designs" ref="story/KeepAccounts#apel9"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
+            <link type="designs" ref="story/KeepAccounts#apel9" pin="16dd180a"/>
         </element>
         <element id="e6wmd" kind="button" label="Confirm">
             <response>if something changed since the review, nothing is posted, and it is reviewed again</response>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
-            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
-            <link type="designs" ref="story/KeepAccounts#apel9"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq" pin="1aa36127"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d" pin="b510306f"/>
+            <link type="designs" ref="story/KeepAccounts#apel9" pin="16dd180a"/>
         </element>
         <element id="e3oh5" kind="table" label="Results">
             <shows>what was applied, the credit memos made and entries posted, and what is left</shows>
-            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c" pin="2bdcf4e3"/>
         </element>
     </section>
 </screen-outline>

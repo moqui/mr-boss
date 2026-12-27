@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="egl5x" kind="table" label="Case types">
             <interaction>which kinds of request are cases, what customers call them, and the queue and priority each
                 starts with</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpService#ad0ca"/>
-            <link type="designs" ref="mr-mantle:story/SetUpService#ar82d"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ad0ca" pin="57aab21d"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ar82d" pin="f629e710"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#ServiceTypes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#EditTypeForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#saveType:post"/>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eyctc" kind="table" label="Statuses">
             <shows>the word for each status that colleagues see, and the one customers see</shows>
             <response>organizations with the same workflow share it</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#arj4y"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#arj4y" pin="037662ee"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#CaseStatusMap"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#EditMappingForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#saveMapping:post"/>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the statuses with an arrow for each move, and the moves as a list</shows>
             <interaction>from which status to which a case may go, and whether that needs a resolution, a reason or
                 a manager</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpService#arj4y"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#arj4y" pin="037662ee"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#CaseTransitionPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#CaseFlow"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories/Move.xml#CaseMove"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebipn" kind="table" label="Case tags">
             <interaction>one added, renamed, retired or brought back</interaction>
             <response>a retired tag is not offered any more, and cases that have it keep it</response>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#CaseTagList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#AddTagForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#RenameTagForm"/>

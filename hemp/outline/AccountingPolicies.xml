@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etobj" kind="table" label="Reminder levels">
             <interaction>from how many days overdue, after how many days again, which mail, and whether disputed
                 invoices are left out</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#a22rl"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a22rl" pin="ad7dbbc2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#DunningLevels"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#NewDunningLevelForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#storeLevel:post"/>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eal0i" kind="form" label="Default credit policy">
             <interaction>for customers without a limit of their own: how much, how late, and whether an order beyond
                 it is held or only warned about</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ait01"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ait01" pin="c7e8e682"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#CreditDefaults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#storeDefaults:post"/>
         </element>
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>for the organization, a category or a product: whether products must be received first, how
                 far quantity and price may differ, and what is done with a bill beyond that</interaction>
             <response>a line that was matched before keeps the rule it had</response>
-            <link type="designs" ref="mr-mantle:story/PayBills#aa9g8"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa9g8" pin="405f491e"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#MatchPolicyRules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#MatchPolicy"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#savePolicy:post"/>
@@ -48,16 +48,16 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="egecn" kind="form" label="Costing policies">
             <interaction>how overhead is charged to production, how its cost is divided over joint products, and
                 where scrap goes</interaction>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8f5g"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8f5g" pin="25827978"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#CostingPolicyRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#CostingPolicy"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#savePolicy:post"/>
         </element>
         <element id="ely4e" kind="table" label="Labor costing rates">
             <interaction>what an hour of a position and a kind of work costs, from when</interaction>
-            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8f5g"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8f5g" pin="25827978"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#LaborCostingRateRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#NewLaborRate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#ChangeLaborRate"/>

@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s59no" title="Git access">
         <element id="eulh4" kind="table" label="SSH keys">
             <response>only for those an administrator allows it to; the others use HTTPS</response>
-            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk" pin="476c7e05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#SshKeys"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#AddSshKey"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#addSshKey:post"/>
@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eqxvf" kind="table" label="Access tokens">
             <interaction>what it is for and how long it is valid</interaction>
             <response>it is shown once, and is good for git only</response>
-            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk" pin="476c7e05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#AccessTokens"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#NewAccessToken"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#createAccessToken:post"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e2i3j" kind="label" label="How to clone">
             <shows>the addresses, and the mail address by which commits are recognized as the user's</shows>
-            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk" pin="476c7e05"/>
         </element>
     </section>
 </screen-outline>

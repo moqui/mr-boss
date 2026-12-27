@@ -31,28 +31,28 @@ along with this software (see the LICENSE.md file). If not, see
                 tracking numbers</shows>
             <interaction>a shipment marked as shipped or delivered by mistake taken one step back with a reason, by
                 who administers the warehouse</interaction>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab"/>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#arb1n"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab" pin="24d4d92d"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8" pin="3e190cb6"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#arb1n" pin="f4477cc4"/>
             <link type="target" ref="outline/OutgoingShipments"/>
         </element>
         <element id="eu2bs" kind="table" label="Receipts">
             <shows>what was ordered, what came and what was rejected, and the inspections of it</shows>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aoanf"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk" pin="63051212"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aoanf" pin="63002434"/>
             <link type="target" ref="outline/WarehouseReceipts"/>
         </element>
         <element id="efk04" kind="table" label="Return items">
             <shows>what is coming back from a customer, or going back to a supplier, beside what was authorized</shows>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2"/>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#avskd"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2" pin="9502f888"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#avskd" pin="35d2240e"/>
             <link type="target" ref="outline/WarehouseReturns"/>
         </element>
         <element id="e882r" kind="table" label="Origin, Transit, Destination">
             <shows>what left one facility, what is on its way and what arrived in the other</shows>
             <interaction>picked, sent, shipped and received, each side by its own people</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aa5kn"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5" pin="7ccbe0aa"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aa5kn" pin="b1efc4ac"/>
             <link type="target" ref="outline/StockTransfers"/>
         </element>
     </section>
@@ -60,17 +60,17 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="exy84" kind="table" label="In Sales and Customer Service">
             <shows>what is in it, where it is and the orders, returns and cases it belongs to; in Customer Service a
                 sentence about the delivery, to copy into an answer</shows>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8" pin="3e190cb6"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
         </element>
         <element id="e1hm7" kind="table" label="In Accounting">
             <shows>what was accepted and what is billed of it</shows>
             <interaction>a draft bill made for what was received and is not billed</interaction>
-            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969" pin="760ae8dc"/>
         </element>
         <element id="enavu" kind="table" label="In Manufacturing">
             <shows>components on their way to a supplier who works on them, and whose they are</shows>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05" pin="6f6092c5"/>
             <link type="target" ref="outline/OutsideProcessing"/>
         </element>
     </section>

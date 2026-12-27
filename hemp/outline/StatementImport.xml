@@ -20,19 +20,19 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eujdz" kind="form" label="Import a bank statement">
             <interaction>the bank account, the format, BAI2, OFX or CSV, the file or its text, and for CSV which
                 column holds what</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm" pin="a11955bd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#StatementFile"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#reviewStatement:post"/>
         </element>
         <element id="esygv" kind="table" label="Review the statement">
             <shows>each row: new, taken in before, or refused with the reason</shows>
-            <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm" pin="a11955bd"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#StatementRows"/>
         </element>
         <element id="evurg" kind="button" label="Import new lines">
             <response>only new lines are taken in; the same file once more adds nothing</response>
-            <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm" pin="a11955bd"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#commitStatement:post"/>
         </element>
     </section>

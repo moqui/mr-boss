@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
                 charts of the dashboard Maintenance operations, for those who may read its data</shows>
             <interaction>a time, an organization and a facility</interaction>
             <response>the reports open with the same choice</response>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/Overview.xml#ReportOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/Overview.xml#ReportLinks"/>
         </element>
@@ -36,10 +36,10 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>how many work orders were opened, completed and cancelled in a time, and what was open, overdue
                 and unassigned at its end; by team, state, equipment, source or kind</shows>
             <interaction>a count opens the work orders in it</interaction>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/WorkStatusReport.xml#StatusOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/WorkStatusReport.xml#StatusMeasures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/WorkStatusReport.xml#StatusTotals"/>
@@ -48,10 +48,10 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebn3m" kind="table" label="PM compliance">
             <shows>of all due dates in a time how many were met, late, skipped or are still open; a date that was
                 skipped or made up for later does not count as met</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/PreventiveComplianceReport.xml#ComplianceOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/PreventiveComplianceReport.xml#ComplianceSummary"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/PreventiveComplianceReport.xml#ComplianceRows"/>
@@ -60,10 +60,10 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>parts, labor and outside service by currency and by project, with each part, time entry and bill
                 once; what was ordered and not accepted yet, and hours without a rate, are told apart</shows>
             <response>only for those who may read maintenance costs</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#a8xsa"/>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#a8xsa" pin="c6fa7c14"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml#CostOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml#CostTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml#CostProjects"/>

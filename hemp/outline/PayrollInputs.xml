@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eebkb" kind="table" label="Hours for pay">
             <shows>for each employee the hours planned, present, sent and approved, the leave, and what keeps them
                 from being paid</shows>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u"/>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u" pin="80fe94af"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4" pin="e45bc072"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#FindReconciliation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#ReconciliationList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#DayRows"/>
@@ -34,15 +34,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ev2r3" kind="form" label="Prepare">
             <response>approved hours, leave, pieces and claims are taken once; what changed since is taken anew; an
                 employee with an unapproved week or a missing time is left out</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u" pin="80fe94af"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#PrepareInputs"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/HoursForPay.xml#prepareInputs:post"/>
         </element>
         <element id="e2mdz" kind="form" label="Resolve a day">
             <interaction>the hours or pieces to be paid for a day, the reason and what proves it</interaction>
             <response>it waits for a payroll approver; then only these hours count for the day</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4"/>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4" pin="e45bc072"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5" pin="c42d6867"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#ResolveInput"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/HoursForPay.xml#resolveInput:post"/>
         </element>
@@ -51,14 +51,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eqy7k" kind="form" label="New adjustment">
             <interaction>a bonus or a deduction, once or in each period until a day, or an advance taken back; with
                 the reason</interaction>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5" pin="c42d6867"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#NewAdjustment"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#storeAdjustment:post"/>
         </element>
         <element id="eegwp" kind="table" label="Pay adjustments">
             <response>approved by a payroll approver, never by who made it or whom it is for</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5" pin="c42d6867"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#FindAdjustments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#AdjustmentList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#ApproveSelected"/>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="en6yx" kind="form" label="Correct">
             <interaction>the difference to something that was paid already, and why</interaction>
             <response>a new adjustment, approved like any other; what was paid stays as it was</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5" pin="c42d6867"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#CorrectAdjustment"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#storeAdjustment:post"/>
         </element>

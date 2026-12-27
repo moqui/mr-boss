@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s5cs1" title="Maintenance settings">
         <element id="e7scq" kind="table" label="Configured here">
             <shows>what is set here, and what Accounting and the booking rules hold for Maintenance</shows>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/SettingsHome.xml#SettingRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/SettingsHome.xml#SettingsFind"/>
         </element>
@@ -36,9 +36,9 @@ along with this software (see the LICENSE.md file). If not, see
             <response>planned work above the limit waits for a supervisor, and so does work whose cost cannot be
                 told, if there is a limit for cost. Until a limit is set, all planned work waits; repairs do
                 not</response>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi" pin="6db61f95"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#PolicyOrganization"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#MaintenanceSettings"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#storePolicy:post"/>
@@ -56,21 +56,21 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>from when to when each held or will hold</shows>
             <interaction>a policy starts now or on a later day; one that is planned already is withdrawn only if
                 that is chosen</interaction>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#DatedPolicies"/>
         </element>
         <element id="eofcz" kind="label" label="Preventive generation job">
             <shows>whether the nightly job runs that makes due work, and how it went last</shows>
             <response>it is off at first; it is switched on among the jobs in Admin, by who may change jobs and
                 Maintenance's settings</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst" pin="d3b64e71"/>
             <link type="target" ref="outline/AdminOperations"/>
         </element>
         <element id="ey81j" kind="table" label="Setup readiness">
             <shows>whether there are approved procedures, approvers for what is booked with an approval, a
                 technician who may take parts, the accounts and rates for costs, and how the nightly job went</shows>
             <interaction>on to where it is put right</interaction>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Readiness.xml#ReadinessFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Readiness.xml#ReadinessRows"/>
         </element>

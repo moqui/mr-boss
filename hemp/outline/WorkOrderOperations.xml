@@ -23,8 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
                 still waits for</shows>
             <response>a draft shows the operations it will get; those that have no work center are named, with what to
                 do, unless the routing's release says that they need none</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="target" ref="outline/OperationWork"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Operations.xml#RunOperations"/>
         </element>
@@ -32,11 +32,11 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what would conflict; for schedulers</shows>
             <interaction>the work center of the routing's release or an alternate, any where the release names none; a
                 start and an end</interaction>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Operations.xml#RescheduleOperation"/>
         </element>
         <element id="eoy0h" kind="form" label="Move preview">
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3" pin="60d33b41"/>
             <link type="target" ref="outline/ProductionSchedule"/>
         </element>
     </section>

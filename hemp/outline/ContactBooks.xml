@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s6k0b" title="Contact books">
         <element id="etmpv" kind="table" label="Books">
             <shows>the user's own books and those shared with them, with how many contacts and groups each has</shows>
-            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421" pin="609350ec"/>
             <link type="target" ref="outline/ContactList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#Books"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#EditBook"/>
@@ -27,20 +27,20 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eac2p" kind="form" label="New book">
             <interaction>a book for the user alone, or one to share</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421" pin="609350ec"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#NewBook"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#createBook:post"/>
         </element>
         <element id="e6dw3" kind="form" label="Share">
             <interaction>a user or a group, and what they may do</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421" pin="609350ec"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#ShareBook"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#BookShareList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#shareBook:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#unshareBook:post"/>
         </element>
         <element id="e4u9l" kind="table" label="Groups">
-            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421" pin="609350ec"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#Groups"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#NewGroup"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#createGroup:post"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#deleteGroup:post"/>
         </element>
         <element id="elcug" kind="table" label="Phones and desktop apps">
-            <link type="designs" ref="framework:story/FilesAndPages#avosv"/>
+            <link type="designs" ref="framework:story/FilesAndPages#avosv" pin="8d54a7ea"/>
             <link type="target" ref="outline/DeviceSync"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#CardDavBooks"/>
         </element>

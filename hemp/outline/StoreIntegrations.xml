@@ -22,15 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="stm8e" title="Integrations">
         <element id="eexom" kind="table" label="Integrations">
             <shows>each with its store, whether it takes orders, and how many messages failed</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
-            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j" pin="3d7c0c0a"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42" pin="8c78b15c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#IntegrationFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#IntegrationList"/>
         </element>
         <element id="esiny" kind="form" label="New integration">
             <response>it takes no orders until the credentials are set in the system's settings; here they are never
                 shown</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j" pin="3d7c0c0a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#NewBindingForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#createBinding:post"/>
         </element>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eyd68" kind="form" label="Mapping">
             <interaction>how the fields of the channel become those of an order, and which customer and sales
                 channel its orders get</interaction>
-            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j" pin="3d7c0c0a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#Binding"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#Mapping"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#saveBinding:post"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ei7fd" kind="table" label="Messages">
             <shows>what came in, line by line, what was wrong with it and which orders it made</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42" pin="8c78b15c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#MessageFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#Messages"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#MessageLines"/>
@@ -60,15 +60,15 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>messages selected, and the reason</interaction>
             <response>an order that was made already is never made twice; one that contradicts an earlier order is
                 not tried again</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42" pin="8c78b15c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#RetryMessages"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#retryMessages:post"/>
         </element>
         <element id="exqub" kind="table" label="EDI documents">
             <shows>for a partner who sends EDI, the documents that are stuck or not acknowledged in time</shows>
             <response>only these are dealt with here; the partner is set up by who administers EDI</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
-            <link type="designs" ref="mr-mantle:story/PlaceOrder#atikl"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42" pin="8c78b15c"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#atikl" pin="429e75bb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#EdiDocuments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#EdiInterchanges"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#EdiOverdueDocuments"/>
@@ -80,8 +80,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="em5kf" kind="form" label="New import">
             <shows>for each order what would become of it, before anything is made</shows>
             <interaction>a file with orders of the channel</interaction>
-            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
-            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j" pin="3d7c0c0a"/>
+            <link type="designs" ref="story/BringInRecords#a825n" pin="ff069628"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportSource"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportRows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#prepare:post"/>
@@ -89,8 +89,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="epc4q" kind="form" label="Commit">
             <interaction>the reason</interaction>
             <response>an order that fails does not stop the others</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
-            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j" pin="3d7c0c0a"/>
+            <link type="designs" ref="story/BringInRecords#aczdm" pin="a6ee0517"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportCommit"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#commit:post"/>
         </element>

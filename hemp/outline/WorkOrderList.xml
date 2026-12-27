@@ -22,40 +22,40 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>product, planned, good and remaining quantity, due day, plant or line, and what keeps each from
                 going on; as a list, a board or a calendar</shows>
             <interaction>searched and narrowed; taken out as a file</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#WorkOrderList"/>
         </element>
         <element id="eezya" kind="link" label="Ready, Late, Blocked, Mine">
             <shows>ready are released ones with nothing short; blocked are those on hold or short</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
         </element>
         <element id="evgdf" kind="button" label="A card moved on the board">
             <response>the same checks and rights as on the work order; a card that may not move goes back and says
                 why</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#aheji"/>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac6c6"/>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#aheji" pin="0011757d"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac6c6" pin="0a064e9f"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt" pin="a1ae5b6a"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#moveCard:post"/>
         </element>
         <element id="egqjp" kind="form" label="Release, Hold, Cancel">
             <interaction>several marked</interaction>
             <response>each is done by itself and has its own result; releasing is for planners, holding and
                 cancelling for supervisors</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#aheji"/>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ac6c6"/>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#aheji" pin="0011757d"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac6c6" pin="0a064e9f"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt" pin="a1ae5b6a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkRelease"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkHold"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkCancel"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#bulkAction:post"/>
         </element>
         <element id="e685l" kind="link" label="New work order">
-            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey" pin="0916e038"/>
             <link type="target" ref="outline/NewWorkOrder"/>
         </element>
         <element id="embn8" kind="link" label="Disassembly">
-            <link type="designs" ref="mr-mantle:story/MakeProducts#ag5hn"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ag5hn" pin="dd7ce6a1"/>
             <link type="target" ref="outline/KitDisassembly"/>
         </element>
     </section>

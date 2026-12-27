@@ -21,41 +21,41 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/WarehouseParts.xml"/>
     <section id="sw1sb" title="Handheld">
         <element id="eacg5" kind="form" label="Facility">
-            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="designs" ref="story/StartTheDay#aqlva" pin="ea32e934"/>
         </element>
         <element id="e3h9u" kind="form" label="Scan anything">
             <shows>what it is, where it is and what may be done with it</shows>
             <interaction>any code scanned</interaction>
-            <link type="designs" ref="story/RunWarehouse#ahphk"/>
+            <link type="designs" ref="story/RunWarehouse#ahphk" pin="357ccf8f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Handheld/Home.xml#ScanAnything"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Handheld/Home.xml#scanned:post"/>
         </element>
         <element id="e2kvy" kind="link" label="Move it, Receive it, Pick it, Pack it">
             <response>the task opens with what was scanned filled in; only tasks the user may do are offered</response>
-            <link type="designs" ref="story/RunWarehouse#aj1uq"/>
+            <link type="designs" ref="story/RunWarehouse#aj1uq" pin="50dbb5d2"/>
         </element>
         <element id="eds6r" kind="link" label="Receive">
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk" pin="63051212"/>
             <link type="target" ref="outline/ReceiveGoods"/>
         </element>
         <element id="erv8m" kind="link" label="Move stock">
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
             <link type="target" ref="outline/MoveStock"/>
         </element>
         <element id="ek2mb" kind="link" label="Count stock">
-            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9" pin="163dbae2"/>
             <link type="target" ref="outline/CountEntry"/>
         </element>
         <element id="ex0pb" kind="link" label="Pick">
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2" pin="ef0593b3"/>
             <link type="target" ref="outline/PickStock"/>
         </element>
         <element id="ea7ds" kind="link" label="Pack">
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk" pin="d8f042da"/>
             <link type="target" ref="outline/PackShipment"/>
         </element>
         <element id="euw3j" kind="link" label="Pick faces">
-            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr" pin="517ec97d"/>
             <link type="target" ref="outline/PickFaceMoves"/>
         </element>
     </section>

@@ -21,36 +21,36 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="erk4n" kind="form" label="Choose the stock">
             <interaction>an asset, location, container or product scanned, or a location and a product
                 chosen</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#ScanSelect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#MoveSelect"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Move.xml#selectScan:post"/>
         </element>
         <element id="e1l2q" kind="table" label="Stock">
             <shows>what is there, how much of it is reserved and free, whose it is and when it expires</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#MoveContents"/>
         </element>
         <element id="e0o1a" kind="form" label="Move">
             <interaction>a quantity and the location</interaction>
             <response>reservations move with the stock; stock in quarantine only moves where it stays in quarantine;
                 for people who may move stock</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#MoveConfirm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Move.xml#moveStock:post"/>
         </element>
         <element id="et26y" kind="label" label="Staging for production">
             <shows>when opened from a work order, the order the stock is brought for</shows>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
         </element>
         <element id="eowzw" kind="form" label="To bin or container">
             <interaction>on a handheld, the stock scanned, then the bin or the container</interaction>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ali56" pin="ce867bab"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#HandheldMoveForm"/>
         </element>
         <element id="ebfzf" kind="table" label="Your recent moves">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#RecentMoves"/>
         </element>
     </section>

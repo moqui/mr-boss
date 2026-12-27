@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
                 used</shows>
             <interaction>a part added, changed or removed, or the spare parts of the equipment's model added at
                 once; by planners and supervisors</interaction>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp" pin="40058a73"/>
             <link type="target" ref="outline/ProductStock"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#PlannedParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#AddPartForm"/>
@@ -35,14 +35,14 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e08ot" kind="link" label="Issue and return">
             <response>for the assigned technician or a supervisor, if they may take stock</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp" pin="40058a73"/>
             <link type="target" ref="outline/MaterialWork"/>
         </element>
         <element id="e8kkv" kind="table" label="Parts used">
             <shows>each part issued and returned, and what was used in the end; its value only for those who may
                 read costs</shows>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp" pin="40058a73"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#PartsUsedTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#PartsUsed"/>
         </element>
@@ -52,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what is needed, a part or the service of a supplier, how much and by when</interaction>
             <response>Purchasing approves and orders it; nothing is ordered here. For planners and
                 supervisors</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ahjw3"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ahjw3" pin="c6095626"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27" pin="35fce254"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#RequestPurchaseForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#PurchaseRequestLines"/>
         </element>
@@ -62,8 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
                 who may read them</shows>
             <interaction>a line of an order that is there already linked, by a planner or supervisor who may also
                 change purchase orders</interaction>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#aww92"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#aww92" pin="9cdaa0a7"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#PurchaseOrderLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#LinkOrderLineForm"/>
@@ -71,8 +71,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="emhie" kind="form" label="Accept outside service">
             <interaction>how much of the service was done, and a file that shows it</interaction>
             <response>for the assigned technician or a supervisor, if they may also receive for Purchasing</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#aww92"/>
-            <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#aww92" pin="9cdaa0a7"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs" pin="86175a9e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#AcceptServiceForm"/>
         </element>
     </section>

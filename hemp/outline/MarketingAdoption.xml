@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the organization it belongs to, for one record at a time</interaction>
             <response>it gets the organization and nothing else: consent that nobody recorded stays unknown. One
                 that changed in the meantime is refused and says so</response>
-            <link type="designs" ref="story/PlanMarketing#acvtv"/>
+            <link type="designs" ref="story/PlanMarketing#acvtv" pin="641329a7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Adoption.xml#AdoptionRecords"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Settings/Adoption.xml#adopt:post"/>
         </element>

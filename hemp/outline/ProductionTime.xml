@@ -18,24 +18,24 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml"/>
     <section id="sjamt" title="Production time">
         <element id="ef6ui" kind="form" label="Stop my timer">
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe" pin="fae302a6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#StopTimerForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#stopTimer:post"/>
         </element>
         <element id="e4wxm" kind="table" label="Time entries">
             <shows>each person's hours at an operation; the pieces if they are paid by them; the labor cost for
                 those who may read it</shows>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe" pin="fae302a6"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#TimeList"/>
         </element>
         <element id="e08c7" kind="table" label="Weeks">
             <interaction>a week sent for approval, approved or reopened</interaction>
             <response>everyone sends only their own week, and someone else approves it; the labor cost of the order
                 comes from approved time if the settings say so; a week that is billed or paid stays approved</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy" pin="090d8658"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3" pin="2579ffd6"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn" pin="ff5dd6a1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#WeekList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#SubmitWeekForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#ApproveWeekForm"/>

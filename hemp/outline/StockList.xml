@@ -27,39 +27,39 @@ along with this software (see the LICENSE.md file). If not, see
                 owner; the unit cost only for those who may read financial figures</shows>
             <interaction>searched and narrowed; stock that is used up shown on request; taken out as a
                 file</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3gl0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3gl0" pin="96d4719a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#AssetList"/>
         </element>
         <element id="efjjv" kind="table" label="Stock by product, lot, location or owner">
             <shows>the same stock added up</shows>
             <response>a group opens the assets in it</response>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#GroupList"/>
         </element>
         <element id="eruwa" kind="link" label="Stock of a product">
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="target" ref="outline/ProductStock"/>
         </element>
         <element id="er95s" kind="form" label="Relocate">
             <interaction>several marked, one location chosen</interaction>
             <response>each is checked by itself, and one that cannot move is named; for people who may move
                 stock</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32" pin="d6e04090"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#RelocateAssets"/>
         </element>
         <element id="exzpp" kind="form" label="Request a count">
             <interaction>who counts, and whether the expected quantity is hidden from them</interaction>
             <response>it is listed as due until someone starts it; for people who may count</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2" pin="35509e78"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#RequestCount"/>
         </element>
         <element id="e7sje" kind="form" label="Change status">
             <interaction>stock held, put in quarantine or released, with a reason</interaction>
             <response>each has its own result; stock in quarantine is released only by its inspection; for people
                 who may adjust stock</response>
-            <link type="designs" ref="mr-mantle:story/KeepStock#aqeu3"/>
-            <link type="designs" ref="mr-mantle:story/KeepStock#a23um"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aqeu3" pin="e1a23d12"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a23um" pin="f5f41f6d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#ChangeStockStatus"/>
         </element>
     </section>

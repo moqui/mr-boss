@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>name, email, what kind of request it is, what it is about, and files</interaction>
             <response>the visitor gets its number and, if the project has an address for it, a mail they can answer;
                 only the people of the project see what was sent</response>
-            <link type="designs" ref="story/OpenByLink#aycmx"/>
+            <link type="designs" ref="story/OpenByLink#aycmx" pin="e4520c9f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/RequestIntake.xml#submit:post"/>
         </element>
     </section>

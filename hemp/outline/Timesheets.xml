@@ -25,8 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>several approved or returned at once</interaction>
             <response>the managers of the projects approve, the line manager, or anyone who may, as the organization
                 decided, and never the employee</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3" pin="2579ffd6"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Timesheets.xml#TimesheetList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Timesheets.xml#BulkApprove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Timesheets.xml#BulkReturn"/>
@@ -34,14 +34,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Timesheets.xml#timesheetDetail:get"/>
         </element>
         <element id="ek06q" kind="button" label="Remind">
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#asnpr"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#asnpr" pin="b49f324e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Timesheets.xml#BulkRemind"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Timesheets.xml#bulkAction:post"/>
         </element>
         <element id="e310m" kind="table" label="Entries by day, By project, Flags">
             <shows>what was done on each day, what looks odd, and who sent, returned or approved it</shows>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3" pin="2579ffd6"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#TimesheetEntries"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#TimesheetByProject"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#TimesheetFlags"/>
@@ -50,14 +50,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="epklg" kind="form" label="Approve, Return, Reopen">
             <interaction>what is to be changed, for a week that goes back</interaction>
             <response>an approved week is opened again only until something of it is invoiced or paid</response>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3" pin="2579ffd6"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn" pin="ff5dd6a1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#ReturnWeek"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#ReopenWeek"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#decide:post"/>
         </element>
         <element id="ezryf" kind="link" label="Print">
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
         </element>
     </section>
 </screen-outline>

@@ -20,23 +20,23 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e4feh" kind="button" label="Set up your vault key">
             <interaction>a passphrase of their own, after a recent sign-in with a second factor</interaction>
             <response>a recovery code is shown once, to be kept apart from the computer</response>
-            <link type="designs" ref="framework:story/Secrets#ar512"/>
+            <link type="designs" ref="framework:story/Secrets#ar512" pin="2d826c55"/>
         </element>
         <element id="ew4jx" kind="form" label="Change the passphrase, Use the recovery code, Make a new key">
             <shows>that a new key is only for who lost both the passphrase and the recovery code</shows>
             <response>after a new key, a shared vault stays closed until another member has compared the key and
                 gives access again</response>
-            <link type="designs" ref="framework:story/Secrets#ar512"/>
+            <link type="designs" ref="framework:story/Secrets#ar512" pin="2d826c55"/>
         </element>
         <element id="e4jwq" kind="label" label="Fingerprint, Keys you checked">
             <shows>the words others compare before they let the user into a vault, and the keys of others the user
                 has compared</shows>
-            <link type="designs" ref="framework:story/Secrets#a6h9s"/>
+            <link type="designs" ref="framework:story/Secrets#a6h9s" pin="e2fe6947"/>
         </element>
         <element id="ej58p" kind="table" label="Devices that remember your key">
             <interaction>a device taken off</interaction>
-            <link type="designs" ref="framework:story/Secrets#ar512"/>
-            <link type="designs" ref="framework:story/SignIn#anb06"/>
+            <link type="designs" ref="framework:story/Secrets#ar512" pin="2d826c55"/>
+            <link type="designs" ref="framework:story/SignIn#anb06" pin="f4ef6975"/>
         </element>
     </section>
 </screen-outline>

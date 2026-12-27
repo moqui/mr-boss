@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each supplier with its score and how it is made up: on time, quality, price and answers to
                 requests; too few receipts give no score</shows>
             <interaction>all suppliers or one evaluated for a period</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924" pin="19da8754"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#ScorecardFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#ScorecardList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#EvaluateSuppliers"/>
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each measure with its value and weight, every receipt that counted or was left out and why, and
                 earlier evaluations</shows>
             <interaction>evaluated again after records were put right</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924" pin="19da8754"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#ScoreMeasures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#EvidenceFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#ScoreEvidence"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ey9xx" kind="table" label="Risks">
             <interaction>how serious a risk is, what kind it is, what speaks for it and what is done about it; or a
                 risk ended</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#awffo"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#awffo" pin="6b7babbc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#SupplierRisk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#SupplierRisks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#EndRisk"/>
@@ -57,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ev4jg" kind="form" label="Evaluation basis, Measures">
             <interaction>how many days count, how many receipts are needed, which date a delivery is measured by,
                 and the weight and the target of each measure</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924" pin="19da8754"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#PolicyScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScorePolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScorePolicyHistory"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>below which score or from which risk on, new requests and orders get a warning, need a
                 review or are blocked</interaction>
             <response>until a rule is made, a bad score has no effect</response>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreActions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreAction"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#EndScoreAction"/>

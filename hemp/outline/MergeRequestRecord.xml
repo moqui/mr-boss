@@ -23,8 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s6phx" title="Merge request">
         <element id="eo800" kind="form" label="Overview">
             <shows>what it is about, its commits, work items and who reviews it, with the opinion of each</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6" pin="08e3c96f"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeRequestItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#LinkMergeRequestItem"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5y2j" kind="table" label="Changes">
             <shows>each file with what changed, in one column or two, and the comments at their line</shows>
             <interaction>a line commented on, an answer given, a thread resolved; a file marked as viewed</interaction>
-            <link type="designs" ref="framework:story/GitHosting#ai69z"/>
+            <link type="designs" ref="framework:story/GitHosting#ai69z" pin="94c7f5a6"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#changes:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#comment:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#resolveThread:post"/>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>approved, changes asked for, or only a comment</interaction>
             <response>only who may push approves, and nobody a change of their own; anyone who sees it may comment
                 or ask for changes; an approval is of the commit shown, and refused once there are newer ones</response>
-            <link type="designs" ref="framework:story/GitHosting#ai69z"/>
+            <link type="designs" ref="framework:story/GitHosting#ai69z" pin="94c7f5a6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#SubmitReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#submitReview:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#submitReview:post"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the checks, the approvals given of those needed, and what still stands in the way</shows>
             <response>by who may push to the repository, once every rule of the branch is met and nothing conflicts;
                 its work items are then completed if that was said</response>
-            <link type="designs" ref="framework:story/GitHosting#ae8yh"/>
+            <link type="designs" ref="framework:story/GitHosting#ae8yh" pin="3325e0b5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeBox"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeChecks"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#mergeMergeRequest:post"/>
@@ -74,8 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ek0i0" kind="form" label="Edit, Add reviewers, Mark ready, Close, Reopen">
             <response>by its author or who may push to the repository; a draft cannot be merged until it is marked
                 ready</response>
-            <link type="designs" ref="framework:story/GitHosting#ah6ro"/>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="framework:story/GitHosting#ah6ro" pin="2cf87d42"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#EditMergeRequest"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#AddReviewers"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#editMergeRequest:post"/>

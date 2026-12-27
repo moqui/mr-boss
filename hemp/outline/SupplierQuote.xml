@@ -22,12 +22,12 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eh7k7" kind="table" label="Supplier quotes">
             <shows>each quote with its supplier, the request it is for, its amount and until when it holds; those
                 that run out soon in a list of their own</shows>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx" pin="d2181c78"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Quotes.xml#QuoteList"/>
         </element>
         <element id="e0ch1" kind="form" label="New supplier quote">
             <interaction>a quote a supplier sent, for a request or unasked, with its file</interaction>
-            <link type="designs" ref="story/SourceSupplies#agz3o"/>
+            <link type="designs" ref="story/SourceSupplies#agz3o" pin="51802829"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Quotes.xml#NewSupplierQuote"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/Quotes.xml#createQuote:post"/>
         </element>
@@ -36,14 +36,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eltsu" kind="form" label="Record the answer, Edit quote">
             <interaction>the supplier's number, how long it holds, delivery, terms of payment and delivery, and how
                 it came</interaction>
-            <link type="designs" ref="story/SourceSupplies#agz3o"/>
+            <link type="designs" ref="story/SourceSupplies#agz3o" pin="51802829"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#QuoteHeaderForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#storeQuote:post"/>
         </element>
         <element id="e41d0" kind="table" label="Lines">
             <interaction>price, quantity and promised date of each line, the supplier's own number, and what the
                 freight costs</interaction>
-            <link type="designs" ref="story/SourceSupplies#agz3o"/>
+            <link type="designs" ref="story/SourceSupplies#agz3o" pin="51802829"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#QuoteLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#EditQuoteLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#AddQuoteLine"/>
@@ -53,14 +53,14 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="et3j7" kind="form" label="Publish price">
             <response>the quoted price becomes the supplier's price, from a quantity and until a date</response>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0" pin="884a5fcc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#PublishPrice"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#publishPrice:post"/>
         </element>
         <element id="e7e34" kind="table" label="Evidence, Amendments, Awards">
             <shows>what the supplier sent, each change with its reason, and what was ordered from the quote</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890" pin="a05a1c5b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#QuoteEvidence"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#QuoteTermHistoryList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteDetail.xml#QuoteAwardList"/>

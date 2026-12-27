@@ -19,13 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml"/>
     <section id="s55tc" title="Edit map">
         <element id="ez4qg" kind="form" label="Name and sharing">
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#MapIdentity"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#storeIdentity:post"/>
         </element>
         <element id="egtke" kind="table" label="Lanes">
             <interaction>a team or an app added, named, moved, or removed once it has no steps</interaction>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#Lanes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#AddLaneForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#EditLaneForm"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 added in a lane; or by the step's menu</interaction>
             <response>each change is a version of the map; where another person changed the map first, nothing is
                 saved and the map shows as it is stored</response>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#Steps"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#placeStep:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#linkStep:post"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what happens, the list the work waits in, its count, measure and report, the page that
                 describes the procedure, and what it leads to or that the flow ends there</interaction>
             <response>only lists, counts and reports the apps offer for this can be chosen</response>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#Steps"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#AddStepForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#EditStepForm"/>
@@ -58,21 +58,21 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e6pbp" kind="table" label="To fix">
             <shows>steps that name something that no longer exists; on the map they only explain</shows>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#ProblemList"/>
         </element>
         <element id="esiz1" kind="table" label="Versions">
             <shows>what each one changed</shows>
             <interaction>one restored</interaction>
             <response>it becomes the newest version</response>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#MapVersions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#VersionChanges"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#restoreVersion:post"/>
         </element>
         <element id="eztii" kind="button" label="Remove map">
             <response>it is gone with all its versions</response>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMapEditor.xml#deleteMap:post"/>
         </element>
     </section>

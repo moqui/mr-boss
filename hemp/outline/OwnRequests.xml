@@ -21,25 +21,25 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="st1am" title="Requests">
         <element id="evlug" kind="link" label="All open, Raised by me, Assigned to me, Watching, Closed">
             <shows>ready lists, each with its count</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw" pin="3d668a85"/>
         </element>
         <element id="e41hf" kind="form" label="New request">
             <interaction>what is asked for, its type and urgency, the customer, and by when an answer is wanted; or
                 kept as a draft</interaction>
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Requests/List.xml#NewRequest"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Requests/List.xml#createRequest:post"/>
         </element>
         <element id="e1hag" kind="form" label="Find">
             <interaction>by words, type, status, priority or when it was raised</interaction>
-            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw" pin="3d668a85"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Requests/List.xml#RequestFind"/>
         </element>
         <element id="eai2a" kind="table" label="Requests">
             <shows>each request with its type, status, customer, and who it is assigned to</shows>
-            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw" pin="3d668a85"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/RequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Requests/List.xml#Requests"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Requests/List.xml#requestDetail:get"/>

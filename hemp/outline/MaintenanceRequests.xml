@@ -25,8 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each problem with the equipment or room, who reported it and when, its priority, and the work
                 order it led to</shows>
             <interaction>narrowed by organization and state, such as not triaged</interaction>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw" pin="b3a55e07"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/RequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Requests/Find.xml#RequestList"/>
         </element>
@@ -35,23 +35,23 @@ along with this software (see the LICENSE.md file). If not, see
                 equipment if the report names none; or the request added to work that is planned already</interaction>
             <response>who reported it sees how the work stands. This is decided once: afterwards the request is
                 neither rejected nor added to other work</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw" pin="b3a55e07"/>
         </element>
         <element id="e7hyv" kind="form" label="Reject, Assign">
             <interaction>a reason and a note to who reported it; or someone who is to deal with it</interaction>
             <response>a rejected request is kept with its reason</response>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw" pin="b3a55e07"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa" pin="b5ba2926"/>
         </element>
         <element id="eqz3l" kind="table" label="Maintenance records with no work order">
             <shows>maintenance that production asked for, or that was recorded before, and nobody has taken up
                 yet</shows>
             <interaction>a work order made from one</interaction>
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw" pin="b3a55e07"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Requests/Find.xml#UnmanagedMaintenance"/>
         </element>
         <element id="evv89" kind="link" label="Report a problem">
-            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk" pin="93a3266f"/>
             <link type="target" ref="outline/ReportProblem"/>
         </element>
     </section>

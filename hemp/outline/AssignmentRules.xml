@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="esktl" kind="table" label="Rules by queue">
             <shows>the rules of each queue in their order, with what the last case it was tried on came to</shows>
             <response>the first rule whose conditions hold is used</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#agtls"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agtls" pin="c923e6b1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#AssignmentRuleList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#NewRuleForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#endRule:post"/>
@@ -30,12 +30,12 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>how cases are given out, to which team or which of its members, only in their working hours
                 or always, how many each may have, and who gets them if nobody can</interaction>
             <response>a rule in use is not changed but followed by a new one from a date</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#agtls"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agtls" pin="c923e6b1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#RuleEditForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#saveRule:post"/>
         </element>
         <element id="ex6s5" kind="table" label="Conditions">
-            <link type="designs" ref="mr-mantle:story/SetUpService#agtls"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agtls" pin="c923e6b1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#ConditionList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#AddConditionForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#saveCondition:post"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ekgu0" kind="form" label="Preview: who would a case go to now?">
             <shows>which rule holds, who would get the case, and why not the others</shows>
             <interaction>a queue, kind, priority, channel and customer</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpService#agtls"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agtls" pin="c923e6b1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#AssignmentPreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#PreviewRules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AssignmentRules.xml#PreviewAgents"/>

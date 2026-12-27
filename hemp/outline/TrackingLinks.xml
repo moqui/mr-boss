@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sr2ca" title="Tracking links">
         <element id="elg1g" kind="table" label="Links">
             <shows>each link with its campaign, where it leads and whether it is in use</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr" pin="92c99d30"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/TrackingLinks.xml#LinkFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/TrackingLinks.xml#LinkList"/>
         </element>
@@ -31,16 +31,16 @@ along with this software (see the LICENSE.md file). If not, see
                 leads after that</interaction>
             <response>only for a campaign that is open; after its end the link leads to the other address, or to a
                 page that says it is not available</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr" pin="92c99d30"/>
         </element>
         <element id="e5zte" kind="label" label="Share">
             <shows>the address and a QR code to download</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr" pin="92c99d30"/>
         </element>
         <element id="e5plj" kind="label" label="Observations">
             <shows>for who reads the reports or writes campaigns: clicks, visits and visitors of the last 30 days,
                 with those of programs counted apart; no person is named</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq" pin="053c7572"/>
         </element>
     </section>
 </screen-outline>

@@ -22,13 +22,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sc6ot" title="Apps of the suite">
         <element id="ewdjv" kind="link" label="Workspace">
             <shows>the apps everybody uses, first</shows>
-            <link type="designs" ref="webroot:story/FindTheWay#azozg"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="webroot:story/FindTheWay#azozg" pin="bdcfdbdf"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="webroot:outline/ApplicationList"/>
         </element>
         <element id="eoaca" kind="link" label="Customer-facing, Supply &amp; Operations, Finance, People &amp; Projects, Management">
             <shows>the apps of each role in its group; only those the user may open</shows>
-            <link type="designs" ref="webroot:story/FindTheWay#azozg"/>
+            <link type="designs" ref="webroot:story/FindTheWay#azozg" pin="bdcfdbdf"/>
         </element>
     </section>
 </screen-outline>

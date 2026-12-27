@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>days or amount changed, or a rate ended</interaction>
             <response>what an employee is paid is seen and changed only by payroll; an amount changed here also
                 counts for time not invoiced yet; labor costing rates are only read here</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc" pin="cbfd185c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#RateList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#EditRate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#saveRate:post"/>
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>what a rate is for is not changed later: it is ended and another one made; one shared by all
                 organizations only by the administrator; the pay rate of somebody with several employers names the one
                 it is of</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
-            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc" pin="cbfd185c"/>
+            <link type="designs" ref="story/SetUpApp#a00e1" pin="4951e756"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#NewRate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#saveRate:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#people:get"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eynpb" kind="form" label="Which rate">
             <shows>the rates that apply then, and why these</shows>
             <interaction>a person, a project or work item, the kind of work and a day</interaction>
-            <link type="designs" ref="story/FollowProjects#ay1gr"/>
+            <link type="designs" ref="story/FollowProjects#ay1gr" pin="5187e7f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#WhichRate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#whichRate:get"/>
         </element>

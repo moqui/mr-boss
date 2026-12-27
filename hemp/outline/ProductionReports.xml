@@ -30,15 +30,15 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s4wte" title="Manufacturing reports">
         <element id="et1or" kind="table" label="Reports">
             <shows>each report with what it is for and which dates it goes by</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/ReportIndex.xml#ReportIndex"/>
         </element>
         <element id="e51pf" kind="table" label="Work order status">
             <shows>target, good and remaining of each order, how late it is and what blocks it</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/WorkOrderStatusReport.xml#StatusFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/WorkOrderStatusReport.xml#StatusTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/WorkOrderStatusReport.xml#StatusRows"/>
@@ -47,10 +47,10 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etyoq" kind="table" label="Materials">
             <shows>what each order took from stock and brought to it, with the lots, also those that went into what
                 was made</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/MaterialReport.xml#MaterialFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/MaterialReport.xml#MaterialTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/MaterialReport.xml#LineRows"/>
@@ -58,10 +58,10 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ewcm9" kind="table" label="BOM variance">
             <shows>material planned beside material used, the share of good output, and standard hours beside
                 recorded ones</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#aglrm"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#aglrm" pin="6d21b9e1"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/BillOfMaterialsVarianceReport.xml#VarianceFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/BillOfMaterialsVarianceReport.xml#VarianceTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/BillOfMaterialsVarianceReport.xml#VarianceMoneyTotals"/>
@@ -71,10 +71,10 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ejg8v" kind="table" label="Loss">
             <shows>scrap, loss and rework by product and reason, and week by week</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#aglrm"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#aglrm" pin="6d21b9e1"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/LossReport.xml#LossFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/LossReport.xml#LossTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/LossReport.xml#LossRows"/>
@@ -85,27 +85,27 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e9suw" kind="table" label="Operation performance">
             <shows>for each work center how much of its time it ran, how fast and how much of the output was good,
                 and its stops by reason</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/OperationPerformanceReport.xml#PerformanceFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/OperationPerformanceReport.xml#CenterRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/OperationPerformanceReport.xml#DowntimeRows"/>
         </element>
         <element id="e9v0h" kind="table" label="Quality">
             <shows>inspections by template and product, how many failed, and how long a decision took</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/QualityReport.xml#QualityFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/QualityReport.xml#QualityTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/QualityReport.xml#QualityRows"/>
         </element>
         <element id="ejnzr" kind="table" label="Planning">
             <shows>what the current supply plans suggest, what became of it, and how old they are</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#a31a4"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#a31a4" pin="a9f6292c"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/PlanningReport.xml#PlanningFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/PlanningReport.xml#PlanRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/PlanningReport.xml#PlanningTotals"/>
@@ -114,10 +114,10 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e7c3j" kind="table" label="Production cost">
             <shows>orders completed in a time or open now, with material, labor, machine and outside cost, what was
                 posted and what differs from the estimate</shows>
-            <link type="designs" ref="story/ReadReports#a1vin"/>
-            <link type="designs" ref="story/ReadReports#aglrm"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
-            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
+            <link type="designs" ref="story/ReadReports#aglrm" pin="6d21b9e1"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
+            <link type="designs" ref="story/ReadReports#al13a" pin="04ec3894"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/ProductionCostReport.xml#CostFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/ProductionCostReport.xml#CostQuantityTotals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Reports/ProductionCostReport.xml#CostMoneyTotals"/>

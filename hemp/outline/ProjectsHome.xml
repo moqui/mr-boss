@@ -24,35 +24,35 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>for managers also timesheets and allocations to decide, projects at risk and milestones; what is
                 not billed yet only for those who manage money</shows>
             <response>each number opens its list</response>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
         </element>
         <element id="egioe" kind="button" label="Stop, Start">
             <shows>the timer that runs, with its task and for how long</shows>
-            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf" pin="6d092aa9"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe" pin="fae302a6"/>
             <link type="target" ref="outline/MyTime"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#startTimer:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#stopTimer:post"/>
         </element>
         <element id="etqri" kind="table" label="My work items, Reviews waiting on me">
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6" pin="e51fbaa4"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#MyWorkItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ReviewsWaitingList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#workItemDetail:get"/>
         </element>
         <element id="e88jr" kind="table" label="Approvals">
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3" pin="2579ffd6"/>
             <link type="target" ref="outline/Timesheets"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#HomeApprovals"/>
         </element>
         <element id="eeve7" kind="table" label="My projects">
             <shows>each with its health and how far it is; hours of the last four weeks, unbilled work by client,
                 and what changed lately</shows>
-            <link type="designs" ref="story/FollowProjects#ayp8w"/>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/FollowProjects#ayp8w" pin="4b8ee234"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
             <link type="target" ref="outline/ProjectRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#MyProjects"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#HomeHoursByProject"/>
@@ -63,8 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e4mwk" kind="link" label="Get started with Projects">
             <shows>for someone on no project yet: a project created, work items imported or a repository connected;
                 who may not create one asks a project manager</shows>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="target" ref="outline/NewProject"/>
         </element>
     </section>
@@ -72,14 +72,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eg6zj" kind="table" label="Waiting for your approval, Your projects, Your open requests">
             <shows>what the customer is asked to approve, how each project stands, their requests and the last
                 answers to them</shows>
-            <link type="designs" ref="story/FollowProjects#aed3j"/>
+            <link type="designs" ref="story/FollowProjects#aed3j" pin="a34d23c5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientApprovalList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientProjects"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientRequestList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientReplyList"/>
         </element>
         <element id="ehbiu" kind="table" label="Milestones, Invoices due">
-            <link type="designs" ref="story/FollowProjects#aed3j"/>
+            <link type="designs" ref="story/FollowProjects#aed3j" pin="a34d23c5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientMilestoneList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientInvoiceList"/>
         </element>

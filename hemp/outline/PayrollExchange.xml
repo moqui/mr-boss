@@ -21,21 +21,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eeznh" kind="form" label="Exchange">
             <interaction>which of the three, the group and period or the day People's own pay starts, the file, and
                 the totals the sender signed off</interaction>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2"/>
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2" pin="9060dee9"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#ExchangeScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#RecentExchanges"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#previewBatch:post"/>
         </element>
         <element id="e87x8" kind="table" label="Rows">
             <shows>each row with what becomes of it, or why it does not go</shows>
-            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#a825n" pin="ff069628"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#ExchangeRows"/>
         </element>
         <element id="ezduz" kind="form" label="Reconcile">
             <shows>where the totals differ from those signed off</shows>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2"/>
-            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2" pin="9060dee9"/>
+            <link type="designs" ref="story/BringInRecords#a825n" pin="ff069628"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Reconcile"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Differences"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#LiveReasons"/>
@@ -47,9 +47,9 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only when nothing differs. The results of a provider become a pay run, if the group is live
                 and the run of the period is not approved yet; it is approved and finalized like any other; earlier pay
                 records are kept as they were</response>
-            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2"/>
-            <link type="designs" ref="story/BringInRecords#aczdm"/>
-            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2" pin="9060dee9"/>
+            <link type="designs" ref="story/BringInRecords#aczdm" pin="a6ee0517"/>
+            <link type="designs" ref="story/BringInRecords#awzi6" pin="51719a96"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Commit"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#executeBatch:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#exchangeFile:get"/>

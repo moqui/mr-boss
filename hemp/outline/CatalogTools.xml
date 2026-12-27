@@ -22,31 +22,31 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Products/ProductImport.xml"/>
     <section id="sliy9" title="Products: catalog tools">
         <element id="empxq" kind="link" label="Catalog checks">
-            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+            <link type="designs" ref="story/KeepCatalog#ai0yb" pin="82795d44"/>
             <link type="target" ref="outline/CatalogChecks"/>
         </element>
         <element id="eulwb" kind="link" label="Documents">
-            <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x" pin="18e83795"/>
             <link type="target" ref="outline/CatalogDocuments"/>
         </element>
         <element id="ewenc" kind="link" label="Translations">
-            <link type="designs" ref="story/KeepCatalog#a5c77"/>
+            <link type="designs" ref="story/KeepCatalog#a5c77" pin="e52a0fca"/>
             <link type="target" ref="outline/Translations"/>
         </element>
         <element id="eh2hp" kind="link" label="Units, Packaging">
-            <link type="designs" ref="story/KeepCatalog#al4o2"/>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#acdum"/>
+            <link type="designs" ref="story/KeepCatalog#al4o2" pin="37d36946"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#acdum" pin="fe37c823"/>
             <link type="target" ref="outline/UnitsAndPacks"/>
         </element>
         <element id="ehcez" kind="link" label="Labels">
-            <link type="designs" ref="story/KeepCatalog#aegi9"/>
+            <link type="designs" ref="story/KeepCatalog#aegi9" pin="7d3b1fb5"/>
             <link type="target" ref="outline/ProductLabels"/>
         </element>
         <element id="e0ke6" kind="link" label="Import catalog">
             <shows>here a file can hold products, their numbers, categories and features, sales prices, supplier
                 prices or reorder levels</shows>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aed4s"/>
-            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aed4s" pin="2d2c5bfb"/>
+            <link type="designs" ref="story/BringInRecords#abxhe" pin="7ee93c2d"/>
             <link type="target" ref="outline/ImportData"/>
         </element>
     </section>

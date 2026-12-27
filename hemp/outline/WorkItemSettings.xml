@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ey4kt" kind="table" label="Work item types">
             <interaction>which are offered and in which order, the text the description of a new one starts with, and
                 kinds of the organization's own</interaction>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#NewType"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeIcon"/>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>how many projects use each flow; the flow chosen as a drawing, its states with an arrow for each move, and as
                 a list</shows>
             <interaction>the flows projects choose among, from which state an item may go to which and who may move it, which facts it must have or keeps as they are in a state and for whom that does not hold, where a new item starts, and the name and color of each state</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#FlowList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#FlowDrawing"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Workflows.xml#linkMove:post"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="efb5v" kind="table" label="Labels">
             <interaction>a label created, renamed, deleted or merged into another</interaction>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#LabelList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#NewLabel"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#EditLabel"/>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eb12l" kind="table" label="Project templates">
             <shows>each with its work items, members and how many projects were made from it</shows>
             <interaction>a blank one, or a copy of a project</interaction>
-            <link type="designs" ref="story/FollowProjects#a23ou"/>
+            <link type="designs" ref="story/FollowProjects#a23ou" pin="c87a27ad"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Templates.xml#TemplateList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Templates.xml#NewTemplate"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Templates.xml#createTemplate:post"/>

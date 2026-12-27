@@ -22,14 +22,14 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sv7lq" title="Purchasing: settings">
         <element id="e8vjo" kind="table" label="Settings">
             <shows>each area with what it sets and what is in effect</shows>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#SettingsLinks"/>
         </element>
         <element id="e4k2p" kind="form" label="Buying defaults">
             <shows>each value in effect and where it comes from</shows>
             <interaction>the currency, price list, facility, buyer and terms a new order starts with</interaction>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#PolicyScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#BuyingDefaults"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#DefaultsTrace"/>
@@ -39,21 +39,21 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>how many days suppliers have to answer, when they are reminded, whether new suppliers need
                 an approval and what happens with an order to one that has none, whether every order needs an approval,
                 and whether buyers may approve their own</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a0q0m"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi" pin="6db61f95"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a0q0m" pin="9162df44"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#PurchaseControls"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#ControlsTrace"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#PolicyHistory"/>
         </element>
         <element id="eewum" kind="table" label="Policies of other areas">
             <shows>settings of stock and accounting that purchasing depends on, to read, with who keeps them</shows>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#PolicyDependencies"/>
         </element>
         <element id="e9q9p" kind="table" label="Request purposes, Supplier categories">
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2" pin="41e13601"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#RequestPurposes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#NewPurpose"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#EditPurpose"/>

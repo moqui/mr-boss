@@ -20,28 +20,28 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sh7kr" title="Approval rules">
         <element id="edqbx" kind="table" label="Rules">
             <shows>each rule with who approves, and since when it holds</shows>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td" pin="cf778652"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi" pin="6db61f95"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#RulesFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#ApprovalRules"/>
         </element>
         <element id="edytu" kind="form" label="New rule">
             <interaction>for quotes or orders: above a discount, above an amount, below a margin over cost, or with
                 a line that is free; who approves, and from when</interaction>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td" pin="cf778652"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi" pin="6db61f95"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#NewRule"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#storeRule:post"/>
         </element>
         <element id="ey1ft" kind="form" label="Edit, End rule">
             <response>the change is a new version from its day on; what was decided before stays as it was</response>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td" pin="cf778652"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#EditRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#EndRule"/>
         </element>
         <element id="epkza" kind="table" label="Approval of a quote">
             <shows>for one quote, each rule it meets, by what, and who may approve</shows>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td" pin="cf778652"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#ApprovalPreview"/>
         </element>
     </section>

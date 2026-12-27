@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each with its campaign, what starts it, its state and how many people are in it</shows>
             <interaction>a new one: started by a confirmed subscription, a new match of a segment, an order, a cart
                 left behind, a form answered, a registration, a visit to an event, or by hand</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg" pin="46dc7877"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/Automations.xml#AutomationList"/>
         </element>
     </section>
@@ -33,14 +33,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>who comes in, whether once or again after a time, and the segment that ends it for a
                 person</interaction>
             <response>as with a change of the steps, it waits for a new approval</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg" pin="46dc7877"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#EditRule"/>
         </element>
         <element id="eg9uf" kind="table" label="Steps">
             <interaction>a message, a wait or a condition, added, moved or taken out</interaction>
             <response>a change ends the approval and stops the automation for everybody in it until it is approved
                 and activated again; those already in it then go on with the steps they came in with</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg" pin="46dc7877"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#AddStep"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#AutomationSteps"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#ChangeStep"/>
@@ -50,8 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>for no one in particular, or as one person, which only those may who read
                 audiences</interaction>
             <response>nothing is sent or kept</response>
-            <link type="designs" ref="story/PlanMarketing#ako2s"/>
-            <link type="designs" ref="story/PlanMarketing#aa1s8"/>
+            <link type="designs" ref="story/PlanMarketing#ako2s" pin="af97c9db"/>
+            <link type="designs" ref="story/PlanMarketing#aa1s8" pin="fba4cc57"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#SimulateAutomation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#AutomationSimulation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#AutomationFindings"/>
@@ -60,30 +60,30 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="sr4wr" title="Approve and run">
         <element id="eb26r" kind="form" label="Request approval">
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a06nd"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a06nd" pin="1fa3348c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#RequestAutomationApproval"/>
         </element>
         <element id="euhp4" kind="form" label="Decide">
             <interaction>approved, or refused with a reason</interaction>
             <response>always by someone else than the author, in a one-person team too</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc" pin="ba7c4289"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a" pin="d670e3c4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#AutomationDecision"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#AutomationDecisions"/>
         </element>
         <element id="enwk8" kind="form" label="Activate, Resume">
             <response>by someone who may release messages and neither wrote nor approved it; it then runs with what
                 this person may do, and pauses if they lose that</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg" pin="46dc7877"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#ActivateAutomation"/>
         </element>
         <element id="ejblt" kind="form" label="Pause, End">
             <interaction>the reason</interaction>
             <response>by who may release messages; the author may end one that never ran. Once ended, it stops for
                 everybody in it and cannot be started again</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aja0f"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aja0f" pin="eb2a4fcc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#PauseAutomation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#EndAutomation"/>
         </element>

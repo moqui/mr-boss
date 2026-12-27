@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>how much is overdue and since when, disputes, the last contact, the next action with who does it,
                 and the promise</shows>
             <interaction>found by customer, collector, how long overdue, dispute or promise</interaction>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf" pin="0669af96"/>
             <link type="target" ref="outline/CustomerRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Collections.xml#CollectionWork"/>
         </element>
@@ -31,15 +31,15 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>how the customer was reached and what came of it, an invoice they dispute, and the next
                 action</interaction>
             <response>the next action is among the tasks of who is to do it</response>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aweso"/>
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aykx8"/>
-            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aweso" pin="36a90cdd"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aykx8" pin="19f4e46d"/>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj" pin="924662c4"/>
         </element>
         <element id="e5vgf" kind="form" label="Promise to pay">
-            <link type="designs" ref="mr-mantle:story/CollectPayments#ak2qu"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ak2qu" pin="16319451"/>
         </element>
         <element id="egimt" kind="link" label="Reminder runs">
-            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1" pin="87449458"/>
             <link type="target" ref="outline/PaymentReminders"/>
         </element>
     </section>

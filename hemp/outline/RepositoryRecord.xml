@@ -26,23 +26,23 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eica8" kind="table" label="Files">
             <shows>folders and files of a branch or tag, a file with its last change, its text shown or to be
                 downloaded</shows>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#RefPicker"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#TreeList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#raw:get"/>
         </element>
         <element id="etz8l" kind="table" label="Commits">
             <shows>each with its author, the work items it names and its checks</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6" pin="08e3c96f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Commits.xml#CommitsRefPicker"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Commits.xml#CommitList"/>
         </element>
         <element id="e02da" kind="table" label="Commit">
             <shows>what it changed in each file, and the result of its checks</shows>
             <interaction>linked to a work item, if its message did not name one</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6" pin="08e3c96f"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#CommitFiles"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#CommitWorkItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#LinkItem"/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="em803" kind="table" label="Branches">
             <interaction>a branch created, compared, or deleted by the project's leads; never the main one</interaction>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#BranchList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#NewBranch"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#createBranch:post"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eze6j" kind="table" label="Tags">
             <shows>each tag with the release or milestone it belongs to</shows>
             <response>a tag named like a release belongs to it by itself</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp" pin="0fac48d0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#TagList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#NewTag"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#LinkTag"/>
@@ -74,8 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e2up8" kind="table" label="Activity">
             <shows>who pushed what and when, and whether the rules that follow a push worked</shows>
             <interaction>rules that failed run again, by its maintainers</interaction>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
-            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk" pin="476c7e05"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Activity.xml#PushLog"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Activity.xml#runAgain:post"/>
         </element>

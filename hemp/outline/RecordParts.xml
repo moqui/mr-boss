@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                 mail to people of the record who are outside is written in Comms</interaction>
             <response>a message or note is on the timeline, and who was mentioned or follows the record hears of it;
                 who may not see the record is not shown it. A confidential case takes only notes</response>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="basic-comms:outline/Compose"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#sendMessage:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#logNote:post"/>
@@ -66,8 +66,8 @@ along with this software (see the LICENSE.md file). If not, see
                 record</interaction>
             <response>a note that was changed says so; a comment that is gone, or that the reader may not see, is not available,
                 in the same words</response>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#timeline:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#reply:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#react:post"/>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>Discuss</interaction>
             <response>the chat room of the record opens, and is made at the first use; what is said there is on the
                 timeline too</response>
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="basic-comms:outline/ChatRoom"/>
         </element>
     </section>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>Follow or Unfollow, what of it to be told of, or others added who may open the record</interaction>
             <response>followers hear of new messages, notes and activities, and of changes if they asked for
                 it</response>
-            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw" pin="3d668a85"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#follow:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#unfollow:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#addFollowers:post"/>
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>one planned; by who planned it or is to do it, changed, cancelled or marked as done with
                 what came of it, and the next one planned with that</interaction>
             <response>it is among the tasks of who is to do it; what came of it is a note on the record</response>
-            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj" pin="924662c4"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#scheduleActivity:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#updateActivity:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#markDone:post"/>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>files dropped or chosen, with a type and a description; or copied from Files; one or all of
                 them downloaded; one removed by who added it or who may change the record</interaction>
             <response>what is removed is in the trash</response>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#upload:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#addFromFiles:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#remove:post"/>
@@ -128,8 +128,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e8del" kind="table" label="Versions">
             <shows>the versions of a file, with who made them and what changed</shows>
             <interaction>a new version uploaded, or an earlier one restored as the newest</interaction>
-            <link type="designs" ref="story/WorkOnRecord#a252s"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#versions:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#uploadVersion:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#restoreVersion:post"/>

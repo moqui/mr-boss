@@ -23,8 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="slu1x" title="Access">
         <element id="e1jz7" kind="table" label="Groups, New group">
             <shows>the roles that come with the apps, and groups made here</shows>
-            <link type="designs" ref="tools:story/AdministerAccess#alzyw"/>
-            <link type="designs" ref="tools:story/AdministerAccess#aasn8"/>
+            <link type="designs" ref="tools:story/AdministerAccess#alzyw" pin="b34f8120"/>
+            <link type="designs" ref="tools:story/AdministerAccess#aasn8" pin="a75de0e8"/>
             <link type="target" ref="tools:outline/AccessGroups"/>
         </element>
         <element id="eiltk" kind="form" label="Capabilities, Grant">
@@ -32,10 +32,10 @@ along with this software (see the LICENSE.md file). If not, see
                 group of administrators is changed only by its members. Nobody adds a right to a group they are in
                 themselves; the administrator of the whole instance may, and that is marked in the record. The change
                 holds for all members, also those of organizations the user does not administer</response>
-            <link type="designs" ref="tools:story/AdministerAccess#asdio"/>
-            <link type="designs" ref="tools:story/AdministerAccess#az70g"/>
-            <link type="designs" ref="tools:story/AdministerAccess#agoau"/>
-            <link type="designs" ref="story/SetUpApp#a6uwj"/>
+            <link type="designs" ref="tools:story/AdministerAccess#asdio" pin="2975626e"/>
+            <link type="designs" ref="tools:story/AdministerAccess#az70g" pin="e9054a73"/>
+            <link type="designs" ref="tools:story/AdministerAccess#agoau" pin="2a80d0df"/>
+            <link type="designs" ref="story/SetUpApp#a6uwj" pin="02a81032"/>
             <link type="target" ref="tools:outline/Capabilities"/>
         </element>
         <element id="ebcm9" kind="table" label="Members">
@@ -44,8 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a group of administrators is changed only by its members, and nobody adds themselves to one
                 with sensitive rights; one who also works for an organization the user does not administer is changed by an
                 administrator of all of them; refused if afterwards nobody could administer the instance any more</response>
-            <link type="designs" ref="tools:story/AdministerAccess#ahdin"/>
-            <link type="designs" ref="story/SetUpApp#a6uwj"/>
+            <link type="designs" ref="tools:story/AdministerAccess#ahdin" pin="9d912654"/>
+            <link type="designs" ref="story/SetUpApp#a6uwj" pin="02a81032"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#GroupMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#AddMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#EndMember"/>
@@ -53,13 +53,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Access/GroupDetail.xml#endMember:post"/>
         </element>
         <element id="ezrue" kind="link" label="Row rules">
-            <link type="designs" ref="tools:story/AdministerAccess#a8r0g"/>
+            <link type="designs" ref="tools:story/AdministerAccess#a8r0g" pin="94200e06"/>
             <link type="target" ref="tools:outline/Capabilities"/>
         </element>
         <element id="evnak" kind="link" label="Access review">
             <shows>what the chosen groups could do on a day and who was in them, for paper or a file; members of
                 other organizations are counted, not named</shows>
-            <link type="designs" ref="tools:story/AdministerAccess#aush1"/>
+            <link type="designs" ref="tools:story/AdministerAccess#aush1" pin="1580f9f9"/>
             <link type="target" ref="tools:outline/AccessEvidence"/>
         </element>
     </section>

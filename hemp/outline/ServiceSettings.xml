@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sjb0q" title="Settings">
         <element id="emisx" kind="table" label="Work routing">
             <shows>each area with what is set up and what is missing</shows>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#SettingLinks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#SettingsOrganization"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#chooseOrganization:get"/>
@@ -35,15 +35,15 @@ along with this software (see the LICENSE.md file). If not, see
                 long a case can be reopened, after how many days it closes, whether a resolution is needed, and whether
                 customers cancel an order that was not shipped at once</interaction>
             <response>until this is set, no request of the organization is a case</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#ad0ca"/>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ad0ca" pin="57aab21d"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#ServicePolicy"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveDefaults:post"/>
         </element>
         <element id="eq9kn" kind="form" label="Feedback delivery, Stop asking">
             <interaction>the form, for which queues and kinds of case, how long after the solution, how often to
                 remind, and from which score down who follows up by when</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpService#a3l1p"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a3l1p" pin="20edb0b2"/>
             <link type="target" ref="outline/SurveyForms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#FeedbackDeliveryPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#EndFeedbackPolicyForm"/>
@@ -55,8 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the addresses at which customers find the organization's support pages</shows>
             <interaction>which queues and kinds of case they are offered there, and from which spaces they get
                 help</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="mr-mantle:story/SetUpService#ar82d"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ar82d" pin="f629e710"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#SupportMount"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveSupportMount:post"/>
         </element>

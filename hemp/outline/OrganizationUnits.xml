@@ -20,8 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s30yt" title="Departments and teams">
         <element id="ej27t" kind="table" label="Organization">
             <shows>each unit with its lead, how many people it has and since when it is there</shows>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa" pin="80d475b7"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#FindUnits"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#OrganizationTree"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgStructure.xml#unitChildren:get"/>
@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ehibf" kind="form" label="New unit">
             <interaction>a department or a team, what it belongs to, its lead and its first day</interaction>
             <response>only human resources change units</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa" pin="80d475b7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#NewUnit"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgStructure.xml#storeUnit:post"/>
         </element>
@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a new name, place or lead from a day on, or the last day of the unit</interaction>
             <response>what held before is kept; a department is closed only once no unit and no position belongs to
                 it, and its people move to the one chosen</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa" pin="80d475b7"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#EditUnit"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#CloseUnit"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#UnitParents"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>employees and contractors added to a team, or taken out from a day on</interaction>
             <response>this changes no employment; who is in a department follows from the hire or the
                 transfer</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa" pin="80d475b7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#TeamMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#AddMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#EndMember"/>
@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s42qh" title="Reporting lines">
         <element id="ektay" kind="table" label="Org chart">
             <shows>first those at the top and those without a manager, then the reports of each person</shows>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa" pin="80d475b7"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgChart.xml#FindChart"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgChart.xml#ReportingTree"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgChart.xml#reportChildren:get"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ewufu" kind="form" label="Change manager">
             <interaction>the new manager, or none, from which day and why</interaction>
             <response>for human resources; it holds from that day, and the earlier line is kept</response>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48" pin="7842144b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgChart.xml#ChangeManager"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgChart.xml#changeManager:post"/>
         </element>

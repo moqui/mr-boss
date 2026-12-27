@@ -23,12 +23,12 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what a person wrote, assigned or asked, apart from what records and jobs report by themselves,
                 each with how many are unread</shows>
             <interaction>narrowed to one reason or one app</interaction>
-            <link type="designs" ref="framework:story/Notify#aoepi"/>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="framework:story/Notify#aoepi" pin="4c034678"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
         </element>
         <element id="ezvhe" kind="form" label="Find">
             <interaction>by reason, app, read or unread, when it came, and text</interaction>
-            <link type="designs" ref="framework:story/Notify#aoepi"/>
+            <link type="designs" ref="framework:story/Notify#aoepi" pin="4c034678"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#NotificationFind"/>
         </element>
     </section>
@@ -39,9 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
                 several</interaction>
             <response>each one is decided on its own, by the rules of its record; one opened stays until it is
                 decided</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="designs" ref="framework:story/Notify#a3t7f"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
+            <link type="designs" ref="framework:story/Notify#a3t7f" pin="7406dcf2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#ApprovalList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#ApproveSelectedForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#approve:post"/>
@@ -51,8 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="efvv0" kind="form" label="Refuse">
             <interaction>the reason, where one is needed</interaction>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="designs" ref="framework:story/Notify#a3t7f"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
+            <link type="designs" ref="framework:story/Notify#a3t7f" pin="7406dcf2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#RefuseForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#refuse:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#RefuseForm"/>
@@ -64,8 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eefp7" kind="table" label="Notifications">
             <shows>each notification with its reason, app and sender, and when it came</shows>
             <response>opening one marks it as read and opens what it is about</response>
-            <link type="designs" ref="framework:story/Notify#aoepi"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1"/>
+            <link type="designs" ref="framework:story/Notify#aoepi" pin="4c034678"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1" pin="58876b17"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#NotificationList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#openRead:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#openNotification:post"/>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#openNotification:post"/>
         </element>
         <element id="egidx" kind="button" label="Mark read, Mark all read">
-            <link type="designs" ref="framework:story/Notify#aoepi"/>
+            <link type="designs" ref="framework:story/Notify#aoepi" pin="4c034678"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#MarkSelectedReadForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#markRead:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#markAllRead:post"/>
@@ -82,11 +82,11 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e9076" kind="button" label="Snooze">
             <interaction>for a reminder, in the panel: 10 minutes, an hour or tomorrow</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk" pin="b029ea3b"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#snooze:post"/>
         </element>
         <element id="eahs5" kind="link" label="Notification settings">
-            <link type="designs" ref="framework:story/Notify#a92f3"/>
+            <link type="designs" ref="framework:story/Notify#a92f3" pin="c573dd66"/>
             <link type="target" ref="outline/NotificationSettings"/>
         </element>
     </section>

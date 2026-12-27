@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sux9n" title="Lead sources">
         <element id="eki7x" kind="table" label="Sources">
             <shows>each source, whether the organization offers it, and which others do</shows>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g" pin="39c1448d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#SourcesFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#Sources"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#NewSource"/>
@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e9nni" kind="table" label="Tracked links">
             <interaction>which source a lead has that came by a link with these marks</interaction>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g" pin="39c1448d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#UtmSourceMap"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#NewMapping"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeMapping:post"/>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eakmw" kind="table" label="Mail intake">
             <interaction>an address for a team, and the source of what comes to it</interaction>
             <response>mail to that address is a lead for the team</response>
-            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g" pin="39c1448d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#TeamIntakes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#TeamIntake"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeTeamIntake:post"/>

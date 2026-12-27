@@ -24,17 +24,17 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Intake.xml"/>
     <section id="semqi" title="Projects: settings">
         <element id="ebh2c" kind="link" label="Projects settings">
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
         </element>
         <element id="e4k70" kind="form" label="Timesheet policy">
             <interaction>when the week starts, who approves it, whether a sent week is locked, what an entry must
                 have, and when a missing week is reminded of</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Time.xml#TimesheetPolicy"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Time.xml#savePolicy:post"/>
         </element>
         <element id="e7h61" kind="table" label="Work types">
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Time.xml#WorkTypeList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Time.xml#NewWorkType"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Time.xml#RenameWorkType"/>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>how a new project is billed, how lines are kept together, terms, and how contractors bill
                 their time</interaction>
             <response>only for those who manage money too</response>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Billing.xml#BillingDefaults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Billing.xml#saveDefaults:post"/>
         </element>
@@ -54,8 +54,8 @@ along with this software (see the LICENSE.md file). If not, see
                 give a task a status from a commit, whether a commit logs time, and which groups may use SSH</interaction>
             <response>SSH is given to the groups who work on projects, never to customers; with several
                 organizations only by the administrator</response>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
-            <link type="designs" ref="framework:story/GitHosting#a3gqi"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
+            <link type="designs" ref="framework:story/GitHosting#a3gqi" pin="e190eb7f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#RepositoryDefaults"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#Conventions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#CommitWords"/>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebn0a" kind="form" label="Request types, Public form, Email intake, Request categories">
             <interaction>what can be asked for, who sorts it, files in the public form, and the mail address of each
                 project</interaction>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#IntakeTypes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#PublicForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#IntakeAddress"/>

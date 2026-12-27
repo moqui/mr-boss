@@ -23,8 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s2dno" title="Accounting settings">
         <element id="ekf1l" kind="table" label="Overview">
             <shows>what is still missing, each with the page where it is put right</shows>
-            <link type="designs" ref="story/SetUpApp#atzls"/>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie"/>
+            <link type="designs" ref="story/SetUpApp#atzls" pin="e85e6135"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie" pin="ff4e90f8"/>
             <link type="target" ref="outline/AccountingSetup"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Settings.xml#Readiness"/>
         </element>
@@ -33,8 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
                 and how much a clerk may write off</interaction>
             <response>base currency, start of the year and costing are fixed once something is posted; whether
                 someone may approve what they made themselves is switched on only by who was given that right</response>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w" pin="7815cfbb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#Preferences"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#save:post"/>
             <field id="f7b81" label="Self approval">
@@ -45,8 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ev48f" kind="form" label="Copy from another organization">
             <shows>what the organization has already and keeps</shows>
             <response>only what is missing is copied</response>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ar7p7"/>
-            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ar7p7" pin="0e7623be"/>
+            <link type="designs" ref="story/KeepAccounts#adljm" pin="99bf0a97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#ClonePreferences"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#CloneConflicts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#ApplyClone"/>
@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>how invoices and orders are numbered, the layout, the language and the footer of
                 documents</interaction>
             <response>numbers given already stay as they are</response>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
-            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
+            <link type="designs" ref="story/SetUpApp#ayorb" pin="250c6d6e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/DocumentSettings.xml#DocumentDefaults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/DocumentSettings.xml#save:post"/>
         </element>

@@ -23,29 +23,29 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ReportBuilder/DatasetView.xml"/>
     <section id="sjq65" title="Report builder">
         <element id="e0jg7" kind="link" label="Explore, Compare">
-            <link type="designs" ref="tools:story/AnalyseFigures#aqvjl"/>
-            <link type="designs" ref="tools:story/AnalyseFigures#a6n7g"/>
+            <link type="designs" ref="tools:story/AnalyseFigures#aqvjl" pin="8e976d30"/>
+            <link type="designs" ref="tools:story/AnalyseFigures#a6n7g" pin="b47570a2"/>
             <link type="target" ref="tools:outline/ExploreAndAnalyse"/>
         </element>
         <element id="e4647" kind="table" label="Datasets">
             <shows>the business datasets of the apps, such as orders, stock or leave; those that wait for a review
                 only for who looks after them</shows>
-            <link type="designs" ref="tools:story/GovernDatasets#acfvp"/>
-            <link type="designs" ref="tools:story/GovernDatasets#aaxxy"/>
+            <link type="designs" ref="tools:story/GovernDatasets#acfvp" pin="0276504d"/>
+            <link type="designs" ref="tools:story/GovernDatasets#aaxxy" pin="631b0a00"/>
             <link type="target" ref="tools:outline/Datasets"/>
         </element>
         <element id="esqs4" kind="link" label="Rows">
             <response>only the rows of organizations the user may read, also in the file they take out, and that is
                 on record</response>
-            <link type="designs" ref="tools:story/GovernDatasets#a7u8q"/>
+            <link type="designs" ref="tools:story/GovernDatasets#a7u8q" pin="0bd54795"/>
             <link type="target" ref="tools:outline/Datasets"/>
         </element>
         <element id="eaf21" kind="link" label="Dataset, Fields">
             <response>a dataset can be used once it is admitted; a field in use cannot be removed</response>
-            <link type="designs" ref="tools:story/GovernDatasets#aihnq"/>
-            <link type="designs" ref="tools:story/GovernDatasets#azu4w"/>
-            <link type="designs" ref="tools:story/GovernDatasets#azdnn"/>
-            <link type="designs" ref="tools:story/GovernDatasets#agygx"/>
+            <link type="designs" ref="tools:story/GovernDatasets#aihnq" pin="6716806a"/>
+            <link type="designs" ref="tools:story/GovernDatasets#azu4w" pin="d7242994"/>
+            <link type="designs" ref="tools:story/GovernDatasets#azdnn" pin="6e7acd7b"/>
+            <link type="designs" ref="tools:story/GovernDatasets#agygx" pin="14ad5137"/>
             <link type="target" ref="tools:outline/Datasets"/>
         </element>
     </section>

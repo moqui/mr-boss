@@ -22,24 +22,24 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>one step after the other with its text and file, and a warning if a newer version was published
                 since</shows>
             <response>each person confirms a step once</response>
-            <link type="designs" ref="mr-mantle:story/MakeProducts#au3uy"/>
-            <link type="designs" ref="story/RunShopFloor#a70ui"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#au3uy" pin="4605c123"/>
+            <link type="designs" ref="story/RunShopFloor#a70ui" pin="7131dce3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml#AcknowledgeForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml#recordStep:post"/>
         </element>
         <element id="e31yj" kind="form" label="Record evidence">
             <interaction>what the operation asks for, such as a measured value, with a note</interaction>
-            <link type="designs" ref="story/RunShopFloor#a70ui"/>
+            <link type="designs" ref="story/RunShopFloor#a70ui" pin="7131dce3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml#EvidenceForm"/>
         </element>
         <element id="ejfxk" kind="table" label="Acknowledgments and evidence">
             <shows>who confirmed or recorded what, and when</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml#AcknowledgmentList"/>
         </element>
         <element id="ex2hg" kind="link" label="Print">
             <shows>all steps on paper, for the station</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/InstructionsPrint.xml#PrintAcknowledgmentList"/>
         </element>
     </section>

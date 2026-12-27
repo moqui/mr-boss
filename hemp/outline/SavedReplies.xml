@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="exehp" kind="table" label="Replies you may use">
             <shows>the user's own and those of their team or of everyone, with the word that calls each up while
                 writing</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpService#aco16"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aco16" pin="ee6fc0e2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#FindReplies"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#ReplyList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#NewReplyForm"/>
@@ -32,20 +32,20 @@ along with this software (see the LICENSE.md file). If not, see
                 number; and with whom it is shared</interaction>
             <response>anyone who works on cases can write replies, and only the owner of one changes it; a service
                 manager shares theirs with a team or with everyone, and who leads a team with that team</response>
-            <link type="designs" ref="mr-mantle:story/SetUpService#aco16"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aco16" pin="ee6fc0e2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#ReplyEditForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#saveReply:post"/>
         </element>
         <element id="e8eb3" kind="table" label="Case actions, in order">
             <interaction>what the reply also does to a case: a status, a tag, a priority, someone to take it, or an
                 internal note</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpService#aco16"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aco16" pin="ee6fc0e2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#ReplyActions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#AddActionForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#saveAction:post"/>
         </element>
         <element id="e9k9c" kind="form" label="Preview on a case">
-            <link type="designs" ref="mr-mantle:story/SetUpService#aco16"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aco16" pin="ee6fc0e2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#ReplyPreviewForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#previewReply:get"/>
         </element>

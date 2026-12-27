@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
                 waits there; also as a list, and on paper</shows>
             <interaction>another map, organization, or without the counts</interaction>
             <response>a count or link the user may not read is left out</response>
-            <link type="designs" ref="story/BuildInsights#a46l7"/>
+            <link type="designs" ref="story/BuildInsights#a46l7" pin="42200264"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMap.xml#MapContext"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMap.xml#StepList"/>
         </element>
@@ -35,23 +35,23 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what happens in it, what its list and its count mean, the measure and the report that belong to
                 it</shows>
             <interaction>on to the list where the work waits</interaction>
-            <link type="designs" ref="story/BuildInsights#a46l7"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/BuildInsights#a46l7" pin="42200264"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
         </element>
         <element id="ed78z" kind="link" label="Read procedure">
             <response>only for who may read the page in Knowledge; the way back to the step stays</response>
-            <link type="designs" ref="story/BuildInsights#a46l7"/>
+            <link type="designs" ref="story/BuildInsights#a46l7" pin="42200264"/>
             <link type="target" ref="outline/KnowledgePages"/>
         </element>
         <element id="e95k7" kind="table" label="Flow maps">
             <shows>those that come with the suite, for customers, suppliers and work inside, and those of the user's
                 organizations</shows>
-            <link type="designs" ref="story/BuildInsights#a46l7"/>
+            <link type="designs" ref="story/BuildInsights#a46l7" pin="42200264"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#MapFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#MapList"/>
         </element>
         <element id="e7778" kind="button" label="Open by default">
-            <link type="designs" ref="story/BuildInsights#aa8qo"/>
+            <link type="designs" ref="story/BuildInsights#aa8qo" pin="33506a72"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMap.xml#setDefault:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#setDefault:post"/>
         </element>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a name, the organization, and a group to share it with; an own map removed again</interaction>
             <response>for those who may edit flow maps; the copy does not follow later changes of its source, but
                 says when there are some</response>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="target" ref="outline/FlowMapEditor"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMap.xml#CopyMapForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#CopyMapForm"/>
@@ -76,27 +76,27 @@ along with this software (see the LICENSE.md file). If not, see
                 for; one chosen</interaction>
             <response>for those who may edit flow maps; one too large for a map says so, and a server without stories
                 says why there are none</response>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#StoryFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#Stories"/>
         </element>
         <element id="e7h3c" kind="table" label="Its detailed stories">
             <shows>for a story too large for a map, those that tell its steps in detail</shows>
             <interaction>one chosen in its place</interaction>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#DetailedStories"/>
         </element>
         <element id="e9n5x" kind="table" label="As a map">
             <shows>a lane for each actor who comes first in a step, the steps in order with their arrows, those
                 into an alternate flow dotted with a condition or the words for one, before anything is made</shows>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#StorySteps"/>
         </element>
         <element id="e4t9w" kind="form" label="New map">
             <interaction>a name, the organization, and a group to share it with</interaction>
             <response>an own map that says which story it was made from and does not follow its later changes; for a story
                 that changed since it was read, the story as it is now, with what was typed kept</response>
-            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="designs" ref="story/BuildInsights#ay7jo" pin="63169a45"/>
             <link type="target" ref="outline/FlowMapEditor"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#NewMap"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/NewFromStory.xml#createMap:post"/>

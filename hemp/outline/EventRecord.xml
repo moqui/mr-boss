@@ -20,15 +20,15 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sd4c4" title="Head">
         <element id="ecqr3" kind="form" label="Going?">
             <interaction>yes, maybe or no, with a note to the organizer if they like</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#adagy"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#adagy" pin="9d17d1af"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventAnswer"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#respond:post"/>
         </element>
         <element id="eyj5r" kind="form" label="Send invitations">
             <shows>how many of those invited do not have the latest yet</shows>
             <response>people with an account get a notification, the others a mail with the invitation</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k" pin="a0c04c48"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg" pin="a690826b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventSend"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#sendInvitations:post"/>
         </element>
@@ -36,15 +36,15 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>for an event that repeats, this one, this and all after it, or all; and whether those
                 invited are told</interaction>
             <response>a cancelled event can be restored; a request for a room that still waited is withdrawn</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg" pin="a690826b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventCancel"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#cancelEvent:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventRestore"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#restoreEvent:post"/>
         </element>
         <element id="e5v7t" kind="button" label="Duplicate, Export .ics">
-            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
-            <link type="designs" ref="framework:story/PrintAndConvert#al4ug"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k" pin="a0c04c48"/>
+            <link type="designs" ref="framework:story/PrintAndConvert#al4ug" pin="dd2f8e21"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#duplicateEvent:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#exportIcs:post"/>
         </element>
@@ -54,8 +54,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>begin and end, or whole days; how often it repeats and until when</interaction>
             <response>if a booked room is taken at the new time, the other bookings are named and the change is made
                 only if the user allows it all the same; a room whose use must be approved is asked for again</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k" pin="a0c04c48"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg" pin="a690826b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventWhen"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#saveOverview:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventRepeat"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ethpu" kind="form" label="Where">
             <interaction>a place, the link of a video call, rooms and equipment</interaction>
             <response>a room or equipment is booked at once, or waits for the one who approves its use</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j" pin="dbd8ecd5"/>
             <link type="target" ref="outline/RoomsAndEquipment"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventWhere"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventRooms"/>
@@ -76,8 +76,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e2bsz" kind="form" label="Details">
             <interaction>what it is about, its calendar, who sees it, and the records it concerns</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
-            <link type="designs" ref="story/KeepOwnOffice#arwlh"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k" pin="a0c04c48"/>
+            <link type="designs" ref="story/KeepOwnOffice#arwlh" pin="aa62ef30"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventDetails"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventLinkRecord"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#linkRecord:post"/>
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sswgq" title="People">
         <element id="enf4x" kind="table" label="Attendees">
             <shows>who is invited, whether they need to come, and what each answered</shows>
-            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k" pin="a0c04c48"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventAttendees"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventAddAttendees"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#addAttendees:post"/>
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ee3ap" kind="form" label="Reminders">
             <interaction>when the user wants to be reminded; each person has reminders of their own</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8" pin="10271869"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventReminders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventAddReminder"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#addReminder:post"/>

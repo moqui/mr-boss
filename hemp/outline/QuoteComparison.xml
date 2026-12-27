@@ -20,14 +20,14 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sa5wb" title="Compare">
         <element id="eoxim" kind="form" label="Basis">
             <interaction>the currency, the day of the exchange rates and the quantity to compare for</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx" pin="d2181c78"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#CompareBasis"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#basis:get"/>
         </element>
         <element id="erf1w" kind="table" label="Demand, Offers">
             <shows>for each item the offers in one unit and currency, with freight, delivery, how punctual the
                 supplier is and the risks; an offer that cannot be compared says why and has no rank</shows>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx" pin="d2181c78"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#DemandLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#OfferComparison"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#comparisonCsv:get"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5jnq" kind="form" label="Add allocation">
             <shows>what is allocated and what is left</shows>
             <interaction>a quantity given to one offer or shared between several; a substitute accepted</interaction>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890" pin="a05a1c5b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#SelectOffer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#AwardDemand"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#AwardAllocations"/>
@@ -47,8 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eb6hs" kind="table" label="Review the award">
             <shows>the order each supplier would get, whether the supplier and the budget allow it, and what is not
                 covered</shows>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
-            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890" pin="a05a1c5b"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6" pin="2354fb56"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardGroups"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardDemandLines"/>
         </element>
@@ -56,8 +56,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>each becomes a placed purchase order; none is sent to a supplier yet. If awards need an
                 approval, that comes first and the orders are made after it. Those that failed, such as an expired
                 quote, say why and can be tried again</response>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
-            <link type="designs" ref="story/SourceSupplies#aosgz"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890" pin="a05a1c5b"/>
+            <link type="designs" ref="story/SourceSupplies#aosgz" pin="9a594f9e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardCommitForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardResults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#commitAward:post"/>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="edv0r" kind="form" label="Close RFQ">
             <interaction>whether the other suppliers are told, and in what words</interaction>
             <response>the quotes left are not awarded, and each supplier that was not told is named</response>
-            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890" pin="a05a1c5b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#CloseSolicitationForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#RegretRecipients"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#RegretResults"/>

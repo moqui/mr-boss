@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the categories under one another as of a day, with how many products each branch has; a category
                 stands under every parent it has</shows>
             <interaction>found by name, type or owner</interaction>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq" pin="5ec2809a"/>
             <link type="target" ref="outline/CategoryRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Categories/List.xml#Categories"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#children:get"/>
@@ -32,11 +32,11 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e3ghk" kind="button" label="Move">
             <interaction>in the tree, a category moved to another parent</interaction>
             <response>only that one place changes</response>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq" pin="5ec2809a"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#move:post"/>
         </element>
         <element id="eief8" kind="form" label="Create category">
-            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq" pin="5ec2809a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Categories/NewCategory.xml#NewCategory"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/NewCategory.xml#create:post"/>
         </element>

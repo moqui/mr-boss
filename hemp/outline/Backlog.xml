@@ -23,8 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each item with its size and who does it, and the total</shows>
             <interaction>an item moved up or down, added at the top, or dragged into a sprint, one or several at
                 once</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7" pin="5ca181cd"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9" pin="866b9e4f"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#backlog:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#rank:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#quickAdd:post"/>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e7skt" kind="table" label="Sprints">
             <shows>how much is planned against that</shows>
             <interaction>a sprint with its goal, days and how much fits in it</interaction>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7" pin="5ca181cd"/>
             <link type="target" ref="outline/SprintRecord"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#saveSprint:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#sprintSummary:get"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ei25z" kind="form" label="Start sprint, Complete sprint">
             <response>only one sprint runs at a time, unless the project allows several; what is not done goes to
                 the next sprint, a new one or back</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7" pin="5ca181cd"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#startSprint:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#completeSprint:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiStart"/>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#completeSprint:post"/>
         </element>
         <element id="ewuf5" kind="button" label="Plan in sprints">
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#turnOnSprints:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiTurnOnForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#turnOnSprints:post"/>

@@ -23,13 +23,13 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>subject and text, from a template or new, with the places where a recipient's own data
                 goes</interaction>
             <response>a change ends the approval; what was released is not changed any more, a copy is</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#MessageContent"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#MessageSmsContent"/>
         </element>
         <element id="evomf" kind="table" label="Attachments">
             <interaction>files of the send or its campaign</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#MessageAssets"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#AssetList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#RemoveAsset"/>
@@ -37,15 +37,15 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eqfuo" kind="form" label="Preview">
             <shows>the message as it will look, and what has to be put right before it can go out</shows>
             <interaction>seen as one person would get it, only by who may read audiences</interaction>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
-            <link type="designs" ref="story/PlanMarketing#aa1s8"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5" pin="de11f970"/>
+            <link type="designs" ref="story/PlanMarketing#aa1s8" pin="fba4cc57"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#MessagePreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#PreviewFindings"/>
         </element>
         <element id="etn78" kind="form" label="Send a test">
             <interaction>one or more of the organization's test addresses</interaction>
             <response>a message marked as a test goes to them and to nobody else, at most 20 a day</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#alu3e"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#alu3e" pin="fa4b8f31"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#TestSend"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#TestList"/>
         </element>

@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sfkou" title="People: home">
         <element id="exvgn" kind="form" label="Employer, As of">
             <shows>only employers whose records the user may read</shows>
-            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="designs" ref="story/StartTheDay#aqlva" pin="ea32e934"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Home.xml#HomeScope"/>
         </element>
         <element id="exqp5" kind="table" label="Summary">
@@ -30,34 +30,34 @@ along with this software (see the LICENSE.md file). If not, see
                 decisions waiting and timesheets missing for last week; who joined and left in the last 30 days for
                 human resources only</shows>
             <response>a person employed by two employers counts once as a person and twice as an employment</response>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="story/ReadReports#ad8er" pin="8c5d7bcb"/>
             <link type="target" ref="outline/EmployeeList"/>
         </element>
         <element id="e3uyg" kind="table" label="Due work">
             <shows>for human resources, employees without a manager and the open tasks of checklists, each with its
                 day and who does it</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a2eso"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a2eso" pin="ff3f15e3"/>
             <link type="target" ref="outline/EmployeeRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Home.xml#DueWorkRows"/>
         </element>
         <element id="ezr72" kind="label" label="Decisions waiting, Weeks not submitted">
             <shows>for a manager who reads no employer's records: how many decisions and missing timesheets wait</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="target" ref="outline/MyTeam"/>
         </element>
         <element id="eli8f" kind="link" label="Hire employee">
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
             <link type="target" ref="outline/HireEmployee"/>
         </element>
         <element id="ee6gh" kind="link" label="My self-service">
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/PeopleSelfService"/>
         </element>
         <element id="eo4d3" kind="link" label="Task">
-            <link type="designs" ref="mr-mantle:story/EmployPeople#a2eso"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a2eso" pin="ff3f15e3"/>
             <link type="target" ref="outline/WorkItemRecord"/>
         </element>
     </section>

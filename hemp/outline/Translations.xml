@@ -19,19 +19,19 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sz506" title="Catalog translations">
         <element id="ezwi3" kind="form" label="Find translations">
             <interaction>products or categories, the two languages, and only what is missing if wanted</interaction>
-            <link type="designs" ref="story/KeepCatalog#a5c77"/>
+            <link type="designs" ref="story/KeepCatalog#a5c77" pin="e52a0fca"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Translations.xml#TranslationFind"/>
         </element>
         <element id="ep1pa" kind="table" label="Translations">
             <shows>each text in both languages, and whether it is missing, still to be reviewed or reviewed</shows>
             <interaction>the translation written, and marked as reviewed</interaction>
-            <link type="designs" ref="story/KeepCatalog#a5c77"/>
+            <link type="designs" ref="story/KeepCatalog#a5c77" pin="e52a0fca"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Translations.xml#TranslationRows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Translations.xml#saveTranslation:post"/>
         </element>
         <element id="etg2l" kind="table" label="Direct field localizations">
             <shows>names translated in the record itself, to read</shows>
-            <link type="designs" ref="story/KeepCatalog#a5c77"/>
+            <link type="designs" ref="story/KeepCatalog#a5c77" pin="e52a0fca"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Translations.xml#DirectLocalizations"/>
         </element>
     </section>

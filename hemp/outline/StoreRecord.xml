@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e4sea" kind="table" label="Readiness">
             <shows>each thing a store needs before it opens, whether it is there, and a link to where it is put
                 right</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#au89t"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#au89t" pin="226e2990"/>
             <link type="target" ref="outline/CheckoutSettings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#Readiness"/>
         </element>
@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
                 is approved by itself</interaction>
             <response>a change of these, but for the name, needs a reason; once the store has orders, its
                 organization stays. How its orders reserve stock is shown, and is set in Warehouse</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
-            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#assg5" pin="3d06bcdd"/>
+            <link type="designs" ref="story/SetUpApp#apvo3" pin="fc346331"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#StoreGeneral"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#StoreReservationView"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#saveStore:post"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what to copy; the warehouses, staff and tax gateway it takes over confirmed</interaction>
             <response>the new store shows nothing yet, and has no site, customers, promotions, ways to pay or
                 deliver, or credentials of the first</response>
-            <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#assg5" pin="3d06bcdd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneStoreForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneSections"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneReferenceList"/>
@@ -49,14 +49,14 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eijrn" kind="link" label="Print summary, Export summary (CSV)">
             <response>it tells which gateways are used, never their credentials</response>
-            <link type="designs" ref="story/TendStores#ax4w5"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/TendStores#ax4w5" pin="fb5a78d7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#printSummary:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#exportSummary:get"/>
         </element>
         <element id="edhze" kind="table" label="History">
             <shows>the latest changes, with what it was before, by whom and why</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/History.xml#StoreHistory"/>
         </element>
     </section>

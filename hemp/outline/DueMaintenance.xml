@@ -25,8 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
                 the dated ones as a calendar</shows>
             <interaction>narrowed by organization, equipment, facility and state, or up to a day; taken out as a
                 file</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst" pin="d3b64e71"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="target" ref="outline/PreventivePlan"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#DueList"/>
         </element>
@@ -35,14 +35,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>all that are ready, some of them, or one</interaction>
             <response>one work order for each plan, and none while an earlier one is open; work above the
                 organization's limit waits for a supervisor. For planners and supervisors</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst" pin="d3b64e71"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#GeneratePreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#GenerateWork"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#GenerateSelected"/>
         </element>
         <element id="epdnl" kind="form" label="Record reading">
             <response>for who looks after equipment</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#aplr3"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#aplr3" pin="2651f0d3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#RecordReading"/>
         </element>
         <element id="e8iky" kind="form" label="Resolve">
@@ -51,11 +51,11 @@ along with this software (see the LICENSE.md file). If not, see
             <response>for planners and supervisors; the reason is kept with the plan. The next date is not
                 skipped while its work order is open: with two or more dates missed that work order may make up for them
                 all, otherwise it shows in place of the form</response>
-            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ateu1"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ateu1" pin="420dcc3b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#DecideDue"/>
         </element>
         <element id="e3wao" kind="link" label="Add to calendar">
-            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8" pin="10271869"/>
         </element>
     </section>
 </screen-outline>

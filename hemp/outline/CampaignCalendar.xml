@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
                 to</shows>
             <interaction>one of them</interaction>
             <response>its own page opens, where it is changed</response>
-            <link type="designs" ref="story/PlanMarketing#a2wf7"/>
+            <link type="designs" ref="story/PlanMarketing#a2wf7" pin="50567e6d"/>
             <link type="target" ref="outline/CalendarView"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#calendarSetup:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#calendarEvents:get"/>
@@ -35,8 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>an event drawn to another time</interaction>
             <response>only an event moves here, and only for who may change it; campaigns, sends and publications
                 keep their dates</response>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#a83pk"/>
-            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a83pk" pin="890a5103"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg" pin="a690826b"/>
             <link type="target" ref="outline/EventRecord"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#moveEvent:post"/>
         </element>
@@ -46,8 +46,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a cancelled event takes no more registrations and lets nobody in, and its reminders are not
                 sent. Its attendees are not told, and their places are cancelled and paid back, only in
                 Registrations</response>
-            <link type="designs" ref="mr-mantle:story/PlanWork#adagy"/>
-            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#adagy" pin="9d17d1af"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s" pin="91b2f958"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#respond:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#cancelEvent:post"/>
         </element>

@@ -19,26 +19,26 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="svjqk" title="People in an automation">
         <element id="ed6wq" kind="table" label="Enrollments">
             <shows>each person with since when they are in it, their state and their next step</shows>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq" pin="053c7572"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#EnrollmentList"/>
         </element>
         <element id="eehoa" kind="form" label="Enroll a person">
             <interaction>the person and what shows that they should be in it</interaction>
             <response>only into an active automation that is started by hand, by who may release messages or edit
                 audiences; they still get only what they may be sent</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg" pin="46dc7877"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/AutomationDetail.xml#EnrollParty"/>
         </element>
         <element id="eu4i1" kind="table" label="Steps">
             <shows>what was done for this person, when, and why something was skipped</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/EnrollmentDetail.xml#StepHistory"/>
         </element>
         <element id="eng8z" kind="form" label="Stop">
             <interaction>the reason</interaction>
             <response>by who may release messages or edit audiences; the person gets no further message of it and is
                 not taken up again from there. For the others it goes on</response>
-            <link type="designs" ref="mr-mantle:story/RunCampaigns#aja0f"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aja0f" pin="eb2a4fcc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Automations/EnrollmentDetail.xml#StopEnrollment"/>
         </element>
     </section>

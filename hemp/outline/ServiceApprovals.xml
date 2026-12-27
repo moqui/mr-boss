@@ -25,10 +25,10 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a decision holds for the return or the proposal as it was when it was asked for; if it was
                 changed since, the decision is refused. Who asked for it decides only where the organization allows
                 that</response>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w" pin="c980e051"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5" pin="2da040e1"/>
             <link type="target" ref="outline/NotificationCenter"/>
         </element>
     </section>

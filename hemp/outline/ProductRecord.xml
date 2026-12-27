@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>its name, numbers and type, its status, the categories used as tags, and why it may not be bought
                 if that is so; how many variants, categories, identifiers and documents it has</shows>
             <response>a category or a figure opens the list it counts</response>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
         </element>
         <element id="ek8xp" kind="button" label="Activate, Discontinue, Make obsolete">
             <shows>the stages of a product: draft, active, discontinued, obsolete</shows>
@@ -37,16 +37,16 @@ along with this software (see the LICENSE.md file). If not, see
             <response>before a product becomes active the catalog checks run, and what is missing is named; a
                 discontinued product can become active again; an obsolete one is no longer put on new orders and does
                 not come back</response>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#a9opv"/>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#abdh8"/>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#ago1y"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a9opv" pin="0e79072a"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#abdh8" pin="8029f9f5"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#ago1y" pin="76140ad6"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#status:post"/>
         </element>
         <element id="efmwk" kind="form" label="Clone, Delete unused draft">
             <interaction>a new number, name and owner, and what is copied: categories, features, dimensions,
                 parties, substitutes, equipment templates</interaction>
             <response>the new product opens as a draft; only a draft that nothing uses can be deleted</response>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi" pin="861febef"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360.xml#CloneProduct"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#clone:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#deleteDraft:post"/>
@@ -56,8 +56,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ebq1c" kind="form" label="Product">
             <shows>name, description, type and class, unit, how its stock is tracked, tax and shipping settings and
                 its dates</shows>
-            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
-            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi" pin="861febef"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Summary.xml#Product"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#save:post"/>
             <field id="fumjb" label="Product type">
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
         </element>
         <element id="ewnvi" kind="table" label="Conversation">
-            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1" pin="bdfa868f"/>
             <link type="target" ref="outline/RecordParts"/>
         </element>
     </section>
@@ -78,24 +78,24 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>how many orders, invoices, shipments, production runs, requests and agreements use it, and the
                 latest of each that the user may read</shows>
             <interaction>a record opened, where one of the user's apps shows it</interaction>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Connections.xml#Connections"/>
         </element>
         <element id="e8zxd" kind="table" label="History">
             <shows>each field changed, with its value before and after, by whom and when</shows>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/History.xml#History"/>
         </element>
         <element id="erfqh" kind="table" label="Publication in your stores">
             <shows>in Commerce, each store that sells the product, whether it is shown there now, and since when</shows>
-            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3" pin="e0d57621"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360.xml#ProductPublications"/>
         </element>
         <element id="eayn1" kind="table" label="Costs and history, Source movements, GL mappings">
             <shows>Accounting has a page of its own for a product: its stock value beside the ledger, its costs, the
                 movements behind them, and the accounts it posts to</shows>
             <interaction>an account given for the product or for one of its categories</interaction>
-            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk" pin="cfaa2fc1"/>
         </element>
     </section>
 </screen-outline>

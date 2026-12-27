@@ -21,20 +21,20 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e935d" kind="form" label="Show plan">
             <shows>when the plan was made, and whether something changed since</shows>
             <interaction>a facility chosen; the facilities inside it are planned with it</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv" pin="153e5809"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanFacilityScope"/>
         </element>
         <element id="e8wcz" kind="form" label="Recalculate">
             <interaction>how many days ahead, and one product if only that is meant</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv" pin="153e5809"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanParameters"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#runPlan:post"/>
         </element>
         <element id="eraaq" kind="form" label="Schedule">
             <interaction>every how many hours, how many days ahead, and whether stock held for inspection
                 counts</interaction>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a24ue"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a24ue" pin="b93e34b3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanSchedule"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#storeSchedule:post"/>
         </element>
@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="etggr" kind="table" label="Suggestions">
             <shows>each product that will be short, with the quantity to buy, make or move, when it is needed and
                 when to order; what has no supplier or method; what waits for inspection</shows>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a6lfj"/>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a8cmx"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a6lfj" pin="e0779b52"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a8cmx" pin="14a87314"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#SuggestionFilter"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanSuggestions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PendingRelease"/>
@@ -58,14 +58,14 @@ along with this software (see the LICENSE.md file). If not, see
             <response>each becomes a draft work order or a draft purchase order, or, where the buying policy says
                 that plans go through purchase requests, a request sent for approval; each is converted on its own, and
                 one that fails says why; an outdated plan must be calculated again first</response>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#awhzz"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#awhzz" pin="6e9b140a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#ConvertSuggestions"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#convertSuggestions:post"/>
         </element>
         <element id="esr48" kind="table" label="Demand and supply">
             <shows>for a chosen product the orders that need it and the stock and orders that cover them, by
                 date</shows>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#av3oq"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#av3oq" pin="d8fd6458"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#DemandSupply"/>
         </element>
     </section>

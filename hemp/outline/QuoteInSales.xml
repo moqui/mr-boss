@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eq2fa" kind="label" label="Facts, stages, what stands out">
             <shows>its total, how long it is valid, when it was sent and at which revision; Draft, Proposed, Accepted or how
                 it ended; that it expired, waits for approval, was declined and why, or a mail that failed</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
         </element>
     </section>
     <section id="slycj" title="Write">
@@ -32,14 +32,14 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each line with its price, where the price comes from, the calculated one beside another that was
                 entered, and the tax</shows>
             <interaction>product and quantity; another price only with a reason; a charge for freight</interaction>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#a1gmc"/>
-            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv" pin="69155325"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a1gmc" pin="9d87713a"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u" pin="d4248418"/>
             <link type="target" ref="outline/PriceExplanation"/>
         </element>
         <element id="e48m3" kind="form" label="Terms">
             <interaction>how long it holds, where it ships from and to, and the customer's reference</interaction>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv" pin="69155325"/>
         </element>
     </section>
     <section id="sat1d" title="Approve">
@@ -49,10 +49,10 @@ along with this software (see the LICENSE.md file). If not, see
                 write the quote</interaction>
             <response>an approval holds until lines or terms change; who asked, and the owner of the quote, are told
                 what was decided and why</response>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#agw4g"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#agw4g" pin="a922f6db"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl" pin="ba4d7503"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1" pin="58876b17"/>
             <link type="target" ref="outline/QuoteApprovalRules"/>
         </element>
     </section>
@@ -63,8 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
                 message</interaction>
             <response>this version of the quote is issued, and its document is kept as it was sent; sent again, it
                 goes only to those it did not reach</response>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#a6onj"/>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a6onj" pin="50107669"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6" pin="95bfabb7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#QuoteSendForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#QuoteSendRecipients"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#sendQuote:post"/>
@@ -72,8 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e0dz7" kind="table" label="Issues and responses">
             <shows>every version that was issued, to whom it was sent, whether that failed, and what the customer
                 answered</shows>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6" pin="95bfabb7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
         </element>
     </section>
     <section id="svowx" title="Answer">
@@ -82,17 +82,17 @@ along with this software (see the LICENSE.md file). If not, see
                 reason</interaction>
             <response>accepted, it is placed as an order, by the same rules of credit and approval as any other;
                 declined, the quote is ended. One answer is recorded for a version, and only while it holds</response>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#ai66l"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ai66l" pin="c1c060de"/>
         </element>
         <element id="eazj3" kind="form" label="Revise, Withdraw, Copy as a new quote">
             <response>a revised quote can be changed again and needs its approvals again, and what was sent before
                 no longer stands; a withdrawn one is ended, with the reason; a copy is a draft of its own</response>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#a25gx"/>
-            <link type="designs" ref="mr-mantle:story/QuotePrices#a353a"/>
-            <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a25gx" pin="17a7e084"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a353a" pin="d4397791"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4" pin="4e82ba4b"/>
         </element>
         <element id="ea5yq" kind="table" label="Changes log">
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
         </element>
     </section>
 </screen-outline>

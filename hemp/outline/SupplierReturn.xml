@@ -22,15 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s2gj8" title="Returns">
         <element id="emfgh" kind="table" label="Supplier returns">
             <shows>each return with its supplier, orders, what was sent and what was credited or replaced</shows>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29" pin="df9ef4f2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#SupplierReturnList"/>
         </element>
         <element id="e4ttv" kind="form" label="New supplier return">
             <interaction>the receipt and lot, the quantity, the reason, and whether a credit or a replacement is
                 asked for</interaction>
             <response>no more than was accepted, is not sent back yet and is still there</response>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a3c16"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29" pin="df9ef4f2"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a3c16" pin="b5a324f8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#NewSupplierReturn"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#newSupplierReturn:post"/>
         </element>
@@ -39,29 +39,29 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efgxt" kind="table" label="Eligible receipts, Items">
             <shows>each item with what was authorized, sent, credited and replaced</shows>
             <interaction>another receipt of the supplier added</interaction>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a3c16"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29" pin="df9ef4f2"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a3c16" pin="b5a324f8"/>
             <link type="target" ref="outline/ReturnRecord"/>
         </element>
         <element id="emm6h" kind="form" label="Authorize, Record RMA">
             <interaction>the supplier's return number, now or later; or the return cancelled</interaction>
             <response>a shipment for the warehouse is made</response>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#afhmo"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#afhmo" pin="161d8a9e"/>
         </element>
         <element id="ecr53" kind="form" label="Replace">
             <response>an order without a price is made for the replacement, with the receipt it is expected
                 on</response>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a95p9"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a95p9" pin="6f5d3b81"/>
         </element>
         <element id="e2rrt" kind="table" label="Print authorization">
             <shows>the paper for the supplier, with both return numbers, the items, lots and reasons</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#afhmo"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#afhmo" pin="161d8a9e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Returns/ReturnAuthorization.xml#AuthorizationLines"/>
         </element>
         <element id="ea8et" kind="label" label="Credit">
             <shows>what Accounting credited for it; amounts only for who may see them</shows>
-            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a7w4x"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a7w4x" pin="db034982"/>
         </element>
     </section>
 </screen-outline>

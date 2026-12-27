@@ -25,35 +25,35 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ecp38" kind="table" label="Inspections">
             <shows>each with its work order, product, inspector, due day and state</shows>
             <interaction>narrowed to the user's own, or by plant, product and state</interaction>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#a48ne"/>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#a48ne" pin="82d65d4c"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin" pin="f8ade239"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/Inspections.xml#InspectionList"/>
         </element>
         <element id="en9fb" kind="form" label="Inspection station">
             <interaction>the inspection's label, its held stock or its lot scanned at the bench, or one of the
                 user's own chosen</interaction>
             <response>its readings are asked for one at a time; for inspectors</response>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin" pin="f8ade239"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/InspectionStation.xml#InspectionScan"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/InspectionStation.xml#openScanned:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/InspectionStation/Scan.xml#MyInspections"/>
         </element>
         <element id="efnht" kind="link" label="Inspection">
-            <link type="designs" ref="mr-mantle:story/AssureQuality#aksxb"/>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#arrgx"/>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#ayvt1"/>
-            <link type="designs" ref="mr-mantle:story/AssureQuality#aebwh"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#aksxb" pin="00ecbf2e"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#arrgx" pin="15ace15d"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#ayvt1" pin="b4481492"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#aebwh" pin="7a74dfa4"/>
             <link type="target" ref="outline/InspectionRecord"/>
         </element>
         <element id="efrfj" kind="link" label="Inspection templates">
-            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp" pin="57a817d9"/>
             <link type="target" ref="outline/InspectionTemplates"/>
         </element>
         <element id="eoqyp" kind="link" label="Print certificate">
             <shows>the readings, the result, the requirements the work order tests and what became of the output</shows>
             <response>until the result is verified it says that it is evidence only</response>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/QualityCertificate.xml#CertificateItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/QualityCertificate.xml#CertificateReadings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/QualityCertificate.xml#CertificateRequirementList"/>

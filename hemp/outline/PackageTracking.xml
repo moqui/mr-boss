@@ -22,21 +22,21 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="er3fx" kind="table" label="Packages">
             <shows>those not delivered yet, those with a problem, or all, each with its last event and the day it is
                 expected</shows>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8" pin="3e190cb6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml#TrackingList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml#TrackingFind"/>
         </element>
         <element id="etl27" kind="button" label="Refresh tracking">
             <response>the carrier is asked for what is new; for people who may ship</response>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8" pin="3e190cb6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml#RefreshTrackingForm"/>
         </element>
         <element id="e7a8r" kind="form" label="Record delivery">
             <interaction>if the carrier reports nothing, the day and who took it, or what shows that it
                 arrived</interaction>
             <response>when all its packages are delivered, the shipment is</response>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#auwpm"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8" pin="3e190cb6"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#auwpm" pin="e30cc002"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml#RecordDeliveryForm"/>
             <field id="fafiw" label="Latest event">
                 <link type="maps" artifact="field:mantle.shipment.ShipmentPackageRouteSeg.trackingStatusEnumId"/>
@@ -44,8 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eq3l2" kind="link" label="Today's manifest">
             <shows>the packages a carrier takes on a day, with lines to sign</shows>
-            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab"/>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab" pin="24d4d92d"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Manifest.xml#ManifestLines"/>
         </element>
     </section>

@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>size, empty weight and the most each carries</shows>
             <response>one that is no longer wanted is retired, not deleted; for the facility administrator, and one
                 that another organization uses too can only be changed by who may act for all</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a59x8"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a59x8" pin="8ecf0228"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#BoxTypeList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#NewBoxType"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#EditBoxType"/>
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="enlqr" kind="table" label="Carrier package codes">
             <shows>what each carrier calls a box</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a59x8"/>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a06wm"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a59x8" pin="8ecf0228"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a06wm" pin="67c68f51"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#CarrierBoxCodes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#NewCarrierCode"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#RemoveCarrierCode"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ej6xe" kind="table" label="Carrier methods">
             <shows>the ways each carrier ships, and which service gives its rates and labels</shows>
             <response>changing is for the warehouse administrator only</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a06wm"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a06wm" pin="67c68f51"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#CarrierMethods"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#AddMethod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#EditMethod"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ei3go" kind="table" label="Shipping gateways, Which gateway serves a carrier">
             <shows>the services labels are bought through, whether each works for real or as a test, and whether its
                 keys are set; a key itself is never shown</shows>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a06wm"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a06wm" pin="67c68f51"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#GatewayBindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#CarrierBindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#BindGateway"/>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eaavo" kind="form" label="Carrier test">
             <shows>the rates the service gives for it; no label is bought</shows>
             <interaction>a packed shipment chosen</interaction>
-            <link type="designs" ref="story/RunWarehouse#a7bm8"/>
+            <link type="designs" ref="story/RunWarehouse#a7bm8" pin="ae2b1241"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#CarrierTestForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#CarrierTestRates"/>
         </element>
@@ -75,11 +75,11 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="epjzi" kind="table" label="Printer bindings">
             <shows>which printer each facility uses for what</shows>
             <response>they are changed on the facility's own page</response>
-            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a65ds"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a65ds" pin="ca778737"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Printers.xml#PrinterBindings"/>
         </element>
         <element id="eu7cs" kind="button" label="Print a test page">
-            <link type="designs" ref="story/RunWarehouse#a7bm8"/>
+            <link type="designs" ref="story/RunWarehouse#a7bm8" pin="ae2b1241"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Printers.xml#TestPrinter"/>
         </element>
     </section>

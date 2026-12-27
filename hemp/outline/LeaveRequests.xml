@@ -25,8 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
                 impossible</shows>
             <interaction>kind of leave, first and last day, or half a day, and then the reason</interaction>
             <response>human resources can ask for an employee</response>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu"/>
-            <link type="designs" ref="story/HelpYourself#a9w8t"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu" pin="a74186ef"/>
+            <link type="designs" ref="story/HelpYourself#a9w8t" pin="5111cbb0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#RequestTerms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#PreviewDays"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#PreviewApprovers"/>
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="edg99" kind="table" label="Leave requests">
             <shows>one's own, those to decide, and for managers and human resources those of their people; never a
                 reason</shows>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu" pin="a74186ef"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#FindRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#RequestList"/>
         </element>
@@ -49,9 +49,9 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what it takes from the balance day by day, for whom it waits, and the decision with its
                 reason</shows>
             <response>only the person, those who decide and human resources read why they ask</response>
-            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#a09go"/>
-            <link type="designs" ref="story/HelpYourself#avohd"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0" pin="4653a914"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#a09go" pin="54d93bd3"/>
+            <link type="designs" ref="story/HelpYourself#avohd" pin="6d520862"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#BalanceStatement"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#RequestDays"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#BlockedDays"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the manager decides unless a rule says otherwise, never their own; days and balance are
                 checked once more. On blocked days leave is refused, except where the block lets an approver make an
                 exception</response>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#a75xa"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#a75xa" pin="e4b25d73"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#ApproveLeave"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#RefuseLeave"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#decide:post"/>
@@ -71,8 +71,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e4vly" kind="form" label="Withdraw, Ask to cancel, Cancel leave">
             <response>approved leave is given back once the approver agrees; human resources cancel it at once, with
                 the reason</response>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#aoqfv"/>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#aty0i"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#aoqfv" pin="f6f5609b"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#aty0i" pin="49e416b9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#WithdrawLeave"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#AskCancelLeave"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#CancelLeave"/>
@@ -83,8 +83,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e7d3b" kind="table" label="Team calendar">
             <shows>who is out and who is on shift, among colleagues, reports or the employees of the employer; never
                 the kind of leave</shows>
-            <link type="designs" ref="mr-mantle:story/TakeLeave#aguw6"/>
-            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#aguw6" pin="47bb8958"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov" pin="a5ecd75f"/>
             <link type="target" ref="outline/CalendarView"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TeamCalendar.xml#calendarSetup:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TeamCalendar.xml#calendarEvents:get"/>

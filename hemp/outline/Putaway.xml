@@ -22,13 +22,13 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="efbdr" kind="table" label="Waiting to be put away">
             <shows>the stock at receiving and staging locations, oldest first, with where it should go, or why no
                 location fits</shows>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p" pin="fc27e6f7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#PutawayQueue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#QueueFind"/>
         </element>
         <element id="evuqf" kind="link" label="Print putaway sheet">
             <shows>the same list on paper, with a column to tick</shows>
-            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7" pin="d09ee2f4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/PutawaySheet.xml#SheetRows"/>
         </element>
         <element id="eckmv" kind="form" label="Confirm move">
@@ -36,20 +36,20 @@ along with this software (see the LICENSE.md file). If not, see
             <response>another location passes the same checks: open, room left, storage type, one owner; stock in
                 quarantine only moves within quarantine; stock on hold for putaway is available once it is in storage;
                 for people who may move stock</response>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p"/>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aobjr"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p" pin="fc27e6f7"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aobjr" pin="6de64e26"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#PutawayConfirm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#putawayStock:post"/>
         </element>
         <element id="ebt47" kind="table" label="Locations tried">
             <shows>each location in the order it was tried, from which rule it came, and why it was taken or passed
                 over</shows>
-            <link type="designs" ref="story/RunWarehouse#adovg"/>
+            <link type="designs" ref="story/RunWarehouse#adovg" pin="0153a476"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#Candidates"/>
         </element>
         <element id="em0tp" kind="form" label="Stock, To bin">
             <interaction>on a handheld, the stock scanned, then the bin it was put in</interaction>
-            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p" pin="fc27e6f7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#HandheldSelect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#HandheldPutawayForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#selectScan:post"/>

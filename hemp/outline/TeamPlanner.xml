@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="edyio" kind="table" label="Team planner">
             <shows>by person or by project, each week's hours available, allocated, asked for and taken by assigned
                 work, with leave and holidays; a week with too much stands out</shows>
-            <link type="designs" ref="story/FollowProjects#av9o1"/>
+            <link type="designs" ref="story/FollowProjects#av9o1" pin="c2ca8304"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#plan:get"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiPeople"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiPlaceholders"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 in the planner</interaction>
             <response>asked for by who manages the project; changed by them while it waits, later by who approves
                 allocations</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g" pin="0f6b2cc5"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#saveAllocation:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#moveAllocation:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#people:get"/>
@@ -47,8 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ed0lb" kind="table" label="Allocations">
             <shows>those asked for, not filled yet, and one's own</shows>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g" pin="0f6b2cc5"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#AllocationList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#BulkApprove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#BulkReject"/>
@@ -57,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ewdd2" kind="form" label="Approve, Reject, Cancel allocation">
             <response>by an approver other than who asked, unless a rule of the organization allows it; who is
                 approved joins the project, and both hear of it</response>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
-            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g" pin="0f6b2cc5"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations.xml#decide:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#decideAllocation:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiDecide"/>
@@ -67,8 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e1a2f" kind="table" label="Staff">
             <shows>who could fill the role: first those free in every week, then by skill and role, and whether
                 their certificates are valid</shows>
-            <link type="designs" ref="story/HelpYourself#aicf8"/>
-            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="designs" ref="story/HelpYourself#aicf8" pin="e4645f20"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g" pin="0f6b2cc5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml#StaffCandidates"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml#staff:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#candidates:get"/>

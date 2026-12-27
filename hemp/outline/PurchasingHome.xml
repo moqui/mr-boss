@@ -25,28 +25,28 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>requests to source, quotes due, to compare and running out, shortfalls of the last plan,
                 approvals, drafts, orders not sent or not confirmed, late receipts and held bills</shows>
             <response>each count opens its list; one that cannot be read says so and shows no zero</response>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
-            <link type="designs" ref="mr-mantle:story/PlanSupply#a6lfj"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a6lfj" pin="e0779b52"/>
         </element>
         <element id="eblxb" kind="table" label="My work">
             <shows>what is due within a week and the orders to send, each with its supplier, date, amount and the
                 next step</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Home.xml#WorkRows"/>
         </element>
         <element id="e66et" kind="table" label="Spend">
             <shows>what was ordered and what was billed in the last three months</shows>
-            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
             <link type="target" ref="outline/PurchaseReports"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Home.xml#SpendSummaryRows"/>
         </element>
         <element id="ea4w0" kind="form" label="Purchase request, Purchase order, RFQ">
             <shows>the three can be begun from any page</shows>
-            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj" pin="d7734e9f"/>
         </element>
         <element id="enhbb" kind="form" label="Find a product">
             <interaction>a product chosen, to see its supplier prices, stock and what was bought of it</interaction>
-            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="designs" ref="story/StartTheDay#aqlva" pin="ea32e934"/>
             <link type="target" ref="outline/ProductRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Products/ProductFind.xml#ProductLookup"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Products/ProductFind.xml#open:get"/>

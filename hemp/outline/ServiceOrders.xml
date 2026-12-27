@@ -29,65 +29,65 @@ along with this software (see the LICENSE.md file). If not, see
                 delivery with the carrier's link</shows>
             <interaction>an order number, the customer's own number, a tracking number, a name, an address or a
                 phone number, among all orders; or product, store, status and dates</interaction>
-            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9" pin="69f08467"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderLookup"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderResults"/>
         </element>
         <element id="el5tc" kind="link" label="Open, Held, To approve, To ship, Late, All">
             <shows>how many orders each list has, among those that match what was asked for</shows>
-            <link type="designs" ref="story/StartTheDay#aji6o"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+            <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt" pin="d95ba698"/>
         </element>
         <element id="ek3nw" kind="form" label="New order, Copy as a new order">
             <interaction>the customer by name, email or phone, and what the order is for</interaction>
             <response>a draft that opens to take its lines</response>
-            <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1" pin="4ff1d988"/>
             <link type="target" ref="outline/OrderRecord"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Orders/Orders.xml#createSalesOrder:any"/>
         </element>
         <element id="ehr4k" kind="form" label="Hold, Release">
             <interaction>several orders at once with one reason, by who may hold each</interaction>
             <response>an order that is refused is named, and the others go on</response>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#a2pb2"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#acpj5"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a2pb2" pin="acc50568"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#acpj5" pin="d9c03d47"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Orders/Orders.xml#applyOrderBatch:any"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderBatchHold"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderBatchRelease"/>
         </element>
         <element id="e2wl7" kind="link" label="New case, New return, Propose change">
-            <link type="designs" ref="mr-mantle:story/HandleRequests#ail00"/>
-            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ail00" pin="8cbda504"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa" pin="f26b5e29"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51" pin="284d6196"/>
             <link type="target" ref="outline/NewCase"/>
         </element>
     </section>
     <section id="sacu9" title="The order">
         <element id="e1ptx" kind="form" label="Link to case">
             <interaction>one of the customer's open cases</interaction>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
         </element>
         <element id="erzd4" kind="table" label="Items, Shipments, Invoices, Cases, Confirmations, History">
             <shows>how much of each line was shipped, invoiced and returned, the parcels, and what the customer was
                 sent and when</shows>
-            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
-            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
-            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9" pin="69f08467"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p" pin="ece1622b"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n" pin="dcc8c630"/>
         </element>
         <element id="esfgy" kind="form" label="Resend confirmation">
             <interaction>a known address of the customer or its people, and a message</interaction>
             <response>the customer gets the order as it was placed, not as it is now</response>
-            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5" pin="ea310ad0"/>
         </element>
         <element id="e7xt2" kind="table" label="Shipment, Delivery update">
             <shows>what is in it, where it is, and a sentence about that to copy into a reply</shows>
-            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
-            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9" pin="69f08467"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd" pin="df35642a"/>
             <link type="target" ref="outline/ShipmentRecord"/>
         </element>
         <element id="e3yt0" kind="form" label="Send a copy">
             <response>only who may send invoices can; an invoice is corrected in Accounting</response>
-            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt" pin="49efee31"/>
             <link type="target" ref="outline/InvoiceRecord"/>
         </element>
     </section>
@@ -95,9 +95,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ee5jd" kind="table" label="Order changes">
             <shows>each proposal with its order, what is asked for and why, who asked, who decided, what stands
                 against it and how far it is</shows>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5"/>
-            <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51" pin="284d6196"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5" pin="2da040e1"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p" pin="8a6a2b5a"/>
             <link type="target" ref="outline/OrderChange"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/OrderChanges.xml#ChangeFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/OrderChanges.xml#ChangeList"/>
