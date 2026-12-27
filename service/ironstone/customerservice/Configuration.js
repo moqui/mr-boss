@@ -220,10 +220,12 @@ function serviceSettings(p) {
             sequenceNum: row.sequenceNum != null ? String(row.sequenceNum) : ""
         })
     )
+    // the agents' names, as the drawing of the moves and the dialog of one have them
+    const agentName = statusId => mappings.find(row => row.statusId === statusId)?.agentLabel || cs.statusText(statusId)
     const transitions = Array.from(mapped.transitionList || []).map(row =>
         Object.assign({}, row, {
-            fromText: cs.statusText(row.statusId),
-            toText: cs.statusText(row.toStatusId),
+            fromText: agentName(row.statusId),
+            toText: agentName(row.toStatusId),
             needsText:
                 [
                     row.resolutionRequired === "Y" ? "resolution" : "",
