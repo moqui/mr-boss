@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="date"><default-field title="Date"><display format="yyyy-MM-dd HH:mm"/></default-field></field>
                                     <field name="state"><default-field title="State"><display/></default-field></field>
-                                    <field name="registeredText"><default-field title="Registered"><display/></default-field></field>
+                                    <field name="registeredText" hide="!upcomingRows.some((row) =&gt; row.registeredText)"><default-field title="Registered"><display/></default-field></field>
                                     <columns type="mobile">
                                         <column><field-ref name="title"/><field-ref name="kind"/></column>
                                         <column><field-ref name="date"/><field-ref name="state"/><field-ref name="registeredText"/></column>
