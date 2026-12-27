@@ -56,6 +56,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="termTypes" from="detail?.termTypes || []"/>
         <set field="primaryAction" from="ag.canActivate ? 'activate' : ag.canRenew ? 'renew' : ag.canAgree ? 'agree' : ag.canEdit ? 'addItem' : ''"/>
         <set field="revisionValues" from="{agreementId:agreementId, agreementRevision:ag.agreementRevision}"/>
+        <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+        <script>if (recordFound) ec.entity.watchRecord('mantle.party.agreement.Agreement', agreementId)</script>
         <set field="headerValues" from="{agreementId:agreementId, agreementRevision:ag.agreementRevision, description:ag.description,
                 textData:ag.textData, customerPartyId:ag.customerPartyId, currencyUomId:ag.currencyUomId,
                 fromDate:ag.fromDate, thruDate:ag.thruDate}"/>

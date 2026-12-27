@@ -272,6 +272,8 @@ along with this software (see the LICENSE.md file). If not, see
             const enc = (text) => WebUtilities.encodeHtml(text)
             event = detail.event
             edit = detail.edit
+            // the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md)
+            if (edit) ec.entity.watchRecord('mantle.work.effort.WorkEffort', edit.workEffortId)
             recurrence = detail.recurrence || {}
             canEdit = !!detail.canEdit
             // the rooms and equipment: an editor, or the organizer of an event an application keeps (impl-maintenance F356)

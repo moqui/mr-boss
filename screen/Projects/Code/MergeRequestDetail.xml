@@ -126,6 +126,8 @@ along with this software (see the LICENSE.md file). If not, see
             reviewerOptions = detail.reviewerOptions || []
             methodOptions = detail.methodOptions || []
             commitMessage = detail.mergeMethodEnumId === 'GmmSquash' ? detail.squashMessage : detail.mergeMessage
+            // the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md)
+            ec.entity.watchRecord('moqui.resource.GitMergeRequest', mergeRequestId)
             editValue = {mergeRequestId: mergeRequestId, title: mr.title, description: mr.description || '', targetRef: mr.targetRef}
             mergeValue = {mergeRequestId: mergeRequestId, mergeMethodEnumId: detail.mergeMethodEnumId, commitMessage: commitMessage, deleteSourceBranch: mr.deleteSourceBranch ? 'Y' : 'N'}
             targetOptions = []

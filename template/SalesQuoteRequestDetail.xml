@@ -50,6 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <set field="quoteValues" from="{requestId:requestId, requestRevision:rq.requestRevision,
                                 operationKey:'rfq-quote-' + ec.user.randomString(20), requestItemSeqIdList:quotableOptions.map(option =&gt; option.value)}"/>
                         <set field="lineDefaults" from="{requestId:requestId, requestRevision:rq.requestRevision, quantity:'1'}"/>
+                        <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+                        <script>ec.entity.watchRecord('mantle.request.Request', requestId)</script>
                         <set field="editValues" from="{requestId:requestId, requestRevision:rq.requestRevision, requestName:rq.requestName,
                                 description:rq.description, responseRequiredDate:rq.responseRequiredDate, customerPartyId:rq.customerPartyId,
                                 contactPartyId:rq.contactPartyId}"/>

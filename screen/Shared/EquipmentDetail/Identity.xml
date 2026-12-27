@@ -43,6 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
                 .filter((r) =&gt; r[1]).map((r) =&gt; ({label: r[0], value: String(r[1])}))"/>
         <set field="warrantyRows" from="[['Through', asset.warrantyThruDate], ['Warrantor', asset.warrantyPartyName]]
                 .filter((r) =&gt; r[1]).map((r) =&gt; ({label: r[0], value: String(r[1])}))"/>
+        <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+        <script>if (found?.asset) ec.entity.watchRecord('mantle.product.asset.Asset', asset.assetId)</script>
         <set field="editValues" from="{assetId: asset.assetId, assetName: asset.assetName, serialNumber: asset.serialNumber,
                 softIdentifier: asset.softIdentifier, classEnumId: asset.classEnumId, parentAssetId: asset.parentAssetId,
                 warrantyThruDate: asset.warrantyThruDate || null, warrantyPartyId: asset.warrantyPartyId, comments: asset.comments,

@@ -82,6 +82,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="factsText" from="[deal.amountText, deal.probabilityText ? deal.probabilityText + ' (' + (deal.probabilityModeEnumId === 'SpmManual' ? 'manual' : 'from the stage') + ')' : null,
                 deal.closeText ? 'closing ' + deal.closeText : 'no close date', deal.recurringText || null].filter(Boolean).join(' · ')"/>
         <set field="revision" from="deal.revision"/>
+        <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+        <script>if (recordFound) ec.entity.watchRecord('mantle.sales.opportunity.SalesOpportunity', salesOpportunityId)</script>
         <set field="editValues" from="Object.assign({}, deal, {expectedRevision: deal.revision,
                 estimatedCloseDate: deal.estimatedCloseDate ? ec.l10n.format(deal.estimatedCloseDate, 'yyyy-MM-dd') : null})"/>
         <set field="qualifyValues" from="{salesOpportunityId:salesOpportunityId, expectedRevision:deal.revision, organizationPartyId:deal.organizationPartyId,
