@@ -51,11 +51,20 @@ feature("a reader finds the demo budget and reads it as revised and as approved"
 
 feature("a GL user revises and an approver approves; the reader does neither", {
     when() {
-        const header = user =>
-            as(user, () => helper().call("ironstone.accounting.BudgetServices.get#BudgetDetail", budget).budget)
-        return {gl: header("finance.gl"), approver: header("finance.approve"), reader: header("finance.read")}
+        const header = (user, budgetId = budget.budgetId) =>
+            as(user, () => helper().call("ironstone.accounting.BudgetServices.get#BudgetDetail", {...budget, budgetId}).budget)
+        // a draft by the approver: Approve shows muted, with why
+        const own = "BOSS_ACCT_BUDGET_OWN"
+        const {timePeriodId} = ec.entity.find("mantle.other.budget.Budget").condition("budgetId", budget.budgetId).disableAuthz().one()
+        const draft = {budgetId: own, timePeriodId, statusId: "BudgetDraft", description: "Own"}
+        as("finance.approve", () =>
+            ec.service.sync().name("create#mantle.other.budget.Budget").parameters(draft).disableAuthz().call()
+        )
+        return {gl: header("finance.gl"), approver: header("finance.approve"), reader: header("finance.read"), own: header("finance.approve", own)}
     },
-    then({gl, approver, reader}) {
+    then({gl, approver, reader, own}) {
+        own.canApprove == true && own.approveRefusal == "Another finance approver must approve this budget"
+        approver.approveRefusal == ""
         gl.canRevise == true
         gl.canApprove == false
         approver.canRevise == false

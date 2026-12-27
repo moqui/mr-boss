@@ -47,10 +47,12 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each rule the quote meets, by what, who may decide, and what was decided</shows>
             <interaction>Ask for approval; approved, or refused with a reason, by who the rule names, who did not
                 write the quote</interaction>
-            <response>an approval holds until lines or terms change</response>
+            <response>an approval holds until lines or terms change; who asked, and the owner of the quote, are told
+                what was decided and why</response>
             <link type="designs" ref="mr-mantle:story/QuotePrices#agw4g"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1"/>
             <link type="target" ref="outline/QuoteApprovalRules"/>
         </element>
     </section>

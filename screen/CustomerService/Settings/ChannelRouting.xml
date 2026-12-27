@@ -84,13 +84,22 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ChannelRouting#ezg8w -->
     <transition name="reviewHeld" method="post">
         <actions>
-            <service-call name="mantle.request.SupportCaseServices.review#HeldRequest" out-map="reviewed"
-                    in-map="{requestId:requestId, decision:decision, customerPartyId:(customerPartyId || null), reason:(reason || null)}"/>
-            <script><![CDATA[if (!ec.message.hasError()) ec.message.addMessage(reviewed.isCase
-                    ? ec.resource.expand('Request ${requestId} is now a case', '', {requestId: requestId})
-                    : ec.resource.expand('Dismissed request ${requestId}', '', {requestId: requestId}), 'success')]]></script>
+            <!-- one that somebody else decided meanwhile is no refusal here: the list is drawn again without it -->
+            <script><![CDATA[
+                const reviewed = ec.service.sync().name('mantle.request.SupportCaseServices.review#HeldRequest').requireNewTransaction(true)
+                        .parameters({requestId, decision, customerPartyId: customerPartyId || null, reason: reason || null}).call()
+                madeCaseId = reviewed?.isCase ? requestId : null
+                if (!ec.message.hasError()) ec.message.addMessage(madeCaseId
+                        ? ec.resource.expand('Request ${requestId} is now a case', '', {requestId: requestId})
+                        : ec.resource.expand('Dismissed request ${requestId}', '', {requestId: requestId}), 'success')
+                else if (ec.message.getErrorsString().includes('NOT_HELD')) {
+                    ec.message.clearErrors()
+                    ec.message.addMessage(ec.resource.expand('Request ${requestId} is not held for review anymore: somebody else decided it',
+                            '', {requestId: requestId}), 'warning')
+                }
+            ]]></script>
         </actions>
-        <default-response url="."><parameter name="organizationPartyId"/></default-response>
+        <default-response url="."><parameter name="organizationPartyId"/><parameter name="madeCaseId"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- RouteTest: the page again with the sample message -->
@@ -382,6 +391,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Held for review"/>
                     <box-body-nopad>
+                        <link url="${sharedLinks['Cases/CaseDetail']}" text="Open case ${madeCaseId}" link-type="anchor"
+                                parameter-map="{requestId:madeCaseId}" condition="madeCaseId"/>
                         <!-- hemp: mr-boss:outline/ChannelRouting#ezg8w -->
                         <form-list name="HeldRequests" list="routing.held" skip-form="true" paginate="false">
                             <field name="requestName">

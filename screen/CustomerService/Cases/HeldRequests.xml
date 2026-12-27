@@ -34,6 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Held for review" type="h5"/>
         <label text="Messages from people who are not known as customers. Make one a case to answer it, or dismiss it." type="p"
                 style="text-caption m-muted q-mb-sm"/>
+        <!-- the request that was just made a case (reviewHeld) -->
+        <link url="../CaseDetail" text="Open case ${madeCaseId}" link-type="anchor" parameter-map="{requestId:madeCaseId}" condition="madeCaseId"/>
         <!-- hemp: mr-boss:outline/CaseList#e6tqh -->
         <form-list name="HeldList" list="held" skip-form="true" paginate="false">
             <field name="requestName">

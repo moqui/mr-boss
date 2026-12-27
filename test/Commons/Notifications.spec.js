@@ -419,7 +419,7 @@ const declaredUnder = {
     Purchasing: ["PurchaseOrderApproval", "PurchaseRequestApproval", "PurchaseAwardApproval", "PurchaseSupplierApproval"],
     Projects: ["MilestoneApproval", "MilestoneDecision"],
     Marketing: ["MarketingPageReview"],
-    Sales: ["OrderHighPriority"],
+    Sales: ["OrderHighPriority", "SalesQuoteDecision"],
     People: ["PeoplePayrollConfigApproval", "PeopleKioskBadgeDisabled", "PeopleKioskRefusals"],
     Commons: ["PeopleMyKioskBadgeDisabled", "DuplicateScan"],
     Admin: ["IdentityOperatorRequest", "PeopleKioskRefusals"],

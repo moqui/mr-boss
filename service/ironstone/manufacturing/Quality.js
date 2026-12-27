@@ -391,7 +391,7 @@ function choices(p) {
                 .condition("partyId", "in", partyIds.length ? partyIds : ["_NA_"])
                 .orderBy("firstName,lastName")
                 .limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["firstName", "lastName", "partyId"].map(field => like(field, term))))
+            if (term) query = query.condition(lib.nameCondition(["firstName", "lastName", "partyId"], term))
             const name = row => [row.firstName, row.lastName].filter(Boolean).join(" ") || row.partyId
             return Array.from(query.list()).map(row => ({value: row.partyId, label: name(row)}))
         },

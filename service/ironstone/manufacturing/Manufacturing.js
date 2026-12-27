@@ -707,10 +707,12 @@ function rowOptions(query, idField, label, textFields, term, selected, keep) {
     let found = query.limit(choiceLimit)
     if (term)
         found = found.condition(
-            factory.makeCondition(
-                textFields.map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
-                "or"
-            )
+            textFields.includes("firstName")
+                ? lib.nameCondition(textFields, term)
+                : factory.makeCondition(
+                      textFields.map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
+                      "or"
+                  )
         )
     const options = Array.from(found.list()).map(row => ({value: row[idField], label: label(row)}))
     if (selected && !options.some(option => option.value === selected)) {

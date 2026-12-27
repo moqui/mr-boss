@@ -218,6 +218,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     link-type="hidden-form"
                                     icon="sym_o_task_alt"
                                     condition="budget.canApprove"
+                                    disable-condition="budget.approveRefusal"
+                                    disable-message="${ec.l10n.localize(budget.approveRefusal)}"
                                     confirmation="Approve budget ${budgetId}, ${budget.title}, for ${budget.totalText}? Its
                                         amounts then change only by a revision."
                                     parameter-map="budgetParameters"/>

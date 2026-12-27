@@ -121,12 +121,7 @@ function findSuppliers(p) {
     const text = String(p.text || "").trim()
     if (text)
         conditions.push(
-            factory.makeCondition(
-                ["partyId", "pseudoId", "externalId", "organizationName", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "contains", text).ignoreCase()
-                ),
-                "or"
-            )
+            lib.nameCondition(["partyId", "pseudoId", "externalId", "organizationName", "firstName", "lastName"], text)
         )
     // the filters on the organization's profile, buyer and category, as id lists in the query
     const restrict = ids => conditions.push(factory.makeCondition("partyId", "in", ids.length ? ids : ["_NA_NONE_"]))

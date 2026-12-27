@@ -395,6 +395,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a quote's exception to decide (Mantle's SalesQuoteApproval, F26) opens the quote's OrderDetail under Sales, whose Approval box
         decides it; the decision is decide#Quote at the message's revision, from Approvals, the Commons inbox or the detail -->
     <moqui.security.user.NotificationTopic topic="SalesQuoteApproval" digestDefault="Y" linkTemplate="/qapps/Sales/Orders/OrderDetail?orderId=${orderId}"/>
+    <!-- what was decided on it (Mantle's SalesQuoteDecision), to who asked and to the quote's owner -->
+    <moqui.security.user.NotificationTopic topic="SalesQuoteDecision" linkTemplate="/qapps/Sales/Orders/OrderDetail?orderId=${orderId}"/>
     <!-- an order approved at high priority (Mantle's OrderHighPriority) opens in Sales -->
     <moqui.security.user.NotificationTopic topic="OrderHighPriority" linkTemplate="/qapps/Sales/Orders/OrderDetail?orderId=${orderId}"/>
     <!-- P8 review (the user's call of Nov 13, 2026): a warranty claim's chargeable repair (Mantle's SalesRepairToQuote, to the
