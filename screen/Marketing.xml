@@ -64,6 +64,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const panelHosts = {'mantle.marketing.campaign.MarketingCampaign': 'campaign', 'mantle.marketing.campaign.CampaignSend': 'send'}
                 // P19: ContactDetail's contact record, a party of the scope's audiences (check#Record contact, an audience reader's)
                 panelHosts['mantle.party.Party'] = 'contact'
+                // P16: a registration event, whose page here is Commons' EventDetail with its notes and files; the panel asks the
+                // calendar's own rule for the event again (get#RecordLinkInfo)
+                panelHosts['mantle.work.effort.WorkEffort'] = 'event'
                 const entityName = String(ec.context.recordEntity)
                 if (!Object.hasOwn(panelHosts, entityName))
                     throw new Error('RECORD_PANEL_UNAVAILABLE: Notes and files of this record are kept in the app that owns it')

@@ -522,7 +522,13 @@ feature(
                 ownSend: panelRequest("apps/Marketing/RecordFiles/filesData", {
                     recordEntity: "mantle.marketing.campaign.CampaignSend",
                     recordId: ids.draftSendId
-                })
+                }),
+                // P16: and a registration event, whose page is Commons' EventDetail here; no other work is
+                ownEvent: panelRequest("apps/Marketing/RecordFiles/filesData", {
+                    recordEntity: "mantle.work.effort.WorkEffort",
+                    recordId: ids.webinarEventId
+                }),
+                otherWork: panelRequest("apps/Marketing/RecordFiles/filesData", {recordEntity: "mantle.work.effort.WorkEffort", recordId: "IRON"})
             }))
             // P2: Approvals for the approver alone (the area's grant or its own check)
             const approvals = {
@@ -642,6 +648,8 @@ feature(
             sends.otherAutomation.includes("RECORD_UNAVAILABLE")
             sends.ownAutomation == ""
             !panels.ownSend.errors.includes("RECORD_PANEL_UNAVAILABLE") && panels.ownSend.status == 200
+            !panels.ownEvent.errors.includes("RECORD_PANEL_UNAVAILABLE") && panels.ownEvent.status == 200
+            panels.otherWork.errors.includes("RECORD_PANEL_UNAVAILABLE")
             // P6: the settings index links the sending profiles, templates, consent and suppressions
             adminSettings.output.includes("Sending profiles") && adminSettings.output.includes("Message templates")
             adminSettings.output.includes("Suppressions")
