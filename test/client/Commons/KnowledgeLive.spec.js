@@ -197,6 +197,18 @@ feature("a review is compared by the server's word on what an approval takes awa
             late.resolve({html: "<p>change</p>", fromShort: "04", toShort: "03", basedText: "Version 04 was published since"})
             await wait()
             out.late = Object.assign(now(), {html: screen.diff.html})
+            // a whiteboard's versions are pictures: it is approved beside the picture of the one asked about, which must be there
+            const picture = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>')
+            out.boards = []
+            for (const previewUrl of [picture, null, "data:image/svg+xml,broken"]) {
+                screen.openReviewCompare(review)
+                await wait()
+                const failed = new Promise(resolve => document.addEventListener("error", resolve, {capture: true, once: true}))
+                answer.resolve({html: "", stats: {}, boardList: [{versionName: "01", shortName: "01", previewUrl: picture}, {versionName: "03", shortName: "03", previewUrl}]})
+                await wait()
+                if (previewUrl && previewUrl !== picture) { await failed; await wait() }
+                out.boards.push([document.querySelectorAll(".q-dialog img").length, now().approve, buttons(".q-dialog", "Request changes")])
+            }
             screen.openReviewCompare(review)
             await wait()
             answer.reject({status: 400})
@@ -208,13 +220,14 @@ feature("a review is compared by the server's word on what an approval takes awa
             return out
         })
     },
-    then({asked, onPage, before, shown, other, late, refused}) {
+    then({asked, onPage, before, shown, other, late, boards, refused}) {
         onPage == [true, true, false]
         [asked[0].wikiPageReviewId, asked[0].fromVersionName] == ["R1", undefined]
         before == {approve: false, told: false}
         shown == {approve: true, told: true}
         other == {approve: false, told: false}
         late == {approve: false, told: false, html: "<p>other</p>"}
+        boards == [[2, true, true], [1, false, true], [1, false, true]]
         refused == {approve: false, told: false}
     }
 })

@@ -191,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', fromVersionName: fromVersionName || null,
                 toVersionName: toVersionName || null, wikiPageReviewId: wikiPageReviewId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fromVersionName: out.fromVersionName, toVersionName: out.toVersionName,
-                fromShort: out.fromShort, toShort: out.toShort, html: out.html, stats: out.stats, basedText: out.basedText})
+                fromShort: out.fromShort, toShort: out.toShort, html: out.html, stats: out.stats, boardList: out.boardList, basedText: out.basedText})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

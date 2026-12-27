@@ -276,14 +276,12 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // a whiteboard (an .excalidraw page) is opened in Comms' board editor, never as markdown: its scene is not sent
             // as the text, so no editor here can write markdown over it
-            page.wikiType = /\.excalidraw$/i.test(String(pageRef.location || '')) ? 'excalidraw' : 'md'
+            const board = ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js')
+            page.wikiType = board.isBoard(pageRef) ? 'excalidraw' : 'md'
             page.canEditText = page.canUpdate && page.wikiType === 'md'
             if (page.wikiType === 'excalidraw') {
-                const board = (ec.factory.getConfValue('comms@app-root') || '/qapps/BasicComms').replace(/\/+$/, '') + '/Boards/Board'
-                page.boardUrl = board + '?wikiPageId=' + encodeURIComponent(ref.wikiPageId || '')
-                const previews = pageRef.getChild('_attachments')?.getChild('_board.svg')
-                page.boardPreviewUrl = ref.wikiPageId && previews?.exists
-                    ? board + '/image?wikiPageId=' + encodeURIComponent(ref.wikiPageId) + '&filename=_board.svg' : null
+                page.boardUrl = board.editorUrl(ref.wikiPageId)
+                page.boardPreviewUrl = board.pictureUrl(pageRef, ref.wikiPageId)
                 text = ''
             }
             page.text = text
@@ -424,7 +422,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError() || !ref?.found) return
             if (notesOnly && !ref.isMyNotes) { ec.message.addError(L('Note not found')); return }
             if (!ref.exists) { ec.message.addError(L('This page is not written yet.')); return }
-            if (/\.excalidraw$/i.test(String(ref.pageReference.location || ''))) { ec.message.addError(L('A whiteboard is changed in the browser.')); return }
+            if (ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js').isBoard(ref.pageReference)) { ec.message.addError(L('A whiteboard is changed in the browser.')); return }
             let live = null
             if (ref.wikiPageId) {
                 live = ec.service.sync().name('org.moqui.resource.CollabServices.get#CollabPage').parameters({documentKey: 'WikiPage:' + ref.wikiPageId})
@@ -1198,7 +1196,7 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The compare of two versions of a page (WikiServices.get#WikiPageVersionDiff, the server's line diff as its
             escaped moqui-diff table, and as text): from fromVersionName (empty: the version before) to toVersionName (empty: the
             current), or what an open review of the page asks about (get#ReviewCompare): the page's first version, with
-            none published, as all of its lines.</description>
+            none published, as all of its lines. Of a whiteboard only the pictures of the two versions.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
@@ -1215,6 +1213,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="html"/>
             <parameter name="unifiedDiff"/>
             <parameter name="stats" type="Map"/>
+            <parameter name="boardList" type="List"><description>Of a whiteboard, in place of html, unifiedDiff and stats: versionName, shortName and
+                previewUrl (null without a picture) of the version before, unless it is the first, and of the one compared
+                </description><parameter name="board" type="Map"/></parameter>
             <parameter name="basedText"><description>Of a review, as get#ReviewCompare says it, or that it is the page's first version</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
@@ -1245,6 +1246,14 @@ along with this software (see the LICENSE.md file). If not, see
             toVersionName = out.toVersionName
             fromShort = short(fromVersionName)
             toShort = short(toVersionName)
+            const board = ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js')
+            if (board.isBoard(ref.pageReference)) {
+                boardList = [fromVersionName, toVersionName].filter((name) => name).map((name) => (
+                    {versionName: name, shortName: short(name), previewUrl: board.pictureUrl(ref.pageReference, ref.wikiPageId, name)}))
+                html = ''
+                stats = {}
+                return
+            }
             html = out.diff?.html || ''
             unifiedDiff = out.diff?.unifiedDiff
             stats = out.diff?.stats || {}
@@ -1318,7 +1327,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError() || !ref.found) return
             if (notesOnly && !ref.isMyNotes) { ec.message.addError(L('Note not found')); return }
             if (!ref.exists) { ec.message.addError(L('This page is not written yet.')); return }
-            if (/\.excalidraw$/i.test(String(ref.pageReference.location || ''))) { ec.message.addError(L('A whiteboard is compared in the browser.')); return }
+            if (ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js').isBoard(ref.pageReference)) { ec.message.addError(L('A whiteboard is compared in the browser.')); return }
             const at = {wikiPageId: ref.wikiPageId || null, wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || ''}
             const compared = wikiPageReviewId ? run('get#ReviewCompare', {wikiPageId: at.wikiPageId, wikiPageReviewId: wikiPageReviewId}) : null
             if (ec.message.hasError()) return
