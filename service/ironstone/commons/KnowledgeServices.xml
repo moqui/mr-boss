@@ -1197,7 +1197,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="VersionDiff">
         <description>The compare of two versions of a page (WikiServices.get#WikiPageVersionDiff, the server's line diff as its
             escaped moqui-diff table, and as text): from fromVersionName (empty: the version before) to toVersionName (empty: the
-            current), or what an open review of the page asks about (get#ReviewCompare).</description>
+            current), or what an open review of the page asks about (get#ReviewCompare): the page's first version, with
+            none published, as all of its lines.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
@@ -1214,7 +1215,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="html"/>
             <parameter name="unifiedDiff"/>
             <parameter name="stats" type="Map"/>
-            <parameter name="basedText"><description>Of a review, as get#ReviewCompare says it</description></parameter>
+            <parameter name="basedText"><description>Of a review, as get#ReviewCompare says it, or that it is the page's first version</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId || null,
@@ -1228,10 +1229,18 @@ along with this software (see the LICENSE.md file). If not, see
                 toVersionName = asked.toVersionName
                 basedText = asked.basedText
             }
-            const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageVersionDiff').parameters({wikiPageId: ref.wikiPageId || null,
-                wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || '', fromVersionName: fromVersionName || null, toVersionName: toVersionName || null}).call()
-            if (ec.message.hasError() || out == null) return
             const short = (name) => name == null ? null : String(name).length > 12 ? String(name).substring(0, 10) : String(name)
+            let out
+            if (wikiPageReviewId && !fromVersionName) {
+                const first = ref.pageReference.getText(toVersionName)
+                if (first == null) { ec.message.addError(ec.l10n.localize('That version of the page was not found')); return }
+                out = {fromVersionName: null, toVersionName: toVersionName, diff: ec.resource.textDiff('', String(first), '', toVersionName)}
+                basedText = basedText || ec.resource.expand('Version ${to}, the first of this page', '', {to: short(toVersionName)})
+            } else {
+                out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageVersionDiff').parameters({wikiPageId: ref.wikiPageId || null,
+                    wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || '', fromVersionName: fromVersionName || null, toVersionName: toVersionName || null}).call()
+            }
+            if (ec.message.hasError() || out == null) return
             fromVersionName = out.fromVersionName
             toVersionName = out.toVersionName
             fromShort = short(fromVersionName)

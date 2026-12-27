@@ -306,14 +306,13 @@ along with this software (see the LICENSE.md file). If not, see
                     </div>
                 </div>
 
-                <!-- a review open on the page -->
+                <!-- a review open on the page; it is approved in the dialog that shows the changes -->
                 <q-banner v-for="review in openReviews" :key="review.wikiPageReviewId" dense rounded class="q-mb-sm" :class="dark ? 'bg-grey-9' : 'bg-blue-1'">
                     <template v-slot:avatar><q-icon name="sym_o_rate_review" color="primary"></q-icon></template>
                     <div class="text-body2">{{reviewText(review)}}</div>
                     <div v-if="review.note" class="text-caption m-muted">“{{review.note}}”</div>
                     <template v-slot:action>
                         <q-btn flat dense no-caps color="primary" :label="t('See the changes')" @click="openReviewCompare(review)"></q-btn>
-                        <q-btn v-if="review.canDecide" flat dense no-caps color="positive" :label="t('Approve and publish')" @click="decide(review, 'approve')"></q-btn>
                         <q-btn v-if="review.canDecide" flat dense no-caps color="primary" :label="t('Request changes')" @click="openChanges(review)"></q-btn>
                         <q-btn v-if="review.canCancel" flat dense no-caps color="primary" :label="t('Cancel request')" @click="cancelReview(review)"></q-btn>
                     </template>
@@ -511,7 +510,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the compare -->
             <div v-if="diff.open" class="q-mb-md">
                 <div class="row items-center q-mb-xs">
-                    <div class="col text-subtitle2">{{t('Changes from')}} {{diff.fromShort}} {{t('to')}} {{diff.toShort || t('the current version')}}</div>
+                    <div class="col text-subtitle2"><template v-if="diff.fromShort">{{t('Changes from')}} {{diff.fromShort}} {{t('to')}} {{diff.toShort || t('the current version')}}</template></div>
                     <q-chip dense square class="m-tonal text-positive">+{{(diff.stats || {}).insertions || 0}}</q-chip>
                     <q-chip dense square class="m-tonal text-negative">−{{(diff.stats || {}).deletions || 0}}</q-chip>
                     <q-btn flat dense round icon="close" size="sm" :aria-label="t('Close the compare')" @click="diff.open = false"><q-tooltip>{{t('Close the compare')}}</q-tooltip></q-btn>

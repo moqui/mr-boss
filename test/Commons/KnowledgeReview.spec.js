@@ -171,6 +171,7 @@ feature("on the page: the review is the reviewer's to decide, and a note is not 
         const id = requested.json.wikiPageReviewId
         const notMine = as("joe.developer", () => post("decideReview", { wikiPageReviewId: id, decision: "approve" }))
         const bob = as("bob.developer", () => ({ view: get("page", { wikiPageId: expenses }).json.page,
+            compared: get("diff", { wikiPageId: expenses, wikiPageReviewId: id }),
             changes: post("decideReview", { wikiPageReviewId: id, decision: "changes", decisionNote: "Say which meals count" }) }))
         const note = as("joe.developer", () => post("requestReview", { wikiPageId: pageId("NOTES_ORG_ZIZI_JD", "Conference talk draft") }))
         return { requested, notMine, bob, note, review: review(id), page: pageRow(expenses) }
@@ -180,6 +181,12 @@ feature("on the page: the review is the reviewer's to decide, and a note is not 
         notMine.errors.includes("This review is not yours to decide")
         bob.view.reviews.length == 1
         bob.view.reviews[0].canDecide
+        // the page's first version, with none published, is shown whole: it is approved beside that alone
+        bob.compared.errors == ""
+        [bob.compared.json.fromShort, bob.compared.json.toVersionName] == [null, review.versionName]
+        bob.compared.json.html.includes("moqui-diff")
+        bob.compared.json.stats.insertions > 0 && bob.compared.json.stats.deletions == 0
+        bob.compared.json.basedText == `Version ${bob.compared.json.toShort}, the first of this page`
         bob.changes.errors == ""
         bob.changes.json.messageInfos[0].message == "Changes requested"
         review.statusId == "WprChangesRequested"

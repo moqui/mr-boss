@@ -167,10 +167,15 @@ feature("a review is compared by the server's word on what an approval takes awa
                 return new Promise((resolve, reject) => { answer = {resolve: json => resolve({json}), reject} })
             }
             const wait = async () => { for (let at = 0; at < 6; at++) await settle() }
-            const now = () => ({approve: Array.from(document.querySelectorAll(".q-dialog button")).some(one => one.textContent.includes("Approve and publish")),
+            const buttons = (within, text) => Array.from(document.querySelectorAll(within + " button")).some(one => one.textContent.includes(text))
+            const now = () => ({approve: buttons(".q-dialog", "Approve and publish"),
                 told: document.body.textContent.includes("Version 04 was published")})
             const out = {asked}
             const review = {wikiPageReviewId: "R1", versionName: "03", baseVersionName: "01", canDecide: true, requestedByName: "Ana"}
+            // on the page itself it is only looked at, or sent back
+            screen.page.reviews = [{...review, statusId: "WprRequested"}]
+            await wait()
+            out.onPage = ["See the changes", "Request changes", "Approve and publish"].map(text => buttons("#app", text))
             screen.openReviewCompare(review)
             await wait()
             out.before = now()
@@ -182,12 +187,14 @@ feature("a review is compared by the server's word on what an approval takes awa
             answer.reject({status: 400})
             await wait()
             out.refused = now()
+            screen.page.reviews = []
             screen.history.open = false
             moqui.request = request
             return out
         })
     },
-    then({asked, before, shown, refused}) {
+    then({asked, onPage, before, shown, refused}) {
+        onPage == [true, true, false]
         [asked[0].wikiPageReviewId, asked[0].fromVersionName] == ["R1", undefined]
         before == {approve: false, told: false}
         shown == {approve: true, told: true}
