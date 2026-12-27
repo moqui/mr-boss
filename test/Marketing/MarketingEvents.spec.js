@@ -104,10 +104,23 @@ feature(
                     })
                 )
             const authorEvents = eventChoice(users.author)
+            // a person who works for the organization is found by first and last name typed together
+            const people = term =>
+                asUser(users.author, () =>
+                    invoke("ironstone.marketing.ContextServices.get#Choices", {
+                        appRoot: "Marketing",
+                        choice: "people",
+                        organizationPartyId: ids.organizationId,
+                        term
+                    })
+                ).options
+            const someone = people(null).find(option => option.label.trim().split(" ").length == 2)
+            const found = someone ? people(someone.label) : []
             const managerEvents = eventChoice(users.events)
-            return {list, record, products, readerSetup, other, context, campaignRefused, madeNone, authorEvents, managerEvents}
+            return {list, record, products, readerSetup, other, context, campaignRefused, madeNone, authorEvents, managerEvents, someone, found}
         },
-        then({list, record, products, readerSetup, other, context, campaignRefused, madeNone, authorEvents, managerEvents}) {
+        then({list, record, products, readerSetup, other, context, campaignRefused, madeNone, authorEvents, managerEvents, someone, found}) {
+            !!someone && found.some(option => option.value == someone.value)
             authorEvents.options.map(option => option.value).includes(ids.workshopEventId)
             authorEvents.options.map(option => option.value).includes(ids.webinarEventId)
             managerEvents.options.length == 0

@@ -697,7 +697,7 @@ function topicMembers(contactListId, term, selected) {
     partyIds = partyIds.filter(partyId => inScope.has(partyId))
     if (!partyIds.length) return []
     let query = find("mantle.party.Person").condition("partyId", "in", partyIds).orderBy("^firstName").limit(choiceLimit)
-    if (term) query = query.condition(textCondition(["firstName", "lastName"], term))
+    if (term) query = query.condition(lib.nameCondition(["firstName", "lastName"], term))
     const options = Array.from(query.list()).map(row => ({
         value: row.partyId,
         label: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.partyId
@@ -778,7 +778,7 @@ const choiceSources = {
             .orderBy("^firstName")
             .orderBy("^lastName")
             .limit(choiceLimit)
-        if (term) query = query.condition(textCondition(["firstName", "lastName", "username"], term))
+        if (term) query = query.condition(lib.nameCondition(["firstName", "lastName", "username"], term))
         const options = []
         for (const row of Array.from(query.list()))
             if (!options.some(option => option.value === row.partyId))
@@ -1492,7 +1492,7 @@ const choiceSources = {
             .orderBy("partyId")
             .limit(choiceLimit * 2)
         if (term)
-            query = query.condition(textCondition(["partyId", "pseudoId", "organizationName", "firstName", "lastName"], term))
+            query = query.condition(lib.nameCondition(["partyId", "pseudoId", "organizationName", "firstName", "lastName"], term))
         const ids = Array.from(query.list()).map(row => row.partyId)
         const ordered = selected ? [selected].concat(ids.filter(id => id !== selected)) : ids
         const admitted = ordered
