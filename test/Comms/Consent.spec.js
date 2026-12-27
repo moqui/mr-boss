@@ -292,13 +292,22 @@ feature("anyone but a contact admin: the screens say so, and the transitions and
 feature("a Marketing consent editor may change a contact's consent but not export its history", {
     allowMessageErrors: true,
     when() {
-        return as("marketing.audience", () => ({
+        const address = () => ec.entity.find("mantle.party.contact.PartyContactMech")
+            .condition({ partyId: "BOSS_MKT_CON_MAYA", contactMechId: "BOSS_MKT_CON_MAYA_EM" })
+        const flag = sys(() => Array.from(address().list())[0].allowSolicitation)
+        const found = as("marketing.audience", () => ({
             state: sys(() => call("ironstone.comms.ConsentServices.get#ContactConsent", { partyId: "BOSS_MKT_CON_MAYA" })),
             exported: sys(() => errorOf("ironstone.comms.ConsentServices.export#ConsentHistory", { partyId: "BOSS_MKT_CON_MAYA" })),
             recorded: sys(() => call("ironstone.comms.ConsentServices.record#Consent", { partyId: "BOSS_MKT_CON_MAYA", purposeEnumId: "PcpMarketingEmail",
                 statusId: "PconWithdrawn", organizationPartyId: "ORG_ZIZI_RETAIL", evidenceText: "Asked by phone" })),
             after: sys(() => call("ironstone.comms.ConsentServices.get#ContactConsent", { partyId: "BOSS_MKT_CON_MAYA" })),
         }))
+        // Marketing's specs send to Maya
+        sys(() => {
+            ec.entity.find("mantle.party.PartyConsent").condition({ partyConsentId: found.recorded.partyConsentId }).deleteAll()
+            address().updateAll({ allowSolicitation: flag ?? null })
+        })
+        return found
     },
     then({ state, exported, recorded, after }) {
         state.found == true && state.canEdit == true && state.canExport == false
