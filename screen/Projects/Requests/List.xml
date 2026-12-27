@@ -273,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                     condition="clientView &amp;&amp; addProjectOptions.length">
                 <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
                 <form-single name="NewClientRequest" transition="raiseClientRequest" focus-field="requestName">
+                    <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                     <field name="newProjectId" from="newProjectDefault"><conditional-field condition="projectFixed"><hidden/></conditional-field>
                         <default-field title="Project"><drop-down><list-options list="addProjectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                     <field name="requestName"><default-field title="What do you need?"><text-line size="40"/></default-field></field>
@@ -289,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                     condition="!clientView">
                 <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
                 <form-single name="NewProjectRequest" transition="createRequest" focus-field="requestName">
+                    <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                     <field name="newProjectId" from="newProjectDefault"><conditional-field condition="projectFixed"><hidden/></conditional-field>
                         <default-field title="Project (empty: none yet, for triage)">
                             <drop-down allow-empty="true"><list-options list="addProjectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -379,6 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Assign" button-icon="sym_o_person_add" title="Assign the selected requests to"/>
                         <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkAssign" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'assign'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Assignee (empty: unassigned)">
@@ -388,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Set project" button-icon="sym_o_folder_open" title="The project of the selected requests"/>
                         <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkProject" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'project'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Project">
@@ -397,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Priority" button-icon="sym_o_priority_high" title="Priority of the selected requests"/>
                         <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkPriority" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'priority'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Priority">
@@ -406,11 +411,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set priority"><submit/></default-field></field>
                         </form-single></action>
                     <action><!-- hemp: mr-boss:outline/ProjectRequests#eujri --><form-single name="BulkAccept" transition="bulkAction">
+                        <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                         <field name="bulk" from="'accept'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Accept"><submit icon="sym_o_thumb_up"/></default-field></field>
                     </form-single></action>
                     <action><!-- hemp: mr-boss:outline/ProjectRequests#eujri --><form-single name="BulkStart" transition="bulkAction">
+                        <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                         <field name="bulk" from="'start'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Start"><submit icon="sym_o_play_arrow"/></default-field></field>
@@ -418,6 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Cancel" button-icon="sym_o_cancel" title="Cancel the selected requests"/>
                         <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkCancel" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'cancel'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value" from="'RrRejected'"><default-field title="Reason">
@@ -425,6 +433,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Cancel them"><submit confirmation="Cancel the selected requests?"/></default-field></field>
                         </form-single></action>
                     <action><!-- hemp: mr-boss:outline/ProjectRequests#eujri --><form-single name="BulkMakeWork" transition="bulkAction">
+                        <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                         <field name="bulk" from="'makeWork'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Make work items"><submit icon="sym_o_add_task" confirmation="Make a work item from each selected request, in its project?"/></default-field></field>
@@ -432,6 +441,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <action><dialog button-text="Link work item" button-icon="sym_o_add_link" title="Link the selected requests to a work item"/>
                         <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkLinkWork" transition="bulkAction">
+                            <field name="workEffortId" from="fixedProjectId"><default-field><hidden/></default-field></field>
                             <field name="bulk" from="'linkWork'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Work item (a key or title)">
