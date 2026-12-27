@@ -271,3 +271,46 @@ feature("an old BOSS not-a-duplicate setting moves to PartyNotDuplicate on a loa
         type == null
     },
 })
+
+feature("Compare offers HR the merge of one it employs, who is no contact admin, and no field to choose", {
+    when() {
+        const [employee, contact] = ["SPEC_DUP_EMPLOYEE", "SPEC_DUP_CONTACT"]
+        const group = "SPEC_DUP_HR"
+        const pair = sys(() => {
+            const { userId, partyId } = one("moqui.security.UserAccount", { username: "joe.developer" })
+            const [works] = current("mantle.party.PartyRelationship", { fromPartyId: partyId, relationshipTypeEnumId: "PrtEmployee" })
+            for (const id of [employee, contact]) {
+                call("create#mantle.party.Party", { partyId: id, partyTypeEnumId: "PtyPerson" })
+                call("create#mantle.party.Person", { partyId: id, firstName: id, lastName: "Duplicate" })
+            }
+            const { partyRelationshipId } = call("create#mantle.party.PartyRelationship", { relationshipTypeEnumId: "PrtEmployee",
+                fromPartyId: employee, fromRoleTypeId: "Employee", toPartyId: works.toPartyId, toRoleTypeId: "OrgInternal", fromDate: 0 })
+            call("create#mantle.humanres.employment.Employment", { partyRelationshipId })
+            call("create#moqui.security.UserGroup", { userGroupId: group, description: "Duplicates HR" })
+            // the services themselves, as the app's screens give them
+            call("create#moqui.security.ArtifactGroup", { artifactGroupId: group, description: "Duplicates HR" })
+            call("create#moqui.security.ArtifactGroupMember", { artifactGroupId: group, artifactName: "ironstone.commons.ContactServices.*",
+                nameIsPattern: "Y", artifactTypeEnumId: "AT_SERVICE", inheritAuthz: "Y" })
+            call("create#moqui.security.ArtifactAuthz", { artifactAuthzId: group, userGroupId: group, artifactGroupId: group,
+                authzTypeEnumId: "AUTHZT_ALLOW", authzActionEnumId: "AUTHZA_ALL" })
+            for (const userPermissionId of ["PEOPLE_HR_VIEW", "PEOPLE_HR_EDIT"])
+                call("create#moqui.security.UserGroupPermission", { userGroupId: group, userPermissionId, fromDate: 0 })
+            call("create#moqui.security.UserGroupMember", { userGroupId: group, userId, fromDate: 0 })
+            return { partyId: employee, otherPartyId: contact }
+        })
+        try {
+            return { contact, compared: as("joe.developer", () => call("ironstone.commons.ContactServices.get#ComparePair", pair)) }
+        } finally {
+            sys(() => {
+                ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: group }).deleteAll()
+                ec.entity.find("moqui.security.ArtifactAuthz").condition({ userGroupId: group }).deleteAll()
+            })
+        }
+    },
+    then({ contact, compared }) {
+        compared.canMerge == true
+        // the employee's records go to the other one, or the other's to the employee: here HR is asked for the first alone
+        compared.keepOptions.map((option) => option.key) == [contact]
+        !compared.fieldList.some((field) => field.choosable)
+    },
+})
