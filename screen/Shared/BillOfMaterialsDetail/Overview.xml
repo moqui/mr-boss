@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <display />
                                         </default-field>
                                     </field>
-                                    <field name="operationWorkEffortId">
+                                    <field name="operationText">
                                         <default-field title="Operation">
                                             <display />
                                         </default-field>
@@ -182,8 +182,10 @@ along with this software (see the LICENSE.md file). If not, see
                                                     </default-field>
                                                 </field>
                                                 <field name="operationWorkEffortId">
-                                                    <default-field title="Consuming operation ID">
-                                                        <text-line />
+                                                    <default-field title="Consuming operation">
+                                                        <drop-down allow-empty="true">
+                                                            <list-options list="operationOptions" key="${value}" text="${label}" />
+                                                        </drop-down>
                                                     </default-field>
                                                 </field>
                                                 <field name="instruction">

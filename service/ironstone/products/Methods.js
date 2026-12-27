@@ -136,6 +136,27 @@ function run(op, parameters) {
                 label: routing.workEffortName || routing.workEffortId
             })
         )
+        // the operations of the method's routing by name, for the one that uses a component, and those the lines have
+        const standing = out.bomHeader.routingWorkEffortId
+                ? rows("mantle.work.method.WorkEffortAndMethod", {
+                      parentWorkEffortId: out.bomHeader.routingWorkEffortId,
+                      purposeEnumId: "WepRoutingTask"
+                  }).filter(row => row.removed !== "Y")
+                : [],
+            inRouting = new Set(standing.map(row => row.workEffortId)),
+            itemRows = [...out.bomItemRows, ...out.draftItemRows],
+            others = itemRows.map(row => row.operationWorkEffortId).filter(id => id && !inRouting.has(id)),
+            bySequence = (a, b) => Number(a.sequenceNum || 0) - Number(b.sequenceNum || 0)
+        out.operationOptions = rowsIn("mantle.work.effort.WorkEffort", "workEffortId", [...inRouting])
+            .sort(bySequence)
+            .concat(rowsIn("mantle.work.effort.WorkEffort", "workEffortId", [...new Set(others)]))
+            .map(row => ({
+                value: row.workEffortId,
+                label: inRouting.has(row.workEffortId) ? row.sequenceNum + " " + row.workEffortName : row.workEffortName
+            }))
+        const operationLabels = new Map(out.operationOptions.map(option => [option.value, option.label]))
+        for (const row of itemRows)
+            row.operationText = operationLabels.get(row.operationWorkEffortId) || row.operationWorkEffortId || ""
         const facilities = rows("mantle.facility.Facility", {ownerPartyId: out.organizationPartyId}),
             centers = new Set(
                 rowsIn(

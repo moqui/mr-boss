@@ -170,7 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="validateRouting" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.validate#RoutingDraft" in-map="context" out-map="checked" />
-            <script>if(checked.valid)ec.message.addMessage('Draft checks passed');else for(const f of checked.findings||[])ec.message.addError(f.message+' ('+f.recordId+')')</script>
+            <script>if(checked.valid)ec.message.addMessage('Draft checks passed');else for(const f of checked.findings||[])ec.message.addError(f.message)</script>
         </actions>
         <default-response url=".">
             <parameter name="productId" />
@@ -202,7 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="requestRoutingRelease" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.request#RoutingRelease" in-map="context" out-map="requested" />
-            <script>if(requested.notified)ec.message.addMessage('Release requested from the method approvers');else if(requested.valid)ec.message.addMessage(requested.message||'Nothing is waiting to be released');else for(const f of requested.findings||[])ec.message.addMessage(f.message+' ('+f.recordId+')','warning')</script>
+            <script>if(requested.notified)ec.message.addMessage('Release requested from the method approvers');else if(requested.valid)ec.message.addMessage(requested.message||'Nothing is waiting to be released');else for(const f of requested.findings||[])ec.message.addMessage(f.message,'warning')</script>
         </actions>
         <default-response url=".">
             <parameter name="productId" />
