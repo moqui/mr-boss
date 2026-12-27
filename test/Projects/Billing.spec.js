@@ -254,7 +254,7 @@ feature("a rate edited (amount and thru) and ended; ended rates are listed on as
 feature("a rate finer than its currency keeps its digits when only its dates are edited; an invoice's line shows its currency's", {
     when() {
         const rateAmountId = sys(() => call("create#mantle.humanres.rate.RateAmount", { workEffortId: PROJECT, ratePurposeEnumId: "RaprClient", rateTypeEnumId: "RatpStandard",
-            timePeriodUomId: "TF_hr", rateCurrencyUomId: "USD", rateAmount: 0.125, fromDate: at(1, 0) }).rateAmountId)
+            timePeriodUomId: "TF_hr", rateCurrencyUomId: "USD", rateAmount: 0.12345, fromDate: at(1, 0) }).rateAmountId)
         const rowOf = () => sys(() => Array.from(call(B + "find#RateRows", { ratePurposeEnumId: "RaprClient", rootWorkEffortId: PROJECT }).rowList))
             .find((row) => row.rateAmountId === rateAmountId)
         const row = rowOf()
@@ -273,10 +273,10 @@ feature("a rate finer than its currency keeps its digits when only its dates are
         return { row, edited, stored, detail }
     },
     then({ row, edited, stored, detail }) {
-        row.amountValue == "0.125"
+        row.amountValue == "0.12345"
         edited.errors == ""
         stored.thruDate != null
-        toDecimal(stored.rateAmount).eq(toDecimal("0.125"))
+        toDecimal(stored.rateAmount).eq(toDecimal("0.12345"))
         detail.itemRows[0].totalText.includes("1.125")
     },
 })

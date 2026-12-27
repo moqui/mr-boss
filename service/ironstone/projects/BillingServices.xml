@@ -1035,7 +1035,8 @@ along with this software (see the LICENSE.md file). If not, see
             const rateAccess = ec.service.sync().name('mantle.work.ProjectBillingServices.check#RateAccess').call() || {}
             if (ec.message.hasError()) return
             const text = String(rateAmount ?? '').trim().replace(/,/g, '')
-            if (!/^\d+(\.\d{1,4})?$/.test(text)) { ec.message.addError(L('The rate is an amount, 0 or more')); return }
+            // six decimals, as the field has, so that the amount Edit starts with is taken back
+            if (!/^\d+(\.\d{1,6})?$/.test(text)) { ec.message.addError(L('The rate is an amount, 0 or more')); return }
             const day = (value, label) => {
                 if (value == null || String(value).trim() === '') return null
                 const parsed = ec.l10n.parseTimestamp(String(value).trim().substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')
