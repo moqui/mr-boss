@@ -71,8 +71,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="dueRowsPageRangeHigh" from="due?.dueWorkPageRangeHigh || 0"/>
         <set field="decisionCountText" from="String(myDecisions?.dueWorkCount || 0)"/>
         <set field="scope" from="{organizationPartyId: organizationPartyId || null, asOfDate: asOfDate || null}"/>
-        <set field="employeesLink" from="(sharedLinks?.['Employees'] || '//People/Employees') + (organizationPartyId &amp;&amp; homeFound ? '?organizationPartyId=' + encodeURIComponent(organizationPartyId) : '')"/>
-        <set field="changedLink" from="employeesLink + (employeesLink.includes('?') ? '&amp;' : '?') + 'change='"/>
+        <!-- the directory for the employer and the day the counts are of, and of those who joined or left up to that day -->
+        <script><![CDATA[
+            const asked = Object.entries(scope).filter(([, value]) => value && homeFound).map(([name, value]) => name + '=' + encodeURIComponent(value))
+            const directory = parts => (sharedLinks?.['Employees'] || '//People/Employees') + (parts.length ? '?' + parts.join('&') : '')
+            employeesLink = directory(asked)
+            joinedLink = directory(['change=joined'].concat(asked))
+            leftLink = directory(['change=left'].concat(asked))
+        ]]></script>
         <set field="scopeText" from="(organizationPartyId &amp;&amp; homeFound ? (people.organizationOptions.find(option =&gt; option.value === organizationPartyId)?.label || organizationPartyId)
                 : people.allOrganizations ? 'Every employer' : 'Your employers') + (homeFound ? ', as of ' + ec.l10n.format(home.asOfDate, 'yyyy-MM-dd') : '')"/>
     </actions>
@@ -153,9 +159,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <number-card title="Employments" value="${countText.employments}" icon="sym_o_badge" size="sm"
                                     link="${employeesLink}" condition="countText.employments != null"/>
                             <number-card title="Joined, last 30 days" value="${countText.joins}" icon="sym_o_person_add" size="sm"
-                                    link="${changedLink}joined" condition="countText.joins != null"/>
+                                    link="${joinedLink}" condition="countText.joins != null"/>
                             <number-card title="Left, last 30 days" value="${countText.exits}" icon="sym_o_person_remove" size="sm"
-                                    link="${changedLink}left" condition="countText.exits != null"/>
+                                    link="${leftLink}" condition="countText.exits != null"/>
                             <!-- P8: the vacant seats in effect, and the decisions waiting on the user -->
                             <number-card title="Vacant positions" value="${countText.vacancies}" icon="sym_o_event_seat" size="sm"
                                     link="${sharedLinks['Staffing/Positions'] + '?vacancy=vacant'}" condition="countText.vacancies != null"/>
