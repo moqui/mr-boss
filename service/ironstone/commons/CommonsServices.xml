@@ -54,15 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             approvalCount = 0
             itemCount = 0
             counts = {overdue: 0, dueToday: 0, laterToday: 0, eventsToday: 0, sourceItems: 0, total: 0}
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const nowMillis = toMillis(ec.user.nowTimestamp)
             // a Date: a time-only pattern (h:mm a) on a time stamp or its millis text answers the millis
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
@@ -278,15 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rows" type="List"/></out-parameters>
         <actions><script><![CDATA[
             rows = []
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const L = (text) => ec.l10n.localize(text)
             const nowMillis = toMillis(ec.user.nowTimestamp)
             // a Date: a time-only pattern (h:mm a) on a time stamp or its millis text answers the millis

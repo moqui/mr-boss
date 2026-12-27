@@ -181,15 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
             const statusIds = statusId ? String(statusId).split(',').map((id) => id.trim()).filter((id) => id) : []
             const typeIds = requestTypeEnumId ? String(requestTypeEnumId).split(',').map((id) => id.trim()).filter((id) => id) : []
             const words = text ? String(text).trim().toLowerCase() : ''
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const textValue = String(value)
-                if (/^-?\d+$/.test(textValue)) return Number(textValue)
-                const parsed = Date.parse(textValue)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fromMillis = toMillis(dateFrom), thruMillis = toMillis(dateThru)
             const bands = {high: [1, 3], normal: [4, 6], low: [7, 9]}
             const channelOf = (row) => row.salesChannelEnumId === 'ScEmail' ? 'email' : (row.salesChannelEnumId === 'ScWeb' ? 'form' : 'app')
@@ -289,14 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
             const caseLabels = ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js')
                     .caseLabels(requests.map((row) => ({requestId: row.requestId, statusId: row.statusId})))
             const enumLabel = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : ''
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, format) => ec.l10n.format(new Date(Number(millis)), format)
             const nowMillis = toMillis(ec.user.nowTimestamp)
             const thisYear = fmt(nowMillis, 'yyyy')

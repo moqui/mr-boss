@@ -96,18 +96,9 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = ec.user.userAccount?.partyId || null
             if (!partyId) return
             const cf = ec.entity.conditionFactory
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis, dayKey: dayText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
             const nowMillis = toMillis(ec.user.nowTimestamp)
-            const dayText = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd')
             const dayStart = (text) => toMillis(ec.l10n.parseTimestamp(text + ' 00:00:00.000', pattern))
             // a day is 23 to 25 hours, so 30 hours after its start is in the next one
             const nextDay = (text) => dayText(dayStart(text) + 30 * 3600000)
@@ -272,19 +263,10 @@ along with this software (see the LICENSE.md file). If not, see
             const cf = ec.entity.conditionFactory
             const L = (text) => ec.l10n.localize(text)
             const partyId = ec.user.userAccount?.partyId || null
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis, dayKey: dayText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
             const nowMillis = toMillis(ec.user.nowTimestamp)
             const fmt = (millis, format) => ec.l10n.format(new Date(Number(millis)), format)
-            const dayText = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd')
             const dayStart = (text) => toMillis(ec.l10n.parseTimestamp(text + ' 00:00:00.000', pattern))
             const todayText = dayText(nowMillis)
             const todayStart = dayStart(todayText)
@@ -635,7 +617,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <return error="true" message="This task is not open"/></if>
             <script><![CDATA[
                 dueChanged = false
-                const toMillis = (value) => value == null || value === '' ? null : (/^-?\d+$/.test(String(value)) ? Number(String(value)) : Date.parse(String(value)))
+                const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const todayText = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
                 const tomorrowStart = toMillis(ec.l10n.parseTimestamp(ec.l10n.format(String(toMillis(ec.l10n.parseTimestamp(todayText + ' 00:00:00.000',
                         'yyyy-MM-dd HH:mm:ss.SSS')) + 30 * 3600000), 'yyyy-MM-dd') + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))

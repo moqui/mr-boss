@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const ownRange = ['_period', '_poffset', '_pdate', '_from', '_thru'].some(suffix => posted['reportDate' + suffix])
                 const range = findDates.dateRange('reportDate', ec.l10n.localize('Dates'),
                         ownRange || !posted.fromDate ? posted : {reportDate_from: posted.fromDate, reportDate_thru: posted.thruDate || null})
-                const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+                const {toMillis: millis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const dayText = value => value == null ? null : ec.l10n.format(new Date(value), 'yyyy-MM-dd')
                 const ranged = range.from != null || range.thru != null
                 linkFrom = range.from == null ? null : dayText(millis(range.from))

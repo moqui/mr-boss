@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.logger.warn('The mail demo needs the party EX_JOHN_DOE (mr-mantle demo data); nothing loaded')
                 return
             }
-            const toMillis = (value) => value == null || value === '' ? null : (typeof value === 'number' ? value : (value instanceof Date ? value.getTime() : Number(String(value))))
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const nowMillis = toMillis(ec.user.nowTimestamp)
             const HOUR = 3600000
             const ago = (hours) => new Date(nowMillis - hours * HOUR)

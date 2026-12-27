@@ -127,15 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!partyId) return
             const cf = ec.entity.conditionFactory
             const L = (text) => ec.l10n.localize(text)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const nowMillis = toMillis(ec.user.nowTimestamp)
             const fmt = (millis, format) => ec.l10n.format(new Date(Number(millis)), format)
 
@@ -353,7 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
                 canReassign = isAssignee && open
                 canAddTask = (access.isParty || isRaiser) && open
                 canLink = canAddTask
-                const toMillis = (value) => value == null || value === '' ? null : (/^-?\d+$/.test(String(value)) ? Number(String(value)) : Date.parse(String(value)))
+                const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const fmt = (millis, format) => millis == null ? '' : ec.l10n.format(new Date(Number(millis)), format)
                 const enumLabel = (id) => { const item = id ? ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one() : null; return item ? (item.description || id) : '' }
                 const roleName = (id) => { const role = id ? ec.entity.find('mantle.party.RoleType').condition('roleTypeId', id).useCache(true).one() : null; return role ? (role.description || id) : (id || '') }

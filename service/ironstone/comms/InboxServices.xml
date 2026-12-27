@@ -53,13 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ({emailAccountId, accountName}), for the Inbox's out-of-office banner</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const number = Number(value)
-                return Number.isNaN(number) ? new Date(String(value)).getTime() : number
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             accountList = []
             mailboxList = []
             searchList = []
@@ -418,13 +412,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="thread" type="Map"/></out-parameters>
         <actions><script><![CDATA[
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const number = Number(value)
-                return Number.isNaN(number) ? new Date(String(value)).getTime() : number
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const splitAddresses = (text) => {
                 const out = []
                 if (!text) return out
@@ -787,7 +775,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             found = false; conflict = false; current = null; differentList = []
             const DELIVERY = ['MessageTo', 'MessageCc', 'MessageMailbox']
-            const millis = (value) => value == null || value === '' ? null : (typeof value === 'object' && typeof value.getTime === 'function' ? value.getTime() : Number(value))
+            const {toMillis: millis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const truth = (value) => value === true || value === 'Y' || value === 'true'
             const partyId = ec.user.userAccount?.partyId || null
             if (!partyId || (!communicationEventId && !rootCommEventId)) return
@@ -1492,7 +1480,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="detail" type="Map"/></out-parameters>
         <actions><script><![CDATA[
-            const toMillis = (value) => value == null || value === '' ? null : (typeof value === 'number' ? value : (value instanceof Date ? value.getTime() : Number(String(value))))
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const describe = (entityName, field, id) => {
                 if (!id) return null
                 const row = ec.entity.find(entityName).condition(field, id).useCache(true).disableAuthz().one()

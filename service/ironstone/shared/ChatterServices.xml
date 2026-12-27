@@ -486,15 +486,7 @@ along with this software (see the LICENSE.md file). If not, see
                 canSchedule = ec.artifactExecution.isPermitted('mantle.work.effort.WorkEffort', 'AT_ENTITY', 'create')
                 mayUpdate = !!ec.service.sync().name('ironstone.shared.ChatterServices.check#MayChangeRecord').parameters({info: info, recordId: recordId}).call()?.mayChange
 
-                const toMillis = (value) => {
-                    if (value == null || value === '') return null
-                    if (typeof value === 'number') return value
-                    if (value instanceof Date) return value.getTime()
-                    const text = String(value)
-                    if (/^-?\d+$/.test(text)) return Number(text)
-                    const parsed = Date.parse(text)
-                    return Number.isNaN(parsed) ? null : parsed
-                }
+                const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const nowMillis = toMillis(ec.user.nowTimestamp)
                 const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
                 const today = fmt(nowMillis, 'yyyy-MM-dd')
@@ -747,15 +739,7 @@ along with this software (see the LICENSE.md file). If not, see
                     content: 'files', attachments: 'attachments', reactions: 'reactions', authors: 'authors', chatRoom: 'chat messages', TimeEntryTimeline: 'time', WorkItemCommitTimeline: 'commits'}
                 failedSources = Array.from(out.failedSources || []).map((name) => L(sourceLabels[name] || name))
 
-                const toMillis = (value) => {
-                    if (value == null || value === '') return null
-                    if (typeof value === 'number') return value
-                    if (value instanceof Date) return value.getTime()
-                    const text = String(value)
-                    if (/^-?\d+$/.test(text)) return Number(text)
-                    const parsed = Date.parse(text)
-                    return Number.isNaN(parsed) ? null : parsed
-                }
+                const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const nowMillis = toMillis(ec.user.nowTimestamp)
                 const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
                 const today = fmt(nowMillis, 'yyyy-MM-dd')

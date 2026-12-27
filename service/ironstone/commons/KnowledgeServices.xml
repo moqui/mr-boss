@@ -219,15 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
             failedParts = []
             page = null
             const L = (text) => ec.l10n.localize(text)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, pattern) => millis == null ? '' : ec.l10n.format(new Date(Number(millis)), pattern)
             const short = (name) => name == null ? null : String(name).length > 12 ? String(name).substring(0, 10) : String(name)
             const users = {}
@@ -557,14 +549,7 @@ along with this software (see the LICENSE.md file). If not, see
             const me = ec.user.userId
             if (!me) return
             const L = (text) => ec.l10n.localize(text)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
             const items = new Map()
             const note = (id, millis, kind) => {
@@ -1190,14 +1175,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageHistory').parameters({wikiPageId: ref.wikiPageId || null,
                 wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || ''}).call()
             if (ec.message.hasError() || out == null) return
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis) => millis == null ? '' : ec.l10n.format(new Date(Number(millis)), 'MMM d, yyyy h:mm a')
             currentVersionName = out.currentVersionName
             publishedVersionName = out.publishedVersionName
@@ -1367,14 +1345,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.find#WikiPageReviews').parameters({filter: filter || 'toDo',
                 statusId: statusId || 'WprRequested', wikiSpaceId: wikiSpaceId || null, wikiPageId: wikiPageId || null, limit: 200}).call() || {}
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, pattern) => millis == null ? '' : ec.l10n.format(new Date(Number(millis)), pattern)
             const now = Number(String(ec.user.nowTimestamp))
             const me = ec.user.userId
@@ -1649,14 +1620,7 @@ along with this software (see the LICENSE.md file). If not, see
             wikiSpaceId = space.wikiSpaceId
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiSpacePages').parameters({wikiSpaceId: wikiSpaceId, includeDetail: true}).call()
             if (ec.message.hasError()) return
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
             const nowMillis = Number(String(ec.user.nowTimestamp))
             const today = fmt(nowMillis, 'yyyy-MM-dd')
