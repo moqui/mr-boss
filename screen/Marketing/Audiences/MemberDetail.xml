@@ -81,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Confirm ${member.partyName} on ${list.contactListName}" width="620" condition="can.canConfirm">
                                 <!-- hemp: mr-boss:outline/ListMember#ehvgg -->
                                 <form-single name="ConfirmMember" transition="requestSubscriptions" map="actionValues">
+                                    <field name="partyId" from="partyId"><default-field><hidden/></default-field></field>
                                     <field name="contactListId"><default-field><hidden/></default-field></field>
                                     <field name="partyIdList"><default-field><hidden/></default-field></field>
                                     <field name="accept"><default-field><hidden/></default-field></field>

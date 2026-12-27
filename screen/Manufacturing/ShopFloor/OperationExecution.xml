@@ -218,6 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <!-- hemp: mr-boss:outline/OperationWork#e5qco -->
         <form-single name="OperationScan" transition="openScanned">
+            <field name="operationWorkEffortId" from="operationWorkEffortId"><default-field><hidden/></default-field></field>
             <field name="scannedOperationId">
                 <default-field title="Scan">
                     <scan-input resolver="ironstone.manufacturing.ShopFloorServices.resolve#OperationScan"

@@ -161,6 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Send the ticket or status again" condition="found.canNotify">
                                 <!-- hemp: mr-boss:outline/EventRegistrations#ev2en -->
                                 <form-single name="NotifyRegistration" transition="applyRegistrations" map="batchValues">
+                                    <field name="registrationId" from="registrationId"><default-field><hidden/></default-field></field>
                                     <field name="registrationIds"><default-field><hidden/></default-field></field>
                                     <field name="batch"><default-field><hidden/></default-field></field>
                                     <field name="submitButton"><default-field title=""><submit text="Send again" confirmation="Send it again? A ticket carries the same entry code."/></default-field></field>

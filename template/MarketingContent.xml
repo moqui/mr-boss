@@ -95,6 +95,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" style="text-caption m-muted" text="Linking plans the content for the campaign; it publishes nothing and the content stays with its owner."/>
                 <form-single name="LinkContent" transition="storeContent" map="linkContentValues">
                     <field name="action"><default-field><hidden default-value="add"/></default-field></field>
+                    <!-- the post whose page this is -->
+                    <field name="wikiBlogId"><conditional-field condition="linkContentValues.wikiBlogId"><hidden/></conditional-field><default-field><ignored/></default-field></field>
                     <field name="marketingCampaignId">
                         <conditional-field condition="linkContentValues.campaignFixed"><hidden/></conditional-field>
                         <default-field title="Campaign">

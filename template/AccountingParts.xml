@@ -62,6 +62,9 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="OrganizationPicker">
             <widgets>
                 <form-single name="Organization" transition="selectOrganization" map="context">
+                    <!-- the record whose page the picker is on: Customer360's, a work order's cost close -->
+                    <field name="customerPartyId"><conditional-field condition="ec.context.get('customerPartyId')"><hidden/></conditional-field><default-field><ignored/></default-field></field>
+                    <field name="workEffortId"><conditional-field condition="ec.context.get('workEffortId')"><hidden/></conditional-field><default-field><ignored/></default-field></field>
                     <field name="activeOrganizationPartyId" from="organizationPartyId">
                         <default-field title="Organization">
                             <drop-down allow-empty="true">

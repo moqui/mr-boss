@@ -67,6 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <!-- F65: Commerce changes the taxonomy in Store categories, not here -->
         <set field="canEdit" from="canEdit &amp;&amp; appRoot !== 'Commerce'"/>
+        <!-- the page's category, which a row of its children has not -->
+        <set field="pageProductCategoryId" from="productCategoryId"/>
         <set field="childRows" from="detail ? detail.children.map(row =&gt; Object.assign({},row,{childProductCategoryId:row.productCategoryId})) : []"/>
     </actions>
     <widgets>
@@ -262,6 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog condition="canEdit" id="EditChildren" button-text="Edit" icon="sym_o_edit" title="Children" width="640">
                                         <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                                         <form-single name="EditChildren" transition="storeChildren">
+                                            <field name="productCategoryId" from="pageProductCategoryId"><default-field><hidden/></default-field></field>
                                             <field name="childProductCategoryId">
                                                 <default-field title="Child">
                                                     <hidden/>
@@ -301,6 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="AddChildren" button-text="Add child" icon="sym_o_add" title="Place a category under this one" width="640">
                                     <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                                     <form-single name="AddChildren" transition="storeChildren">
+                                        <field name="productCategoryId" from="productCategoryId"><default-field><hidden/></default-field></field>
                                         <field name="childProductCategoryId">
                                             <default-field title="Child">
                                                 <drop-down allow-empty="true">

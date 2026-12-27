@@ -324,6 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <action>
                             <!-- hemp: mr-boss:outline/SupplierPrices#e0n78 -->
                             <form-single name="SupplierBulkSelection" transition="bulk">
+                                <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId">
                                     <default-field title="">
                                         <hidden/>
@@ -685,6 +686,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog condition="canEdit" id="EndOffer" button-text="End" icon="sym_o_event_busy" title="End supplier offer" width="600">
                                 <!-- hemp: mr-boss:outline/SupplierPrices#esse1 -->
                                 <form-single name="EndOffer" transition="expire">
+                                    <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                     <field name="productPriceId">
                                         <default-field title="">
                                             <hidden/>

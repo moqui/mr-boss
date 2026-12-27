@@ -457,6 +457,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                             <dialog button-text="Review bulk change" title="Review selected prices"/>
                             <!-- hemp: mr-boss:outline/ProductPrices#e5lku -->
                             <form-single name="SelectedPriceChanges" transition="bulk">
+                                <field name="productId" from="productId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId">
                                     <default-field title="Organization">
                                         <drop-down allow-empty="false">

@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                 itemDescription:ec.l10n.localize('Shipping')}"/>
         <set field="templateValues" from="{orderId:orderId, orderRevision:tp.orderRevision, orderName:tp.orderName,
                 templateDescription:tp.templateDescription, templateValidityDays:(tp.templateValidityDays == null ? '' : String(tp.templateValidityDays))}"/>
-        <set field="newQuoteDefaults" from="{organizationPartyId:tp.organizationPartyId, templateOrderId:orderId}"/>
+        <set field="newQuoteDefaults" from="{orderId:orderId, organizationPartyId:tp.organizationPartyId, templateOrderId:orderId}"/>
         <set field="previewValues" from="{orderId:orderId, previewCustomerPartyId:previewCustomerPartyId, previewDate:previewDate,
                 organizationPartyId:tp.organizationPartyId}"/>
         <set field="productUrl" from="sharedLinks['Products/Product360']"/>

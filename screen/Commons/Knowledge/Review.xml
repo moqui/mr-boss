@@ -94,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="ChangesDialog" button-text="Request changes" width="520" title="Request changes: ${pageName}" condition="canDecide">
                         <!-- hemp: mr-boss:outline/KnowledgeReview#eodff -->
                         <form-single name="ChangesForm" transition="decideReview">
+                            <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                             <field name="wikiPageReviewId" from="wikiPageReviewId"><default-field><hidden/></default-field></field>
                             <field name="decision"><default-field><hidden default-value="changes"/></default-field></field>
                             <field name="filter" from="filter"><default-field><hidden/></default-field></field>
