@@ -77,7 +77,8 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
             // the first answer waits for the spec
             answers.saveText = params => params.expectedDigest === "D1" ? new Promise(resolve => { window.answer = () => resolve(met.shift()) }) : met.shift()
             // one more save by someone else, met by Compare
-            answers.compareText = () => ({gone: false, digest: "D2b", diff: {html: edited, stats: {insertions: 1, deletions: 0}}})
+            const newer = digest => ({gone: false, digest, diff: {html: edited, stats: {insertions: 1, deletions: 0}}})
+            answers.compareText = params => params.text === "left" ? new Promise(resolve => { window.compared = () => resolve(newer("D9")) }) : newer("D2b")
             vm.$refs.files.openEditor({driveId: "DR", path: "Docs/plan.txt", name: "plan.txt"})
             return true
         }, [html("theirs"), html("a third one's"), html("mine and theirs")])
@@ -105,7 +106,19 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
         page.keyboard.press("Escape")
         page.evaluate(async () => { await new Promise(resolve => setTimeout(resolve, 50)); return true })
         const escaped = seen()
-        // edited since: compared again
+        // edited since, and Compare left before its answer comes: that one was never seen, so Save anyway does not go by it
+        area.fill("left")
+        button("Compare").click()
+        page.waitFor(() => !!window.compared)
+        page.keyboard.press("Escape")
+        page.waitFor(() => !vm.$refs.files.diff.open)
+        const left = page.evaluate(async () => {
+            compared()
+            await new Promise(resolve => setTimeout(resolve, 50))
+            const {editor, diff} = vm.$refs.files
+            return {open: diff.open, digest: editor.changed.digest}
+        })
+        // compared again
         area.fill("mine and theirs")
         compare("mine and theirs")
         const compared = seen()
@@ -120,9 +133,9 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
         saves(4)
         const done = seen()
         page.close()
-        return {met, escaped, compared, again, gone, compareGone, done}
+        return {met, escaped, left, compared, again, gone, compareGone, done}
     },
-    then({met, escaped, compared, again, gone, compareGone, done}) {
+    then({met, escaped, left, compared, again, gone, compareGone, done}) {
         met.open
         met.text == "mine"
         met.banner.includes("Someone changed this file after you opened it. Your text is kept here and not saved.")
@@ -132,10 +145,12 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
         escaped.text == "mine"
         // the save's own answer was shown
         escaped.compares.length == 0
+        !left.open
+        left.digest == "D2"
         compared.open
-        compared.compares.length == 1
-        compared.compares[0].path == "Docs/plan.txt"
-        compared.compares[0].text == "mine and theirs"
+        compared.compares.length == 2
+        compared.compares[1].path == "Docs/plan.txt"
+        compared.compares[1].text == "mine and theirs"
         compared.saves.length == 1
         again.open
         again.text == "mine and theirs"

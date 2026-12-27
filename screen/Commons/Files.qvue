@@ -1395,17 +1395,15 @@ module.exports = {
             this.diff.loading = false;
         },
         // the file as someone else saved it, and the editor's text: the diff the save answered, or once the text was edited since, a
-        // new one, with the digest of the file it is of for Save anyway
+        // new one, with the digest of the file it is of for Save anyway: only once it is shown, not when the user left before
         compareChanged() {
             const editor = this.editor, changed = editor.changed, text = editor.text || '';
             this.diff = { open: true, loading: true, html: '', title: t('Compare') + ' ' + t('In the file now') + ' → ' + t('Yours') };
             if (text === changed.text) { this.showDiff(changed.diff); return; }
             const diff = this.diff;
             this.post('compareText', { driveId: editor.driveId, path: editor.path, text }).then((json) => {
-                // a save meanwhile has the newer answer
-                if (editor.changed !== changed) { diff.open = false; return; }
+                if (this.diff !== diff || !diff.open || editor.changed !== changed) { diff.open = false; return; }
                 editor.changed = { gone: json.gone, digest: json.digest, diff: json.diff, text };
-                if (this.diff !== diff) return;
                 if (json.diff) this.showDiff(json.diff);
                 else diff.open = false;
             }, () => { diff.open = false; });
