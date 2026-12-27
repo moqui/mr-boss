@@ -146,7 +146,6 @@ along with this software (see the LICENSE.md file). If not, see
                 instance Constitution editors (Mantle refuses others: shown as not readable here) -->
             <service-call name="mantle.party.ConstitutionServices.get#OrganizationConstitution" out-map="constitution" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="readiness" from="ec.resource.script('component://mr-boss/template/AdminRegistry.js').readiness({organizationPartyId:organizationPartyId}).out"/>
         </if>
         <script><![CDATA[

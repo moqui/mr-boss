@@ -166,7 +166,6 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="failure" from="consFailure || null"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             const when = value => value ? ec.l10n.format(Number(value), 'yyyy-MM-dd HH:mm') : ''
             cons = cons || {}
             locale = cons.locale || locale

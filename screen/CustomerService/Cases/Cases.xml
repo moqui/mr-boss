@@ -82,7 +82,6 @@ along with this software (see the LICENSE.md file). If not, see
                     statusCategoryEnumId:statusCategoryEnumId, bandEnumId:bandEnumId, customerPartyId:customerPartyId,
                     assigneePartyId:assigneePartyId, requestTypeEnumId:requestTypeEnumId, recordTagDefinitionId:recordTagDefinitionId,
                     pageIndex:pageIndex, pageSize:pageSize, customFind:customFind}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="cases" from="found?.cases || []"/>
         <set field="casesCount" from="found?.casesCount"/>
         <set field="casesPageIndex" from="found?.casesPageIndex"/>

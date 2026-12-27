@@ -44,7 +44,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{term:(term || null), author:(author || null), wikiSpaceId:(wikiSpaceId || null), wikiPageCategoryId:(wikiPageCategoryId || null),
                     marketingCampaignId:(marketingCampaignId || null), fromDate:publishRange.from, thruDate:publishRange.thru,
                     pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="posts" from="found?.posts || []"/>
         <set field="postsCount" from="found?.postsCount || 0"/>
         <set field="postsPageIndex" from="found?.postsPageIndex || 0"/>

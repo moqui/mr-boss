@@ -62,7 +62,6 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="amendChange" from="ec.resource.script('component://mr-boss/service/ironstone/maintenance/WorkOrders.js').amendmentChange(context)"/>
             <service-call name="mantle.work.ProcessServices.amend#ProcessExecution" out-map="amendPreview" transaction="force-new"
                     ignore-error="true" in-map="{rootWorkEffortId:workEffortId, changeList:[amendChange], preview:true}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="amendValues" from="Object.assign({workEffortId:workEffortId, operationKey:'amend-' + workEffortId + '-' +
                     ec.l10n.format(ec.user.nowTimestamp, 'yyyyMMddHHmmssSSS')}, Object.fromEntries(['amendAction', 'amendStepId', 'amendStepName',
                     'amendParentId', 'amendResponseKindEnumId', 'amendIsRequired',

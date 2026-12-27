@@ -80,7 +80,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.LeaveServices.find#Requests" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{mine:(showing === 'mine'), toDecide:(showing === 'decide'), partyId:(partyId || null), statusId:(statusId || null),
                     leaveTypeEnumId:(leaveTypeEnumId || null), fromDate:leaveRange.from, thruDate:leaveLast, pageIndex:(pageIndex || 0)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="previewed" from="null"/>
         <!-- the preview of the request's terms (the second step) -->
         <set field="previewError" from="null"/>

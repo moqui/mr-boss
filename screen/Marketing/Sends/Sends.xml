@@ -46,7 +46,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{text:text, organizationPartyId:organizationPartyId, marketingCampaignId:marketingCampaignId,
                         statusId:(statusId || 'open'), rangeFrom:scheduledRange.from, rangeThru:scheduledRange.thru, mine:mine,
                         orderByField:orderByField, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="sendList" from="found?.sendList || []"/>
         <set field="sendListCount" from="found?.sendListCount"/>
