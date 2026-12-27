@@ -196,35 +196,64 @@ feature("on the page: the review is the reviewer's to decide, and a note is not 
     },
 })
 
-feature("a whiteboard's review shows the pictures of its versions, as the reviewer may read them, and none of its scene", {
+// what the pictures of a compare draw: the width of each one's shapes, the background left out; null without a picture
+const drawn = (compared) => Array.from(compared.json.boardList || []).map((board) => {
+    const [kind, data] = String(board.previewUrl || "").split(",")
+    if (kind !== "data:image/svg+xml;base64") return null
+    return Array.from(String.fromCharCode(...StringUtilities.base64Decode(data)).matchAll(/<g [^>]*><rect width="(\d+)"/g)).map((found) => Number(found[1]))
+})
+const draw = (id, width) => sys(() => call("org.moqui.resource.WikiServices.update#WikiPage", { wikiSpaceId: "BOSSKB", wikiPageId: id, pageName: pageRow(id).pagePath,
+    pageText: JSON.stringify({ type: "excalidraw", version: 2, appState: {}, files: {},
+        elements: [{ id: "a", type: "rectangle", x: 0, y: 0, width, height: 40, version: width, versionNonce: 1 }] }) })).versionName
+
+feature("a whiteboard's review shows the pictures of its versions, each drawn from what that version holds, and none of its scene as text", {
     when() {
         const id = post("createBoard", { wikiSpaceId: "BOSSKB", pageName: "Review board" }).json.wikiPageId
         const first = get("page", { wikiPageId: id }).json.page.currentVersionName
-        const scene = { type: "excalidraw", version: 2, elements: [{ id: "a", type: "rectangle", x: 0, y: 0, width: 90, height: 40, version: 1, versionNonce: 1 }], appState: {}, files: {} }
-        const saved = sys(() => call("org.moqui.resource.WikiServices.update#WikiPage", { wikiSpaceId: "BOSSKB", wikiPageId: id, pageName: pageRow(id).pagePath, pageText: JSON.stringify(scene) }))
+        const saved = draw(id, 90)
         const requested = post("requestReview", { wikiPageId: id, reviewerUserIds: "ORG_ZIZI_BD" })
-        const bob = as("bob.developer", () => {
-            const compared = get("diff", { wikiPageId: id, wikiPageReviewId: requested.json.wikiPageReviewId })
-            const pictures = Array.from(compared.json.boardList || []).map((board) => {
-                const query = Object.fromEntries(board.previewUrl.split("?")[1].split("&").map((one) => one.split("=").map(decodeURIComponent)))
-                const str = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Comms.xml").render("Boards/Board/image", query, null)
-                ec.message.clearErrors()
-                return { path: board.previewUrl.split("?")[0], status: str.status, errors: str.errorMessages.join(" | ") }
-            })
-            return { compared, pictures, approved: post("decideReview", { wikiPageReviewId: requested.json.wikiPageReviewId, decision: "approve" }) }
-        })
+        const bob = as("bob.developer", () => ({ compared: get("diff", { wikiPageId: id, wikiPageReviewId: requested.json.wikiPageReviewId }),
+            approved: post("decideReview", { wikiPageReviewId: requested.json.wikiPageReviewId, decision: "approve" }) }))
         const published = pageRow(id).publishedVersionName
-        return { id, first, saved, requested, bob, published, removed: post("deletePage", { wikiPageId: id }) }
+        // a copy has the files of the board it was made from, and versions of its own that start at 01 again
+        draw(id, 70)
+        made.boardCopy = post("duplicatePage", { wikiPageId: id, toWikiSpaceId: "BOSSKB", toPageName: "Review board copy" }).json.wikiPageId
+        const ofCopy = post("requestReview", { wikiPageId: made.boardCopy, reviewerUserIds: "ORG_ZIZI_BD" })
+        const copy = as("bob.developer", () => get("diff", { wikiPageId: made.boardCopy, wikiPageReviewId: ofCopy.json.wikiPageReviewId }))
+        // a version that is no board has no picture, and the other one keeps its own
+        sys(() => call("org.moqui.resource.WikiServices.get#WikiPageInfo", { wikiPageId: id }).pageReference.putText("no board"))
+        const broken = get("diff", { wikiPageId: id })
+        return { first, saved, requested, bob, published, copy, broken, removed: post("deletePage", { wikiPageId: id }) }
     },
-    then({ first, saved, requested, bob, published, removed }) {
+    then({ first, saved, requested, bob, published, copy, broken, removed }) {
         requested.errors == ""
         bob.compared.errors == ""
-        bob.compared.json.boardList.map((board) => board.versionName) == [first, saved.versionName]
-        bob.pictures.every((picture) => picture.path == "/qapps/Comms/Boards/Board/image" && picture.status == 200 && picture.errors == "")
+        bob.compared.json.boardList.map((board) => board.versionName) == [first, saved]
+        drawn(bob.compared) == [[], [90]]
         [bob.compared.json.html, bob.compared.json.stats] == ["", {}]
         !bob.compared.output.includes("rectangle")
         bob.approved.errors == ""
-        published == saved.versionName
+        published == saved
+        copy.json.boardList.map((board) => board.versionName) == ["01"]
+        drawn(copy) == [[70]]
+        broken.errors == ""
+        drawn(broken) == [[70], null]
+        removed.errors == ""
+    },
+})
+
+feature("a whiteboard moved to a git space has the pictures of its versions there, whose names are new", {
+    requires: ["git"],
+    when() {
+        draw(made.boardCopy, 50)
+        const moved = post("movePage", { wikiPageId: made.boardCopy, toWikiSpaceId: "BOSSENG", toParentPath: "" })
+        const compared = get("diff", { wikiPageId: made.boardCopy })
+        return { moved, compared, removed: post("deletePage", { wikiPageId: made.boardCopy }) }
+    },
+    then({ moved, compared, removed }) {
+        moved.json.replayed
+        compared.json.boardList.every((board) => board.versionName.length == 40)
+        drawn(compared) == [[70], [50]]
         removed.errors == ""
     },
 })

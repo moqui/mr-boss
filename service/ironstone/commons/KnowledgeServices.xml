@@ -1214,7 +1214,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="unifiedDiff"/>
             <parameter name="stats" type="Map"/>
             <parameter name="boardList" type="List"><description>Of a whiteboard, in place of html, unifiedDiff and stats: versionName, shortName and
-                previewUrl (null without a picture) of the version before, unless it is the first, and of the one compared
+                previewUrl (the picture itself as a data: address, null when the version cannot be drawn) of the version before,
+                unless it is the first, and of the one compared
                 </description><parameter name="board" type="Map"/></parameter>
             <parameter name="basedText"><description>Of a review, as get#ReviewCompare says it, or that it is the page's first version</description></parameter>
         </out-parameters>
@@ -1249,7 +1250,7 @@ along with this software (see the LICENSE.md file). If not, see
             const board = ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js')
             if (board.isBoard(ref.pageReference)) {
                 boardList = [fromVersionName, toVersionName].filter((name) => name).map((name) => (
-                    {versionName: name, shortName: short(name), previewUrl: board.pictureUrl(ref.pageReference, ref.wikiPageId, name)}))
+                    {versionName: name, shortName: short(name), previewUrl: board.versionPicture(ref.pageReference, name)}))
                 html = ''
                 stats = {}
                 return
