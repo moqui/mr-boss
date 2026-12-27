@@ -664,6 +664,7 @@ module.exports = {
             this.post('moveAllocation', params).then(this.forScope(() => this.load()), this.forScope(() => this.load()));
         }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, () => this.load(), ['plan']); },
     mounted() { this.requestPath = this.screenPath; this.load(); },
     beforeUnmount() { this.disposed = true; this.seq++; this.peopleSeq++; this.endDrag(); }
 };

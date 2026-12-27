@@ -31,6 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
                 in-map="{dialog:'Edit', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null)}"/>
         <set field="found" from="dialogOut.found || {available:false}"/>
+        <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+        <script>if (found.available &amp;&amp; found.values?.orderPartSeqId) ec.entity.watchRecord('mantle.order.OrderPart', {orderId: found.values.orderId, orderPartSeqId: found.values.orderPartSeqId})</script>
         <set field="refusedText" from="found.refusedText || ''"/>
     </actions>
 

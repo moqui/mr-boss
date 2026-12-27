@@ -1,18 +1,20 @@
 // Entity Watch in two browsers (mr-moqui docs/logic/Entity-Watch.md), an acceptance walk: two people with one opportunity open see
-// each other, one is told of what the other saved and applies it, they fill in its form together and one saves for both; and a
-// Knowledge page one of them edits goes live for the other, who writes in it too, as one version. The rules are the regression specs
-// WatchPeople (framework), WebrootWatch and WebrootTogether (webroot) and KnowledgeLive (here).
+// each other, one is told of what the other saved and applies it, they fill in its form together and one saves for both; a
+// Knowledge page one of them edits goes live for the other, who writes in it too, as one version; and a work item one of a project's
+// team adds is told on the other's backlog. The rules are the regression specs WatchPeople (framework), WebrootWatch and
+// WebrootTogether (webroot), RecordArrivals (Mantle), KnowledgeLive and FollowedScreens (here).
 // Run: ./moq accept mr-boss --spec EntityWatchWalk
 const OPPORTUNITY = "/qapps/Sales/Pipeline/OpportunityDetail?salesOpportunityId=BOSS_SAL_OPP_FABRIKAM_LINE"
+const BACKLOG = "/qapps/Projects/WorkItems/Backlog?rootWorkEffortId=IRON"
 const KNOWLEDGE = "/qapps/Commons/Knowledge?wikiSpaceId=ZZW_SVC&pagePath=Thermostat%20calibration%20offset"
 let john, sales
+const open = user => {
+    const page = browser.newPage({user, viewport: {width: 1280, height: 1000}, timeout: 30})
+    page.allowProblems(/userPhoto\?userId=/)
+    return page
+}
 spec({
     setupSpec() {
-        const open = user => {
-            const page = browser.newPage({user, viewport: {width: 1280, height: 1000}, timeout: 30})
-            page.allowProblems(/userPhoto\?userId=/)
-            return page
-        }
         john = open("john.doe")
         sales = open("sales.admin")
     }
@@ -86,13 +88,14 @@ feature("they fill in its form together: what each types in one text stays, and 
         press(sales, "[data-watch=together]")
         shows(john, "[data-watch=together-told]", "Sales Administrator")
         press(john, "[data-watch=together]")
-        const stamp = String(Date.now())
+        // a number for each: in an empty description, what both type at one place with much the same in it is taken for one text
+        const [first, last] = [Date.now(), Date.now() + 5551234567].map(String)
         // neither waits for the other
-        type(sales, area, "First " + stamp + ". ", false) == true
-        type(john, area, " Last " + stamp + ".", true) == true
+        type(sales, area, "First " + first + ". ", false) == true
+        type(john, area, " Last " + last + ".", true) == true
         for (const page of [john, sales]) {
-            shows(page, area, "First " + stamp + ". ")
-            shows(page, area, " Last " + stamp + ".")
+            shows(page, area, "First " + first + ".")
+            shows(page, area, "Last " + last + ".")
         }
         john.evaluate(area => document.querySelector(area).value, area) ==
             sales.evaluate(area => document.querySelector(area).value, area)
@@ -101,7 +104,7 @@ feature("they fill in its form together: what each types in one text stays, and 
         sales.waitFor(() => moqui.screenForms.filter(form => form.coEdit).every(form => !moqui.watch.typedNames(form).length))
         sales.evaluate(() => !!moqui.watch.state.notice) == false
         sales.goto(OPPORTUNITY).status == 200
-        shows(sales, "main", "Last " + stamp + ".")
+        shows(sales, "main", "Last " + last + ".")
     }
 })
 
@@ -128,5 +131,28 @@ feature("a Knowledge page goes live for who reads it, both write, and one versio
             page.text().includes("First " + stamp) && page.text().includes("Last " + stamp)
             page.evaluate(() => !!moqui.watch.state.notice) == false
         }
+    }
+})
+
+feature("a work item that one of a project's team adds is told on the other's backlog, and is there when they take it in", {
+    expect() {
+        const joe = open("joe.developer")
+        for (const page of [john, joe]) {
+            page.goto(BACKLOG).status == 200
+            page.waitFor(() => !!document.getElementById("boss-backlog-add"))
+        }
+        const title = "Told of " + Date.now()
+        john.locator("#boss-backlog-add").fill("Half a title")
+        joe.locator("#boss-backlog-add").fill(title)
+        joe.keyboard.press("Enter")
+        shows(joe, ".boss-backlog-row", title)
+        shows(john, "[data-watch=lists]", "List changed")
+        john.text().includes(title) == false
+        press(john, "[data-watch=lists]")
+        shows(john, ".boss-backlog-row", title)
+        john.evaluate(() => document.getElementById("boss-backlog-add").value) == "Half a title"
+        // one's own is no news
+        joe.evaluate(() => moqui.watch.state.lists) == 0
+        joe.close()
     }
 })

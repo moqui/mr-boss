@@ -189,9 +189,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#VersionDiff').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', fromVersionName: fromVersionName || null,
-                toVersionName: toVersionName || null}).call()
+                toVersionName: toVersionName || null, wikiPageReviewId: wikiPageReviewId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fromVersionName: out.fromVersionName, toVersionName: out.toVersionName,
-                fromShort: out.fromShort, toShort: out.toShort, html: out.html, stats: out.stats})
+                fromShort: out.fromShort, toShort: out.toShort, html: out.html, stats: out.stats, boardList: out.boardList, basedText: out.basedText})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -274,9 +274,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.create#WikiBoard').parameters({wikiSpaceId: wikiSpaceId || '',
                 pageName: pageName || ''}).call()
-            const board = (ec.factory.getConfValue('comms@app-root') || '/qapps/BasicComms').replace(/\/+$/, '') + '/Boards/Board'
+            const board = ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js')
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {wikiPageId: out.wikiPageId,
-                boardUrl: board + '?wikiPageId=' + encodeURIComponent(out.wikiPageId),
+                boardUrl: board.editorUrl(out.wikiPageId),
                 messageInfos: [{type: 'success', message: ec.resource.expand('Whiteboard ${name} created', '', {name: pageName})}]})
         ]]></script></actions>
         <default-response type="none"/>

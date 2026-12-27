@@ -101,6 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="peopleRows" from="resources?.peopleRows || []"/>
         <set field="historyRows" from="lifecycle?.history || []"/>
         <set field="shortageRows" from="lifecycle?.shortages || []"/>
+        <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+        <script>if (lifecycle?.run) ec.entity.watchRecord('mantle.work.effort.WorkEffort', workEffortId)</script>
         <set field="headerValue" from="{workEffortId:workEffortId, expectedRevision:run?.revision, operationKey:keyBase + '-header',
                 workEffortName:run?.workEffortName, description:run?.description, priority:run?.priority,
                 estimatedStartDate:run?.estimatedStartDate, estimatedCompletionDate:run?.estimatedCompletionDate,

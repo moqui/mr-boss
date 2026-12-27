@@ -276,14 +276,12 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // a whiteboard (an .excalidraw page) is opened in Comms' board editor, never as markdown: its scene is not sent
             // as the text, so no editor here can write markdown over it
-            page.wikiType = /\.excalidraw$/i.test(String(pageRef.location || '')) ? 'excalidraw' : 'md'
+            const board = ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js')
+            page.wikiType = board.isBoard(pageRef) ? 'excalidraw' : 'md'
             page.canEditText = page.canUpdate && page.wikiType === 'md'
             if (page.wikiType === 'excalidraw') {
-                const board = (ec.factory.getConfValue('comms@app-root') || '/qapps/BasicComms').replace(/\/+$/, '') + '/Boards/Board'
-                page.boardUrl = board + '?wikiPageId=' + encodeURIComponent(ref.wikiPageId || '')
-                const previews = pageRef.getChild('_attachments')?.getChild('_board.svg')
-                page.boardPreviewUrl = ref.wikiPageId && previews?.exists
-                    ? board + '/image?wikiPageId=' + encodeURIComponent(ref.wikiPageId) + '&filename=_board.svg' : null
+                page.boardUrl = board.editorUrl(ref.wikiPageId)
+                page.boardPreviewUrl = board.pictureUrl(pageRef, ref.wikiPageId)
                 text = ''
             }
             page.text = text
@@ -424,7 +422,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError() || !ref?.found) return
             if (notesOnly && !ref.isMyNotes) { ec.message.addError(L('Note not found')); return }
             if (!ref.exists) { ec.message.addError(L('This page is not written yet.')); return }
-            if (/\.excalidraw$/i.test(String(ref.pageReference.location || ''))) { ec.message.addError(L('A whiteboard is changed in the browser.')); return }
+            if (ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js').isBoard(ref.pageReference)) { ec.message.addError(L('A whiteboard is changed in the browser.')); return }
             let live = null
             if (ref.wikiPageId) {
                 live = ec.service.sync().name('org.moqui.resource.CollabServices.get#CollabPage').parameters({documentKey: 'WikiPage:' + ref.wikiPageId})
@@ -1197,13 +1195,15 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="VersionDiff">
         <description>The compare of two versions of a page (WikiServices.get#WikiPageVersionDiff, the server's line diff as its
             escaped moqui-diff table, and as text): from fromVersionName (empty: the version before) to toVersionName (empty: the
-            current).</description>
+            current), or what an open review of the page asks about (get#ReviewCompare): the page's first version, with
+            none published, as all of its lines. Of a whiteboard only the pictures of the two versions.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
             <parameter name="pagePath"/>
             <parameter name="fromVersionName"/>
             <parameter name="toVersionName"/>
+            <parameter name="wikiPageReviewId"><description>Names both versions</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="fromVersionName"/>
@@ -1213,30 +1213,97 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="html"/>
             <parameter name="unifiedDiff"/>
             <parameter name="stats" type="Map"/>
+            <parameter name="boardList" type="List"><description>Of a whiteboard, in place of html, unifiedDiff and stats: versionName, shortName and
+                previewUrl (the picture itself as a data: address, null when the version cannot be drawn) of the version before,
+                unless it is the first, and of the one compared
+                </description><parameter name="board" type="Map"/></parameter>
+            <parameter name="basedText"><description>Of a review, as get#ReviewCompare says it, or that it is the page's first version</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', need: 'view'}).call()
             if (ec.message.hasError() || !ref?.found) return
-            const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageVersionDiff').parameters({wikiPageId: ref.wikiPageId || null,
-                wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || '', fromVersionName: fromVersionName || null, toVersionName: toVersionName || null}).call()
-            if (ec.message.hasError() || out == null) return
+            if (wikiPageReviewId) {
+                const asked = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#ReviewCompare')
+                        .parameters({wikiPageId: ref.wikiPageId || null, wikiPageReviewId: wikiPageReviewId}).call() || {}
+                if (ec.message.hasError()) return
+                fromVersionName = asked.fromVersionName
+                toVersionName = asked.toVersionName
+                basedText = asked.basedText
+            }
             const short = (name) => name == null ? null : String(name).length > 12 ? String(name).substring(0, 10) : String(name)
+            let out
+            if (wikiPageReviewId && !fromVersionName) {
+                const first = ref.pageReference.getText(toVersionName)
+                if (first == null) { ec.message.addError(ec.l10n.localize('That version of the page was not found')); return }
+                out = {fromVersionName: null, toVersionName: toVersionName, diff: ec.resource.textDiff('', String(first), '', toVersionName)}
+                basedText = basedText || ec.resource.expand('Version ${to}, the first of this page', '', {to: short(toVersionName)})
+            } else {
+                out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageVersionDiff').parameters({wikiPageId: ref.wikiPageId || null,
+                    wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || '', fromVersionName: fromVersionName || null, toVersionName: toVersionName || null}).call()
+            }
+            if (ec.message.hasError() || out == null) return
             fromVersionName = out.fromVersionName
             toVersionName = out.toVersionName
             fromShort = short(fromVersionName)
             toShort = short(toVersionName)
+            const board = ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js')
+            if (board.isBoard(ref.pageReference)) {
+                boardList = [fromVersionName, toVersionName].filter((name) => name).map((name) => (
+                    {versionName: name, shortName: short(name), previewUrl: board.versionPicture(ref.pageReference, name)}))
+                html = ''
+                stats = {}
+                return
+            }
             html = out.diff?.html || ''
             unifiedDiff = out.diff?.unifiedDiff
             stats = out.diff?.stats || {}
         ]]></script></actions>
     </service>
 
+    <service verb="get" noun="ReviewCompare" allow-remote="false">
+        <description>What is compared for an open review of a page: the version it asks about against the one published now, which
+            an approval takes the place of (the version before, when none is), also where another was published since the review
+            was asked for. An error when the review was decided, or its version is gone.</description>
+        <in-parameters>
+            <parameter name="wikiPageId"/>
+            <parameter name="wikiPageReviewId" required="true"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="review" type="Map"><description>Its row of find#Reviews</description></parameter>
+            <parameter name="history" type="Map"><description>What get#History answers</description></parameter>
+            <parameter name="fromVersionName"><description>Null for the first version, with none published</description></parameter>
+            <parameter name="toVersionName"/>
+            <parameter name="basedText"><description>That another version was published since the review was asked for, that this one is
+                published already, or that none is; else empty</description></parameter>
+        </out-parameters>
+        <actions><script><![CDATA[
+            const L = (text) => ec.l10n.localize(text)
+            const run = (name, parameters) => ec.service.sync().name('ironstone.commons.KnowledgeServices.' + name).parameters(parameters).call() || {}
+            review = wikiPageId ? Array.from(run('find#Reviews', {filter: 'all', wikiPageId: wikiPageId, statusId: 'WprRequested'}).reviewList || [])
+                    .find((row) => row.wikiPageReviewId === wikiPageReviewId) || null : null
+            if (ec.message.hasError()) return
+            if (!review) { ec.message.addError(L('This review was decided already')); return }
+            history = run('get#History', {wikiPageId: wikiPageId})
+            if (ec.message.hasError()) return
+            const versions = Array.from(history.versionList || [])
+            const version = versions.find((row) => row.versionName === review.versionName)
+            if (!version) { ec.message.addError(L('That version of the page was not found')); return }
+            toVersionName = review.versionName
+            const published = history.publishedVersionName || null
+            fromVersionName = published && published !== toVersionName ? published : version.previousVersionName || null
+            basedText = ''
+            if (!published) basedText = fromVersionName ? L('No version is published: it is compared with the one before it.') : ''
+            else if (published === toVersionName) basedText = L('This version is published already.')
+            else if (published !== review.baseVersionName) basedText = ec.resource.expand(
+                'Version ${published} was published since this was asked for: approving puts version ${version} in its place.', '',
+                {published: versions.find((row) => row.versionName === published)?.shortName || published, version: version.shortName})
+        ]]></script></actions>
+    </service>
+
     <service verb="get" noun="PageCompare" allow-remote="false">
         <description>What a version of a page changed, as lines of text for a screen that shows no HTML (the terminal's): against
-            the version before it, or with wikiPageReviewId the version a review asks about against the one published now, which
-            an approval takes the place of (the version before, when none is), also where another was published since the review
-            was asked for. The first version is all of its lines. A review's canDecide and canCancel, and canRestore and
+            the version before it, or with wikiPageReviewId what the review asks about (get#ReviewCompare). The first version is all of its lines. A review's canDecide and canCancel, and canRestore and
             canPublish, are there only when the change was read: a screen that offers them by these offers nothing whose change
             it could not show.</description>
         <in-parameters>
@@ -1261,31 +1328,21 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError() || !ref.found) return
             if (notesOnly && !ref.isMyNotes) { ec.message.addError(L('Note not found')); return }
             if (!ref.exists) { ec.message.addError(L('This page is not written yet.')); return }
-            if (/\.excalidraw$/i.test(String(ref.pageReference.location || ''))) { ec.message.addError(L('A whiteboard is compared in the browser.')); return }
+            if (ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js').isBoard(ref.pageReference)) { ec.message.addError(L('A whiteboard is compared in the browser.')); return }
             const at = {wikiPageId: ref.wikiPageId || null, wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || ''}
-            let asked = null
-            if (wikiPageReviewId) {
-                asked = ref.wikiPageId ? Array.from(run('find#Reviews', {filter: 'all', wikiPageId: ref.wikiPageId, statusId: 'WprRequested'}).reviewList || [])
-                        .find((row) => row.wikiPageReviewId === wikiPageReviewId) : null
-                if (ec.message.hasError()) return
-                if (!asked) { ec.message.addError(L('This review was decided already')); return }
-            }
-            const history = run('get#History', at)
+            const compared = wikiPageReviewId ? run('get#ReviewCompare', {wikiPageId: at.wikiPageId, wikiPageReviewId: wikiPageReviewId}) : null
+            if (ec.message.hasError()) return
+            const asked = compared?.review
+            const history = compared?.history || run('get#History', at)
             if (ec.message.hasError()) return
             const versions = Array.from(history.versionList || [])
             if (!versions.length) { ec.message.addError(L('This page keeps no versions to compare')); return }
-            const toName = asked ? asked.versionName : toVersionName || history.currentVersionName
+            const toName = compared?.toVersionName || toVersionName || history.currentVersionName
             const version = versions.find((row) => row.versionName === toName)
             if (!version) { ec.message.addError(L('That version of the page was not found')); return }
             const publishedName = history.publishedVersionName || null
             const publishedShort = publishedName ? versions.find((row) => row.versionName === publishedName)?.shortName || publishedName : null
-            const fromName = asked && publishedName && publishedName !== toName ? publishedName : version.previousVersionName || null
-            let basedText = ''
-            if (asked && !publishedName) basedText = fromName ? L('No version is published: it is compared with the one before it.') : ''
-            else if (asked && publishedName === toName) basedText = L('This version is published already.')
-            else if (asked && publishedName !== asked.baseVersionName) basedText = ec.resource.expand(
-                'Version ${published} was published since this was asked for: approving puts version ${version} in its place.', '',
-                {published: publishedShort, version: version.shortName})
+            const fromName = compared ? compared.fromVersionName : version.previousVersionName || null
 
             // a dialog of 80 columns shows about 63 characters beside the line numbers; a letter of Chinese or an emoji takes two
             const LINE_COLUMNS = 60
@@ -1335,7 +1392,7 @@ along with this software (see the LICENSE.md file). If not, see
                 publishText: publishedName ? ec.resource.expand('Publish version ${version} in place of ${published}? It is the one the public and the help center read.', '',
                         {version: version.shortName, published: publishedShort})
                     : ec.resource.expand('Publish version ${version}? It is the one the public and the help center read.', '', {version: version.shortName}),
-                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId, basedText: basedText, canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
+                review: asked ? {wikiPageReviewId: asked.wikiPageReviewId, basedText: compared.basedText, canDecide: !!asked.canDecide, canCancel: !!asked.canCancel} : null})
         ]]></script></actions>
     </service>
 

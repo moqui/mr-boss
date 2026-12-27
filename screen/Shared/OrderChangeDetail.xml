@@ -223,6 +223,8 @@ along with this software (see the LICENSE.md file). If not, see
                 quantity:'', productId:'', proposedUnitAmount:'', requiredByDate:'', customerConsentRef:'', reason:'', itemTypeEnumId:'', itemDescription:'',
                 operationKey:'change-' + ec.user.randomString(24)} : null"/>
         <set field="firstLine" from="change?.lines?.[0] || {}"/>
+        <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+        <script>if (change) ec.entity.watchRecord('mantle.request.Request', requestId)</script>
         <set field="editValue" from="change ? {requestId:requestId, orderId:change.orderId, orderChangeKindEnumId:change.kindEnumId,
                 orderItemSeqId:firstLine.orderItemSeqId || '', quantity:firstLine.proposedQuantityText || '',
                 productId:firstLine.substituteProductId || '', pickExceptionId:firstLine.pickExceptionId || '',

@@ -234,6 +234,8 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="act" from="detail.actions"/>
             <set field="approval" from="detail.approval"/>
             <set field="primaryAction" from="act.approve ? 'approve' : act.submit ? 'submit' : act.release ? 'release' : null"/>
+            <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+            <script>ec.entity.watchRecord('mantle.party.agreement.Agreement', agreementId)</script>
             <set field="headerValue" from="{agreementId:agreementId, lastUpdatedStamp:agr.lastUpdatedStamp, otherPartyId:agr.supplierPartyId, description:agr.description,
                     textData:agr.textData, fromDate:agr.fromDate, thruDate:agr.thruDate, currencyUomId:agr.currencyUomId}"/>
             <set field="itemValue" from="{agreementId:agreementId, releaseTolerancePercent:'0'}"/>

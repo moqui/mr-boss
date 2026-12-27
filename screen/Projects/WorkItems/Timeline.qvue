@@ -1345,6 +1345,7 @@ module.exports = {
                 endText: this.rRes.keepLength ? drag.endText : '' });
         }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, () => this.load(), ['timeline', 'schedule']); },
     mounted() { this.load(); },
     beforeUnmount() { this.disposed = true; this.visit++; this.seq++; this.endDrag(); this.endLinkDrag(); this.rEndDrag(); }
 };

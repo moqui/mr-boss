@@ -36,6 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Copied from', procedure.sourceWorkEffortId], ['Description', procedure.description]]
                 .filter(row =&gt; row[1]).map(row =&gt; ({label: row[0], value: String(row[1])})) : []"/>
         <set field="findingList" from="procedureDetail?.findingList || []"/>
+        <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
+        <script>if (procedure) ec.entity.watchRecord('mantle.work.effort.WorkEffort', workEffortId)</script>
         <set field="headerValues" from="procedure ? {workEffortId: workEffortId, workEffortName: procedure.workEffortName,
                 description: procedure.description, estimatedWorkTime: procedure.estimatedWorkTime,
                 maintenanceTypeEnumId: procedure.maintenanceTypeEnumId, applicableProductId: procedure.applicableProductId,

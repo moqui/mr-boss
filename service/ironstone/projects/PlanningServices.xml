@@ -120,6 +120,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const L = (text) => ec.l10n.localize(text)
             const project = access.project
+            // an item new in the project is no record read here: the project is told of it (Mantle's RecordArrivals.js)
+            ec.entity.watchRecord('mantle.work.effort.WorkEffort', rootWorkEffortId)
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings || {}
             const unit = settings.WstEstimateUnit === 'points' ? 'points' : 'hours'
             const sprintsOn = String(settings.modules || '').split(',').map((part) => part.trim()).includes('backlog')
@@ -1341,6 +1343,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (rootWorkEffortId) {
                 access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'none'}).call() || {}
                 if (!access.canView) { timeline.notAvailable = true; return }
+                // an item new in the project is no record read here: the project is told of it (Mantle's RecordArrivals.js)
+                ec.entity.watchRecord('mantle.work.effort.WorkEffort', rootWorkEffortId)
                 project = access.project
                 timeline.project = {workEffortId: rootWorkEffortId, workEffortName: project.workEffortName || rootWorkEffortId, canUpdate: !!access.canUpdate,
                     canManage: !!access.canManage, startDay: dayOf(project.estimatedStartDate), dueDay: dayOf(project.estimatedCompletionDate)}

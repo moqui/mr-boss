@@ -544,14 +544,24 @@ along with this software (see the LICENSE.md file). If not, see
         <div class="row q-mt-md"><q-btn flat no-caps :label="t('Close')" @click="linkDialog.open = false"></q-btn></div>
     </m-dialog>
 
-    <!-- ===== A text or markdown file: new, or an edit as a new version ===== -->
-    <m-dialog v-model="editor.open" :title="editor.isNew ? t('New file') : editor.name" width="900">
+    <!-- ===== A text or markdown file: new, or an edit as a new version; it stays while a save is on its way, as the save may be refused,
+        and with a text that met someone else's save only Cancel and its close button close it ===== -->
+    <m-dialog :model-value="editor.open" @update:model-value="editor.open = $event || editor.saving" :persistent="editor.saving || !!editor.changed" :title="editor.isNew ? t('New file') : editor.name" width="900">
         <m-text-line v-if="editor.isNew" v-model="editor.name" name="textName" :label="t('Name')" class="q-mb-sm"></m-text-line>
         <div v-if="editor.loading" class="q-pa-lg text-center"><q-spinner></q-spinner></div>
         <m-text-area v-else v-model="editor.text" name="textBody" :editor-type="/\.md$/i.test(editor.name || '') ? 'md' : undefined" rows="16" :label="t('Text')"></m-text-area>
         <m-text-line v-if="!editor.isNew" v-model="editor.note" name="versionNote" :label="t('What changed (optional)')" class="q-mt-sm"></m-text-line>
-        <div class="row q-mt-md q-gutter-sm"><q-btn unelevated no-caps color="primary" :label="editor.isNew ? t('Create') : t('Save')" :loading="editor.saving" @click="saveEditor"></q-btn>
-            <q-btn flat no-caps :label="t('Cancel')" @click="editor.open = false"></q-btn></div>
+        <!-- a save that met someone else's -->
+        <q-banner v-if="editor.changed" dense rounded class="q-mt-md boss-files-changed" :class="dark ? 'bg-grey-9' : 'bg-orange-1'">
+            <template v-slot:avatar><q-icon name="sym_o_warning" color="warning"></q-icon></template>
+            {{editor.changed.gone ? t('Someone moved or deleted this file after you opened it.') : t('Someone changed this file after you opened it.')}} {{t('Your text is kept here and not saved.')}}
+            <template v-slot:action>
+                <q-btn v-if="editor.changed.diff" flat dense no-caps color="primary" :label="t('Compare')" @click="compareChanged"></q-btn>
+                <q-btn flat dense no-caps color="negative" :label="t('Save anyway')" :disable="editor.saving" @click="saveEditor(true)"><q-tooltip v-if="!editor.changed.gone && keepsVersions(editor.driveId)">{{t('The old file stays as a version')}}</q-tooltip></q-btn>
+            </template>
+        </q-banner>
+        <div class="row q-mt-md q-gutter-sm"><q-btn unelevated no-caps color="primary" :label="editor.isNew ? t('Create') : t('Save')" :loading="editor.saving" @click="saveEditor(false)"></q-btn>
+            <q-btn flat no-caps :label="t('Cancel')" :disable="editor.saving" @click="editor.open = false"></q-btn></div>
     </m-dialog>
 
     <!-- ===== Move or copy into a folder ===== -->
@@ -654,7 +664,7 @@ along with this software (see the LICENSE.md file). If not, see
         </q-list>
         <m-text-line v-model="conflicts.note" name="uploadNote" :label="t('Note for the new versions (optional)')"></m-text-line>
         <div class="row q-mt-md q-gutter-sm">
-            <q-btn unelevated no-caps color="primary" icon="sym_o_published_with_changes" :label="t('Replace')" @click="resolveConflicts('replace')"><q-tooltip>{{t('The old file stays as a version')}}</q-tooltip></q-btn>
+            <q-btn unelevated no-caps color="primary" icon="sym_o_published_with_changes" :label="t('Replace')" @click="resolveConflicts('replace')"><q-tooltip v-if="keepsVersions(conflicts.driveId)">{{t('The old file stays as a version')}}</q-tooltip></q-btn>
             <q-btn unelevated no-caps class="m-btn-tonal" icon="sym_o_library_add" :label="t('Keep both')" @click="resolveConflicts('keepBoth')"></q-btn>
             <q-btn unelevated no-caps class="m-btn-tonal" icon="sym_o_skip_next" :label="t('Skip them')" @click="resolveConflicts('skip')"></q-btn>
             <q-btn flat no-caps :label="t('Cancel')" @click="resolveConflicts(null)"></q-btn>
@@ -721,6 +731,8 @@ along with this software (see the LICENSE.md file). If not, see
 
 <script>
 const t = (text) => moqui.t(text);
+// a request that failed was not refused: the server gives no answer now
+const noAnswer = (err) => !(err && err.status >= 400 && err.status < 500 && err.status !== 429);
 // the type chips: the file types each one shows
 const TYPE_GROUPS = { all: null, folder: ['folder'], document: ['document', 'pdf', 'text', 'spreadsheet', 'presentation'], image: ['image'],
     media: ['video', 'audio'], archive: ['archive'] };
@@ -744,12 +756,12 @@ module.exports = {
                 media: { src: null, variant: false, preparing: false, unplayable: false, durationMs: null, width: null, height: null, peaks: null } },
             nameDialog: { open: false, kind: 'folder', title: '', okLabel: '', name: '', row: null, saving: false },
             linkDialog: { open: false, text: '' },
-            editor: { open: false, isNew: true, folder: '', path: '', name: '', text: '', note: '', saving: false, loading: false, driveId: null },
+            editor: { open: false, isNew: true, folder: '', path: '', name: '', text: '', note: '', saving: false, loading: false, driveId: null, digest: null, changed: null },
             move: { open: false, mode: 'move', items: [], fromDriveId: null, driveId: null, path: '', rows: [], crumbs: [], loading: false, saving: false, canWrite: false },
             share: { open: false, row: null, withValue: null, permission: 'RspView', expire: '', note: '', saving: false, linkLabel: '', linkPermission: 'RspView',
                 linkPassword: '', linkExpire: '', linkSaving: false, newLink: null, shareList: [], linkList: [] },
             tagsDialog: { open: false, row: null, names: [], input: '', saving: false },
-            conflicts: { open: false, list: [], note: '', resolve: null },
+            conflicts: { open: false, driveId: null, list: [], note: '', resolve: null },
             confirmOpen: false,
             diff: { open: false, title: '', html: '', loading: false },
             uploads: [], uploadSeq: 0, picked: null, pickedFolder: null,
@@ -961,7 +973,11 @@ module.exports = {
     mqFollowsParameters: true,
     watch: {
         '$root.currentParameters': { handler() { if (!this.subActive) this.applyParams(); }, deep: true },
-        subActive(value) { if (!value) this.$nextTick(() => { this.measure(); this.applyParams(); }); },
+        subActive(value) {
+            // behind a subscreen the rail and the rows are told of no change, and are read again after it
+            if (value) { this.loadedKey = null; ['filesData', 'folder', 'rows'].forEach(this.unshown); }
+            else this.$nextTick(() => { this.measure(); this.applyParams(); this.loadFirst(); });
+        },
         usageDriveId() { this.loadUsage(false); },
         selectedKeys() { if (moqui.webrootVue && typeof moqui.webrootVue.formsVersion === 'number') moqui.webrootVue.formsVersion += 1; }
     },
@@ -1004,6 +1020,11 @@ module.exports = {
                 this.$nextTick(() => this.loadUsage(true));
             }, () => { this.rail.loaded = true; });
         },
+        // the rail, and the rows when they waited for it
+        loadFirst() {
+            const waited = !this.rail.loaded;
+            this.loadRail().then(() => { if (waited && !this.subActive) this.applyParams(); this.$nextTick(() => this.measure()); });
+        },
         // the storage of the drive the rail shows, asked for that drive only (sizing reads its files); again after a change
         loadUsage(force) {
             const driveId = this.usageDriveId;
@@ -1026,36 +1047,46 @@ module.exports = {
                 this.loadMain();
             } else if (this.params.file && this.params.file !== this.detail.path) this.openFileParam();
         },
-        loadMain() {
+        // keep: the same rows again, as others changed them: the user's place in them stays, and no details open by themselves
+        loadMain(keep) {
             const seq = ++this.requestSeq;
             this.loading = true;
             this.loadError = null;
-            const done = (json) => {
+            const show = (rows) => {
+                const place = keep ? this.placeInRows() : null;
+                this.rows = rows;
+                if (place) this.backInRows(place);
+            };
+            const done = () => {
                 if (seq !== this.requestSeq) return;
                 this.loading = false;
-                this.$nextTick(() => this.openFileParam());
+                if (!keep) this.$nextTick(() => this.openFileParam());
             };
             const failed = (err) => {
                 if (seq !== this.requestSeq) return;
                 this.loading = false;
-                this.rows = [];
+                // no answer now, and not that the folder is gone: what is shown stays
+                if (keep && noAnswer(err)) { moqui.handleAjaxError(err); return; }
+                show([]);
                 this.loadError = (err && err.json && err.json.errors) || t('This folder is not there, or you may not open it');
             };
             if (this.view === 'drive') {
-                if (!this.driveId) { this.loading = false; return; }
+                this.unshown('rows');
+                if (!this.driveId) { this.unshown('folder'); this.loading = false; return; }
                 moqui.request(this.url('folder'), { params: { driveId: this.driveId, path: this.path } }).then((result) => {
                     if (seq !== this.requestSeq) return;
                     const json = result.json || {};
-                    this.rows = json.fileList || [];
+                    show(json.fileList || []);
                     this.folder = json.folder || null;
                     this.drive = json.drive || null;
                     this.folderCrumbs = json.breadcrumbList || [];
                     this.record = json.record || null;
                     this.hiddenCount = json.hiddenCount || 0;
-                    done(json);
+                    done();
                 }, failed);
                 return;
             }
+            this.unshown('folder');
             const params = { view: this.view };
             if (this.view === 'tag') params.tagId = this.params.tag || '';
             if (this.view === 'trash') params.driveId = this.driveId || '';
@@ -1066,16 +1097,45 @@ module.exports = {
             moqui.request(this.url('rows'), { params }).then((result) => {
                 if (seq !== this.requestSeq) return;
                 const json = result.json || {};
-                this.rows = json.fileList || [];
+                show(json.fileList || []);
                 this.folder = null;
                 this.drive = null;
                 this.record = null;
                 this.hiddenCount = 0;
                 this.trashDrive = json.drive || null;
-                done(json);
+                done();
             }, failed);
         },
-        reload() { this.loadMain(); this.loadRail(); if (this.detailOpen && this.detail.driveId && this.detail.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab); },
+        reload() { this.loadMain(); this.loadRail(); this.reloadDetail(); },
+        reloadDetail(keep) {
+            if (this.detailOpen && this.view !== 'trash' && this.detail.driveId && this.detail.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab, keep);
+        },
+        // others changed what the page shows, and the user takes it in (moqui.watch). An open dialog, the editor among them, has what it
+        // needs of its own.
+        entityChanged({ paths }) {
+            const changed = (name) => paths.some((path) => path.endsWith('/' + name));
+            if (changed('folder') || changed('rows')) { this.loadMain(true); this.reloadDetail(true); }
+            if (changed('filesData')) this.loadRail();
+        },
+        // the list the page showed before is not told of any more
+        unshown(name) { if (moqui.watch) moqui.watch.unshown(this, [name]); },
+        // where the user is in the rows, by the rows themselves: their numbers change
+        placeInRows() {
+            const keyAt = (index) => { const row = index == null ? null : this.shownRows[index]; return row ? this.rowKey(row) : null; };
+            return { focus: keyAt(this.focusIndex), last: keyAt(this.lastIndex) };
+        },
+        backInRows({ focus, last }) {
+            const indexOf = (rows, key) => (key == null ? -1 : rows.findIndex((row) => this.rowKey(row) === key));
+            this.focusIndex = indexOf(this.shownRows, focus);
+            const lastIndex = indexOf(this.shownRows, last);
+            this.lastIndex = lastIndex < 0 ? null : lastIndex;
+            const keys = new Set(this.rows.map((row) => this.rowKey(row)));
+            const kept = this.selectedKeys.filter((key) => keys.has(key));
+            if (kept.length < this.selectedKeys.length) this.selected = Object.fromEntries(kept.map((key) => [key, true]));
+            // the file in the preview stays, with its neighbors as they are now
+            const shown = this.preview.open && this.preview.row ? indexOf(this.previewRows, this.rowKey(this.preview.row)) : -1;
+            if (shown >= 0) this.preview.index = shown;
+        },
         // the file of the URL (a share notification, Home, the palette): selected, its details open
         openFileParam() {
             const file = this.params.file;
@@ -1094,6 +1154,12 @@ module.exports = {
             return row.driveId + '\n' + row.path;
         },
         rowDriveId(row) { return row.driveId || this.driveId; },
+        // whether a file written over stays as a version: not on a drive that is a folder of the server's disk. The open drive is
+        // not in the rail when only a folder of it is shared with the user.
+        keepsVersions(driveId) {
+            const drive = this.rail.drives.concat(this.drive || []).find((item) => item.driveId === driveId);
+            return !!(drive && drive.isVersioned);
+        },
         hasThumb(row) { return row.fileType === 'image' && !row.isDirectory && this.view !== 'trash' && this.view !== 'sharedByMe'; },
         iconColor(row) {
             const colors = { folder: 'primary', image: 'positive', pdf: 'negative', spreadsheet: 'positive', presentation: 'warning', video: 'info', audio: 'info' };
@@ -1325,34 +1391,41 @@ module.exports = {
             if (this.view === 'trash') { this.detail = Object.assign({}, this.detail, { item: null, error: t('Restore it to see its details.'), loading: false }); return; }
             this.loadDetail(this.rowDriveId(row), row.path, tab || 'details');
         },
-        loadDetail(driveId, path, tab) {
-            const key = driveId + '\n' + path;
-            this.detail = { key, driveId, path, loading: true, error: null, item: null, drive: null, access: null, shareList: [], linkList: [], record: null,
+        // keep: the same file's again, as others changed it: what the pane shows stays until the answer is there
+        loadDetail(driveId, path, tab, keep) {
+            if (!keep) this.detail = { key: driveId + '\n' + path, driveId, path, loading: true, error: null, item: null, drive: null, access: null, shareList: [], linkList: [], record: null,
                 tab: tab || 'details', versions: null, activity: null, preview: null };
+            const detail = this.detail;
             moqui.request(this.url('detail'), { params: { driveId, path } }).then((result) => {
-                if (this.detail.key !== key) return;
+                // others are shown by now, or the same loaded anew
+                if (this.detail !== detail) return;
                 const json = result.json || {};
-                Object.assign(this.detail, { loading: false, item: json.item || null, drive: json.drive || null, access: json.access || null,
+                Object.assign(detail, { loading: false, error: null, item: json.item || null, drive: json.drive || null, access: json.access || null,
                     shareList: json.shareList || [], linkList: json.linkList || [], record: json.record || null });
-                if (this.detail.item && this.detail.item.isDirectory && this.detail.tab === 'versions') this.detail.tab = 'details';
-                this.loadDetailTab(this.detail.tab);
+                if (detail.item && detail.item.isDirectory && detail.tab === 'versions') detail.tab = 'details';
+                // a tab that is not shown is read again when it is
+                if (keep) Object.entries({ details: 'preview', versions: 'versions', activity: 'activity' }).forEach(([name, field]) => { if (name !== detail.tab) detail[field] = null; });
+                this.loadDetailTab(detail.tab, keep);
             }, (err) => {
-                if (this.detail.key !== key) return;
-                Object.assign(this.detail, { loading: false, error: (err && err.json && err.json.errors) || t('Not found') });
+                if (this.detail !== detail) return;
+                if (keep && noAnswer(err)) { moqui.handleAjaxError(err); return; }
+                Object.assign(detail, { loading: false, item: null, error: (err && err.json && err.json.errors) || t('Not found') });
             });
         },
-        loadDetailTab(tab) {
+        // again: also what is there already, which stays when it does not come
+        loadDetailTab(tab, again) {
             const detail = this.detail;
             if (!detail.item) return;
+            const failed = (field, none) => (err) => { if (again && detail[field] != null) moqui.handleAjaxError(err); else detail[field] = none; };
             const params = { driveId: detail.driveId, path: detail.path };
-            if (tab === 'details' && !detail.preview && (detail.item.isText || ['pdf', 'spreadsheet'].includes(detail.item.fileType))) {
-                moqui.request(this.url('preview'), { params: Object.assign({ size: 320 }, params) }).then((result) => { if (this.detail.key === detail.key) this.detail.preview = result.json || null; }, () => {});
-            } else if (tab === 'versions' && detail.versions == null) {
+            if (tab === 'details' && (again || !detail.preview) && (detail.item.isText || ['pdf', 'spreadsheet'].includes(detail.item.fileType))) {
+                moqui.request(this.url('preview'), { params: Object.assign({ size: 320 }, params) }).then((result) => { if (this.detail.key === detail.key) this.detail.preview = result.json || null; }, failed('preview', null));
+            } else if (tab === 'versions' && (again || detail.versions == null)) {
                 moqui.request(this.url('versions'), { params }).then((result) => { if (this.detail.key === detail.key) this.detail.versions = (result.json || {}).versionList || []; },
-                    () => { this.detail.versions = []; });
-            } else if (tab === 'activity' && detail.activity == null) {
+                    failed('versions', []));
+            } else if (tab === 'activity' && (again || detail.activity == null)) {
                 moqui.request(this.url('activity'), { params }).then((result) => { if (this.detail.key === detail.key) this.detail.activity = (result.json || {}).activityList || []; },
-                    () => { this.detail.activity = []; });
+                    failed('activity', []));
             }
         },
         previewDetailItem() { if (this.detailRow && !this.detailRow.isDirectory) this.openPreview(this.detailRow); },
@@ -1375,12 +1448,28 @@ module.exports = {
             this.diff = { open: true, loading: true, html: '', title: t('Compare') + ' ' + from.shortName + ' → ' + (to ? to.shortName : t('current')) };
             moqui.request(this.url('diff'), { params: { driveId: detail.driveId, path: detail.path, fromVersion: from.versionName, toVersion: to && !to.isCurrent ? to.versionName : '' } })
                 .then((result) => {
-                    const out = (result.json || {}).diff || {};
-                    const stats = out.stats || {};
-                    this.diff.html = out.html || '';
-                    this.diff.title += ' · ' + (stats.insertions || 0) + ' ' + t('added') + ', ' + (stats.deletions || 0) + ' ' + t('removed');
-                    this.diff.loading = false;
+                    this.showDiff((result.json || {}).diff);
                 }, (err) => { this.diff.open = false; moqui.handleAjaxError(err); });
+        },
+        showDiff(diff) {
+            const out = diff || {}, stats = out.stats || {};
+            this.diff.html = out.html || '';
+            this.diff.title += ' · ' + (stats.insertions || 0) + ' ' + t('added') + ', ' + (stats.deletions || 0) + ' ' + t('removed');
+            this.diff.loading = false;
+        },
+        // the file as someone else saved it, and the editor's text: the diff the save answered, or once the text was edited since, a
+        // new one, with the digest of the file it is of for Save anyway: only once it is shown, not when the user left before
+        compareChanged() {
+            const editor = this.editor, changed = editor.changed, text = editor.text || '';
+            this.diff = { open: true, loading: true, html: '', title: t('Compare') + ' ' + t('In the file now') + ' → ' + t('Yours') };
+            if (text === changed.text) { this.showDiff(changed.diff); return; }
+            const diff = this.diff;
+            this.post('compareText', { driveId: editor.driveId, path: editor.path, text }).then((json) => {
+                if (this.diff !== diff || !diff.open || editor.changed !== changed) { diff.open = false; return; }
+                editor.changed = { gone: json.gone, digest: json.digest, diff: json.diff, text };
+                if (json.diff) this.showDiff(json.diff);
+                else diff.open = false;
+            }, () => { diff.open = false; });
         },
         restoreVersion(version) {
             const detail = this.detail;
@@ -1572,25 +1661,36 @@ module.exports = {
         openNewText(kind) {
             if (!this.canWriteHere) return;
             this.editor = { open: true, isNew: true, folder: this.path, path: '', name: kind === 'md' ? t('Note') + '.md' : t('Untitled') + '.txt',
-                text: kind === 'md' ? '# ' + t('Note') + '\n\n' : '', note: '', saving: false, loading: false, driveId: this.driveId };
+                text: kind === 'md' ? '# ' + t('Note') + '\n\n' : '', note: '', saving: false, loading: false, driveId: this.driveId, digest: null, changed: null };
         },
         openEditor(row) {
             this.preview.open = false;
             const driveId = this.rowDriveId(row);
-            this.editor = { open: true, isNew: false, folder: '', path: row.path, name: row.name, text: '', note: '', saving: false, loading: true, driveId };
-            moqui.request(this.url('text'), { params: { driveId, path: row.path } }).then((result) => {
-                this.editor.text = (result.json || {}).text || '';
-                this.editor.loading = false;
-            }, (err) => { this.editor.open = false; moqui.handleAjaxError(err); });
-        },
-        saveEditor() {
+            this.editor = { open: true, isNew: false, folder: '', path: row.path, name: row.name, text: '', note: '', saving: false, loading: true, driveId, digest: null, changed: null };
+            // this file's editor, as another may be open once it answers
             const editor = this.editor;
+            moqui.request(this.url('text'), { params: { driveId, path: row.path } }).then((result) => {
+                editor.text = (result.json || {}).text || '';
+                editor.digest = (result.json || {}).digest || null;
+                editor.loading = false;
+            }, (err) => { editor.open = false; moqui.handleAjaxError(err); });
+        },
+        // an edit is saved only over the file as it was read: one changed since then answers changed, and the text stays here.
+        // Anyway saves over the file as that answer had it, so one more save by someone else asks again, or makes the file anew
+        // where it is gone, which is refused when something by that name is there again.
+        saveEditor(anyway) {
+            const editor = this.editor, changed = anyway ? editor.changed : null;
             if (editor.saving || editor.loading) return;
             editor.saving = true;
+            const slash = editor.path.lastIndexOf('/');
             const params = editor.isNew ? { driveId: editor.driveId, path: editor.folder, name: String(editor.name || '').trim(), text: editor.text || '' }
-                : { driveId: editor.driveId, path: editor.path, text: editor.text || '', versionNote: editor.note || '', replace: 'true' };
-            this.post('saveText', params).then(() => {
+                : changed && changed.gone ? { driveId: editor.driveId, path: slash < 0 ? '' : editor.path.slice(0, slash), name: editor.path.slice(slash + 1),
+                    text: editor.text || '', versionNote: editor.note || '' }
+                : { driveId: editor.driveId, path: editor.path, text: editor.text || '', versionNote: editor.note || '', replace: 'true',
+                    expectedDigest: (changed ? changed.digest : editor.digest) || '' };
+            this.post('saveText', params).then((json) => {
                 editor.saving = false;
+                if (json.changed) { editor.changed = { gone: json.gone, digest: json.digest, diff: json.diff, text: params.text }; return; }
                 editor.open = false;
                 this.loadMain();
                 if (this.detail.path === editor.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab);
@@ -1607,7 +1707,8 @@ module.exports = {
             this.move.driveId = driveId;
             this.move.path = path || '';
             this.move.loading = true;
-            moqui.request(this.url('folder'), { params: { driveId, path: path || '' } }).then((result) => {
+            // another folder than the page shows, so not what it is told of
+            moqui.request(this.url('folder'), { params: { driveId, path: path || '' }, watch: false }).then((result) => {
                 const json = result.json || {};
                 this.move.rows = (json.fileList || []).filter((row) => row.isDirectory);
                 this.move.crumbs = (json.breadcrumbList || []).filter((crumb) => !crumb.view);
@@ -1813,7 +1914,7 @@ module.exports = {
                 if (!list.length) return this.sendUpload(driveId, path, entries, 'replace', '');
                 // a file drop (upload only) never replaces: the new ones get free names
                 if (!this.canWriteHere) return this.sendUpload(driveId, path, entries, 'keepBoth', '');
-                return new Promise((resolve) => { this.conflicts = { open: true, list, note: '', resolve }; }).then((policy) => {
+                return new Promise((resolve) => { this.conflicts = { open: true, driveId, list, note: '', resolve }; }).then((policy) => {
                     if (policy) this.sendUpload(driveId, path, entries, policy, this.conflicts.note || '');
                 });
             }, () => {});
@@ -1845,6 +1946,8 @@ module.exports = {
             xhr.open('POST', this.url('upload'));
             xhr.setRequestHeader('Accept', 'application/json');
             if (moqui.sessionToken) xhr.setRequestHeader('X-CSRF-Token', moqui.sessionToken);
+            // the page's own save, not one made elsewhere
+            Object.entries((moqui.tabHeaders && moqui.tabHeaders()) || {}).forEach(([name, value]) => xhr.setRequestHeader(name, value));
             xhr.upload.onprogress = (event) => { if (event.lengthComputable) { batch.loaded = event.loaded; batch.total = event.total; } };
             xhr.onload = () => {
                 let json = {};
@@ -2017,6 +2120,8 @@ module.exports = {
             return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
         }
     },
+    // detail and preview, which write what the user opened last, are not followed, nor usage, which reads every file
+    created() { if (moqui.watch) moqui.watch.follow(this, this.screenPath, this.entityChanged, ['filesData', 'folder', 'rows']); },
     mounted() {
         moqui.registerScreenForm && moqui.registerScreenForm(this);
         this.measure();
@@ -2024,7 +2129,7 @@ module.exports = {
         this.layoutObserver = moqui.observeContent(this.$el, this.onResize);
         window.addEventListener('resize', this.onResize);
         this.registerKeys();
-        this.loadRail().then(() => { this.applyParams(); this.$nextTick(() => this.measure()); });
+        if (!this.subActive) this.loadFirst();
         setTimeout(() => this.measure(), 300);
         this.transcriptResume();
     },

@@ -616,7 +616,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="create" noun="TextFile" transaction="ignore">
         <description>A new text or markdown file in a folder (FileServices.save#Text, which has the transaction), refused when
-            something by that name is there; or with replace an edit of a text file, as a new version with its note.</description>
+            something by that name is there; or with replace an edit of a text file, as a new version with its note. With the
+            digest get#ItemText gave, an edit of a file changed or gone since then writes nothing: conflict, with
+            currentDigest, gone and diff, as save#Text answers them.</description>
         <in-parameters>
             <parameter name="driveId" required="true"/>
             <parameter name="path"><description>The folder of a new file, or the file itself to edit (with replace)</description></parameter>
@@ -624,10 +626,15 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="text" allow-html="any"/>
             <parameter name="versionNote"/>
             <parameter name="replace" type="Boolean" default="false"/>
+            <parameter name="expectedDigest"><description>With replace: the digest get#ItemText gave with the text the edit was made of</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="newPath"/>
             <parameter name="versionName"/>
+            <parameter name="conflict" type="Boolean"/>
+            <parameter name="gone" type="Boolean"/>
+            <parameter name="currentDigest"/>
+            <parameter name="diff" type="Map"/>
         </out-parameters>
         <actions><script><![CDATA[
             const clean = (value) => String(value == null ? '' : value).split('/').filter((part) => part && part !== '.').join('/')
@@ -651,8 +658,15 @@ along with this software (see the LICENSE.md file). If not, see
                 if (exists) { ec.message.addError(L('Something by that name is already there')); return }
             }
             const out = ec.service.sync().name('org.moqui.resource.FileServices.save#Text').parameters({driveId: driveId, path: target, text: text ?? '',
-                versionNote: versionNote || null}).call()
+                versionNote: versionNote || null, expectedDigest: replace && expectedDigest || null}).call()
             if (ec.message.hasError()) return
+            conflict = out.conflict === true
+            if (conflict) {
+                gone = out.gone === true
+                currentDigest = out.currentDigest ?? null
+                diff = out.diff ?? null
+                return
+            }
             newPath = target
             versionName = out.versionName ?? null
         ]]></script></actions>
@@ -660,24 +674,42 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="ItemText">
         <description>The whole text of a text file to edit (at most 2 MB), through FileServices.get#ResourceInfo; refused for a
-            binary file.</description>
+            binary file, and for a text that is not UTF-8, as its save would lose characters.</description>
         <in-parameters>
             <parameter name="driveId" required="true"/>
             <parameter name="path" required="true"/>
         </in-parameters>
         <out-parameters>
             <parameter name="text"/>
+            <parameter name="digest"><description>ec.resource.digest of the file, for the expectedDigest of the text's save; an empty
+                file has one too</description></parameter>
             <parameter name="versionName"/>
             <parameter name="canWrite" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
             text = null
+            digest = null
             const info = ec.service.sync().name('org.moqui.resource.FileServices.get#ResourceInfo').parameters({driveId: driveId, path: path, opened: true}).call()
             if (ec.message.hasError()) return
             const resource = info.resource
             if (resource.isDirectory || !resource.isText) { ec.message.addError(ec.l10n.localize('Only a text file opens in the editor')); return }
             if (resource.size != null && Number(resource.size) > 2 * 1024 * 1024) { ec.message.addError(ec.l10n.localize('This file is too large to edit here; download it')); return }
-            text = ec.resource.getLocationReference(resource.location).getText() ?? ''
+            // of its bytes, as getText leaves out a byte order mark on some storage, and before the text: a change between the two
+            // is then met by the save, not gone over
+            digest = ec.resource.digest(resource.location)
+            // bytes that are not UTF-8 (Latin-1) are an error of getText on a drive in the database or in git; a folder of the
+            // server's disk reads them as U+FFFD, which a save would write over them, and a file that has that character itself,
+            // with or without a byte order mark, is told by its digest
+            let read = null
+            try { read = ec.resource.getLocationReference(resource.location).getText() ?? '' } catch (err) {
+                if (!/not utf-8/i.test(String(err?.message ?? err))) throw err
+            }
+            if (read == null || (read.includes('\uFFFD') && ![read, '\uFEFF' + read].some((whole) => ec.resource.digestText(whole) === digest))) {
+                digest = null
+                ec.message.addError(ec.l10n.localize('This file is not UTF-8 text, and editing it here would lose characters; download it'))
+                return
+            }
+            text = read
             versionName = resource.versionName ?? null
             canWrite = resource.canWrite === true
         ]]></script></actions>

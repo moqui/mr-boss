@@ -43,6 +43,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="filesData" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.get#FilesData').call()
+            // the head of a git drive is another with every commit, also one that changes nothing the page shows: the page, which looks
+            // again when it is told of one, has it not
+            for (const drive of out.driveList || []) delete drive.headCommitId
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {driveList: out.driveList, personalDriveId: out.personalDriveId,
                 recordsDriveId: out.recordsDriveId, tagList: out.tagList, pendingShareCount: out.pendingShareCount, isAdmin: out.isAdmin,
                 userId: ec.user.userId})
@@ -61,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="folder" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.list#FolderView').parameters({driveId: driveId || '', path: path || ''}).call()
+            if (out.drive) delete out.drive.headCommitId // as in filesData
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fileList: out.fileList, folder: out.folder, drive: out.drive,
                 breadcrumbList: out.breadcrumbList, record: out.record, hiddenCount: out.hiddenCount})
         ]]></script></actions>
@@ -73,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: view || 'recent', driveId: driveId || null,
                 path: path || null, tagId: tagId || null, text: text || null, fileType: fileType || null, modifiedPeriod: modifiedPeriod || null,
                 modifiedByUserId: modifiedByUserId || null}).call()
+            if (out.drive) delete out.drive.headCommitId // as in filesData
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {fileList: out.fileList, drive: out.drive, usedIndex: out.usedIndex})
         ]]></script></actions>
         <default-response type="none"/>
@@ -195,11 +200,11 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- a text file's whole text, for the editor -->
+    <!-- a text file's whole text and its digest, for the editor -->
     <transition name="text" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.get#ItemText').parameters({driveId: driveId || '', path: path || ''}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {text: out.text, versionName: out.versionName, canWrite: out.canWrite})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {text: out.text, digest: out.digest, versionName: out.versionName, canWrite: out.canWrite})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -248,13 +253,28 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- a new text or markdown file, or an edit of one (replace true, path the file) -->
+    <!-- the editor's text against the file as it is now, with the digest a save over it then expects: before Save anyway -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
+    <transition name="compareText" method="post" read-only="true">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.get#TextDiff').parameters({driveId: driveId || '', path: path || '', text: text ?? ''}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {gone: out.gone, digest: out.currentDigest, diff: out.diff ? {html: out.diff.html, stats: out.diff.stats} : null})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- a new text or markdown file, or an edit of one (replace true, path the file); an edit of a file that is not as the
+        editor read it (expectedDigest) is not saved: changed, with the digest and diff of the file as it is, or gone -->
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <!-- no transaction around the malware scan of the text (FileServices.save#Text) -->
     <transition name="saveText" method="post" begin-transaction="false">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.create#TextFile').parameters({driveId: driveId || '', path: path || '',
-                name: name || null, text: text ?? '', versionNote: versionNote || null, replace: String(replace) === 'true'}).call()
+                name: name || null, text: text ?? '', versionNote: versionNote || null, replace: String(replace) === 'true',
+                expectedDigest: expectedDigest || null}).call()
+            if (!ec.message.hasError() && out.conflict) {
+                ec.web.sendJsonResponse({changed: true, gone: out.gone, digest: out.currentDigest, diff: out.diff ? {html: out.diff.html, stats: out.diff.stats} : null})
+                return
+            }
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {newPath: out.newPath, versionName: out.versionName, messageInfos: [{type: 'success',
                 message: String(replace) === 'true' ? ec.l10n.localize('Saved') : ec.resource.expand('${name} made', '', {name: name})}]})
         ]]></script></actions>

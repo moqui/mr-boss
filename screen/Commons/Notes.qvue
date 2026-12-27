@@ -181,11 +181,26 @@ along with this software (see the LICENSE.md file). If not, see
             <div v-if="diff.open" class="q-mb-md">
                 <div class="row items-center q-mb-xs">
                     <div class="col text-subtitle2">{{t('Changes from')}} {{diff.fromShort}} {{t('to')}} {{diff.toShort}}</div>
-                    <q-chip dense square class="m-tonal text-positive">+{{(diff.stats || {}).insertions || 0}}</q-chip>
-                    <q-chip dense square class="m-tonal text-negative">−{{(diff.stats || {}).deletions || 0}}</q-chip>
+                    <template v-if="!diff.boards.length">
+                        <q-chip dense square class="m-tonal text-positive">+{{(diff.stats || {}).insertions || 0}}</q-chip>
+                        <q-chip dense square class="m-tonal text-negative">−{{(diff.stats || {}).deletions || 0}}</q-chip>
+                    </template>
                     <q-btn flat dense round icon="close" size="sm" @click="diff.open = false"></q-btn>
                 </div>
                 <q-linear-progress v-if="diff.loading" indeterminate color="primary" size="2px"></q-linear-progress>
+                <!-- a whiteboard is seen, not read line by line -->
+                <div v-else-if="diff.boards.length">
+                    <div class="text-body2 m-muted">{{t('A whiteboard is not compared line by line. These are its pictures.')}}</div>
+                    <div class="row q-col-gutter-sm">
+                        <div v-for="board in diff.boards" :key="board.versionName" class="col-12 col-md">
+                            <div class="text-caption q-mt-sm">{{t('Version')}} {{board.shortName}}</div>
+                            <img v-if="board.previewUrl" :src="board.previewUrl" :alt="t('Version') + ' ' + board.shortName" class="rounded-borders"
+                                    style="max-width:100%;max-height:45vh;display:block;border:1px solid rgba(127,127,127,.3)" @error="board.previewUrl = null">
+                            <div v-else class="text-body2 m-muted">{{t('This version has no picture.')}}</div>
+                        </div>
+                    </div>
+                    <q-btn flat dense no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(note.boardUrl)"></q-btn>
+                </div>
                 <div v-else-if="diff.html" class="scroll" style="max-height:45vh" v-html="diff.html"></div>
             </div>
             <q-list dense bordered separator class="rounded-borders">
@@ -219,7 +234,7 @@ module.exports = {
             named: { open: false, note: '' },
             move: { open: false, spaceId: null, spaceOptions: [], parentPath: '', options: [], name: '', busy: false },
             history: { open: false, loading: false, versions: [], canRestore: false },
-            diff: { open: false, loading: false, html: '', stats: {}, fromShort: '', toShort: '' },
+            diff: { open: false, loading: false, html: '', stats: {}, boards: [], fromShort: '', toShort: '' },
             confirmOpen: false
         };
     },
@@ -516,7 +531,7 @@ module.exports = {
         // ===== history =====
         openHistory() {
             this.history = { open: true, loading: true, versions: [], canRestore: false };
-            this.diff = { open: false, loading: false, html: '', stats: {}, fromShort: '', toShort: '' };
+            this.diff = { open: false, loading: false, html: '', stats: {}, boards: [], fromShort: '', toShort: '' };
             this.flush().then(() => this.request('history', { wikiPageId: this.note.wikiPageId })).then((json) => {
                 this.history.versions = json.versionList || [];
                 this.history.canRestore = !!json.canRestore;
@@ -524,9 +539,9 @@ module.exports = {
             }, () => { this.history.loading = false; });
         },
         compare(fromVersion, toVersion) {
-            this.diff = { open: true, loading: true, html: '', stats: {}, fromShort: '', toShort: '' };
+            this.diff = { open: true, loading: true, html: '', stats: {}, boards: [], fromShort: '', toShort: '' };
             this.request('diff', { wikiPageId: this.note.wikiPageId, fromVersionName: fromVersion || '', toVersionName: toVersion || '' }).then((json) => {
-                this.diff = { open: true, loading: false, html: json.html || '', stats: json.stats || {}, fromShort: json.fromShort || '', toShort: json.toShort || '' };
+                this.diff = { open: true, loading: false, html: json.html || '', stats: json.stats || {}, boards: json.boardList || [], fromShort: json.fromShort || '', toShort: json.toShort || '' };
             }, () => { this.diff.open = false; });
         },
         restore(version) {

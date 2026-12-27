@@ -171,6 +171,7 @@ feature("on the page: the review is the reviewer's to decide, and a note is not 
         const id = requested.json.wikiPageReviewId
         const notMine = as("joe.developer", () => post("decideReview", { wikiPageReviewId: id, decision: "approve" }))
         const bob = as("bob.developer", () => ({ view: get("page", { wikiPageId: expenses }).json.page,
+            compared: get("diff", { wikiPageId: expenses, wikiPageReviewId: id }),
             changes: post("decideReview", { wikiPageReviewId: id, decision: "changes", decisionNote: "Say which meals count" }) }))
         const note = as("joe.developer", () => post("requestReview", { wikiPageId: pageId("NOTES_ORG_ZIZI_JD", "Conference talk draft") }))
         return { requested, notMine, bob, note, review: review(id), page: pageRow(expenses) }
@@ -180,12 +181,80 @@ feature("on the page: the review is the reviewer's to decide, and a note is not 
         notMine.errors.includes("This review is not yours to decide")
         bob.view.reviews.length == 1
         bob.view.reviews[0].canDecide
+        // the page's first version, with none published, is shown whole: it is approved beside that alone
+        bob.compared.errors == ""
+        [bob.compared.json.fromShort, bob.compared.json.toVersionName] == [null, review.versionName]
+        bob.compared.json.html.includes("moqui-diff")
+        bob.compared.json.stats.insertions > 0 && bob.compared.json.stats.deletions == 0
+        bob.compared.json.basedText == `Version ${bob.compared.json.toShort}, the first of this page`
         bob.changes.errors == ""
         bob.changes.json.messageInfos[0].message == "Changes requested"
         review.statusId == "WprChangesRequested"
         page.publishedVersionName == null
         // a note is not reviewed
         note.errors.includes("A note is not reviewed")
+    },
+})
+
+// what the pictures of a compare draw: the width of each one's shapes, the background left out; null without a picture
+const drawn = (compared) => Array.from(compared.json.boardList || []).map((board) => {
+    const [kind, data] = String(board.previewUrl || "").split(",")
+    if (kind !== "data:image/svg+xml;base64") return null
+    return Array.from(String.fromCharCode(...StringUtilities.base64Decode(data)).matchAll(/<g [^>]*><rect width="(\d+)"/g)).map((found) => Number(found[1]))
+})
+const draw = (id, width) => sys(() => call("org.moqui.resource.WikiServices.update#WikiPage", { wikiSpaceId: "BOSSKB", wikiPageId: id, pageName: pageRow(id).pagePath,
+    pageText: JSON.stringify({ type: "excalidraw", version: 2, appState: {}, files: {},
+        elements: [{ id: "a", type: "rectangle", x: 0, y: 0, width, height: 40, version: width, versionNonce: 1 }] }) })).versionName
+
+feature("a whiteboard's review shows the pictures of its versions, each drawn from what that version holds, and none of its scene as text", {
+    when() {
+        const id = post("createBoard", { wikiSpaceId: "BOSSKB", pageName: "Review board" }).json.wikiPageId
+        const first = get("page", { wikiPageId: id }).json.page.currentVersionName
+        const saved = draw(id, 90)
+        const requested = post("requestReview", { wikiPageId: id, reviewerUserIds: "ORG_ZIZI_BD" })
+        const bob = as("bob.developer", () => ({ compared: get("diff", { wikiPageId: id, wikiPageReviewId: requested.json.wikiPageReviewId }),
+            approved: post("decideReview", { wikiPageReviewId: requested.json.wikiPageReviewId, decision: "approve" }) }))
+        const published = pageRow(id).publishedVersionName
+        // a copy has the files of the board it was made from, and versions of its own that start at 01 again
+        draw(id, 70)
+        made.boardCopy = post("duplicatePage", { wikiPageId: id, toWikiSpaceId: "BOSSKB", toPageName: "Review board copy" }).json.wikiPageId
+        const ofCopy = post("requestReview", { wikiPageId: made.boardCopy, reviewerUserIds: "ORG_ZIZI_BD" })
+        const copy = as("bob.developer", () => get("diff", { wikiPageId: made.boardCopy, wikiPageReviewId: ofCopy.json.wikiPageReviewId }))
+        // a version that is no board has no picture, and the other one keeps its own
+        sys(() => call("org.moqui.resource.WikiServices.get#WikiPageInfo", { wikiPageId: id }).pageReference.putText("no board"))
+        const broken = get("diff", { wikiPageId: id })
+        return { first, saved, requested, bob, published, copy, broken, removed: post("deletePage", { wikiPageId: id }) }
+    },
+    then({ first, saved, requested, bob, published, copy, broken, removed }) {
+        requested.errors == ""
+        bob.compared.errors == ""
+        bob.compared.json.boardList.map((board) => board.versionName) == [first, saved]
+        drawn(bob.compared) == [[], [90]]
+        [bob.compared.json.html, bob.compared.json.stats] == ["", {}]
+        !bob.compared.output.includes("rectangle")
+        bob.approved.errors == ""
+        published == saved
+        copy.json.boardList.map((board) => board.versionName) == ["01"]
+        drawn(copy) == [[70]]
+        broken.errors == ""
+        drawn(broken) == [[70], null]
+        removed.errors == ""
+    },
+})
+
+feature("a whiteboard moved to a git space has the pictures of its versions there, whose names are new", {
+    requires: ["git"],
+    when() {
+        draw(made.boardCopy, 50)
+        const moved = post("movePage", { wikiPageId: made.boardCopy, toWikiSpaceId: "BOSSENG", toParentPath: "" })
+        const compared = get("diff", { wikiPageId: made.boardCopy })
+        return { moved, compared, removed: post("deletePage", { wikiPageId: made.boardCopy }) }
+    },
+    then({ moved, compared, removed }) {
+        moved.json.replayed
+        compared.json.boardList.every((board) => board.versionName.length == 40)
+        drawn(compared) == [[70], [50]]
+        removed.errors == ""
     },
 })
 
@@ -212,11 +281,15 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         const requestedList = as("joe.developer", () => render("Knowledge/Review", { filter: "requested", status: "any" }))
         const openList = as("joe.developer", () => render("Knowledge/Review", { filter: "requested" }))
         const waitingReview = review(waiting)
+        // the page's compare of it is against that one too, and says what an approval takes away
+        const compare = () => as("bob.developer", () => get("diff", { wikiPageId: officeId, wikiPageReviewId: waiting }))
+        const compared = compare()
         as("joe.developer", () => post("cancelReview", { wikiPageReviewId: waiting }))
-        return { later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
+        const decided = compare()
+        return { compared, decided, later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
             openList, cancelledReview: review(asked.json.wikiPageReviewId), anyoneReview: review(anyone.json.wikiPageReviewId), office: pageRow(pageId("BOSSKB", "Office")) }
     },
-    then({ later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
+    then({ compared, decided, later, publishedLater, waitingReview, asked, bobTray, bobCancel, cancelled, bobTrayAfter, anyone, johnTray, bobView, approved, johnTrayAfter, requestedList,
             openList, cancelledReview, anyoneReview, office }) {
         asked.errors == ""
         bobTray
@@ -241,6 +314,10 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         !openList.output.includes("Cancelled")
         publishedLater.errors == ""
         waitingReview.baseVersionName != later
+        [compared.json.fromVersionName, compared.json.toVersionName] == [later, waitingReview.versionName]
+        compared.json.html.includes("moqui-diff")
+        compared.json.basedText == `Version ${later} was published since this was asked for: approving puts version ${waitingReview.versionName} in its place.`
+        decided.json.html == null && decided.errors.includes("This review was decided already")
         openList.output.includes(`${waitingReview.versionName} (published ${later})`)
         openList.output.includes("Release process")
     },

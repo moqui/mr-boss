@@ -1,7 +1,7 @@
 // Commons Files (screen/Commons/Files.xml and Files.qvue, Drives, DriveSettings, service/ironstone/commons/DriveServices.xml,
 // impl-drawers-commons.md M8): the browser's JSON transitions under the Commons app root as john.doe on the files demo
 // (data/demo/20FilesKnowledgeAndMail.xml): the rail, folders with their versions, tags and favorites; new folders and text files,
-// rename, move and copy; uploads with the replace, keep both and skip answers; versions, compare and restore; the trash;
+// rename, move and copy; an edit of a file someone else saved meanwhile; uploads with the replace, keep both and skip answers; versions, compare and restore; the trash;
 // search, tags, favorites and recent; downloads and zips; the drives screens; the records drive, which shows only the
 // records a user may see; and another user (joe.developer) refused on john.doe's private files. The palette's files and
 // Compose's Attach from Files too (Commons Home's recent files are CommonsSettings' render of Home).
@@ -70,6 +70,18 @@ feature("the website drive is git in the database", {
     },
 })
 
+// another with every commit, it would have a page that is told of one offer a refresh that shows nothing new
+feature("what the page reads of a git drive has not its head commit", {
+    when() {
+        const driveId = "BOSS_DEMO_WEB"
+        const [folder, trash] = [get("folder", { driveId, path: "" }), get("rows", { view: "trash", driveId })]
+        return { drives: [get("filesData").json.driveList.find((drive) => drive.driveId === driveId), folder.json.drive, trash.json.drive] }
+    },
+    then({ drives }) {
+        drives.map((drive) => [drive.driveId, drive.headCommitId]) == Array(3).fill(["BOSS_DEMO_WEB", undefined])
+    },
+})
+
 feature("a folder lists its files: folders first, versions with notes, tags, favorites, shared", {
     when() {
         return { top: get("folder", { driveId: personalDriveId, path: "" }), documents: get("folder", { driveId: personalDriveId, path: "Documents" }),
@@ -121,6 +133,112 @@ feature("a new folder and a text file, renamed, moved, copied into another drive
         row(folder, "renamed note.md").versionNote == "Edited"
         names(team).includes("renamed note.md")
         body.json.text == "# Spec\n\nSecond line\n"
+    },
+})
+
+feature("an edit of a file someone else saved, or moved away, since it was read is not saved but answered with what is there", {
+    when() {
+        const path = "spec checked.txt"
+        post("saveText", { driveId: personalDriveId, path: "", name: path, text: "one\ntwo\n" })
+        const body = () => get("text", { driveId: personalDriveId, path }).json
+        const save = (text, expectedDigest) => post("saveText", { driveId: personalDriveId, path, text, replace: "true", expectedDigest })
+        const read = body()
+        const first = save("one\nfirst\n", read.digest)
+        const second = save("one\nsecond\n", read.digest)
+        const kept = body()
+        // compared again before it is saved anyway: nothing is written, and the digest is the one that save expects
+        const compared = post("compareText", { driveId: personalDriveId, path, text: "one\nboth\n" })
+        // the first save once more, as when its answer was lost
+        const repeated = save("one\nfirst\n", read.digest)
+        const anyway = save("one\nsecond\n", second.json.digest)
+        const saved = body()
+        post("rename", { driveId: personalDriveId, path, newName: "spec moved.txt" })
+        const gone = save("one\nthird\n", saved.digest)
+        return { read, first, second, kept, compared, repeated, anyway, saved, gone, names: names(get("folder", { driveId: personalDriveId, path: "" })) }
+    },
+    then({ read, first, second, kept, compared, repeated, anyway, saved, gone, names }) {
+        read.digest == ec.resource.digestText("one\ntwo\n")
+        message(first) == "Saved"
+        first.json.changed == null
+        second.status == 200
+        second.errors == ""
+        second.json.changed == true
+        second.json.gone == false
+        second.json.messageInfos == null
+        second.json.newPath == null
+        second.json.diff.html.includes("<del>first</del>")
+        second.json.diff.html.includes("<ins>second</ins>")
+        kept.text == "one\nfirst\n"
+        second.json.digest == kept.digest
+        compared.errors == ""
+        compared.json.digest == kept.digest
+        compared.json.gone == false
+        compared.json.diff.html.includes("<ins>both</ins>")
+        message(repeated) == "Saved"
+        repeated.json.changed == null
+        message(anyway) == "Saved"
+        saved.text == "one\nsecond\n"
+        gone.json.changed == true
+        gone.json.gone == true
+        gone.json.digest == null
+        gone.json.diff == null
+        !names.includes("spec checked.txt")
+    },
+})
+
+feature("a text on a drive that is a folder of the server's disk, with a byte order mark, is a conflict only when it was changed; one in Latin-1 is not opened to edit, there or on a drive in the database or in git", {
+    when() {
+        const root = "runtime://tmp/spec-files-disk", drive = { driveId: "SPEC_FILES_DISK" }
+        const file = (name) => ec.resource.getLocationReference(`${root}/${name}`)
+        sys(() => {
+            const row = ec.entity.makeValue("moqui.resource.ResourceDrive")
+            row.setFields({ ...drive, driveName: "Spec disk", rootLocation: root, ownerUserId: ec.user.userId }, true, null, null)
+            row.createOrUpdate()
+        })
+        const edit = (path, bytes) => {
+            const read = () => get("text", { ...drive, path }).json.digest
+            const save = (text, expectedDigest) => post("saveText", { ...drive, path, text, replace: "true", expectedDigest })
+            sys(() => file(path).putBytes(new Uint8Array(bytes)))
+            const digest = read()
+            const unchanged = save("mine", digest)
+            sys(() => file(path).putBytes(new Uint8Array(bytes)))
+            const met = save("yours", read() === digest ? ec.resource.digestText("mine") : null)
+            const anyway = save("yours", met.json.digest)
+            return { unchanged, met, anyway, text: sys(() => file(path).getText()) }
+        }
+        const latin = [drive.driveId, personalDriveId, "BOSS_DEMO_WEB"].map((driveId) => ({ driveId, path: "spec latin.txt" }))
+        const latinFile = ({ driveId, path }) => ec.resource.getLocationReference(
+            `${ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", driveId).one().rootLocation.replace(/\/+$/, "")}/${path}`)
+        try {
+            sys(() => { for (const item of latin) latinFile(item).putBytes(new Uint8Array([0x63, 0x61, 0x66, 0xe9])) })
+            // the second has U+FFFD itself, which is no loss
+            return { edits: [edit("mark.csv", [0xef, 0xbb, 0xbf, 0x6f, 0x6e, 0x65]), edit("replaced.txt", [0xef, 0xbb, 0xbf, 0xef, 0xbf, 0xbd])],
+                latin: latin.map((item) => get("text", item)),
+                // what the editor goes by where it says that the old file stays as a version
+                versioned: [get("filesData").json.driveList.find((item) => item.driveId === drive.driveId).isVersioned,
+                    get("folder", { ...drive, path: "" }).json.drive.isVersioned, get("folder", { driveId: personalDriveId, path: "" }).json.drive.isVersioned] }
+        } finally {
+            sys(() => {
+                for (const name of ["mark.csv", "replaced.txt"]) file(name).delete()
+                for (const item of latin) {
+                    latinFile(item).delete()
+                    ec.entity.find("moqui.resource.ResourceRecent").condition({ driveId: item.driveId, path: item.path }).deleteAll()
+                }
+                ec.entity.find("moqui.resource.ResourceRecent").condition(drive).deleteAll()
+                ec.entity.find("moqui.resource.ResourceDrive").condition(drive).deleteAll()
+            })
+        }
+    },
+    allowMessageErrors: true,
+    then({ edits, latin, versioned }) {
+        edits.map((edit) => message(edit.unchanged)).join() == "Saved,Saved"
+        edits.every((edit) => edit.met.json.changed === true && !!edit.met.json.diff)
+        edits.map((edit) => message(edit.anyway)).join() == "Saved,Saved"
+        edits.every((edit) => edit.text === "yours")
+        latin.map((answer) => answer.status).join() == "400,400,400"
+        latin.every((answer) => answer.errors.includes("This file is not UTF-8 text"))
+        latin.every((answer) => answer.json.text == null && answer.json.digest == null)
+        versioned.join() == "false,false,true"
     },
 })
 
