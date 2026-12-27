@@ -32,7 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="esn3h" kind="form" label="New rate">
             <interaction>for whom, for what, from which day and the amount</interaction>
             <response>what a rate is for is not changed later: it is ended and another one made; one shared by all
-                organizations only by the administrator</response>
+                organizations only by the administrator; the pay rate of somebody with several employers names the one
+                it is of</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#NewRate"/>

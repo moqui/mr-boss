@@ -89,11 +89,18 @@ Of two people, the kept one also gets what the other has as an employee: employm
 statements, rates, time, attendance, shifts, leave, expense claims, reviews, goals, training, skills, qualifications,
 applications, letters and holds of their records. The people they manage, what they are asked to approve, the time planned for
 them on projects and the confidential cases they take follow too. No amount, date or decision changes, and a request that waits
-for approval goes on waiting, except that of a trial pay run, which is calculated and sent for approval again. Who has to
+for approval goes on waiting, except that of a trial pay run, which is calculated and sent for approval again, and that of a
+payment run that pays the other contact, which is approved again. Who has to
 decide a request may be somebody else after the merge, who is then told. What one person has only once is joined: the level of a
 skill (an evaluation counts before what the person said, then the later one), a reminder, the tax details (the name on tax
-papers is the kept person's where they have one), and an open week of time. Where the two were employed at one time, each hour
-and each pay rate of that time stays with its own employment.
+papers is the kept person's where they have one), and an open week of time.
+
+A merge changes nothing of what anyone is paid. Where the two were employed at one time, each hour and each pay rate of that time
+stays with its own employment, and what one of them did as a contractor of another organization is not paid by the employer of the
+other. Time that names no employer, of a contact who never had an employment, is paid by the employer of the one kept, so set the
+employer on it before merging if it is another's. Somebody who goes on working for two employers logs time on a project of the
+employer it is for: time that names no employer is paid by neither until payroll says whose it is. A new pay rate of theirs names
+its employer.
 
 Some records stay as they are, since they say what happened: two weeks that were submitted or approved, two holds, and the
 statements and overlapping employments of the past. Who checked, waived or acknowledged a step of work, and whom a milestone's
@@ -110,6 +117,8 @@ else is told to ask HR.
   a correction took back whole does not count, nor do those of somebody who left and was hired again;
 - they have different pay rates at one time, also in the past, or different rates for the same work of another kind: end one
   where the other begins;
+- one pay rate of one of them was for several employers, and the other works for another one: end it where that employment begins,
+  and add a rate for each employer;
 - they have different tax details as an employee: ask a system administrator to make them the same (Tools, entity
   mantle.humanres.employment.Employee);
 - they have different tax numbers: correct the wrong one, or give it an expiry date;

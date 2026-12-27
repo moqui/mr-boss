@@ -1000,7 +1000,8 @@ along with this software (see the LICENSE.md file). If not, see
             labor costing rate is not changed here (Accounting's CostingPolicies). A rate of no project is an organization's
             (SEC-BOS-101): organizationPartyId, one of the user's (the only one by default), else a rate shared by every
             organization, which only an administrator of every project (allProjects) adds or changes; an employee's pay rate set by
-            payroll stays as it was.</description>
+            payroll is every organization's too, but for an employee with several employers in its time: it is of the one given, or the
+            only one that payroll sets pay for (ORGANIZATION_REQUIRED when there are more).</description>
         <in-parameters>
             <parameter name="rateAmountId"/>
             <parameter name="lastUpdatedStamp" type="Timestamp"><description>Of the rate changed, as the form read it (update#RateAmount)</description></parameter>
@@ -1014,7 +1015,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="thruDate"/>
             <parameter name="rateAmount" required="true"/>
             <parameter name="rateCurrencyUomId"/>
-            <parameter name="organizationPartyId"><description>For a rate of no project: the organization whose time it bills or pays</description></parameter>
+            <parameter name="organizationPartyId"><description>For a rate of no project: the organization whose time it bills or pays, or the
+                employer of an employee with several</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="rateAmountId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -1078,7 +1080,12 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.addError(L('Not a work type')); return }
                 if (partyId && !ec.entity.find('mantle.party.Party').condition('partyId', partyId).one()) { ec.message.addError(ec.resource.expand('No party ${partyId}', '', {partyId})); return }
                 if (payLocked(newRate)) { ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
-                const rateOrgId = workEffortId || rateAccess.payOnly ? null : (organizationPartyId || (orgIds.length === 1 && !vis.allProjects ? orgIds[0] : null))
+                // payroll names one of the person's employers that it pays for, where they have several; any other pay rate is every organization's
+                const payEmployerIds = rateAccess.payOnly ? ec.resource.script('component://mr-mantle/service/mantle/humanres/RateAccess.js').payEmployers(newRate) : []
+                if (payEmployerIds.length && organizationPartyId && !payEmployerIds.includes(organizationPartyId)) {
+                    ec.message.addError(ec.resource.expand('Organization ${id} is not available', '', {id: organizationPartyId})); return }
+                const rateOrgId = workEffortId ? null : rateAccess.payOnly ? (payEmployerIds.length ? organizationPartyId || null : null)
+                        : (organizationPartyId || (orgIds.length === 1 && !vis.allProjects ? orgIds[0] : null))
                 const refusal = orgRefusal({...newRate, workEffortId: workEffortId || null, organizationPartyId: rateOrgId})
                 if (refusal === 'unavailable') { ec.message.addError(ec.resource.expand('Organization ${id} is not available', '', {id: rateOrgId})); return }
                 if (refusal === 'shared') { ec.message.addError(L('Choose the organization whose time the rate is for')); return }
