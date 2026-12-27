@@ -253,8 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 link-type="hidden-form"
                                 btn-type="primary"
                                 condition="importContext.canCommit &amp;&amp; statement.newCount &gt; 0"
-                                confirmation="Import ${statement.newCount} new lines? Duplicates and rejected rows are ${
-                                    'left'} out."
+                                confirmation="Import ${statement.newCount} new lines? Duplicates and rejected rows are left out."
                                 parameter-map="{statementImportId:statementImportId}"/>
                         <link url="${sharedLinks['Banking/BankAccountDetail']}"
                                 text="Open the bank account"

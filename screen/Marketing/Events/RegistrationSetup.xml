@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${event.confirmedCount} confirmed · ${event.heldCount} held · ${event.waitlistedCount} waitlisted${event.online ? ' · online' : ''}" type="span" style="text-caption m-muted"/>
                     </container>
                     <container style="col-12 col-md-auto row items-center q-gutter-xs m-record-actions">
-                        <container-dialog id="NewOfferDialog" button-text="New offer" icon="sym_o_add" type="${hasOffer ? 'default' : 'primary'}" width="760"
+                        <container-dialog id="NewOfferDialog" button-text="New offer##Registration" icon="sym_o_add" type="${hasOffer ? 'default' : 'primary'}" width="760"
                                 title="New registration offer for ${event.eventName}" disable-condition="!canAddOffer"
                                 disable-message="Needs event editing access, which an administrator can grant.">
                             <!-- hemp: mr-boss:outline/EventRegistrationSetup#e3gly -->

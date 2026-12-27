@@ -54,7 +54,7 @@ const leadOptions = projectId =>
         .optionsOf("assignees", {rootWorkEffortId: projectId}, "projects", "")
         .filter(({key}) => key !== ec.user.userAccount?.partyId || components.worksOn(projectId, key))
 
-const LABELS = {name: "Name", lead: "Lead", description: "Description"}
+const LABELS = {name: "Name", lead: "Lead##Team", description: "Description"}
 // The component, for one who manages its open project; null, with an error, for anything else.
 function managed(componentId, forUpdate) {
     const row = find(WORK, {workEffortId: componentId}).forUpdate(!!forUpdate).one()

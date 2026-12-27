@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="{organizationPartyId:organizationPartyId, teamPartyId:teamPartyId}"/></default-field>
                             </field>
                             <field name="organizationName"><header-field title="Organization"/><default-field><display/></default-field></field>
-                            <field name="leadName"><header-field title="Lead"/><default-field><display/></default-field></field>
+                            <field name="leadName"><header-field title="Lead##Team"/><default-field><display/></default-field></field>
                             <field name="memberCount" align="right"><header-field title="Members"/><default-field><display/></default-field></field>
                             <field name="defaultsText"><header-field title="Defaults"/><default-field><display/></default-field></field>
                             <columns type="mobile">

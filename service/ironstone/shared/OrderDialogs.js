@@ -115,7 +115,7 @@ function lineFacts(line) {
     const unit = line.uomText ? " " + line.uomText : ""
     const price = [
         [line.priceSourceText, line.priceListName].filter(Boolean).join(" "),
-        line.listText && L("list") + " " + line.listText,
+        line.listText && L("list##Price") + " " + line.listText,
         line.calculatedText && line.calculatedText !== line.unitText && L("worked out") + " " + line.calculatedText
     ]
     const entered = [line.priceReason, line.priceByName, line.priceDateText]
