@@ -45,6 +45,9 @@ feature("Home shows the plant's Kpis this month, each opening its report with th
     },
     then({reader, finance, page, oee}) {
         reader.kpis.map(kpi => kpi.kpiId) == ["completed", "onTime", "oee", "utilization", "scrapRate"]
+        // each with its number and what it is of, for who draws it and does not print it
+        reader.kpis.every(kpi => kpi.asOf != null && typeof kpi.complete == "boolean" && kpi.value !== undefined)
+        reader.kpis.find(kpi => kpi.kpiId == "completed").valueText == String(reader.kpis.find(kpi => kpi.kpiId == "completed").value)
         reader.kpis.every(kpi => kpi.url.startsWith("/qapps/Manufacturing/Reports/") && kpi.valueText != "")
         oee.url.startsWith("/qapps/Manufacturing/Reports/OperationPerformanceReport?")
         !reader.plantId || oee.url.includes("facilityId=" + reader.plantId)

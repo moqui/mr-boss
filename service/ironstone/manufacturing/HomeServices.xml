@@ -30,8 +30,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="queueRows" type="List"><description>Each row's title, url, productName, dueText,
                 workCenterName, statusText and shortageText.</description></parameter>
             <parameter name="kpis" type="List"><description>P16: the plant's Kpis this month (get#ProductionDashboard), each
-                with its title, valueText, detail and the url of its report with the same filters; empty for a user without
-                production read.</description></parameter>
+                with its title, value (a fraction for a rate, null where it has none), valueText, detail, currencyUomId, asOf,
+                complete (false when some of its figures could not be read) and the url of its report with the same filters;
+                empty for a user without production read.</description></parameter>
             <parameter name="kpiStatus" type="Map"><description>P16: the Kpis' asOfText, periodText, complete,
                 partitionsText and withheldText.</description></parameter>
             <parameter name="completedLink"/>
@@ -66,7 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
                     const query = parameters => Object.entries(parameters || {}).filter(([, value]) => value != null && value !== '')
                         .map(([name, value]) => encodeURIComponent(name) + '=' + encodeURIComponent(String(value))).join('&')
                     kpis = Array.from(dashboard?.kpis || []).map(kpi => ({kpiId: kpi.kpiId, title: kpi.title,
-                        valueText: kpi.valueText, detail: kpi.detail || '', url: base + kpi.reportName + '?' + query(kpi.parameters)}))
+                        value: kpi.value ?? null, valueText: kpi.valueText, detail: kpi.detail || '',
+                        currencyUomId: kpi.currencyUomId || null, asOf: kpi.asOf, complete: kpi.complete !== false, url: base + kpi.reportName + '?' + query(kpi.parameters)}))
                     kpiStatus = dashboard?.asOf ? {asOfText: dashboard.asOfText, periodText: dashboard.scope?.periodText,
                         complete: dashboard.complete, partitionsText: dashboard.partitionsText, withheldText: dashboard.withheldText}
                         : {unavailable: true}
