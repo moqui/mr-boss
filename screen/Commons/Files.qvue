@@ -557,7 +557,7 @@ along with this software (see the LICENSE.md file). If not, see
             {{editor.changed.gone ? t('Someone moved or deleted this file after you opened it.') : t('Someone changed this file after you opened it.')}} {{t('Your text is kept here and not saved.')}}
             <template v-slot:action>
                 <q-btn v-if="editor.changed.diff" flat dense no-caps color="primary" :label="t('Compare')" @click="compareChanged"></q-btn>
-                <q-btn flat dense no-caps color="negative" :label="t('Save anyway')" :disable="editor.saving" @click="saveEditor(true)"><q-tooltip v-if="!editor.changed.gone">{{t('The old file stays as a version')}}</q-tooltip></q-btn>
+                <q-btn flat dense no-caps color="negative" :label="t('Save anyway')" :disable="editor.saving" @click="saveEditor(true)"><q-tooltip v-if="!editor.changed.gone && keepsVersions(editor.driveId)">{{t('The old file stays as a version')}}</q-tooltip></q-btn>
             </template>
         </q-banner>
         <div class="row q-mt-md q-gutter-sm"><q-btn unelevated no-caps color="primary" :label="editor.isNew ? t('Create') : t('Save')" :loading="editor.saving" @click="saveEditor(false)"></q-btn>
@@ -664,7 +664,7 @@ along with this software (see the LICENSE.md file). If not, see
         </q-list>
         <m-text-line v-model="conflicts.note" name="uploadNote" :label="t('Note for the new versions (optional)')"></m-text-line>
         <div class="row q-mt-md q-gutter-sm">
-            <q-btn unelevated no-caps color="primary" icon="sym_o_published_with_changes" :label="t('Replace')" @click="resolveConflicts('replace')"><q-tooltip>{{t('The old file stays as a version')}}</q-tooltip></q-btn>
+            <q-btn unelevated no-caps color="primary" icon="sym_o_published_with_changes" :label="t('Replace')" @click="resolveConflicts('replace')"><q-tooltip v-if="keepsVersions(conflicts.driveId)">{{t('The old file stays as a version')}}</q-tooltip></q-btn>
             <q-btn unelevated no-caps class="m-btn-tonal" icon="sym_o_library_add" :label="t('Keep both')" @click="resolveConflicts('keepBoth')"></q-btn>
             <q-btn unelevated no-caps class="m-btn-tonal" icon="sym_o_skip_next" :label="t('Skip them')" @click="resolveConflicts('skip')"></q-btn>
             <q-btn flat no-caps :label="t('Cancel')" @click="resolveConflicts(null)"></q-btn>
@@ -759,7 +759,7 @@ module.exports = {
             share: { open: false, row: null, withValue: null, permission: 'RspView', expire: '', note: '', saving: false, linkLabel: '', linkPermission: 'RspView',
                 linkPassword: '', linkExpire: '', linkSaving: false, newLink: null, shareList: [], linkList: [] },
             tagsDialog: { open: false, row: null, names: [], input: '', saving: false },
-            conflicts: { open: false, list: [], note: '', resolve: null },
+            conflicts: { open: false, driveId: null, list: [], note: '', resolve: null },
             confirmOpen: false,
             diff: { open: false, title: '', html: '', loading: false },
             uploads: [], uploadSeq: 0, picked: null, pickedFolder: null,
@@ -1104,6 +1104,12 @@ module.exports = {
             return row.driveId + '\n' + row.path;
         },
         rowDriveId(row) { return row.driveId || this.driveId; },
+        // whether a file written over stays as a version: not on a drive that is a folder of the server's disk. The open drive is
+        // not in the rail when only a folder of it is shared with the user.
+        keepsVersions(driveId) {
+            const drive = this.rail.drives.concat(this.drive || []).find((item) => item.driveId === driveId);
+            return !!(drive && drive.isVersioned);
+        },
         hasThumb(row) { return row.fileType === 'image' && !row.isDirectory && this.view !== 'trash' && this.view !== 'sharedByMe'; },
         iconColor(row) {
             const colors = { folder: 'primary', image: 'positive', pdf: 'negative', spreadsheet: 'positive', presentation: 'warning', video: 'info', audio: 'info' };
@@ -1850,7 +1856,7 @@ module.exports = {
                 if (!list.length) return this.sendUpload(driveId, path, entries, 'replace', '');
                 // a file drop (upload only) never replaces: the new ones get free names
                 if (!this.canWriteHere) return this.sendUpload(driveId, path, entries, 'keepBoth', '');
-                return new Promise((resolve) => { this.conflicts = { open: true, list, note: '', resolve }; }).then((policy) => {
+                return new Promise((resolve) => { this.conflicts = { open: true, driveId, list, note: '', resolve }; }).then((policy) => {
                     if (policy) this.sendUpload(driveId, path, entries, policy, this.conflicts.note || '');
                 });
             }, () => {});

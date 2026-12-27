@@ -168,3 +168,59 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
         !done.open
     }
 })
+
+feature("Save anyway and Replace say that the old file stays as a version only on a drive that keeps versions", {
+    when() {
+        const page = filesPage({width: 1080, height: 900})
+        page.waitFor(() => vm.$refs.files.rail.loaded)
+        page.evaluate(() => {
+            // the rail has not the drive of which the user has only a folder
+            vm.$refs.files.rail.drives = [{driveId: "KEEPS", isVersioned: true}, {driveId: "DISK", isVersioned: false}]
+            answers.folder = ({driveId}) => ({fileList: [], folder: {path: "", canWrite: true, canUpload: true}, drive: {driveId, isVersioned: driveId !== "DISK"}})
+            answers.uploadCheck = () => ({conflictList: [{name: "plan.txt", path: "plan.txt"}]})
+            answers.text = () => ({text: "as it was", digest: "D1"})
+            answers.saveText = () => ({changed: true, gone: false, digest: "D2"})
+            // the words shown over a button, if any
+            window.button = name => [...document.querySelectorAll(".q-dialog button")].find(item => item.innerText.trim().endsWith(name))
+            window.over = async name => {
+                const button = window.button(name)
+                button.dispatchEvent(new PointerEvent("pointerenter", {pointerType: "mouse"}))
+                await new Promise(resolve => setTimeout(resolve, 100))
+                const text = document.querySelector(".q-tooltip")?.innerText || ""
+                button.dispatchEvent(new PointerEvent("pointerleave", {pointerType: "mouse"}))
+                return text
+            }
+            return true
+        })
+        const dialog = name => page.waitFor(name => !!button(name), {arg: name})
+        const closed = () => page.waitFor(() => !document.querySelector(".q-dialog") && !document.querySelector(".q-tooltip"))
+        const seen = {}
+        for (const driveId of ["KEEPS", "DISK", "SHARED"]) {
+            page.evaluate(driveId => { vm.currentParameters = {drive: driveId}; return true }, driveId)
+            page.waitFor(driveId => vm.$refs.files.drive?.driveId === driveId && !vm.$refs.files.loading, {arg: driveId})
+            page.evaluate(async driveId => {
+                const files = vm.$refs.files
+                files.openEditor({driveId, path: "plan.txt", name: "plan.txt"})
+                await new Promise(resolve => setTimeout(resolve, 0))
+                files.saveEditor(false)
+                return true
+            }, driveId)
+            dialog("Save anyway")
+            const anyway = page.evaluate(() => over("Save anyway"))
+            page.evaluate(() => { vm.$refs.files.editor.open = false; return true })
+            closed()
+            page.evaluate(() => { vm.$refs.files.startUpload([{file: {name: "plan.txt"}}]); return true })
+            dialog("Replace")
+            seen[driveId] = [anyway, page.evaluate(() => over("Replace"))]
+            page.evaluate(() => { vm.$refs.files.resolveConflicts(null); return true })
+            closed()
+        }
+        page.close()
+        return seen
+    },
+    then(seen) {
+        seen.KEEPS.join() == "The old file stays as a version,The old file stays as a version"
+        seen.SHARED.join() == "The old file stays as a version,The old file stays as a version"
+        seen.DISK.join() == ","
+    }
+})
