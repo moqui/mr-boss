@@ -403,14 +403,10 @@ function tracking(p) {
         else query = query.condition("statusId", "in", ["ShipShipped", "ShipDelivered"])
         if (!blank(p.carrierPartyId)) query = query.condition("carrierPartyId", p.carrierPartyId)
         if (!blank(p.shipmentId)) query = query.condition("shipmentId", String(p.shipmentId).trim())
-        if (!blank(p.trackingCode)) {
-            const escaped = String(p.trackingCode)
-                .trim()
-                .replace(/[\\%_]/g, character => "\\" + character)
+        if (!blank(p.trackingCode))
             query = query.condition(
-                ec.entity.conditionFactory.makeCondition("trackingCode", "like", "%" + escaped + "%").ignoreCase()
+                ec.entity.conditionFactory.makeCondition("trackingCode", "contains", String(p.trackingCode).trim()).ignoreCase()
             )
-        }
         return query
     }
     const paged = lib.page(

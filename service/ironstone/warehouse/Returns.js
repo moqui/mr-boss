@@ -32,7 +32,6 @@ const choiceLimit = 30
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
 const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
-const like = term => "%" + String(term).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const sumOf = (list, field) => list.reduce((total, row) => total + number(row[field]), 0)
 
 function namesOf(entity, field, nameField, values) {
@@ -114,12 +113,12 @@ function returnQuery(userScope, p) {
             )
         )
     if (p.text && String(p.text).trim()) {
-        const term = like(String(p.text).trim())
+        const term = String(p.text).trim()
         query = query.condition(
             cf().makeCondition(
                 [
-                    cf().makeCondition("returnId", "like", term).ignoreCase(),
-                    cf().makeCondition("displayId", "like", term).ignoreCase()
+                    cf().makeCondition("returnId", "contains", term).ignoreCase(),
+                    cf().makeCondition("displayId", "contains", term).ignoreCase()
                 ],
                 "or"
             )
@@ -855,7 +854,7 @@ function choices(p) {
                 "OrderCompleted"
             ])
             query = query.condition("vendorPartyId", "in", internal.length ? internal : ["_none_"])
-            if (term) query = query.condition(cf().makeCondition("orderId", "like", like(term)).ignoreCase())
+            if (term) query = query.condition(cf().makeCondition("orderId", "contains", term).ignoreCase())
             const found = Array.from(query.orderBy("-orderId,orderPartSeqId").limit(choiceLimit).list())
             const names = lib.partyNames(found.map(part => part.customerPartyId))
             const options = found.map(part => ({
@@ -874,7 +873,7 @@ function choices(p) {
         },
         suppliers() {
             let query = find("mantle.party.PartyDetailAndRole", {roleTypeId: "Supplier"})
-            if (term) query = query.condition(cf().makeCondition("organizationName", "like", like(term)).ignoreCase())
+            if (term) query = query.condition(cf().makeCondition("organizationName", "contains", term).ignoreCase())
             const options = Array.from(query.orderBy("organizationName").limit(choiceLimit).list())
                 .filter(row => !row.privateOwnerUserId || row.privateOwnerUserId === ec.user.userId)
                 .map(row => ({value: row.partyId, label: row.organizationName || row.partyId}))

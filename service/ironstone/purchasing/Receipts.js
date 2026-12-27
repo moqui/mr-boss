@@ -628,7 +628,7 @@ function receiptParts(userScope, term, selected) {
         query = query.condition(
             factory.makeCondition(
                 ["orderId", "orderName"].map(field =>
-                    factory.makeCondition(field, "like", "%" + term.replace(/[\\%_]/g, c => "\\" + c) + "%").ignoreCase()
+                    factory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )
@@ -673,7 +673,7 @@ function receiptLocations(userScope, term, selected, p) {
             ec.entity.conditionFactory.makeCondition(
                 ["locationSeqId", "description"].map(field =>
                     ec.entity.conditionFactory
-                        .makeCondition(field, "like", "%" + term.replace(/[\\%_]/g, c => "\\" + c) + "%")
+                        .makeCondition(field, "contains", term)
                         .ignoreCase()
                 ),
                 "or"

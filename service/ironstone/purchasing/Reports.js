@@ -1247,7 +1247,7 @@ function requestChoices(userScope, term, selected) {
         query = query.condition(
             factory.makeCondition(
                 ["requestId", "requestName"].map(field =>
-                    factory.makeCondition(field, "like", "%" + String(term).replace(/[\\%_]/g, c => "\\" + c) + "%").ignoreCase()
+                    factory.makeCondition(field, "contains", String(term)).ignoreCase()
                 ),
                 "or"
             )

@@ -333,8 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="userList" type="List"/></out-parameters>
         <actions>
-            <!-- the term as text: its % and _ are not wildcards -->
-            <set field="termText" from="String(term || '').trim().replace(/[\\%_]/g, '\\$&amp;')"/>
+            <set field="termText" from="String(term || '').trim()"/>
             <set field="pageLimit" from="Math.min(Math.max(Number(limit) || 10, 1), 50)"/>
             <!-- more than a page, so the people left out below seldom leave it short -->
             <entity-find entity-name="moqui.security.UserAccount" list="accountList" limit="${Math.min(pageLimit * 3, 150)}">

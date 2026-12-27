@@ -432,7 +432,7 @@ const sources = {
         if (payrollHidden) query = query.condition(payrollHidden)
         const term = String(parameters.term || "").trim()
         if (term)
-            query = query.condition(ec.entity.conditionFactory.makeCondition("invoiceId", "like", "%" + term + "%").ignoreCase())
+            query = query.condition(ec.entity.conditionFactory.makeCondition("invoiceId", "contains", term).ignoreCase())
         return array(query.orderBy("dueDate").limit(50).list()).map(row => ({
             value: row.invoiceId,
             label: row.invoiceId + " · " + policy.lib.calendarDateText(row.dueDate) + " · " + money(row.unpaidTotal, row.currencyUomId)
@@ -462,8 +462,8 @@ const sources = {
             query = query.condition(
                 cf.makeCondition(
                     [
-                        cf.makeCondition("invoiceId", "like", "%" + term + "%").ignoreCase(),
-                        cf.makeCondition("description", "like", "%" + term + "%").ignoreCase()
+                        cf.makeCondition("invoiceId", "contains", term).ignoreCase(),
+                        cf.makeCondition("description", "contains", term).ignoreCase()
                     ],
                     "or"
                 )
@@ -515,7 +515,7 @@ const sources = {
         let query = policy.find("moqui.basic.email.EmailTemplate")
         if (term)
             query = query.condition(
-                ec.entity.conditionFactory.makeCondition("description", "like", "%" + term + "%").ignoreCase()
+                ec.entity.conditionFactory.makeCondition("description", "contains", term).ignoreCase()
             )
         const rows = array(query.orderBy("description").limit(30).list())
         if (parameters.selected && !rows.some(row => row.emailTemplateId === parameters.selected)) {

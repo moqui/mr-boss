@@ -155,14 +155,14 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.FinancialAccountServices.check#FinancialAccountAccess" out-map="access"
                     in-map="{organizationPartyId:organizationPartyId}"/>
             <set field="canEdit" from="access.canEdit"/>
-            <set field="searchLike" from="'%' + String(text || '').trim().slice(0, 200) + '%'"/>
+            <set field="searchText" from="String(text || '').trim().slice(0, 200)"/>
             <entity-find-count entity-name="mantle.account.financial.FinancialAccount" count-field="recordsCount"
                     disable-authz="true">
                 <econdition field-name="organizationPartyId"/>
                 <econdition field-name="finAccountTypeId" ignore-if-empty="true"/>
                 <econditions combine="or">
-                    <econdition field-name="finAccountId" operator="like" from="searchLike" ignore-case="true"/>
-                    <econdition field-name="finAccountName" operator="like" from="searchLike" ignore-case="true"/>
+                    <econdition field-name="finAccountId" operator="contains" from="searchText" ignore-case="true"/>
+                    <econdition field-name="finAccountName" operator="contains" from="searchText" ignore-case="true"/>
                 </econditions>
             </entity-find-count>
             <set field="recordsPageSize" from="Math.min(100, Math.max(1, pageSize))"/>
@@ -175,8 +175,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <econdition field-name="organizationPartyId"/>
                 <econdition field-name="finAccountTypeId" ignore-if-empty="true"/>
                 <econditions combine="or">
-                    <econdition field-name="finAccountId" operator="like" from="searchLike" ignore-case="true"/>
-                    <econdition field-name="finAccountName" operator="like" from="searchLike" ignore-case="true"/>
+                    <econdition field-name="finAccountId" operator="contains" from="searchText" ignore-case="true"/>
+                    <econdition field-name="finAccountName" operator="contains" from="searchText" ignore-case="true"/>
                 </econditions>
                 <select-field field-name="finAccountId,finAccountTypeId,statusId,finAccountName,ownerPartyId,currencyUomId"/>
                 <select-field field-name="actualBalance,availableBalance,fromDate,thruDate"/>

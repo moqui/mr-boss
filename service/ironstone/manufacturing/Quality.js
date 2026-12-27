@@ -23,8 +23,7 @@ const statusColors = {
 }
 const stateColors = {required: "grey-8", pending: "warning", failed: "negative", passed: "positive"}
 const {blank, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const like = (field, term) =>
-    ec.entity.conditionFactory.makeCondition(field, "like", "%" + term.replace(/[\\%_]/g, c => "\\" + c) + "%").ignoreCase()
+const contains = (field, term) => ec.entity.conditionFactory.makeCondition(field, "contains", term).ignoreCase()
 const anyOf = conditions => ec.entity.conditionFactory.makeCondition(conditions, "or")
 const scopeOf = () => manufacturing.required(manufacturing.scope())
 const qualityCapable = can => !!(can.inspect || can.qualityVerify || can.qualityDispose || can.qualityTemplateEdit)
@@ -411,7 +410,7 @@ function choices(p) {
                         ec.entity.conditionFactory.makeCondition("ownerPartyId", "is-null", null)
                     ])
                 )
-            if (term) query = query.condition(anyOf(["productId", "productName", "pseudoId"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["productId", "productName", "pseudoId"].map(field => contains(field, term))))
             const options = Array.from(query.list()).map(row => ({value: row.productId, label: row.productName || row.productId}))
             if (p.selected && !options.some(row => row.value === p.selected)) {
                 const selected = one("mantle.product.Product", {productId: p.selected})
@@ -422,14 +421,14 @@ function choices(p) {
         // the facilities of the user's organizations: a template's applicability
         facilities: () => {
             let query = inOrgs(find("mantle.facility.Facility")).orderBy("facilityName").limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["facilityId", "facilityName"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["facilityId", "facilityName"].map(field => contains(field, term))))
             return Array.from(query.list()).map(row => ({value: row.facilityId, label: row.facilityName || row.facilityId}))
         },
         // the methods (BOMs) and operations (templates and routing operations) a production template attaches to
         methods: () => {
             let query = find("mantle.product.bom.ProductBom").orderBy("bomName").limit(choiceLimit)
             if (userScope.ownerIds) query = query.condition("organizationPartyId", "in", orgIds.length ? orgIds : ["_NA_"])
-            if (term) query = query.condition(anyOf(["productBomId", "bomName", "productId"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["productBomId", "bomName", "productId"].map(field => contains(field, term))))
             return Array.from(query.list()).map(row => ({
                 value: row.productBomId,
                 label: [row.bomName || row.productBomId, row.productId].filter(Boolean).join(" · ")
@@ -439,7 +438,7 @@ function choices(p) {
             let query = inOrgs(find("mantle.work.effort.WorkEffort", {purposeEnumId: "WepRoutingTask"}))
                 .orderBy("workEffortName")
                 .limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["workEffortId", "workEffortName"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["workEffortId", "workEffortName"].map(field => contains(field, term))))
             return Array.from(query.list()).map(row => ({
                 value: row.workEffortId,
                 label: (row.workEffortName || row.workEffortId) + (row.parentWorkEffortId ? "" : " (template)")
@@ -453,7 +452,7 @@ function choices(p) {
                 .condition("thruDate", "is-null", null)
                 .orderBy("locationSeqId")
                 .limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["locationSeqId", "description"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["locationSeqId", "description"].map(field => contains(field, term))))
             return Array.from(query.list()).map(row => ({
                 value: row.locationSeqId,
                 label: row.locationSeqId + (row.locationTypeEnumId ? " · " + enumText(row.locationTypeEnumId) : "")
@@ -494,7 +493,8 @@ function choices(p) {
                     .map(row => ({value: row.enumId, label: row.description})),
             categories: () => {
                 let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
-                if (term) query = query.condition(anyOf(["productCategoryId", "categoryName"].map(field => like(field, term))))
+                if (term)
+                    query = query.condition(anyOf(["productCategoryId", "categoryName"].map(field => contains(field, term))))
                 return Array.from(query.list()).map(row => ({
                     value: row.productCategoryId,
                     label: row.categoryName || row.productCategoryId

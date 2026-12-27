@@ -250,11 +250,10 @@ function findAcknowledgements(p) {
     if (!blank(p.vendorPartyId)) query = query.condition("vendorPartyId", String(p.vendorPartyId))
     if (!blank(p.text)) {
         const factory = ec.entity.conditionFactory
-        const like = "%" + String(p.text).replace(/[\\%_]/g, character => "\\" + character) + "%"
         query = query.condition(
             factory.makeCondition(
                 ["orderId", "orderName", "otherPartyOrderId"].map(field =>
-                    factory.makeCondition(field, "like", like).ignoreCase()
+                    factory.makeCondition(field, "contains", String(p.text)).ignoreCase()
                 ),
                 "or"
             )

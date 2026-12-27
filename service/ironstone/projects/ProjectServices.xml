@@ -120,8 +120,8 @@ along with this software (see the LICENSE.md file). If not, see
             const statusIds = split(statusId)
             const conds = statusIds.length ? [cf.makeCondition('statusId', 'in', statusIds)].concat(list === 'mine' ? [listConds.mine[1]] : []) : listConds[list].slice()
             const words = text ? String(text).trim() : ''
-            if (words) conds.push(cf.makeCondition([cf.makeCondition('workEffortName', 'like', `%${words}%`, false, true),
-                cf.makeCondition('workEffortId', 'like', `%${words}%`, false, true)], 'or'))
+            if (words) conds.push(cf.makeCondition([cf.makeCondition('workEffortName', 'contains', words, false, true),
+                cf.makeCondition('workEffortId', 'contains', words, false, true)], 'or'))
             if (healthEnumId) conds.push(cf.makeCondition('healthEnumId', 'equals', healthEnumId))
             if (purposeEnumId) conds.push(cf.makeCondition('purposeEnumId', 'equals', purposeEnumId))
             if (parentWorkEffortId) conds.push(cf.makeCondition('parentWorkEffortId', 'equals', parentWorkEffortId))

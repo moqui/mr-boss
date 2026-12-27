@@ -520,10 +520,8 @@ function searchFind(kind, text, ids) {
     const [entity, idField, facilityFields, textFields] = searchFinds[kind]
     const factory = ec.entity.conditionFactory
     const anyOf = conditions => (conditions.length === 1 ? conditions[0] : factory.makeCondition(conditions, "or"))
-    // the text matched literally: % and _ in it are escaped for LIKE
-    const pattern = "%" + text.replace(/[\\%_]/g, character => "\\" + character) + "%"
     let query = find(entity)
-        .condition(anyOf(textFields.map(field => factory.makeCondition(field, "like", pattern).ignoreCase())))
+        .condition(anyOf(textFields.map(field => factory.makeCondition(field, "contains", text).ignoreCase())))
         .selectField(idField)
         .distinct(true)
         .orderBy(idField)
@@ -588,8 +586,8 @@ function choices(p) {
                 query = query.condition(
                     factory.makeCondition(
                         [
-                            factory.makeCondition("facilityId", "like", "%" + term + "%").ignoreCase(),
-                            factory.makeCondition("facilityName", "like", "%" + term + "%").ignoreCase()
+                            factory.makeCondition("facilityId", "contains", term).ignoreCase(),
+                            factory.makeCondition("facilityName", "contains", term).ignoreCase()
                         ],
                         "or"
                     )

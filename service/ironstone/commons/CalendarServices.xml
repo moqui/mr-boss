@@ -1084,9 +1084,9 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = ec.user.userAccount?.partyId || null
             const calendarIdList = calendarIds == null ? [] : (Array.isArray(calendarIds) ? calendarIds : String(calendarIds).split(',')).map((id) => String(id).trim()).filter((id) => id)
             const ids = new Set()
-            const like = cf.makeCondition([cf.makeCondition('workEffortName', 'like', '%' + term + '%').ignoreCase(),
-                cf.makeCondition('location', 'like', '%' + term + '%').ignoreCase()], 'or')
-            const base = cf.makeCondition([cf.makeCondition('workEffortTypeEnumId', 'equals', 'WetEvent'), cf.makeCondition('statusId', 'not-equals', 'WeCancelled', true), like], 'and')
+            const named = cf.makeCondition([cf.makeCondition('workEffortName', 'contains', term).ignoreCase(),
+                cf.makeCondition('location', 'contains', term).ignoreCase()], 'or')
+            const base = cf.makeCondition([cf.makeCondition('workEffortTypeEnumId', 'equals', 'WetEvent'), cf.makeCondition('statusId', 'not-equals', 'WeCancelled', true), named], 'and')
             if (partyId) {
                 for (const row of eventRows.find('mantle.work.effort.WorkEffort').condition(base).condition('ownerPartyId', partyId).selectField('workEffortId').limit(200).list()) ids.add(row.workEffortId)
                 for (const row of eventRows.find('mantle.work.effort.WorkEffortAndParty').condition(base).condition('partyId', partyId)

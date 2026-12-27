@@ -268,10 +268,7 @@ function ruleContext(p) {
 function choices(p) {
     const userScope = warehouse.required(warehouse.scope())
     const term = String(p.term || "").trim()
-    const like = (field, value) =>
-        cf()
-            .makeCondition(field, "like", "%" + value.replace(/[\\%_]/g, "\\$&") + "%")
-            .ignoreCase()
+    const contains = (field, value) => cf().makeCondition(field, "contains", value).ignoreCase()
     const sources = {
         // the categories of the user's organizations, and those of none
         categories: () => {
@@ -290,7 +287,9 @@ function choices(p) {
                     )
                 )
             if (term)
-                query = query.condition(cf().makeCondition([like("categoryName", term), like("productCategoryId", term)], "or"))
+                query = query.condition(
+                    cf().makeCondition([contains("categoryName", term), contains("productCategoryId", term)], "or")
+                )
             const options = Array.from(query.list()).map(row => ({
                 value: row.productCategoryId,
                 label: row.categoryName || row.productCategoryId
@@ -311,7 +310,7 @@ function choices(p) {
                 .distinct(true)
                 .orderBy("areaId")
                 .limit(choiceLimit)
-            if (term) query = query.condition(like("areaId", term))
+            if (term) query = query.condition(contains("areaId", term))
             return Array.from(query.list()).map(row => ({value: row.areaId, label: "Area " + row.areaId}))
         }
     }
