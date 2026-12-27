@@ -64,13 +64,18 @@ feature(
         when() {
             const {held, heldCount} = list(users.agent)
             const counted = list(users.agent, {countOnly: true})
-            const drawn = asUser(users.agent, () => page("Cases/HeldRequests"))
+            const drawn = asUser(users.agent, () => page("Cases/HeldRequests", {madeCaseId: "HELD_MADE"}))
             const refused = asUser(users.read, () => refusal(C + "find#HeldRequests", {appRoot: "CustomerService"}), false)
             const absent = asUser(users.read, () => page("Cases/HeldRequests"))
             const dismissed = asUser(users.agent, () =>
                 page("Cases/HeldRequests/reviewHeld", {requestId: made.support, decision: "dismiss", reason: "Spam"})
             )
+            // one that is decided already is no refusal: the list is drawn again without it
+            const again = asUser(users.agent, () =>
+                page("Cases/HeldRequests/reviewHeld", {requestId: made.support, decision: "accept"})
+            )
             return {
+                again,
                 row: Array.from(held).find(row => row.requestId === made.support),
                 listed: idsOf(held),
                 heldCount,
@@ -90,11 +95,14 @@ feature(
             r.counted.heldCount === r.heldCount && r.counted.held.length === 0
             r.drawn.errors == []
             r.drawn.output.includes("HELD support " + run)
+            // the case made of one before it, to open
+            /CaseDetail\?[^"']*requestId=HELD_MADE/.test(r.drawn.output)
             // its text, never its markup
             !/<img[^>]*tracker\.example\.net/.test(r.drawn.output)
             r.refused.includes("SUPPORT_CASE_EDIT is required")
             !r.absent.output.includes("HELD support")
             r.dismissed.errors == []
+            r.again.errors == []
             r.left === r.heldCount - 1
         }
     }

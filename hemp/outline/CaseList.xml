@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                 and its text; how many there are shows beside the views of the cases</shows>
             <interaction>made a case, for the sender or for a customer that is named; or dismissed with a
                 reason</interaction>
-            <response>only who may change cases has this list. What is held in a restricted queue is its team's
+            <response>one made a case has a link to it. Only who may change cases has this list. What is held in a restricted queue is its team's
                 alone</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/HeldRequests.xml#HeldList"/>
