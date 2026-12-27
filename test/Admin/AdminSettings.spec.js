@@ -7,7 +7,8 @@
 // Localization are over the framework's System › Settings screens (mr-moqui plans/archive/Admin-Screens-Down.md): a transition of
 // Localization's instance administrator's part (a stored row created or deleted directly) is not on Admin's route, for the
 // configuration administrator and for ADMIN. The framework's rules (types, limits, revisions, secrets, label targets) are
-// the framework's AdminConfiguration spec.
+// the framework's AdminConfiguration spec. An entry of the settings index that Admin takes over from the framework is seed data,
+// as the framework's is, so a seed load of an upgrade leaves it Admin's.
 // Run: ./moq test mr-boss --spec AdminSettings
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {users, asUser, invoke, page} = lib
@@ -185,5 +186,22 @@ feature("ReferenceData links a kind to its owner only for a viewer the owner's s
         system.output.includes("Currencies") && system.output.includes("Status flows")
         // an Admin user in no Products or Tools group is given neither kind
         !configure.includes("reference.units") && !configure.includes("reference.statusFlows")
+    }
+})
+
+feature("an entry of the settings index that Admin takes over from the framework is seed data too", {
+    expect() {
+        const keys = text => Array.from(text.matchAll(/settingsKey="([^"]+)"/g), found => found[1])
+        const theirs = new Set(keys(String(ec.resource.getLocationText("component://framework/data/AdminConfigurationData.xml"))))
+        const files = Array.from(ec.resource.getLocationReference("component://mr-boss/data").getDirectoryEntries())
+            .filter(file => String(file.location).endsWith(".xml"))
+            .map(file => String(ec.resource.getLocationText(file.location)))
+        const taken = seed =>
+            files
+                .filter(text => /<entity-facade-xml[^>]* type="seed"/.test(text) === seed)
+                .flatMap(keys)
+                .filter(key => theirs.has(key))
+        taken(true).includes("admin.localization")
+        taken(false).length == 0
     }
 })

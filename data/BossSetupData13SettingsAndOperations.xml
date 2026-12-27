@@ -160,12 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
-    <!-- Admin's settings index entry of P13 (design §14.2), shown to a user its screen opens to -->
-    <moqui.server.SettingsEntry settingsKey="admin.messageTypes" version="1" ownerApp="Admin" title="Message types"
-            description="The kinds of message exchanged with other systems: what sends and consumes each, among the handlers its owner registered, and its transport options"
-            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
-            destinationRoute="adminMessageTypes" screenLocation="component://mr-boss/screen/Admin/Integrations/MessageTypes.xml"
-            viewPermission="ADMIN_CONNECTION_VIEW" configuredBy="Integration administrator" sequenceNum="114"/>
+    <!-- Admin's settings index entry of P13 (design §14.2) is in BossSettingsIndexData.xml -->
 
     <!-- Admin P14 (impl-admin P14; design-admin §2, §10): notification topics for the configuration administrator. The
         Operations area is the reader's, the operations operator's and the administrator's whole (BOSS_ADM_OPERATIONS, which
@@ -187,12 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
-    <!-- Admin's settings index entry of P14 (design §14.2), shown to a user its screen opens to -->
-    <moqui.server.SettingsEntry settingsKey="admin.topics" version="1" ownerApp="Admin" title="Notification topics"
-            description="What people are notified about and how each topic is delivered when a person chose nothing, for the topics their owners registered"
-            settingsGroupEnumId="AdmSgInstance" scopeEnumId="AdmScInstance"
-            destinationRoute="adminTopics" screenLocation="component://mr-boss/screen/Admin/Operations/Topics.xml" viewPermission="ADMIN_SETTINGS_VIEW"
-            configuredBy="Configuration administrator" sequenceNum="116"/>
+    <!-- Admin's settings index entry of P14 (design §14.2) is in BossSettingsIndexData.xml -->
 
     <!-- Admin P15 (impl-admin P15; design-admin §2, §11): the Data area (Imports, DataImport, ImportDetail) for the data
         operator and the administrator. The area is denied to the root group and opened whole to the two, with the root's
