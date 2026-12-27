@@ -26,8 +26,11 @@ function screenPage(file, path, answers, more = {}) {
             moqui.handleAjaxError = () => { problems++ }
             moqui.request = async (url, options) => {
                 calls.push({url: url.split("?")[0], name: url.split("?")[0].split("/").pop(), params: {...options?.params}, watch: options?.watch})
-                if (window.down) throw {status: 503}
-                return {json: JSON.parse(JSON.stringify(answers[calls[calls.length - 1].name] || {})), headers: new Headers()}
+                const {name} = calls[calls.length - 1]
+                // no answer to any (true), or the status of one: {name: status}
+                const status = window.down === true ? 503 : window.down?.[name]
+                if (status) throw {status}
+                return {json: JSON.parse(JSON.stringify(answers[name] || {})), headers: new Headers()}
             }
             // the user presses Apply for changes of these GETs: what is asked for then
             window.apply = async names => {
@@ -76,6 +79,7 @@ feature("Files: its rail and its rows are read again, and the text open in the e
             folder: {fileList: ["b.txt", "c.txt", "d.txt"].map(file), folder: {path: "Docs", name: "Docs", canWrite: true, canUpload: true, level: 3},
                 drive: {driveId: "D1", driveKindEnumId: "RdkPersonal"}, breadcrumbList: []},
             text: {text: "as it was", digest: "D"},
+            versions: {versionList: [{versionName: "V1", shortName: "V1"}]},
             detail: {item: file("d.txt"), drive: {driveId: "D1"}, access: {level: 3}}
         }, {root: {currentParameters: {drive: "D1", path: "Docs", file: "b.txt"}}})
         page.waitFor(() => screenVm.rows.length === 3 && screenVm.detail.item)
@@ -102,12 +106,28 @@ feature("Files: its rail and its rows are read again, and the text open in the e
                 detail: screenVm.detail.path, editor: {open: screenVm.editor.open, text: document.querySelector('textarea[name="textBody"]').value, digest: screenVm.editor.digest}}
         })
         const rail = apply(page, "filesData")
-        // no answer now takes nothing off the page
+        // no answer now takes nothing off the page, nor off the details beside the rows
         const down = page.evaluate(async () => {
+            screenVm.detail.tab = "versions"
+            screenVm.loadDetailTab("versions")
+            await settle()
+            const details = () => ({item: screenVm.detail.item?.name, tab: screenVm.detail.tab, versions: screenVm.detail.versions?.map(version => version.shortName), error: screenVm.detail.error})
             window.down = true
             await apply(["folder"])
+            const out = {rows: screenVm.shownRows.length, selected: screenVm.selectedKeys, error: screenVm.loadError, problems: problems > 0, details: details()}
+            window.down = {versions: 503}
+            await apply(["folder"])
+            out.versionsDown = details().versions
+            // the server is back, with another version; and then the file is gone
             window.down = false
-            return {rows: screenVm.shownRows.length, selected: screenVm.selectedKeys, error: screenVm.loadError, problems: problems > 0}
+            answers.versions.versionList.unshift({versionName: "V2", shortName: "V2"})
+            await apply(["folder"])
+            out.back = details()
+            window.down = {detail: 404}
+            await apply(["folder"])
+            window.down = false
+            out.gone = [screenVm.detail.item, !!screenVm.detail.error]
+            return out
         })
         // what the Move dialog asks is another folder than the page's; and the page goes on to a list of another kind
         const other = page.evaluate(async () => {
@@ -149,7 +169,14 @@ feature("Files: its rail and its rows are read again, and the text open in the e
         taken.detail == "Docs/d.txt"
         taken.editor == {open: true, text: "what I write", digest: "D"}
         rail == ["filesData", "usage"]
-        down == {rows: 4, selected: ["Docs/d.txt"], error: null, problems: true}
+        down.rows == 4
+        down.selected == ["Docs/d.txt"]
+        down.error == null
+        down.problems == true
+        down.details == {item: "d.txt", tab: "versions", versions: ["V1"], error: null}
+        down.versionsDown == ["V1"]
+        down.back == {item: "d.txt", tab: "versions", versions: ["V2", "V1"], error: null}
+        down.gone == [null, true]
         other.move == ["folder", false]
         other.unshown == ["folder"]
         other.last == "rows"

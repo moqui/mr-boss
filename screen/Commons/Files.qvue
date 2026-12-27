@@ -731,6 +731,8 @@ along with this software (see the LICENSE.md file). If not, see
 
 <script>
 const t = (text) => moqui.t(text);
+// a request that failed was not refused: the server gives no answer now
+const noAnswer = (err) => !(err && err.status >= 400 && err.status < 500 && err.status !== 429);
 // the type chips: the file types each one shows
 const TYPE_GROUPS = { all: null, folder: ['folder'], document: ['document', 'pdf', 'text', 'spreadsheet', 'presentation'], image: ['image'],
     media: ['video', 'audio'], archive: ['archive'] };
@@ -1064,7 +1066,7 @@ module.exports = {
                 if (seq !== this.requestSeq) return;
                 this.loading = false;
                 // no answer now, and not that the folder is gone: what is shown stays
-                if (keep && !(err && err.status >= 400 && err.status < 500 && err.status !== 429)) { moqui.handleAjaxError(err); return; }
+                if (keep && noAnswer(err)) { moqui.handleAjaxError(err); return; }
                 show([]);
                 this.loadError = (err && err.json && err.json.errors) || t('This folder is not there, or you may not open it');
             };
@@ -1105,12 +1107,14 @@ module.exports = {
             }, failed);
         },
         reload() { this.loadMain(); this.loadRail(); this.reloadDetail(); },
-        reloadDetail() { if (this.detailOpen && this.view !== 'trash' && this.detail.driveId && this.detail.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab); },
+        reloadDetail(keep) {
+            if (this.detailOpen && this.view !== 'trash' && this.detail.driveId && this.detail.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab, keep);
+        },
         // others changed what the page shows, and the user takes it in (moqui.watch). An open dialog, the editor among them, has what it
         // needs of its own.
         entityChanged({ paths }) {
             const changed = (name) => paths.some((path) => path.endsWith('/' + name));
-            if (changed('folder') || changed('rows')) { this.loadMain(true); this.reloadDetail(); }
+            if (changed('folder') || changed('rows')) { this.loadMain(true); this.reloadDetail(true); }
             if (changed('filesData')) this.loadRail();
         },
         // the list the page showed before is not told of any more
@@ -1387,34 +1391,41 @@ module.exports = {
             if (this.view === 'trash') { this.detail = Object.assign({}, this.detail, { item: null, error: t('Restore it to see its details.'), loading: false }); return; }
             this.loadDetail(this.rowDriveId(row), row.path, tab || 'details');
         },
-        loadDetail(driveId, path, tab) {
-            const key = driveId + '\n' + path;
-            this.detail = { key, driveId, path, loading: true, error: null, item: null, drive: null, access: null, shareList: [], linkList: [], record: null,
+        // keep: the same file's again, as others changed it: what the pane shows stays until the answer is there
+        loadDetail(driveId, path, tab, keep) {
+            if (!keep) this.detail = { key: driveId + '\n' + path, driveId, path, loading: true, error: null, item: null, drive: null, access: null, shareList: [], linkList: [], record: null,
                 tab: tab || 'details', versions: null, activity: null, preview: null };
+            const detail = this.detail;
             moqui.request(this.url('detail'), { params: { driveId, path } }).then((result) => {
-                if (this.detail.key !== key) return;
+                // others are shown by now, or the same loaded anew
+                if (this.detail !== detail) return;
                 const json = result.json || {};
-                Object.assign(this.detail, { loading: false, item: json.item || null, drive: json.drive || null, access: json.access || null,
+                Object.assign(detail, { loading: false, error: null, item: json.item || null, drive: json.drive || null, access: json.access || null,
                     shareList: json.shareList || [], linkList: json.linkList || [], record: json.record || null });
-                if (this.detail.item && this.detail.item.isDirectory && this.detail.tab === 'versions') this.detail.tab = 'details';
-                this.loadDetailTab(this.detail.tab);
+                if (detail.item && detail.item.isDirectory && detail.tab === 'versions') detail.tab = 'details';
+                // a tab that is not shown is read again when it is
+                if (keep) Object.entries({ details: 'preview', versions: 'versions', activity: 'activity' }).forEach(([name, field]) => { if (name !== detail.tab) detail[field] = null; });
+                this.loadDetailTab(detail.tab, keep);
             }, (err) => {
-                if (this.detail.key !== key) return;
-                Object.assign(this.detail, { loading: false, error: (err && err.json && err.json.errors) || t('Not found') });
+                if (this.detail !== detail) return;
+                if (keep && noAnswer(err)) { moqui.handleAjaxError(err); return; }
+                Object.assign(detail, { loading: false, item: null, error: (err && err.json && err.json.errors) || t('Not found') });
             });
         },
-        loadDetailTab(tab) {
+        // again: also what is there already, which stays when it does not come
+        loadDetailTab(tab, again) {
             const detail = this.detail;
             if (!detail.item) return;
+            const failed = (field, none) => (err) => { if (again && detail[field] != null) moqui.handleAjaxError(err); else detail[field] = none; };
             const params = { driveId: detail.driveId, path: detail.path };
-            if (tab === 'details' && !detail.preview && (detail.item.isText || ['pdf', 'spreadsheet'].includes(detail.item.fileType))) {
-                moqui.request(this.url('preview'), { params: Object.assign({ size: 320 }, params) }).then((result) => { if (this.detail.key === detail.key) this.detail.preview = result.json || null; }, () => {});
-            } else if (tab === 'versions' && detail.versions == null) {
+            if (tab === 'details' && (again || !detail.preview) && (detail.item.isText || ['pdf', 'spreadsheet'].includes(detail.item.fileType))) {
+                moqui.request(this.url('preview'), { params: Object.assign({ size: 320 }, params) }).then((result) => { if (this.detail.key === detail.key) this.detail.preview = result.json || null; }, failed('preview', null));
+            } else if (tab === 'versions' && (again || detail.versions == null)) {
                 moqui.request(this.url('versions'), { params }).then((result) => { if (this.detail.key === detail.key) this.detail.versions = (result.json || {}).versionList || []; },
-                    () => { this.detail.versions = []; });
-            } else if (tab === 'activity' && detail.activity == null) {
+                    failed('versions', []));
+            } else if (tab === 'activity' && (again || detail.activity == null)) {
                 moqui.request(this.url('activity'), { params }).then((result) => { if (this.detail.key === detail.key) this.detail.activity = (result.json || {}).activityList || []; },
-                    () => { this.detail.activity = []; });
+                    failed('activity', []));
             }
         },
         previewDetailItem() { if (this.detailRow && !this.detailRow.isDirectory) this.openPreview(this.detailRow); },
