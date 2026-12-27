@@ -191,8 +191,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="rateWorkEffortId"><conditional-field condition="payOnly"><hidden/></conditional-field>
                             <default-field title="Project (empty: any)">
                             <drop-down allow-empty="true"><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
-                        <!-- a rate of no project is an organization's (SEC-BOS-101): the organization whose time it bills or pays -->
-                        <field name="rateOrganizationPartyId"><conditional-field condition="payOnly"><hidden/></conditional-field>
+                        <!-- a rate of no project is an organization's (SEC-BOS-101): the organization whose time it bills or pays; for payroll,
+                            the employer of a person with several -->
+                        <field name="rateOrganizationPartyId"><conditional-field condition="payOnly" title="Employer (for somebody with more than one)">
+                            <drop-down allow-empty="true"><list-options list="organizationOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
                             <default-field title="Organization (for a rate of no project)">
                             <drop-down allow-empty="true"><list-options list="organizationOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                         <field name="ratePartyId"><conditional-field condition="payOnly" title="Employee">
@@ -211,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-layout>
                             <field-ref name="ratePurposeEnumId"/>
                             <field-row><field-ref name="newRateTypeEnumId"/><field-ref name="rateWorkEffortId"/></field-row>
+                            <field-ref name="rateOrganizationPartyId"/>
                             <field-row><field-ref name="ratePartyId"/><field-ref name="rateWorkTypeEnumId"/></field-row>
                             <field-ref name="emplPositionClassId"/>
                             <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row>

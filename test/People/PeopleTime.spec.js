@@ -35,10 +35,16 @@ function post(user, path, parameters) {
 const sheetOf = partyId =>
     system(() => invoke(TS + "get#PartyTimesheet", {partyId, date: state.lastWeekDay, make: false}).timesheetId || null)
 
+const ratesOfDual = () => {
+    const query = ec.entity.find("mantle.humanres.rate.RateAmount").condition({partyId: ids.dualPartyId})
+    return Array.from(query.useCache(false).disableAuthz().list())
+}
+
 spec({
     stepwise: true,
     setupSpec() {
         login("john.doe")
+        state.dualRateIds = ratesOfDual().map(row => row.rateAmountId)
         // last week as the manager sees it, who sends the reminder: john.doe's US/Central and her server time zone part on
         // a Sunday evening, when they name different weeks
         asUser(users.manager, () => system(() => {
@@ -61,6 +67,7 @@ spec({
                 .find("mantle.humanres.rate.RateAmount")
                 .condition({ratePurposeEnumId: "RaprVendor", partyId: ids.employeePartyId})
                 .deleteAll()
+            for (const row of ratesOfDual().filter(row => !state.dualRateIds.includes(row.rateAmountId))) row.delete()
         })
         ec.artifactExecution.enableAuthz()
     }
@@ -239,6 +246,20 @@ feature(
                 fromDate: day,
                 rateCurrencyUomId: "USD"
             })
+            // the employee of two employers: the rate is of the one whose payroll this is, and no rate of the other's
+            const ofDual = more =>
+                post(users.payroll, "Payroll/Rates/saveRate", {
+                    ratePurposeEnumId: "RaprVendor",
+                    ratePartyId: ids.dualPartyId,
+                    rateAmount: "28",
+                    fromDate: day,
+                    rateCurrencyUomId: "USD",
+                    ...more
+                })
+            const dualErrors = [{}, {rateOrganizationPartyId: ids.otherOrganizationId}].map(more => ofDual(more).errors)
+            const dualOrgIds = ratesOfDual()
+                .filter(row => !state.dualRateIds.includes(row.rateAmountId))
+                .map(row => row.organizationPartyId)
             const clientRate = post(users.payroll, "Payroll/Rates/saveRate", {
                 ratePurposeEnumId: "RaprClient",
                 rateAmount: "90",
@@ -257,11 +278,13 @@ feature(
             const hrRows = asUser(users.hr, () =>
                 system(() => refusal(BILLING + "find#RateRows", {ratePurposeEnumId: "RaprVendor"}))
             )
-            return {saved, otherEmployer, clientRate, pay, cost, rates, hrRows}
+            return {saved, otherEmployer, dualErrors, dualOrgIds, clientRate, pay, cost, rates, hrRows}
         },
-        then({saved, otherEmployer, clientRate, pay, cost, rates, hrRows}) {
+        then({saved, otherEmployer, dualErrors, dualOrgIds, clientRate, pay, cost, rates, hrRows}) {
             saved.errors == ""
             otherEmployer.errors.includes("Payroll sets the pay rate of an employee")
+            dualErrors[0] == "" && dualErrors[1].includes(ids.otherOrganizationId + " is not available")
+            dualOrgIds == [ids.organizationId]
             clientRate.errors.includes("Payroll sets the pay rate of an employee")
             pay.rowList.some(row => row.partyId == ids.employeePartyId && row.amountText.includes("31.50") && row.canChange)
             !pay.rowList.some(row => row.partyId == ids.otherEmployeePartyId)
@@ -270,6 +293,7 @@ feature(
             rates.errors.length == 0
             rates.output.includes("Tomas Lindqvist")
             rates.output.includes("Labor costing")
+            rates.output.includes("Employer (for somebody with more than one)")
             !rates.output.includes("Client billing")
             hrRows.includes("Rates are for those who manage money or payroll")
         }
