@@ -194,6 +194,34 @@ feature("Record consent with evidence: a withdrawal of marketing email turns the
     },
 })
 
+// a consent to texts counts for the number it was given for (Mantle's MessageSms.js), and texts go to the mobile number
+feature("a consent to texts recorded with no number is for the mobile number, and one to calls for the primary phone", {
+    when() {
+        const partyId = "BOSS_CONSENT_PHONES"
+        sys(() => {
+            call("create#mantle.party.Party", { partyId, partyTypeEnumId: "PtyPerson" })
+            call("create#mantle.party.Person", { partyId, firstName: "Phones", lastName: "Consent" })
+            for (const [purpose, number, days] of [["PhonePrimary", "010-8201", 20], ["PhoneMobile", "010-8202", 10]]) {
+                const contactMechId = `${partyId}_${purpose}`
+                call("create#mantle.party.contact.ContactMech", { contactMechId, contactMechTypeEnumId: "CmtTelecomNumber" })
+                call("create#mantle.party.contact.TelecomNumber", { contactMechId, countryCode: "1", areaCode: "555", contactNumber: number })
+                call("create#mantle.party.contact.PartyContactMech", { partyId, contactMechId, contactMechPurposeId: purpose,
+                    fromDate: new Date(Date.now() - days * 86400000) })
+            }
+        })
+        const record = (purposeEnumId) => post(comms, "Consent/Contact/consentRecord", { partyId, purposeEnumId, statusId: "PconGranted",
+            sourceEnumId: "PcsStaff", evidenceText: "Asked at the till" })
+        const texts = record("PcpSms"), calls = record("PcpPhone")
+        const numberOf = (purposeEnumId) => consents(partyId).find((row) => row.purposeEnumId === purposeEnumId)?.contactMechId
+        return { texts, calls, numbers: [numberOf("PcpSms"), numberOf("PcpPhone")] }
+    },
+    then({ texts, calls, numbers }) {
+        texts.errors == ""
+        calls.errors == ""
+        numbers == ["BOSS_CONSENT_PHONES_PhoneMobile", "BOSS_CONSENT_PHONES_PhonePrimary"]
+    },
+})
+
 feature("a contact admin unsubscribes and subscribes a contact with the note of the request; the bulk action unsubscribes the selected", {
     when() {
         const out = post(comms, "Consent/Contact/consentListSet", { partyId: CASEY, contactListId: LIST_NEWS, subscribe: "N", evidenceText: "Email to the shop" })

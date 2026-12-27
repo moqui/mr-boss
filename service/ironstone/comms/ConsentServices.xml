@@ -330,8 +330,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="record" noun="Consent" allow-remote="false">
         <description>Records a grant or withdrawal of consent with its evidence (mantle.party.ConsentServices.store#PartyConsent),
             by a contact admin, for a contact the user may see. A marketing purpose with no address goes on the party's primary
-            address of its kind (marketing email on the primary email, SMS and phone on the primary phone) when it has one, so
-            the address's allowSolicitation follows it. The source is PcsStaff unless given.</description>
+            address of its kind (marketing email on the primary email, SMS on the mobile phone, else the primary one, phone on
+            the primary phone) when it has one, so the address's allowSolicitation follows it. The source is PcsStaff unless given.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="purposeEnumId" required="true"/>
@@ -364,7 +364,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const infos = Array.from(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', partyId)
                         .condition('contactMechTypeEnumId', kinds[purposeEnumId]).condition(ec.entity.conditionFactory.makeConditionDate('fromDate', 'thruDate', null))
                         .orderBy('fromDate').list())
-                const primary = infos.find((info) => ['EmailPrimary', 'PhonePrimary', 'PhoneMobile'].includes(info.contactMechPurposeId)) || infos[0]
+                // texts go to the mobile number, and a consent to them counts for the number it was given for (Mantle's MessageSms.js)
+                const primary = (purposeEnumId === 'PcpSms' && infos.find((info) => info.contactMechPurposeId === 'PhoneMobile'))
+                        || infos.find((info) => ['EmailPrimary', 'PhonePrimary', 'PhoneMobile'].includes(info.contactMechPurposeId)) || infos[0]
                 mechId = primary ? primary.contactMechId : null
             }
             const out = ec.service.sync().name('mantle.party.ConsentServices.store#PartyConsent').parameters({partyId: partyId, purposeEnumId: purposeEnumId,
