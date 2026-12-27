@@ -18,8 +18,11 @@ along with this software (see the LICENSE.md file). If not, see
     Knowledge.qvue (KnowledgeServices get#KnowledgeSetup, get#PageView, get#PageChildren), which ask the wiki's own access
     rule first: a page the user may not view is not found. While others edit the page its text is theirs as they write it, and the
     screen follows them (get#PageLive, markdown-view's live). Who may change the page edits it, or a section of it, as Markdown in a
-    dialog of this screen (edit, section), saved with save#PageText. History, reviews, files, formatted editing, and where others are
-    in the text are the browser's.
+    dialog of this screen (edit, section), saved with save#PageText, makes a new page, and sets the tags and the pin. The page's
+    versions (show) and what each changed are template/PageVersions.xml's. The reviews open on the page are above its text, and are
+    decided only in the dialog that shows what the version changes (get#PageCompare): an approval whose change was not to be seen is
+    offered nowhere in the terminal. Asking for a review, adding files, moving pages, formatted editing, and where others are in the
+    text are the browser's.
     The project mode (impl-projects.md P11): ProjectDetail mounts this screen as its hidden KnowledgeTui beside its Docs tab
     (Knowledge.xml), so its always-actions put the project in projectTabId and inProjectDetail. Then the space is the project's
     documentation space only (ironstone.projects.ProjectServices.get#ProjectDocs), with the pages of other spaces linked to the project;
@@ -33,9 +36,15 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="wikiSpaceId"/>
     <parameter name="pagePath"/>
     <parameter name="wikiPageId"/>
-    <!-- in place of the page: page for its text, or that of section, to edit; sections for its sections to choose from -->
+    <!-- in place of the page's text: history for its versions -->
+    <parameter name="show"/>
+    <!-- in place of the page, for a dialog: page for its text, or that of section, to edit; sections for its sections to choose from;
+        new for a new page under it; create for the page itself, which a link leads to and nobody has written; compare for what the
+        version toVersionName changed, or the one the review (wikiPageReviewId) asks about -->
     <parameter name="edit"/>
     <parameter name="section"/>
+    <parameter name="toVersionName"/>
+    <parameter name="review"/>
 
     <!-- the text the user made of the one the editor came with (pageText_base): merged with what others wrote meanwhile, and where that
         is of the same lines it stays in the editor, with who and what is there now -->
@@ -51,6 +60,40 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
+    <transition name="createPage" method="post">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.create#Page').parameters({wikiSpaceId: wikiSpaceId || '',
+                parentPath: parentPath || '', pageName: pageName || '', pageText: pageText || null}).call() || {}
+            madePageId = out.wikiPageId || null
+            if (ec.message.hasError()) return
+            // to the new page by its id alone: these are of the page it was made from, and the response would take them along
+            wikiSpaceId = null; pagePath = null
+            ec.message.addMessage(ec.resource.expand('Page ${name} created', '', {name: pageName}), 'success')
+        ]]></script></actions>
+        <conditional-response url="../Docs" condition="ec.context.get('inProjectDetail')"><parameter name="workEffortId"/>
+            <parameter name="wikiPageId" from="madePageId"/></conditional-response>
+        <default-response url="//Commons/Knowledge"><parameter name="wikiPageId" from="madePageId"/></default-response>
+    </transition>
+    <transition-include name="restoreVersion" location="component://mr-boss/template/PageVersions.xml"/>
+    <transition-include name="publishVersion" location="component://mr-boss/template/PageVersions.xml"/>
+    <transition-include name="setTags" location="component://mr-boss/template/PageVersions.xml"/>
+    <transition-include name="setPinned" location="component://mr-boss/template/PageVersions.xml"/>
+    <!-- a review's decision, offered only beside what its version changes (KnowledgeTuiReview) -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
+    <transition name="decideReview" method="post">
+        <service-call name="ironstone.commons.KnowledgeServices.decide#Review" in-map="{wikiPageReviewId:(wikiPageReviewId || ''), decision:(decision || ''),
+                decisionNote:(decisionNote || null)}" out-map="decideOut"/>
+        <actions><script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success',
+            message: ec.l10n.localize(decideOut.statusId === 'WprApproved' ? 'Approved and published' : 'Changes requested')}]})</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
+    <transition name="cancelReview" method="post">
+        <service-call name="ironstone.commons.KnowledgeServices.cancel#Review" in-map="{wikiPageReviewId:(wikiPageReviewId || '')}"/>
+        <actions><script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.l10n.localize('Review request cancelled')}]})</script></actions>
+        <default-response type="none"/>
+    </transition>
     <!-- the project mode's Set up documentation, in the database (the Docs tab's setupProjectDocs) -->
     <transition name="setupProjectDocs" method="post">
         <actions><script><![CDATA[
@@ -64,11 +107,30 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions><script><![CDATA[
-        editing = null; editSectionList = []; mineText = ''
+        editing = null; editSectionList = []; mineText = ''; pageChange = null; newPage = null; parentOptions = []
+        containerId = 'KnowledgeTui'
         // the dialogs of this screen are this screen, where it is mounted; a project's stays that project's
         ownUrl = '../KnowledgeTui'
         editAt = {wikiPageId: wikiPageId || null, wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || null,
             workEffortId: ec.context.get('inProjectDetail') ? ec.context.get('projectTabId') || null : null}
+        if (edit === 'compare') {
+            pageChange = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageCompare').parameters({wikiPageId: wikiPageId || null,
+                wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', toVersionName: toVersionName || null, wikiPageReviewId: review || null}).call()?.pageChange || null
+            return
+        }
+        if (edit === 'new' || edit === 'create') {
+            const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#SpacePageOptions').parameters({wikiSpaceId: wikiSpaceId || ''}).call() || {}
+            if (ec.message.hasError()) return
+            if (!out.canUpdate) { ec.message.addError(ec.l10n.localize('You may not add pages to this space')); return }
+            const parts = String(pagePath || '').split('/').filter((part) => part)
+            const pageName = edit === 'create' ? parts.pop() || '' : ''
+            newPage = {wikiSpaceId: wikiSpaceId, parentPath: parts.join('/'), pageName: pageName}
+            parentOptions = Array.from(out.optionList || []).filter((option) => option.value)
+            // a parent that is not written either stays chosen, and the save says so, rather than make the page at the top
+            if (newPage.parentPath && !parentOptions.some((option) => option.value === newPage.parentPath))
+                parentOptions.unshift({value: newPage.parentPath, label: parts.join(' / ')})
+            return
+        }
         if (edit) {
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageEdit').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', section: section || null}).call() || {}
@@ -112,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                 .map((space) => ({spaceId: space.wikiSpaceId, description: space.description || space.wikiSpaceId,
                     storageText: space.storageText || '', openText: !wikiPageId && space.wikiSpaceId === openSpaceId ? ec.l10n.localize('Open') : ''}))
         page = null
+        showHistory = false; canAddPage = false; canSetTags = false; pageTags = ''; pinText = ''; fileList = []; reviewList = []
         crumbList = []
         childList = []
         changeText = ''
@@ -121,14 +184,23 @@ along with this software (see the LICENSE.md file). If not, see
                     : {wikiSpaceId: openSpaceId, pagePath: pagePath || ''}).call()
             if (!ec.message.hasError() && out.page) {
                 page = out.page
+                canAddPage = !!Array.from(setup.spaceList || []).find((space) => space.wikiSpaceId === page.wikiSpaceId)?.canUpdate
+                // not where the tags could not be read, as saving the form would take them away
+                canSetTags = page.canUpdate && page.exists && !!page.wikiPageId && !Array.from(out.failedParts || []).includes('tags')
+                pageTags = Array.from(page.tags || []).join(', ')
+                pinText = ec.l10n.localize(page.pinned ? 'Unpin' : 'Pin')
+                fileList = Array.from(page.attachments || [])
+                showHistory = show === 'history' && page.exists && page.wikiType === 'md'
+                reviewList = Array.from(page.reviews || []).map((asked) => ({reviewId: asked.wikiPageReviewId, note: asked.note || '', overdue: asked.overdue,
+                    askedText: ec.resource.expand('${name} asked for a review of version ${version}', '', {name: asked.requestedByName, version: asked.shortVersionName}),
+                    whoText: [asked.reviewerText, asked.dueText ? ec.resource.expand('due ${when}', '', {when: asked.dueText}) : ''].filter((part) => part).join(' · ')}))
                 editAt.wikiPageId = page.wikiPageId; editAt.wikiSpaceId = page.wikiSpaceId; editAt.pagePath = page.pagePath
                 if (page.exists && page.wikiType === 'md') {
                     const live = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageLive').parameters({wikiPageId: page.wikiPageId}).call() || {}
                     if (live.text != null) { page.text = live.text; editedText = live.editedText }
                 }
-                crumbList = [{label: page.spaceDescription || page.wikiSpaceId, crumbPath: ''}].concat(Array.from(page.breadcrumbs || [])
-                        .map((crumb) => ({label: crumb.label, crumbPath: crumb.pagePath})))
-                if (page.isRoot) crumbList = []
+                // the first is the space's home
+                crumbList = page.isRoot ? [] : Array.from(page.breadcrumbs || []).map((crumb) => ({label: crumb.label, crumbPath: crumb.pagePath}))
                 const change = page.lastChange
                 changeText = change ? [change.dateText, change.userName, change.note].filter((part) => part).join(' · ') : ''
                 if (page.exists) {
@@ -178,6 +250,54 @@ along with this software (see the LICENSE.md file). If not, see
     ]]></script></actions>
     <widgets>
         <section name="KnowledgeTuiEdit" condition="edit"><widgets>
+            <section name="KnowledgeTuiNew" condition="newPage"><widgets>
+                <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
+                <form-single name="KnowledgeTuiNewPage" transition="createPage" map="newPage">
+                    <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
+                    <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
+                    <field name="parentPath"><default-field title="Under" tooltip="Empty: at the top level"><drop-down allow-empty="true">
+                        <list-options list="parentOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                    <field name="pageName"><default-field title="Name"><text-line size="50"/></default-field></field>
+                    <field name="pageText"><default-field title="Text (markdown)"><text-area rows="8" cols="80" editor-type="md"/></default-field></field>
+                    <field name="submitButton"><default-field title="Create page"><submit/></default-field></field>
+                </form-single>
+            </widgets></section>
+            <section-include name="PageCompare" location="component://mr-boss/template/PageVersions.xml"/>
+            <!-- only here, where the version's change is above it, and only when that was read (get#PageCompare) -->
+            <section name="KnowledgeTuiReview" condition="pageChange?.review"><widgets>
+                <container style="row q-gutter-sm">
+                    <section name="KnowledgeTuiApprove" condition="pageChange.review.canDecide"><widgets>
+                        <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
+                        <form-single name="KnowledgeTuiApproveForm" transition="decideReview" map="pageChange.review" background-reload-id="KnowledgeTui">
+                            <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
+                            <field name="wikiPageReviewId"><default-field><hidden/></default-field></field>
+                            <field name="decision"><default-field><hidden default-value="approve"/></default-field></field>
+                            <field name="submitButton"><default-field title="Approve and publish">
+                                <submit confirmation="Approve version ${pageChange.toShort} and publish it?"/></default-field></field>
+                        </form-single>
+                        <container-dialog id="KnowledgeTuiChangesDialog" button-text="Request changes" width="700" title="Request changes">
+                            <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
+                            <form-single name="KnowledgeTuiChangesForm" transition="decideReview" map="pageChange.review" background-reload-id="KnowledgeTui"
+                                    background-hide-id="KnowledgeTuiReviewDialog_${pageChange.review.wikiPageReviewId}">
+                                <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
+                                <field name="wikiPageReviewId"><default-field><hidden/></default-field></field>
+                                <field name="decision"><default-field><hidden default-value="changes"/></default-field></field>
+                                <field name="decisionNote"><default-field title="What should change"><text-area rows="4" cols="50"/></default-field></field>
+                                <field name="submitButton"><default-field title="Send"><submit/></default-field></field>
+                            </form-single>
+                        </container-dialog>
+                    </widgets></section>
+                    <section name="KnowledgeTuiCancel" condition="pageChange.review.canCancel"><widgets>
+                        <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
+                        <form-single name="KnowledgeTuiCancelForm" transition="cancelReview" map="pageChange.review" background-reload-id="KnowledgeTui">
+                            <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
+                            <field name="wikiPageReviewId"><default-field><hidden/></default-field></field>
+                            <field name="submitButton"><default-field title="Cancel request">
+                                <submit confirmation="Withdraw the request for a review of version ${pageChange.toShort}?"/></default-field></field>
+                        </form-single>
+                    </widgets></section>
+                </container>
+            </widgets></section>
             <section name="KnowledgeTuiEditSections" condition="editing &amp;&amp; edit === 'sections'"><widgets>
                 <section-iterate name="KnowledgeTuiSections" list="editSectionList" entry="part"><widgets>
                     <container><dynamic-dialog id="KnowledgeTuiSectionDialog_${part.sectionId}" button-text="${part.sectionText}" transition="${ownUrl}" width="900" title="${part.sectionName}"
@@ -247,13 +367,61 @@ along with this software (see the LICENSE.md file). If not, see
                         parameter-map="Object.assign({}, editAt, {edit:'page'})" condition="page.canEditText"/>
                 <dynamic-dialog id="KnowledgeTuiSectionsDialog" button-text="Edit a section" icon="sym_o_toc" transition="${ownUrl}" width="700" title="Edit a section"
                         parameter-map="Object.assign({}, editAt, {edit:'sections'})" condition="page.canEditText &amp;&amp; page.wikiPageId"/>
+                <dynamic-dialog id="KnowledgeTuiCreateDialog" button-text="Create this page" icon="sym_o_note_add" transition="${ownUrl}" width="900" title="Create this page"
+                        parameter-map="Object.assign({}, editAt, {edit:'create'})" condition="!page.exists &amp;&amp; page.pagePath &amp;&amp; page.canUpdate"/>
+                <dynamic-dialog id="KnowledgeTuiNewDialog" button-text="New page" icon="sym_o_note_add" transition="${ownUrl}" width="900" title="New page"
+                        parameter-map="Object.assign({}, editAt, {edit:'new'})" condition="page.exists &amp;&amp; canAddPage"/>
+                <link url="${knowledgeUrl}" link-type="anchor" text="History" parameter-map="Object.assign({}, editAt, {show:'history'})"
+                        condition="page.exists &amp;&amp; page.wikiType === 'md' &amp;&amp; page.currentVersionName &amp;&amp; !showHistory"/>
+                <link url="${knowledgeUrl}" link-type="anchor" text="Back to the page" parameter-map="editAt" condition="showHistory"/>
+                <link url="setPinned" link-type="hidden-form-link" text="${pinText}" condition="canSetTags"
+                        parameter-map="{wikiPageId:page.wikiPageId, pinned:!page.pinned, workEffortId:editAt.workEffortId}"/>
+                <container-dialog id="KnowledgeTuiTagsDialog" button-text="Tags" width="700" title="Tags" condition="canSetTags">
+                    <!-- hemp: mr-boss:outline/KnowledgePages#el3n3 -->
+                    <form-single name="KnowledgeTuiTagsForm" transition="setTags" background-reload-id="KnowledgeTui">
+                        <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
+                        <field name="wikiPageId" from="page.wikiPageId"><default-field><hidden/></default-field></field>
+                        <field name="tags" from="pageTags"><default-field title="Tags" tooltip="With commas between"><text-line size="50"/></default-field></field>
+                        <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                    </form-single>
+                </container-dialog>
             </container>
+            <label type="p" style="text-caption" condition="page.pinned" text="Pinned"/>
+            <label type="p" style="text-caption" condition="pageTags" text="Tags: ${pageTags}"/>
+            <!-- each review that waits, with its change: the decisions are in that dialog only -->
+            <section name="KnowledgeTuiReviews" condition="reviewList.length"><widgets>
+                <container-box><box-header title="In review"/><box-body>
+                    <section-iterate name="KnowledgeTuiReviewRows" list="reviewList" entry="asked"><widgets>
+                        <label type="p" text="${asked.askedText}"/>
+                        <label type="p" style="${asked.overdue ? 'text-caption text-warning' : 'text-caption m-muted'}" text="${asked.whoText}"/>
+                        <label type="p" condition="asked.note" text="${asked.note}"/>
+                        <container><dynamic-dialog id="KnowledgeTuiReviewDialog_${asked.reviewId}" button-text="See the change" transition="${ownUrl}" width="900" title="See the change"
+                                parameter-map="Object.assign({}, editAt, {edit:'compare', review:asked.reviewId})"/></container>
+                    </widgets></section-iterate>
+                </box-body></container-box>
+            </widgets></section>
+            <section name="KnowledgeTuiHistory" condition="showHistory"><widgets>
+                <section-include name="PageHistory" location="component://mr-boss/template/PageVersions.xml"/>
+            </widgets><fail-widgets>
             <label type="p" style="text-caption" condition="editedText" text="${editedText}"/>
             <section name="KnowledgeTuiText" condition="page.exists"><widgets>
                 <markdown-view text="${pageText}" live="true"/>
             </widgets><fail-widgets>
                 <label type="p" style="m-muted" text="This page is not written yet."/>
             </fail-widgets></section>
+            <section name="KnowledgeTuiFilesBox" condition="fileList.length"><widgets>
+            <container-box><box-header title="Files"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/KnowledgePages#e09x7 -->
+                <form-list name="KnowledgeTuiFiles" list="fileList" skip-form="true" paginate="false">
+                    <field name="filename"><default-field title="Name"><display/></default-field></field>
+                    <field name="sizeText"><default-field title="Size"><display/></default-field></field>
+                    <field name="dateText"><default-field title="Changed"><display/></default-field></field>
+                    <field name="download"><default-field title="">
+                        <link url="${knowledgeUrl}/attachment" link-type="anchor" text="Download"
+                                parameter-map="{wikiPageId:page.wikiPageId, filename:filename, workEffortId:editAt.workEffortId}"/></default-field></field>
+                </form-list>
+            </box-body-nopad></container-box>
+            </widgets></section>
             <section name="KnowledgeTuiChildPages" condition="childList &amp;&amp; childList.length &gt; 0"><widgets>
             <container-box><box-header title="Pages under it"/><box-body-nopad>
                 <!-- hemp: mr-boss:outline/KnowledgePages#efotd -->
@@ -264,7 +432,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
             </box-body-nopad></container-box>
             </widgets></section>
-            <label type="p" style="text-caption m-muted q-mt-sm" text="History, reviews, files and formatted editing are in the browser."/>
+            </fail-widgets></section>
+            <label type="p" style="text-caption m-muted q-mt-sm" text="Asking for a review, adding files, moving pages and formatted editing are in the browser."/>
         </widgets></section>
         </fail-widgets></section>
     </widgets>

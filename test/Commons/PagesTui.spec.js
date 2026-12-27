@@ -2,12 +2,15 @@
 // KnowledgeServices.xml get#PageLive, get#PageEdit, save#PageText): a page someone writes is read as they write it, with who they are;
 // who may change it saves their own text of it, or of a section, with what others wrote meanwhile in it; where both changed the same
 // lines nothing is written until they say so. Bob Developer, who may only read the handbook, is told what the browser tells him.
+// What a version changed is text (get#PageCompare), and a review is decided only beside it; a new page, versions restored and
+// published, tags, the pin and files (template/PageVersions.xml).
 // Run: ./moq test mr-boss --spec PagesTui
 const commons = "component://mr-boss/screen/Commons.xml"
+const webroot = "component://webroot/screen/webroot.xml"
 const RUN = Date.now().toString(36).slice(-3).toUpperCase()
 
-const call_ = (path, parameters, method, mode) => {
-    const test = ec.screen.makeTest().rootScreen(commons)
+const call_ = (path, parameters, method, mode, root) => {
+    const test = ec.screen.makeTest().rootScreen(root || commons)
     const str = (mode ? test.renderMode(mode) : test).render(path, parameters || {}, method || null)
     ec.message.clearErrors()
     return { errors: str.errorMessages.join(" | "), output: String(str.output || "") }
@@ -55,9 +58,16 @@ feature("a page that someone writes is read as they write it, and written togeth
         const at = { wikiPageId, wikiSpaceId: "BOSSKB", pagePath: `Terminal page ${RUN}` }
         const quiet = service(pages + "get#PageLive", { wikiPageId })
         const opened = editing({ wikiPageId })
-        write("joe.developer", wikiPageId, TEXT, TEXT.replace("None.", "See [[Policies]]."))
-        const live = call_("KnowledgeTui", { wikiPageId }, null, "tui")
+        write("joe.developer", wikiPageId, TEXT, TEXT.replace("None.", "See [[Policies/Travel|Travel]]."))
+        // a tag, a file, and Joe's request for a review of it
+        service(pages + "set#PageTags", { wikiPageId, tags: "Spec, Terminal" })
+        sys(() => service(pages + "get#PageRef", { wikiPageId }).pageReference.findChildFile("_attachments/menu.txt").putText("Soup"))
+        const reviewId = as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE", note: "The tasks" }))
+            .wikiPageReviewId
+        // the path in the parameters, as the browser and the links have it (the one render of KnowledgeTui for a terminal)
+        const live = call_("apps/Commons/KnowledgeTui", { wikiSpaceId: "BOSSKB", pagePath: at.pagePath }, null, "tui", webroot)
         const file = fileText(wikiPageId)
+        as("joe.developer", () => service(pages + "cancel#Review", { wikiPageReviewId: reviewId }))
 
         const save = (parameters) => call_("KnowledgeTui/savePage", { ...at, ...parameters }, "post")
         const saved = save({ pageText_base: opened.editing.pageText, pageText: TEXT.replace("First words.", "My words."), versionNote: "From a terminal" })
@@ -75,22 +85,37 @@ feature("a page that someone writes is read as they write it, and written togeth
         const clash = save(mine)
         const kept = service(pages + "get#PageLive", { wikiPageId }).text
         const over = save({ ...mine, mine: "Y" })
-        return { quiet, opened, live, file, saved, both, saidNow, versions, part, section, more, clash, kept, over, last: fileText(wikiPageId),
+        return { wikiPageId, reviewId, quiet, opened, live, file, saved, both, saidNow, versions, part, section, more, clash, kept, over, last: fileText(wikiPageId),
             gone: editing({ wikiPageId, section: "Nowhere" }) }
     },
-    then({ quiet, opened, live, file, saved, both, saidNow, versions, part, section, more, clash, kept, over, last, gone }) {
+    then({ wikiPageId, reviewId, quiet, opened, live, file, saved, both, saidNow, versions, part, section, more, clash, kept, over, last, gone }) {
         quiet.text == null
         opened.errors == ""
         opened.editing.pageText == TEXT
         opened.sectionList.map((one) => one.section) == [`Terminal page ${RUN}`, "Tasks", "Notes"]
         live.errors == ""
         nodes(live.output).filter((node) => node.t === "markdown").map((node) => node.live) == [true]
-        nodes(live.output).find((node) => node.t === "markdown").text.includes("See [Policies](")
+        // a link of the page opens its page, and a space's link that space's home, not the open page's path in it
+        nodes(live.output).find((node) => node.t === "markdown").text
+            .includes("See [Travel](/apps/Commons/Knowledge?wikiSpaceId=BOSSKB&pagePath=Policies%2FTravel).")
+        nodes(live.output).filter((node) => String(node.url || "").includes("BOSSENG")).map((node) => node.url) == ["/apps/Commons/Knowledge?wikiSpaceId=BOSSENG"]
+        nodes(live.output).filter((node) => node.t === "link" && node.text === "Team handbook").length == 2
         nodes(live.output).some((node) => node.text === "Being edited by Joe Developer: this is the text as it is written.")
-        nodes(live.output).filter((node) => node.t === "dynamicDialog").map((node) => node.button) == ["Edit", "Edit a section"]
+        nodes(live.output).filter((node) => node.t === "dynamicDialog").map((node) => node.button) == ["Edit", "Edit a section", "New page", "See the change"]
+        // the review leads to its change, and nothing on the screen decides it
+        const change = nodes(live.output).find((node) => node.button === "See the change")
+        change.id == "KnowledgeTuiReviewDialog_" + reviewId
+        change.url.includes("edit=compare") && change.url.includes("review=" + reviewId)
+        nodes(live.output).some((node) => node.text === "Joe Developer asked for a review of version 01")
+        !live.output.includes("decideReview")
+        nodes(live.output).some((node) => node.text === "Tags: Spec, Terminal")
+        nodes(live.output).find((node) => node.text === "Pin").url.includes("setPinned")
+        nodes(live.output).find((node) => node.text === "History").url.includes("show=history")
+        const download = nodes(live.output).find((node) => node.text === "Download").url
+        download.startsWith("/apps/Commons/Knowledge/attachment?") && download.includes(`wikiPageId=${wikiPageId}&filename=menu.txt`)
         file == TEXT
         saved.errors == ""
-        both == TEXT.replace("First words.", "My words.").replace("None.", "See [[Policies]].")
+        both == TEXT.replace("First words.", "My words.").replace("None.", "See [[Policies/Travel|Travel]].")
         // all of it is in a version
         saidNow.text == null
         versions == 2
@@ -224,10 +249,148 @@ feature("who may only read a page is refused with the browser's words, and a not
         live.errors == ""
         nodes(live.output).find((node) => node.t === "markdown").text.includes("From the browser.")
         nodes(live.output).some((node) => node.text === "Being edited by you: this is the text as it is written.")
+        nodes(live.output).find((node) => node.text === "History").url.includes("show=history")
+        nodes(live.output).some((node) => node.text === "Pin") && nodes(live.output).some((node) => node.name === "NotesTuiTagsForm")
+        // a note is not published
+        !live.output.includes("publishVersion")
         saved.errors == ""
         note.startsWith("Mine first.")
         note.includes("From the browser.")
         other.errors.includes("Page not found")
         page_.errors.includes("Note not found")
+    },
+})
+
+/** What a version changed, for the user logged in: the service's pageChange, or its errors. */
+const changeOf = (parameters) => service(pages + "get#PageCompare", parameters)
+
+feature("what a version changed is text a terminal shows: against the version before, the first one whole, long lines folded", {
+    when() {
+        const pagePath = `Compared ${RUN}`
+        const LONG = "The kitchen closes at two on Fridays, so whoever comes later brings their own lunch and leaves the room as it was, please."
+        const { wikiPageId } = service(pages + "save#Page", { wikiSpaceId: "BOSSKB", pagePath, pageText: TEXT })
+        service(pages + "save#Page", { wikiPageId, pageText: TEXT.replace("None.", LONG) })
+        service(pages + "save#Page", { wikiPageId, pageText: TEXT.replace("None.", "\u6211".repeat(70)) })
+        const board = service("org.moqui.resource.WikiServices.create#WikiBoard", { wikiSpaceId: "BOSSKB", pageName: `Compared board ${RUN}` })
+        const noteId = service(pages + "create#Note", { title: `Compared note ${RUN}` }).wikiPageId
+        return { LONG, first: changeOf({ wikiPageId, toVersionName: "01" }), second: changeOf({ wikiSpaceId: "BOSSKB", pagePath, toVersionName: "02" }),
+            wide: changeOf({ wikiPageId }), reader: as("bob.developer", () => changeOf({ wikiPageId, toVersionName: "02" })),
+            gone: changeOf({ wikiPageId, toVersionName: "77" }), board: changeOf({ wikiPageId: board.wikiPageId }),
+            page: changeOf({ wikiPageId, notesOnly: true }), note: changeOf({ wikiPageId: noteId, notesOnly: true }),
+            other: as("joe.developer", () => changeOf({ wikiPageId: noteId, notesOnly: true })) }
+    },
+    then({ LONG, first, second, wide, reader, gone, board, page, note, other }) {
+        first.errors == ""
+        first.pageChange.text == TEXT.trimEnd().split("\n").map((line) => "+" + line).join("\n")
+        first.pageChange.changeText == "Version 01, the first of this page"
+        first.pageChange.canRestore && first.pageChange.canPublish
+        second.pageChange.changeText == "Version 01 to 02: +1 -1"
+        const lines = second.pageChange.text.split("\n")
+        // the two versions are not named again, and a line that is folded has its mark on each part
+        lines[0].startsWith("@@")
+        lines.includes("-None.")
+        const added = lines.filter((line) => line.startsWith("+"))
+        added.length == 3
+        added.every((line) => line.length <= 60)
+        added.map((line) => line.substring(1)).join("") == LONG
+        // a letter that takes two columns counts for two; the current version is not restored
+        wide.pageChange.text.split("\n").filter((line) => line.startsWith("+")).map((line) => line.length) == [30, 30, 13]
+        !wide.pageChange.canRestore && wide.pageChange.canPublish
+        reader.pageChange.text == second.pageChange.text
+        !reader.pageChange.canRestore && !reader.pageChange.canPublish
+        gone.pageChange == null && gone.errors.includes("That version of the page was not found")
+        board.pageChange == null && board.errors.includes("A whiteboard is compared in the browser.")
+        page.pageChange == null && page.errors.includes("Note not found")
+        note.errors == "" && !note.pageChange.canPublish
+        other.pageChange == null && other.errors.includes("Page not found")
+    },
+})
+
+feature("a review's decisions come with its change, against the version published when it was asked for, and with none that cannot be shown", {
+    when() {
+        const asked = (wikiPageId) => as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE" })).wikiPageReviewId
+        const save = (pagePath, pageText) => service(pages + "save#Page", { wikiSpaceId: "BOSSKB", pagePath, pageText }).wikiPageId
+        const wikiPageId = save(`Reviewed ${RUN}`, TEXT)
+        const early = asked(wikiPageId)
+        const unpublished = changeOf({ wikiPageId, wikiPageReviewId: early })
+        as("joe.developer", () => service(pages + "cancel#Review", { wikiPageReviewId: early }))
+        service(pages + "publish#Version", { wikiPageId, versionName: "01" })
+        save(`Reviewed ${RUN}`, TEXT.replace("First", "Second"))
+        save(`Reviewed ${RUN}`, TEXT.replace("First", "Second").replace("- two", "- three"))
+        const wikiPageReviewId = asked(wikiPageId)
+        const reviewer = changeOf({ wikiPageId, wikiPageReviewId })
+        const requester = as("joe.developer", () => changeOf({ wikiPageId, wikiPageReviewId }))
+        const elsewhere = changeOf({ wikiPageId: save(`Not reviewed ${RUN}`, TEXT), wikiPageReviewId })
+        // the version asked about is gone: neither its change nor its decisions
+        const row = sys(() => ec.entity.find("moqui.resource.wiki.WikiPageReview").condition({ wikiPageReviewId }).one())
+        sys(() => { row.versionName = "77"; row.update() })
+        const lost = changeOf({ wikiPageId, wikiPageReviewId })
+        sys(() => { row.versionName = "03"; row.update() })
+        const decide = (parameters) => call_("KnowledgeTui/decideReview", { wikiPageReviewId, ...parameters }, "post").errors
+        const published = () => service(pages + "get#PageView", { wikiPageId }).page.publishedVersionName
+        const noNote = decide({ decision: "changes" })
+        const approved = decide({ decision: "approve" })
+        const out = { wikiPageReviewId, unpublished, reviewer, requester, elsewhere, lost, noNote, approved, published: published(), after: changeOf({ wikiPageId, wikiPageReviewId }) }
+        const last = as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "ORG_ZIZI_BD" })).wikiPageReviewId
+        const cancel = () => call_("KnowledgeTui/cancelReview", { wikiPageReviewId: last }, "post").errors
+        return { ...out, cancelOther: as("bob.developer", cancel), cancelOwn: as("joe.developer", cancel) }
+    },
+    then({ wikiPageReviewId, unpublished, reviewer, requester, elsewhere, lost, noNote, approved, published, after, cancelOther, cancelOwn }) {
+        unpublished.pageChange.review.canDecide
+        // the first version has no other to be compared with
+        unpublished.pageChange.review.basedText == ""
+        reviewer.pageChange.changeText == "Version 01 to 03: +2 -2"
+        reviewer.pageChange.text.includes("-First words.") && reviewer.pageChange.text.includes("+- three")
+        reviewer.pageChange.review == { wikiPageReviewId, basedText: "", canDecide: true, canCancel: false }
+        // a review is decided there, not gone round
+        !reviewer.pageChange.canPublish && !reviewer.pageChange.canRestore
+        !requester.pageChange.review.canDecide && requester.pageChange.review.canCancel
+        elsewhere.pageChange == null && elsewhere.errors.includes("This review was decided already")
+        lost.pageChange == null && lost.errors.includes("That version of the page was not found")
+        noNote.includes("Say what to change")
+        approved == ""
+        published == "03"
+        after.pageChange == null && after.errors.includes("This review was decided already")
+        cancelOther.includes("Only the one who asked for a review cancels it")
+        cancelOwn == ""
+    },
+})
+
+feature("a terminal makes a page under another, restores and publishes a version, and sets the tags and the pin", {
+    when() {
+        const parent = service(pages + "save#Page", { wikiSpaceId: "BOSSKB", pagePath: `Parent ${RUN}`, pageText: TEXT }).wikiPageId
+        const create = (parameters) => {
+            const out = ec.screen.makeTest().rootScreen(webroot).render("apps/Commons/KnowledgeTui/createPage", { wikiSpaceId: "BOSSKB",
+                wikiPageId: parent, pagePath: `Parent ${RUN}`, pageText: "Text\n", ...parameters }, "post")
+            const errors = out.errorMessages.join(" | ")
+            ec.message.clearErrors()
+            return { errors, location: String(out.header("Location") || "") }
+        }
+        const made = create({ parentPath: `Parent ${RUN}`, pageName: "Child" })
+        const noParent = create({ parentPath: `Nowhere ${RUN}`, pageName: "Child" })
+        const reader = as("bob.developer", () => create({ parentPath: `Parent ${RUN}`, pageName: "Bob's" }))
+        const child = () => service(pages + "get#PageView", { wikiSpaceId: "BOSSKB", pagePath: `Parent ${RUN}/Child` }).page
+        const wikiPageId = child().wikiPageId
+        service(pages + "save#Page", { wikiPageId, pageText: "Other\n" })
+        const post = (name, parameters) => call_("KnowledgeTui/" + name, { wikiPageId, ...parameters }, "post").errors
+        const refused = as("bob.developer", () => [post("restoreVersion", { versionName: "01" }), post("publishVersion", { versionName: "01" }),
+            post("setTags", { tags: "Bob" }), post("setPinned", { pinned: "true" })])
+        const errors = [post("restoreVersion", { versionName: "01" }), post("publishVersion", { versionName: "02" }),
+            post("setTags", { tags: "One, Two" }), post("setPinned", { pinned: "true" })]
+        const set = child()
+        return { made, noParent, reader, wikiPageId, refused, errors, set, off: post("setPinned", { pinned: "false" }), last: child() }
+    },
+    then({ made, noParent, reader, wikiPageId, refused, errors, set, off, last }) {
+        made.errors == ""
+        // on the page made, not at the path of the page it was made from
+        made.location.endsWith("/apps/Commons/Knowledge?wikiPageId=" + wikiPageId)
+        noParent.errors.includes("The parent page has not been made yet")
+        reader.errors != ""
+        refused.every((one) => one.includes("You may not change this page"))
+        errors == ["", "", "", ""]
+        set.text == "Text\n" && set.versionCount == 3
+        set.publishedVersionName == "02"
+        set.tags == ["One", "Two"] && set.pinned
+        off == "" && !last.pinned && last.tags == ["One", "Two"]
     },
 })

@@ -457,9 +457,11 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Knowledge.qvue" template="false"/>
             <!-- the terminal: KnowledgeTui, the plain screen beside this one, on the same space and page (in ProjectDetail's Docs tab the
-                hidden KnowledgeTui ProjectDetail mounts beside it, on the project) -->
+                hidden KnowledgeTui ProjectDetail mounts beside it, on the project); show is no parameter of this screen, as its links
+                would then keep it -->
             <text type="tui"><![CDATA[${JSON.stringify([{t: "dynamicContainer", id: "KnowledgeTui", url: sri.buildUrl("../KnowledgeTui")
                 .addParameters({wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || null, wikiPageId: wikiPageId || null,
+                    show: ec.context.get("show") || null,
                     workEffortId: ec.context.get("inProjectDetail") ? (ec.context.get("projectTabId") || workEffortId || null) : null}).getUrlWithParams()}])}]]></text></render-mode>
     </widgets>
 </screen>
