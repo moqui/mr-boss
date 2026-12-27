@@ -37,7 +37,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="kpiStatus" from="home.kpiStatus || {}"/>
         <set field="kpiById" from="Object.fromEntries(kpis.map(kpi =&gt; [kpi.kpiId, kpi]))"/>
         <set field="kpiDetail" from="kpis.filter(kpi =&gt; kpi.detail).map(kpi =&gt; kpi.title + ': ' + kpi.detail).join(' · ')"/>
-        <set field="workOrdersLink" value="../WorkOrders"/>
+        <!-- each count opens its list at the plant it is of -->
+        <set field="ordersOf" from="Object.fromEntries(Object.entries({open: '', inProgress: 'statusId=WeInProgress', late: 'late=Y', short: 'short=Y'})
+                .map(([name, filter]) =&gt; [name, '../WorkOrders/Find?' + [filter, home.plantId ? 'facilityId=' + encodeURIComponent(home.plantId) : '']
+                    .filter(Boolean).join('&amp;')]))"/>
         <if condition="lookupId">
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:lookupType, recordId:lookupId}"
@@ -69,13 +72,13 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <dashboard min-width="170">
             <number-card title="Open" value="${summaryText.openCount}" icon="sym_o_assignment" size="sm"
-                    link="${workOrdersLink}"/>
+                    link="${ordersOf.open}"/>
             <number-card title="In progress" value="${summaryText.inProgressCount}" icon="sym_o_pending_actions" size="sm"
-                    link="${workOrdersLink}/Find?statusId=WeInProgress"/>
+                    link="${ordersOf.inProgress}"/>
             <number-card title="Late" value="${summaryText.lateCount}" icon="sym_o_schedule" size="sm"
-                    link="${workOrdersLink}/Find?late=Y"/>
+                    link="${ordersOf.late}"/>
             <number-card title="Short" value="${summaryText.shortCount}" icon="sym_o_production_quantity_limits" size="sm"
-                    link="${workOrdersLink}"/>
+                    link="${ordersOf.short}"/>
             <number-card title="Completed this month" value="${summaryText.completedCount}" icon="sym_o_task_alt" size="sm"
                     link="${home.completedLink || sharedLinks['Reports/WorkOrderStatusReport']}"/>
         </dashboard>

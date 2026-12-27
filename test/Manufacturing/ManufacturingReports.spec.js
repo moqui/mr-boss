@@ -41,9 +41,12 @@ feature("Home shows the plant's Kpis this month, each opening its report with th
         // Home's one html render, as the planner (a production reader without financial read, with Supply planning)
         const page = asUser(users.plan, () => lib.page("Home", {}, "html"))
         const oee = (reader.kpis || []).find(kpi => kpi.kpiId == "oee") || {}
-        return {reader, finance, page, oee}
+        const shortList = asUser(users.read, () =>
+            lib.system(() => invoke("mantle.work.ProductionServices.find#ProductionOrders", {short: "Y", facilityId: reader.plantId}))
+        )
+        return {reader, finance, page, oee, shortList}
     },
-    then({reader, finance, page, oee}) {
+    then({reader, finance, page, oee, shortList}) {
         reader.kpis.map(kpi => kpi.kpiId) == ["completed", "onTime", "oee", "utilization", "scrapRate"]
         // each with its number and what it is of, for who draws it and does not print it
         reader.kpis.every(kpi => kpi.asOf != null && typeof kpi.complete == "boolean" && kpi.value !== undefined)
@@ -61,9 +64,13 @@ feature("Home shows the plant's Kpis this month, each opening its report with th
         page.errors == []
         page.output.includes("On-time completion")
         page.output.includes("Scrap rate")
-        // the work order cards are screen paths beside Home, not literal /qapps URLs (R8)
-        /href="(?:\/[^\/"][^"]*)?\/WorkOrders\/Find\?late=Y"/.test(page.output)
+        // the work order cards are screen paths beside Home, not literal /qapps URLs (R8), each at the plant that was counted
+        ["late=Y", "short=Y", "statusId=WeInProgress"].every(filter =>
+            new RegExp('href="(?:/[^/"][^"]*)?/WorkOrders/Find\\?(?=[^"]*' + filter + '["&])(?=[^"]*facilityId=[^"&]+["&])').test(page.output)
+        )
         !page.output.includes('href="/qapps/Manufacturing/WorkOrders/Find')
+        // the short ones' list has as many as the card says
+        shortList.orderRowsCount == reader.summary.shortCount
         page.output.includes("Left out without financial read: WIP value")
         // the planner's link to the plant's supply plan (SUPPLY_PLAN_RUN)
         page.output.includes("Supply planning")
