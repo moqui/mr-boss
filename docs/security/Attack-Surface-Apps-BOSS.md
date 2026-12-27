@@ -810,14 +810,17 @@ organization through `set#PartyVisibility`: a contact administrator's, for an or
 organization has records with the party; a system administrator's for an internal organization or a party with a user account.
 A merge (`DuplicateServices.merge#Parties`, `mantle/party/PartyMerge.js`; Contacts, Sales and Marble) by anyone but the system
 never takes the user's own party, and where one of the two has a user account it needs `ADMIN_IDENTITY_MANAGE`, an account that
-holds nothing the user does not, and an organization the user administers for each one an account would gain. The owner of a
+holds nothing the user does not, and an organization the user administers for each one an account would gain, each former
+employer of the other party included. A party that is or was an employee is merged into another by `PEOPLE_HR_VIEW` with
+`PEOPLE_HR_EDIT` at each of its employers, and a payee of what is held back from pay by `PAYROLL_CONFIGURE` at each employer that
+pays it (`PEOPLE_RIGHTS`); these need no `CONTACT_ADMIN`, and nobody but the system merges such a party without them. The owner of a
 personal contact merges it only while it is no more than a contact. The kept party then owns the calendars, events and tasks of
 the merged one and has the calendars shared with it by party, so that whoever signs in with an account of either reads and
 changes them. It also has the merged one's records as an employee (`mantle/humanres/PeopleMerge.js`): with an account of either
 one reads their payslips, leave and reviews as their own, and decides the requests that a rule gave to either. A request that
 waits is then about the kept party, who may not decide it, and a merge that would make an unfinished approval one's own is
 refused. A refusal names no employer, date or amount, as a contact
-administrator may have no right to read them.
+administrator who merges a mere contact into an employee may have no right to read them.
 
 **A party's files and typed content.** `PartyServices.create#PartyContent`, `update#PartyContent` and `save#PartyContentFile`
 (Marble's Files box, the photos of Contacts and My Account, a record's files) ask a person's call by

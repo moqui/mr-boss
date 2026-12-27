@@ -79,6 +79,11 @@ contact's from then on, and so are their calendars and those shared with them: a
 kept contact has no open account any more. Of the working hours of two persons those of the kept contact count. A merge
 cannot be undone, and is refused with its reason when the two are of different kinds or of different organizations.
 
+Who is or was an employee is merged into another contact by HR of each of their employers, and who is paid what an employer holds
+back from pay by payroll of that employer; contact admins merge everybody else. HR and payroll find **Merge with…** on the
+contact, or select two in the list, and the kept contact keeps its own fields. Where one of the two has a user account,
+who merges them has to be an account administrator too, as for any contact.
+
 Of two people, the kept one also gets what the other has as an employee: employments and assignments, pay and payslips, tax
 statements, rates, time, attendance, shifts, leave, expense claims, reviews, goals, training, skills, qualifications,
 applications, letters and holds of their records. The people they manage, what they are asked to approve, the time planned for
@@ -125,7 +130,7 @@ leaves out.
 ### Who may change contacts
 
 You change and delete your own personal contacts. Directory contacts are changed, merged and deleted by contact
-admins; anyone else reads them. A Sales account editor also changes the names, emails, phones and addresses of a
+admins; anyone else reads them. An employee, a former one too, is merged by HR and a payee of deductions by payroll. A Sales account editor also changes the names, emails, phones and addresses of a
 contact of one of their accounts; an organization of your own business is changed only by a settings administrator.
 A contact that other records refer to is disabled and taken out of its books rather than removed, and one with a user
 account is not deleted. Another person's personal contact is not available.

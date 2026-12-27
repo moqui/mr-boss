@@ -1267,7 +1267,8 @@ along with this software (see the LICENSE.md file). If not, see
             directory party is never merged into a personal contact (link the personal contact to the directory instead), and an
             internal organization is never merged away. A pair the user may not change both of may still be merged when Mantle's
             merge guards admit the user for it (mantle.party.DuplicateServices.check#PartyMerge: a Sales manager or administrator
-            for an account of their organization, impl-sales P3, F45); the guards' refusal (another organization, another kind) is
+            for an account of their organization, impl-sales P3, F45; HR for an employee and payroll for a payee of deductions, who
+            choose no field); the guards' refusal (another organization, another kind) is
             the reason shown.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
@@ -1331,11 +1332,13 @@ along with this software (see the LICENSE.md file). If not, see
             const guarded = (keep, gone) => guards[keep.partyId] || (guards[keep.partyId] = ec.service.sync()
                     .name('mantle.party.DuplicateServices.check#PartyMerge').parameters({toPartyId: keep.partyId, fromPartyId: gone.partyId}).call() || {})
             const canKeep = (keep, gone) => !gone.internal && !(keep.access.isPersonal && !gone.access.isPersonal) && guarded(keep, gone).allowed
-                    && ((keep.access.canEdit && gone.access.canEdit) || guarded(keep, gone).admittedBy === 'sales')
+                    && ((keep.access.canEdit && gone.access.canEdit) || ['sales', 'people'].includes(guarded(keep, gone).admittedBy))
             if (canKeep(left, right)) keepOptions.push({key: left.partyId, text: ec.resource.expand('Keep ${name} (${id})', '', {name: left.name, id: left.pseudoId})})
             if (canKeep(right, left)) keepOptions.push({key: right.partyId, text: ec.resource.expand('Keep ${name} (${id})', '', {name: right.name, id: right.pseudoId})})
             canMerge = keepOptions.length > 0
             recentAuth = canMerge && Object.values(guards).some((found) => found.recentAuth)
+            // HR or payroll merges two and changes no contact: the kept one keeps its own fields
+            if (Object.values(guards).some((found) => found.admittedBy === 'people')) for (const field of fieldList) field.choosable = false
             const refused = [guarded(left, right), guarded(right, left)].find((found) => found.reasonCode && found.reasonCode !== 'PERMISSION_DENIED')
             if (!canMerge && refused) reason = refused.message
             else if (!canMerge) reason = !left.access.canEdit || !right.access.canEdit ? L('You may not change both contacts')
