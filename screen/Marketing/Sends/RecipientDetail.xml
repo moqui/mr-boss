@@ -93,8 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="providerReference"><default-field title="Provider reference"><text-line size="40"/></default-field></field>
-                                    <field name="evidenceText"><default-field title="Evidence" tooltip="The provider's record or what the investigation found"><text-area rows="3" cols="60"/></default-field></field>
-                                    <field name="reason"><default-field title="Reason"><text-area rows="2" cols="60"/></default-field></field>
+                                    <field name="evidenceText"><default-field title="Evidence" required="true" tooltip="The provider's record or what the investigation found"><text-area rows="3" cols="60"/></default-field></field>
+                                    <field name="reason"><default-field title="Reason" required="true"><text-area rows="2" cols="60"/></default-field></field>
                                     <field name="submitButton">
                                         <default-field title=""><submit text="Record" confirmation="Record this outcome for recipient ${campaignRecipientId}?"/></default-field>
                                     </field>

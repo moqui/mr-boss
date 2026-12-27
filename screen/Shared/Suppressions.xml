@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="evidenceText"><default-field title="Evidence"><text-area rows="3" cols="60"/></default-field></field>
+                                <field name="evidenceText"><default-field title="Evidence" required="true"><text-area rows="3" cols="60"/></default-field></field>
                                 <field name="submitButton"><default-field title=""><submit text="Suppress" confirmation="Suppress this address? Nothing is sent to it until a reviewer ends it."/></default-field></field>
                             </form-single>
                         </container-dialog>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-single name="EndSuppression" transition="storeSuppression" map="{suppressionId:suppressionId, action:'end'}">
                                             <field name="suppressionId"><default-field><hidden/></default-field></field>
                                             <field name="action"><default-field><hidden/></default-field></field>
-                                            <field name="evidenceText"><default-field title="New evidence" tooltip="What shows the address may be reached again"><text-area rows="3" cols="50"/></default-field></field>
+                                            <field name="evidenceText"><default-field title="New evidence" required="true" tooltip="What shows the address may be reached again"><text-area rows="3" cols="50"/></default-field></field>
                                             <field name="submitButton"><default-field title=""><submit text="End suppression" type="danger"
                                                     confirmation="End the suppression of ${destinationText}? Messages may reach it again; the record stays."/></default-field></field>
                                         </form-single>

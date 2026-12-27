@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="evidenceText">
-                                    <default-field title="Evidence" tooltip="What the person asked for, and where"><text-area rows="2" cols="50"/></default-field>
+                                    <default-field title="Evidence" required="true" tooltip="What the person asked for, and where"><text-area rows="2" cols="50"/></default-field>
                                 </field>
                                 <field name="submitButton">
                                     <default-field title=""><submit text="Add to list" icon="sym_o_playlist_add"

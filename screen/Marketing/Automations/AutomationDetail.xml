@@ -283,7 +283,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </drop-down>
                                             </default-field>
                                         </field>
-                                        <field name="evidenceText"><default-field title="What they asked for, and when"><text-area rows="2" cols="50"/></default-field></field>
+                                        <field name="evidenceText"><default-field title="What they asked for, and when" required="true"><text-area rows="2" cols="50"/></default-field></field>
                                         <field name="submitButton"><default-field title=""><submit text="Enroll"/></default-field></field>
                                     </form-single>
                                 </container-dialog>
