@@ -134,13 +134,17 @@ feature("an edit of a file someone else saved, or moved away, since it was read 
         const first = save("one\nfirst\n", read.digest)
         const second = save("one\nsecond\n", read.digest)
         const kept = body()
+        // compared again before it is saved anyway: nothing is written, and the digest is the one that save expects
+        const compared = post("compareText", { driveId: personalDriveId, path, text: "one\nboth\n" })
+        // the first save once more, as when its answer was lost
+        const repeated = save("one\nfirst\n", read.digest)
         const anyway = save("one\nsecond\n", second.json.digest)
         const saved = body()
         post("rename", { driveId: personalDriveId, path, newName: "spec moved.txt" })
         const gone = save("one\nthird\n", saved.digest)
-        return { read, first, second, kept, anyway, saved, gone, names: names(get("folder", { driveId: personalDriveId, path: "" })) }
+        return { read, first, second, kept, compared, repeated, anyway, saved, gone, names: names(get("folder", { driveId: personalDriveId, path: "" })) }
     },
-    then({ read, first, second, kept, anyway, saved, gone, names }) {
+    then({ read, first, second, kept, compared, repeated, anyway, saved, gone, names }) {
         read.digest == ec.resource.digestText("one\ntwo\n")
         message(first) == "Saved"
         first.json.changed == null
@@ -154,6 +158,12 @@ feature("an edit of a file someone else saved, or moved away, since it was read 
         second.json.diff.html.includes("<ins>second</ins>")
         kept.text == "one\nfirst\n"
         second.json.digest == kept.digest
+        compared.errors == ""
+        compared.json.digest == kept.digest
+        compared.json.gone == false
+        compared.json.diff.html.includes("<ins>both</ins>")
+        message(repeated) == "Saved"
+        repeated.json.changed == null
         message(anyway) == "Saved"
         saved.text == "one\nsecond\n"
         gone.json.changed == true
@@ -161,6 +171,44 @@ feature("an edit of a file someone else saved, or moved away, since it was read 
         gone.json.digest == null
         gone.json.diff == null
         !names.includes("spec checked.txt")
+    },
+})
+
+feature("a text on a drive that is a folder of the server's disk, with a byte order mark or in Latin-1, is a conflict only when it was changed", {
+    when() {
+        const root = "runtime://tmp/spec-files-disk", drive = { driveId: "SPEC_FILES_DISK" }
+        const file = (name) => ec.resource.getLocationReference(`${root}/${name}`)
+        sys(() => {
+            const row = ec.entity.makeValue("moqui.resource.ResourceDrive")
+            row.setFields({ ...drive, driveName: "Spec disk", rootLocation: root, ownerUserId: ec.user.userId }, true, null, null)
+            row.createOrUpdate()
+        })
+        const edit = (path, bytes) => {
+            const read = () => get("text", { ...drive, path }).json.digest
+            const save = (text, expectedDigest) => post("saveText", { ...drive, path, text, replace: "true", expectedDigest })
+            sys(() => file(path).putBytes(new Uint8Array(bytes)))
+            const digest = read()
+            const unchanged = save("mine", digest)
+            sys(() => file(path).putBytes(new Uint8Array(bytes)))
+            const met = save("yours", read() === digest ? ec.resource.digestText("mine") : null)
+            const anyway = save("yours", met.json.digest)
+            return { unchanged, met, anyway, text: sys(() => file(path).getText()) }
+        }
+        try {
+            return { edits: [edit("mark.csv", [0xef, 0xbb, 0xbf, 0x6f, 0x6e, 0x65]), edit("latin.txt", [0x63, 0x61, 0x66, 0xe9])] }
+        } finally {
+            sys(() => {
+                for (const name of ["mark.csv", "latin.txt"]) file(name).delete()
+                ec.entity.find("moqui.resource.ResourceRecent").condition(drive).deleteAll()
+                ec.entity.find("moqui.resource.ResourceDrive").condition(drive).deleteAll()
+            })
+        }
+    },
+    then({ edits }) {
+        edits.map((edit) => message(edit.unchanged)).join() == "Saved,Saved"
+        edits.every((edit) => edit.met.json.changed === true && !!edit.met.json.diff)
+        edits.map((edit) => message(edit.anyway)).join() == "Saved,Saved"
+        edits.every((edit) => edit.text === "yours")
     },
 })
 

@@ -544,8 +544,9 @@ along with this software (see the LICENSE.md file). If not, see
         <div class="row q-mt-md"><q-btn flat no-caps :label="t('Close')" @click="linkDialog.open = false"></q-btn></div>
     </m-dialog>
 
-    <!-- ===== A text or markdown file: new, or an edit as a new version; it stays while a save is on its way, as the save may be refused ===== -->
-    <m-dialog :model-value="editor.open" @update:model-value="editor.open = $event || editor.saving" :title="editor.isNew ? t('New file') : editor.name" width="900">
+    <!-- ===== A text or markdown file: new, or an edit as a new version; it stays while a save is on its way, as the save may be refused,
+        and with a text that met someone else's save only Cancel and its close button close it ===== -->
+    <m-dialog :model-value="editor.open" @update:model-value="editor.open = $event || editor.saving" :persistent="editor.saving || !!editor.changed" :title="editor.isNew ? t('New file') : editor.name" width="900">
         <m-text-line v-if="editor.isNew" v-model="editor.name" name="textName" :label="t('Name')" class="q-mb-sm"></m-text-line>
         <div v-if="editor.loading" class="q-pa-lg text-center"><q-spinner></q-spinner></div>
         <m-text-area v-else v-model="editor.text" name="textBody" :editor-type="/\.md$/i.test(editor.name || '') ? 'md' : undefined" rows="16" :label="t('Text')"></m-text-area>
@@ -1393,10 +1394,21 @@ module.exports = {
             this.diff.title += ' · ' + (stats.insertions || 0) + ' ' + t('added') + ', ' + (stats.deletions || 0) + ' ' + t('removed');
             this.diff.loading = false;
         },
-        // the file as someone else saved it, and the editor's text
+        // the file as someone else saved it, and the editor's text: the diff the save answered, or once the text was edited since, a
+        // new one, with the digest of the file it is of for Save anyway
         compareChanged() {
-            this.diff = { open: true, loading: false, html: '', title: t('Compare') + ' ' + t('In the file now') + ' → ' + t('Yours') };
-            this.showDiff(this.editor.changed.diff);
+            const editor = this.editor, changed = editor.changed, text = editor.text || '';
+            this.diff = { open: true, loading: true, html: '', title: t('Compare') + ' ' + t('In the file now') + ' → ' + t('Yours') };
+            if (text === changed.text) { this.showDiff(changed.diff); return; }
+            const diff = this.diff;
+            this.post('compareText', { driveId: editor.driveId, path: editor.path, text }).then((json) => {
+                // a save meanwhile has the newer answer
+                if (editor.changed !== changed) { diff.open = false; return; }
+                editor.changed = { gone: json.gone, digest: json.digest, diff: json.diff, text };
+                if (this.diff !== diff) return;
+                if (json.diff) this.showDiff(json.diff);
+                else diff.open = false;
+            }, () => { diff.open = false; });
         },
         restoreVersion(version) {
             const detail = this.detail;
@@ -1617,7 +1629,7 @@ module.exports = {
                     expectedDigest: (changed ? changed.digest : editor.digest) || '' };
             this.post('saveText', params).then((json) => {
                 editor.saving = false;
-                if (json.changed) { editor.changed = { gone: json.gone, digest: json.digest, diff: json.diff }; return; }
+                if (json.changed) { editor.changed = { gone: json.gone, digest: json.digest, diff: json.diff, text: params.text }; return; }
                 editor.open = false;
                 this.loadMain();
                 if (this.detail.path === editor.path) this.loadDetail(this.detail.driveId, this.detail.path, this.detail.tab);

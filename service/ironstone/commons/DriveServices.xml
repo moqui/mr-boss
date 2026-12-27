@@ -626,7 +626,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="text" allow-html="any"/>
             <parameter name="versionNote"/>
             <parameter name="replace" type="Boolean" default="false"/>
-            <parameter name="expectedDigest"><description>With replace: the digest of the text the edit was made of</description></parameter>
+            <parameter name="expectedDigest"><description>With replace: the digest get#ItemText gave with the text the edit was made of</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="newPath"/>
@@ -681,8 +681,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters>
             <parameter name="text"/>
-            <parameter name="digest"><description>ec.resource.digestText of text, for the expectedDigest of its save; an empty file has
-                one too</description></parameter>
+            <parameter name="digest"><description>ec.resource.digest of the file, for the expectedDigest of the text's save; an empty
+                file has one too</description></parameter>
             <parameter name="versionName"/>
             <parameter name="canWrite" type="Boolean"/>
         </out-parameters>
@@ -694,8 +694,10 @@ along with this software (see the LICENSE.md file). If not, see
             const resource = info.resource
             if (resource.isDirectory || !resource.isText) { ec.message.addError(ec.l10n.localize('Only a text file opens in the editor')); return }
             if (resource.size != null && Number(resource.size) > 2 * 1024 * 1024) { ec.message.addError(ec.l10n.localize('This file is too large to edit here; download it')); return }
+            // of its bytes, as getText leaves out a byte order mark on some storage, and before the text: a change between the two
+            // is then met by the save, not gone over
+            digest = ec.resource.digest(resource.location)
             text = ec.resource.getLocationReference(resource.location).getText() ?? ''
-            digest = ec.resource.digestText(text)
             versionName = resource.versionName ?? null
             canWrite = resource.canWrite === true
         ]]></script></actions>

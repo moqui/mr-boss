@@ -248,6 +248,15 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- the editor's text against the file as it is now, with the digest a save over it then expects: before Save anyway -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
+    <transition name="compareText" method="post" read-only="true">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.get#TextDiff').parameters({driveId: driveId || '', path: path || '', text: text ?? ''}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {gone: out.gone, digest: out.currentDigest, diff: out.diff ? {html: out.diff.html, stats: out.diff.stats} : null})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
     <!-- a new text or markdown file, or an edit of one (replace true, path the file); an edit of a file that is not as the
         editor read it (expectedDigest) is not saved: changed, with the digest and diff of the file as it is, or gone -->
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->

@@ -65,24 +65,26 @@ feature("Files follows the page bottom and the edge of the reserved area in the 
     }
 })
 
-feature("a text edit that meets someone else's save keeps the editor and its text, open until the answer: Compare, and Save anyway over what was compared", {
+feature("a text edit that meets someone else's save keeps the editor and its text, open until the answer: Compare, also of a text edited since, and Save anyway over what was compared", {
     when() {
         const page = filesPage({width: 1080, height: 900})
         const html = text => `<table class="moqui-diff"><tbody><tr class="diff-ins"><td class="code">${text}</td></tr></tbody></table>`
-        page.evaluate(([first, second]) => {
+        page.evaluate(([first, second, edited]) => {
             // two others save one after the other, then the file is moved away
             const met = [{changed: true, gone: false, digest: "D2", diff: {html: first, stats: {insertions: 1, deletions: 0}}},
                 {changed: true, gone: false, digest: "D3", diff: {html: second, stats: {insertions: 2, deletions: 0}}}, {changed: true, gone: true}, {newPath: "Docs/plan.txt"}]
             answers.text = () => ({text: "as it was", digest: "D1"})
             // the first answer waits for the spec
             answers.saveText = params => params.expectedDigest === "D1" ? new Promise(resolve => { window.answer = () => resolve(met.shift()) }) : met.shift()
+            // one more save by someone else, met by Compare
+            answers.compareText = () => ({gone: false, digest: "D2b", diff: {html: edited, stats: {insertions: 1, deletions: 0}}})
             vm.$refs.files.openEditor({driveId: "DR", path: "Docs/plan.txt", name: "plan.txt"})
             return true
-        }, [html("theirs"), html("a third one's")])
+        }, [html("theirs"), html("a third one's"), html("mine and theirs")])
         const button = name => page.getByRole("button", {name, exact: true})
         const area = page.locator('textarea[name="textBody"]')
         const seen = () => page.evaluate(() => ({open: vm.$refs.files.editor.open, text: document.querySelector('textarea[name="textBody"]')?.value,
-            banner: document.querySelector(".boss-files-changed")?.innerText || "", saves: calls.filter(call => call.name === "saveText").map(call => call.params)}))
+            banner: document.querySelector(".boss-files-changed")?.innerText || "", compares: calls.filter(call => call.name === "compareText").map(call => call.params), saves: calls.filter(call => call.name === "saveText").map(call => call.params)}))
         const saves = count => page.waitFor(count => calls.filter(call => call.name === "saveText").length === count && !vm.$refs.files.editor.saving, {arg: count})
         area.fill("mine")
         button("Save").click()
@@ -92,10 +94,21 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
         page.evaluate(async () => { await new Promise(resolve => setTimeout(resolve, 50)); answer(); return true })
         saves(1)
         const met = seen()
-        button("Compare").click()
-        page.waitFor(() => document.querySelector(".moqui-diff")?.innerText.includes("theirs"))
-        page.evaluate(() => { vm.$refs.files.diff.open = false; return true })
-        page.waitFor(() => !document.querySelector(".moqui-diff"))
+        // Compare and out of it again with Esc, which once more leaves the editor open
+        const compare = text => {
+            button("Compare").click()
+            page.waitFor(text => document.querySelector(".moqui-diff")?.innerText.trim() === text, {arg: text})
+            page.keyboard.press("Escape")
+            page.waitFor(() => !document.querySelector(".moqui-diff"))
+        }
+        compare("theirs")
+        page.keyboard.press("Escape")
+        page.evaluate(async () => { await new Promise(resolve => setTimeout(resolve, 50)); return true })
+        const escaped = seen()
+        // edited since: compared again
+        area.fill("mine and theirs")
+        compare("mine and theirs")
+        const compared = seen()
         button("Save anyway").click()
         saves(2)
         const again = seen()
@@ -107,26 +120,35 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
         saves(4)
         const done = seen()
         page.close()
-        return {met, again, gone, compareGone, done}
+        return {met, escaped, compared, again, gone, compareGone, done}
     },
-    then({met, again, gone, compareGone, done}) {
+    then({met, escaped, compared, again, gone, compareGone, done}) {
         met.open
         met.text == "mine"
         met.banner.includes("Someone changed this file after you opened it. Your text is kept here and not saved.")
         met.saves[0].expectedDigest == "D1"
         met.saves[0].text == "mine"
+        escaped.open
+        escaped.text == "mine"
+        // the save's own answer was shown
+        escaped.compares.length == 0
+        compared.open
+        compared.compares.length == 1
+        compared.compares[0].path == "Docs/plan.txt"
+        compared.compares[0].text == "mine and theirs"
+        compared.saves.length == 1
         again.open
-        again.text == "mine"
-        again.saves[1].expectedDigest == "D2"
+        again.text == "mine and theirs"
+        again.saves[1].expectedDigest == "D2b"
         gone.open
-        gone.text == "mine"
+        gone.text == "mine and theirs"
         gone.banner.includes("Someone moved or deleted this file after you opened it.")
         gone.saves[2].expectedDigest == "D3"
         compareGone == 0
         // made anew, where it was
         done.saves[3].path == "Docs"
         done.saves[3].name == "plan.txt"
-        done.saves[3].text == "mine"
+        done.saves[3].text == "mine and theirs"
         done.saves[3].replace == null
         !done.open
     }
