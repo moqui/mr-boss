@@ -274,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
             const opened = employments.find(row => row.partyRelationshipId && row.partyRelationshipId === record.partyRelationshipId) || employments[0] || null
             stateColors = {current: 'positive', future: 'primary', ended: 'grey-8'}
             openedState = opened ? {stateText: opened.stateText, stateColor: stateColors[opened.state] || 'grey-8'} : null
-            captionText = [employments.map(row => [row.jobTitle, row.organizationName].filter(Boolean).join(', ')).join(' · '),
+            captionText = [Array.from(new Set(employments.map(row => [row.jobTitle, row.organizationName].filter(Boolean).join(', ')))).join(' · '),
                 overview.managers?.length ? 'Reports to ' + overview.managers.map(row => row.personName).join(', ') : ''].filter(Boolean).join(' · ')
             employmentRows = employments
             // the employments the record may be opened on (the person's and HR's, each with its id), when there is a choice
