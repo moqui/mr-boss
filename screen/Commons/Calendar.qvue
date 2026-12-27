@@ -900,9 +900,9 @@ module.exports = {
         // the state is in the URL: a query-only change (Today, previous, next, the views) does not remount the screen
         '$root.currentParameters': { handler() { if (!this.subActive && this.ready) { this.readState(); this.loadEvents(); } }, deep: true },
         subActive(active) {
-            // behind a subscreen the events are told of no change, and are read again after it
-            if (active) { if (moqui.watch) moqui.watch.unshown(this, ['calendarEvents']); }
-            else if (this.ready) { this.readState(); this.loadEvents(true); }
+            // behind a subscreen the calendars and the events are told of no change, and are read again after it
+            if (active) this.unshown();
+            else { if (this.ready) this.readState(); this.loadFirst(); }
         },
         searchText(text) {
             clearTimeout(this.searchTimer);
@@ -1014,6 +1014,16 @@ module.exports = {
                 this.loadingEvents = false;
             }, (err) => { if (seq === this.requestSeq) this.loadingEvents = false; moqui.handleAjaxError(err); });
         },
+        // the calendars, then the events of those that are shown
+        loadFirst() {
+            this.loadSetup().then(() => {
+                this.readState();
+                if (this.subActive) { this.unshown(); return; }
+                this.loadEvents(true);
+                this.$nextTick(() => this.scrollToWork());
+            });
+        },
+        unshown() { if (moqui.watch) moqui.watch.unshown(this, ['calendarSetup', 'calendarEvents']); },
         reload() { this.loadEvents(true); },
         // others changed what the page shows, and the user takes it in (moqui.watch): which calendars there are says which events to ask for
         entityChanged({ paths }) {
@@ -1581,10 +1591,7 @@ module.exports = {
     mounted() {
         if (moqui.keymap && moqui.keymap.registerScope) this.keysOff = moqui.keymap.registerScope('calendar', this.keyBindings());
         this.nowTimer = setInterval(() => this.updateNow(), 60000);
-        this.loadSetup().then(() => {
-            this.readState();
-            if (!this.subActive) { this.loadEvents(true); this.$nextTick(() => this.scrollToWork()); }
-        });
+        this.loadFirst();
     },
     beforeUnmount() {
         if (this.keysOff) this.keysOff();

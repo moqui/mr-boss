@@ -972,9 +972,9 @@ module.exports = {
     watch: {
         '$root.currentParameters': { handler() { if (!this.subActive) this.applyParams(); }, deep: true },
         subActive(value) {
-            // behind a subscreen the rows are told of no change, and are read again after it
-            if (value) { this.loadedKey = null; this.unshown('folder'); this.unshown('rows'); }
-            else this.$nextTick(() => { this.measure(); this.applyParams(); });
+            // behind a subscreen the rail and the rows are told of no change, and are read again after it
+            if (value) { this.loadedKey = null; ['filesData', 'folder', 'rows'].forEach(this.unshown); }
+            else this.$nextTick(() => { this.measure(); this.applyParams(); this.loadFirst(); });
         },
         usageDriveId() { this.loadUsage(false); },
         selectedKeys() { if (moqui.webrootVue && typeof moqui.webrootVue.formsVersion === 'number') moqui.webrootVue.formsVersion += 1; }
@@ -1018,6 +1018,11 @@ module.exports = {
                 this.$nextTick(() => this.loadUsage(true));
             }, () => { this.rail.loaded = true; });
         },
+        // the rail, and the rows when they waited for it
+        loadFirst() {
+            const waited = !this.rail.loaded;
+            this.loadRail().then(() => { if (waited && !this.subActive) this.applyParams(); this.$nextTick(() => this.measure()); });
+        },
         // the storage of the drive the rail shows, asked for that drive only (sizing reads its files); again after a change
         loadUsage(force) {
             const driveId = this.usageDriveId;
@@ -1058,6 +1063,8 @@ module.exports = {
             const failed = (err) => {
                 if (seq !== this.requestSeq) return;
                 this.loading = false;
+                // no answer now, and not that the folder is gone: what is shown stays
+                if (keep && !(err && err.status >= 400 && err.status < 500 && err.status !== 429)) { moqui.handleAjaxError(err); return; }
                 show([]);
                 this.loadError = (err && err.json && err.json.errors) || t('This folder is not there, or you may not open it');
             };
@@ -2111,7 +2118,7 @@ module.exports = {
         this.layoutObserver = moqui.observeContent(this.$el, this.onResize);
         window.addEventListener('resize', this.onResize);
         this.registerKeys();
-        this.loadRail().then(() => { if (!this.subActive) this.applyParams(); this.$nextTick(() => this.measure()); });
+        if (!this.subActive) this.loadFirst();
         setTimeout(() => this.measure(), 300);
         this.transcriptResume();
     },

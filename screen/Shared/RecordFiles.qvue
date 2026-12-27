@@ -307,6 +307,8 @@ module.exports = {
                 this.state = 'ready';
             }, (err) => {
                 if (seq !== this.requestSeq) return;
+                // the panel is there, maybe with an upload being filled in: it stays with what it has
+                if (this.state === 'ready') { moqui.handleAjaxError(err); return; }
                 this.hide('the panel did not load (status ' + (err && err.status) + ')');
             });
         },

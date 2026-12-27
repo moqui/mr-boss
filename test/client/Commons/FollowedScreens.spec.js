@@ -22,8 +22,11 @@ function screenPage(file, path, answers, more = {}) {
             moqui.watch.follow = (vm, path, changed, names) => follows.push({vm, path, changed, names})
             moqui.watch.unshown = (vm, names) => unshown.push(...names)
             moqui.notifyMessages = () => {}
+            window.problems = 0
+            moqui.handleAjaxError = () => { problems++ }
             moqui.request = async (url, options) => {
                 calls.push({url: url.split("?")[0], name: url.split("?")[0].split("/").pop(), params: {...options?.params}, watch: options?.watch})
+                if (window.down) throw {status: 503}
                 return {json: JSON.parse(JSON.stringify(answers[calls[calls.length - 1].name] || {})), headers: new Headers()}
             }
             // the user presses Apply for changes of these GETs: what is asked for then
@@ -99,6 +102,13 @@ feature("Files: its rail and its rows are read again, and the text open in the e
                 detail: screenVm.detail.path, editor: {open: screenVm.editor.open, text: document.querySelector('textarea[name="textBody"]').value, digest: screenVm.editor.digest}}
         })
         const rail = apply(page, "filesData")
+        // no answer now takes nothing off the page
+        const down = page.evaluate(async () => {
+            window.down = true
+            await apply(["folder"])
+            window.down = false
+            return {rows: screenVm.shownRows.length, selected: screenVm.selectedKeys, error: screenVm.loadError, problems: problems > 0}
+        })
         // what the Move dialog asks is another folder than the page's; and the page goes on to a list of another kind
         const other = page.evaluate(async () => {
             calls.length = 0
@@ -110,7 +120,7 @@ feature("Files: its rail and its rows are read again, and the text open in the e
             return {move: [move.name, move.watch], unshown: unshown.slice(), last: calls[calls.length - 1].name}
         })
         const recent = apply(page, "rows")
-        // behind a subscreen the rows are read again when the user is back
+        // behind a subscreen the rail and the rows are read again when the user is back
         const behind = page.evaluate(async () => {
             unshown.length = calls.length = 0
             vm.currentPathList = ["Commons", "Files", "Drives"]
@@ -121,9 +131,9 @@ feature("Files: its rail and its rows are read again, and the text open in the e
             return {dropped, asked, back: calls.map(call => call.name)}
         })
         page.close()
-        return {follow, before, taken, rail, other, recent, behind}
+        return {follow, before, taken, rail, down, other, recent, behind}
     },
-    then({follow, before, taken, rail, other, recent, behind}) {
+    then({follow, before, taken, rail, down, other, recent, behind}) {
         follow.count == 1
         follow.path == "/apps/Commons/Files"
         // not detail and preview, which write what was opened last, nor usage, which reads the whole drive
@@ -139,13 +149,37 @@ feature("Files: its rail and its rows are read again, and the text open in the e
         taken.detail == "Docs/d.txt"
         taken.editor == {open: true, text: "what I write", digest: "D"}
         rail == ["filesData", "usage"]
+        down == {rows: 4, selected: ["Docs/d.txt"], error: null, problems: true}
         other.move == ["folder", false]
         other.unshown == ["folder"]
         other.last == "rows"
         recent[0] == "rows"
-        behind.dropped == ["folder", "rows"]
+        behind.dropped == ["filesData", "folder", "rows"]
         behind.asked == 0
-        behind.back.includes("rows") == true
+        behind.back.filter(name => name !== "usage").sort() == ["filesData", "rows"]
+    }
+})
+
+feature("Files opened at a subscreen asks for its rail and its rows when the user comes to them", {
+    when() {
+        const page = screenPage("Commons/Files.qvue", ["Commons", "Files", "Drives"], {
+            filesData: {driveList: [{driveId: "D1", isPersonal: true, canWrite: true, driveName: "Mine"}], personalDriveId: "D1"},
+            folder: {fileList: [], drive: {driveId: "D1"}, breadcrumbList: []}
+        })
+        const out = page.evaluate(async () => {
+            const first = calls.map(call => call.name).filter(name => follows[0].names.includes(name))
+            calls.length = 0
+            vm.currentPathList = ["Commons", "Files"]
+            await settle()
+            await settle()
+            return {first, then: calls.map(call => call.name).filter(name => follows[0].names.includes(name))}
+        })
+        page.close()
+        return out
+    },
+    then({first, then}) {
+        first == []
+        then == ["filesData", "folder"]
     }
 })
 
@@ -164,10 +198,21 @@ feature("a record's files are read again, and an upload being filled in stays", 
             const asked = await apply(["filesData"])
             return {asked, shown: document.body.innerText.includes("theirs.pdf"), text: document.querySelector(field).value}
         }, field)
+        // the server gives no answer now: the panel stays as it is, and only one that never loaded is not shown
+        const down = page.evaluate(async field => {
+            window.down = true
+            await apply(["filesData"])
+            const out = {state: screenVm.state, shown: document.body.innerText.includes("theirs.pdf"), text: document.querySelector(field)?.value, problems}
+            screenVm.state = "loading"
+            screenVm.load()
+            await settle()
+            return {...out, first: screenVm.state}
+        }, field)
         page.close()
-        return {follow, taken}
+        return {follow, taken, down}
     },
-    then({follow, taken}) {
+    then({follow, taken, down}) {
+        down == {state: "ready", shown: true, text: "The signed one", problems: 1, first: "hidden"}
         follow.path == "/apps/Sales/RecordFiles"
         follow.names == ["filesData"]
         follow.there == true
@@ -188,7 +233,11 @@ feature("Calendar: its events are read again, after the calendars when those cha
         const behind = page.evaluate(async () => {
             vm.currentPathList = ["Commons", "Calendar", "EventDetails"]
             await settle()
-            return {unshown: unshown.slice(), asked: await apply(["calendarEvents"])}
+            const out = {unshown: unshown.slice(), asked: await apply(["calendarEvents"])}
+            calls.length = 0
+            vm.currentPathList = ["Commons", "Calendar"]
+            await settle()
+            return {...out, back: calls.map(call => call.name)}
         })
         page.close()
         return {follow, events, setup, behind}
@@ -199,7 +248,7 @@ feature("Calendar: its events are read again, after the calendars when those cha
         follow.there == true
         events == ["calendarEvents"]
         setup == ["calendarSetup", "calendarEvents"]
-        behind == {unshown: ["calendarEvents"], asked: []}
+        behind == {unshown: ["calendarSetup", "calendarEvents"], asked: [], back: ["calendarSetup", "calendarEvents"]}
     }
 })
 
