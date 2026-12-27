@@ -2,7 +2,8 @@
 
 BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSetupData.xml`) are initial data
 (`seed-initial`), so that a seed load does not undo an administrator's changes to them. A database made before one of them
-changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
+changed gets the change only by loading its file; one made before December 2026 needs all of them ([Run-Deploy](../../../../../docs/Run-Deploy.md)
+has the order). A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
 ## Work orders without a work center (December 2026)
