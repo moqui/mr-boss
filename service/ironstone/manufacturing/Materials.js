@@ -160,7 +160,10 @@ function home(p) {
             openCount: count({}),
             inProgressCount: count({statusId: "WeInProgress"}),
             lateCount: count({late: "Y"}),
-            shortCount: shortages.shortRunCount
+            shortCount: shortages.shortRunCount,
+            // of many open runs only those due first were looked at
+            shortTruncated: shortages.truncated ?? null,
+            shortCheckedCount: shortages.checkedRunCount ?? null
         },
         queueRows: Array.from(rows.values())
             .sort((a, b) => a.sortKey - b.sortKey)

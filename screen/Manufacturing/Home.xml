@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     preference that never widens the scope), the Summary (a number card per count: open, in progress, late, short and
     completed this month, each unavailable until it is counted; ironstone.manufacturing.HomeServices.get#Home), the Kpis
     (P16: completed, on-time completion, OEE, utilization, scrap rate and, with financial read, WIP value at the plant this
-    month, from Mantle's get#ProductionDashboard; each opens its report with the same filters, crosscut §3.17), the Queue of
+    month, from Mantle's get#ProductionDashboard; each opens its report with the same filters, crosscut §3.17, and
+    utilization Planning › Capacity, for who may open it), the Queue of
     due work and shortages, and the lookup of a record (lookupType and lookupId, through
     ironstone.manufacturing.AccessServices.check#Record): record links of kinds whose Manufacturing screen is not built yet
     open it here. -->
@@ -82,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             <number-card title="Completed this month" value="${summaryText.completedCount}" icon="sym_o_task_alt" size="sm"
                     link="${home.completedLink || sharedLinks['Reports/WorkOrderStatusReport']}"/>
         </dashboard>
-        <!-- P16: the Kpis, each a provider over the reports opening its report with the same filters -->
+        <!-- P16: the Kpis, each a provider over the reports opening its report, utilization Capacity, with the same filters -->
         <section name="Kpis" condition="kpis.length">
             <widgets>
                 <container-box>
@@ -99,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <number-card title="${kpiById.oee?.title}" value="${kpiById.oee?.valueText}"
                                     icon="sym_o_speed" size="sm" link="${kpiById.oee?.url}" condition="kpiById.oee"/>
                             <number-card title="${kpiById.utilization?.title}" value="${kpiById.utilization?.valueText}"
-                                    icon="sym_o_donut_large" size="sm" link="${kpiById.utilization?.url}" condition="kpiById.utilization"/>
+                                    icon="sym_o_donut_large" size="sm" link="${kpiById.utilization?.url || ''}" condition="kpiById.utilization"/>
                             <number-card title="${kpiById.scrapRate?.title}" value="${kpiById.scrapRate?.valueText}"
                                     icon="sym_o_delete_sweep" size="sm" link="${kpiById.scrapRate?.url}" condition="kpiById.scrapRate"/>
                             <number-card title="${kpiById.wipValue?.title}" value="${kpiById.wipValue?.valueText}"

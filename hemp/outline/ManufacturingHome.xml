@@ -32,10 +32,12 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e3al2" kind="link" label="This month">
             <shows>what was completed, how much of it on time, how well work centers were used, how much was
                 scrapped, and the value of work in process for those who may read financial figures</shows>
-            <response>each figure opens the report it comes from; what could not be counted is named</response>
+            <response>each figure opens the report it comes from, the use of the work centers their capacity, for who
+                plans; what could not be counted is named</response>
             <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
             <link type="designs" ref="story/ReadReports#a1vin" pin="428d10ab"/>
             <link type="target" ref="outline/ProductionReports"/>
+            <link type="target" ref="outline/ProductionCapacity"/>
         </element>
         <element id="edht7" kind="table" label="Due work and shortages">
             <shows>the work orders that are due next or short of components</shows>

@@ -2568,7 +2568,8 @@ Design §9; the reporting part of M10.
   scope, units, currency, what is withheld, the incomplete warning naming the partitions). A list with money columns is
   two form-lists by `financialRead` (with them, and without them), so the columns are absent for a reader in qvt, html,
   tui and the export alike. Home: the Kpis box (number cards: completed, on-time completion, OEE, utilization, scrap rate
-  and, with financial read, WIP value at the plant this month, each linking to its report with the same filters), and
+  and, with financial read, WIP value at the plant this month, each linking to its report with the same filters, utilization
+  to Planning › Capacity for who may open it), and
   "Completed this month" counted (`get#Home`'s P16 block over `get#ProductionDashboard`; its link opens the status report
   of the month's completions). Manufacturing.js P16 block: the report routes in sharedLinks, the `workOrders` choice.
 - Specs: Mantle `test/work/ProductionReports.spec.js` (5 features, under 1 s of features; spec-local organizations, users
@@ -2657,8 +2658,7 @@ Design §9; the reporting part of M10.
     money column for a reader in html, qvt, tui and csv (ManufacturingReports now checks qvt, tui and the variance report
     too; xlsx is the same widget tree as csv); OEE's downtime union and planned stops; "Not calculable" with reasons; the
     Kpi links' filters (facility, period; Completed and On-time by completion date) read by the reports' parameters; Home's
-    Completed this month (Unavailable, never zero, when the dashboard fails). Left: the Utilization card opens the
-    performance report, which does not show utilization (Capacity does); no BOSS spec renders a report's incomplete warning
+    Completed this month (Unavailable, never zero, when the dashboard fails). Left: no BOSS spec renders a report's incomplete warning
     (the Mantle spec covers the partition).
   - Merged master again after P15 (conflicts kept both sides: the phase table's P15 and P16 rows, ManufacturingAccess's P15
     and P16 sections). The re-verify above, done: the cost report's variance now adds P15's scrap of issued material
