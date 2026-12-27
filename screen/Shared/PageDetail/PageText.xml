@@ -38,7 +38,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="ironstone.commons.KnowledgeServices.get#PageView" out-map="viewOut" transaction="force-new" ignore-error="true"
                     in-map="{wikiPageId:sitePage.wikiPageId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="textValues" from="{sitePageId:sitePageId, pageText:(viewOut?.page?.text || ''), baseVersionName:(viewOut?.page?.currentVersionName || ''),
                     versionNote:''}"/>
         </if>

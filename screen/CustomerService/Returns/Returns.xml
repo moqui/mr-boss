@@ -52,7 +52,6 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, text:text, customerPartyId:customerPartyId, orderId:orderId,
                     assigneePartyId:assigneePartyId, pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="found" from="out?.found || {}"/>
         <set field="returnRows" from="found.returnRows || []"/>
         <set field="returnRowsCount" from="found.returnRowsCount || 0"/>

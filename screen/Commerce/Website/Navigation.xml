@@ -122,7 +122,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="localeOptions" from="ec.l10n.getAvailableLocales()"/>
         <service-call name="mantle.public.ThemeServices.find#SiteNavigation" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{siteId:(siteId || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="siteId" from="found?.siteId || null"/>
         <set field="siteFound" from="!!siteId"/>
         <set field="menus" from="found?.menus || []"/>

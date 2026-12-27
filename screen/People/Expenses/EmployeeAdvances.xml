@@ -62,10 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="showing" from="['mine', 'decide', 'all'].includes(show) ? show : (canDecide ? 'decide' : (seesOthers ? 'all' : 'mine'))"/>
         <service-call name="mantle.humanres.ExpenseServices.find#Advances" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{mine:(showing === 'mine'), toDecide:(showing === 'decide'), stage:(stage || null), pageIndex:(pageIndex || 0)}"/>
-        <script>ec.message.clearErrors()</script>
         <service-call name="mantle.humanres.ExpenseServices.get#ClaimOptions" out-map="options" transaction="force-new" ignore-error="true"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             advances = Array.from(found?.advances || [])
             advancesCount = found?.advancesCount || 0
             advancesPageIndex = found?.advancesPageIndex || 0

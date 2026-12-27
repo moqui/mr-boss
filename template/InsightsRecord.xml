@@ -30,7 +30,6 @@ along with this software (see the LICENSE.md file). If not, see
                         in-map="{recordType:insightsRecordType, recordId:insightsRecordId, definitionId:definitionId, panelId:panelId,
                             from:from, thru:thru, breakdownDimension:breakdownDimension, bucketsJson:bucketsJson,
                             variablesJson:variablesJson, queryReference:queryReference, organizationPartyId:organizationPartyId}"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="insightsRecord" from="insightsRecordOut?.record || {recordFound:false, recordLabel:'Record',
                         recordId:insightsRecordId, sources:[], owners:[], hasReturn:false, returnParameters:{}}"/>
                 <set field="insightsSources" from="insightsRecord.sources || []"/>

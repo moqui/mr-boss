@@ -32,7 +32,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.configure">
             <service-call name="mantle.sales.SalesWorkspaceServices.get#SalesReadiness" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="readinessFound" from="!!found?.checks"/>
         <!-- the places of the route keys a check names: Sales' own settings tabs -->

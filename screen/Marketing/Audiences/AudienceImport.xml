@@ -44,7 +44,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.AudienceServices.find#AudienceImportRuns" out-map="runs" transaction="force-new" ignore-error="true"
                     in-map="{targetId:'marketingAudience', contactListId:(contactListId || null), maxRows:20}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <set field="importFound" from="!!detail?.audienceImport"/>
         <if condition="importFound">
             <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"

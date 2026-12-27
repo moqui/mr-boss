@@ -27,10 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.agentAdmin">
             <service-call name="org.moqui.agent.AgentAdminServices.get#EffectiveConfig" out-map="config" transaction="force-new"
                     ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <service-call name="org.moqui.agent.AgentAdminServices.get#DashboardTotals" out-map="totals" transaction="force-new"
                     ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="summary" from="{
                 models: config?.modelList == null ? '—' : String(Array.from(config.modelList).length),

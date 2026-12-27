@@ -115,7 +115,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{organizationPartyId:(organizationPartyId || null), statusId:(statusId || null), show:(show || null),
                     term:(term || null), pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             adjustmentsFound = !!found?.adjustments
             canEdit = !!found?.canEdit
             showing = show || ''

@@ -75,7 +75,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.party.MessageServices.get#Template" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{messageTemplateId:messageTemplateId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="template" from="found?.template || null"/>
         <!-- the sample values of the preview, a line each as name = value (synthetic: no recipient's data is read here) -->
         <set field="sampleValues" from="Object.fromEntries(String(sampleText || '').split(/\r?\n/).map(line =&gt; line.split('='))
@@ -83,7 +82,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="template">
             <service-call name="mantle.party.MessageServices.preview#Template" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{messageTemplateId:messageTemplateId, sampleValues:sampleValues}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="editing" from="found?.draft || found?.current || null"/>
         <set field="headerValues" from="template ? {messageTemplateId, expectedRevision: template.revision, templateName: template.templateName,

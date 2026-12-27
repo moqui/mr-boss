@@ -28,10 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="marketing.capabilities"/>
         <service-call name="mantle.marketing.MarketingWorkspaceServices.get#Settings" out-map="settingsFound" transaction="force-new"
                 ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <service-call name="mantle.marketing.MarketingWorkspaceServices.get#Readiness" out-map="readinessFound" transaction="force-new"
                 ignore-error="true" in-map="{providerKey:'marketing.setup', organizationPartyId:(organizationPartyId || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <!-- the places of the route keys an entry or a check names: Marketing's own settings screens -->
         <set field="places" from="{
                 marketingSettings: {url: sharedLinks['Settings/Index'], text: 'Settings'},

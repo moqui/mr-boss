@@ -24,7 +24,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.request.WorkRequirementServices.find#WorkRequirements" out-map="wrq" transaction="force-new"
                     ignore-error="true" in-map="{rootWorkEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="wrq" from="wrq?.typeOptions ? wrq : null"/>
         <set field="wrqTitle" value="Requirements"/>

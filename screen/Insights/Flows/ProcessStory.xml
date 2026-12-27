@@ -48,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="definitionId">
             <service-call name="ironstone.insights.FlowMapServices.get#Map" out-map="story" transaction="force-new" ignore-error="true"
                     in-map="{definitionId:definitionId, stepId:(stepId || null), counts:'N'}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="storyMap" from="story?.map || null"/>
         <set field="storyStep" from="story?.selectedStep || null"/>

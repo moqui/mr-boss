@@ -115,7 +115,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.DevelopmentServices.get#Training" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{workEffortId:(workEffortId || null), personTrainingId:(workEffortId ? null : (personTrainingId || null))}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="training" from="found?.session || null"/>
         <set field="recordFound" from="!!training"/>
         <script><![CDATA[

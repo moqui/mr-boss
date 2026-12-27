@@ -58,7 +58,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{typeEnumId:'SotLead', text:text, organizationPartyId:organizationPartyId, ownerPartyId:ownerPartyId, mine:mine,
                         teamPartyId:teamPartyId, statusId:statusFilter, dataSourceId:dataSourceId, marketingCampaignId:marketingCampaignId,
                         orderByField:(orderByField || '-createdDate'), pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="leadList" from="found?.opportunityList || []"/>
         <set field="leadListCount" from="found?.opportunityListCount"/>

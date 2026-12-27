@@ -71,7 +71,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="commerce.capabilities"/>
         <service-call name="mantle.public.ThemeServices.find#Themes" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{productStoreId:(productStoreId || null), term:(term || null), state:(state || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="themes" from="(found?.themes || []).map((row) =&gt; Object.assign({}, row, {validationColor:
                 row.validation === 'valid' ? 'positive' : row.validation === 'invalid' ? 'negative' : 'warning'}))"/>
         <set field="findValues" from="{productStoreId:productStoreId, term:term, state:state}"/>

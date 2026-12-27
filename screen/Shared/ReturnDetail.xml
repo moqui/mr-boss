@@ -77,17 +77,14 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="appRoot === 'CustomerService'">
             <service-call name="ironstone.customerservice.ReturnServices.get#ReturnDetail"
                     in-map="{appRoot:appRoot, returnId:returnId}" out-map="context" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="returnFound" from="!!returnFound"/>
         </if>
         <!-- Commerce (impl-commerce P8): a return of the user's stores' orders, read only -->
         <if condition="appRoot === 'Commerce'">
             <service-call name="mantle.order.StoreOperationsServices.get#StoreReturn" in-map="{returnId:returnId}"
                     out-map="storeReturn" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="storeReturn" from="storeReturn?.returnHeader ? storeReturn : null"/>
             <service-call name="ironstone.commerce.ContextServices.get#OperationLinks" out-map="linksOut" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="operationLinks" from="linksOut?.links || {}"/>
         </if>
         <if condition="appRoot === 'Purchasing'">

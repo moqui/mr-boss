@@ -39,7 +39,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.ContactServices.get#DuplicatePairs" in-map="{reason:reason}" out-map="dupOut"
                     transaction="force-new" ignore-error="true"/>
             <script><![CDATA[
-                ec.message.clearErrors()
                 // the pairs Mantle's merge guards let the user merge one way or the other
                 const mergeable = (pair) => [[pair.partyId, pair.otherPartyId], [pair.otherPartyId, pair.partyId]].some(([to, from]) =>
                     !!ec.service.sync().name('mantle.party.DuplicateServices.check#PartyMerge').parameters({toPartyId: to, fromPartyId: from}).call()?.allowed)

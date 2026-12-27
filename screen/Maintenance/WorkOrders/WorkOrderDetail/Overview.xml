@@ -45,7 +45,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="workOrderDetail == null &amp;&amp; recordFound">
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceWorkOrder" out-map="workOrderDetail"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="workOrder" from="workOrderDetail?.workOrder || null"/>
         <set field="factRows" from="workOrder ? [
@@ -68,7 +67,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="repair">
             <service-call name="ironstone.customerservice.AccessServices.check#Record" out-map="caseChecked" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:'CustomerService', recordType:'case', recordId:repair.requestId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="claimOpens" from="!!caseChecked?.recordId"/>
             <set field="repairRows" from="[['Customer', repair.customerName], ['Claim', repair.requestId + ' · ' + repair.requestName + ' (' + repair.claimStatusText + ')'],
                     ['Decision', repair.decisionText + (repair.coverageEndText ? ', covered until ' + repair.coverageEndText : '')],
@@ -83,14 +81,12 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="workOrder">
             <service-call name="ironstone.maintenance.WorkItemServices.find#FollowUpTasks" out-map="followUps" transaction="force-new"
                     ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="followUpTaskList" from="followUps?.taskList?.length ? followUps.taskList : null"/>
         </if>
         <!-- the requirements it meets -->
         <if condition="workOrder">
             <service-call name="mantle.request.WorkRequirementServices.find#WorkRequirements" out-map="wrq" transaction="force-new"
                     ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="wrq" from="wrq?.typeOptions ? wrq : null"/>
         <set field="wrqTitle" value="Fulfills"/>

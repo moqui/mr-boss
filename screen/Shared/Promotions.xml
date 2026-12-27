@@ -62,7 +62,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{productStoreId:(productStoreId || null), term:term, serviceRegisterId:(serviceRegisterId || null),
                         requireCode:(requireCode || null), state:(state || null), pageIndex:pageIndex, pageSize:pageSize}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <set field="promotions" from="found?.promotions || []"/>
         <set field="promotionsCount" from="found?.promotionsCount || 0"/>
         <set field="promotionsPageIndex" from="found?.promotionsPageIndex || 0"/>

@@ -217,7 +217,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.people.ContextServices.get#Employee360Context" out-map="employee" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, partyId:(partyId || ''), partyRelationshipId:(partyRelationshipId || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!employee?.recordFound"/>
         <set field="regions" from="employee?.regions || []"/>
         <set field="record" from="employee?.record || {}"/>
@@ -227,42 +226,35 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="regions.includes('employmentHistory')">
             <service-call name="mantle.humanres.PeopleServices.get#EmploymentHistory" out-map="historyFound" transaction="force-new"
                     ignore-error="true" in-map="{partyId:partyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <if condition="recordFound &amp;&amp; employee?.showsEquipment">
             <service-call name="mantle.humanres.PeopleServices.get#AssignedEquipment" out-map="equipmentFound" transaction="force-new"
                     ignore-error="true" in-map="{partyId:partyId, checkOnly:true}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- Maintenance (impl-maintenance P2, F62): the equipment the person holds that the user's maintenance scope reads -->
         <if condition="recordFound &amp;&amp; appRoot === 'Maintenance'">
             <service-call name="ironstone.maintenance.EquipmentServices.get#AssignedEquipment" out-map="equipmentFound"
                     transaction="force-new" ignore-error="true" in-map="{partyId:partyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="equipmentDetailLink" from="sharedLinks?.[appRoot === 'Maintenance' ? 'Equipment/EquipmentDetail' : 'Employees/EquipmentDetail']"/>
         <!-- P18: skills, qualifications and resume (People's mount): Mantle answers each reader their part, or nothing -->
         <if condition="recordFound &amp;&amp; employee?.showsDevelopment">
             <service-call name="mantle.humanres.DevelopmentServices.get#PersonDevelopment" out-map="developmentFound" transaction="force-new"
                     ignore-error="true" in-map="{partyId:partyId, checkOnly:true}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- P20: the person's reviews as the user reads them (People's mount): their state and released result -->
         <if condition="recordFound &amp;&amp; employee?.showsDevelopment">
             <service-call name="mantle.humanres.ReviewServices.find#Reviews" out-map="reviewsFound" transaction="force-new"
                     ignore-error="true" in-map="{partyId:partyId, pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- P30: the opened employment's clocking badge, an HR editor's under People (Mantle answers its state alone) -->
         <if condition="recordFound &amp;&amp; appRoot === 'People' &amp;&amp; employee?.canChangeEmployment &amp;&amp; record.partyRelationshipId">
             <service-call name="mantle.humanres.AttendanceServices.get#KioskBadge" out-map="badgeFound" transaction="force-new"
                     ignore-error="true" in-map="{partyRelationshipId:record.partyRelationshipId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <if condition="recordFound &amp;&amp; employee?.showsChanges">
             <service-call name="mantle.humanres.PeopleServices.find#EmploymentChanges" out-map="changesFound" transaction="force-new"
                     ignore-error="true" in-map="{partyId:partyId, includeDone:true}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- the custom fields of the opened employment, HR's alone (record.hostEmploymentId) -->
         <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')

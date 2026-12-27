@@ -39,9 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.leadRuleRead">
             <service-call name="mantle.marketing.MarketingFormServices.find#LeadRules" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:(organizationPartyId || null), includeEnded:(includeEnded || null)}"/>
-            <script>ec.message.clearErrors()</script>
             <service-call name="mantle.marketing.MarketingFormServices.get#LeadRule" out-map="offered" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="ruleList" from="found?.ruleList || []"/>
         <set field="publicationOptions" from="offered?.publicationOptions || []"/>

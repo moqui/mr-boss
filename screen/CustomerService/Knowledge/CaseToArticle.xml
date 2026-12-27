@@ -58,7 +58,6 @@ along with this software (see the LICENSE.md file). If not, see
                 transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, requestId:requestId, communicationEventIds:(communicationEventIds
                     ? (Array.isArray(communicationEventIds) ? communicationEventIds : String(communicationEventIds).split(',')) : null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="prepared" from="prepareOut?.prepared || null"/>
         <set field="answerValues" from="{requestId:requestId, communicationEventIds:prepared?.selectedIds || []}"/>
         <set field="draftValues" from="{requestId:requestId, wikiSpaceId:prepared?.wikiSpaceId, title:prepared?.title, body:prepared?.body}"/>

@@ -31,7 +31,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.marketing.MarketingContentServices.find#CampaignContent" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{marketingCampaignId:(marketingCampaignId || null), contentKindEnumId:(contentKindEnumId || null), term:(term || null),
                     pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="contents" from="found?.contents || []"/>
         <set field="contentsCount" from="found?.contentsCount || 0"/>
         <set field="contentsPageIndex" from="found?.contentsPageIndex || 0"/>

@@ -89,11 +89,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.OrganizationServices.find#Units" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null), asOfDate:(asOfDate || null),
                         term:(term || null)}"/>
-            <script>ec.message.clearErrors()</script>
             <if condition="unitPartyId">
                 <service-call name="mantle.humanres.OrganizationServices.get#Unit" out-map="unitFound" transaction="force-new"
                         ignore-error="true" in-map="{partyId:unitPartyId, asOfDate:(asOfDate || null)}"/>
-                <script>ec.message.clearErrors()</script>
             </if>
         </if>
         <set field="treeFound" from="!!found?.units"/>

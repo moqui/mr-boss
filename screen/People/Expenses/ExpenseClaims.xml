@@ -64,10 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.ExpenseServices.find#Claims" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{mine:(showing === 'mine'), toDecide:(showing === 'decide'), stage:(stage || null),
                     pageIndex:(pageIndex || 0)}"/>
-        <script>ec.message.clearErrors()</script>
         <service-call name="mantle.humanres.ExpenseServices.get#ClaimOptions" out-map="options" transaction="force-new" ignore-error="true"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             claims = Array.from(found?.claims || [])
             claimsCount = found?.claimsCount || 0
             claimsPageIndex = found?.claimsPageIndex || 0

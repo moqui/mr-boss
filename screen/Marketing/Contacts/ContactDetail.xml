@@ -70,7 +70,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="marketingContact" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'contact', recordId:partyId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="contactFound" from="!!marketingContact?.recordId"/>
         <set field="canAddToList" from="contactFound &amp;&amp; !!marketing.capabilities.audienceEdit"/>
         <set field="recordPartyId" from="partyId"/>

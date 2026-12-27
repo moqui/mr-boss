@@ -37,11 +37,9 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="marketing.capabilities.registrationRead">
             <service-call name="mantle.work.EventRegistrationServices.get#Registration" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{registrationId:registrationId}"/>
-            <script>ec.message.clearErrors()</script>
             <!-- P18: its attendance (Attendance: when, how, by whom and why it was checked in) -->
             <service-call name="mantle.work.EventRegistrationServices.get#Attendance" out-map="attended" transaction="force-new" ignore-error="true"
                     in-map="{registrationId:registrationId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!found?.registration"/>
         <script><![CDATA[

@@ -108,7 +108,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.PayrollSetupServices.find#Components" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{payrollComponentId:(payrollComponentId || '_NA_'), payrollComponentTermId:(payrollComponentTermId || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="component" from="found?.component || null"/>
         <set field="recordFound" from="!!component"/>
         <set field="openTerm" from="component ? Array.from(found.terms || []).find(row => row.payrollComponentTermId === component.openTermId) || null : null"/>

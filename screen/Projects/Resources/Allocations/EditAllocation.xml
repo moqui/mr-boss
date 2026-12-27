@@ -48,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.projects.ResourceServices.get#AllocationEdit" out-map="editOut"
                 in-map="{workEffortAllocationId:(workEffortAllocationId || null), workEffortId:(workEffortId || null), partyId:(partyId || null)}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             edit = editOut.edit || null
             found = !!edit
             if (!edit) return

@@ -74,7 +74,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="showing" from="['upcoming', 'mine', 'training', 'past', 'all'].includes(show) ? show : 'upcoming'"/>
         <service-call name="mantle.humanres.DevelopmentServices.find#Training" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{show:showing, trainingClassId:(trainingClassId || null), pageIndex:(pageIndex || 0)}"/>
-        <script>ec.message.clearErrors()</script>
         <script><![CDATA[
             sessions = Array.from(found?.sessions || [])
             sessionsCount = found?.sessionsCount || 0

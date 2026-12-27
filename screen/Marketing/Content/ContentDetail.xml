@@ -31,7 +31,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.marketing.MarketingContentServices.get#CampaignContent" out-map="detail" transaction="force-new" ignore-error="true"
                 in-map="{campaignContentId:campaignContentId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!detail?.content"/>
         <set field="content" from="detail?.content || {}"/>
         <set field="distribution" from="detail?.distribution || []"/>

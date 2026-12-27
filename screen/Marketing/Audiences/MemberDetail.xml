@@ -30,7 +30,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.marketing.AudienceServices.get#Member" out-map="detail" transaction="force-new" ignore-error="true"
                 in-map="{contactListId:contactListId, partyId:partyId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!detail?.member"/>
         <set field="member" from="detail?.member || {}"/>
         <set field="list" from="detail?.list || {}"/>

@@ -58,7 +58,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="definitionId">
             <service-call name="org.moqui.report.ReportServices.get#Definition" in-map="{definitionId:definitionId}"
                     out-map="panelFound" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="panelDefinition" from="panelFound?.definition?.type === 'panel' ? panelFound.definition : null"/>
         </if>
         <if condition="panelDefinition">
@@ -68,7 +67,6 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="metricOptions" from="metricChoices.metrics || []"/>
             <service-call name="ironstone.insights.RegistryServices.get#Metric" in-map="{definitionId:definitionId}"
                     out-map="panelMeaning" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="panelMeasure" from="panelMeaning?.available ? panelMeaning.metric : null"/>
             <set field="panelTarget" from="panelMeaning?.panel?.target || {}"/>
             <set field="measureValues" from="{definitionId:definitionId, expectedVersion:expectedVersion, metricId:panelMeasure?.metricId}"/>

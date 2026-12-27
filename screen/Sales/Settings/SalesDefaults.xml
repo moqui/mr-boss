@@ -82,7 +82,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.order.SalesApprovalServices.get#SalesPolicy" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="policyFound" from="!!found?.organizationPartyId"/>
         <set field="policy" from="found?.policy || null"/>

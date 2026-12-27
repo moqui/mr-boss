@@ -49,7 +49,6 @@ along with this software (see the LICENSE.md file). If not, see
                     answerRefusal:true}"/>
         <!-- a refusal is the service's answer (impl-admin F129: ignore-error clears the message) -->
         <set field="drillError" from="drillOut?.refusal || null"/>
-        <script>ec.message.clearErrors()</script>
         <set field="drill" from="(drillOut?.drill &amp;&amp; !drillOut.refusalCode ? drillOut.drill : null) || {available:false, reason:(drillError || 'This value is not available'),
                 selected:[], selectedText:'', dimensions:[], breakdown:[], panelBuckets:[], rows:[], columns:[], carry:{definitionId:definitionId}}"/>
         <set field="meaning" from="drill.meaning"/>

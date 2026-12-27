@@ -54,14 +54,12 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.order.SalesApprovalServices.find#SalesApprovalPolicies" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y' ? 'Y' : null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="rulesFound" from="!!found?.organizationPartyId"/>
         <set field="ruleList" from="found?.ruleList || []"/>
         <if condition="orderId">
             <service-call name="mantle.order.SalesApprovalServices.preview#Quote" out-map="previewOut" transaction="force-new"
                     ignore-error="true" in-map="{orderId:orderId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="preview" from="previewOut?.approval || null"/>
         <set field="previewRows" from="preview?.requirements || []"/>

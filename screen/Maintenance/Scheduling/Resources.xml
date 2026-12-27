@@ -34,7 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
                 transaction="force-new" ignore-error="true"
                 in-map="{resourceType:resourceType || null, text:text || null, facilityId:facilityId || null, managed:managed || null,
                     pageIndex:pageIndex || 0}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="resourcesAvailable" from="resourceList != null"/>
         <set field="resourceList" from="resourceList || []"/>
     </actions>

@@ -109,7 +109,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.purchasing.SourcingServices.get#SupplierQuote" out-map="detail"
                 in-map="{appRoot:appRoot, orderId:orderId}" transaction="force-new" ignore-error="true"/>
         <set field="quote" from="detail?.quote || null"/>
-        <script>ec.message.clearErrors()</script>
         <set field="found" from="!!quote"/>
         <if condition="found">
             <set field="answerValue" from="{orderId:orderId, lastUpdatedStamp:quote.lastUpdatedStamp, otherPartyOrderId:quote.reference, validFromDate:quote.validFromDate,
@@ -122,7 +121,6 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- P12: what an award placed of the quote -->
             <service-call name="ironstone.purchasing.AwardServices.get#QuoteAwards" out-map="awards"
                     in-map="{appRoot:appRoot, orderId:orderId}" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="awards" from="awards?.awardState ? awards : {awardState:'open', awardText:'', awardRows:[]}"/>
             <set field="freightValue" from="{orderId:orderId, amount:(quote.lineRows.find((row) =&gt; !row.productId
                     &amp;&amp; row.itemDescription === 'Freight estimate')?.unitAmount ?? null)}"/>

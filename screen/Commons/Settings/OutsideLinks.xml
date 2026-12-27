@@ -36,7 +36,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.party.ExternalAccessServices.find#AccessCapabilities" out-map="linksOut" in-map="{all:showAll}"
                 transaction="force-new" ignore-error="true"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             const L = (text) => ec.l10n.localize(text)
             // what each kind of link opens and allows, in the user's words (mantle ExternalAccess.js records)
             const kinds = {Invoice: 'Invoice', Order: 'Purchase order', Quote: 'Quote', RequestCategory: 'Case form', Request: 'Case',

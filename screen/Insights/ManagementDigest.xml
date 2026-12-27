@@ -51,7 +51,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.insights.DeliveryServices.get#Digest" in-map="{definitionId:definitionId}" out-map="found"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="unavailable" from="!found?.digests"/>
         <set field="digestList" from="found?.digests || []"/>
         <set field="digest" from="found?.digest || null"/>

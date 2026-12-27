@@ -85,7 +85,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.product.StoreChannelServices.get#StoreFeed" in-map="{productStoreFeedId:productStoreFeedId}" out-map="found"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="feed" from="found?.feed || null"/>
         <set field="builds" from="(found?.builds || []).map(row => Object.assign({}, row, {
                 activeText: feed &amp;&amp; feed.activeBuild &amp;&amp; feed.activeBuild.feedBuildId === row.feedBuildId ? 'Serving' : '',
@@ -95,7 +94,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="feed &amp;&amp; shownBuildId">
             <service-call name="mantle.product.StoreChannelServices.get#FeedBuild" in-map="{feedBuildId:shownBuildId}" out-map="shown"
                     transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="shownBuild" from="shown?.build || null"/>
         <set field="sampleRows" from="shown?.sample || []"/>

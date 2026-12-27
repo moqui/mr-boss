@@ -34,7 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{term:(term || null), organizationPartyId:(organizationPartyId || null), managerPartyId:(managerPartyId || null),
                     includeEnded:(includeEnded === 'Y'), asOfDate:(asOfDate || null), pageIndex:(pageIndex || 0),
                     pageSize:(pageSize || null), pageNoLimit:(pageNoLimit || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="directoryFound" from="!!found?.employees"/>
         <set field="hrColumns" from="!!found?.hrColumns"/>
         <set field="employees" from="found?.employees || []"/>

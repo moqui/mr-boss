@@ -76,12 +76,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="commerce.capabilities"/>
         <service-call name="mantle.public.ThemeServices.get#ThemeComposition" out-map="composition" transaction="force-new"
                 ignore-error="true" in-map="{themeId:themeId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!composition?.theme"/>
         <if condition="recordFound">
             <service-call name="mantle.public.ThemeServices.get#ThemeBindings" out-map="bindings" transaction="force-new"
                     ignore-error="true" in-map="{themeId:themeId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="templates" from="composition.templates || []"/>
             <set field="template" from="template || (templates.find((t) =&gt; t.name === 'home') || templates[0] || {}).name"/>
             <set field="chosen" from="templates.find((t) =&gt; t.name === template) || {sections: [], requiredComponents: {}}"/>

@@ -21,7 +21,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.commerce.ReportingServices.get#ReportCatalogue" out-map="catalogue"
                 in-map="{appRoot:appRoot}" transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="reportRows" from="catalogue?.reports || []"/>
         <!-- the shipped Store operations dashboard (Big-Reviews1 6.9, D-2), only its panels whose datasets the viewer reads, so a
             reader without them sees no panel rather than "Not available": its orders panel reads mantle-sales-orders, an Insights

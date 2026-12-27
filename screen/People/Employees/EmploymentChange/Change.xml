@@ -62,7 +62,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.PeopleServices.preview#EmploymentChange" out-map="employment" transaction="force-new"
                 ignore-error="true" in-map="{partyRelationshipId:(partyRelationshipId || '_NA_'), changeKind:(changeKind || null)}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             const now = employment?.current || {}
             // the terms now, then what the draft says
             change = Object.assign({

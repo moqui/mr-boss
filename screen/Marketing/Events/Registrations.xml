@@ -53,7 +53,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.work.EventRegistrationServices.find#FailedRefunds" out-map="refunds" transaction="force-new"
                         ignore-error="true" in-map="{workEffortId:(workEffortId || null), eventRegistrationOfferId:(eventRegistrationOfferId || null)}"/>
             </if>
-            <script>ec.message.clearErrors()</script>
             <if condition="calledOffFound?.workEffortId">
                 <service-call name="mantle.record.BackgroundRunServices.get#LatestRun" out-map="context"
                         in-map="{runKind:'EventCancellation', recordKey:calledOffFound.workEffortId}"/>

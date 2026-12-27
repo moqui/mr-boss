@@ -69,12 +69,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="productStoreId" from="productStoreId || commerce.storeOptions?.[0]?.value || null"/>
         <service-call name="ironstone.commerce.ContextServices.check#Record" out-map="storeRecord" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'store', recordId:(productStoreId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="storeFound" from="!!storeRecord?.recordId"/>
         <if condition="storeFound">
             <service-call name="mantle.product.StoreMerchandisingServices.get#StoreCategories" out-map="categories" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId, productCategoryId:(productCategoryId || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="roles" from="categories?.roles || []"/>
         <set field="tree" from="categories?.tree || []"/>

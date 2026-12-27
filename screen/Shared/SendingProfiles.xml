@@ -68,7 +68,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.party.MessageServices.find#SendingProfiles" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{organizationPartyId:organizationPartyId, pageIndex:pageIndex}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="readable" from="found?.profileList != null"/>
         <set field="profileList" from="found?.profileList || []"/>
         <set field="profileListCount" from="found?.profileListCount"/>
@@ -80,7 +79,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="sendingProfileId">
             <service-call name="mantle.party.MessageServices.get#SendingProfile" out-map="chosen" transaction="force-new" ignore-error="true"
                     in-map="{sendingProfileId:sendingProfileId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="profile" from="chosen?.profile || null"/>
         <set field="organizationOptions" from="Array.from(marketing?.organizationOptions || [])"/>

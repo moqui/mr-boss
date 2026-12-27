@@ -35,7 +35,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{text:text, organizationPartyId:organizationPartyId, statusId:statusId, pageIndex:pageIndex, pageSize:pageSize}"/>
         <service-call name="mantle.work.MaintenanceServices.find#UnmanagedMaintenance" out-map="queue" transaction="force-new"
                 ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="requestList" from="found?.requestList || []"/>
         <set field="requestListCount" from="found?.requestListCount"/>
         <set field="requestListPageIndex" from="found?.requestListPageIndex"/>

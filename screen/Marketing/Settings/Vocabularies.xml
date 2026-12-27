@@ -39,7 +39,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.marketing.CampaignServices.find#Vocabulary" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:organizationPartyId, includeEnded:includeEnded}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="vocabularyList" from="found?.vocabularyList || []"/>
         <set field="newValues" from="{organizationPartyId:organizationPartyId, vocabularyKindEnumId:'MvkUtmSource'}"/>

@@ -113,7 +113,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="asked.length &amp;&amp; orderId">
             <service-call name="mantle.order.ReturnPolicyServices.evaluate#ReturnPolicy" out-map="preview" transaction="force-new"
                     ignore-error="true" in-map="{orderId:orderId, lineList:asked}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="previewRows" from="preview?.lineRows || []"/>
         <set field="requestValues" from="{customerPartyId:source.customerPartyId, orderId:orderId, requestId:requestId || '',

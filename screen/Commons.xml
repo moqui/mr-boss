@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="id">
                 <service-call name="ironstone.commons.PaletteServices.get#RecordLink" out-map="recordLink" ignore-error="true"
                         in-map="{docType:(docType || null), recordEntityName:(recordEntityName || null), id:id}"/>
-                <script>ec.message.clearErrors(); recordUrl = recordLink?.url || null</script>
+                <script>recordUrl = recordLink?.url || null</script>
             </if>
         </actions>
         <default-response url="${recordUrl || '/qapps/Commons/Notifications'}" url-type="plain"/>

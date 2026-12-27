@@ -83,7 +83,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.caseEdit">
             <service-call name="ironstone.customerservice.CaseServices.get#CaseDetail" out-map="sourceOut" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, requestId:requestId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="sourceCase" from="sourceOut?.detail?.theCase || null"/>
         <set field="splitError" from="null"/>

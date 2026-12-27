@@ -81,7 +81,6 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="detail"
                     transaction="force-new"
                     ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="operatorMode" from="appRoot === 'Manufacturing' &amp;&amp; !!operatorMode"/>
         <set field="nextStep" from="detail?.operator?.next || null"/>

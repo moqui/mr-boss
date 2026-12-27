@@ -120,7 +120,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="survey">
             <service-call name="${survey.services.list}" out-map="found"
                     transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, purposeEnumIds:survey.purposes}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="formOwnerId" from="formId ? ec.entity.find('moqui.screen.form.DbForm').condition('formId', formId).disableAuthz()
                 .one()?.ownerPartyId : null"/>
@@ -128,7 +127,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="ownForm">
             <service-call name="${survey.services.get}" out-map="formOut" transaction="force-new"
                     ignore-error="true" in-map="{formId:formId, includeDrafts:true}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="form" from="formOut?.form || null"/>
         <set field="editing" from="!!form"/>

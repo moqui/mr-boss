@@ -30,7 +30,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.request.SlaServices.get#CaseSlaHistory" out-map="history" transaction="force-new"
                     ignore-error="true" in-map="{requestId:requestId}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <set field="found" from="!!history?.events"/>
         <set field="clocks" from="history?.clocks || []"/>
         <set field="slaEvents" from="history?.events || []"/>

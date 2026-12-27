@@ -29,7 +29,6 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{workEffortId:workEffortId}"/>
             <service-call name="mantle.work.ProcessServices.get#ProcessExecution" out-map="printExecution" transaction="force-new"
                     ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="printOrder" from="printWork?.workOrder || null"/>
         <set field="printSteps" from="(printExecution?.stepList || []).filter(row =&gt; !row.removed).map(row =&gt; Object.assign({}, row,

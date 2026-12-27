@@ -46,7 +46,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.party.MessageServices.find#Templates" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{text:text, organizationPartyId:organizationPartyId, purposeEnumId:purposeEnumId, localeId:localeId,
                     state:(state || 'active'), pageIndex:pageIndex}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="readable" from="found?.templateList != null"/>
         <set field="templateList" from="found?.templateList || []"/>
         <set field="templateListCount" from="found?.templateListCount"/>

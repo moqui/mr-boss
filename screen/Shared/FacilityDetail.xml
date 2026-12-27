@@ -93,7 +93,6 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="detail"
                     transaction="force-new"
                     ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- the tabs of the app's context, in menu order: a Moqui Java menu lists every subscreen, so the tab bar draws this
             list; each tab screen's condition admits the same tabs by appRoot -->

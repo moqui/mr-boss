@@ -43,10 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="apps.system">
             <service-call name="org.moqui.monitor.MonitorServices.get#SourceStatus" out-map="status" transaction="force-new"
                     ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <service-call name="org.moqui.monitor.MonitorServices.list#Incidents" out-map="incidentsFound" transaction="force-new"
                     ignore-error="true" in-map="{statusId:'open'}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="sources" from="status?.sources || null"/>
         <set field="incidents" from="incidentsFound?.incidents ? Array.from(incidentsFound.incidents).slice(0, 10) : null"/>

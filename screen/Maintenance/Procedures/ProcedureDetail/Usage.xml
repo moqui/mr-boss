@@ -26,7 +26,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound &amp;&amp; maintenance.capabilities.processView">
             <service-call name="mantle.work.ProcessServices.find#ProcessExecutions" out-map="usage" transaction="force-new"
                     ignore-error="true" in-map="{workEffortId:workEffortId, pageIndex:pageIndex}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="executionList" from="usage?.executionList || []"/>
         </if>
     </actions>

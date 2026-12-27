@@ -29,7 +29,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="laterDay" from="new Date(Date.parse(firstDay + 'T12:00:00Z') + 14 * 86400000).toISOString().substring(0, 10)"/>
         <service-call name="mantle.humanres.RecruitingServices.find#Interviews" in-map="{start:firstDay, end:lastDay}" out-map="agenda"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="agendaRows" from="Array.from(agenda?.eventList || []).sort((a, b) =&gt; String(a.start).localeCompare(String(b.start)))
                 .map((event) =&gt; ({when: String(event.start) + '–' + String(event.end).substring(11, 16), title: event.title,
                     employmentApplicationId: event.employmentApplicationId}))"/>

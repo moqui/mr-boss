@@ -332,7 +332,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.account.InvoiceServices.get#InvoiceDueSchedule" out-map="dueSchedule"
                         in-map="{invoiceId:receivable.invoiceId, organizationPartyId:organizationPartyId}" transaction="force-new"
                         ignore-error="true"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="scheduleRows" from="Array.from(dueSchedule?.scheduleRows || []).map((row) =&gt; Object.assign({}, row,
                         {currencyUomId:receivable.currencyUomId, discountText:row.discountAmount ? (row.discountOpen ? 'Open' : 'Lapsed') : ''}))"/>
                 <set field="showSchedule" from="scheduleRows.length &gt; 1 || scheduleRows.some((row) =&gt; row.discountAmount)"/>

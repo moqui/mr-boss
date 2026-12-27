@@ -31,7 +31,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.marketing.TrackingServices.get#TrackingLink" out-map="detail" transaction="force-new" ignore-error="true"
                 in-map="{trackingCodeId:trackingCodeId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!detail?.trackingLink"/>
         <set field="link" from="detail?.trackingLink || {}"/>
         <set field="observations" from="detail?.observations || null"/>

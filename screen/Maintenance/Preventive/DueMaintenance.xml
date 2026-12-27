@@ -48,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.work.MaintenancePlanServices.find#MaintenanceDue" out-map="found" transaction="force-new"
                 ignore-error="true" in-map="{organizationPartyId:organizationPartyId, assetId:assetId, facilityId:facilityId,
                     state:(stateFilter === 'all' ? null : stateFilter), thruDate:thruDate, pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="dueList" from="(found?.dueList || []).map(row =&gt; Object.assign(row, {
                 nextText: row.nextDueText || '', plannedText: row.due?.moved ? row.due.plannedDateText : '',
                 readingText: row.lastReadingText ? row.lastReadingText + (row.dataAgeText ? ' (' + row.dataAgeText + ' ago)' : '') : '',

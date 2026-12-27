@@ -33,13 +33,11 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="workOrderDetail == null &amp;&amp; recordFound">
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceWorkOrder" out-map="workOrderDetail"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="workOrder" from="workOrderDetail?.workOrder || null"/>
         <if condition="workOrder">
             <service-call name="mantle.work.MaintenanceServices.get#MaintenancePurchases" out-map="purchases"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="purchases" from="purchases || {}"/>
         <set field="requestList" from="purchases.requestList || []"/>

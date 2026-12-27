@@ -29,7 +29,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="planDetail == null &amp;&amp; recordFound">
             <service-call name="mantle.work.MaintenancePlanServices.get#MaintenanceSchedule" out-map="planDetail"
                     transaction="force-new" ignore-error="true" in-map="{maintenanceScheduleId:maintenanceScheduleId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="found" from="planDetail?.schedule ? planDetail : null"/>
         <set field="due" from="found?.due || {}"/>

@@ -100,7 +100,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.ReviewServices.get#Review" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{performanceReviewId:performanceReviewId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="review" from="found?.review || null"/>
         <set field="recordFound" from="!!review"/>
         <script><![CDATA[

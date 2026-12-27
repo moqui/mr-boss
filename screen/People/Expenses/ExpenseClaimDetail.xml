@@ -135,12 +135,10 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.ExpenseServices.get#Claim" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{invoiceId:(invoiceId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="claim" from="found?.claim || null"/>
         <set field="recordFound" from="!!claim"/>
         <service-call name="mantle.humanres.ExpenseServices.get#ClaimOptions" out-map="options" transaction="force-new" ignore-error="true"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             // a receipt's proposal Read receipt kept for this claim, read once
             let proposal = null
             try {

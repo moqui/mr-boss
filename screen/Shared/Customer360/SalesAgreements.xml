@@ -26,7 +26,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="customerFound">
             <service-call name="mantle.party.SalesAgreementServices.find#SalesAgreements" out-map="accountAgreements" transaction="force-new"
                     ignore-error="true" in-map="{customerPartyId:customerPartyId, state:'all', pageSize:50}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="agreementRows" from="(accountAgreements?.agreementList || []).filter(row =&gt; !row.isTemplate)"/>
         <set field="agreementDetailPath" from="sharedLinks['Agreements/AgreementDetail'] || null"/>

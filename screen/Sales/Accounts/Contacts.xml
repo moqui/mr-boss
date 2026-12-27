@@ -35,7 +35,6 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{text:text, accountPartyId:accountPartyId, organizationPartyId:organizationPartyId,
                         pageIndex:pageIndex, pageNoLimit:ec.context.pageNoLimit}"/>
             <!-- an account the user may not see is a filter that matches nothing, not a failed page -->
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="contactList" from="contactList || []"/>
         <set field="filtered" from="!!(text || accountPartyId || organizationPartyId)"/>

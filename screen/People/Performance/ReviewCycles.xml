@@ -73,7 +73,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="showing" from="['open', 'closed', 'all'].includes(show) ? show : 'open'"/>
         <service-call name="mantle.humanres.ReviewServices.find#Cycles" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{show:showing, pageIndex:(pageIndex || 0)}"/>
-        <script>ec.message.clearErrors()</script>
         <script><![CDATA[
             cycles = Array.from(found?.cycles || [])
             cyclesCount = found?.cyclesCount || 0
@@ -104,7 +103,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="previewing">
             <service-call name="mantle.humanres.ReviewServices.start#Cycle" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{reviewCycleId:previewing.reviewCycleId, preview:true}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="participants" from="Array.from(preview?.participants || []).filter(row => !row.alreadyReviewed)"/>
         </if>
     </actions>

@@ -184,7 +184,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.RecruitingServices.get#Application" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{employmentApplicationId:(employmentApplicationId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="app" from="found?.application || null"/>
         <set field="recordFound" from="!!app"/>
         <script><![CDATA[
@@ -233,7 +232,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recruiter">
             <service-call name="mantle.humanres.RecruitingServices.find#Offers" out-map="offersFound" transaction="force-new" ignore-error="true"
                     in-map="{employmentApplicationId:app.employmentApplicationId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="offerRows" from="Array.from(offersFound?.offers || [])"/>
     </actions>

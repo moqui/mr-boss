@@ -69,7 +69,6 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <actions>
         <service-call name="mantle.humanres.PeopleReportServices.get#Options" out-map="options" transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="reportList" from="Array.from(options?.reports || [])"/>
         <set field="chosen" from="reportList.find(row =&gt; row.reportId === reportId) || reportList[0] || null"/>
         <set field="answer" from="null"/>

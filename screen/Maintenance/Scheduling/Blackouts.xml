@@ -40,7 +40,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{unavailabilityKindEnumId:'RukPlanned', assetId:assetId || null, facilityId:facilityId || null,
                     unavailabilityReasonEnumId:unavailabilityReasonEnumId || null,
                     fromDate:(show === 'all' ? null : ec.user.nowTimestamp), pageIndex:pageIndex || 0}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="blocksAvailable" from="outageList != null"/>
         <set field="blockList" from="outageList || []"/>
         <script>for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow', 'PageRangeHigh'])

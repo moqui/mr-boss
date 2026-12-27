@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; recorded?.voiceContentId">
                 <service-call name="mantle.work.ProcessServices.transcribe#CheckVoiceNote" out-map="transcribed" transaction="force-new"
                         ignore-error="true" in-map="{workEffortCheckId:recorded.workEffortCheckId}"/>
-                <script>ec.message.clearErrors(); if (!transcribed?.transcribed) ec.message.addMessage(transcribed?.reasonCode === 'TRANSCRIPTION_OFF'
+                <script>if (!transcribed?.transcribed) ec.message.addMessage(transcribed?.reasonCode === 'TRANSCRIPTION_OFF'
                         ? 'The voice note is kept; this organization does not transcribe voice notes' : 'The voice note is kept; it was not transcribed', 'info')</script>
             </if>
         </actions>

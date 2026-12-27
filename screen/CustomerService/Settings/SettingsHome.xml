@@ -28,7 +28,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.customerservice.ConfigurationServices.get#ServiceSettings" out-map="settingsOut"
                 transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="cfg" from="settingsOut?.settings || null"/>
         <set field="cfgOrganizations" from="cfg?.organizations || []"/>
         <set field="cfgOrganizationPartyId" from="cfg?.organizationPartyId"/>

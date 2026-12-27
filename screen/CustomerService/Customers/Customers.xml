@@ -24,7 +24,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.customerservice.CustomerServices.find#Customers" out-map="found" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, term:term}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="customers" from="found?.customers || []"/>
         <set field="emptyText" from="found?.message || 'Enter a name, email, phone or id.'"/>
         <set field="findValues" from="{term:term || ''}"/>
