@@ -352,7 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <hidden/>
                                         </default-field>
                                     </field>
-                                    <field name="methodCode">
+                                    <field name="methodCode" from="''"><!-- not the row's own code, which is taken -->
                                         <default-field title="New method code">
                                             <text-line size="20"/>
                                         </default-field>
