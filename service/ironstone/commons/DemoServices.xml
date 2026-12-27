@@ -51,16 +51,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (!signedIn && zone !== previousZone) ec.user.setTimeZone(zone)
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
-                const toMillis = (value) => {
-                    if (value == null || value === '') return null
-                    if (typeof value === 'number') return value
-                    if (value instanceof Date) return value.getTime()
-                    const text = String(value)
-                    return /^-?\d+$/.test(text) ? Number(text) : Date.parse(text)
-                }
+                const {toMillis, dayKey: dayText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
                 const nowMillis = toMillis(ec.user.nowTimestamp)
-                const dayText = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd')
                 const at = (text, time) => toMillis(ec.l10n.parseTimestamp(text + ' ' + time + ':00.000', pattern))
                 const todayText = dayText(nowMillis)
                 const todayStart = at(todayText, '00:00')
@@ -181,15 +174,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
             const ts = (text) => ec.l10n.parseTimestamp(text + ':00.000', pattern)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                if (value instanceof Date) return value.getTime()
-                const text = String(value)
-                return /^-?\d+$/.test(text) ? Number(text) : Date.parse(text)
-            }
+            const {toMillis, dayKey: dayText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const nowMillis = toMillis(ec.user.nowTimestamp)
-            const dayText = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd')
             // a day from today at a time: a day is 23 to 25 hours, so 30 hours after a day's start is in the next one
             const inDays = (days, time) => {
                 let text = dayText(nowMillis)
@@ -356,15 +342,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const john = 'EX_JOHN_DOE'
                 const joe = 'ORG_ZIZI_JD'
                 const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
-                const toMillis = (value) => {
-                    if (value == null || value === '') return null
-                    if (typeof value === 'number') return value
-                    if (value instanceof Date) return value.getTime()
-                    const text = String(value)
-                    return /^-?\d+$/.test(text) ? Number(text) : Date.parse(text)
-                }
+                const {toMillis, dayKey: dayText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const nowMillis = toMillis(ec.user.nowTimestamp)
-                const dayText = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd')
                 const at = (text, time) => ec.l10n.parseTimestamp(text + ' ' + time + ':00.000', pattern)
                 // a day from today at a time: a day is 23 to 25 hours, so 30 hours after a day's start is in the next one and 12
                 // hours before it in the one before

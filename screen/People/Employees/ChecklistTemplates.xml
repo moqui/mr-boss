@@ -68,7 +68,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.hrView">
             <service-call name="mantle.humanres.PeopleServices.find#Checklists" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:(organizationPartyId || null), includeEnded:(includeEnded === 'Y')}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             checklistsFound = !!found?.checklists

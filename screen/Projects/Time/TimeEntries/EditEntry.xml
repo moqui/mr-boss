@@ -96,7 +96,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.projects.TimeServices.get#TimeEntryEdit" out-map="editOut"
                 in-map="{timeEntryId:(timeEntryId || null), workEffortId:(ofWorkItem ? workEffortId : (itemId || null)), partyId:(partyId || null)}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             edit = editOut.edit || null
             found = !!edit
             if (!edit) return

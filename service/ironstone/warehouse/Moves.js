@@ -16,7 +16,7 @@ const moveTypes = {StockMove: "Move", ContainerMove: "Container move", StockAtta
 const stockTypes = ["AstTpInventory", "AstTpSupplies"]
 const statusColors = {AstAvailable: "positive", AstOnHold: "warning", AstQuarantine: "negative", AstMorgue: "grey-8"}
 const number = value => (value == null || value === "" ? null : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
+const {unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)

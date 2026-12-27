@@ -54,8 +54,8 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="sca14" title="Summary">
         <element id="ebq1c" kind="form" label="Product">
-            <shows>name, description, type and class, unit, how its stock is tracked, tax and shipping settings and
-                its dates</shows>
+            <shows>name, description, type and class, unit, how its stock is tracked and stored, tax and shipping
+                settings and its dates</shows>
             <link type="designs" ref="mr-mantle:story/ManageProducts#allpi" pin="861febef"/>
             <link type="designs" ref="story/WorkOnRecord#ax7ii" pin="097ff34f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Summary.xml#Product"/>

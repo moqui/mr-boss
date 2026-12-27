@@ -95,11 +95,8 @@ along with this software (see the LICENSE.md file). If not, see
                     seenSinceDays:(seenSinceDays || null), pageIndex:(pageIndex || 0), pageSize:50}"/>
         <!-- ignore-error clears a refusal's message -->
         <set field="available" from="!!found?.deviceList"/>
-        <script>ec.message.clearErrors()</script>
         <service-call name="org.moqui.admin.DeviceServices.find#RouteGroups" out-map="groupsFound" transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <service-call name="mantle.party.IdentityServices.find#DisplayAccounts" out-map="displaysFound" transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <script><![CDATA[
             const when = value => value ? ec.l10n.format(Number(value), 'yyyy-MM-dd HH:mm') : ''
             const stateColors = {active: 'positive', pending: 'warning', codeExpired: 'grey-7', stopped: 'negative', revoked: 'grey-7'}

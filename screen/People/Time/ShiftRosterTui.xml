@@ -86,7 +86,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.ScheduleServices.get#Roster" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{organizationPartyId:(organizationPartyId || null), fromDay:(fromDay || null), days:(Number(days) || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="roster" from="found?.roster || null"/>
         <set field="canRoster" from="!!roster?.canRoster"/>
         <set field="laneOptions" from="(roster?.lanes || []).filter((lane) =&gt; lane.canRoster).map((lane) =&gt; ({key: lane.partyRelationshipId,

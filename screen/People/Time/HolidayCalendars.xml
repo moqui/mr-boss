@@ -54,7 +54,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="yearText" from="/^\d{4}$/.test(String(year || '')) ? String(year) : ec.l10n.format(ec.user.nowTimestamp, 'yyyy')"/>
         <service-call name="mantle.humanres.ScheduleServices.get#Holidays" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{holidayCategoryId:(holidayCategoryId || null), fromDate:(yearText + '-01-01'), thruDate:(yearText + '-12-31')}"/>
-        <script>ec.message.clearErrors()</script>
         <script><![CDATA[
             calendarsFound = !!found?.calendars
             calendars = Array.from(found?.calendars || [])

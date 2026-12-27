@@ -37,9 +37,8 @@ const statusColors = {
 }
 const candidateLimit = 2000
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
+const {unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
-const like = term => "%" + String(term).replace(/[\\%_]/g, character => "\\" + character) + "%"
 // today at a facility and the Timestamp it starts at, in the facility's zone (null facilityId: the instance's default)
 const todayText = facilityId => warehouse.facilityToday(facilityId)
 const startOfToday = facilityId => warehouse.facilityDayStart(todayText(facilityId), facilityId)
@@ -111,8 +110,8 @@ function picklists(p) {
         if (assigned) query = query.condition("workEffortId", "in", assigned.length ? assigned : ["_none_"])
         if (p.text && String(p.text).trim())
             query = query.condition(cf().makeCondition([
-                cf().makeCondition("workEffortId", "like", like(String(p.text).trim())).ignoreCase(),
-                cf().makeCondition("workEffortName", "like", like(String(p.text).trim())).ignoreCase()
+                cf().makeCondition("workEffortId", "contains", String(p.text).trim()).ignoreCase(),
+                cf().makeCondition("workEffortName", "contains", String(p.text).trim()).ignoreCase()
             ], "or"))
         return query
     }
@@ -447,7 +446,7 @@ function shipmentQuery(userScope, p) {
     if (p.carrierPartyId) query = query.condition("carrierPartyId", p.carrierPartyId)
     if (p.overdue === "Y")
         query = query.condition("statusId", "in", openShipment).condition("estimatedShipDate", "less", startOfToday(p.facilityId))
-    if (p.text && String(p.text).trim()) query = query.condition(cf().makeCondition("shipmentId", "like", like(String(p.text).trim())).ignoreCase())
+    if (p.text && String(p.text).trim()) query = query.condition(cf().makeCondition("shipmentId", "contains", String(p.text).trim()).ignoreCase())
     return query
 }
 function shipmentList(p) {

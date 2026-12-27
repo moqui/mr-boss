@@ -36,7 +36,6 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{organizationPartyId:(organizationPartyId || null), departmentPartyId:(departmentPartyId || null), partyId:(partyId || null),
                     leaveTypeEnumId:(leaveTypeEnumId || null), asOfDate:(asOfDate || null), partyRelationshipId:(partyRelationshipId || null),
                     pageIndex:(partyRelationshipId ? 0 : (pageIndex || 0)), pageSize:(pageSize || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="balancesFound" from="!!found?.balances"/>
         <set field="balances" from="found?.balances || []"/>
         <set field="balancesCount" from="found?.balancesCount || 0"/>
@@ -49,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.LeaveServices.find#Ledger" out-map="ledger" transaction="force-new" ignore-error="true"
                     in-map="{partyRelationshipId:partyRelationshipId, leaveTypeEnumId:(leaveTypeEnumId || null), asOfDate:(asOfDate || null),
                         pageIndex:(pageIndex || 0), pageSize:(pageSize || null), pageNoLimit:(pageNoLimit || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             ledgerShown = !!ledger?.partyRelationshipId

@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a time booked for oneself, or an own booking cancelled</interaction>
             <response>the same rules hold as for everyone</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j" pin="dbd8ecd5"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#resourceOptions:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#bookSlot:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#cancelBooking:post"/>
         </element>

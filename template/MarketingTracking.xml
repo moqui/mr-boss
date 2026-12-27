@@ -50,7 +50,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.TrackingServices.get#TrackingLink" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{trackingCodeId:(trackingCodeId || '')}"/>
             <script><![CDATA[
-                ec.message.clearErrors()
                 if (!found?.qrSvg) ec.web.sendError(404, 'Not available', null)
                 else ec.web.sendTextResponse(found.qrSvg, 'image/svg+xml',
                     ec.web.parameters.download === 'Y' ? 'qr-' + found.trackingLink.trackingCodeId + '.svg' : null)
@@ -69,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="marketingCampaignId">
                         <conditional-field condition="linkValues.campaignFixed"><hidden/></conditional-field>
                         <default-field title="Campaign">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'campaigns', selected:marketingCampaignId}"/>
                             </drop-down>

@@ -54,14 +54,12 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.order.SalesApprovalServices.find#SalesApprovalPolicies" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y' ? 'Y' : null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="rulesFound" from="!!found?.organizationPartyId"/>
         <set field="ruleList" from="found?.ruleList || []"/>
         <if condition="orderId">
             <service-call name="mantle.order.SalesApprovalServices.preview#Quote" out-map="previewOut" transaction="force-new"
                     ignore-error="true" in-map="{orderId:orderId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="preview" from="previewOut?.approval || null"/>
         <set field="previewRows" from="preview?.requirements || []"/>
@@ -91,10 +89,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="NewRule" transition="storeRule" map="newRule">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="purposeEnumId">
-                            <default-field title="Purpose"><drop-down allow-empty="false"><list-options list="purposeOptions" key="${key}" text="${text}"/></drop-down></default-field>
+                            <default-field title="Purpose"><drop-down><list-options list="purposeOptions" key="${key}" text="${text}"/></drop-down></default-field>
                         </field>
                         <field name="ruleTypeEnumId">
-                            <default-field title="Needs approval when"><drop-down allow-empty="false"><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field>
+                            <default-field title="Needs approval when"><drop-down><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field>
                         </field>
                         <field name="discountPercent"><default-field title="Discount %" tooltip="For a discount rule"><text-line size="6"/></default-field></field>
                         <field name="thresholdAmount"><default-field title="Amount" tooltip="For an amount rule"><text-line size="10"/></default-field></field>
@@ -137,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="RulesFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'organizations', selected:findValues.organizationPartyId}"/>
                     </drop-down>
@@ -214,7 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="currencyUomId">
                                         <conditional-field title="Currency" condition="ruleTypeEnumId === 'SarAmount'">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'currencies', selected:currencyUomId}"/>
                                             </drop-down>
                                         </conditional-field>

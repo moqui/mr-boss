@@ -49,11 +49,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="people.capabilities"/>
         <service-call name="mantle.humanres.PayrollSetupServices.find#PayGrades" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{term:(term || null), asOfDate:(asOfDate || null), pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="payGradeId &amp;&amp; found?.amountsShown">
             <service-call name="mantle.humanres.PayrollSetupServices.find#PayGrades" out-map="opened" transaction="force-new"
                     ignore-error="true" in-map="{payGradeId:payGradeId, asOfDate:(asOfDate || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             gradesFound = !!found?.payGrades

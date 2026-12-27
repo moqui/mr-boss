@@ -567,7 +567,10 @@ along with this software (see the LICENSE.md file). If not, see
                     for (const id of itemIds) if (!seen.has(id)) sharedItems.delete(id)
                 }
                 const items = Array.from(ec.entity.find('mantle.account.invoice.InvoiceItem').condition('invoiceId', invoiceId).orderBy('invoiceItemSeqId').list())
-                const totalOf = (item) => toDecimal(item.quantity ?? 1).multiply(toDecimal(item.amount ?? 0)).setScale(2, 'HALF_UP')
+                // each line's total as the invoice's total adds it
+                const invoiceRounding = ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceRounding.js')
+                const lineDigits = invoiceRounding.lineDigits(invoiceId, inv.currencyUomId, items)
+                const totalOf = (item) => invoiceRounding.lineTotal(item, lineDigits)
                 const status = inv.statusId
                 const isClient = access.kind === 'client'
                 const isDraft = status === 'InvoiceInProcess'
@@ -948,6 +951,14 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!(id in positions)) positions[id] = ec.entity.find('mantle.humanres.position.EmplPositionClass').condition('emplPositionClassId', id).useCache(true).one()?.title || id
                 return positions[id]
             }
+            // the amount as Edit starts with it, since its save stores what the field has: the currency's digits, and more where the rate has them
+            const digitsOf = ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceRounding.js').digitsOf
+            const editValue = (value, currencyUomId) => {
+                const amount = toDecimal(value)
+                let digits = digitsOf(currencyUomId)
+                while (digits < amount.scale() && !amount.setScale(digits, 'HALF_UP').eq(amount)) digits++
+                return String(amount.setScale(digits, 'HALF_UP'))
+            }
             const millis = (value) => value == null ? null : Number(String(value))
             for (const rate of rows) {
                 const from = millis(rate.fromDate), thru = millis(rate.thruDate)
@@ -977,7 +988,7 @@ along with this software (see the LICENSE.md file). If not, see
                     positionText: positionOf(rate.emplPositionClassId), fromText: from == null ? '' : ec.l10n.format(new Date(from), 'MMM d, yyyy'),
                     thruText: thru == null ? '' : ec.l10n.format(new Date(thru), 'MMM d, yyyy'),
                     fromValue: from == null ? '' : ec.l10n.format(new Date(from), 'yyyy-MM-dd'), thruValue: thru == null ? '' : ec.l10n.format(new Date(thru), 'yyyy-MM-dd'),
-                    rateAmount: hidden ? null : rate.rateAmount, amountValue: hidden || rate.rateAmount == null ? '' : String(toDecimal(rate.rateAmount).setScale(2, 'HALF_UP')),
+                    rateAmount: hidden ? null : rate.rateAmount, amountValue: hidden || rate.rateAmount == null ? '' : editValue(rate.rateAmount, uom),
                     amountText: hidden ? L('Set by payroll') : ec.l10n.formatCurrency(toDecimal(rate.rateAmount ?? 0), uom) + (rate.timePeriodUomId === 'OTH_ea' ? ' / ' + L('piece') : ' / h'), currencyUomId: uom,
                     stateText: ended ? L('Ended') : coming ? L('From') + ' ' + ec.l10n.format(new Date(from), 'MMM d') : L('Current'), ended: ended, coming: coming,
                     // a no-charge rate on no project and no person is the seed that bills no-charge time at nothing: kept as it is
@@ -1024,7 +1035,8 @@ along with this software (see the LICENSE.md file). If not, see
             const rateAccess = ec.service.sync().name('mantle.work.ProjectBillingServices.check#RateAccess').call() || {}
             if (ec.message.hasError()) return
             const text = String(rateAmount ?? '').trim().replace(/,/g, '')
-            if (!/^\d+(\.\d{1,4})?$/.test(text)) { ec.message.addError(L('The rate is an amount, 0 or more')); return }
+            // six decimals, as the field has, so that the amount Edit starts with is taken back
+            if (!/^\d+(\.\d{1,6})?$/.test(text)) { ec.message.addError(L('The rate is an amount, 0 or more')); return }
             const day = (value, label) => {
                 if (value == null || String(value).trim() === '') return null
                 const parsed = ec.l10n.parseTimestamp(String(value).trim().substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')
@@ -1439,7 +1451,8 @@ along with this software (see the LICENSE.md file). If not, see
                         const key = item.orderId + ':' + item.orderItemSeqId
                         if (linked.has(key)) continue
                         const label = item.orderId + ' ' + item.orderItemSeqId + ' · ' + (item.itemDescription || header?.orderName || '') + ' · '
-                            + ec.l10n.formatCurrency(toDecimal(item.quantity ?? 1).multiply(toDecimal(item.unitAmount ?? 0)).setScale(2, 'HALF_UP'), header?.currencyUomId || 'USD')
+                            + ec.l10n.formatCurrency(ec.service.sync().name('mantle.order.OrderServices.get#OrderItemTotal')
+                                    .parameters({orderItem: item, currencyUomId: header?.currencyUomId || 'USD'}).call().itemTotal, header?.currencyUomId || 'USD')
                         if (words && !label.toLowerCase().includes(words) && !String(header?.orderName || '').toLowerCase().includes(words)) continue
                         optionList.push({value: key, label: label})
                         if (optionList.length >= 20) return
@@ -1689,7 +1702,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const links = Array.from(ec.entity.find('mantle.order.OrderItemWorkEffort').condition('orderId', orderId).list())
                 let total = toDecimal(0)
                 const lineRows = items.map((item) => {
-                    const lineTotal = toDecimal(item.quantity ?? 1).multiply(toDecimal(item.unitAmount ?? 0)).setScale(2, 'HALF_UP')
+                    const lineTotal = ec.service.sync().name('mantle.order.OrderServices.get#OrderItemTotal')
+                            .parameters({orderItem: item, currencyUomId: uom}).call().itemTotal
                     total = total.add(lineTotal)
                     const lineShares = shares.filter((share) => share.orderItemSeqId === item.orderItemSeqId)
                     const projectLinks = links.filter((link) => link.orderItemSeqId === item.orderItemSeqId && access.projectIds.includes(link.workEffortId))

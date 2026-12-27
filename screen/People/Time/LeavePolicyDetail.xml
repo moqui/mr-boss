@@ -113,7 +113,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.LeaveServices.get#Policy" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{leavePolicyId:(leavePolicyId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="policy" from="found?.policy || null"/>
         <set field="recordFound" from="!!policy"/>
         <script><![CDATA[

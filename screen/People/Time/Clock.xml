@@ -23,7 +23,6 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="clock" location="component://mr-boss/template/PeopleClock.xml"/>
     <actions>
         <service-call name="mantle.humanres.AttendanceServices.get#MyClock" out-map="myClock" transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="clocking" from="!!myClock?.clocking"/>
         <set field="leaveUrl" from="sharedLinks?.['Time/LeaveRequests'] || null"/>
     </actions>

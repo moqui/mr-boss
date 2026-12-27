@@ -222,6 +222,21 @@ along with this software (see the LICENSE.md file). If not, see
                                     <display text="${requireInventory === 'N' ? 'No' : requireInventory === 'Y' ? 'Yes' : ''}"/>
                                 </default-field>
                             </field>
+                            <field name="storageTypeEnumId">
+                                <conditional-field condition="canEdit" title="Storage type" tooltip="It is put away only in locations of this storage type; empty for any other">
+                                    <drop-down allow-empty="true">
+                                        <entity-options key="${enumId}" text="${description}">
+                                            <entity-find entity-name="moqui.basic.Enumeration">
+                                                <econdition field-name="enumTypeId" value="StorageType"/>
+                                                <order-by field-name="sequenceNum,description"/>
+                                            </entity-find>
+                                        </entity-options>
+                                    </drop-down>
+                                </conditional-field>
+                                <default-field title="Storage type">
+                                    <display-entity entity-name="moqui.basic.Enumeration"/>
+                                </default-field>
+                            </field>
                             <field name="chargeShipping">
                                 <conditional-field condition="canEdit" title="Shipping charged">
                                     <drop-down allow-empty="true">
@@ -303,6 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field-row>
                                 <field-row>
                                     <field-ref name="returnable"/>
+                                    <field-ref name="storageTypeEnumId"/>
                                 </field-row>
                                 <field-ref name="submitButton"/>
                             </field-layout>

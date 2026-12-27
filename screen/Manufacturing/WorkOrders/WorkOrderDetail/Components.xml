@@ -118,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
                                 <field name="productId">
                                     <default-field title="Component">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'materialProducts'}"/>
                                         </drop-down>
@@ -267,7 +267,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="substituteAction"><default-field><hidden/></default-field></field>
                                             <field name="substituteProductId">
                                                 <default-field title="Substitute">
-                                                    <drop-down allow-empty="false">
+                                                    <drop-down>
                                                         <list-options list="substituteOptions" key="${value}" text="${label}"/>
                                                     </drop-down>
                                                 </default-field>

@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="IdentifierPolicyFind" transition=".">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="ownerOptions" key="${value}" text="${label}" />
                     </drop-down>
                 </default-field>
@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="enabled">
                         <default-field title="Allow new assignments">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <option key="Y" text="Yes" />
                                 <option key="N" text="No" />
                             </drop-down>
@@ -141,7 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="format">
                         <default-field title="Format">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <option key="Code128" text="Code128" />
                                 <option key="GTIN" text="GTIN" />
                                 <option key="EAN-13" text="EAN-13" />
@@ -156,7 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="uniquenessScope">
                         <default-field title="Uniqueness">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <option key="global" text="Global" />
                                 <option key="organization" text="Organization" />
                             </drop-down>
@@ -164,7 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="generationRule">
                         <default-field title="Generation">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <option key="manual" text="Manual" />
                                 <option key="internal" text="Prefix + product ID" />
                             </drop-down>
@@ -250,7 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="testIdentifierType">
                 <default-field title="Identifier type">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="identifierTypes" key="${value}" text="${label}" />
                     </drop-down>
                 </default-field>
@@ -262,7 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="generate">
                 <default-field title="Generate internal preview">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <option key="false" text="No" />
                         <option key="true" text="Yes" />
                     </drop-down>

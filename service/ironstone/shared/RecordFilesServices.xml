@@ -319,15 +319,7 @@ along with this software (see the LICENSE.md file). If not, see
                     .parameters({recordEntityName: name, recordId: recordId, contentType: rule}).call()?.mayChange
                 const mayUpdate = content.catalogCanChange !== false && mayChangeRecord(content, entityName)
                 const L = (text) => ec.l10n.localize(text)
-                const toMillis = (value) => {
-                    if (value == null || value === '') return null
-                    if (typeof value === 'number') return value
-                    if (value instanceof Date) return value.getTime()
-                    const text = String(value)
-                    if (/^-?\d+$/.test(text)) return Number(text)
-                    const parsed = Date.parse(text)
-                    return Number.isNaN(parsed) ? null : parsed
-                }
+                const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const nowMillis = toMillis(ec.user.nowTimestamp)
                 const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
                 const today = fmt(nowMillis, 'yyyy-MM-dd')

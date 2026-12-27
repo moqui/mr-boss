@@ -262,7 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="partForm"><default-field><hidden/></default-field></field>
                                             <field name="vendorPartyId">
                                                 <default-field title="Supplier" tooltip="Only before anything is received or billed">
-                                                    <drop-down allow-empty="false">
+                                                    <drop-down>
                                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                                 parameter-map="{choice:'suppliers', selected:vendorPartyId}"/>
                                                     </drop-down>
@@ -270,7 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="facilityId">
                                                 <default-field title="Receive at">
-                                                    <drop-down allow-empty="false">
+                                                    <drop-down>
                                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                                 parameter-map="{choice:'planFacilities', selected:facilityId}"/>
                                                     </drop-down>

@@ -74,7 +74,6 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- MeasureMeaning: the panels that name a registered measure, read only when the dashboard has any -->
         <service-call name="ironstone.insights.RegistryServices.find#PanelMeasures" in-map="{definitionId:definitionId}"
                 out-map="meaning" transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="measures" from="meaning?.measures || []"/>
     </actions>
     <widgets>

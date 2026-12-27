@@ -145,12 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                                 <container style="col-12 col-md m-record-title">
                                     <container style="row items-center no-wrap">
-                                        <render-mode>
-                                            <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${
-                                                WebUtilities.encodeHtml(recordId)}</q-chip>]]></text>
-                                            <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                                text: recordId})}]]></text>
-                                        </render-mode>
+                                        <status-chip text="${recordId}" look="filled" style="q-mr-sm text-mono"/>
                                         <label text="${documentName}" type="h5"/>
                                     </container>
                                     <label text="${record.counterpartyName || ''}${record.documentDateText ? ' · '
@@ -337,7 +332,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="mantle.account.InvoiceServices.get#InvoiceDueSchedule" out-map="dueSchedule"
                         in-map="{invoiceId:receivable.invoiceId, organizationPartyId:organizationPartyId}" transaction="force-new"
                         ignore-error="true"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="scheduleRows" from="Array.from(dueSchedule?.scheduleRows || []).map((row) =&gt; Object.assign({}, row,
                         {currencyUomId:receivable.currencyUomId, discountText:row.discountAmount ? (row.discountOpen ? 'Open' : 'Lapsed') : ''}))"/>
                 <set field="showSchedule" from="scheduleRows.length &gt; 1 || scheduleRows.some((row) =&gt; row.discountAmount)"/>

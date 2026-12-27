@@ -30,13 +30,24 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="resourceType" default-value="all"/>
             <parameter name="text"/>
             <parameter name="minCapacity" type="Integer"/>
+            <parameter name="resourceId"><description>Only this one, for its page</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="resourceList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             const L = (value) => ec.l10n.localize(value)
             const cf = ec.entity.conditionFactory
             resourceList = []
-            const term = String(text || '').trim().toLowerCase()
+            // narrowed in the finds, before their limit: each word of the text is in the name or in the name of the site
+            const narrowed = (find, idField, nameField, siteField) => {
+                if (resourceId) find = find.condition(idField, resourceId)
+                for (const word of String(text || '').trim().split(/\s+/).filter((part) => part)) {
+                    const siteIds = Array.from(ec.entity.find('mantle.facility.Facility').condition(cf.makeCondition('facilityName', 'contains', word).ignoreCase())
+                            .selectField('facilityId').list()).map((row) => row.facilityId)
+                    find = find.condition(cf.makeCondition([cf.makeCondition(nameField, 'contains', word).ignoreCase(),
+                        cf.makeCondition(siteField, 'in', siteIds)], 'or'))
+                }
+                return find
+            }
             const partyId = ec.user.userAccount?.partyId || null
             const names = new Map()
             const nameOf = (id) => {
@@ -70,11 +81,11 @@ along with this software (see the LICENSE.md file). If not, see
                 return !zone || zones.wallIn(nowMs, zone) === userNow ? {} : {localZone: zone, localZoneText: L('Local time') + ': ' + zones.zoneLabel(zone)}
             }
             if (resourceType !== 'equipment') {
-                for (const room of ec.entity.find('mantle.facility.Facility').condition('facilityTypeEnumId', 'FcTpRoom').condition('bookable', 'Y')
-                        .condition('closedDate', 'is-null', null).orderBy('facilityName').limit(200).list()) {
+                let rooms = narrowed(ec.entity.find('mantle.facility.Facility').condition('facilityTypeEnumId', 'FcTpRoom').condition('bookable', 'Y')
+                        .condition('closedDate', 'is-null', null), 'facilityId', 'facilityName', 'parentFacilityId')
+                if (minCapacity > 0) rooms = rooms.condition('capacity', 'greater-equals', minCapacity)
+                for (const room of rooms.orderBy('facilityName').limit(200).list()) {
                     const site = siteOf(room.parentFacilityId)
-                    if (term && !(String(room.facilityName || '') + ' ' + (site || '')).toLowerCase().includes(term)) continue
-                    if (minCapacity > 0 && !(room.capacity != null && toNumber(room.capacity) >= minCapacity)) continue
                     const approvers = Array.from(new Set(Array.from(ec.entity.find('mantle.facility.FacilityParty').condition('facilityId', room.facilityId)
                             .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).disableAuthz().list()).map((row) => row.partyId)))
                     resourceList.push(Object.assign({resourceType: 'room', resourceId: room.facilityId, key: 'room|' + room.facilityId,
@@ -88,12 +99,12 @@ along with this software (see the LICENSE.md file). If not, see
             if (resourceType !== 'room') {
                 // the equipment of the user's organizations or of none (book#ResourceSlot's rule, SEC-BAP-104)
                 const owners = ['_NA_'].concat(Array.from(ec.service.sync().name('mantle.party.PartyServices.get#PartyOrganizationInfo').call()?.userOrgIds || []))
-                for (const asset of ec.entity.find('mantle.product.asset.Asset').condition('assetTypeEnumId', 'AstTpEquipment').condition('bookable', 'Y')
+                const equipment = narrowed(ec.entity.find('mantle.product.asset.Asset').condition('assetTypeEnumId', 'AstTpEquipment').condition('bookable', 'Y')
                         .condition(cf.makeCondition('classEnumId', 'not-in', ['AsClsMfgEquip'], true))
-                        .condition(cf.makeCondition([cf.makeCondition('ownerPartyId', 'in', owners), cf.makeCondition('ownerPartyId', 'is-null', null)], 'or'))
-                        .orderBy('assetName').limit(200).list()) {
+                        .condition(cf.makeCondition([cf.makeCondition('ownerPartyId', 'in', owners), cf.makeCondition('ownerPartyId', 'is-null', null)], 'or')),
+                        'assetId', 'assetName', 'facilityId')
+                for (const asset of equipment.orderBy('assetName').limit(200).list()) {
                     const site = siteOf(asset.facilityId)
-                    if (term && !(String(asset.assetName || '') + ' ' + (site || '')).toLowerCase().includes(term)) continue
                     const approvers = Array.from(new Set(Array.from(ec.entity.find('mantle.product.asset.AssetPartyAssignment').condition('assetId', asset.assetId)
                             .condition('roleTypeId', 'BookingApprover').condition(cf.makeConditionDate('fromDate', 'thruDate', null)).disableAuthz().list()).map((row) => row.partyId)))
                     const classLabel = asset.classEnumId ? ec.entity.find('moqui.basic.Enumeration').condition('enumId', asset.classEnumId).useCache(true).one()?.description : null
@@ -362,8 +373,8 @@ along with this software (see the LICENSE.md file). If not, see
             const row = isRoom ? ec.entity.find('mantle.facility.Facility').condition('facilityId', resourceId).one()
                     : ec.entity.find('mantle.product.asset.Asset').condition('assetId', resourceId).one()
             if (row == null) return
-            const all = ec.service.sync().name('ironstone.commons.ScheduleServices.get#Resources').parameters({resourceType: isRoom ? 'room' : 'equipment'}).call()?.resourceList || []
-            resource = Array.from(all).find((item) => item.resourceId === resourceId) || null
+            const all = ec.service.sync().name('ironstone.commons.ScheduleServices.get#Resources').parameters({resourceType: isRoom ? 'room' : 'equipment', resourceId}).call()?.resourceList || []
+            resource = all[0] || null
             if (!resource) return
             found = true
             const add = (label, value) => { if (value != null && String(value) !== '') facts.push({label: L(label), value: String(value)}) }

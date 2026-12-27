@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
                                         <field name="requestItemSeqIdList">
                                             <default-field title="Lines to quote">
-                                                <drop-down allow-multiple="true" allow-empty="false">
+                                                <drop-down allow-multiple="true">
                                                     <list-options list="quotableOptions" key="${value}" text="${label}"/>
                                                 </drop-down>
                                             </default-field>

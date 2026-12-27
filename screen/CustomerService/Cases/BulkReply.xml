@@ -46,7 +46,6 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{appRoot:appRoot, requestIds:requestIds, emailTextBlockId:emailTextBlockId,
                         operationKey:(operationKey || null)}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <set field="bulkCases" from="(bulk?.cases || []).map((row) =&gt; Object.assign({}, row, {
                 outcomeText: ({Ready: 'Ready to send', Refused: 'Not sent', Forbidden: 'Not available to you', Sent: 'Sent',
                     ReplyDeliveryPending: 'On its way', ReplyDeliveryFailed: 'Not delivered'})[row.outcome] || row.outcome,

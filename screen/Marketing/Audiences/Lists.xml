@@ -36,7 +36,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{text:text, organizationPartyId:organizationPartyId, contactListTypeEnumId:contactListTypeEnumId,
                         marketingCampaignId:marketingCampaignId, archived:(archived || 'N'), pageIndex:pageIndex, pageSize:pageSize,
                         pageNoLimit:ec.context.pageNoLimit}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="contactListList" from="found?.contactListList || []"/>
         <set field="contactListListCount" from="found?.contactListListCount"/>

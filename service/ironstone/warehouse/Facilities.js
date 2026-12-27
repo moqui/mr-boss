@@ -18,11 +18,8 @@ const scheduleDays = 14
 
 const factory = () => ec.entity.conditionFactory
 const {blank, statusText, enumText, quantityText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-// a LIKE pattern of the text matched literally, ignoring case
-const like = (field, text) =>
-    factory()
-        .makeCondition(field, "like", "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%")
-        .ignoreCase()
+// the text anywhere in the field, ignoring case
+const contains = (field, text) => factory().makeCondition(field, "contains", String(text)).ignoreCase()
 const anyOf = conditions => (conditions.length === 1 ? conditions[0] : factory().makeCondition(conditions, "or"))
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
 const now = () => ms(ec.user.nowTimestamp)
@@ -97,7 +94,7 @@ function facilities(p) {
     const build = () => {
         let query = find("mantle.facility.Facility").orderBy("facilityName").orderBy("facilityId")
         if (userScope.facilityOwnerIds) query = query.condition("ownerPartyId", "in", userScope.facilityOwnerIds)
-        if (!blank(p.text)) query = query.condition(anyOf([like("facilityId", p.text), like("facilityName", p.text)]))
+        if (!blank(p.text)) query = query.condition(anyOf([contains("facilityId", p.text), contains("facilityName", p.text)]))
         if (!blank(p.facilityTypeEnumId)) query = query.condition("facilityTypeEnumId", p.facilityTypeEnumId)
         if (!blank(p.parentFacilityId)) query = query.condition("parentFacilityId", p.parentFacilityId)
         return query
@@ -210,7 +207,7 @@ function facilityLocations(p) {
             .orderBy("levelId")
             .orderBy("positionId")
             .orderBy("locationSeqId")
-        if (!blank(p.text)) query = query.condition(anyOf([like("locationSeqId", p.text), like("description", p.text)]))
+        if (!blank(p.text)) query = query.condition(anyOf([contains("locationSeqId", p.text), contains("description", p.text)]))
         if (!blank(p.locationTypeEnumId)) query = query.condition("locationTypeEnumId", p.locationTypeEnumId)
         return query
     }
@@ -465,7 +462,9 @@ function facilityProducts(p) {
         ? null
         : Array.from(
               find("mantle.product.Product")
-                  .condition(anyOf([like("productId", p.text), like("pseudoId", p.text), like("productName", p.text)]))
+                  .condition(
+                      anyOf([contains("productId", p.text), contains("pseudoId", p.text), contains("productName", p.text)])
+                  )
                   .selectField("productId")
                   .limit(500)
                   .list()
@@ -737,7 +736,7 @@ function choices(p) {
             .condition("enumTypeId", enumTypeId)
             .orderBy("sequenceNum")
             .orderBy("description")
-        if (term) query = query.condition(anyOf([like("description", term), like("enumId", term)]))
+        if (term) query = query.condition(anyOf([contains("description", term), contains("enumId", term)]))
         return withSelected(
             Array.from(query.limit(choiceLimit).list()).map(row => option(row.enumId, row.description || row.enumId)),
             id => {
@@ -754,7 +753,7 @@ function choices(p) {
         storageTypes: () => enumOptions("StorageType"),
         assetStatuses: () => {
             let query = find("moqui.basic.StatusItem").condition("statusTypeId", "Asset").orderBy("sequenceNum")
-            if (term) query = query.condition(like("description", term))
+            if (term) query = query.condition(contains("description", term))
             return withSelected(
                 Array.from(query.limit(choiceLimit).list()).map(row => option(row.statusId, row.description)),
                 id => (one("moqui.basic.StatusItem", {statusId: id})?.statusTypeId === "Asset" ? statusText(id) : null)
@@ -781,7 +780,7 @@ function choices(p) {
             let query = find("mantle.facility.Facility").orderBy("facilityName").limit(choiceLimit)
             if (userScope.facilityOwnerIds) query = query.condition("ownerPartyId", "in", userScope.facilityOwnerIds)
             if (!blank(p.facilityId)) query = query.condition("facilityId", "not-equals", p.facilityId)
-            if (term) query = query.condition(anyOf([like("facilityId", term), like("facilityName", term)]))
+            if (term) query = query.condition(anyOf([contains("facilityId", term), contains("facilityName", term)]))
             return withSelected(
                 Array.from(query.list()).map(row => option(row.facilityId, facilityName(row))),
                 id => {
@@ -792,7 +791,7 @@ function choices(p) {
         },
         capacityUoms: () => {
             let query = find("moqui.basic.Uom").condition("uomTypeEnumId", "in", capacityUomTypes).orderBy("description")
-            if (term) query = query.condition(anyOf([like("description", term), like("abbreviation", term)]))
+            if (term) query = query.condition(anyOf([contains("description", term), contains("abbreviation", term)]))
             return withSelected(
                 Array.from(query.limit(choiceLimit).list()).map(row => option(row.uomId, row.description || row.uomId)),
                 id => {
@@ -805,7 +804,7 @@ function choices(p) {
         locations: () => {
             facilityOf(p)
             let query = openLocationsOf(p.facilityId).orderBy("sequenceNum").orderBy("locationSeqId").limit(choiceLimit)
-            if (term) query = query.condition(anyOf([like("locationSeqId", term), like("description", term)]))
+            if (term) query = query.condition(anyOf([contains("locationSeqId", term), contains("description", term)]))
             const label = row => row.locationSeqId + (row.description ? " · " + row.description : "")
             return withSelected(
                 Array.from(query.list()).map(row => option(row.locationSeqId, label(row))),
@@ -827,7 +826,10 @@ function choices(p) {
                         .script("component://mr-mantle/service/mantle/product/ProductReads.js")
                         .ofOwners(userScope.organizationPartyIds)
                 )
-            if (term) query = query.condition(anyOf([like("productId", term), like("pseudoId", term), like("productName", term)]))
+            if (term)
+                query = query.condition(
+                    anyOf([contains("productId", term), contains("pseudoId", term), contains("productName", term)])
+                )
             const label = row => (row.productName || row.productId) + (row.pseudoId ? " (" + row.pseudoId + ")" : "")
             return withSelected(
                 Array.from(query.list()).map(row => option(row.productId, label(row))),

@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="assetTypeEnumId">
                                     <default-field title="Type">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'equipmentTypes', selected:assetTypeEnumId}"/>
                                         </drop-down>
@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="ownerPartyId">
                                     <default-field title="Owner">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'organizations', selected:ownerPartyId}"/>
                                         </drop-down>

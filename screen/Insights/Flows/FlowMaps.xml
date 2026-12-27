@@ -64,7 +64,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="insights.capabilities.view">
             <service-call name="ironstone.insights.FlowMapServices.find#Maps" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:(organizationPartyId || null), kind:(kind || null), text:(text || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="mapRows" from="found?.maps || []"/>
         <set field="scopeOptions" from="found?.organizations || insights.organizations || []"/>

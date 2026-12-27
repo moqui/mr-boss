@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="orderId">
                             <default-field title="Purchase order">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             depends-optional="true"
                                             parameter-map="{choice:'returnOrders', selected:newReturn.orderId}">
@@ -136,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="returnReasonEnumId">
                             <default-field title="Reason">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" min-length="0"
                                             parameter-map="{choice:'returnReasons'}" server-search="false"/>
                                 </drop-down>
@@ -144,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="returnResponseEnumId">
                             <default-field title="Asked for">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" min-length="0"
                                             parameter-map="{choice:'returnResponses'}" server-search="false"/>
                                 </drop-down>

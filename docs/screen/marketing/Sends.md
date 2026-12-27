@@ -71,3 +71,11 @@ variant's counts.
 A topic list of phone numbers makes a text message send, offered when the organization has a ready text sending
 profile. Its one text is at most 1,600 characters; Summary and the approver see its encoding, segments and cost
 estimate. A reply of STOP withdraws the person's consent and suppresses the number.
+
+It goes to the phone that the person's place on the list names, else to the mobile phone, else to the primary one, and needs
+a consent for that phone or for none by name.
+
+The **Purpose** of a text sending profile (Settings, Sending profiles) says what its number sends. With **Promotional**, or
+none, it is for campaigns. A ready profile with **Transactional** sends no campaign: it turns on the text that tells a
+customer of a store that their order shipped, to each one who agreed to text messages, and the provider charges for each.
+Set its quiet hours and its limit an hour when you make it; choose Promotional to stop these texts.

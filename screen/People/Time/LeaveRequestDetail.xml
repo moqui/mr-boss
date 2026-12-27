@@ -44,7 +44,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.LeaveServices.get#Request" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{leaveRequestId:(leaveRequestId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="leave" from="found?.request || null"/>
         <set field="recordFound" from="!!leave"/>
         <script><![CDATA[

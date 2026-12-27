@@ -122,15 +122,12 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.PayrollSetupServices.find#Assignments" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{organizationPartyId:(organizationPartyId || null), readiness:(readiness || null), term:(term || null),
                     pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="partyRelationshipId &amp;&amp; found?.assignments">
             <service-call name="mantle.humanres.PayrollSetupServices.find#Assignments" out-map="opened" transaction="force-new" ignore-error="true"
                     in-map="{partyRelationshipId:partyRelationshipId}"/>
-            <script>ec.message.clearErrors()</script>
             <if condition="opened?.employment">
                 <service-call name="mantle.humanres.PayrollSetupServices.get#Compensation" out-map="compensation" transaction="force-new"
                         ignore-error="true" in-map="{partyId:opened.employment.partyId, partyRelationshipId:partyRelationshipId}"/>
-                <script>ec.message.clearErrors()</script>
             </if>
         </if>
         <script><![CDATA[

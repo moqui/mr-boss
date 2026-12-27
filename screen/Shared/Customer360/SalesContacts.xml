@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="accountPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="partyId">
                                     <default-field title="Person">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="1"
                                                     parameter-map="{choice:'people', selected:partyId}"/>
                                         </drop-down>

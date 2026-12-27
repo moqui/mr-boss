@@ -59,7 +59,7 @@ const fieldLabels = {
 }
 
 const number = value => (value == null ? null : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
+const {unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)
     if (!ids.length) return new Map()
@@ -68,11 +68,8 @@ function namesOf(entity, field, nameField, values) {
     )
 }
 const statusNames = values => namesOf("moqui.basic.StatusItem", "statusId", "description", values)
-// a LIKE pattern matching the text literally, ignoring case
-function like(field, text) {
-    const pattern = "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
-    return ec.entity.conditionFactory.makeCondition(field, "like", pattern).ignoreCase()
-}
+// the text anywhere in the field, ignoring case
+const contains = (field, text) => ec.entity.conditionFactory.makeCondition(field, "contains", String(text)).ignoreCase()
 function anyOf(conditions) {
     return conditions.length === 1 ? conditions[0] : ec.entity.conditionFactory.makeCondition(conditions, "or")
 }
@@ -144,10 +141,12 @@ const assetFilterFields = ["productId", "lotId", "statusId", "ownerPartyId", "as
 function assetQuery(entity, facilityIds, p, withText) {
     let query = scoped(find(entity), facilityIds)
     for (const field of assetFilterFields) if (p[field]) query = query.condition(field, p[field])
-    if (p.serialNumber) query = query.condition(like("serialNumber", p.serialNumber))
+    if (p.serialNumber) query = query.condition(contains("serialNumber", p.serialNumber))
     if (withText && p.text) {
         const text = String(p.text).trim()
-        query = query.condition(anyOf(["assetId", "serialNumber", "productName", "lotNumber"].map(field => like(field, text))))
+        query = query.condition(
+            anyOf(["assetId", "serialNumber", "productName", "lotNumber"].map(field => contains(field, text)))
+        )
     }
     // depleted inventory stays AstAvailable at zero: shown only when asked (a grouped find sums, and leaves out empty groups)
     if (!p.showEmpty && entity === "mantle.product.asset.AssetFindView") {
@@ -447,7 +446,7 @@ function lotQuery(facilityIds, p) {
                   )
                   .selectField(lotFields)
                   .distinct(true)
-    if (p.text) query = query.condition(anyOf([like("lotNumber", p.text), like("lotId", p.text)]))
+    if (p.text) query = query.condition(anyOf([contains("lotNumber", p.text), contains("lotId", p.text)]))
     // a lot list over several facilities counts the days at the chosen one, else the instance's default
     if (p.expiry === "expired") query = query.condition("expirationDate", "less", todayText(p.facilityId))
     else if (p.expiry === "near")
@@ -546,7 +545,8 @@ function containerQuery(facilityIds, p) {
     let query = scoped(find("mantle.product.asset.Container"), facilityIds)
     if (p.containerTypeEnumId) query = query.condition("containerTypeEnumId", p.containerTypeEnumId)
     if (p.locationSeqId) query = query.condition("locationSeqId", p.locationSeqId)
-    if (p.text) query = query.condition(anyOf(["containerId", "serialNumber", "description"].map(field => like(field, p.text))))
+    if (p.text)
+        query = query.condition(anyOf(["containerId", "serialNumber", "description"].map(field => contains(field, p.text))))
     return query
 }
 function containerRows(rows) {
@@ -782,7 +782,7 @@ function choices(p) {
                         ec.entity.conditionFactory.makeCondition("ownerPartyId", "is-null", null)
                     ])
                 )
-            if (term) query = query.condition(anyOf(["productId", "productName", "pseudoId"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["productId", "productName", "pseudoId"].map(field => contains(field, term))))
             const options = Array.from(query.list()).map(row =>
                 option(row.productId, (row.productName || row.productId) + " · " + row.productId)
             )
@@ -817,7 +817,7 @@ function choices(p) {
             let query = find("mantle.facility.FacilityLocation", {facilityId: p.facilityId})
                 .orderBy("locationSeqId")
                 .limit(choiceLimit)
-            if (term) query = query.condition(anyOf([like("locationSeqId", term), like("description", term)]))
+            if (term) query = query.condition(anyOf([contains("locationSeqId", term), contains("description", term)]))
             const label = row => [row.locationSeqId, row.description].filter(Boolean).join(" · ")
             const options = Array.from(query.list()).map(row => option(row.locationSeqId, label(row)))
             if (p.selected && !options.some(row => row.value === p.selected)) {
@@ -832,7 +832,7 @@ function choices(p) {
                 .condition("privateOwnerUserId", "is-null", null)
                 .orderBy("organizationName")
                 .limit(choiceLimit)
-            if (term) query = query.condition(anyOf([like("organizationName", term), like("partyId", term)]))
+            if (term) query = query.condition(anyOf([contains("organizationName", term), contains("partyId", term)]))
             const options = Array.from(query.list()).map(row => option(row.partyId, row.organizationName || row.partyId))
             if (p.selected && !options.some(row => row.value === p.selected)) {
                 const selected = one("mantle.party.PartyDetail", {partyId: p.selected})

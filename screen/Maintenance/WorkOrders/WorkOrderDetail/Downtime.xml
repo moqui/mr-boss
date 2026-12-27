@@ -33,14 +33,12 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="workOrderDetail == null &amp;&amp; recordFound">
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceWorkOrder" out-map="workOrderDetail"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="workOrder" from="workOrderDetail?.workOrder || null"/>
         <set field="outageList" from="null"/>
         <if condition="workOrder">
             <service-call name="mantle.work.ResourceBookingServices.find#ResourceUnavailability" out-map="context"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId, pageSize:50}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="outageList" from="outageList || []"/>
         <set field="canRestoreAny" from="!!canRestore"/>

@@ -37,7 +37,6 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <service-call name="ironstone.customerservice.SupportAppServices.get#SupportInvite" out-map="supportInvite"
                         transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, partyId:partyId}"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="inviteScope" from="{partyId:partyId, organizationPartyId:supportInvite?.organizationOptions?.[0]?.value,
                         emailAddress:supportInvite?.emailOptions?.[0]?.value}"/>
             </actions>

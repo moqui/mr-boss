@@ -152,7 +152,7 @@ function search(parameters) {
 function matching(query, fields, term) {
     if (!term) return query
     const conditions = ec.entity.conditionFactory
-    const any = fields.map(field => conditions.makeCondition(field, "like", "%" + term + "%").ignoreCase())
+    const any = fields.map(field => conditions.makeCondition(field, "contains", term).ignoreCase())
     return query.condition(conditions.makeCondition(any, "or"))
 }
 function accountLabel(row) {

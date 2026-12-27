@@ -58,7 +58,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{typeEnumId:'SotLead', text:text, organizationPartyId:organizationPartyId, ownerPartyId:ownerPartyId, mine:mine,
                         teamPartyId:teamPartyId, statusId:statusFilter, dataSourceId:dataSourceId, marketingCampaignId:marketingCampaignId,
                         orderByField:(orderByField || '-createdDate'), pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="leadList" from="found?.opportunityList || []"/>
         <set field="leadListCount" from="found?.opportunityListCount"/>
@@ -115,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="listFilters"><default-field><hidden/></default-field></field>
                                         <field name="ownerPartyId">
                                             <default-field title="Owner">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'owners', organizationPartyId:organizationPartyId}"/>
                                                 </drop-down>
@@ -135,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="listFilters"><default-field><hidden/></default-field></field>
                                         <field name="lostReasonEnumId">
                                             <default-field title="Reason">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'lostReasons'}"/>
                                                 </drop-down>
@@ -156,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="LeadAddToList" transition="addToList">
                                         <field name="addToListId">
                                             <default-field title="List">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="audienceListChoices" server-search="true" min-length="0"/>
                                                 </drop-down>
                                             </default-field>

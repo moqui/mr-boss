@@ -32,20 +32,17 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="appRoot === 'Maintenance' &amp;&amp; maintenanceEquipment == null">
             <service-call name="ironstone.maintenance.EquipmentServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="maintenanceEquipment" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="found" from="appRoot === 'Maintenance' ? maintenanceEquipment : null"/>
         <if condition="found?.asset &amp;&amp; maintenance.capabilities.workRead">
             <service-call name="ironstone.maintenance.WorkOrderServices.find#WorkOrderRows" out-map="workOrdersFound"
                     transaction="force-new" ignore-error="true" in-map="{assetId:assetId, statusId:'all', pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="equipmentWorkOrders" from="workOrdersFound?.workOrderList || []"/>
         <!-- P13: its preventive plans -->
         <if condition="found?.asset &amp;&amp; maintenance.capabilities.view">
             <service-call name="mantle.work.MaintenancePlanServices.find#MaintenanceSchedules" out-map="plansFound"
                     transaction="force-new" ignore-error="true" in-map="{assetId:assetId, pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="equipmentPlans" from="plansFound?.scheduleList || []"/>
         <set field="recordRows" from="found?.maintenanceRecords || []"/>
@@ -53,7 +50,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="found?.asset &amp;&amp; maintenance.capabilities.resourceRead">
             <service-call name="mantle.request.WorkRequirementServices.find#WorkRequirements" out-map="wrq"
                     transaction="force-new" ignore-error="true" in-map="{assetId:assetId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="wrq" from="wrq?.typeOptions ? wrq : null"/>
         <set field="wrqTitle" value="Requirements"/>

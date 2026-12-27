@@ -48,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="store"
                     transaction="force-new"
                     ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="storeFound" from="!!store?.recordId"/>
         </if>
         <set field="periodOptions" from="[{value: 'd', label: 'Today'}, {value: 'w', label: 'This week'}, {value: 'M', label: 'This month'},
@@ -59,7 +58,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="hasStores &amp;&amp; !(productStoreId &amp;&amp; !storeFound)">
             <service-call name="ironstone.commerce.ReportingServices.get#HomePeriod" out-map="strip" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, productStoreId:scope.productStoreId, interval:scope.interval}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="period" from="strip?.period || null"/>
         <set field="periodText" from="period ? period.periodText : ''"/>
@@ -70,7 +68,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="hasStores">
             <service-call name="mantle.order.StoreOperationsServices.get#StoreWorkSummary" out-map="work" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:scope.productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="workCounts" from="work?.counts || {}"/>
         <!-- unpaid is counted among the newest 500 submitted orders: with more, the count is at least that (N+) -->
@@ -82,7 +79,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="hasStores &amp;&amp; can.channelOperate">
             <service-call name="mantle.product.StoreChannelServices.get#ChannelHealth" out-map="health" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:scope.productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="integrationText" from="!can.channelOperate ? '—' : health?.totals ? String(health.totals.attention) : '—'"/>
         <set field="integrationLink" from="can.channelOperate &amp;&amp; can.reports ? sharedLinks['Reports/ChannelHealth'] + (scope.productStoreId ? '?productStoreId=' + encodeURIComponent(scope.productStoreId) : '') : ''"/>
@@ -91,7 +87,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="hasStores &amp;&amp; !(productStoreId &amp;&amp; !storeFound)">
             <service-call name="mantle.product.StoreMerchandisingServices.find#Reviews" out-map="pendingReviews" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:scope.productStoreId, statusId:'PrvwPending', pageIndex:0, pageSize:1}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="reviewsText" from="pendingReviews?.reviewsCount == null ? '—' : String(pendingReviews.reviewsCount)"/>
         <set field="ordersPath" from="sharedLinks['Orders/Orders']"/>
@@ -130,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="interval">
                         <default-field title="Period">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="periodOptions" key="${value}" text="${label}"/>
                             </drop-down>
                         </default-field>

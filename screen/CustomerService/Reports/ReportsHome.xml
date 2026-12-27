@@ -23,7 +23,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.customerservice.ReportingServices.get#ReportCatalogue" out-map="catalogue"
                 in-map="{appRoot:appRoot}" transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="reportRows" from="catalogue?.reports || []"/>
     </actions>
     <widgets>

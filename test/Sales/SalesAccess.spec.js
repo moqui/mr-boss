@@ -445,10 +445,38 @@ function panelRequest(path, parameters = {}) {
     ec.message.clearErrors()
     return {status: out.status, errors: Array.from(out.errorMessages || []).join("\n")}
 }
+// an order of Retail's in a currency with three digits, in a week of its own years back, once the summaries' index has it
+const dinarDay = "2003-05-14"
+function dinarOrder(orderId) {
+    system(() => {
+        const placedDate = ec.l10n.parseTimestamp(dinarDay + " 10:00", "yyyy-MM-dd HH:mm")
+        const part = {orderId, orderPartSeqId: "01"}
+        invoke("create#mantle.order.OrderHeader", {
+            ...{orderId, statusId: "OrderApproved", currencyUomId: "KWD", grandTotal: 1.125},
+            ...{entryDate: placedDate, placedDate}
+        })
+        invoke("create#mantle.order.OrderPart", {
+            ...part,
+            ...{statusId: "OrderApproved", vendorPartyId: ids.organizationId, customerPartyId: ids.accounts.wingtip}
+        })
+        invoke("create#mantle.order.OrderItem", {
+            ...part,
+            ...{orderItemSeqId: "01", itemTypeEnumId: "ItemProduct", productId: "DEMO_1_1", quantity: 1, unitAmount: 1.125}
+        })
+        const found = () =>
+            invoke("org.moqui.search.SearchServices.search#DataDocuments", {
+                ...{indexName: "mantle_sales", documentType: "MantleSalesOrderItem", queryString: "orderId:" + orderId}
+            }).documentListCount
+        const started = Date.now()
+        do invoke("org.moqui.EntityServices.process#DataFeedPending", {})
+        while (!(Number(String(found() || 0)) > 0) && Date.now() - started < 10000)
+    })
+}
 feature(
     "Home renders for a representative; SalesSummary for the reader, Reports refused a representative; panels of no other app's record",
     {
         when() {
+            dinarOrder("SAL_SPEC_KWD")
             const repHome = asUser(users.rep, () => page("Home", {organizationPartyId: ids.organizationId}))
             const otherHome = asUser(users.rep, () => page("Home", {organizationPartyId: ids.otherOrganizationId}, "html"))
             const panels = asUser(users.rep, () => ({
@@ -480,7 +508,7 @@ feature(
                 panels,
                 repProduct,
                 catalogProduct,
-                readerSummary: asUser(users.reader, () => page("Reports/SalesSummary", {}, "html")),
+                readerSummary: asUser(users.reader, () => page("Reports/SalesSummary", {currencyUomId: "KWD", thruDate: dinarDay}, "html")),
                 repReports: screenRefusal(users.rep, "Reports/SalesSummary")
             }
         },
@@ -500,6 +528,10 @@ feature(
             readerSummary.output.includes("Sales Orders by Placed Date")
             !readerSummary.output.includes("Total Cost")
             !readerSummary.output.includes("Cost %")
+            // the amounts of the tables and charts have the digits of their currency (Big-Reviews1 3.6)
+            readerSummary.output.includes(">1.125<")
+            readerSummary.output.search(/[[,]1\.125[\],]/) >= 0
+            !readerSummary.output.includes("1.13")
             // the framework's own Chart.js, no CDN script, and Chart.js 4 options (SEC-BAP-137)
             readerSummary.output.includes("/libs/chartjs/chart.umd.min.js")
             !readerSummary.output.includes("cdnjs.cloudflare.com")

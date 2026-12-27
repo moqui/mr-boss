@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="RepackSelect" transition="." map="selectParams">
                             <field name="facilityId">
                                 <default-field title="Facility">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'facilities', selected:repackFacilityId}"/>
                                     </drop-down>
@@ -241,7 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="targetProductId">
                                 <default-field title="Into">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="targetOptions" key="${value}" text="${label}"/>
                                     </drop-down>
                                 </default-field>
@@ -317,7 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="toLocationSeqId">
                                 <default-field title="Put the result at">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="facilityChoices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'locations', facilityId:repackFacilityId,
                                                     selected:sourceAsset.locationSeqId}"/>

@@ -43,7 +43,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StoreAdminServices.get#Store" out-map="generalOut" in-map="{productStoreId:productStoreId}"/>
             <service-call name="mantle.product.StoreAdminServices.check#StoreReadiness" out-map="readyOut" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="general" from="generalOut.store"/>
             <set field="canEdit" from="!!generalOut.canEdit"/>
             <!-- each finding's fix: the tab of its section; a checkout one (P6) CheckoutSettings, for a user who opens Settings -->

@@ -110,7 +110,7 @@ function serviceTeam(p) {
         find("mantle.party.PartyDetailAndRole", {roleTypeId: "OrgTeam", ownerPartyId: organizationPartyId}).list()
     )
     if (p.teamPartyId) teams = teams.filter(row => row.partyId === p.teamPartyId)
-    const openStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
+    const {openStatuses} = ec.resource.script("component://mr-mantle/service/mantle/request/CaseStatuses.js")
     const result = teams.map(team => {
         const members = rows("mantle.party.PartyRelationship", {
             toPartyId: team.partyId,

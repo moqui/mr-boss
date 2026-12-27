@@ -119,7 +119,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="ironstone.maintenance.MaterialServices.get#MaterialSource" out-map="material"
                         transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
             </if>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="manufacturingRoot" from="appRoot === 'Manufacturing'"/>
         <set field="maintenanceRoot" from="appRoot === 'Maintenance'"/>

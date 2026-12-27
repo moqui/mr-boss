@@ -39,11 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="segmentCheck" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, recordType:'segment', recordId:marketSegmentId}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="segmentCheck?.recordId">
             <service-call name="mantle.marketing.SegmentServices.get#Segment" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{marketSegmentId:marketSegmentId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.segment"/>
         <if condition="recordFound">

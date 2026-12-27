@@ -27,7 +27,6 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Sales' context for this root, or none for a user without Sales (the lists then say they do not read leads) -->
         <service-call name="ironstone.sales.ContextServices.get#SharedContext" in-map="{appRoot:'Marketing'}" out-map="salesFound"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="sales" from="salesFound?.sharedLinks ? salesFound : {capabilities: {}, sharedLinks: {}, organizationPartyIds: []}"/>
         <set field="sharedLinks" from="sales.sharedLinks"/>
     </always-actions>

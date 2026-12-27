@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 createdDate_pdate: createdDate_pdate || null, createdDate_from: createdDate_from || null, createdDate_thru: createdDate_thru || null,
                 asOfDate: asOfDate || null, groupBy}"/>
         <script><![CDATA[
-            const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+            const {toMillis: millis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const firstOf = from => from == null ? null : new Date(millis(from))
             const lastDayOf = thru => thru == null ? null : new Date(millis(thru) - 86400000)
             reportValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- hemp: mr-boss:outline/PipelineReports#ec5pf -->
         <form-single name="PipelineReportOptions" transition="." map="optionValues">
             <field name="organizationPartyId">
-                <default-field title="Organization"><drop-down allow-empty="false">
+                <default-field title="Organization"><drop-down>
                     <dynamic-options transition="choices" server-search="true" min-length="0"
                             parameter-map="{choice:'organizations', selected:organizationPartyId}"/></drop-down></default-field>
             </field>

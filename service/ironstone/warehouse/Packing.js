@@ -22,7 +22,7 @@ const shipped = ["ShipShipped", "ShipDelivered"]
 const notPacked = ["ShpTpPurchase", "ShpTpSalesReturn", "ShpTpDrop"]
 const listLimit = 50
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
+const {unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
 // today at a facility and the Timestamp it starts at, in the facility's zone (null facilityId: the instance's default)
 const todayText = facilityId => warehouse.facilityToday(facilityId)

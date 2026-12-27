@@ -26,7 +26,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.projects.TimeServices.get#ClientHours" in-map="{workEffortId:(projectTabId || '')}" out-map="hoursOut"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             clientHours = hoursOut.clientHours || {shared: false, weekRows: [], itemRows: []}
             weekRows = Array.from(clientHours.weekRows || [])
             itemRows = Array.from(clientHours.itemRows || [])

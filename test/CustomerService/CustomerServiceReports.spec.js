@@ -1,7 +1,7 @@
 // Customer Service reports (impl-customer-service P14, CS-REPORTING; Reporting.js): compliance counts a clock open past due
 // against the rate, shows a cancelled one apart and never a clock a merge ended; response times time a done clock in business
 // and elapsed time, and a small case by hand (a weekend and a pause on a spec calendar: median and p90); the export is the same
-// rows; return amounts only for a price or accounting reader; the catalogue offers CSAT results to service management only; the
+// rows; return amounts only for a price or accounting reader, each line rounded before it is added (Big-Reviews1 3.6); the catalogue offers CSAT results to service management only; the
 // shipped service dataset and its breach alert template load; Home's measures with a failing provider (CS-UI-008); and one
 // qvt render of each report screen and Customer360's Service tab. The access rules are CustomerServiceRecordAccess's; the
 // scenarios (a merge counted once, a manager of one team, open returns) CustomerServiceReportsWalk (acceptance).
@@ -205,6 +205,53 @@ feature("compliance, response times, the export, return amounts, the catalogue a
         agentReports.some(row => row.entryId == "CustomerService.ReturnAnalysis")
         definitions.every(definition => definition.readOnly == true && definition.component == "mr-boss")
         definitions[2].type == "alert"
+    }
+})
+
+feature("return amounts add the lines as they are rounded: two of 3 at 0.125 are 0.76 requested and credited", {
+    when() {
+        // a day of its own, years back
+        const day = "2003-04-07",
+            returnId = "BOSS_CS_SPEC_RPT_RET",
+            invoiceId = returnId
+        system(() => {
+            const make = (entity, values) => invoke("create#" + entity, values)
+            const entryDate = ec.l10n.parseTimestamp(day + " 12:00", "yyyy-MM-dd HH:mm")
+            make("mantle.order.return.ReturnHeader", {
+                returnId,
+                statusId: "ReturnReceived",
+                customerPartyId: ids.customerId,
+                vendorPartyId: ids.organizationId,
+                entryDate,
+                currencyUomId: "USD"
+            })
+            make("mantle.account.invoice.Invoice", {
+                invoiceId,
+                invoiceTypeEnumId: "InvoiceReturn",
+                statusId: "InvoiceInProcess",
+                fromPartyId: ids.customerId,
+                toPartyId: ids.organizationId,
+                invoiceDate: entryDate,
+                currencyUomId: "USD"
+            })
+            for (const seqId of ["01", "02"]) {
+                const line = {invoiceId, invoiceItemSeqId: seqId, quantity: 3, amount: 0.125}
+                make("mantle.order.return.ReturnItem", {
+                    ...{returnId, returnItemSeqId: seqId, statusId: "ReturnReceived", itemTypeEnumId: "ItemProduct"},
+                    ...{productId: ids.filterProductId, returnQuantity: 3, returnPrice: 0.125}
+                })
+                make("mantle.account.invoice.InvoiceItem", {...line, itemTypeEnumId: "ItemProduct"})
+                make("mantle.order.return.ReturnItemBilling", {...line, returnId, returnItemSeqId: seqId})
+            }
+        })
+        const asked = {appRoot: "CustomerService", fromDate: day, thruDate: "2003-04-08"}
+        return asUser(users.manager, () => invoke(R + "get#ReturnAnalysis", asked).answer)
+    },
+    then({amountRows}) {
+        const {requestedAmount, creditedAmount, openAmount} = amountRows.find(row => row.groupKey === "_ALL_")
+        requestedAmount == "0.76"
+        creditedAmount == "0.76"
+        openAmount == "0.76"
     }
 })
 

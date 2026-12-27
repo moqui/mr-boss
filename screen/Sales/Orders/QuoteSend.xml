@@ -47,7 +47,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.order.SalesQuoteIssueServices.get#QuoteIssues" in-map="{orderId:orderId}" out-map="issuesOut"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="canSend" from="!!issuesOut?.quoteFound &amp;&amp; !!issuesOut.canSend"/>
         <set field="preview" from="null"/>
         <if condition="canSend">

@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             A report with no start gets the as-of day thruDate alone: rangeOptions or asOfOptions, by the report's options. -->
         <script><![CDATA[
             reportRange = ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('reportDate', ec.l10n.localize('Dates'))
-            const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+            const {toMillis: millis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const lastInstant = reportRange.thru == null ? null : new Date(millis(reportRange.thru) - 1)
             const shared = {reportId: reportId || null, organizationPartyId: organizationPartyId || null, groupBy: groupBy || null}
             rangeOptions = Object.assign({}, shared, {fromDate: reportRange.from, thruDate: lastInstant})
@@ -69,7 +69,6 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <actions>
         <service-call name="mantle.humanres.PeopleReportServices.get#Options" out-map="options" transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="reportList" from="Array.from(options?.reports || [])"/>
         <set field="chosen" from="reportList.find(row =&gt; row.reportId === reportId) || reportList[0] || null"/>
         <set field="answer" from="null"/>

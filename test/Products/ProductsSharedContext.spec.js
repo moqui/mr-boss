@@ -21,10 +21,20 @@ function refused(name, p) {
         ec.message.clearErrors()
     }
 }
+// BOSS_PRD_OWN before its storage type is set
+let storedProduct = null
 spec({
     cleanup() {
         ec.message.clearErrors()
         ec.artifactExecution.enableAuthz()
+    },
+    cleanupSpec() {
+        ec.artifactExecution.disableAuthz()
+        try {
+            if (storedProduct) call("update#mantle.product.Product", storedProduct)
+        } finally {
+            ec.artifactExecution.enableAuthz()
+        }
     }
 })
 feature("shared catalog routing derives the Products context and grants", {
@@ -135,6 +145,25 @@ feature("connection visibility follows actual root authorizations rather than an
         !after.includes("Shipments")
     }
 })
+feature("a catalog editor sets a product's storage type on its Summary form, which puts it away only in locations of that type", {
+    when() {
+        const product = () => ec.entity.find("mantle.product.Product").condition("productId", "BOSS_PRD_OWN").disableAuthz().one()
+        storedProduct = {productId: "BOSS_PRD_OWN", storageTypeEnumId: product().storageTypeEnumId || null}
+        return as("catalog.admin", false, () => {
+            const post = values => ec.screen.makeTest().rootScreen("component://mr-boss/screen/Products.xml").renderMode("qvt")
+                .render("Products/Product360/save", {productId: "BOSS_PRD_OWN", expectedLastUpdatedStamp: product().lastUpdatedStamp, ...values}, "post")
+            const form = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Products.xml").renderMode("html")
+                .render("Products/Product360/Summary", {productId: "BOSS_PRD_OWN", lastStandalone: "true"}, null)
+            const saved = post({storageTypeEnumId: "StgCold"})
+            return {form: String(form.output), errors: saved.errorMessages.join(), stored: product().storageTypeEnumId}
+        })
+    },
+    then({form, errors, stored}) {
+        form.includes("storageTypeEnumId") && form.includes("Hazardous")
+        errors == ""
+        stored == "StgCold"
+    }
+})
 feature("Product360 keeps its tab and link context when a request supplies forged routing metadata in #mode", {
     where: [{mode: "qvt"}, {mode: "html"}, {mode: "tui"}],
     when({mode}) {
@@ -160,6 +189,8 @@ feature("Product360 keeps its tab and link context when a request supplies forge
         r.errorMessages.length == 0
         const rendered = r.mode === "tui" ? JSON.stringify(JSON.parse(r.output).c) : r.output
         !rendered.includes("//Accounting/Bad")
+        // the storage type, to read (qvt here is the level above the tab)
+        r.mode === "qvt" || (rendered.includes("Storage type") && rendered.includes("Refrigerated"))
         !/Error rendering|Exception in render/.test(r.output)
         // html renders the whole path, with Product360's tab bar: only the server-derived tabs, none from another app
         // and none for another product type (qvt and the terminal render the tab's own level here)

@@ -122,7 +122,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="localeOptions" from="ec.l10n.getAvailableLocales()"/>
         <service-call name="mantle.public.ThemeServices.find#SiteNavigation" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{siteId:(siteId || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="siteId" from="found?.siteId || null"/>
         <set field="siteFound" from="!!siteId"/>
         <set field="menus" from="found?.menus || []"/>
@@ -159,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="NavigationSite" transition="." map="siteValues">
             <field name="siteId">
                 <default-field title="Site">
-                    <drop-down allow-empty="false" submit-on-select="true">
+                    <drop-down submit-on-select="true">
                         <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'sites', selected:siteId}"/>
                     </drop-down>
                 </default-field>
@@ -298,7 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <field name="label"><default-field title="Label"><text-line size="30"/></default-field></field>
                                                     <field name="destinationTypeEnumId">
                                                         <default-field title="Goes to">
-                                                            <drop-down allow-empty="false">
+                                                            <drop-down>
                                                                 <entity-options key="${enumId}" text="${description}">
                                                                     <entity-find entity-name="moqui.basic.Enumeration" cache="true">
                                                                         <econdition field-name="enumTypeId" value="SiteDestinationType"/>
@@ -321,7 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <field name="destinationText">
                                                         <default-field title="Path or address" tooltip="A path of the site (/sale) or an https address"><text-line size="40"/></default-field>
                                                     </field>
-                                                    <field name="visible"><default-field title="Shown"><drop-down allow-empty="false"><option key="Y" text="Shown"/><option key="N" text="Hidden"/></drop-down></default-field></field>
+                                                    <field name="visible"><default-field title="Shown"><drop-down><option key="Y" text="Shown"/><option key="N" text="Hidden"/></drop-down></default-field></field>
                                                     <field name="submitButton"><default-field title="Save item"><submit/></default-field></field>
                                                     <field-layout>
                                                         <field-row><field-ref name="label"/><field-ref name="visible"/></field-row>
@@ -358,7 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="destinationTypeEnumId">
                                             <default-field title="Goes to">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <entity-options key="${enumId}" text="${description}">
                                                         <entity-find entity-name="moqui.basic.Enumeration" cache="true">
                                                             <econdition field-name="enumTypeId" value="SiteDestinationType"/>
@@ -408,7 +407,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="oldPath"><default-field title="Old path" tooltip="The path visitors used, such as /old-sale"><text-line size="40"/></default-field></field>
                                 <field name="destinationTypeEnumId">
                                     <default-field title="Goes to">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <entity-options key="${enumId}" text="${description}">
                                                 <entity-find entity-name="moqui.basic.Enumeration" cache="true">
                                                     <econdition field-name="enumTypeId" value="SiteDestinationType"/>
@@ -432,7 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="destinationText"><default-field title="Path" tooltip="A path of the site, such as /sale"><text-line size="40"/></default-field></field>
                                 <field name="permanent">
                                     <default-field title="Kind">
-                                        <drop-down allow-empty="false"><option key="Y" text="Permanent (301)"/><option key="N" text="Temporary (302)"/></drop-down>
+                                        <drop-down><option key="Y" text="Permanent (301)"/><option key="N" text="Temporary (302)"/></drop-down>
                                     </default-field>
                                 </field>
                                 <field name="fromDate"><default-field title="From" tooltip="Empty: when published"><date-time type="timestamp"/></default-field></field>

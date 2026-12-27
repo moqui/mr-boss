@@ -440,12 +440,19 @@ const declaredUnder = {
     Projects: ["MilestoneApproval", "MilestoneDecision"],
     Marketing: ["MarketingPageReview"],
     Sales: ["OrderHighPriority", "SalesQuoteDecision"],
-    People: ["PeoplePayrollConfigApproval", "PeopleKioskBadgeDisabled", "PeopleKioskRefusals"],
-    Commons: ["PeopleMyKioskBadgeDisabled", "DuplicateScan"],
+    People: ["PeoplePayrollConfigApproval", "PeopleKioskBadgeDisabled", "PeopleKioskRefusals", "PeopleTermEnding"],
+    Commons: ["PeopleMyKioskBadgeDisabled", "DuplicateScan", "VaultMember", "ReportAlert", "LocationShared", "LocationSharedXmpp", "LocationAudienceJoined", "LocationOngoingReminder"],
+    Comms: ["ChatReminder", "ChatRoomInvite", "ChatJoinRequest", "ChatJoinDecision", "ChatScheduleFailed", "ChatTextMember", "EmailMailboxFull"],
     Admin: ["IdentityOperatorRequest", "PeopleKioskRefusals"],
     Products: ["CatalogImportResult"],
     Insights: ["InsightsBusinessAlert"],
     CustomerService: ["WarrantyExceptionApproval"]
+}
+// the private topics that no app declares, so no user is offered to turn them off
+const undeclared = {
+    "sign-in, the account's details and recovery": ["AccountSignIn", "AccountSecurity", "FactorRecovery", "VaultRecovery"],
+    "administration of the instance": ["DatabaseJob", "DatabaseLoadWrap", "EdgeContentRefused", "EdgeMemberTakeover", "EdgePairingPaused", "EntityExportIncomplete", "ExportEntityDataSnapshot", "GeoDataImport", "GeoDataRefresh", "ImportEntityDataSnapshot", "InstanceLinkAddress", "InstanceRotationFailed", "InstanceRotationWaiting", "InstanceUnsealApproval", "InstanceUnsealRefused", "KeyRotation", "MapOverlayTiles", "MapPackageBuild", "MeshAdminFailures", "MeshAdminUnlock", "OvertureImport", "ServiceJobError", "WebServletError"],
+    "never sent, and the demo's": ["ProcessTimePeriodPay", "BossDemoApproval"]
 }
 // in the digest by default besides the approval kinds' topics: the other decisions, and work overdue or due soon
 const digestTopics = [
@@ -472,8 +479,7 @@ const digestTopics = [
     "SupportCaseSlaWarning",
     "SupportCaseSlaBreach"
 ]
-// given an email form by this pass (NewMail and the never-sent ProcessTimePeriodPay are left without, and the Insights alert,
-// whose rule has an email channel of its own)
+// given an email form by this pass (NewMail and the never-sent ProcessTimePeriodPay are left without)
 const emailTopics = [
     "BillApproval",
     "InvoiceApproval",
@@ -511,7 +517,8 @@ const emailTopics = [
     "WarehouseShortPick",
     "CatalogImportResult",
     "ProductPriceChanged",
-    "ProductPriceExpiring"
+    "ProductPriceExpiring",
+    "InsightsBusinessAlert"
 ]
 
 feature("the topics the apps send are declared under them, with the digest by default for decisions and work due", {
@@ -544,19 +551,21 @@ feature("the topics the apps send are declared under them, with the digest by de
             noDigest: kindTopics.concat(digestTopics).filter(topic => topics.get(topic)?.digestDefault !== "Y"),
             kindCount: kindTopics.length,
             noEmail: emailTopics.filter(topic => !topics.get(topic)?.emailTemplateId),
-            stillPrivateUndeclared: Object.values(declaredUnder)
-                .flat()
-                .filter(topic => topics.get(topic)?.isPrivate === "Y" && !all.has(topic))
+            privateUndeclared: Array.from(topics.values())
+                .filter(row => row.isPrivate === "Y" && !all.has(row.topic) && !Object.values(undeclared).flat().includes(row.topic))
+                .map(row => row.topic),
+            keptOutDeclared: Object.values(undeclared).flat().filter(topic => all.has(topic))
         }
     },
-    then({unknown, kindsUndeclared, misplaced, noDigest, kindCount, noEmail, stillPrivateUndeclared}) {
+    then({unknown, kindsUndeclared, misplaced, noDigest, kindCount, noEmail, privateUndeclared, keptOutDeclared}) {
         unknown == []
         kindsUndeclared == []
         misplaced == []
         kindCount >= 25
         noDigest == []
         noEmail == []
-        stillPrivateUndeclared == []
+        privateUndeclared == []
+        keptOutDeclared == []
     }
 })
 

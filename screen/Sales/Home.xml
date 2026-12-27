@@ -34,7 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.anyRead &amp;&amp; organizationPartyId">
             <service-call name="ironstone.sales.ContextServices.check#Record" out-map="organizationRecord" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'organization', recordId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="organizationRefused" from="!!organizationPartyId &amp;&amp; !organizationRecord?.recordId"/>
         <set field="scope" from="{organizationPartyId: organizationPartyId || null}"/>
@@ -43,11 +42,9 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.anyRead &amp;&amp; !organizationRefused">
             <service-call name="mantle.sales.SalesWorkspaceServices.get#SalesHome" out-map="home" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:shownOrganizationId}"/>
-            <script>ec.message.clearErrors()</script>
             <service-call name="mantle.sales.OpportunityServices.find#Opportunities" out-map="pipeline" transaction="force-new"
                     ignore-error="true" in-map="{typeEnumId:'SotOpportunity', mine:'Y', statusId:'SalesOppOpen', organizationPartyId:shownOrganizationId,
                         orderByField:'estimatedCloseDate', pageSize:10}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- each counter's card: its count (Unavailable or Not configured otherwise) and the link to its list with the list's filters;
             Mantle's close days (closeFrom, closeThru: days, the thru day included) are the Opportunities list's Expected close days -->

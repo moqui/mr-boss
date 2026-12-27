@@ -47,7 +47,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.LeaveServices.find#Policies" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{term:(term || null), organizationPartyId:(organizationPartyId || null), leaveTypeEnumId:(leaveTypeEnumId || null),
                     includeEnded:(includeEnded === 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="policiesFound" from="!!found?.policies"/>
         <set field="policies" from="found?.policies || []"/>
         <set field="policiesCount" from="found?.policiesCount || 0"/>

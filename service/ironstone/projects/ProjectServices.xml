@@ -120,8 +120,8 @@ along with this software (see the LICENSE.md file). If not, see
             const statusIds = split(statusId)
             const conds = statusIds.length ? [cf.makeCondition('statusId', 'in', statusIds)].concat(list === 'mine' ? [listConds.mine[1]] : []) : listConds[list].slice()
             const words = text ? String(text).trim() : ''
-            if (words) conds.push(cf.makeCondition([cf.makeCondition('workEffortName', 'like', `%${words}%`, false, true),
-                cf.makeCondition('workEffortId', 'like', `%${words}%`, false, true)], 'or'))
+            if (words) conds.push(cf.makeCondition([cf.makeCondition('workEffortName', 'contains', words, false, true),
+                cf.makeCondition('workEffortId', 'contains', words, false, true)], 'or'))
             if (healthEnumId) conds.push(cf.makeCondition('healthEnumId', 'equals', healthEnumId))
             if (purposeEnumId) conds.push(cf.makeCondition('purposeEnumId', 'equals', purposeEnumId))
             if (parentWorkEffortId) conds.push(cf.makeCondition('parentWorkEffortId', 'equals', parentWorkEffortId))
@@ -1545,8 +1545,8 @@ along with this software (see the LICENSE.md file). If not, see
                 .createFlow({description, fromFlowId}))</script></actions>
     </service>
     <service verb="update" noun="WorkFlow">
-        <description>Renames a flow of the projects' own (description), or ends it (ended Y: projects that have it keep it, no other takes
-            it) or offers it again (N). By whom create#WorkFlow says.</description>
+        <description>Renames a flow of the projects' own (description), or ends it (ended Y or true: projects that have it keep it, no
+            other takes it) or offers it again (N or false). By whom create#WorkFlow says.</description>
         <in-parameters><parameter name="statusFlowId" required="true"/><parameter name="description"/><parameter name="ended"/></in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')

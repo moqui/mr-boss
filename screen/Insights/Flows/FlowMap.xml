@@ -62,9 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.insights.FlowMapServices.get#Map" out-map="flow" transaction="force-new" ignore-error="true"
                     in-map="{definitionId:(definitionId || null), organizationPartyId:(organizationPartyId || null), stepId:(stepId || null),
                         counts:(counts || null)}"/>
-            <script>ec.message.clearErrors()</script>
             <service-call name="ironstone.insights.FlowMapServices.find#Maps" out-map="mapList" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="flowDoc" from="flow?.map || null"/>
         <set field="lanes" from="flow?.lanes || []"/>

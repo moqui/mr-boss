@@ -34,7 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.manufacturing.WorkCenterServices.get#WorkCalendars" out-map="found"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="calendarList" from="found?.calendarList || []"/>
     </actions>
     <widgets>

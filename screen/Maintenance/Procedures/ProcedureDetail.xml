@@ -29,7 +29,6 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <service-call name="ironstone.maintenance.AccessServices.check#Record" out-map="procedureCheck" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'procedure', recordId:workEffortId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!procedureCheck?.recordId"/>
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
@@ -53,7 +52,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.work.ProcessServices.get#WorkProcess" out-map="procedureDetail"
                     transaction="force-new" ignore-error="true" in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="recordFound &amp;&amp; !!procedureDetail?.procedure"/>
         <set field="procedure" from="procedureDetail?.procedure || {}"/>

@@ -26,7 +26,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.projects.BillingServices.get#InvoicePrint" in-map="{invoiceId:invoiceId}" out-map="printOut"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             printHtml = printOut.printHtml || ''
             // this screen's print view at its own address (a /qapps one is sent on to /apps)
             printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', invoiceId: invoiceId || null}).getUrlWithParams()

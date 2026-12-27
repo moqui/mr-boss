@@ -35,14 +35,17 @@ const metricNames = {
 }
 const resultColors = {SsrScored: "positive", SsrInsufficient: "grey-8"}
 const effectColors = {SseWarn: "warning", SseReview: "warning", SseBlock: "negative"}
-const {blank, statusText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const dec = value => toDecimal(value ?? 0)
+const {blank, statusText, enumText, dec, unique, quantityText} = ec.resource.script(
+    "component://framework/service/org/moqui/ScriptLib.js"
+)
 const zero = () => toDecimal(0)
 const ms = lib.ms
 const now = () => ms(ec.user.nowTimestamp)
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const plain = (value, scale = 2) => (value == null ? null : ec.l10n.format(dec(value), scale ? "0." + "0".repeat(scale) : "0"))
-const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
+// an amount for a number column and the CSV: with its currency's digits, without its symbol
+const invoiceRounding = ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceRounding.js")
+const amountValue = (value, currencyUomId) =>
+    value == null ? null : plain(lib.money(value, currencyUomId), invoiceRounding.digitsOf(currencyUomId))
 const percentText = value => (value == null ? "" : ec.l10n.format(dec(value), "0.#") + "%")
 const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId)
@@ -569,7 +572,7 @@ function spend(p, only = null) {
         }
         return monthOf(date)
     }
-    // committed: the placed lines of the period
+    // committed: the placed lines of the period, each rounded to its currency as the order's total adds it
     // the groups are read for every reader, so a withheld measure shows as withheld on its group's row; the amounts leave only
     // for a reader of them
     if (!scope.priceRead) omitted.push("Committed and received amounts are withheld: they are supplier prices.")
@@ -582,7 +585,7 @@ function spend(p, only = null) {
             keyOf(part.vendorPartyId, item.productId, part.placedDate),
             part.currencyUomId,
             "committed",
-            quantity.multiply(dec(item.unitAmount))
+            lib.money(quantity.multiply(dec(item.unitAmount)), part.currencyUomId)
         )
     }
     // received: the receipts of the period, at their order line's price
@@ -612,7 +615,7 @@ function spend(p, only = null) {
                 keyOf(line.part.vendorPartyId, line.item.productId, receipt.receivedDate),
                 line.part.currencyUomId,
                 "received",
-                quantity.multiply(dec(line.item.unitAmount))
+                lib.money(quantity.multiply(dec(line.item.unitAmount)), line.part.currencyUomId)
             )
         }
     }
@@ -637,16 +640,24 @@ function spend(p, only = null) {
     const bills = Array.from(billQuery.limit(readCap + 1).list())
     if (bills.length > readCap) omitted.push("Only " + readCap + " bills of the period are counted as billed.")
     const billById = Object.fromEntries(bills.slice(0, readCap).map(bill => [bill.invoiceId, bill]))
-    for (const ids of chunks(Object.keys(billById))) {
+    // a bill's total is its lines' as they were rounded and posted; the lines are read only where they are told apart by product
+    const byProduct = groupBy === "product" || !blank(p.productId)
+    const totalled = Object.values(billById).filter(bill => !byProduct && bill.invoiceTotal != null)
+    for (const bill of totalled)
+        add(keyOf(bill.fromPartyId, null, bill.invoiceDate), bill.currencyUomId, "billed", dec(bill.invoiceTotal))
+    const totalledIds = new Set(totalled.map(bill => bill.invoiceId))
+    const lineDigits = {}
+    for (const ids of chunks(Object.keys(billById).filter(invoiceId => !totalledIds.has(invoiceId)))) {
         let itemQuery = find("mantle.account.invoice.InvoiceItem").condition("invoiceId", "in", ids)
         if (!blank(p.productId)) itemQuery = itemQuery.condition("productId", String(p.productId))
         for (const item of itemQuery.list()) {
             const bill = billById[item.invoiceId]
+            lineDigits[item.invoiceId] ??= invoiceRounding.lineDigits(item.invoiceId, bill.currencyUomId)
             add(
                 keyOf(bill.fromPartyId, item.productId, bill.invoiceDate),
                 bill.currencyUomId,
                 "billed",
-                dec(item.quantity ?? 1).multiply(dec(item.amount))
+                invoiceRounding.lineTotal(item, lineDigits[item.invoiceId])
             )
         }
     }
@@ -689,7 +700,7 @@ function spend(p, only = null) {
         paid: scope.financeRead && groupBy !== "product" && blank(p.productId) && wanted("paid")
     }
     const shownValue = (group, measure, currencyUomId) =>
-        measureShown[measure] ? plain(lib.money(group[measure], currencyUomId)) : null
+        measureShown[measure] ? amountValue(group[measure], currencyUomId) : null
     const spendRows = Object.values(groups)
         .map(group => {
             const out = {
@@ -729,7 +740,7 @@ function spend(p, only = null) {
     const totalRows = Object.values(totals).map(total => {
         const out = {currencyUomId: total.currencyUomId}
         for (const measure of Object.keys(measureShown)) {
-            out[measure] = measureShown[measure] ? plain(lib.money(total[measure], total.currencyUomId)) : null
+            out[measure] = measureShown[measure] ? amountValue(total[measure], total.currencyUomId) : null
             out[measure + "Text"] = measureShown[measure] ? money(total[measure], total.currencyUomId) : withheld
         }
         return out
@@ -893,9 +904,9 @@ function commitments(p) {
             statusText: statusText(row.statusId),
             convertedFromId: row.convertedFromId || "",
             currencyUomId,
-            amount: scope.budgetRead ? plain(row.amount) : null,
-            openAmount: scope.budgetRead ? plain(openAmount) : null,
-            actualAmount: scope.budgetRead ? plain(actualAmount) : null,
+            amount: scope.budgetRead ? amountValue(row.amount, currencyUomId) : null,
+            openAmount: scope.budgetRead ? amountValue(openAmount, currencyUomId) : null,
+            actualAmount: scope.budgetRead ? amountValue(actualAmount, currencyUomId) : null,
             openText: scope.budgetRead ? money(openAmount, currencyUomId) : withheld,
             actualText: scope.budgetRead ? money(actualAmount, currencyUomId) : withheld,
             decisionText: enumText(row.decisionEnumId)
@@ -907,9 +918,9 @@ function commitments(p) {
         reservedText: scope.budgetRead ? money(total.reserved, total.currencyUomId) : withheld,
         orderedText: scope.budgetRead ? money(total.ordered, total.currencyUomId) : withheld,
         actualText: scope.budgetRead ? money(total.actual, total.currencyUomId) : withheld,
-        reserved: scope.budgetRead ? plain(total.reserved) : null,
-        ordered: scope.budgetRead ? plain(total.ordered) : null,
-        actual: scope.budgetRead ? plain(total.actual) : null
+        reserved: scope.budgetRead ? amountValue(total.reserved, total.currencyUomId) : null,
+        ordered: scope.budgetRead ? amountValue(total.ordered, total.currencyUomId) : null,
+        actual: scope.budgetRead ? amountValue(total.actual, total.currencyUomId) : null
     }))
     const paged = page(commitmentRows, p, "commitmentRows")
     const answer = Object.assign(
@@ -1235,7 +1246,7 @@ function requestChoices(userScope, term, selected) {
         query = query.condition(
             factory.makeCondition(
                 ["requestId", "requestName"].map(field =>
-                    factory.makeCondition(field, "like", "%" + String(term).replace(/[\\%_]/g, c => "\\" + c) + "%").ignoreCase()
+                    factory.makeCondition(field, "contains", String(term)).ignoreCase()
                 ),
                 "or"
             )
@@ -1533,9 +1544,9 @@ function statement(p) {
             documentUrl: entry.documentUrl,
             referenceNumber: entry.referenceNumber,
             currencyUomId,
-            billed: entry.billed == null ? null : plain(lib.money(entry.billed, currencyUomId)),
-            paid: entry.paid == null ? null : plain(lib.money(entry.paid, currencyUomId)),
-            balance: plain(lib.money(balances[currencyUomId], currencyUomId)),
+            billed: amountValue(entry.billed, currencyUomId),
+            paid: amountValue(entry.paid, currencyUomId),
+            balance: amountValue(balances[currencyUomId], currencyUomId),
             billedText: entry.billed == null ? "" : money(entry.billed, currencyUomId),
             paidText: entry.paid == null ? "" : money(entry.paid, currencyUomId),
             balanceText: money(balances[currencyUomId], currencyUomId)
@@ -1545,8 +1556,8 @@ function statement(p) {
         currencyUomId,
         openingText: money(opening[currencyUomId] || zero(), currencyUomId),
         closingText: money(balances[currencyUomId], currencyUomId),
-        opening: plain(lib.money(opening[currencyUomId] || zero(), currencyUomId)),
-        closing: plain(lib.money(balances[currencyUomId], currencyUomId))
+        opening: amountValue(opening[currencyUomId] || zero(), currencyUomId),
+        closing: amountValue(balances[currencyUomId], currencyUomId)
     }))
     const paged = page(statementRows, p, "statementRows")
     const supplierName = lib.partyNames([supplierPartyId])[supplierPartyId] || supplierPartyId

@@ -37,7 +37,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.marketing.CampaignServices.get#MarketingPolicy" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="policy" from="found?.policy || null"/>
         <set field="historyList" from="found?.history || []"/>
@@ -47,7 +46,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.CampaignServices.preview#MarketingPolicy" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:organizationPartyId, selfApprovalAllowed:(ec.context.selfApprovalAllowed || null),
                         managerRequired:(ec.context.managerRequired || null), currencyUomId:(ec.context.currencyUomId || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="findingList" from="preview?.findings || []"/>
     </actions>
@@ -57,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="PolicyScope" transition="." map="{organizationPartyId:organizationPartyId}">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'organizations', selected:organizationPartyId}"/>
                     </drop-down>

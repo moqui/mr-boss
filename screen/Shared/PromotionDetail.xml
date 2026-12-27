@@ -128,7 +128,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StorePromotionServices.get#Promotion" out-map="promotionOut" transaction="force-new"
                     ignore-error="true" in-map="{storePromotionId:storePromotionId}"/>
         </if>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!promotionOut?.promotion"/>
         <if condition="recordFound">
             <set field="promotion" from="promotionOut.promotion"/>
@@ -137,7 +136,6 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="canEdit" from="!!promotionOut.canEdit"/>
             <service-call name="mantle.product.StorePromotionServices.find#PromotionUses" out-map="usesOut" transaction="force-new"
                     ignore-error="true" in-map="{storePromotionId:storePromotionId, pageIndex:pageIndex, pageSize:pageSize}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="uses" from="usesOut?.uses || []"/>
             <set field="usesCount" from="usesOut?.usesCount || 0"/>
             <set field="usesPageIndex" from="usesOut?.usesPageIndex || 0"/>
@@ -154,7 +152,6 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="sharedMountContext.campaignLinks">
                 <service-call name="mantle.marketing.CampaignServices.find#CampaignAssociations" out-map="campaignLinksOut" transaction="force-new"
                         ignore-error="true" in-map="{associationKindEnumId:'CakPromotion', sourceId:storePromotionId}"/>
-                <script>ec.message.clearErrors()</script>
             </if>
             <set field="campaignLinkList" from="campaignLinksOut?.links || []"/>
             <set field="canLinkCampaign" from="!!campaignLinksOut?.canLink"/>
@@ -175,10 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(storePromotionId)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "PromotionKey", style: "strong", text: storePromotionId})}]]></text>
-                            </render-mode>
+                            <status-chip id="PromotionKey" text="${storePromotionId}" look="filled" style="q-mr-sm text-mono"/>
                             <label text="${promotion.itemDescription}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>
@@ -281,7 +275,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="storePromotionId"><default-field><hidden/></default-field></field>
                                 <field name="marketingCampaignId">
                                     <default-field title="Campaign">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
                                                     parameter-map="{choice:'campaigns', productStoreId:promotion.productStoreId}"/>
                                         </drop-down>

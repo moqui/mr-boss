@@ -137,7 +137,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.PeopleServices.get#SelfService" out-map="peopleSelf" transaction="force-new"
                 ignore-error="true" in-map="{checkOnly:true}"/>
         <script><![CDATA[{
-            ec.message.clearErrors()
             peopleCard = peopleSelf?.available ? {
                 employmentText: Array.from(peopleSelf.employments || []).map((row) => [row.jobTitle, row.organizationName].filter((part) => part).join(', ')).join(' · ')
                     || ec.l10n.localize('No current employment'),

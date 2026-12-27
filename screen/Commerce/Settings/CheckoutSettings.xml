@@ -160,7 +160,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="productStoreId">
             <service-call name="ironstone.commerce.ContextServices.check#Record" out-map="storeRecord" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'store', recordId:productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!storeRecord?.recordId"/>
         <set field="scopeValues" from="{productStoreId:productStoreId}"/>
@@ -169,7 +168,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.product.StoreAdminServices.get#CheckoutSettings" out-map="settings" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="recordFound" from="!!settings?.store"/>
         </if>
         <set field="simOut" from="null"/>
@@ -181,7 +179,6 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
             <service-call name="ironstone.commerce.ContextServices.get#OwnerLinks" out-map="owners" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, organizationPartyId:settings.store.organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="canEdit" from="!!settings.canEdit"/>
             <set field="ownerLinks" from="owners?.links || {}"/>
             <set field="currency" from="settings.store.defaultCurrencyUomId"/>
@@ -254,7 +251,6 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- P10: RecoveryPolicy and the checkout's optional emails (F118) -->
             <service-call name="mantle.product.StoreAdminServices.get#CartRecoveryPolicy" out-map="recoveryOut" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="recoveryView" from="recoveryOut?.view || {}"/>
             <!-- impl-marketing P11: the senders offered (a Marketing automation while one of the organization has this store's cart trigger) -->
             <set field="recoverySenderOptions" from="recoveryView.senderOptions || [{value:'builtin', label:'Built-in recovery'}]"/>
@@ -264,7 +260,6 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- P12: RecurringPolicy, the store's subscription offers -->
             <service-call name="mantle.product.ShopSubscriptionServices.find#RecurringOffers" out-map="recurring" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="offers" from="(recurring?.offers || []).map((row) =&gt; Object.assign({}, row, {productStoreId:productStoreId}))"/>
             <set field="offerProducts" from="recurring?.productOptions || []"/>
             <set field="newOfferValues" from="{productStoreId:productStoreId, autoRenew:(recurring?.offSession ? 'Y' : 'N'), termsVersion:'1', retryDays:'1,3,7'}"/>
@@ -281,7 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="CheckoutStore" transition="." map="scopeValues">
             <field name="productStoreId">
                 <default-field title="Store">
-                    <drop-down allow-empty="false" submit-on-select="true">
+                    <drop-down submit-on-select="true">
                         <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'stores', selected:productStoreId}"/>
                     </drop-down>
                 </default-field>
@@ -331,17 +326,17 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="accountMode"><default-field title="Checkout as">
-                                <drop-down allow-empty="false"><option key="either" text="Guest or account"/><option key="account" text="Account only"/>
+                                <drop-down><option key="either" text="Guest or account"/><option key="account" text="Account only"/>
                                     <option key="guest" text="Guest only"/></drop-down></default-field></field>
                             <field name="destinations"><default-field title="Destinations" tooltip="Country or zone ids, comma separated; empty for anywhere the rates deliver">
                                 <text-line size="40"/></default-field></field>
                             <field name="stockDisclosure"><default-field title="Stock disclosure">
-                                <drop-down allow-empty="false"><option key="availability" text="Availability bands"/>
+                                <drop-down><option key="availability" text="Availability bands"/>
                                     <option key="backorder" text="Availability, backorder disclosed"/><option key="hidden" text="Hidden"/></drop-down></default-field></field>
                             <field name="termsRequired"><default-field title="Terms page" tooltip="The site's published Terms page (a policy page)">
-                                <drop-down allow-empty="false"><option key="true" text="Buyers accept it"/><option key="false" text="Not asked"/></drop-down></default-field></field>
+                                <drop-down><option key="true" text="Buyers accept it"/><option key="false" text="Not asked"/></drop-down></default-field></field>
                             <field name="contactPhone"><default-field title="Purchase contact phone">
-                                <drop-down allow-empty="false"><option key="optional" text="Optional"/><option key="required" text="Required"/>
+                                <drop-down><option key="optional" text="Optional"/><option key="required" text="Required"/>
                                     <option key="hidden" text="Not asked"/></drop-down></default-field></field>
                             <field name="supportQueueId"><default-field title="Support queue" tooltip="One the organization offers its customers">
                                 <drop-down allow-empty="true">
@@ -381,7 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="AddShipOptionForm" transition="saveShipOption" map="newShipOptionValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="carrierAndMethod"><default-field title="Carrier and method">
-                                <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
+                                <drop-down><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
                                         parameter-map="{choice:'shipMethods', productStoreId:productStoreId}"/></drop-down></default-field></field>
                             <field name="sequenceNum"><default-field title="Order"><text-line size="4" input-type="number"/></default-field></field>
                             <field name="markupPercent"><default-field title="Markup %"><text-line size="6"/></default-field></field>
@@ -432,10 +427,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="AddShipGatewayForm" transition="saveShipGateway" map="newShipGatewayValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="carrierPartyId"><default-field title="Carrier">
-                                <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
+                                <drop-down><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
                                         parameter-map="{choice:'carriers', productStoreId:productStoreId}"/></drop-down></default-field></field>
                             <field name="shippingGatewayConfigId"><default-field title="Gateway" tooltip="Only gateways approved for the carrier">
-                                <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
+                                <drop-down><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
                                         parameter-map="{choice:'shippingGateways', productStoreId:productStoreId}">
                                     <depends-on field="carrierPartyId"/></dynamic-options></drop-down></default-field></field>
                             <field name="billingType"><default-field title="Billing">
@@ -491,7 +486,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="AddRateForm" transition="saveRate" map="newRateValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="geoId"><default-field title="Zone" tooltip="A country, state or zone (a geo group)">
-                                <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
+                                <drop-down><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
                                         parameter-map="{choice:'geos', productStoreId:productStoreId}"/></drop-down></default-field></field>
                             <field name="carrierAndMethod"><default-field title="Method" tooltip="Empty for every method">
                                 <drop-down allow-empty="true"><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
@@ -499,13 +494,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="fromWeight"><default-field title="Weight from"><text-line size="6"/></default-field></field>
                             <field name="thruWeight"><default-field title="Weight below"><text-line size="6"/></default-field></field>
                             <field name="weightUomId"><default-field title="Unit">
-                                <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
+                                <drop-down><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
                                         parameter-map="{choice:'weightUoms', productStoreId:productStoreId}"/></drop-down></default-field></field>
                             <field name="fromAmount"><default-field title="Value from"><text-line size="8"/></default-field></field>
                             <field name="thruAmount"><default-field title="Value below"><text-line size="8"/></default-field></field>
                             <field name="shippingAmount"><default-field title="Charge"><text-line size="8"/></default-field></field>
                             <field name="currencyUomId"><default-field title="Currency">
-                                <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
+                                <drop-down><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
                                         parameter-map="{choice:'currencies', productStoreId:productStoreId, selected:currency}"/></drop-down></default-field></field>
                             <field name="priority"><default-field title="Priority" tooltip="The lowest number wins"><text-line size="4" input-type="number"/></default-field></field>
                             <field name="description"><default-field title="Name"><text-line size="30"/></default-field></field>
@@ -592,7 +587,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="RateSimulator" transition="." map="simValues">
                         <field name="productStoreId"><default-field><hidden/></default-field></field>
                         <field name="simCountryGeoId"><default-field title="Country">
-                            <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
+                            <drop-down><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
                                     parameter-map="{choice:'geos', productStoreId:productStoreId, selected:simValues.simCountryGeoId}"/></drop-down></default-field></field>
                         <field name="simStateGeoId"><default-field title="State or province" tooltip="Its geo id, such as USA_TX">
                             <text-line size="10"/></default-field></field>
@@ -633,10 +628,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="AddPaymentGatewayForm" transition="savePayment" map="newPaymentValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="paymentInstrumentEnumId"><default-field title="Instrument">
-                                <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
+                                <drop-down><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
                                         parameter-map="{choice:'paymentInstruments', productStoreId:productStoreId}"/></drop-down></default-field></field>
                             <field name="paymentGatewayConfigId"><default-field title="Gateway" tooltip="Only the organization's enabled gateways">
-                                <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
+                                <drop-down><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
                                         parameter-map="{choice:'paymentGateways', productStoreId:productStoreId}"/></drop-down></default-field></field>
                             <field name="changeReason"><default-field title="Reason" tooltip="Needed when it replaces the instrument's gateway"><text-line size="40"/></default-field></field>
                             <field name="submitButton"><default-field title="Save gateway"><submit/></default-field></field>
@@ -694,7 +689,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <drop-down allow-empty="true"><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
                                         parameter-map="{choice:'taxGateways', productStoreId:productStoreId, selected:taxValues.taxGatewayConfigId}"/></drop-down></default-field></field>
                             <field name="taxDisplay"><default-field title="Prices shown">
-                                <drop-down allow-empty="false"><option key="exclusive" text="Excluding tax"/><option key="inclusive" text="Including tax"/></drop-down>
+                                <drop-down><option key="exclusive" text="Excluding tax"/><option key="inclusive" text="Including tax"/></drop-down>
                             </default-field></field>
                             <field name="taxOriginFacilityId"><default-field title="Origin" tooltip="One of the store's fulfillment facilities">
                                 <drop-down allow-empty="true"><dynamic-options transition="checkoutOptions" server-search="false" min-length="0"
@@ -717,7 +712,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="TaxPreview" transition="." map="taxPreviewValues">
                         <field name="productStoreId"><default-field><hidden/></default-field></field>
                         <field name="taxGeoId"><default-field title="Destination">
-                            <drop-down allow-empty="false"><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
+                            <drop-down><dynamic-options transition="checkoutOptions" server-search="true" min-length="0"
                                     parameter-map="{choice:'geos', productStoreId:productStoreId, selected:taxPreviewValues.taxGeoId}"/></drop-down></default-field></field>
                         <field name="taxAmount"><default-field title="Sale amount"><text-line size="8"/></default-field></field>
                         <field name="taxShipping"><default-field title="Shipping"><text-line size="8"/></default-field></field>
@@ -758,12 +753,12 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="enabled"><default-field title="Recovery">
-                                <drop-down allow-empty="false"><option key="false" text="Off: nothing is sent"/><option key="true" text="On"/></drop-down>
+                                <drop-down><option key="false" text="Off: nothing is sent"/><option key="true" text="On"/></drop-down>
                             </default-field></field>
                             <field name="delayMinutes"><default-field title="Inactivity delay (minutes)" tooltip="15 minutes to 30 days after the shopper's last change">
                                 <text-line size="8"/></default-field></field>
                             <field name="sender"><default-field title="Sender" tooltip="A Marketing automation is offered while an active automation of the store's organization has this store's abandoned cart trigger">
-                                <drop-down allow-empty="false"><list-options list="recoverySenderOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                                <drop-down><list-options list="recoverySenderOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
                             <field name="maxSends"><default-field title="Most sends a cart" tooltip="1 to 5, one per visit to the cart">
                                 <text-line size="4"/></default-field></field>
                             <field name="retentionDays"><default-field title="Recovery window (days)" tooltip="How long after the last activity a cart is reminded and its link works">
@@ -813,11 +808,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="NewOfferForm" transition="saveOffer" map="newOfferValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="productId"><default-field title="Paid-access product" tooltip="A product of the assortment that grants paid access (Product360's Paid access)">
-                                <drop-down allow-empty="false"><list-options list="offerProducts" key="${value}" text="${label}"/></drop-down></default-field></field>
+                                <drop-down><list-options list="offerProducts" key="${value}" text="${label}"/></drop-down></default-field></field>
                             <field name="offerName"><default-field title="Name"><text-line size="30"/></default-field></field>
                             <field name="priceAmount"><default-field title="Price" tooltip="The product's catalog price: a buyer is refused an offer that differs"><text-line size="10"/></default-field></field>
                             <field name="autoRenew"><default-field title="Renewal">
-                                <drop-down allow-empty="false"><option key="Y" text="Renews automatically (needs consent and an off-session gateway)"/><option key="N" text="Prepaid term, renewed by buying again"/></drop-down>
+                                <drop-down><option key="Y" text="Renews automatically (needs consent and an off-session gateway)"/><option key="N" text="Prepaid term, renewed by buying again"/></drop-down>
                             </default-field></field>
                             <field name="termsVersion"><default-field title="Terms version"><text-line size="8"/></default-field></field>
                             <field name="retryDays"><default-field title="Retry days" tooltip="Days after a failed renewal charge it is tried again, in order"><text-line size="10"/></default-field></field>
@@ -857,7 +852,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="offerName"><default-field title="Name"><text-line size="30"/></default-field></field>
                                         <field name="priceAmount"><default-field title="Price"><text-line size="10"/></default-field></field>
                                         <field name="autoRenew"><default-field title="Renewal">
-                                            <drop-down allow-empty="false"><option key="Y" text="Renews automatically"/><option key="N" text="Prepaid term"/></drop-down>
+                                            <drop-down><option key="Y" text="Renews automatically"/><option key="N" text="Prepaid term"/></drop-down>
                                         </default-field></field>
                                         <field name="termsVersion"><default-field title="Terms version"><text-line size="8"/></default-field></field>
                                         <field name="retryDays"><default-field title="Retry days"><text-line size="10"/></default-field></field>

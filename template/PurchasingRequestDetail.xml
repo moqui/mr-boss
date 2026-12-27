@@ -120,13 +120,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="ironstone.purchasing.RequestServices.get#RequestDetail" out-map="purchaseDetail"
                         in-map="{appRoot:appRoot, requestId:requestId}" transaction="force-new" ignore-error="true"/>
                 <set field="pr" from="purchaseDetail?.request || null"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="prHistory" from="purchaseDetail?.historyRows || []"/>
                 <!-- Maintenance (impl-maintenance P10): the work order the request was raised from -->
                 <if condition="pr">
                     <service-call name="mantle.work.MaintenanceServices.get#PurchaseRequestWork" out-map="prWorkOut"
                             in-map="{requestId:requestId}" transaction="force-new" ignore-error="true"/>
-                    <script>ec.message.clearErrors()</script>
                 </if>
                 <set field="prWorkList" from="prWorkOut?.workList || []"/>
                 <set field="prCan" from="purchasing.capabilities"/>
@@ -427,7 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <field name="requestItemSeqId"><default-field><hidden/></default-field></field>
                                                     <field name="supplierPartyId">
                                                         <default-field title="Supplier">
-                                                            <drop-down allow-empty="false">
+                                                            <drop-down>
                                                                 <dynamic-options transition="purchaseRequestChoices" server-search="true"
                                                                         min-length="0" parameter-map="{choice:'suppliers',
                                                                             selected:supplierPartyId}"/>

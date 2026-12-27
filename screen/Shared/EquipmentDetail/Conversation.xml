@@ -25,7 +25,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="appRoot === 'Maintenance' &amp;&amp; maintenanceEquipment == null">
             <service-call name="ironstone.maintenance.EquipmentServices.get#Equipment" in-map="{assetId:assetId}"
                     out-map="maintenanceEquipment" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="found" from="appRoot === 'Maintenance' ? maintenanceEquipment : null"/>
     </actions>

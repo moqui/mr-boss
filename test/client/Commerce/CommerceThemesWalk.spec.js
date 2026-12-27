@@ -4,6 +4,8 @@
 // on ThemeDetail and publishes it to the site. The authoring rules are Mantle's ThemeAuthoring and BOSS's CommerceThemes;
 // drag and keyboard reordering, the preview's origin check and a refused preview host are the acceptance ThemeEditorWalk.
 // Each run moves the hero once more, so it checks the order it made, not a fixed one.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 let pages = {}
 spec({
     setupSpec() {
@@ -25,6 +27,7 @@ feature("a designer moves the home hero and previews at phone width, and a publi
     expect() {
         const designer = pages["commerce.designer"]
         designer.goto("/qapps/Commerce/Website/Themes").status == 200
+        still(designer)
         designer.getByRole("link", {name: "Biziwork Retail theme"}).first().click()
         designer.waitForURL(/ThemeDetail/)
         designer.getByRole("link", {name: "Edit theme"}).click()
@@ -55,6 +58,7 @@ feature("a designer moves the home hero and previews at phone width, and a publi
 
         const publisher = pages["commerce.publisher"]
         publisher.goto(designer.url().replace(/ThemeEditor\?/, "ThemeDetail?") + "&validate=Y").status == 200
+        still(publisher)
         publisher.waitFor(() => (document.querySelector(".q-page")?.innerText || "").includes("The draft validates"))
         publisher.locator(".m-record-actions").getByRole("button", {name: "Publish", exact: true}).click()
         publisher

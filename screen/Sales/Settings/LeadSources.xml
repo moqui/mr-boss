@@ -82,7 +82,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.configure &amp;&amp; organizationPartyId">
             <service-call name="mantle.sales.OpportunityServices.get#SalesSetup" out-map="setup" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="setupFound" from="!!setup?.organizationPartyId"/>
         <set field="sourceList" from="setup?.sources || []"/>
@@ -93,13 +92,11 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="setupFound">
             <service-call name="mantle.sales.OpportunityServices.find#LeadSourceMappings" out-map="mapped" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="mappingList" from="mapped?.mappingList || []"/>
         <if condition="setupFound">
             <service-call name="mantle.sales.OpportunityServices.find#TeamIntakes" out-map="intakes" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="teamIntakeList" from="intakes?.teamList || []"/>
         <set field="offeredSources" from="sourceList.filter(row =&gt; row.offered)"/>
@@ -109,7 +106,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="setupFound &amp;&amp; ec.user.hasPermission('MARKETING_VIEW')">
             <service-call name="mantle.marketing.CampaignServices.find#Vocabulary" out-map="vocabulary" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="utmSourceOptions" from="(vocabulary?.vocabularyList || []).filter(row =&gt; row.vocabularyKindEnumId === 'MvkUtmSource')
                 .map(row =&gt; ({value: row.value, label: row.label ? row.label + ' (' + row.value + ')' : row.value}))"/>
@@ -142,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="SourcesFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'organizations', selected:findValues.organizationPartyId}"/>
                     </drop-down>
@@ -214,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <!-- impl-marketing P13: Marketing's vocabulary when there is one -->
                                 <field name="utmSource">
                                     <conditional-field title="UTM source" condition="utmSourceOptions.length">
-                                        <drop-down allow-empty="false"><list-options list="utmSourceOptions" key="${value}" text="${label}"/></drop-down>
+                                        <drop-down><list-options list="utmSourceOptions" key="${value}" text="${label}"/></drop-down>
                                     </conditional-field>
                                     <default-field title="UTM source" tooltip="As the link carries it, such as newsletter"><text-line size="30"/></default-field>
                                 </field>

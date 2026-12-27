@@ -129,7 +129,6 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <service-call name="ironstone.customerservice.CaseServices.get#CaseDetail" out-map="caseOut"
                         in-map="{appRoot:appRoot, requestId:requestId}" transaction="force-new" ignore-error="true"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="cd" from="caseOut?.detail || null"/>
                 <set field="sc" from="cd?.theCase || {}"/>
                 <set field="csTab" from="['conversation', 'overview', 'work', 'files'].includes(tab) ? tab : tab === 'tasks' ? 'work'
@@ -147,7 +146,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <if condition="cd">
                     <service-call name="mantle.request.SlaServices.get#CaseSlaHistory" out-map="slaOut" in-map="{requestId:requestId}"
                             transaction="force-new" ignore-error="true"/>
-                    <script>ec.message.clearErrors()</script>
                 </if>
                 <set field="csClocks" from="slaOut?.clocks || []"/>
                 <set field="csClockCards" from="['SlcFirstResponse', 'SlcResolution'].map((id) =&gt; csClocks.filter((row) =&gt; row.clockEnumId === id).pop())

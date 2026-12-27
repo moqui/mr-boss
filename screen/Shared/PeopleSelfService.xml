@@ -91,14 +91,12 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true" in-map="{appRoot:appRoot}"/>
         <service-call name="mantle.humanres.PeopleServices.get#SelfService" out-map="self" transaction="force-new"
                 ignore-error="true" in-map="{checkOnly:true}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="available" from="!!self?.available"/>
         <if condition="available">
             <service-call name="mantle.humanres.PeopleServices.find#MyRequests" out-map="requestsFound" transaction="force-new"
                     ignore-error="true" in-map="{pageSize:10}"/>
             <service-call name="mantle.humanres.PeopleServices.find#DueWork" out-map="tasksFound" transaction="force-new"
                     ignore-error="true" in-map="{kinds:'myTask', pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             employmentRows = Array.from(self?.employments || [])
@@ -125,14 +123,12 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P11: the user's own leave balances (self scope: get#MyBalances takes no party) -->
         <if condition="available">
             <service-call name="mantle.humanres.LeaveServices.get#MyBalances" out-map="leaveFound" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="leaveRows" from="Array.from(leaveFound?.balances || [])"/>
         <!-- P12: the user's own leave requests, newest first -->
         <if condition="available">
             <service-call name="mantle.humanres.LeaveServices.find#Requests" out-map="leaveRequestsFound" transaction="force-new"
                     ignore-error="true" in-map="{mine:true, pageSize:5}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="leaveRequestRows" from="Array.from(leaveRequestsFound?.requests || [])"/>
         <set field="leaveRequestColors" from="{LrsRequested: 'warning', LrsApproved: 'positive', LrsRefused: 'negative', LrsWithdrawn: 'grey-8',
@@ -141,26 +137,22 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P13: the user's own clock (get#MyClock takes no party); clocking makes the clock the primary action -->
         <if condition="available">
             <service-call name="mantle.humanres.AttendanceServices.get#MyClock" out-map="myClock" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="clocking" from="!!myClock?.clocking"/>
         <!-- P14: the user's own published shifts of the next two weeks (get#MyShifts takes no party) -->
         <if condition="available">
             <service-call name="mantle.humanres.ScheduleServices.get#MyShifts" out-map="myShifts" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="shiftRows" from="Array.from(myShifts?.shifts || [])"/>
         <set field="shiftEmployers" from="new Set(shiftRows.map(row => row.organizationPartyId)).size"/>
         <!-- P16 review: the interviews the user is on the panel of (find#MyInterviews takes no party) -->
         <if condition="available">
             <service-call name="mantle.humanres.RecruitingServices.find#MyInterviews" out-map="myInterviews" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="interviewRows" from="Array.from(myInterviews?.interviews || [])"/>
         <!-- P17 review: the user's own issued lifecycle letters (find#MyLetters takes no party) -->
         <if condition="available">
             <service-call name="mantle.humanres.PeopleServices.find#MyLetters" out-map="myLetters" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="letterRows" from="Array.from(myLetters?.letters || [])"/>
         <set field="letterEmployers" from="new Set(letterRows.map(row => row.organizationPartyId)).size"/>
@@ -169,14 +161,12 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="available">
             <service-call name="mantle.humanres.PayrollResultServices.find#Payslips" out-map="myPayslips" transaction="force-new"
                     ignore-error="true" in-map="{mine:true, pageSize:6}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="payslipRows" from="Array.from(myPayslips?.payslips || [])"/>
         <set field="payslipEmployers" from="new Set(payslipRows.map(row => row.organizationPartyId)).size"/>
         <!-- P30 review: the user's own clocking badges (get#MyKioskBadges takes no party) -->
         <if condition="available">
             <service-call name="mantle.humanres.AttendanceServices.get#MyKioskBadges" out-map="myBadges" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             badgeRows = Array.from(myBadges?.badges || [])
@@ -545,7 +535,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="SetMyPin" transition="setMyPin" map="pinValues">
                                         <field name="kioskBadgeId">
                                             <conditional-field condition="badgeRows.length &gt; 1" title="Badge">
-                                                <drop-down allow-empty="false"><list-options list="badgeChoices" key="${kioskBadgeId}" text="${text}"/></drop-down>
+                                                <drop-down><list-options list="badgeChoices" key="${kioskBadgeId}" text="${text}"/></drop-down>
                                             </conditional-field>
                                             <default-field><hidden/></default-field>
                                         </field>

@@ -42,7 +42,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.party.MessageServices.find#Suppressions" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{text:text, reasonEnumId:reasonEnumId, organizationPartyId:organizationPartyId, state:(state || 'active'), pageIndex:pageIndex}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="readable" from="found?.suppressionList != null"/>
         <set field="suppressionList" from="found?.suppressionList || []"/>
         <set field="suppressionListCount" from="found?.suppressionListCount"/>

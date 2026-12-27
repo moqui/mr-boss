@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="NewPageForm" transition="createPage" map="newPageValues">
                         <field name="siteId">
                             <default-field title="Site">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'sites', selected:siteId}"/>
                                 </drop-down>

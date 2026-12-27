@@ -9,7 +9,7 @@ const today = () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
 const day = value =>
     value ? (/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? String(value) : ec.l10n.format(value, "yyyy-MM-dd")) : today()
 const money = (value, currency) => (value == null || value === "" ? "" : ec.l10n.formatCurrency(toDecimal(value), currency))
-const statusText = statusId => (statusId ? policy.one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+const {statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // The finance scope of an Accounting screen. Refuses another app root and, when capabilities are named, a user who has
 // none of them.

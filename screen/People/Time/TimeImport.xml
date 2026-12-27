@@ -55,7 +55,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="attendanceImportId">
             <service-call name="mantle.humanres.AttendanceServices.get#Import" out-map="opened" transaction="force-new" ignore-error="true"
                     in-map="{attendanceImportId:attendanceImportId, outcome:(outcome || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             batch = opened?.attendanceImport || null

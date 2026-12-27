@@ -75,7 +75,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.ScheduleServices.get#Schedule" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{workingScheduleId:(workingScheduleId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="schedule" from="found?.schedule || null"/>
         <set field="recordFound" from="!!schedule"/>
         <set field="lines" from="found?.lines || []"/>
@@ -87,7 +86,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound &amp;&amp; previewParty">
             <service-call name="mantle.humanres.ScheduleServices.get#CapacityPreview" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{partyId:previewParty, fromDate:(previewFromDate || null), thruDate:(previewThruDate || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             previewDays = Array.from(preview?.days || []).map(row => Object.assign({}, row, {holidayText: row.holiday || ''}))

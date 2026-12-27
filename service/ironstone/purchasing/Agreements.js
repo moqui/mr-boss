@@ -37,8 +37,9 @@ const statusColors = {
     AgmStClosed: "grey-8",
     AgmStCancelled: "grey-8"
 }
-const {blank, quantityText, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const dec = value => toDecimal(value ?? 0)
+const {blank, quantityText, enumText, statusText, dec} = ec.resource.script(
+    "component://framework/service/org/moqui/ScriptLib.js"
+)
 const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId)
 const amountsVisible = can => !!(can.buy || can.approve || can.orderApprove || can.supplierPriceRead || can.financialRead)

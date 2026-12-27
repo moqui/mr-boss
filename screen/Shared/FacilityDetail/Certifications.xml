@@ -31,7 +31,6 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="detail"
                     transaction="force-new"
                     ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
             <set field="recordFound" from="!!detail?.facility"/>
         </if>
         <set field="certificationList" from="detail?.certificationList || []"/>

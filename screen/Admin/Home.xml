@@ -31,7 +31,6 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- what the instance is called (P8: the instance.displayName preference, Settings › Instance), when it is named -->
         <service-call name="org.moqui.admin.ConfigurationServices.get#InstancePreference" out-map="instanceName" transaction="force-new"
                 ignore-error="true" in-map="{settingKey:'instance.displayName'}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="can.overview">
             <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it, F129) -->
             <set field="registry" from="ec.resource.script('component://mr-boss/template/AdminRegistry.js')"/>

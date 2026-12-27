@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="sourcePartyId">
                                 <conditional-field condition="!preview.configured" title="Chart template">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="preview.templateOptions" key="${partyId}" text="${name}"/>
                                     </drop-down>
                                 </conditional-field>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="fiscalYearStartMonth">
                                 <default-field title="Fiscal year starts in">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <option key="1" text="January"/>
                                         <option key="2" text="February"/>
                                         <option key="3" text="March"/>

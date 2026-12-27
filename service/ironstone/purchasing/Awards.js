@@ -17,8 +17,7 @@ const ORDER = "mantle.order.OrderHeader",
 const quoteStatuses = ["OrderRequested", "OrderProposed"]
 const deadStatuses = ["OrderCancelled", "OrderRejected"]
 const resultTypes = ["QuoteAward", "QuoteRequestClose"]
-const {dec, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
+const {dec, statusText, quantityText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const uomText = uomId => (uomId ? one("moqui.basic.Uom", {uomId})?.abbreviation || uomId : "")
 const productText = productId => {
     if (!productId) return ""

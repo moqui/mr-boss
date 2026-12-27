@@ -113,14 +113,14 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="templateId">
                 <default-field title="Approved template">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <list-options list="templateOptions" key="${value}" text="${label}" />
                     </drop-down>
                 </default-field>
             </field>
             <field name="symbology">
                 <default-field title="Symbology">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <option key="auto" text="auto" />
                         <option key="Code128" text="Code128" />
                         <option key="EAN-13" text="EAN-13" />
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="includePrice">
                 <default-field title="Include selling price">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <option key="false" text="No" />
                         <option key="true" text="Yes" />
                     </drop-down>
@@ -267,14 +267,14 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="networkPrinterId">
                                 <default-field title="Configured printer">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <list-options list="printerOptions" key="${value}" text="${label}" />
                                     </drop-down>
                                 </default-field>
                             </field>
                             <field name="retry">
                                 <default-field title="Retry a failed send">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <option key="false" text="No" />
                                         <option key="true" text="Yes" />
                                     </drop-down>

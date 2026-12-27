@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="MergeSelection" transition="." map="selectionValues">
                             <field name="contactListId">
                                 <default-field title="Into list">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'audienceLists', selected:selectionValues.contactListId}"/>
                                     </drop-down>

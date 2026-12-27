@@ -47,7 +47,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="insights.capabilities.view">
             <service-call name="ironstone.insights.ContextServices.get#Settings" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:(organizationPartyId || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="scopeOptions" from="found?.organizations || insights.organizations || []"/>
         <set field="controlRows" from="found?.controls || []"/>

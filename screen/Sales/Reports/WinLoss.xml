@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the quarter of the as-of time, in the user's zone.
             const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
             closedRange = findDates.dateRange('closedDate', ec.l10n.localize('Closed'))
-            const millis = value => value == null ? null : (value instanceof Date ? value.getTime() : ec.user.timestampMillis(value))
+            const {toMillis: millis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             optionValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
                 accountPartyId: accountPartyId || null, dataSourceId: dataSourceId || null, currencyUomId: currencyUomId || null,
                 lostReasonEnumId: lostReasonEnumId || null, closedDate_period: closedDate_period || null,
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- hemp: mr-boss:outline/PipelineReports#etmbw -->
         <form-single name="OutcomeOptions" transition="." map="optionValues">
             <field name="organizationPartyId">
-                <default-field title="Organization"><drop-down allow-empty="false">
+                <default-field title="Organization"><drop-down>
                     <dynamic-options transition="choices" server-search="true" min-length="0"
                             parameter-map="{choice:'organizations', selected:organizationPartyId}"/></drop-down></default-field>
             </field>

@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             const JOHN = 'EX_JOHN_DOE', JOE = 'ORG_ZIZI_JD', BOB = 'ORG_ZIZI_BD'
             const found = Array.from(ec.entity.find('moqui.security.UserAccount').condition('userId', 'in', [JOHN, JOE, BOB]).disableAuthz().list()).map((row) => row.userId)
             if (found.length < 3) { ec.logger.warn('The chat demo needs the users EX_JOHN_DOE, ORG_ZIZI_JD and ORG_ZIZI_BD (demo data); nothing loaded'); return }
-            const toMillis = (value) => value == null || value === '' ? null : (typeof value === 'number' ? value : (value instanceof Date ? value.getTime() : Number(String(value))))
+            const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const nowMillis = toMillis(ec.user.nowTimestamp)
             const HOUR = 3600000
             const ago = (hours) => new Date(nowMillis - Math.round(hours * HOUR))

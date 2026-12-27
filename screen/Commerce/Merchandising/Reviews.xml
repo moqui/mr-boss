@@ -87,7 +87,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="productStoreId">
             <service-call name="ironstone.commerce.ContextServices.check#Record" out-map="storeRecord" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:'store', recordId:productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="storeFound" from="!productStoreId || !!storeRecord?.recordId"/>
         <!-- posted in the period, [from, thru) as find#Reviews reads it -->
@@ -100,7 +99,6 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{productStoreId:(productStoreId || null), productId:(productId || null),
                         statusId:(statusId || null), term:(term || null), fromDate:postedRange.from, thruDate:postedRange.thru,
                         unreplied:(unreplied === 'Y'), pageIndex:pageIndex, pageSize:pageSize}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="reviews" from="found?.reviews || []"/>
         <set field="reviewsCount" from="found?.reviewsCount || 0"/>
@@ -188,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="SelectedDecision" transition="moderate">
                                         <field name="decision">
                                             <default-field title="Decision">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="approve" text="Approve"/>
                                                     <option key="delete" text="Delete"/>
                                                 </drop-down>
@@ -238,7 +236,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
                                                 <field name="decision">
                                                     <default-field title="Decision">
-                                                        <drop-down allow-empty="false">
+                                                        <drop-down>
                                                             <option key="approve" text="Approve"/>
                                                             <option key="delete" text="Delete"/>
                                                         </drop-down>

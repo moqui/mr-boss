@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-single name="NewAgreement" transition="newAgreement" map="newAgreementValues">
                         <field name="organizationPartyId">
                             <default-field title="Buying organization">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                             parameter-map="{choice:'organizations', selected:newAgreementValues.organizationPartyId}"/>
                                 </drop-down>

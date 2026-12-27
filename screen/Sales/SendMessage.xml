@@ -66,7 +66,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordType &amp;&amp; recordId">
             <service-call name="ironstone.sales.ContextServices.check#Record" out-map="messageRecord" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:appRoot, recordType:recordType, recordId:recordId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="messageValues" from="{entityName:entityName, recordId:recordId, messageRecordEntity:(messageRecord?.recordId ? entityName : null),
                 messageRecordId:(messageRecord?.recordId ? recordId : null), subject:(messageRecord?.recordId ? (messageRecord.kindName || '') + ' ' +

@@ -467,11 +467,10 @@ function choices(p) {
     const scope = scopeOf({appRoot: p.appRoot})
     const organizationIds = Array.from(scope.shared.organizationPartyIds || [])
     const term = String(p.term || "").trim(),
-        like = "%" + term.replace(/[\\%_]/g, character => "\\" + character) + "%",
         cf = ec.entity.conditionFactory
     const anyOf = fields =>
         cf.makeCondition(
-            fields.map(field => cf.makeCondition(field, "like", like).ignoreCase()),
+            fields.map(field => cf.makeCondition(field, "contains", term).ignoreCase()),
             "or"
         )
     const withSelected = (options, selected, read) => {

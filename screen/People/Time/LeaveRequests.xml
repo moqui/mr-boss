@@ -74,13 +74,12 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
             leaveRange = findDates.dateRange('leaveDate', ec.l10n.localize('Leave dates'))
-            const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+            const {toMillis: millis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             leaveLast = leaveRange.thru == null ? null : new Date(millis(leaveRange.thru) - 1)
         ]]></script>
         <service-call name="mantle.humanres.LeaveServices.find#Requests" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{mine:(showing === 'mine'), toDecide:(showing === 'decide'), partyId:(partyId || null), statusId:(statusId || null),
                     leaveTypeEnumId:(leaveTypeEnumId || null), fromDate:leaveRange.from, thruDate:leaveLast, pageIndex:(pageIndex || 0)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="previewed" from="null"/>
         <!-- the preview of the request's terms (the second step) -->
         <set field="previewError" from="null"/>

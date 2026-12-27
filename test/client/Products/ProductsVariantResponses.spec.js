@@ -5,7 +5,7 @@ spec({
     server: false,
     timeout: 15,
     setupSpec() {
-        page = browser.newPage({viewport: {width: 1280, height: 900}})
+        page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
     }
 })
 

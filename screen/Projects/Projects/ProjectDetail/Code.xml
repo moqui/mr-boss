@@ -187,8 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${[repositoryId, sourceRef + ' → ' + targetRef, authorName, isDraft ? 'draft' : '', reviewersText ? 'reviewers: ' + reviewersText : '', updatedText].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
                             </default-field></field>
                             <field name="checkState"><default-field>
-                                <render-mode><text type="qvt"><![CDATA[${checkState ? '<q-chip dense square class="q-ma-none m-tonal text-' + checkColor + '">' + WebUtilities.encodeHtml(checkLabel) + '</q-chip>' : ''}]]></text>
-                                    <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(checkLabel ?? "")}}]]></text></render-mode></default-field></field>
+                                <status-chip text="${checkState ? checkLabel : ''}" color="${checkColor}"/></default-field></field>
                         </form-list>
                         <section name="NoOpenMergeRequests" condition="!mergeRequestList.length"><widgets>
                             <label type="p" text="No open merge requests" style="m-muted q-pa-sm q-mb-none"/>

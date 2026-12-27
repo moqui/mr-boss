@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#receipt:get"/>
         </element>
         <element id="ez2au" kind="form" label="Read receipt">
-            <interaction>the text of the receipt, or its file if it is a PDF or text; a photo is not read</interaction>
+            <interaction>the text of the receipt, or its file; a photo is read by the model set up for documents, if one is</interaction>
             <response>day, merchant, amount and tax are proposed, and nothing is saved until the employee
                 does</response>
             <link type="designs" ref="story/HelpYourself#aqxpp" pin="c7cc7115"/>

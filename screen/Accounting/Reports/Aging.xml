@@ -114,10 +114,13 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Choose an organization and a day, and run the report." type="p" condition="!report"/>
         <section name="AgingResults" condition="report">
             <widgets>
-                <label type="p"
-                        style="m-muted"
-                        text="Open on ${report.asOfDateText}, by days ${report.ageBy === 'invoiceDate' ? 'since the invoice day' :
-                            'past due'} on that day; each currency is totaled on its own, with the payments not yet applied."/>
+                <!-- a sentence for each way to age: words inside an expression have no translation -->
+                <section name="AgingBasis" condition="report.ageBy === 'invoiceDate'">
+                    <widgets><label type="p" style="m-muted"
+                            text="Open on ${report.asOfDateText}, by days since the invoice day on that day; each currency is totaled on its own, with the payments not yet applied."/></widgets>
+                    <fail-widgets><label type="p" style="m-muted"
+                            text="Open on ${report.asOfDateText}, by days past due on that day; each currency is totaled on its own, with the payments not yet applied."/></fail-widgets>
+                </section>
                 <section name="AgingIncomplete" condition="!report.complete">
                     <widgets>
                         <container-box type="warning">

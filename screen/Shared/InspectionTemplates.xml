@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="organizationPartyId">
                                 <default-field title="Organization">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="inspectionChoices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'organizations', selected:organizationPartyId}"/>
                                     </drop-down>
@@ -160,7 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <ignored/>
                                 </conditional-field>
                                 <default-field title="Stage" tooltip="In-process gates an operation; final holds the output">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="inspectionChoices" parameter-map="{choice:'stages'}" server-search="false"/>
                                     </drop-down>
                                 </default-field>
@@ -170,14 +170,14 @@ along with this software (see the LICENSE.md file). If not, see
                                     <ignored/>
                                 </conditional-field>
                                 <default-field title="Sample basis">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="inspectionChoices" parameter-map="{choice:'sampleBases'}" server-search="false"/>
                                     </drop-down>
                                 </default-field>
                             </field>
                             <field name="samplePolicyEnumId">
                                 <default-field title="Sample">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="inspectionChoices"
                                                 parameter-map="{choice:'samplePolicies'}" server-search="false"/>
                                     </drop-down>
@@ -337,7 +337,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="readingTypeEnumId">
                                     <default-field title="Check">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <dynamic-options transition="inspectionChoices"
                                                     parameter-map="{choice:'readingTypes'}" server-search="false"/>
                                         </drop-down>
@@ -360,7 +360,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="mandatory">
                                     <default-field title="Required">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="Y" text="Required before submitting"/>
                                             <option key="N" text="Optional"/>
                                         </drop-down>
@@ -460,7 +460,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="samplePolicyEnumId">
                                         <default-field title="Sample">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="inspectionChoices"
                                                         parameter-map="{choice:'samplePolicies'}" server-search="false"/>
                                             </drop-down>
@@ -482,7 +482,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </conditional-field>
                                         <default-field title="Stage"
                                                 tooltip="In-process gates an operation and those after it; final holds the output">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="inspectionChoices"
                                                         parameter-map="{choice:'stages'}" server-search="false"/>
                                             </drop-down>
@@ -493,7 +493,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <ignored/>
                                         </conditional-field>
                                         <default-field title="Sample basis">
-                                            <drop-down allow-empty="false">
+                                            <drop-down>
                                                 <dynamic-options transition="inspectionChoices"
                                                         parameter-map="{choice:'sampleBases'}" server-search="false"/>
                                             </drop-down>
@@ -686,7 +686,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="readingTypeEnumId">
                                                 <default-field title="Check">
-                                                    <drop-down allow-empty="false">
+                                                    <drop-down>
                                                         <dynamic-options transition="inspectionChoices"
                                                                 parameter-map="{choice:'readingTypes'}" server-search="false"/>
                                                     </drop-down>
@@ -709,7 +709,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="mandatory">
                                                 <default-field title="Required">
-                                                    <drop-down allow-empty="false">
+                                                    <drop-down>
                                                         <option key="Y" text="Required before submitting"/>
                                                         <option key="N" text="Optional"/>
                                                     </drop-down>

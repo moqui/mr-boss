@@ -34,7 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.marketing.MarketingContentServices.get#BlogPost" out-map="detail" transaction="force-new" ignore-error="true"
                 in-map="{wikiBlogId:wikiBlogId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!detail?.post"/>
         <set field="post" from="detail?.post || {}"/>
         <set field="categories" from="detail?.categories || []"/>
@@ -66,10 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(wikiBlogId)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "PostId", style: "strong", text: wikiBlogId})}]]></text>
-                            </render-mode>
+                            <status-chip id="PostId" text="${wikiBlogId}" look="filled" style="q-mr-sm text-mono"/>
                             <label text="${post.title}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>
@@ -162,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="wikiBlogId"><default-field><hidden/></default-field></field>
                             <field name="wikiPageCategoryId">
                                 <default-field title="Category">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'blogCategories', selected:wikiPageCategoryId}"/>
                                     </drop-down>

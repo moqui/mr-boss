@@ -68,7 +68,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.configure &amp;&amp; organizationPartyId">
             <service-call name="mantle.sales.OpportunityServices.get#SalesSetup" out-map="setup" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:organizationPartyId, includeEnded:(includeEnded === 'Y')}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="setupFound" from="!!setup?.organizationPartyId"/>
         <set field="pipelineList" from="(setup?.pipelines || []).map(row =&gt; Object.assign({}, row, {
@@ -118,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="StagesFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
-                    <drop-down allow-empty="false">
+                    <drop-down>
                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                 parameter-map="{choice:'organizations', selected:findValues.organizationPartyId}"/>
                     </drop-down>

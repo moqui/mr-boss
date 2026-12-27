@@ -26,7 +26,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.marketing.CampaignServices.get#Campaign" out-map="detail" transaction="force-new" ignore-error="true"
                 in-map="{marketingCampaignId:marketingCampaignId, asOf:(asOf || null)}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!detail?.campaign"/>
         <set field="campaign" from="detail?.campaign || {}"/>
         <set field="partyList" from="(detail?.parties || []).filter(party =&gt; party.current)"/>

@@ -46,7 +46,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.PayrollRunServices.find#Runs" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{payrollGroupId:(payrollGroupId || null), statusId:(statusId || null), show:(show || null), pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             runRows = Array.from(found?.runs || [])
             runRowsCount = found?.runsCount || 0
             runRowsPageIndex = found?.runsPageIndex || 0
@@ -89,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="runKindEnumId">
                             <default-field title="Kind">
-                                <drop-down allow-empty="false">
+                                <drop-down>
                                     <option key="PrkRegular" text="Regular"/>
                                     <option key="PrkOffCycle" text="Off-cycle"/>
                                 </drop-down>

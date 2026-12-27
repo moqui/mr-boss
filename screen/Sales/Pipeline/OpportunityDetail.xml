@@ -44,11 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.sales.ContextServices.check#Record" out-map="dealCheck" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, recordType:'opportunity', recordId:salesOpportunityId}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="dealCheck?.recordId">
             <service-call name="mantle.sales.OpportunityServices.get#Opportunity" out-map="detail" transaction="force-new"
                     ignore-error="true" in-map="{salesOpportunityId:salesOpportunityId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.opportunityFound"/>
         <set field="deal" from="detail?.opportunity || {}"/>
@@ -61,7 +59,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.sales.SalesWorkspaceServices.find#SalesOrders" out-map="dealOrders" transaction="force-new" ignore-error="true"
                     in-map="{salesOpportunityId:salesOpportunityId, list:'recent', pageSize:50}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="orderList" from="Array.from(dealOrders?.orderList || []).map(row =&gt; ({orderId: row.orderId, orderName: row.orderName,
                 dateText: row.placedText || row.entryText, statusText: row.statusText, amountText: row.totalText}))"/>
@@ -69,7 +66,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="recordFound">
             <service-call name="mantle.order.SalesQuoteServices.find#Quotes" out-map="dealQuotes" transaction="force-new" ignore-error="true"
                     in-map="{salesOpportunityId:salesOpportunityId, state:'all', pageSize:50}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="dealQuoteList" from="dealQuotes?.quoteList || []"/>
         <set field="quoteDetailPath" from="sharedLinks['Orders/OrderDetail'] || null"/>
@@ -226,7 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="opportunityStageId">
                                             <default-field title="Stage">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'stages', selected:opportunityStageId, organizationPartyId:deal.organizationPartyId,
                                                                 salesPipelineId:deal.salesPipelineId}"/>
@@ -254,7 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="statusId" from="'SalesOppLost'"><default-field><hidden/></default-field></field>
                                         <field name="lostReasonEnumId">
                                             <default-field title="Reason">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'lostReasons'}"/>
                                                 </drop-down>
                                             </default-field>
@@ -308,7 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="probabilityModeEnumId">
                                             <default-field title="Probability from">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="SpmStage" text="The stage"/>
                                                     <option key="SpmManual" text="My value"/>
                                                 </drop-down>
@@ -399,7 +395,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="roleTypeId" from="'Contact'"><default-field><hidden/></default-field></field>
                                         <field name="partyId">
                                             <default-field title="Contact" tooltip="The account's contacts first">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'dealContacts', accountPartyId:deal.accountPartyId}"/>
                                                 </drop-down>
@@ -417,7 +413,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="roleTypeId" from="'SalesRepresentative'"><default-field><hidden/></default-field></field>
                                         <field name="partyId">
                                             <default-field title="Owner" tooltip="A sales manager assigns outside your teams">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'owners', organizationPartyId:deal.organizationPartyId}"/>
                                                 </drop-down>
@@ -435,7 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="roleTypeId" from="'SalesTeam'"><default-field><hidden/></default-field></field>
                                         <field name="partyId">
                                             <default-field title="Team">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
                                                             parameter-map="{choice:'teams', organizationPartyId:deal.organizationPartyId}"/>
                                                 </drop-down>
@@ -533,7 +529,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="competitorPartyId">
                                             <default-field title="Competitor">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'competitors'}"/>
                                                 </drop-down>
                                             </default-field>

@@ -16,14 +16,13 @@ const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle
 
 const ROUTE = "mantle.request.support.ServiceRoute"
 const L = text => ec.l10n.localize(text)
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, dayText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const stampText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy HH:mm"))
 // the last error an intake met on a route, with when
 const routeErrorText = serviceRouteId => {
     const state = one(ROUTE + "State", {serviceRouteId})
     return state?.lastErrorText ? stampText(state.lastErrorDate) + ": " + state.lastErrorText : ""
 }
-const dayText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
 const enumOptions = enumTypeId =>
     rows("moqui.basic.Enumeration", {enumTypeId})
         .sort((a, b) => Number(a.sequenceNum || 0) - Number(b.sequenceNum || 0))

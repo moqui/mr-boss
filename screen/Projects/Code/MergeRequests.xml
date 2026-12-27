@@ -166,8 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field></field>
                     <field name="targetRef"><header-field title="Target branch"><text-line size="20"/></header-field></field>
                     <field name="checkLabel"><default-field title="Checks">
-                        <render-mode><text type="qvt"><![CDATA[${checkLabel ? '<q-chip dense square class="q-ma-none m-tonal text-' + checkColor + '" data-check="' + WebUtilities.encodeHtml(checkState ?? '') + '">' + WebUtilities.encodeHtml(checkLabel) + '</q-chip>' : ''}]]></text>
-                            <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(checkLabel ?? "")}}]]></text></render-mode>
+                        <status-chip text="${checkLabel}" color="${checkColor}"/>
                     </default-field></field>
                     <field name="commentCount" align="right"><default-field title="Comments">
                         <render-mode><text type="qvt"><![CDATA[${commentCount ? '<span class="row inline no-wrap items-center m-muted"><q-icon name="sym_o_chat_bubble" size="xs" class="q-mr-xs"></q-icon>' + commentCount + '</span>' : ''}]]></text>

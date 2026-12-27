@@ -3,6 +3,7 @@
 // shared by two organizations has a sales order from each, and the project of one offers, links and shows only its own; a link to
 // the other's line made past the screens (Mantle's link#ProjectOrderItem asks only for the client) opens nothing in OrderDetail.
 // OrderDetail's one qvt render in Projects: its status-bar in the order's words.
+// An order's lines and total have its currency's digits (Big-Reviews1 3.6).
 // As john.doe, a Projects manager who manages money.
 // Run: ./moq test mr-boss --spec ProjectOrderLines
 const RUN = Date.now().toString(36).slice(-4).toUpperCase()
@@ -33,11 +34,11 @@ function render(path, parameters) {
     ec.message.clearErrors()
     return { status: str.status, errors, output }
 }
-function order(vendorPartyId, name) {
-    const orderId = call("mantle.order.OrderServices.create#Order", { customerPartyId: CLIENT, vendorPartyId, currencyUomId: "USD", orderName: name }).orderId
+function order(vendorPartyId, name, currencyUomId = "USD", unitAmount = 1000) {
+    const orderId = call("mantle.order.OrderServices.create#Order", { customerPartyId: CLIENT, vendorPartyId, currencyUomId, orderName: name }).orderId
     const partSeq = ec.entity.find("mantle.order.OrderPart").condition("orderId", orderId).one().orderPartSeqId
     const seq = call("mantle.order.OrderServices.create#OrderItem", { orderId, orderPartSeqId: partSeq, itemTypeEnumId: "ItemServiceProduct",
-        itemDescription: name + " work", quantity: 1, unitAmount: 1000 }).orderItemSeqId
+        itemDescription: name + " work", quantity: 1, unitAmount }).orderItemSeqId
     return { orderId, seq, line: orderId + ":" + seq }
 }
 
@@ -56,11 +57,12 @@ spec({
             call("mantle.work.WorkEffortServices.add#WorkEffortParty", { workEffortId: PROJECT, partyId: "EX_JOHN_DOE", roleTypeId: "ProjectManager", statusId: "WeptAssigned" })
             made.own = order(VENDOR, "Own " + RUN)
             made.other = order(OTHERORG, "Other " + RUN)
+            made.dinar = order(VENDOR, "Dinar " + RUN, "KWD", 1.125)
         })
     },
     cleanupSpec() {
         sys(() => {
-            for (const id of [made.own?.orderId, made.other?.orderId].filter((id) => id)) {
+            for (const id of [made.own?.orderId, made.other?.orderId, made.dinar?.orderId].filter((id) => id)) {
                 try {
                     for (const entityName of ["mantle.order.OrderItemWorkEffort", "mantle.order.OrderItem", "mantle.order.OrderPart", "mantle.order.OrderHeader"])
                         ec.entity.find(entityName).condition("orderId", id).deleteAll()
@@ -101,5 +103,21 @@ feature("a project offers and links only its organization's order lines to a sha
         ownPage.errors == ""
         ownPage.output.includes("{'statusId':'OrderOpen','label':'Draft',")
         ownPage.output.includes("{'statusId':'OrderPlaced','label':'Awaiting approval',")
+    },
+})
+
+feature("an order of a currency with three digits is offered and shown with them", {
+    when() {
+        const search = answer(B + "search#OrderLines", { workEffortId: PROJECT, term: "Dinar " + RUN })
+        const linked = answer(B + "link#OrderLine", { workEffortId: PROJECT, orderLine: made.dinar.line })
+        const { detail } = answer(B + "get#OrderDetail", { orderId: made.dinar.orderId })
+        return { search, linked, detail }
+    },
+    then({ search, linked, detail }) {
+        search.optionList.length == 1
+        search.optionList[0].label.includes("1.125")
+        linked.errors == ""
+        detail.lineRows[0].totalText.includes("1.125")
+        detail.totalText.includes("1.125")
     },
 })

@@ -166,7 +166,6 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="failure" from="consFailure || null"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             const when = value => value ? ec.l10n.format(Number(value), 'yyyy-MM-dd HH:mm') : ''
             cons = cons || {}
             locale = cons.locale || locale
@@ -267,10 +266,10 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- hemp: mr-boss:outline/AdminConstitution#ep6g9 -->
         <form-single name="ConstitutionScope" transition="." map="scopeValues">
             <field name="scope"><default-field title="Scope">
-                <drop-down allow-empty="false"><list-options list="scopeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                <drop-down><list-options list="scopeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
             <field name="locale"><default-field title="Language"
                     tooltip="Text missing in this language falls back to its base language, then to the document's default language">
-                <drop-down allow-empty="false"><list-options list="languageOptions" key="${code}" text="${name}"/></drop-down></default-field></field>
+                <drop-down><list-options list="languageOptions" key="${code}" text="${name}"/></drop-down></default-field></field>
             <field name="submitButton"><default-field title="Show"><submit/></default-field></field>
             <field-layout><field-row-big><field-ref name="scope"/><field-ref name="locale"/><field-ref name="submitButton"/></field-row-big></field-layout>
         </form-single>
@@ -586,7 +585,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="scope"><default-field><hidden/></default-field></field>
                                 <field name="expectedHash"><default-field><hidden/></default-field></field>
                                 <field name="locale"><default-field title="Default language" tooltip="Every text needs a translation in the new default language before it can be saved">
-                                    <drop-down allow-empty="false"><list-options list="docLocaleOptions" key="${code}" text="${code}"/></drop-down></default-field></field>
+                                    <drop-down><list-options list="docLocaleOptions" key="${code}" text="${code}"/></drop-down></default-field></field>
                                 <field name="submitButton"><default-field title="Set default"><submit confirmation="Make this the default language? Every text must already have it."/></default-field></field>
                                 <field-layout><field-row-big><field-ref name="locale"/><field-ref name="submitButton"/></field-row-big></field-layout>
                             </form-single>

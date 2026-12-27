@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const ownRange = ['_period', '_poffset', '_pdate', '_from', '_thru'].some(suffix => posted['reportDate' + suffix])
                 const range = findDates.dateRange('reportDate', ec.l10n.localize('Dates'),
                         ownRange || !posted.fromDate ? posted : {reportDate_from: posted.fromDate, reportDate_thru: posted.thruDate || null})
-                const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+                const {toMillis: millis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const dayText = value => value == null ? null : ec.l10n.format(new Date(value), 'yyyy-MM-dd')
                 const ranged = range.from != null || range.thru != null
                 linkFrom = range.from == null ? null : dayText(millis(range.from))
@@ -93,7 +93,6 @@ along with this software (see the LICENSE.md file). If not, see
                     pinnedOnly:(pinnedOnly === 'true'), answerRefusal:true}"/>
         <!-- a refusal is the service's answer (impl-admin F129: ignore-error clears the message) -->
         <set field="failure" from="found?.refusal || (found?.reports ? null : 'The report catalog could not be read now')"/>
-        <script>ec.message.clearErrors()</script>
         <set field="reports" from="found?.reports || []"/>
         <set field="ownerOptions" from="found?.ownerOptions || []"/>
         <set field="purposeOptions" from="found?.purposeOptions || []"/>
@@ -107,7 +106,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.insights.RegistryServices.get#ReportOptions" out-map="options" transaction="force-new"
                     ignore-error="true" in-map="{entryId:entryId, organizationPartyId:(organizationPartyId || null), answerRefusal:true}"/>
             <set field="optionsFailure" from="options?.refusal || (options?.fields ? null : 'This report\'s options could not be read now')"/>
-            <script>ec.message.clearErrors()</script>
             <set field="optionFields" from="Object.fromEntries(Array.from(options?.fields || []).map(field =&gt; [field.name, field]))"/>
             <!-- a report with a start takes a range, the last 30 days unless chosen; one with no start an as-of day -->
             <set field="contextValues" from="{entryId:entryId,

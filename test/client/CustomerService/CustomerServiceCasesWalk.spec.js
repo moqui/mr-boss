@@ -5,6 +5,8 @@
 // duplicate read) are Mantle's SupportCases and BOSS's CustomerServiceCases specs; the other "usable when" items are the
 // acceptance CustomerServiceCasesWalk and the other CustomerService acceptance walks. Other specs add cases for Joe, so it
 // checks its own case, not the lists.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 let pages = {}
 spec({
     setupSpec() {
@@ -27,6 +29,7 @@ feature("an agent creates a case for Joe Public in Support past the duplicate wa
     expect() {
         const page = pages[1280]
         page.goto(base + "NewCase").status == 200
+        still(page)
         waitForText(page, "1. Customer and type")
         page.getByLabel("Customer", {exact: true}).click()
         page.keyboard.type("Joe")

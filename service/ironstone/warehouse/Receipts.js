@@ -23,9 +23,8 @@ const statusColors = {
 }
 const choiceLimit = 30
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
-const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
+const {unique} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
-const like = term => "%" + String(term).replace(/[\\%_]/g, character => "\\" + character) + "%"
 
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)
@@ -68,12 +67,8 @@ function receiptQuery(userScope, p) {
         query = query.condition(
             cf().makeCondition(
                 [
-                    cf()
-                        .makeCondition("shipmentId", "like", like(String(p.text).trim()))
-                        .ignoreCase(),
-                    cf()
-                        .makeCondition("otherPartyOrderId", "like", like(String(p.text).trim()))
-                        .ignoreCase()
+                    cf().makeCondition("shipmentId", "contains", String(p.text).trim()).ignoreCase(),
+                    cf().makeCondition("otherPartyOrderId", "contains", String(p.text).trim()).ignoreCase()
                 ],
                 "or"
             )
@@ -484,7 +479,7 @@ function choices(p) {
         purchaseParts() {
             let query = find("mantle.order.OrderPart").condition("statusId", "in", ["OrderApproved", "OrderSent"])
             if (organizations) query = query.condition("customerPartyId", "in", organizations.length ? organizations : ["_none_"])
-            if (term) query = query.condition(cf().makeCondition("orderId", "like", like(term)).ignoreCase())
+            if (term) query = query.condition(cf().makeCondition("orderId", "contains", term).ignoreCase())
             const found = Array.from(query.orderBy("-orderId,orderPartSeqId").limit(choiceLimit).list()).filter(part =>
                 one("mantle.party.PartyRole", {partyId: part.customerPartyId, roleTypeId: "OrgInternal"})
             )
@@ -516,7 +511,7 @@ function choices(p) {
             ])
             const ids = warehouse.facilityIds(userScope)
             if (ids) query = query.condition("facilityId", "in", ids.length ? ids : ["_none_"])
-            if (term) query = query.condition(cf().makeCondition("returnId", "like", like(term)).ignoreCase())
+            if (term) query = query.condition(cf().makeCondition("returnId", "contains", term).ignoreCase())
             const options = Array.from(query.orderBy("-entryDate,-returnId").limit(choiceLimit).list()).map(row => ({
                 value: row.returnId,
                 label: "Return " + row.returnId
@@ -527,7 +522,7 @@ function choices(p) {
         },
         suppliers() {
             let query = find("mantle.party.PartyDetailAndRole", {roleTypeId: "Supplier"})
-            if (term) query = query.condition(cf().makeCondition("organizationName", "like", like(term)).ignoreCase())
+            if (term) query = query.condition(cf().makeCondition("organizationName", "contains", term).ignoreCase())
             const options = Array.from(query.orderBy("organizationName").limit(choiceLimit).list())
                 .filter(row => !row.privateOwnerUserId || row.privateOwnerUserId === ec.user.userId)
                 .map(row => ({value: row.partyId, label: row.organizationName || row.partyId}))
@@ -571,8 +566,8 @@ function choices(p) {
                 query = query.condition(
                     cf().makeCondition(
                         [
-                            cf().makeCondition("productId", "like", like(term)).ignoreCase(),
-                            cf().makeCondition("productName", "like", like(term)).ignoreCase()
+                            cf().makeCondition("productId", "contains", term).ignoreCase(),
+                            cf().makeCondition("productName", "contains", term).ignoreCase()
                         ],
                         "or"
                     )

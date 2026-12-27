@@ -399,8 +399,8 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', 'in', ['WetTask', 'WetProject'])
                         .condition('statusId', 'not-in', closed).condition(cf.makeCondition('isTemplate', 'not-equals', 'Y', true))
-                        .condition(cf.makeCondition([cf.makeCondition('workEffortName', 'like', `%${words}%`, false, true),
-                            cf.makeCondition('workEffortId', 'like', `%${words}%`, false, true)], 'or'))
+                        .condition(cf.makeCondition([cf.makeCondition('workEffortName', 'contains', words, false, true),
+                            cf.makeCondition('workEffortId', 'contains', words, false, true)], 'or'))
                 if (projects != null) find = find.condition(cf.makeCondition([cf.makeCondition('rootWorkEffortId', 'in', projects), cf.makeCondition('workEffortId', 'in', projects)], 'or'))
                 for (const row of find.orderBy('workEffortId').limit(60).list()) if (optionList.length < 30) add(row)
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }

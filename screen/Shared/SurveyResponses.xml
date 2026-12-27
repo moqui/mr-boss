@@ -52,7 +52,6 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, formId:formId, periodId:periodId, requestCategoryId:requestCategoryId,
                         teamPartyId:teamPartyId, customerPartyId:customerPartyId, score:score, statusId:statusId,
                         publicationId:publicationId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="responsesFound" from="!!found?.formOptions"/>
         <set field="publicationScope" from="!!survey?.publicationScope"/>

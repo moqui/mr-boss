@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="campaignName"><default-field title="Name" required="true"><text-line size="40"/></default-field></field>
                     <field name="organizationPartyId">
                         <default-field title="Organization">
-                            <drop-down allow-empty="false" required-manual-select="false">
+                            <drop-down required-manual-select="false">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"
                                         parameter-map="{choice:'organizations', selected:newDefaults.organizationPartyId}"/>
                             </drop-down>

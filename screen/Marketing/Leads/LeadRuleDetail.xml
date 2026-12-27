@@ -75,7 +75,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.MarketingFormServices.get#LeadRule" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{leadRuleId:(leadRuleId || null), publicationId:(leadRuleId ? null : (publicationId || null)),
                         eventRegistrationOfferId:(leadRuleId || publicationId ? null : eventRegistrationOfferId), triggerEnumId:(triggerEnumId || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- P18: an event offer's rule has an offer in place of a publication; the screen shows the offer as the source -->
         <set field="offer" from="detail?.offer || null"/>
@@ -93,7 +92,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="rule">
             <service-call name="mantle.marketing.MarketingFormServices.preview#LeadRule" out-map="previewed" transaction="force-new" ignore-error="true"
                     in-map="{leadRuleId:rule.leadRuleId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="preview" from="previewed?.preview || null"/>
         <set field="previewValues" from="(preview?.values || []).filter(item =&gt; item.valueText)"/>
@@ -185,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <display text="${choices.teamText || ''}"/>
                                                 </conditional-field>
                                                 <default-field title="Sales team" tooltip="Each lead goes to this team's queue">
-                                                    <drop-down allow-empty="false"><list-options list="choices.teamOptions" key="${value}" text="${label}"/></drop-down>
+                                                    <drop-down><list-options list="choices.teamOptions" key="${value}" text="${label}"/></drop-down>
                                                 </default-field>
                                             </field>
                                             <field name="dataSourceId">

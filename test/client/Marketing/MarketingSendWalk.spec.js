@@ -5,6 +5,8 @@
 // and mr-boss's MarketingSends and MarketingDelivery; the "usable when" scenarios are the acceptance MarketingComposeWalk and
 // MarketingDispatchScenario. Retail's profile has no quiet hours on the walk's server (MarketingClientFixtures, follow-up 7), so the
 // delivery does not wait for the morning when the suite runs at night.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 let pages = {}
 const name = "Walk: garden news " + String(Date.now()).slice(-6)
 spec({
@@ -46,6 +48,7 @@ feature("an author makes a send from a template, the approver approves it, the d
             "/qapps/Marketing/Sends/Sends?marketingCampaignId=BOSS_MKT_CMP_SPRING&messageTemplateId=BOSS_MKT_TPL_NEWS" +
                 "&organizationPartyId=ORG_ZIZI_RETAIL&_openDialog=NewSendDialog"
         ).status == 200
+        still(author)
         const draft = author.getByRole("dialog")
         draft.getByLabel("Name", {exact: true}).fill(name)
         choose(author, draft, "Topic", null, /^Garden newsletter/)
@@ -55,6 +58,7 @@ feature("an author makes a send from a template, the approver approves it, the d
         const campaignSendId = /campaignSendId=([^&]+)/.exec(author.url())[1]
         const detailUrl = "/qapps/Marketing/Sends/SendDetail?campaignSendId=" + campaignSendId
         author.goto(detailUrl).status == 200
+        still(author)
         waitForStatus(author, "Draft")
         headerButton(author, "Prepare")
         author.getByRole("dialog").getByRole("button", {name: "Prepare", exact: true}).click()
@@ -66,6 +70,7 @@ feature("an author makes a send from a template, the approver approves it, the d
 
         const approver = pages["marketing.approver"]
         approver.goto(detailUrl).status == 200
+        still(approver)
         headerButton(approver, "Approve")
         const decision = approver.getByRole("dialog")
         decision.getByRole("radio", {name: "Approve"}).click()
@@ -75,6 +80,7 @@ feature("an author makes a send from a template, the approver approves it, the d
 
         const dispatcher = pages["marketing.dispatch"]
         dispatcher.goto(detailUrl).status == 200
+        still(dispatcher)
         headerButton(dispatcher, "Release")
         dispatcher.getByRole("dialog").getByRole("button", {name: "Release", exact: true}).click()
         confirmAction(dispatcher)

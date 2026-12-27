@@ -336,16 +336,19 @@ const createFlow = ({description, fromFlowId}) =>
         return {statusFlowId, message: L("Flow ${name} made, with the moves of ${from}", {name, from: flowName({statusFlowId: from, ...flowRow(from)})})}
     })
 const flowRow = statusFlowId => ({description: one(FLOW, {statusFlowId})?.description})
-/* Renames a flow, or with ended Y or N ends it (projects that have it keep it, no other takes it) or offers it again. */
+/* Renames a flow, or with ended (Y or true, N or false) ends it (projects that have it keep it, no other takes it) or offers it again. */
 const updateFlow = ({statusFlowId, description, ended}) =>
     changing(
         () => flowRefusal(statusFlowId),
         () => {
             if (statusFlowId === "Default") return refuse("The Default flow keeps its name and is always offered")
-            if (ended) {
-                write("update#" + WORK_FLOW, {statusFlowId, thruDate: ended === "Y" ? ec.user.nowTimestamp : null})
+            // three states: neither given (or empty) is a rename, so it is not a Boolean parameter, which reads empty as false
+            const given = String(ended ?? "").trim().toLowerCase()
+            if (given) {
+                const ends = ["y", "true"].includes(given)
+                write("update#" + WORK_FLOW, {statusFlowId, thruDate: ends ? ec.user.nowTimestamp : null})
                 const name = flowName({statusFlowId, ...flowRow(statusFlowId)})
-                return {message: L(ended === "Y" ? "${name} is offered no more; projects that have it keep it" : "${name} is offered again", {name})}
+                return {message: L(ends ? "${name} is offered no more; projects that have it keep it" : "${name} is offered again", {name})}
             }
             const name = named(description, otherFlows(statusFlowId))
             if (!name) return {}

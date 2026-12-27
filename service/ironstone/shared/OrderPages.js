@@ -22,7 +22,7 @@ const missing = {orderFound: false}
 const no = {shown: false, allowed: false, reason: ""}
 const yes = {shown: true, allowed: true, reason: ""}
 
-const call = (service, parameters) => lib.call(service, parameters) || {}
+const {call} = lib
 // the reason code of a refused service call, whose errors read "Error: CODE: message"
 const codeOf = error => /^(?:Error: )*([A-Z][A-Z0-9_]+):/.exec(String(error?.message ?? error))?.[1] || lib.reasonCode(error)
 // The record of an order in an app, with more of its service's parameters (one line alone, the approval's warnings left out); an app

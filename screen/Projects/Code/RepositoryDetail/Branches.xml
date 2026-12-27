@@ -95,8 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="../../MergeRequestDetail" text="${mrText}" link-type="anchor" condition="mergeRequest"
                                 parameter-map="{mergeRequestId:mergeRequest.mergeRequestId}"/></default-field></field>
                     <field name="checkState"><default-field title="CI">
-                        <render-mode><text type="qvt"><![CDATA[${checkState ? '<q-chip dense square class="q-ma-none m-tonal text-' + checkColor + '" data-check="' + WebUtilities.encodeHtml(checkState) + '">' + WebUtilities.encodeHtml(checkLabel) + '</q-chip>' : ''}]]></text>
-                            <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(checkLabel ?? "")}}]]></text></render-mode>
+                        <status-chip text="${checkState ? checkLabel : ''}" color="${checkColor}"/>
                     </default-field></field>
                     <field name="actions"><default-field title="">
                         <link url="compare" text="${mergeRequest ? 'Compare' : 'New merge request'}" icon="${mergeRequest ? 'sym_o_compare_arrows' : 'sym_o_merge'}" condition="!isDefault &amp;&amp; !clientUser"

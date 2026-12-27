@@ -43,21 +43,17 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="automationCheck" transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, recordType:'automation', recordId:marketingAutomationId}"/>
-        <script>ec.message.clearErrors()</script>
         <if condition="automationCheck?.recordId">
             <service-call name="mantle.marketing.AutomationServices.get#Automation" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{marketingAutomationId:marketingAutomationId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!detail?.automation"/>
         <if condition="recordFound">
             <service-call name="mantle.marketing.AutomationServices.preview#Automation" out-map="simulation" transaction="force-new" ignore-error="true"
                     in-map="{marketingAutomationId:marketingAutomationId, partyId:(marketing.capabilities.audienceRead ? (simulatePartyId || null) : null),
                         startDate:(simulateFrom || null)}"/>
-            <script>ec.message.clearErrors()</script>
             <service-call name="mantle.marketing.AutomationServices.find#Enrollments" out-map="enrollments" transaction="force-new" ignore-error="true"
                     in-map="{marketingAutomationId:marketingAutomationId, statusId:(enrollmentStatusId || 'all'), pageIndex:pageIndex, pageSize:20}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="automation" from="detail?.automation || {}"/>
         <set field="can" from="detail?.capabilities || {}"/>
@@ -203,7 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="triggerEnumId">
                                             <default-field title="Trigger">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="AtrSubscription" text="Confirmed subscription"/>
                                                     <option key="AtrSegment" text="Newly matched segment member"/>
                                                     <option key="AtrStaff" text="Staff enrollment with evidence"/>
@@ -257,7 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="reentryEnumId">
                                             <default-field title="Re-entry">
-                                                <drop-down allow-empty="false">
+                                                <drop-down>
                                                     <option key="ArOnce" text="Once per person"/>
                                                     <option key="ArPerEvent" text="Once per new event, after a cooldown"/>
                                                 </drop-down>
@@ -375,7 +371,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="waitAmount"><default-field title="Wait" tooltip="For a wait"><text-line size="5"/></default-field></field>
                                 <field name="waitUnitEnumId">
                                     <default-field title="Unit">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="AwuMinutes" text="Minutes"/>
                                             <option key="AwuHours" text="Hours"/>
                                             <option key="AwuDays" text="Days"/>
@@ -393,7 +389,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="conditionFalseEnumId">
                                     <default-field title="When not met">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="AcfSkipNextSend" text="Skip the next send step"/>
                                             <option key="AcfEnd" text="End the enrollment"/>
                                         </drop-down>

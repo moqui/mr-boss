@@ -31,7 +31,6 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <service-call name="ironstone.commerce.ContextServices.check#Record" out-map="storeRecord" transaction="force-new"
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'store', recordId:(productStoreId || '')}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!storeRecord?.recordId"/>
         <set field="storeCan" from="commerce.capabilities"/>
     </always-actions>
@@ -82,7 +81,6 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StoreAdminServices.get#Store" out-map="storeOut" in-map="{productStoreId:productStoreId}"/>
             <service-call name="mantle.product.StoreAdminServices.check#StoreReadiness" out-map="readinessOut" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="store" from="storeOut.store"/>
             <set field="toFix" from="(readinessOut?.findings || []).filter((row) =&gt; !row.ready &amp;&amp; row.severity === 'blocking').length"/>
             <set field="readinessText" from="!readinessOut ? 'Readiness not checked' : toFix ? toFix + (toFix === 1 ? ' thing' : ' things') + ' to fix' : 'Ready to sell'"/>
@@ -95,7 +93,6 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="canClone">
                 <service-call name="mantle.product.StoreAdminServices.clone#Store" out-map="clonePreview" transaction="force-new"
                         ignore-error="true" in-map="{baseProductStoreId:productStoreId, preview:true}"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="cloneSections" from="clonePreview?.sections || []"/>
                 <set field="cloneReferences" from="clonePreview?.references || []"/>
                 <set field="cloneValues" from="{cloneStoreName: store.storeName + ' (copy)', cloneOrganizationPartyId: store.organizationPartyId,
@@ -120,10 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(productStoreId)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "StoreKey", style: "strong", text: productStoreId})}]]></text>
-                            </render-mode>
+                            <status-chip id="StoreKey" text="${productStoreId}" look="filled" style="q-mr-sm text-mono"/>
                             <label text="${store.storeName}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>

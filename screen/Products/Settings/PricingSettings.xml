@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="PricingPolicy" transition="save" map="settings">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="pricingOptions.organizations" key="${value}" text="${label}"/>
                             </drop-down>
                         </default-field>
@@ -60,14 +60,14 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="defaultCurrencyUomId">
                         <default-field title="Default currency">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="pricingOptions.currencies" key="${value}" text="${label}"/>
                             </drop-down>
                         </default-field>
                     </field>
                     <field name="defaultPurposeEnumId">
                         <default-field title="Default purpose">
-                            <drop-down allow-empty="false">
+                            <drop-down>
                                 <list-options list="pricingOptions.purposes" key="${value}" text="${label}"/>
                             </drop-down>
                         </default-field>

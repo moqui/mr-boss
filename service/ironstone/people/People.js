@@ -18,6 +18,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const {checkedFind, checkedOne, checkedOneWith, find, one, denied, call} = lib
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
+const {organizationOptions, withSelected} = ec.resource.script("component://mr-boss/service/ironstone/shared/Choices.js")
 
 const rootLocation = "component://mr-boss/screen/People.xml"
 const areaLocation = area => "component://mr-boss/screen/People/" + area + ".xml"
@@ -102,21 +103,6 @@ function organizationName(partyId) {
 const personName = partyId => lib.partyName(partyId)
 const employerIds = userScope => Array.from(userScope.people.organizationPartyIds || [])
 const unitIds = userScope => employerIds(userScope).concat(Array.from(userScope.people.unitPartyIds || []))
-// Organizations as options, by name, searched in the query ignoring case.
-function organizationOptions(partyIds, term, limit) {
-    if (!partyIds.length) return []
-    let query = find("mantle.party.Organization").condition("partyId", "in", partyIds).orderBy("^organizationName").limit(limit)
-    if (term) {
-        const factory = ec.entity.conditionFactory
-        query = query.condition(
-            factory.makeCondition(
-                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
-                "or"
-            )
-        )
-    }
-    return Array.from(query.list()).map(row => ({value: row.partyId, label: row.organizationName || row.partyId}))
-}
 
 // ===== shared context =====
 // The People routes other screens link to (sharedLinks), by path under the root; each phase adds its screens.
@@ -383,11 +369,6 @@ function checkRecord(p) {
 // not ended), holidayCalendars (one employer's and the shared ones), timeZones (the zone names) and employments (one employer's
 // current employments, each by its person: the employment a schedule is assigned to). P11: leaveTypes (People's leave types, ended
 // values left out) and leavePolicies (the policies of the employers an HR reader reads, or of one, not closed; by name).
-function withSelected(options, selected, admits, label) {
-    if (selected && !options.some(option => option.value === selected) && admits(selected))
-        options.push({value: selected, label: label(selected)})
-    return options
-}
 const choiceSources = {
     // the employers a staff reader sees
     employers: (userScope, term, selected) =>

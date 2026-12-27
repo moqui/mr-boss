@@ -55,7 +55,6 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <service-call name="ironstone.customerservice.ChannelServices.get#CaseForumTopic" out-map="forumOut" transaction="force-new"
                         ignore-error="true" in-map="{appRoot:appRoot, requestId:requestId}"/>
-                <script>ec.message.clearErrors()</script>
                 <set field="forumTopic" from="forumOut?.topic || null"/>
                 <set field="forumPreview" from="null"/>
                 <set field="previewOut" from="null"/>

@@ -71,7 +71,6 @@ along with this software (see the LICENSE.md file). If not, see
                         departmentPartyId:hireDraft.departmentPartyId, emplPositionId:hireDraft.emplPositionId,
                         managerPartyId:hireDraft.managerPartyId, facilityId:hireDraft.facilityId,
                         employmentOfferId:(hireDraft.employmentOfferId || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <script><![CDATA[
             const found = preview || {}

@@ -66,7 +66,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="leavePolicyId">
             <service-call name="mantle.humanres.LeaveServices.get#Policy" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{leavePolicyId:leavePolicyId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="policy" from="found?.policy || null"/>
         <set field="canAllocate" from="!!policy?.canEdit"/>

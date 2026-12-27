@@ -41,7 +41,6 @@ along with this software (see the LICENSE.md file). If not, see
                     <service-call name="mantle.party.ExternalAccessServices.find#Contacts" out-map="outsideContactsOut"
                             transaction="force-new" ignore-error="true" in-map="outsideContactsFor"/>
                     <script><![CDATA[
-                        ec.message.clearErrors()
                         const appNames = {billing: 'Billing', supplier: 'Supplier', support: 'Support', sales: 'Sales'}
                         outsideContactList = Array.from(outsideContactsOut?.contactList || []).map((row) => ({
                             externalAccessContactId: row.externalAccessContactId, outsidePartyId: row.outsidePartyId,

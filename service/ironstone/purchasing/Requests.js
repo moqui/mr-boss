@@ -35,9 +35,8 @@ const statusColors = {
     ReqCompleted: "positive",
     ReqCancelled: "grey-8"
 }
-const {blank, dec} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, dec, quantityText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const zero = () => toDecimal(0)
-const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
 // a purchase request's status in Purchasing's words, in its list and history (mr-mantle StatusLabels.js purchaseRequest): a
 // request In Progress after its approval is Approved, a submitted one refused at its revision Refused (as its detail says)
 const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")

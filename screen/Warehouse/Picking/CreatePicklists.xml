@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="LoadSelection" transition="." map="selection">
                             <field name="facilityId">
                                 <default-field title="Facility">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'facilities', selected:facilityId}"/>
                                     </drop-down>

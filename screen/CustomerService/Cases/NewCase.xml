@@ -109,7 +109,6 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true"
                 in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId, customerPartyId:customerPartyId,
                     requestTypeEnumId:requestTypeEnumId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="prepared" from="prepareOut?.prepared || {organizations: [], typeOptions: [], queueOptions: [], duplicates: [],
                 bandOptions: [], configured: false}"/>
         <set field="can" from="customerService.capabilities"/>
@@ -126,7 +125,6 @@ along with this software (see the LICENSE.md file). If not, see
                 transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, organizationPartyId:prepared.organizationPartyId, requestCategoryId:prepared.requestCategoryId,
                     templateFormId:templateFormId, requestTypeEnumId:prepared.requestTypeEnumId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="caseTemplateFormId" from="templateChoice?.templateFormId || ''"/>
         <set field="caseTemplateOptions" from="templateChoice?.templateOptions || []"/>
         <script>identity.templateFormId = caseTemplateFormId; caseValues.templateFormId = caseTemplateFormId
@@ -156,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="CaseIdentity" transition="identify" map="identity">
                             <field name="customerPartyId">
                                 <default-field title="Customer" tooltip="By name, account, email or phone">
-                                    <drop-down allow-empty="false" current-description="${prepared.customerName}">
+                                    <drop-down current-description="${prepared.customerName}">
                                         <dynamic-options transition="customerSearch" server-search="true" min-length="1"
                                                 parameter-map="{selected:customerPartyId}"/>
                                     </drop-down>
@@ -235,7 +233,6 @@ along with this software (see the LICENSE.md file). If not, see
                         <service-call name="mantle.request.KnowledgeServices.find#ArticleSuggestions" out-map="suggestOut"
                                 in-map="{organizationPartyId:prepared.organizationPartyId, customerPartyId:customerPartyId, text:subject, limit:5}"
                                 transaction="force-new" ignore-error="true"/>
-                        <script>ec.message.clearErrors()</script>
                         <set field="suggestedArticles" from="Array.from(suggestOut?.articleList || []).map((row) =&gt; Object.assign({}, row,
                                 {note: [row.spaceName, row.internal ? ec.l10n.localize('internal') : '', row.published ? '' : ec.l10n.localize('draft'),
                                         row.localeLanguage ? String(row.localeLanguage).toUpperCase() : ''].filter(Boolean).join(' · ')}))"/>

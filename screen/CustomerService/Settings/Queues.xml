@@ -48,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.customerservice.ConfigurationServices.find#ServiceQueues" out-map="queuesOut"
                 transaction="force-new" ignore-error="true" in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId}"/>
-        <script>ec.message.clearErrors()</script>
         <set field="queues" from="queuesOut?.queues || []"/>
         <set field="cfgOrganizations" from="queuesOut?.organizations || []"/>
         <set field="cfgOrganizationPartyId" from="queuesOut?.organizationPartyId"/>

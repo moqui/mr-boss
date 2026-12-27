@@ -96,7 +96,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.humanres.RateServices.find#CostingRates" out-map="laborFound" transaction="force-new"
                 ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null)}"/>
         <script><![CDATA[
-            ec.message.clearErrors()
             laborAvailable = laborFound?.rateList != null
             // each row's organization as its own key (a shared row's empty, never the page's organization)
             laborRows = Array.from(laborFound?.rateList || []).map(row => Object.assign({}, row, {rateOrgId: row.organizationPartyId || ''}))

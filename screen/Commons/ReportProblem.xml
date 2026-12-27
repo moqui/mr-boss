@@ -76,7 +76,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="chatRoomId || voicemailId || emailMessageId">
             <service-call name="mantle.work.MaintenanceServices.get#MaintenanceProblemSource" out-map="problemSource" transaction="force-new"
                     ignore-error="true" in-map="{chatRoomId:chatRoomId, eventSeq:eventSeq, voicemailId:voicemailId, emailMessageId:emailMessageId}"/>
-            <script>ec.message.clearErrors()</script>
             <set field="problemSource" from="problemSource?.sourceKind ? problemSource : null"/>
         </if>
         <set field="reportValues" from="{targetKey:(fromAsset ? 'asset:' + fromAsset : (fromFacility ? 'facility:' + fromFacility : '')),

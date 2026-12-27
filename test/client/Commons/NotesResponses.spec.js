@@ -5,7 +5,7 @@ spec({
     server: false,
     timeout: 15,
     setupSpec() {
-        page = browser.newPage({viewport: {width: 1280, height: 900}})
+        page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
     }
 })
 
@@ -17,6 +17,12 @@ feature("a note opened while a save is on its way keeps the earlier note's later
             <script src="/libs/quasar/quasar.umd.prod.js"></script><script src="/js/MoquiLib.js"></script>
             <script src="/js/WebrootVue.qvt.js"></script><script>
             window.pending = []; window.calls = [];
+            // the wait before an autosave (Notes.qvue AUTOSAVE_MS) is kept for the spec to run (autosave); the other waits pass
+            window.autosaves = [];
+            const [realSet, realClear] = [window.setTimeout.bind(window), window.clearTimeout.bind(window)];
+            window.setTimeout = (fn, ms, ...more) => { if (ms !== 2500) return realSet(fn, ms, ...more); const wait = {fn}; autosaves.push(wait); return wait; };
+            window.clearTimeout = id => { if (id && id.fn) autosaves = autosaves.filter(wait => wait !== id); else realClear(id); };
+            window.autosave = () => { const count = autosaves.length; autosaves.splice(0).forEach(wait => wait.fn()); return count; };
             window.settle = () => new Promise(resolve => setTimeout(resolve, 0)).then(() => Vue.nextTick());
             window.pages = {N1: {wikiPageId: 'N1', pageName: 'First', text: '# First', currentVersionName: 'n1-v1', tags: [], records: []},
                 N2: {wikiPageId: 'N2', pageName: 'Second', text: '# Second', currentVersionName: 'n2-v1', tags: [], records: []}};
@@ -148,6 +154,7 @@ feature("a save that took in what others wrote is the note's text, and is not ta
             "# Second\nmine, more and more\n\nTheirs.\n"
         )
         const typed = state()
+        const autosaves = page.evaluate(() => autosave())
         page.waitFor(() => pending.some(request => request.name === "saveNote"))
         const second = params()
         answer({
@@ -156,9 +163,9 @@ feature("a save that took in what others wrote is the note's text, and is not ta
             mergedVersionName: "n2-v4",
             savedText: "now"
         })
-        return {first, taken, typed, second, last: state()}
+        return {first, taken, typed, autosaves, second, last: state()}
     },
-    then({first, taken, typed, second, last}) {
+    then({first, taken, typed, autosaves, second, last}) {
         first.baseText === undefined
         taken.text == "# Second\nmine\n\nTheirs.\n"
         taken.savedText == taken.text
@@ -167,6 +174,7 @@ feature("a save that took in what others wrote is the note's text, and is not ta
         // what is typed stays, and the save after it says what it was made from
         typed.text == "# Second\nmine, more and more\n\nTheirs.\n"
         typed.dirty == true
+        autosaves > 0
         second.baseVersionName == "n2-v3"
         second.baseText == "# Second\nmine, more\n\nTheirs.\n"
         last.text == "# Second\nmine, more and more\n\nTheirs.\n\nAgain.\n"
@@ -188,6 +196,7 @@ feature("a save that failed is tried again with what its text was made from, and
             },
             text + "More and more.\n"
         )
+        const autosaves = page.evaluate(() => autosave())
         page.waitFor(() => pending.some(request => request.name === "saveNote"))
         const held = params()
         const failed = page.evaluate(async () => {
@@ -201,9 +210,10 @@ feature("a save that failed is tried again with what its text was made from, and
         answer({conflict: true, conflictText: "Someone changed the same part of this page"})
         page.waitFor(() => !!document.querySelector(".q-banner"))
         const banner = page.evaluate(() => document.querySelector(".q-banner").textContent)
-        return {text, held, failed, again, banner}
+        return {text, autosaves, held, failed, again, banner}
     },
-    then({text, held, failed, again, banner}) {
+    then({text, autosaves, held, failed, again, banner}) {
+        autosaves > 0
         held.baseText == text + "More.\n"
         failed.conflict == null
         failed.saveFailed == true

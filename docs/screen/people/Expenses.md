@@ -14,9 +14,10 @@ work on, the day and the **Purpose**. HR may make a claim for an employee. The c
 
 - **Add expense**: the type, day, description, amount, the tax it includes, the merchant and the receipt (a photo,
   PDF or text file, at most 10 MB). An expense is of today or an earlier day.
-- **Read receipt** proposes the day, amount, merchant, tax and description from a receipt's text (a PDF's or text
-  file's, or text you type or paste) into the expense's form, for you to check before you save. A photo's text is
-  not read.
+- **Read receipt** proposes the day, amount, merchant, tax and description from the receipt (a PDF's or text file's
+  text, a photo, or text you type or paste) into the expense's form, for you to check before you save. A photo is
+  sent to the model your administrator set up for reading documents; where there is none, type or paste its text. A
+  scanned PDF, which has no text, is not read: type or paste its text, or add a photo of the receipt.
 - An expense can also come from chat (**Add to my claim** on your own message with a receipt) or by mail, where your
   organization has set up an expenses mail address. Such an expense is marked to review, and its amount is empty
   until you check it and save it.

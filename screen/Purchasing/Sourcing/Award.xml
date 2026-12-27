@@ -91,7 +91,6 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.purchasing.SourcingServices.get#QuoteRequest" out-map="detail"
                 in-map="{appRoot:appRoot, requestId:requestId}" transaction="force-new" ignore-error="true"/>
         <set field="rfq" from="detail?.rfq || null"/>
-        <script>ec.message.clearErrors()</script>
         <set field="found" from="!!rfq"/>
         <set field="canAward" from="found &amp;&amp; !!purchasing.capabilities.buy"/>
         <set field="closePreview" from="null"/>
@@ -106,7 +105,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="ironstone.purchasing.AwardServices.get#AwardResult" out-map="awardResult"
                         in-map="{appRoot:appRoot, requestId:requestId, operationKey:resultKey}" transaction="force-new"
                         ignore-error="true"/>
-                <script>ec.message.clearErrors()</script>
             </if>
             <!-- AwardPreview -->
             <if condition="stepName === 'preview'">

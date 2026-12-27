@@ -1,10 +1,13 @@
 // P2: real editor form submission and lifecycle/child navigation, without direct service calls.
+// the page's dialogs and menus open and close at once from here on (pages/NoTransitions.js)
+const still = page => page.evaluate(files.read("test/client/pages/NoTransitions.js"))
 feature("a catalog editor creates and activates a draft, then assigns an identifier and customer code", {
     expect() {
         const page = browser.newPage({user: "catalog.edit", viewport: {width: 1280, height: 900}, timeout: 30})
         page.allowProblems(/userPhoto\?userId=/)
         const id = "BROWSER_P2_" + Date.now()
         page.goto("/qapps/Products/Products/NewProduct").status == 200
+        still(page)
         page.fill("input[name=productId]", id)
         page.fill("input[name=productName]", "Browser catalog product")
         page.getByRole("button", {name: "Create draft", exact: true}).click()
@@ -28,6 +31,7 @@ feature("a catalog editor creates and activates a draft, then assigns an identif
         page.waitFor(() => !document.querySelector("[role=dialog]"))
         page.text().includes(id + "-SKU")
         page.goto("/qapps/Products/Products/Product360/Parties?productId=" + id)
+        still(page)
         page.getByRole("button", {name: "Add party", exact: true}).click()
         const partyDialog = page.getByRole("dialog")
         partyDialog.getByLabel("Party", {exact: true}).click()

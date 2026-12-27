@@ -11,6 +11,7 @@ suite(
         "AccountingReceivablesWalk",
         "AccountingQuickClose",
         "ProgressAsync",
+        "SchedulesSearch",
         "ProductsWalk",
         "ProductsVariantResponses",
         "WarehouseReceivingWalk",

@@ -52,6 +52,14 @@ along with this software (see the LICENSE.md file). If not, see
         <palette-source group="Rooms" label="Chat rooms" icon="sym_o_chat" prefix="#" service="org.moqui.comms.ChatScreenServices.search#PaletteRooms" sequence="31"/>
         <notification-topic topic="ChatMention"/>
         <notification-topic topic="NewMail"/>
+        <!-- the framework's own of chat rooms and of a full mail account (Big-Reviews1 6.2) -->
+        <notification-topic topic="ChatReminder"/>
+        <notification-topic topic="ChatRoomInvite"/>
+        <notification-topic topic="ChatJoinRequest"/>
+        <notification-topic topic="ChatJoinDecision"/>
+        <notification-topic topic="ChatScheduleFailed"/>
+        <notification-topic topic="ChatTextMember"/>
+        <notification-topic topic="EmailMailboxFull"/>
         <keymap><key keys="g i" label="Inbox" screen="Comms/Inbox"/></keymap>
         <!-- the Internal account and mailboxes in the BasicComms screens (plans/archive/Comms-Framework.md §3.3) -->
         <inbox-source name="boss.internal" service="ironstone.comms.InboxServices.get#InboxSource"/>

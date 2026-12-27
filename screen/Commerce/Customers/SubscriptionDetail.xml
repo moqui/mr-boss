@@ -48,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.product.ShopSubscriptionServices.get#StoreSubscription" in-map="{contractId:contractId}" out-map="found"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
         <set field="sc" from="found?.subscription || null"/>
         <set field="renewals" from="found?.renewals || []"/>
         <set field="accessRows" from="found?.access || []"/>

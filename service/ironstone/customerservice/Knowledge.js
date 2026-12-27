@@ -17,9 +17,7 @@ const SOURCE = "mantle.request.support.ServiceKnowledgeSource",
 const K = "mantle.request.KnowledgeServices."
 const L = text => ec.l10n.localize(text)
 const textOf = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy HH:mm"))
-const dayText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const enumText = enumId => cs.enumText(enumId)
+const {blank, dayText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const spaceName = wikiSpaceId => (wikiSpaceId ? one(SPACE, {wikiSpaceId})?.description || wikiSpaceId : "")
 const pageTitle = page => {
     const path = String(page?.pagePath || "")

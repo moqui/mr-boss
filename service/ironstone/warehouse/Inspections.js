@@ -23,8 +23,7 @@ const statusColors = {
 }
 const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const scopeOf = () => warehouse.required(warehouse.scope())
-const like = (field, term) =>
-    ec.entity.conditionFactory.makeCondition(field, "like", "%" + term.replace(/[\\%_]/g, c => "\\" + c) + "%").ignoreCase()
+const contains = (field, term) => ec.entity.conditionFactory.makeCondition(field, "contains", term).ignoreCase()
 const anyOf = conditions => ec.entity.conditionFactory.makeCondition(conditions, "or")
 // the Inspection area's groups: inspect and quality manager (P1)
 const qualityCapable = can => !!(can.inspect || can.qualityVerify || can.qualityDispose || can.qualityTemplateEdit)
@@ -240,7 +239,7 @@ function choices(p) {
                 .condition("organizationPartyId", "in", orgIds)
                 .orderBy("templateName")
                 .limit(choiceLimit)
-            if (term) query = query.condition(like("templateName", term))
+            if (term) query = query.condition(contains("templateName", term))
             return Array.from(query.list()).map(row => ({value: row.inspectionTemplateId, label: row.templateName}))
         },
         products: () => {
@@ -253,7 +252,7 @@ function choices(p) {
                 )
                 .orderBy("productName")
                 .limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["productId", "productName", "pseudoId"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["productId", "productName", "pseudoId"].map(field => contains(field, term))))
             const options = Array.from(query.list()).map(row => ({value: row.productId, label: row.productName || row.productId}))
             if (p.selected && !options.some(row => row.value === p.selected)) {
                 const selected = one("mantle.product.Product", {productId: p.selected})
@@ -263,7 +262,7 @@ function choices(p) {
         },
         categories: () => {
             let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["productCategoryId", "categoryName"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["productCategoryId", "categoryName"].map(field => contains(field, term))))
             const options = Array.from(query.list()).map(row => ({
                 value: row.productCategoryId,
                 label: row.categoryName || row.productCategoryId
@@ -282,7 +281,7 @@ function choices(p) {
                 .condition("thruDate", "is-null", null)
                 .orderBy("locationSeqId")
                 .limit(choiceLimit)
-            if (term) query = query.condition(anyOf(["locationSeqId", "description"].map(field => like(field, term))))
+            if (term) query = query.condition(anyOf(["locationSeqId", "description"].map(field => contains(field, term))))
             const types = Object.fromEntries(
                 Array.from(find("moqui.basic.Enumeration", {enumTypeId: "FacilityLocationType"}).list()).map(row => [
                     row.enumId,

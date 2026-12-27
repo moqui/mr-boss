@@ -391,7 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
             optionList = []
             const text = String(term || '').trim()
             const max = Math.max(1, Math.min(limit || 12, 50))
-            const like = (field) => cf.makeCondition(field, 'like', `%${text}%`, false, true)
+            const contains = (field) => cf.makeCondition(field, 'contains', text, false, true)
             if (mode === 'internal') {
                 const users = ec.service.sync().name('ironstone.shared.ChatterServices.search#Users').parameters({term: text, limit: max}).requireNewTransaction(true).call()
                 ec.message.clearErrors()
@@ -417,8 +417,8 @@ along with this software (see the LICENSE.md file). If not, see
             const visible = cf.makeCondition([cf.makeCondition('privateOwnerUserId', 'equals', null), cf.makeCondition('privateOwnerUserId', 'equals', userId)], 'or')
             // parties by name, with their email addresses
             const parts = text.split(/\s+/).filter((part) => part)
-            const nameCondition = cf.makeCondition(parts.map((part) => cf.makeCondition([cf.makeCondition('firstName', 'like', `%${part}%`, false, true),
-                cf.makeCondition('lastName', 'like', `%${part}%`, false, true), cf.makeCondition('organizationName', 'like', `%${part}%`, false, true)], 'or')), 'and')
+            const nameCondition = cf.makeCondition(parts.map((part) => cf.makeCondition([cf.makeCondition('firstName', 'contains', part, false, true),
+                cf.makeCondition('lastName', 'contains', part, false, true), cf.makeCondition('organizationName', 'contains', part, false, true)], 'or')), 'and')
             // the parties are read with authorization on: the transition runs as the Comms app, so its entity filters
             // (MANTLE_USER_ORG's organizations, MANTLE_PRIVATE_CONTACT) keep out what the user may not see, from either mount
             const named = Array.from(ec.entity.find('mantle.party.PartyDetail').condition(nameCondition).condition(visible)
@@ -431,8 +431,8 @@ along with this software (see the LICENSE.md file). If not, see
             // (not by an address an employee keeps private, which is not offered below either: Mantle's PersonPrivacy.js)
             const {shownContacts, searchLimits} = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js')
             let addressFind = ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('contactMechTypeEnumId', 'CmtEmailAddress')
-                    .condition(like('infoString')).condition(cf.makeConditionDate('fromDate', 'thruDate', null)).selectField('partyId').selectField('infoString')
-            for (const limit of searchLimits((find) => find.condition(like('emailAddress')), 'contactMechPurposeId')) addressFind = addressFind.condition(limit)
+                    .condition(contains('infoString')).condition(cf.makeConditionDate('fromDate', 'thruDate', null)).selectField('partyId').selectField('infoString')
+            for (const limit of searchLimits((find) => find.condition(contains('emailAddress')), 'contactMechPurposeId')) addressFind = addressFind.condition(limit)
             const byAddress = Array.from(addressFind.limit(40).disableAuthz().list())
             const addressParties = Array.from(new Set(byAddress.map((row) => row.partyId).filter((id) => !(id in names))))
             if (addressParties.length) for (const party of ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', addressParties).condition(visible)
@@ -452,8 +452,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (optionList.length < max) {
                 const pageSize = Math.max(max * 2, 20)
                 for (let pageIndex = 0; pageIndex < 5 && optionList.length < max; pageIndex++) {
-                    const accounts = Array.from(ec.entity.find('mantle.party.PersonWithUserAccount').condition(cf.makeCondition([like('username'), like('userFullName'),
-                            like('emailAddress')], 'or')).condition('emailAddress', 'not-equals', null).condition(visible)
+                    const accounts = Array.from(ec.entity.find('mantle.party.PersonWithUserAccount').condition(cf.makeCondition([contains('username'), contains('userFullName'),
+                            contains('emailAddress')], 'or')).condition('emailAddress', 'not-equals', null).condition(visible)
                             .condition(cf.makeCondition('disabled', 'not-equals', 'Y', true))
                             .selectField('userId').selectField('partyId').selectField('emailAddress').selectField('userFullName')
                             .orderBy('username').offset(pageIndex * pageSize).limit(pageSize).list())
@@ -478,7 +478,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const accountIds = Array.from(access?.accountList || []).filter((account) => !account.isInternal).map((account) => account.emailAccountId)
                 if (accountIds.length) {
                     const rows = Array.from(ec.entity.find('moqui.basic.email.EmailMessage').condition('emailAccountId', 'in', accountIds)
-                            .condition(cf.makeCondition([like('fromAddress'), like('fromName'), like('toAddresses')], 'or'))
+                            .condition(cf.makeCondition([contains('fromAddress'), contains('fromName'), contains('toAddresses')], 'or'))
                             .selectField('fromAddress').selectField('fromName').selectField('toAddresses').orderBy('-messageDate').limit(60).list())
                     const lower = text.toLowerCase()
                     for (const row of rows) {
@@ -652,8 +652,8 @@ along with this software (see the LICENSE.md file). If not, see
             const nameOf = (party) => party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ')
             // by name: each word in the first, last or organization name
             const parts = term.split(/\s+/).filter((part) => part)
-            const nameCondition = cf.makeCondition(parts.map((part) => cf.makeCondition([cf.makeCondition('firstName', 'like', `%${part}%`, false, true),
-                cf.makeCondition('lastName', 'like', `%${part}%`, false, true), cf.makeCondition('organizationName', 'like', `%${part}%`, false, true)], 'or')), 'and')
+            const nameCondition = cf.makeCondition(parts.map((part) => cf.makeCondition([cf.makeCondition('firstName', 'contains', part, false, true),
+                cf.makeCondition('lastName', 'contains', part, false, true), cf.makeCondition('organizationName', 'contains', part, false, true)], 'or')), 'and')
             for (const party of ec.entity.find('mantle.party.PartyDetail').condition(nameCondition).condition(visible).condition(notDisabled)
                     .selectField('partyId').selectField('partyTypeEnumId').selectField('firstName').selectField('lastName').selectField('organizationName')
                     .orderBy('partyId').limit(60).list()) {

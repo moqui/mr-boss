@@ -35,7 +35,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.settingsEdit">
             <service-call name="mantle.work.MaintenanceSettingsServices.check#MaintenanceReadiness" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{organizationPartyId:(organizationPartyId || null)}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="readinessFound" from="!!found?.checks"/>
         <!-- the owners' places of the route keys a check names: Maintenance's own, Accounting's and Admin's -->

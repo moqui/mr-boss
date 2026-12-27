@@ -40,7 +40,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="marketing.capabilities.eventSetupRead">
             <service-call name="mantle.work.EventRegistrationServices.get#EventSetup" out-map="setup" transaction="force-new" ignore-error="true"
                     in-map="{workEffortId:workEffortId}"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <set field="recordFound" from="!!setup?.event"/>
         <script><![CDATA[
@@ -93,10 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-center no-wrap">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(workEffortId)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "EventKey", style: "strong", text: workEffortId})}]]></text>
-                            </render-mode>
+                            <status-chip id="EventKey" text="${workEffortId}" look="filled" style="q-mr-sm text-mono"/>
                             <label text="${event.eventName}" type="h5"/>
                         </container>
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>
@@ -120,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="occurrenceStart">
                                     <conditional-field condition="!event.repeats"><hidden/></conditional-field>
                                     <default-field title="Occurrence">
-                                        <drop-down allow-empty="false"><list-options list="occurrenceList" key="${occurrenceStart}" text="${label}"/></drop-down>
+                                        <drop-down><list-options list="occurrenceList" key="${occurrenceStart}" text="${label}"/></drop-down>
                                     </default-field>
                                 </field>
                                 <field name="publicTitle"><default-field title="Public title"><text-line size="40" maxlength="255"/></default-field></field>
@@ -404,7 +400,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                                 <field name="triggerEnumId">
                                     <default-field title="When">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <entity-options key="${enumId}" text="${description}">
                                                 <entity-find entity-name="moqui.basic.Enumeration"><econdition field-name="enumTypeId" value="EventCommunicationTrigger"/><order-by field-name="sequenceNum"/></entity-find>
                                             </entity-options>
@@ -414,7 +410,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="offsetMinutes"><default-field title="Minutes before or after" tooltip="For before the start or after the end"><text-line size="6" input-type="number"/></default-field></field>
                                 <field name="messageTemplateId">
                                     <default-field title="Template">
-                                        <drop-down allow-empty="false"><dynamic-options transition="choices" server-search="true" min-length="0"
+                                        <drop-down><dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'eventTemplates', organizationPartyId:organizationPartyId, selected:messageTemplateId}"/></drop-down>
                                     </default-field>
                                 </field>

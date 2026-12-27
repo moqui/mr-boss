@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- The terminal twin of Rooms and equipment (style-guide §4.8): Schedules.xml's tui text is a dynamic container of this
-    screen. The bookable resources (type: room, equipment or all, as the browser's parameter) with their type, site and
+    screen. The bookable resources (type: room, equipment or all, text and minCapacity, the browser's search) with their type, site and
     capacity, each opening ResourceDetail, and the bookings of the day (date, else today), each opening its event when the
     user may see it. The same services as Schedules.qvue (ScheduleServices get#Resources and get#ResourceBookings). Booking
     by a click or a drag on the grid is the browser's. -->
@@ -23,6 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <parameter name="date"/>
     <parameter name="type"/>
+    <parameter name="text"/>
+    <parameter name="minCapacity"/>
 
     <actions><script><![CDATA[
         const L = (text) => ec.l10n.localize(text)
@@ -34,7 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
         const dayAfter = (count) => new Date(Date.UTC(year, month - 1, day + count)).toISOString().substring(0, 10)
         previousDay = dayAfter(-1)
         nextDay = dayAfter(1)
-        const out = ec.service.sync().name('ironstone.commons.ScheduleServices.get#Resources').parameter('resourceType', type || 'all').call()
+        const out = ec.service.sync().name('ironstone.commons.ScheduleServices.get#Resources').parameters({resourceType: type || 'all', text: text || null,
+            minCapacity: Number(minCapacity) > 0 ? Math.floor(Number(minCapacity)) : null}).call()
         const resources = ec.message.hasError() ? [] : Array.from(out.resourceList || [])
         resourceList = resources.map((resource) => ({name: resource.name, resourceType: resource.resourceType, resourceId: resource.resourceId,
             typeLabel: resource.typeLabel || '', site: resource.site || '', capacityText: resource.capacity != null ? String(num(resource.capacity)) : '',
@@ -55,6 +58,15 @@ along with this software (see the LICENSE.md file). If not, see
         }
     ]]></script></actions>
     <widgets>
+        <!-- hemp: mr-boss:outline/RoomsAndEquipment#eqp1x -->
+        <form-single name="SchedulesTuiFind" transition="." map="{date:date, type:type, text:text, minCapacity:minCapacity}">
+            <field name="date"><default-field><hidden/></default-field></field>
+            <field name="text"><default-field title="Find a room or equipment"><text-line size="30"/></default-field></field>
+            <field name="type"><default-field title="Type">
+                <drop-down allow-empty="true"><option key="room" text="Rooms"/><option key="equipment" text="Equipment"/></drop-down></default-field></field>
+            <field name="minCapacity"><default-field title="Seats at least"><text-line size="5"/></default-field></field>
+            <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
+        </form-single>
         <container-box><box-header title="Rooms and equipment"/><box-body-nopad>
             <!-- hemp: mr-boss:outline/RoomsAndEquipment#eqp1x -->
             <form-list name="SchedulesTuiResources" list="resourceList" skip-form="true" paginate="false">
@@ -67,13 +79,17 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="policyText"><default-field title=""><display style="text-caption"/></default-field></field>
             </form-list>
         </box-body-nopad></container-box>
-        <label type="p" style="text-caption m-muted" condition="!resourceList || resourceList.length === 0" text="No bookable rooms or equipment."/>
+        <label type="p" style="text-caption m-muted" condition="!resourceList || resourceList.length === 0"
+                text="${text || type || minCapacity ? 'No room or equipment matches' : 'No bookable rooms or equipment.'}"/>
 
         <container style="row items-center q-gutter-sm q-mt-md">
             <label type="h6" text="Bookings on ${dayText}" style="q-my-none"/>
-            <link url="//Commons/Calendar/Schedules" link-type="anchor" text="Day before" parameter-map="{date:previousDay, type:type}"/>
-            <link url="//Commons/Calendar/Schedules" link-type="anchor" text="Today" parameter-map="{type:type}"/>
-            <link url="//Commons/Calendar/Schedules" link-type="anchor" text="Day after" parameter-map="{date:nextDay, type:type}"/>
+            <link url="//Commons/Calendar/Schedules" link-type="anchor" text="Day before"
+                    parameter-map="{date:previousDay, type:type, text:text, minCapacity:minCapacity}"/>
+            <link url="//Commons/Calendar/Schedules" link-type="anchor" text="Today"
+                    parameter-map="{type:type, text:text, minCapacity:minCapacity}"/>
+            <link url="//Commons/Calendar/Schedules" link-type="anchor" text="Day after"
+                    parameter-map="{date:nextDay, type:type, text:text, minCapacity:minCapacity}"/>
         </container>
         <!-- hemp: mr-boss:outline/RoomsAndEquipment#eqp1x -->
         <form-list name="SchedulesTuiBookings" list="bookingList" skip-form="true" paginate="false">

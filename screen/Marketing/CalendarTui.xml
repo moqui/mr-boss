@@ -30,7 +30,6 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="marketing.capabilities.anyRead">
             <service-call name="mantle.marketing.MarketingWorkspaceServices.get#CalendarItems" in-map="{start:firstDay, end:lastDay}"
                     out-map="agenda" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
         </if>
         <!-- follow-up 9: a send's link only for who may open SendDetail -->
         <set field="links" from="ec.resource.script('component://mr-boss/service/ironstone/marketing/Marketing.js')"/>

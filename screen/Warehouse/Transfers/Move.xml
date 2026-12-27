@@ -186,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="facilityId">
                                 <default-field title="Facility">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'facilities', selected:moveFacilityId}"/>
                                     </drop-down>
@@ -371,7 +371,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="toLocationSeqId">
                                 <default-field title="To location">
-                                    <drop-down allow-empty="false">
+                                    <drop-down>
                                         <dynamic-options transition="facilityChoices" server-search="true" min-length="0"
                                                 parameter-map="{choice:'locations', facilityId:moveFacilityId}"/>
                                     </drop-down>

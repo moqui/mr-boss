@@ -251,10 +251,10 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econditions combine="or">
-                    <econdition field-name="organizationName" operator="like" value="%${term}%" ignore-case="true"/>
-                    <econdition field-name="firstName" operator="like" value="%${term}%" ignore-case="true"/>
-                    <econdition field-name="lastName" operator="like" value="%${term}%" ignore-case="true"/>
-                    <econdition field-name="pseudoId" operator="like" value="%${term}%" ignore-case="true"/>
+                    <econdition field-name="organizationName" operator="contains" value="${term}" ignore-case="true"/>
+                    <econdition field-name="firstName" operator="contains" value="${term}" ignore-case="true"/>
+                    <econdition field-name="lastName" operator="contains" value="${term}" ignore-case="true"/>
+                    <econdition field-name="pseudoId" operator="contains" value="${term}" ignore-case="true"/>
                     <!-- the label of one that is chosen already, as by another who fills in the form too -->
                     <econdition field-name="partyId" from="term"/>
                 </econditions>

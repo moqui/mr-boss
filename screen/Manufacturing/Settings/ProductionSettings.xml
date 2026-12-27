@@ -240,7 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="correct">
                                     <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="false" text="New period"/>
                                             <option key="true" text="Correction to this period"/>
                                         </drop-down>
@@ -423,7 +423,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="correct">
                                     <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="false" text="New period"/>
                                             <option key="true" text="Correction to this period"/>
                                         </drop-down>
@@ -592,7 +592,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="correct">
                                     <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
-                                        <drop-down allow-empty="false">
+                                        <drop-down>
                                             <option key="false" text="New period"/>
                                             <option key="true" text="Correction to this period"/>
                                         </drop-down>
