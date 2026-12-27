@@ -103,9 +103,14 @@ along with this software (see the LICENSE.md file). If not, see
                 // P26: a payslip's files (its content host, payroll's alone: Mantle's check#PayslipAccess); no notes, which would reach
                 // the person once the slip is issued
                 const payslipFiles = panelName === 'RecordFiles' && entityName === 'mantle.humanres.payroll.Payslip'
+                // an interview, whose page here is Commons' EventDetail with its notes and files: the panel asks the calendar's own
+                // rule for the event again (get#RecordLinkInfo)
+                const workEffortId = entityName === 'mantle.work.effort.WorkEffort' ? String(ec.context.recordId || '') : ''
+                const interview = !!workEffortId && ec.entity.find('mantle.humanres.recruitment.ApplicationInterview')
+                        .condition('workEffortId', workEffortId).disableAuthz().count() > 0
                 // a checklist task the user works on, as its page here admits it
-                panelWorkItem = entityName === 'mantle.work.effort.WorkEffort'
-                if (!panelWorkItem && !confidentialCase && !payslipFiles && !['mantle.humanres.employment.Employment', 'mantle.humanres.employment.EmploymentApplication',
+                panelWorkItem = entityName === 'mantle.work.effort.WorkEffort' && !interview
+                if (!panelWorkItem && !interview && !confidentialCase && !payslipFiles && !['mantle.humanres.employment.Employment', 'mantle.humanres.employment.EmploymentApplication',
                         'mantle.humanres.ability.PartyQualification', 'mantle.humanres.ability.PerformanceReview'].includes(entityName))
                     throw new Error('RECORD_PANEL_UNAVAILABLE: Notes and files of this record are kept in the app that owns it')
             }

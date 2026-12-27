@@ -199,6 +199,17 @@ feature(
             const event = () =>
                 system(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", state.interviewId).one())
             const before = event()
+            // the notes box of the interview's page in People, which asks the calendar's rule for the event
+            const notes = user =>
+                asUser(user, () => {
+                    const out = ec.screen
+                        .makeTest()
+                        .rootScreen("component://mr-boss/screen/People.xml")
+                        .render("Chatter/chatterData", {recordEntity: "mantle.work.effort.WorkEffort", recordId: state.interviewId}, "get")
+                    ec.message.clearErrors()
+                    return {errors: Array.from(out.errorMessages || []).join(" | "), visible: JSON.parse(String(out.output) || "{}").visible}
+                })
+            const panels = {own: notes(users.recruiter), other: notes(users.reader)}
             return asUser(users.recruiter, () => {
                 const changed = post("People", "Staffing/ApplicantDetail/changeInterview", {
                     employmentApplicationId: state.applicationId,
@@ -221,10 +232,12 @@ feature(
                 const access = system(() =>
                     invoke("ironstone.commons.CalendarServices.get#EventAccessInfo", {workEffortId: state.interviewId})
                 )
-                return {before, changed, resent, saved, access, after: event()}
+                return {before, changed, resent, saved, access, panels, after: event()}
             })
         },
-        then({before, changed, resent, saved, access, after}) {
+        then({before, changed, resent, saved, access, panels, after}) {
+            panels.own.errors == "" && panels.own.visible == true
+            !panels.other.visible
             changed.errors == ""
             resent.errors == "" && resent.status == changed.status
             Number(String(after.estimatedCompletionDate)) == Number(String(before.estimatedStartDate)) + 30 * 60000
