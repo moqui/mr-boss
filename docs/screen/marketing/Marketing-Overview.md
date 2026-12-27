@@ -32,7 +32,8 @@ primary action and **Calendar** opens the campaign calendar.
   sending), failed or uncertain deliveries, registrations against capacity, audience changes of the last seven days
   and, for report readers, visits and orders from campaigns in the last 30 days. Each card opens its list. A count
   that is not set up yet says "Not available", never zero.
-- **Upcoming** lists the campaign windows of the next 60 days, scheduled sends, events and publication dates.
+- **Upcoming** lists the campaign windows of the next 60 days, scheduled sends, events and publication dates, an event open for
+  registration with its places taken of its seats.
 - **Attention** lists what waits on you: approvals awaiting a decision, sends with a failed or uncertain delivery for a
   dispatcher, a cancelled event with open registrations for an events manager, and, for the administrator, existing
   records awaiting adoption into an organization.

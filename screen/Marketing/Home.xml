@@ -69,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                 shown: card.state === 'available' ? String(card.value ?? '') : stateText[card.state] || card.state,
                 cardUrl: card.linkPath ? places[card.linkPath] || null : null}))"/>
         <set field="upcomingRows" from="Array.from(upcomingFound?.rows || []).map(row =&gt; Object.assign({}, row, {
+                registeredText: row.capacity == null ? '' : ec.resource.expand('${registeredCount} of ${capacity}', '', row),
                 rowUrl: row.route &amp;&amp; places[row.route] ? places[row.route] + (row.recordId ? '?' + (row.recordParameter || 'marketingCampaignId') + '=' + encodeURIComponent(row.recordId) : '') : null}))"/>
         <set field="upcomingSources" from="Array.from(upcomingFound?.sources || []).map(source =&gt; Object.assign({}, source, {
                 shown: stateText[source.state] || source.state}))"/>
@@ -161,9 +162,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="date"><default-field title="Date"><display format="yyyy-MM-dd HH:mm"/></default-field></field>
                                     <field name="state"><default-field title="State"><display/></default-field></field>
+                                    <field name="registeredText"><default-field title="Registered"><display/></default-field></field>
                                     <columns type="mobile">
                                         <column><field-ref name="title"/><field-ref name="kind"/></column>
-                                        <column><field-ref name="date"/><field-ref name="state"/></column>
+                                        <column><field-ref name="date"/><field-ref name="state"/><field-ref name="registeredText"/></column>
                                     </columns>
                                 </form-list>
                             </widgets>

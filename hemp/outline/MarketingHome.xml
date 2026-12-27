@@ -37,7 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#MarketingCards"/>
         </element>
         <element id="el1rq" kind="table" label="Upcoming">
-            <shows>campaigns, sends, publications and events of the next 60 days, by date</shows>
+            <shows>campaigns, sends, publications and events of the next 60 days, by date, and how many have registered for
+                an event of its places</shows>
             <link type="designs" ref="story/PlanMarketing#a2wf7" pin="50567e6d"/>
             <link type="designs" ref="story/StartTheDay#a18ik" pin="0601d369"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#Upcoming"/>
