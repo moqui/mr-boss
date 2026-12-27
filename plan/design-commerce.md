@@ -324,6 +324,9 @@ Commerce filters them by store and adds nothing to their definition.
 | Traffic (impl-marketing P20) | list, read | Visits and campaign orders | period, visits of the stores' sites, orders, orders per visit, orders whose primary attribution is a campaign and their value by currency | — | `mantle.marketing.TrackingServices.count#StoreVisits`, `mantle.marketing.MarketingReportServices.count#StoreConversions` (each checks the store itself), the latest six periods, none without a Shop site | Marketing's attribution (X10) |
 | ChannelHealth | list, read | Integration and feed outcomes | remote, message type, received, processed, errors, retries, last success; feed, last complete build, skipped products | graph view; links to IntegrationDetail and FeedDetail | proposed I.get#ChannelHealth over SystemMessage and feed builds | tools SystemMessage screens |
 
+ChannelHealth opens on the last 30 days, those that the counts of channel errors on Home, on Today and in Insights cover, so
+that it shows what was counted; a calendar period can be chosen.
+
 The CartRecovery, PromotionUse and ChannelHealth forms are new, and their fields above are the
 complete lists. Each report is a registered report definition with its owner (Commerce) in the
 Insights catalog (Z10); Insights reads it and does not redefine it. Recurring-template orders and

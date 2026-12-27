@@ -1,8 +1,8 @@
 // Commerce feeds (impl-commerce P14; design-commerce §9 Feeds, FeedDetail, §3 ChannelHealth): the channel operator's feed of
 // a spec store of the demo organization (its own Shop site, two demo products published), built from the public projection:
 // FeedDetail shows the build with its preview and publish action and Feeds lists the feed (one qvt render each); Channel
-// health under Reports answers the feed for the channel operator, lists it in the catalogue, and is refused the
-// merchandiser. The spec's store and site leave the demo store's sites as they are. The feed rules are Mantle's
+// health under Reports answers the feed for the channel operator, lists it in the catalogue, is refused the merchandiser, and
+// opens on the days that the counts of channel errors cover. The spec's store and site leave the demo store's sites as they are. The feed rules are Mantle's
 // (StoreFeeds); the walk over the demo store is the acceptance CommerceFeedsWalk.
 // Run: ./moq test mr-boss --spec CommerceFeeds
 const lib = ec.resource.script("component://mr-boss/test/Commerce/CommerceSpecLib.js")
@@ -136,3 +136,64 @@ feature("Channel health answers the feed for the channel operator, in the catalo
         r.merchandiser.includes("PERMISSION_DENIED")
     }
 })
+
+feature(
+    "Channel health opens on the last 30 days, those that the counts of channel errors cover, and a calendar month is a choice",
+    {
+        when() {
+            const remote = {systemMessageRemoteId: "ZZZ_BOSS_FEED_REMOTE"},
+                day = 86400000
+            try {
+                return asUser(
+                    users.channel,
+                    () => {
+                        // early in a month, whose own days are few
+                        ec.user.setEffectiveTime(ec.l10n.parseTimestamp("2027-02-10 12:00", "yyyy-MM-dd HH:mm"))
+                        const at = Number(ec.user.nowTimestamp)
+                        system(() => {
+                            const make = (entity, values) =>
+                                invoke("create#moqui.service.message." + entity, {...remote, ...values})
+                            make("SystemMessageRemote", {description: "Feeds spec channel", productStoreId: STORE})
+                            // one within the 30 days and one before them
+                            for (const days of [29, 31])
+                                make("SystemMessage", {
+                                    statusId: "SmsgError",
+                                    isOutgoing: "N",
+                                    initDate: new Date(at - days * day)
+                                })
+                        })
+                        return {
+                            // as Home, Today and Insights count them
+                            counted: system(() => invoke(C + "get#ChannelHealth", {productStoreId: STORE})).totals.messageErrors,
+                            opened: lib.page("Reports/ChannelHealth", {productStoreId: STORE}),
+                            month: invoke("ironstone.commerce.ReportingServices.get#ChannelHealth", {
+                                appRoot: "Commerce",
+                                productStoreId: STORE,
+                                interval: "M"
+                            }).answer
+                        }
+                    },
+                    false
+                )
+            } finally {
+                ec.user.setEffectiveTime(null)
+                system(() => {
+                    for (const entity of ["SystemMessage", "SystemMessageRemote"])
+                        ec.entity
+                            .find("moqui.service.message." + entity)
+                            .condition(remote)
+                            .disableAuthz()
+                            .deleteAll()
+                })
+            }
+        },
+        then({counted, opened, month}) {
+            counted == 1
+            opened.errors == []
+            opened.output.includes('title="Message errors" value="1"')
+            opened.output.includes("11 Jan 2027 – 10 Feb 2027")
+            month.totals.messageErrors == 0
+            month.periodText == "1 Feb 2027 – 28 Feb 2027"
+        }
+    }
+)

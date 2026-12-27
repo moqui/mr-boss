@@ -28,9 +28,31 @@ spec({
 
 feature("a manager's Home: the counters with the projects at risk, my work items, the recent changes and the projects I manage", {
     when() {
-        return { home: sys(() => call("ironstone.projects.ProjectServices.get#ProjectsHome", {})).home, page: render("apps/Projects/Home", {}) }
+        // the clocks go back within the days whose milestones are counted: one is due in the last hour of the last of them
+        const zone = ec.user.timeZone
+        ec.user.setTimeZone("America/New_York")
+        ec.user.setEffectiveTime(Date.parse("2026-10-25T16:00:00Z"))
+        const milestone = sys(() => call("create#mantle.work.effort.WorkEffort", { workEffortTypeEnumId: "WetMilestone", statusId: "WeInPlanning",
+            rootWorkEffortId: "IRON", workEffortName: "Due as the last day ends", estimatedCompletionDate: Date.parse("2026-11-08T04:30:00Z") }))
+        try {
+            const page = render("apps/Projects/Home", {})
+            const asked = Object.fromEntries(linkTo(page.output, "Projects/Roadmap").match(/\?([^"]*)/)[1].split("&").map((part) => part.split("=")))
+            const [dueFrom, dueThru] = ec.user.getPeriodRange("due", asked)
+            return { home: sys(() => call("ironstone.projects.ProjectServices.get#ProjectsHome", {})).home, page, asked,
+                listed: render("apps/Projects/Projects/Roadmap", asked),
+                milestones: sys(() => call("ironstone.projects.PlanningServices.find#RoadmapItems", { kind: "milestone", managed: true, dueFrom, dueThru })) }
+        } finally {
+            sys(() => call("delete#mantle.work.effort.WorkEffort", { workEffortId: milestone.workEffortId }))
+            ec.user.setEffectiveTime(null)
+            ec.user.setTimeZone(zone)
+        }
     },
-    then({ home, page }) {
+    then({ home, page, asked, listed, milestones }) {
+        // the milestones counted are the rows the card's link finds
+        asked == { kind: "milestone", managed: "Y", due_from: "2026-10-25", due_thru: "2026-11-07" }
+        home.counts.milestonesSoon == milestones.rowList.length
+        milestones.rowList.map((row) => row.workEffortName).includes("Due as the last day ends")
+        listed.errors == "" && listed.output.includes("Due as the last day ends")
         home.isManager == true
         home.firstRun == false
         home.failedParts.length == 0

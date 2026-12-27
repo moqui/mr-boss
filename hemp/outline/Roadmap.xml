@@ -19,8 +19,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="swwns" title="Roadmap">
         <element id="edy75" kind="table" label="Roadmap">
             <shows>each with its day, progress and when it was reached or released</shows>
-            <interaction>upcoming, overdue or waiting for approval; as a list or a calendar; the day changed in its
-                row</interaction>
+            <interaction>upcoming, overdue or waiting for approval; as a list or a calendar; those of the open
+                projects the user manages alone; the day changed in its row</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9" pin="866b9e4f"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a6891" pin="ed5feea0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/Roadmap.xml#RoadmapList"/>

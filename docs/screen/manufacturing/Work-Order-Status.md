@@ -52,7 +52,8 @@ close-out writes off what is left and completes it.
 
 On the list, selected work orders can be released, held or cancelled together, each on its own with a result for each.
 Moving a card on the board runs the same action and checks; a refused move goes back with its reason. The **Ready**
-view lists released work orders with no short component; **Blocked** lists those on hold or short.
+view lists released work orders with no short component; **Blocked** lists those on hold or released short;
+**Short** lists the open ones whose material the free stock does not cover, of the hundred due first.
 
 ### Operations
 

@@ -503,6 +503,15 @@ feature(
         when() {
             const authorHome = asUser(users.author, () => lib.webPage("Home", {organizationPartyId: ids.organizationId}))
             const otherHome = asUser(users.author, () => page("Home", {organizationPartyId: ids.otherOrganizationId}, "html"))
+            // an administrator with an active organization: it narrows the numbers, so it is what Home names
+            const activeHome = asUser(users.admin, () => {
+                ec.user.setPreference("ACTIVE_ORGANIZATION", ids.organizationId)
+                try {
+                    return page("Home", {}, "html")
+                } finally {
+                    ec.user.setPreference("ACTIVE_ORGANIZATION", null)
+                }
+            })
             const panels = asUser(users.author, () => ({
                 files: panelRequest("apps/Marketing/RecordFiles/filesData", {
                     recordEntity: "mantle.party.Party",
@@ -587,6 +596,7 @@ feature(
             }
             return {
                 authorHome,
+                activeHome,
                 otherHome,
                 panels,
                 approvals,
@@ -597,7 +607,18 @@ feature(
                 authorSettings: screenRefusal(users.author, "Settings/Index")
             }
         },
-        then({authorHome, otherHome, panels, approvals, preview, sends, adminSettings, adminAdoption, authorSettings}) {
+        then({
+            authorHome,
+            activeHome,
+            otherHome,
+            panels,
+            approvals,
+            preview,
+            sends,
+            adminSettings,
+            adminAdoption,
+            authorSettings
+        }) {
             authorHome.errors.length == 0
             authorHome.output.includes("Marketing at a glance")
             authorHome.output.includes("Running campaigns")
@@ -606,6 +627,8 @@ feature(
             !authorHome.output.includes("Not available")
             authorHome.output.includes("Biziwork Retail")
             !authorHome.output.includes("Nothing of it is open to you.")
+            activeHome.errors.length == 0
+            activeHome.output.includes("Biziwork Retail") && !activeHome.output.includes("Every organization")
             // an author holds no configure: the adoption source is the administrator's
             !authorHome.output.includes("Records awaiting adoption")
             otherHome.output.includes("This organization is not available to you.")

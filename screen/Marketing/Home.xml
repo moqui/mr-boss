@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Marketing Home (design-marketing §3 Home, §1.2; style-guide §3.1 Landing; impl-marketing P1): HomeScope (the organization, from
     those of the user's marketing scope, checked by ironstone.marketing.ContextServices.check#Record and shown "not available"
-    when refused), and the frame of design §3's panels over Mantle's mantle.marketing.MarketingWorkspaceServices: MarketingCards
-    (get#Home), Upcoming (get#Upcoming) and Attention (get#Attention). Each panel answers by source: a source whose records are not
+    when refused; with none chosen the active one, which narrows the numbers, is named), and the frame of design
+    §3's panels over Mantle's mantle.marketing.MarketingWorkspaceServices: MarketingCards (get#Home), Upcoming (get#Upcoming) and Attention (get#Attention). Each panel answers by source: a source whose records are not
     built yet shows "Not available" (never zero) until its phase, a source that fails is named and the others are shown, and a panel
     whose service fails says so alone. P1's one answered source is Attention's records awaiting adoption, the administrator's. A
     Marketing user who reads nothing of Marketing (an edit permission alone) is told what Home holds. P2: New campaign (the author's
@@ -34,9 +34,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="createCampaign" location="component://mr-boss/template/MarketingCampaigns.xml"/>
     <actions>
         <set field="can" from="marketing.capabilities"/>
-        <if condition="can.anyRead &amp;&amp; organizationPartyId">
+        <!-- the organization the numbers are of, to name it: the one asked for, else the active one, which narrows them -->
+        <set field="namedOrganizationId" from="organizationPartyId || marketing.activeOrganizationPartyId || null"/>
+        <if condition="can.anyRead &amp;&amp; namedOrganizationId">
             <service-call name="ironstone.marketing.ContextServices.check#Record" out-map="organizationRecord" transaction="force-new"
-                    ignore-error="true" in-map="{appRoot:appRoot, recordType:'organization', recordId:organizationPartyId}"/>
+                    ignore-error="true" in-map="{appRoot:appRoot, recordType:'organization', recordId:namedOrganizationId}"/>
         </if>
         <set field="organizationRefused" from="!!organizationPartyId &amp;&amp; !organizationRecord?.recordId"/>
         <set field="scope" from="{organizationPartyId: organizationPartyId || null}"/>
@@ -63,8 +65,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="stateText" from="{available: 'Available', notAvailable: 'Not available', failed: 'Could not be read'}"/>
         <set field="cardRows" from="Array.from(homeFound?.cards || []).map(card =&gt; Object.assign({}, card, {
                 shown: card.state === 'available' ? String(card.value ?? '') : stateText[card.state] || card.state,
-                cardUrl: card.linkPath ? places[card.linkPath] || null : null}))"/>
+                cardUrl: card.linkPath ? places[card.linkPath] || null : null,
+                cardParameters: card.parameters ? Object.assign({organizationPartyId: scope.organizationPartyId}, card.parameters) : {}}))"/>
         <set field="upcomingRows" from="Array.from(upcomingFound?.rows || []).map(row =&gt; Object.assign({}, row, {
+                registeredText: row.capacity == null ? '' : ec.resource.expand('${registeredCount} of ${capacity}', '', row),
                 rowUrl: row.route &amp;&amp; places[row.route] ? places[row.route] + (row.recordId ? '?' + (row.recordParameter || 'marketingCampaignId') + '=' + encodeURIComponent(row.recordId) : '') : null}))"/>
         <set field="upcomingSources" from="Array.from(upcomingFound?.sources || []).map(source =&gt; Object.assign({}, source, {
                 shown: stateText[source.state] || source.state}))"/>
@@ -129,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="title">
                                 <conditional-field title="Card" condition="cardUrl">
                                     <link url="${cardUrl}" text="${title}" link-type="anchor"
-                                            parameter-map="cardKey === 'campaigns' ? {statusId:'MKTG_CAMP_INPROGRESS', organizationPartyId:scope.organizationPartyId} : {}"/>
+                                            parameter-map="cardParameters"/>
                                 </conditional-field>
                                 <default-field title="Card"><display/></default-field>
                             </field>
@@ -157,9 +161,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="date"><default-field title="Date"><display format="yyyy-MM-dd HH:mm"/></default-field></field>
                                     <field name="state"><default-field title="State"><display/></default-field></field>
+                                    <field name="registeredText" hide="!upcomingRows.some((row) =&gt; row.registeredText)"><default-field title="Registered"><display/></default-field></field>
                                     <columns type="mobile">
                                         <column><field-ref name="title"/><field-ref name="kind"/></column>
-                                        <column><field-ref name="date"/><field-ref name="state"/></column>
+                                        <column><field-ref name="date"/><field-ref name="state"/><field-ref name="registeredText"/></column>
                                     </columns>
                                 </form-list>
                             </widgets>

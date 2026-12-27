@@ -8,7 +8,8 @@ changing employments is for HR officers of the employer; pay is set separately b
 
 **Employees** lists the people of the employers you read by their work identity: name, employer, job title, department,
 manager, location, work email and phone, and their state. Find by **Name**, **Employer**, **Manager** and **As of**; HR
-may also include ended employments and sees when each started and ended. A person opens their employee record.
+may also include ended employments, or find those that began or ended in the last 30 days, and sees when each started and
+ended. A person opens their employee record.
 
 ### Hire employee
 

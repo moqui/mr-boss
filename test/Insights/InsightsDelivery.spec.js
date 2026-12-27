@@ -437,9 +437,37 @@ feature("Today names the distributor's schedule whose last run failed, and nothi
         )
         const today = (user, userId) =>
             asUser(user, () => Array.from(invoke(D + "get#TodayItems", {userId: userId || ec.user.userId}).items || []))
+        // the source as it is, over an engine that fails on one of its two reads
+        const failing = name => {
+            const service = {
+                sync() {
+                    const asked = ec.service.sync()
+                    const one = {
+                        name: called => (called.endsWith(name) ? asked.name(R + "get#NoSuchThing") : asked.name(called), one),
+                        parameters: given => (asked.parameters(given), one),
+                        requireNewTransaction: isNew => (asked.requireNewTransaction(isNew), one),
+                        call: () => asked.call()
+                    }
+                    return one
+                }
+            }
+            const {user, message, l10n, resource, artifactExecution, logger} = ec
+            const location = "component://mr-boss/service/ironstone/insights/Delivery.js"
+            const source = runInContext(ec.resource.getLocationText(location, false), {
+                ec: {user, message, l10n, resource, artifactExecution, logger, service}
+            })
+            return asUser(users.distributor, () => {
+                try {
+                    return source.execute("todayItems", {}).items.length + " items"
+                } catch (error) {
+                    return "failed"
+                }
+            })
+        }
         try {
             return {
                 scheduleId,
+                failures: ["list#Schedules", "find#ReportOccurrences", "nothing"].map(failing),
                 distributor: today(users.distributor),
                 reader: today(users.reader).length,
                 other: today(users.distributor, "EX_JOHN_DOE").length
@@ -455,6 +483,8 @@ feature("Today names the distributor's schedule whose last run failed, and nothi
         r.distributor[0].url == "/qapps/Insights/ScheduledReports/ScheduledReportDetail?screenScheduledId=" + r.scheduleId
         r.reader == 0
         r.other == 0
+        // what could not be read is no empty list: the source fails, and Today names it
+        r.failures == ["failed", "failed", "1 items"]
     }
 })
 

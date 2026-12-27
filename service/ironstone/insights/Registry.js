@@ -1073,7 +1073,8 @@ const refusesCount = text => refused(text) || /\b[A-Z]+(?:_[A-Z]+)*_REQUIRED:|is
 // get#Attention: each registered provider as the viewer (design §3): one whose route does not open to the viewer, whose
 // permission they lack, whose owner refuses them or answers them no count is left out, naming nothing; one whose count fails
 // is named on its own card and the others go on. Providers sharing a count call (an owner's Home summary) share one call. The
-// counts are grouped by owner and never added into a total: the same work can be in more than one worklist. providerKeys (a
+// counts are grouped by owner and never added into a total: the same work can be in more than one worklist. A card that only
+// says how much there is of something, and not what is left to do, says so (isTotal). providerKeys (a
 // flow map's steps, FlowMaps.js; no service parameter) keeps the board to those providers, so only their owners are called.
 function attention(p) {
     viewer()
@@ -1124,6 +1125,7 @@ function attention(p) {
             countText: "",
             overdueCount: null,
             overdueText: "",
+            isTotal: provider.isTotal === "Y",
             message: ""
         }
         const call = callOf(provider)

@@ -8,7 +8,7 @@ reads **Expired**.
 
 ### RFQs
 
-The views are Open, Drafts, Responses due, Changed since sent, Closed and All; each row shows the response date, the
+The views are Open, Drafts, Responses due, Quotes to compare, Changed since sent, Closed and All; each row shows the response date, the
 items, how many suppliers were invited and answered, and the revision. **New RFQ** takes the buying organization, a
 name, **Deliver to**, **Respond by** (empty takes the buying policy's response days) and the specification. Request
 quotes on Source requests makes one too, with an item for what is left of each request line.

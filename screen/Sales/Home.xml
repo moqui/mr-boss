@@ -13,7 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Sales Home (design-sales §3 Home, §1.2; style-guide §3.1 Landing; impl-sales P1, P6): HomeFilters (the organization, from those of
-    the user's sales scope, checked by ironstone.sales.ContextServices.check#Record and shown "not available" when refused); SalesWork,
+    the user's sales scope, checked by ironstone.sales.ContextServices.check#Record and shown "not available" when refused; with none
+    chosen the active one, which narrows the numbers, is named); SalesWork,
     the counter strip of mantle.sales.SalesWorkspaceServices.get#SalesHome, each card the count of the scoped list it opens with that
     list's own filters (the leads to work, the user's open opportunities, those past their expected close), a failed one
     "Unavailable", never zero; P8 the requests for quote awaiting a response, P11 the quotes to send, the quotes expiring and the orders
@@ -31,9 +32,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <actions>
         <set field="can" from="sales.capabilities"/>
-        <if condition="can.anyRead &amp;&amp; organizationPartyId">
+        <!-- the organization the numbers are of, to name it: the one asked for, else the active one, which narrows them -->
+        <set field="namedOrganizationId" from="organizationPartyId || sales.activeOrganizationPartyId || null"/>
+        <if condition="can.anyRead &amp;&amp; namedOrganizationId">
             <service-call name="ironstone.sales.ContextServices.check#Record" out-map="organizationRecord" transaction="force-new"
-                    ignore-error="true" in-map="{appRoot:appRoot, recordType:'organization', recordId:organizationPartyId}"/>
+                    ignore-error="true" in-map="{appRoot:appRoot, recordType:'organization', recordId:namedOrganizationId}"/>
         </if>
         <set field="organizationRefused" from="!!organizationPartyId &amp;&amp; !organizationRecord?.recordId"/>
         <set field="scope" from="{organizationPartyId: organizationPartyId || null}"/>

@@ -217,6 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
         administrative counters to a holder of ADMIN_TRANSFER_VIEW. -->
     <artifactGroups artifactGroupId="BOSS_INS_ALERT_READ" description="Insights: reading alert states and deliveries">
         <artifacts artifactName="org.moqui.report.ReportServices.get#AlertState" artifactTypeEnumId="AT_SERVICE"/>
+        <artifacts artifactName="org.moqui.report.ReportServices.find#FiringAlerts" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.ReportServices.find#AlertDeliveries" artifactTypeEnumId="AT_SERVICE"/>
         <authz artifactAuthzId="BOSS_INS_ALERT_READ_READ" userGroupId="BOSS_INSIGHTS_READ"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>

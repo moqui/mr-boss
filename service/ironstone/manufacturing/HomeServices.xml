@@ -26,12 +26,15 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="plantId"/>
             <parameter name="plantName"/>
             <parameter name="summary" type="Map"><description>openCount, inProgressCount, lateCount, shortCount and
-                completedCount (this month), each null where not counted.</description></parameter>
+                completedCount (this month), each null where not counted; shortTruncated, whether there are more open work
+                orders than were looked at for shortCount, those due first, and shortCheckedCount, how many were.</description></parameter>
             <parameter name="queueRows" type="List"><description>Each row's title, url, productName, dueText,
                 workCenterName, statusText and shortageText.</description></parameter>
             <parameter name="kpis" type="List"><description>P16: the plant's Kpis this month (get#ProductionDashboard), each
-                with its title, valueText, detail and the url of its report with the same filters; empty for a user without
-                production read.</description></parameter>
+                with its title, value (a fraction for a rate, null where it has none), valueText, detail, currencyUomId, asOf,
+                complete (false when some of its figures could not be read) and the url of its report with the same filters,
+                for utilization that of Planning › Capacity, null for a user who may not open Planning; empty for a user
+                without production read.</description></parameter>
             <parameter name="kpiStatus" type="Map"><description>P16: the Kpis' asOfText, periodText, complete,
                 partitionsText and withheldText.</description></parameter>
             <parameter name="completedLink"/>
@@ -44,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="plantName" from="shared.plantName"/>
             <set field="can" from="shared.capabilities"/>
             <set field="summary" from="{openCount: null, inProgressCount: null, lateCount: null, shortCount: null,
-                    completedCount: null}"/>
+                    shortTruncated: null, shortCheckedCount: null, completedCount: null}"/>
             <set field="queueRows" from="[]"/>
             <!-- P5b: the plant's open, in-progress, late and short work orders, and the due work and shortages, for production
                 readers (Materials.js home); completed this month comes with the reports (P16) -->
@@ -55,18 +58,25 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="queueRows" from="materialsHome.queueRows"/>
             </if>
             <!-- P16: the Kpis (Mantle's get#ProductionDashboard over the reports, this month at the plant), each opening its
-                report with the same filters, and completed this month from them -->
+                report with the same filters (utilization Capacity, for who may open Planning), and completed this month from them -->
             <set field="kpis" from="[]"/>
             <set field="kpiStatus" from="{}"/>
             <if condition="can.productionRead">
                 <service-call name="mantle.work.ProductionReportServices.get#ProductionDashboard" out-map="dashboard"
                         in-map="{facilityId:plantId || null}" transaction="force-new" ignore-error="true"/>
                 <script><![CDATA[
-                    const base = '/qapps/Manufacturing/Reports/'
+                    const base = '/qapps/Manufacturing/'
                     const query = parameters => Object.entries(parameters || {}).filter(([, value]) => value != null && value !== '')
                         .map(([name, value]) => encodeURIComponent(name) + '=' + encodeURIComponent(String(value))).join('&')
+                    const mayPlan = ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js')
+                        .mayOpen('Manufacturing/Planning/Capacity')
+                    const urlOf = ({reportName, parameters}) => {
+                        if (reportName === 'Capacity' && !mayPlan) return null
+                        return base + (reportName === 'Capacity' ? 'Planning/' : 'Reports/') + reportName + '?' + query(parameters)
+                    }
                     kpis = Array.from(dashboard?.kpis || []).map(kpi => ({kpiId: kpi.kpiId, title: kpi.title,
-                        valueText: kpi.valueText, detail: kpi.detail || '', url: base + kpi.reportName + '?' + query(kpi.parameters)}))
+                        value: kpi.value ?? null, valueText: kpi.valueText, detail: kpi.detail || '',
+                        currencyUomId: kpi.currencyUomId || null, asOf: kpi.asOf, complete: kpi.complete !== false, url: urlOf(kpi)}))
                     kpiStatus = dashboard?.asOf ? {asOfText: dashboard.asOfText, periodText: dashboard.scope?.periodText,
                         complete: dashboard.complete, partitionsText: dashboard.partitionsText, withheldText: dashboard.withheldText}
                         : {unavailable: true}

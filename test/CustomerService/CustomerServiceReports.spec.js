@@ -139,6 +139,15 @@ feature("compliance, response times, the export, return amounts, the catalogue a
             invoke(C + "find#Cases", {appRoot: "CustomerService", view: "needsResponse", pageSize: 100})
         )
         const counts = asUser(users.manager, () => invoke(C + "get#QueueCounts", {appRoot: "CustomerService"}))
+        // each count of a queue has a view of its rows
+        const ofQueue = Object.fromEntries(
+            ["unassigned", "overdue", "breached"].map(view => [
+                view,
+                asUser(users.manager, () =>
+                    invoke(C + "find#Cases", {appRoot: "CustomerService", view, requestCategoryId: ids.supportQueueId, pageSize: 100})
+                )
+            ])
+        )
         const definitions = ["boss-service-clocks", "boss-service-breaches", "boss-service-sla-breach"].map(
             definitionId => invoke("org.moqui.report.ReportServices.get#Definition", {definitionId}).definition
         )
@@ -155,7 +164,8 @@ feature("compliance, response times, the export, return amounts, the catalogue a
             definitions,
             risk,
             awaiting,
-            counts
+            counts,
+            ofQueue
         }
     },
     then({
@@ -171,12 +181,17 @@ feature("compliance, response times, the export, return amounts, the catalogue a
         definitions,
         risk,
         awaiting,
-        counts
+        counts,
+        ofQueue
     }) {
         risk.cases.filter(row => row.requestId == ids.thermostatCaseId).length == 1
         risk.casesCount == risk.cases.length
         awaiting.cases.some(row => row.requestId == ids.filtersCaseId)
         counts.queueRows.find(row => row.requestCategoryId == ids.supportQueueId).breachedCount >= 1
+        counts.queueRows
+            .filter(row => row.requestCategoryId == ids.supportQueueId)
+            .every(row => Object.keys(ofQueue).every(view => ofQueue[view].casesCount == row[view + "Count"])) == true
+        ofQueue.breached.cases.some(row => row.requestId == ids.thermostatCaseId)
         // the manager of the Support team reads its queue only
         after.groupRows.every(row => row.groupKey == ids.supportQueueId)
         // the merged clock is never counted, the cancelled one apart, the open one past due against the rate, the met one met

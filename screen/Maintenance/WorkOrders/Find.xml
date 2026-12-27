@@ -15,8 +15,9 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Maintenance › Work orders (design-maintenance §3 WorkOrders: FindWork, WorkRows, NewWork; style-guide §3.2 List; impl-maintenance
     P3): the work orders of the user's maintenance scope (ironstone.maintenance.WorkOrderServices.find#WorkOrderRows over Mantle's
     find#MaintenanceWorkOrders, scoped in the query before paging), open ones by default, never a template or a step; a technician
-    with the assigned view finds their own and no one else's. The saved finds My work, My team, Unassigned, Overdue, Blocked and
-    Preventive. Its views: the list, a board by status whose move posts the work order's own lifecycle (Approve, Start, Resume;
+    with the assigned view finds their own and what they may take, and no one else's. The saved finds My work, My team, Unassigned,
+    High priority, Overdue, Blocked and Preventive. Take, on work that has no technician, makes it the user's own
+    (take#MaintenanceWorkOrder). Its views: the list, a board by status whose move posts the work order's own lifecycle (Approve, Start, Resume;
     an action that needs input, Hold, Complete, Cancel, is taken on the work order, and a refused move goes back with its reason),
     and a calendar of the planned windows. The selection approves or cancels the chosen work orders (act#MaintenanceWorkOrders),
     naming each refused one; P8 (BulkWork): it assigns a team and technicians, or a planned window, to each of them on its own
@@ -58,6 +59,17 @@ along with this software (see the LICENSE.md file). If not, see
             ]]></script>
         </actions>
         <default-response type="none"/>
+    </transition>
+    <!-- a work order without a technician made the user's own, at the revision the list read; Mantle has the rule -->
+    <!-- hemp: mr-boss:outline/MaintenanceWork#etk7w -->
+    <transition name="takeWorkOrder" method="post">
+        <actions>
+            <service-call name="ironstone.maintenance.WorkOrderServices.take#WorkOrder" out-map="taken"
+                    in-map="{workEffortId:workEffortId, expectedRevision:expectedRevision}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${taken.message}</message></if>
+        </actions>
+        <default-response url="."><parameter name="savedFind"/></default-response>
+        <error-response url="."><parameter name="savedFind"/></error-response>
     </transition>
     <!-- the selected work orders (selectedIds) and the action, a result per work order -->
     <!-- hemp: mr-boss:outline/MaintenanceWork#ejsdp mr-boss:outline/MaintenanceWork#ewsg9 -->
@@ -107,12 +119,17 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canPlan" from="!!(can.plan || can.supervise)"/>
         <set field="canMove" from="!!(can.plan || can.supervise || can.execute)"/>
         <set field="filtered" from="!!(savedFind || text || organizationPartyId || facilityId || assetId || statusId || assigneePartyId || teamPartyId)"/>
+        <!-- what the list was asked for, which a row's button sends back in place of the row's own fields of those names -->
+        <set field="shownFilters" from="{savedFind:savedFind || '', text:text || '', organizationPartyId:organizationPartyId || '',
+                facilityId:facilityId || '', assetId:assetId || '', statusId:statusId || '', assigneePartyId:assigneePartyId || '',
+                teamPartyId:teamPartyId || '', pageIndex:pageIndex || ''}"/>
         <set field="emptyText" from="filtered ? 'No work order matches these filters.'
-                : (canPlan ? 'No work order is open. Plan one with New work order.' : (can.view ? 'No work order is open.' : 'No open work order is assigned to you.'))"/>
+                : (canPlan ? 'No work order is open. Plan one with New work order.' : (can.view ? 'No work order is open.' : 'No open work order is assigned to you or waits to be taken.'))"/>
         <set field="savedFinds" from="[{key:'mine', text:'My work', icon:'sym_o_person'}, {key:'team', text:'My team', icon:'sym_o_groups'},
-                {key:'unassigned', text:'Unassigned', icon:'sym_o_person_off'}, {key:'overdue', text:'Overdue', icon:'sym_o_schedule'},
+                {key:'unassigned', text:'Unassigned', icon:'sym_o_person_off'}, {key:'high', text:'High priority', icon:'sym_o_priority_high'},
+                {key:'overdue', text:'Overdue', icon:'sym_o_schedule'},
                 {key:'blocked', text:'Blocked', icon:'sym_o_block'}, {key:'preventive', text:'Preventive', icon:'sym_o_event_repeat'}]
-                .filter(row =&gt; can.view || row.key === 'mine')"/>
+                .filter(row =&gt; can.view || row.key === 'mine' || (can.execute &amp;&amp; row.key === 'unassigned'))"/>
     </actions>
     <widgets>
         <context title="Work orders" selection-form="WorkOrderList"/>
@@ -276,6 +293,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="targetName"><header-field title="Equipment or facility"/><default-field><display/></default-field></field>
                     <field name="priorityText" align="right"><header-field title="Priority"/><default-field><display style="${highPriority ? 'text-negative' : ''}"/></default-field></field>
                     <field name="assignedText"><header-field title="Assigned to"/><default-field><display style="${unassigned ? 'text-warning' : ''}"/></default-field></field>
+                    <field name="take" hide="!workOrderList.some((row) =&gt; row.canTake)">
+                        <header-field title="Take"/>
+                        <default-field>
+                            <link url="takeWorkOrder" text="Take" icon="sym_o_person_add" link-type="hidden-form-link" condition="canTake"
+                                    parameter-map="{...shownFilters, workEffortId:workEffortId, expectedRevision:revision}"/>
+                        </default-field>
+                    </field>
                     <field name="windowText"><header-field title="Planned"/><default-field><display/></default-field></field>
                     <field name="dueText">
                         <header-field title="Due"/>
@@ -290,7 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <columns type="mobile">
                         <column><field-ref name="workEffortId"/><field-ref name="workEffortName"/><field-ref name="targetName"/></column>
-                        <column><field-ref name="statusText"/><field-ref name="dueText"/></column>
+                        <column><field-ref name="statusText"/><field-ref name="dueText"/><field-ref name="take"/></column>
                     </columns>
                     <view-board group-field="statusId" card-title-field="workEffortId" card-fields="workEffortName,targetName,assignedText,dueText"
                             badge-field="blockingText" key-fields="workEffortId,revision" transition="moveCard" move-condition="canMove"

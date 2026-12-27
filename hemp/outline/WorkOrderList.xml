@@ -26,8 +26,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#WorkOrderList"/>
         </element>
-        <element id="eezya" kind="link" label="Ready, Late, Blocked, Mine">
-            <shows>ready are released ones with nothing short; blocked are those on hold or short</shows>
+        <element id="eezya" kind="link" label="Ready, Late, Blocked, Short, Mine">
+            <shows>ready are released ones with nothing short; blocked are those on hold or released short; short are open
+                ones whose material is not in stock</shows>
             <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
         </element>
         <element id="evgdf" kind="button" label="A card moved on the board">

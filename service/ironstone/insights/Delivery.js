@@ -290,33 +290,20 @@ function digestPreview() {
 // A person's actionable report failures (design §1.2: never a KPI reading, and not the management attention board): the
 // schedules the user owns whose last run failed or was incomplete, and those paused until they resume them after a transfer,
 // each opening the schedule. Read through the engine as the user (list#Schedules, find#ReportOccurrences), whose own grant
-// of the report engine's operations decides, each call in its own transaction: a user the engine refuses gets none. Today
-// asks for its own user; another userId gets none.
-function engineRead(name, parameters) {
-    ec.message.pushErrors()
-    try {
-        const out =
-            ec.service
-                .sync()
-                .name(ENGINE + name)
-                .parameters(parameters)
-                .requireNewTransaction(true)
-                .call() || {}
-        return ec.message.hasError() ? null : out
-    } finally {
-        ec.message.clearErrors()
-        ec.message.popErrors()
-    }
-}
+// of the report engine's operations decides, each call in its own transaction: a user without it gets none. What they may
+// read and could not be read fails the source, which Today then names, and is never an empty list. Today asks for its own
+// user; another userId gets none.
+const mayRead = name => ec.artifactExecution.isPermittedOwn(ENGINE + name, "AT_SERVICE", "view") === true
 const lastRunFailures = {RptOccFailed: "failed", RptOccIncomplete: "was incomplete"}
 function todayItems(p) {
     const items = []
     if (p.userId && p.userId !== ec.user.userId) return {items, label: "Insights"}
     if (!insights.scope().read) return {items, label: "Insights"}
-    const schedules = Array.from(engineRead("list#Schedules", {})?.schedules || [])
+    const schedules = mayRead("list#Schedules") ? Array.from(engine("list#Schedules").schedules || []) : []
     if (!schedules.length) return {items, label: "Insights"}
+    const occurrences = mayRead("find#ReportOccurrences") ? engine("find#ReportOccurrences", {pageSize: 100}).occurrences : null
     const last = {}
-    for (const occurrence of Array.from(engineRead("find#ReportOccurrences", {pageSize: 100})?.occurrences || []))
+    for (const occurrence of Array.from(occurrences || []))
         if (!last[occurrence.screenScheduledId]) last[occurrence.screenScheduledId] = occurrence
     for (const schedule of schedules) {
         const title = schedule.emailSubject || schedule.definitionTitle || schedule.definitionId

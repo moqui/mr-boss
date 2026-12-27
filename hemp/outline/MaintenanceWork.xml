@@ -15,11 +15,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen-outline title="Work orders" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>The maintenance work of the user's organizations. A technician finds only what is assigned to
-        them.</description>
+        them, and what has no technician and is theirs to take.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml"/>
     <section id="sot5x" title="Work orders">
-        <element id="e5c65" kind="link" label="My work, My team, Unassigned, Overdue, Blocked, Preventive">
+        <element id="e5c65" kind="link" label="My work, My team, Unassigned, High priority, Overdue, Blocked, Preventive">
             <interaction>one of the views chosen, or work found by text, organization, facility, status, technician
                 or team</interaction>
             <link type="designs" ref="story/StartTheDay#aji6o" pin="0da1d105"/>
@@ -42,6 +42,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd" pin="0c1a1ed0"/>
             <link type="designs" ref="mr-mantle:story/MaintainAssets#alzyt" pin="cc5af6de"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#moveCard:post"/>
+        </element>
+        <element id="etk7w" kind="button" label="Take">
+            <interaction>on work that has no technician, by a technician of the organization, or of the team that has
+                it</interaction>
+            <response>the work is theirs; if someone else has it by then, they are told so and nothing changes</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm" pin="90fa6709"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#takeWorkOrder:post"/>
         </element>
         <element id="ejsdp" kind="form" label="Assign, Schedule">
             <interaction>several marked, and given the same team and technicians, or the same time</interaction>

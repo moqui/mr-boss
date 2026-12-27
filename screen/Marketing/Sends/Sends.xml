@@ -30,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="scheduledDate_from"/>
     <parameter name="scheduledDate_thru"/>
     <parameter name="mine"/>
+    <parameter name="attention"/>
     <parameter name="orderByField"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
@@ -44,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="can.sendRead">
             <service-call name="mantle.marketing.CampaignSendServices.find#Sends" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{text:text, organizationPartyId:organizationPartyId, marketingCampaignId:marketingCampaignId,
-                        statusId:(statusId || 'open'), rangeFrom:scheduledRange.from, rangeThru:scheduledRange.thru, mine:mine,
+                        statusId:(statusId || (attention ? 'all' : 'open')), attention:attention, rangeFrom:scheduledRange.from, rangeThru:scheduledRange.thru, mine:mine,
                         orderByField:orderByField, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
         </if>
         <set field="sendList" from="found?.sendList || []"/>
@@ -57,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="detailPath" from="sharedLinks['Sends/SendDetail'] || null"/>
         <set field="canEdit" from="!!found?.canCreate"/>
         <set field="filtered" from="!!(text || organizationPartyId || marketingCampaignId || (statusId &amp;&amp; statusId !== 'open')
-                || scheduledRange.from || scheduledRange.thru || mine)"/>
+                || scheduledRange.from || scheduledRange.thru || mine || attention)"/>
         <set field="emptyText" from="filtered ? 'No send matches these filters.' : 'No open sends' + (canEdit ? ' · Start one with New send, or Use a template.' : '.')"/>
         <set field="newSendValues" from="{marketingCampaignId: marketingCampaignId || null, messageTemplateId: messageTemplateId || null,
                 organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length === 1 ? marketing.organizationPartyIds[0] : null)}"/>
@@ -69,6 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="boardColumns" from="['Draft', 'Awaiting approval', 'Approved', 'Scheduled', 'Sending', 'Paused', 'Sample sent', 'Completed', 'Completed with failures', 'Cancelled']"/>
         <set field="savedFinds" from="[{key:'mine', text:'Mine', icon:'sym_o_person', parameters:{mine:'Y'}},
+                {key:'due', text:'Due', icon:'sym_o_outgoing_mail', parameters:{attention:'due'}},
+                {key:'troubled', text:'Failed or uncertain', icon:'sym_o_warning', parameters:{attention:'troubled'}},
                 {key:'awaiting', text:'Awaiting approval', icon:'sym_o_approval', parameters:{statusId:'CsAwaitingApproval'}},
                 {key:'all', text:'Every state', icon:'sym_o_view_list', parameters:{statusId:'all'}}]"/>
         <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(scheduledRange)</script>
@@ -135,6 +138,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="State">
                                     <status-chip text="${statusText}" color="${statusColor}"/>
                                 </default-field>
+                            </field>
+                            <field name="attention">
+                                <header-field title="Attention">
+                                    <drop-down allow-empty="true">
+                                        <option key="due" text="Due within a day or sending"/>
+                                        <option key="troubled" text="With a failed or uncertain delivery"/>
+                                    </drop-down>
+                                </header-field>
                             </field>
                             <field name="mine">
                                 <header-field title="Mine"><check><option key="Y" text="Sends I started"/></check></header-field>

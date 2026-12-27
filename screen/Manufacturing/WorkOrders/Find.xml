@@ -31,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="ready"/>
     <parameter name="late"/>
     <parameter name="blocked"/>
+    <parameter name="short"/>
     <parameter name="mine"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
@@ -87,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.work.ProductionServices.find#ProductionOrders" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{text:text, facilityId:facilityId, productId:productId, statusId:statusId, assigneePartyId:assigneePartyId,
-                    ready:ready, late:late, blocked:blocked, mine:mine, pageIndex:pageIndex, pageSize:pageSize,
+                    ready:ready, late:late, blocked:blocked, short:short, mine:mine, pageIndex:pageIndex, pageSize:pageSize,
                     pageNoLimit:pageNoLimit}"/>
         <set field="orderRows" from="found?.orderRows || []"/>
         <set field="orderRowsCount" from="found?.orderRowsCount"/>
@@ -104,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canPlan" from="!!manufacturing.capabilities.plan"/>
         <set field="canSupervise" from="!!manufacturing.capabilities.supervise"/>
         <set field="bulkKey" from="'bulk-' + ec.user.randomString(24)"/>
-        <set field="filtered" from="!!(text || facilityId || productId || statusId || assigneePartyId || ready || late || blocked
+        <set field="filtered" from="!!(text || facilityId || productId || statusId || assigneePartyId || ready || late || blocked || short
                 || mine)"/>
         <set field="emptyText" from="filtered ? 'No work order matches these filters.'
                 : (canPlan ? 'No work order is open. Plan one with New work order.' : 'No work order is open at your plants.')"/>
@@ -122,6 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="." text="Ready" link-type="anchor-button" icon="sym_o_play_circle" parameter-map="{ready:'Y'}"/>
                 <link url="." text="Late" link-type="anchor-button" icon="sym_o_schedule" parameter-map="{late:'Y'}"/>
                 <link url="." text="Blocked" link-type="anchor-button" icon="sym_o_block" parameter-map="{blocked:'Y'}"/>
+                <link url="." text="Short" link-type="anchor-button" icon="sym_o_production_quantity_limits" parameter-map="{short:'Y'}"/>
                 <link url="." text="Mine" link-type="anchor-button" icon="sym_o_person" parameter-map="{mine:'Y'}"/>
                 <!-- P9: the reversal of a pick assembly kit, for supervisors -->
                 <link url="../Disassembly" text="Disassembly" link-type="anchor-button" icon="sym_o_undo"

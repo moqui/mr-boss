@@ -91,8 +91,9 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <!-- impl-commerce P14: channel health -->
     <service verb="get" noun="ChannelHealth" allow-remote="false">
-        <description>Channel health (design §3 ChannelHealth) of the stores for the period: channel messages by store, remote and
-            message type (received, processed, failed, retried, last success) and the stores' current feeds (last complete
+        <description>Channel health (design §3 ChannelHealth) of the stores for the period (interval 30d, the 30 days up to now or
+            to the end of periodDate, by default: those of the counts that open it; or a calendar period): channel messages
+            by store, remote and message type (received, processed, failed, retried, last success) and the stores' current feeds (last complete
             build, rows, skips, failed builds in the period, blocked by a withdrawal), from Mantle's get#ChannelHealth, which
             needs COMMERCE_CHANNEL_OPERATE (PERMISSION_DENIED without it or without Reports). Refuses as get#OnlineSales.</description>
         <implements service="ironstone.commerce.ReportingServices.define#ReportParameters"/>
