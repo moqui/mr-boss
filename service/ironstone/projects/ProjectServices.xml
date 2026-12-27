@@ -1545,8 +1545,8 @@ along with this software (see the LICENSE.md file). If not, see
                 .createFlow({description, fromFlowId}))</script></actions>
     </service>
     <service verb="update" noun="WorkFlow">
-        <description>Renames a flow of the projects' own (description), or ends it (ended Y: projects that have it keep it, no other takes
-            it) or offers it again (N). By whom create#WorkFlow says.</description>
+        <description>Renames a flow of the projects' own (description), or ends it (ended Y or true: projects that have it keep it, no
+            other takes it) or offers it again (N or false). By whom create#WorkFlow says.</description>
         <in-parameters><parameter name="statusFlowId" required="true"/><parameter name="description"/><parameter name="ended"/></in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
