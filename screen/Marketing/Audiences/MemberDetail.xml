@@ -145,12 +145,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="Outcome">
                                     <render-mode>
                                         <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusText ?? "") + (reasonCode ? " " + reasonCode : "")})}]]></text>
-                                        <text type="html">${WebUtilities.encodeHtml(statusText)} ${WebUtilities.encodeHtml(reasonCode)}</text>
+                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusText ?? "")})}]]></text>
+                                        <text type="html">${WebUtilities.encodeHtml(statusText)}</text>
                                     </render-mode>
                                 </default-field>
                             </field>
-                            <field name="reasonCode"><default-field title="Reason"><display/></default-field></field>
+                            <field name="reasonText"><default-field title="Reason"><display/></default-field></field>
                             <field name="askText"><default-field title="Confirmation"><display text="${askText}${askUntilText ? ', until ' + askUntilText : ''}"/></default-field></field>
                             <field name="sourceText"><default-field title="Evidence source"><display/></default-field></field>
                             <field name="evidenceDateText"><default-field title="Evidence of"><display/></default-field></field>
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="requestedBy"><default-field title="By"><display/></default-field></field>
                             <columns type="mobile">
                                 <column><field-ref name="requestedText"/><field-ref name="evidenceText"/></column>
-                                <column><field-ref name="statusText"/><field-ref name="reasonCode"/><field-ref name="askText"/></column>
+                                <column><field-ref name="statusText"/><field-ref name="reasonText"/><field-ref name="askText"/></column>
                             </columns>
                         </form-list>
                         <section name="NoRequests" condition="!requestList.length">

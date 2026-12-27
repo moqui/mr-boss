@@ -388,7 +388,7 @@ along with this software (see the LICENSE.md file). If not, see
                         partyIdList: [partyId], contactMechId: contactMechId || null, sourceEnumId: 'PcsStaff', evidenceText: evidenceText || null, accept: true}).call()
                     if (ec.message.hasError()) return
                     const result = Array.from(filed.results || [])[0] || {}
-                    if (result.outcome === 'refused') { ec.message.addError(`Not subscribed: ${result.reasonCode}`); return }
+                    if (result.outcome === 'refused') { ec.message.addError(`Not subscribed: ${result.reasonText || result.reasonCode}`); return }
                     statusId = result.outcome === 'accepted' || result.outcome === 'existing' ? 'CLPT_ACCEPTED' : null
                     changed = result.outcome === 'accepted'
                     return
