@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     saved through mantle.public.ThemeServices and published through mantle.public.SiteServices.publish#SitePage, which check the
     permission and the site's store or organization again (a page's app is its mount's). A page outside the user's scope is not
     available. impl-marketing P15: a registration with a review (Marketing's) shows its state at the text version, Request review for an
-    author and Review (approve or refuse) for an approver, through the services the registration names; publishing does not wait for
-    it. -->
+    author and See the change for an approver, who approves or refuses beside what the version changes (PageReview), through the
+    services the registration names; publishing does not wait for it. -->
 <!-- hemp: mr-boss:outline/SitePageRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Page" default-menu-include="false">
@@ -140,19 +140,11 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Request review"><submit/></default-field></field>
                             </form-single>
                         </container-dialog>
-                        <container-dialog id="DecideReviewDialog" button-text="Review" icon="sym_o_approval" width="520"
-                                title="Review ${sitePage.title}, version ${pageReview.versionShort}" condition="pageReview &amp;&amp; reviewCan.canDecide">
-                            <!-- hemp: mr-boss:outline/SitePageRecord#erjny -->
-                            <form-single name="DecideReview" transition="decidePageReview">
-                                <field name="sitePageId" from="sitePageId"><default-field><hidden/></default-field></field>
-                                <field name="targetRevision" from="pageReview.revision"><default-field><hidden/></default-field></field>
-                                <field name="decision">
-                                    <default-field title="Decision"><radio no-current-selected-key="approve"><option key="approve" text="Approve"/><option key="refuse" text="Refuse"/></radio></default-field>
-                                </field>
-                                <field name="reason"><default-field title="Reason" tooltip="Needed to refuse"><text-area rows="2" cols="50"/></default-field></field>
-                                <field name="submitButton"><default-field title="Record the review"><submit/></default-field></field>
-                            </form-single>
-                        </container-dialog>
+                        <!-- the decisions are in this dialog only, beside the change; the review's notice opens it by its id (_openDialog,
+                                BossSetupMarketingData.xml) -->
+                        <dynamic-dialog id="PageReviewDialog" button-text="See the change" icon="sym_o_approval" width="900" transition="PageReview"
+                                title="Review ${sitePage.title}, version ${pageReview.versionShort}" condition="pageReview &amp;&amp; reviewCan.canDecide"
+                                parameter-map="{sitePageId:sitePageId}"/>
                     </container>
                 </container>
             </container>

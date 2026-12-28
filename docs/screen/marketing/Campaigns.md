@@ -62,6 +62,8 @@ it passes the budget.
 
 Approvals, for approvers, lists the requests waiting for your decision: campaigns, sends, automations and landing page
 reviews. Each names what it is and its revision, and may be approved or refused there, a refusal with its reason, or
-opened to decide on the record. A decision is taken at the revision the request names: if the record changed since, it
-is refused and names the current revision. The author of a revision never decides it, except under the one-person team
-rule.
+opened to decide on the record. A landing page is not approved in the list: **See the change** opens it with what the
+version changes against the one on the site, and **Approve** and **Refuse** under it. When its text is saved again, the
+request ends and leaves the list; its author asks for a new review. A decision is taken at the revision the request
+names: if the record changed since, it is refused and names the current revision. The author of a revision never
+decides it, except under the one-person team rule.

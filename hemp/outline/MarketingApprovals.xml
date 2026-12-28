@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each request with the name of the record and the version that was asked for, never who is written
                 to</shows>
             <response>a decision counts only for that version; a record that changed since has to be asked for
-                again</response>
+                again; a landing page opens in place of being approved here, as that shows what the version
+                changes</response>
             <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc" pin="ba7c4289"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p" pin="bdbbb57e"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo" pin="9d7df577"/>

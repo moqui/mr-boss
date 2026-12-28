@@ -40,8 +40,9 @@ where there is one), who asked and since when.
 
 - **Approve** decides it at once. **Approve selected** approves the rows selected, each on its own: one that is
   refused is named in a message and the others are approved.
-- A page to review is approved one at a time, not with Approve selected. In a terminal its row has no Approve either:
-  open the page, where Approve and publish is under what the version changes.
+- A page to review, in Knowledge or a landing page of Marketing, has **See the change** in place of Approve, in a browser
+  and in a terminal: it opens the page, where what the version changes is shown with the approval under it. **Approve
+  selected** refuses it. Refuse stays in the list.
 - Its title opens the record, to look before you decide. The request stays here until it is decided.
 - **Refuse** asks you to confirm, or asks for a reason where the kind of approval needs one. A kind that cannot be
   refused here has no Refuse.
@@ -58,11 +59,12 @@ that needs several approvers sends a request to each.
 Apps with approvals of their own (Accounting, Purchasing, People, Customer Service, Manufacturing, Sales quotes and
 Marketing campaigns) have an **Approvals** screen that is this same list narrowed to that app's kinds of approval.
 **Approve here** holds the unread requests you decide on the spot, with the same Approve, Refuse and Approve selected
-("Nothing to approve here" when there are none). **Other notifications of these kinds** below holds the rest: the
-requests decided on their own record (a bill, a payment run, an order held for credit), each opening that record, the
-ones you have read or already decided, and the notices of their outcome. The screen has no Mark all read or Notification
-settings. When nothing waits there but approvals wait in other apps, it says how many, with **Open all approvals** to
-the full list. Who may decide is each app's rule, by role.
+("Nothing to approve here" when there are none); a landing page to review is among Marketing's, with See the change in
+place of Approve. **Other notifications of these kinds** below holds the rest: the requests decided on their own record
+(a bill, a payment run, an order held for credit), each opening that record, the ones you have read or already decided,
+and the notices of their outcome. The screen has no Mark all read or Notification settings. When nothing waits there
+but approvals wait in other apps, it says how many, with **Open all approvals** to the full list. Who may decide is
+each app's rule, by role.
 
 ### Notification settings
 

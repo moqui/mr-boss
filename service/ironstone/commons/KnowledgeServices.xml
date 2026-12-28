@@ -1235,17 +1235,12 @@ along with this software (see the LICENSE.md file). If not, see
                 comparedVersionName = asked.comparedVersionName
             }
             const short = (name) => name == null ? null : String(name).length > 12 ? String(name).substring(0, 10) : String(name)
-            let out
-            if (wikiPageReviewId && !fromVersionName) {
-                const first = ref.pageReference.getText(toVersionName)
-                if (first == null) { ec.message.addError(ec.l10n.localize('That version of the page was not found')); return }
-                out = {fromVersionName: null, toVersionName: toVersionName, diff: ec.resource.textDiff('', String(first), '', toVersionName)}
-                basedText = basedText || ec.resource.expand('Version ${to}, the first of this page', '', {to: short(toVersionName)})
-            } else {
-                out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageVersionDiff').parameters({wikiPageId: ref.wikiPageId || null,
-                    wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || '', fromVersionName: fromVersionName || null, toVersionName: toVersionName || null}).call()
-            }
+            const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageVersionDiff').parameters({wikiPageId: ref.wikiPageId || null,
+                wikiSpaceId: ref.wikiSpaceId, pagePath: ref.pagePath || '', fromVersionName: fromVersionName || null, toVersionName: toVersionName || null,
+                wikiPageReviewId: wikiPageReviewId || null}).call()
             if (ec.message.hasError() || out == null) return
+            if (wikiPageReviewId && !out.fromVersionName)
+                basedText = basedText || ec.resource.expand('Version ${to}, the first of this page', '', {to: short(toVersionName)})
             fromVersionName = out.fromVersionName
             toVersionName = out.toVersionName
             fromShort = short(fromVersionName)
@@ -1310,14 +1305,16 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="get" noun="PageCompare" allow-remote="false">
-        <description>What a version of a page changed, as lines of text for a screen that shows no HTML (the terminal's): against
-            the version before it, or with wikiPageReviewId what the review asks about (get#ReviewCompare). The first version is all of its lines. A review's canDecide and canCancel, and canRestore and
+        <description>What a version of a page changed, as lines of text for a screen that shows no HTML (the terminal's) and as the
+            browser's table: against fromVersionName, by default the version before it, or with wikiPageReviewId what the review
+            asks about (get#ReviewCompare). The first version is all of its lines. A review's canDecide and canCancel, and canRestore and
             canPublish, are there only when the change was read: a screen that offers them by these offers nothing whose change
             it could not show.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
             <parameter name="pagePath"/>
+            <parameter name="fromVersionName"><description>Default the version before toVersionName; a review names its own</description></parameter>
             <parameter name="toVersionName"><description>Default the current version; a review names its own</description></parameter>
             <parameter name="wikiPageReviewId"/>
             <parameter name="notesOnly" type="Boolean" default="false"><description>Only a note of the user's own</description></parameter>
@@ -1325,7 +1322,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters>
             <parameter name="pageChange" type="Map"><description>wikiPageId, wikiSpaceId, pagePath, versionName, fromShort, toShort,
                 changeText (which versions, and how many lines), text (a mark before each line, + for one added and - for one
-                taken out, a long line folded with its mark repeated), canRestore, canPublish, publishText (the question before it is
+                taken out, a long line folded with its mark repeated), html (the same change as the escaped moqui-diff table), canRestore, canPublish, publishText (the question before it is
                 published, with the version it takes the place of), and review: wikiPageReviewId, basedText (that another version was
                 published since, that this one is already, or that none is), comparedVersionName (for decide#Review), canDecide,
                 canCancel</description></parameter>
@@ -1351,7 +1348,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!version) { ec.message.addError(L('That version of the page was not found')); return }
             const publishedName = history.publishedVersionName || null
             const publishedShort = publishedName ? versions.find((row) => row.versionName === publishedName)?.shortName || publishedName : null
-            const fromName = compared ? compared.fromVersionName : version.previousVersionName || null
+            const fromName = compared ? compared.fromVersionName : fromVersionName || version.previousVersionName || null
 
             // a dialog of 80 columns shows about 63 characters beside the line numbers; a letter of Chinese or an emoji takes two
             const LINE_COLUMNS = 60
@@ -1380,13 +1377,14 @@ along with this software (see the LICENSE.md file). If not, see
                 if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop()
                 return lines.flatMap((line) => line.startsWith('@@') ? [line] : folded(line)).join('\n')
             }
-            let text, changeText, fromShort = null
+            let text, html, changeText, fromShort = null
             if (fromName) {
                 const diff = run('get#VersionDiff', Object.assign({}, at, {fromVersionName: fromName, toVersionName: toName}))
                 if (ec.message.hasError()) return
                 if (diff.unifiedDiff == null) { ec.message.addError(L('The versions could not be compared')); return }
                 // without the two lines that name the versions
                 text = diff.unifiedDiff ? shown(String(diff.unifiedDiff).split('\n').slice(2)) : L('The two versions are the same.')
+                html = diff.html
                 fromShort = diff.fromShort
                 changeText = ec.resource.expand('Version ${from} to ${to}: +${added} -${removed}', '', {from: fromShort, to: version.shortName,
                     added: String(diff.stats?.insertions || 0), removed: String(diff.stats?.deletions || 0)})
@@ -1394,9 +1392,10 @@ along with this software (see the LICENSE.md file). If not, see
                 const first = ref.pageReference.getText(toName)
                 if (first == null) { ec.message.addError(L('That version of the page was not found')); return }
                 text = shown(String(first).split('\n').map((line, index, lines) => index && index === lines.length - 1 && !line ? '' : '+' + line))
+                html = ec.resource.textDiff('', String(first), '', toName).html
                 changeText = ec.resource.expand('Version ${to}, the first of this page', '', {to: version.shortName})
             }
-            pageChange = Object.assign(at, {versionName: toName, fromShort: fromShort, toShort: version.shortName, changeText: changeText, text: text,
+            pageChange = Object.assign(at, {versionName: toName, fromShort: fromShort, toShort: version.shortName, changeText: changeText, text: text, html: html,
                 canRestore: !asked && !!history.canRestore && !version.isCurrent, canPublish: !asked && !!history.canPublish && !version.isPublished,
                 publishText: publishedName ? ec.resource.expand('Publish version ${version} in place of ${published}? It is the one the public and the help center read.', '',
                         {version: version.shortName, published: publishedShort})
@@ -1473,7 +1472,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="decision" required="true"><description>approve or changes</description></parameter>
             <parameter name="decisionNote"/>
             <parameter name="comparedVersionName"><description>What the shown change was compared with (get#ReviewCompare): an approval is
-                refused when another version is published by now. Empty where no change was shown</description></parameter>
+                refused when another version is published by now, and without it</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="statusId"/>

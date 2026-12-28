@@ -3,7 +3,9 @@
 // published version and Knowledge, the category, the campaign use, Link to campaign offered); and the shared page screens' Marketing
 // registration, checked on the registry and the context and choices services with no render of Shared/Pages: Marketing's landing pages
 // app, its capabilities from Marketing's context, its route to PageDetail, the sites of its organizations, and the demo landing page
-// read through the site page services as a Marketing reader and refused to another organization's author. The rules are Mantle's
+// read through the site page services as a Marketing reader and refused to another organization's author; and the review of that page:
+// approved only on it, beside what its version changes against the one on the site, in a browser and a terminal (PageReview's one
+// render in each); and a blog post's, which is a review of its wiki page, where Knowledge is mounted under Content. The rules are Mantle's
 // (test/marketing/MarketingContent, test/public/SitePages); the scenario is the acceptance MarketingContentWalk.
 // Run: ./moq test mr-boss --spec MarketingContent
 const lib = ec.resource.script("component://mr-boss/test/Marketing/MarketingSpecLib.js")
@@ -97,5 +99,80 @@ feature("the shared page screens' Marketing registration: its app, capabilities,
         sites.options.some(option => option.value === "ZIZI_SHOP")
         pages.pages.some(p => p.sitePageId === ids.landingPageId && p.routeText === "/marketing/pages/spring-garden")
         other.includes("RECORD_UNAVAILABLE")
+    }
+})
+
+feature("a landing page's review is decided beside its change against the version on the site, in a browser and a terminal, and by no list", {
+    when() {
+        const C = "mantle.marketing.CampaignServices."
+        const as = (user, service, parameters) => asUser(user, () => system(() => invoke(service, parameters)))
+        const store = pageText => as(users.author, "mantle.public.ThemeServices.store#SitePage", {sitePageId: ids.landingPageId, pageText})
+        const review = user => as(user, "mantle.marketing.MarketingContentServices.get#PageReview", {sitePageId: ids.landingPageId})
+        const wikiPageId = system(() => ec.entity.find("mantle.public.PublicSitePage").condition("publicSitePageId", ids.landingPageId).one()).wikiPageId
+        const before = as(users.author, "ironstone.commons.KnowledgeServices.get#PageView", {wikiPageId}).page.text
+        store(before + "\n\nHalf price {{ 6 * 7 }} <b>today</b>.\n")
+        const {review: at} = review(users.author)
+        as(users.author, C + "request#MarketingApproval", {targetKind: "page", targetId: ids.landingPageId, targetRevision: at.revision})
+        // as PageDetail's See the change loads it
+        const dialog = {sitePageId: ids.landingPageId, lastStandalone: "1"}
+        const browser = asUser(users.approver, () => page("Content/PageDetail/PageReview", dialog))
+        const terminal = asUser(users.approver, () => page("Content/PageDetail/PageReview", dialog, "tui"))
+        const notice = asUser(users.approver, () =>
+            system(() => Array.from(invoke("org.moqui.ui.NotificationServices.get#UserNotifications", {approvals: true, topic: "MarketingPageReview"}).notificationList))
+        ).find(row => row.recordId === ids.landingPageId)
+        const unseen = asUser(users.approver, () =>
+            system(() => lib.refusal("org.moqui.ui.NotificationServices.approve#NotificationMessage", {notificationMessageId: notice.notificationMessageId}))
+        )
+        const waiting = review(users.approver).review.pending
+        const decided = asUser(users.approver, () =>
+            page("Content/PageDetail/decidePageReview", {sitePageId: ids.landingPageId, targetRevision: at.revision, decision: "approve"})
+        )
+        const after = review(users.author).review
+        store(before)
+        // the id of the dialog that shows the change, which the notice's link names
+        const dialogId = ec.resource.getLocationText("component://mr-boss/screen/Shared/PageDetail.xml", false)
+            .match(/<dynamic-dialog id="(\w+)"[^>]*transition="PageReview"/)?.[1]
+        return {at, browser, terminal, notice, unseen, waiting, decided, after, dialogId}
+    },
+    then({at, browser, terminal, notice, unseen, waiting, decided, after, dialogId}) {
+        browser.status == 200 && browser.errors.length == 0
+        browser.output.includes(`to ${at.versionShort}: +`)
+        // the page's text is shown as text, and is no template of the browser's
+        /<div v-pre [^>]*><table class="moqui-diff"/.test(browser.output)
+        browser.output.includes("Half price &#123;&#123; 6 * 7 }} &lt;b&gt;today&lt;/b&gt;.")
+        browser.output.includes('name="ApproveReview"') && browser.output.includes('name="RefuseReview"')
+        terminal.status == 200 && terminal.errors.length == 0
+        terminal.output.includes("+Half price {{ 6 * 7 }} <b>today</b>.")
+        terminal.output.includes('"name":"code"') && terminal.output.includes("decidePageReview")
+        // the wiki's own Restore and Publish are not there
+        ![browser, terminal].some(one => /restoreVersion|publishVersion/.test(one.output))
+        notice.approveAtLink == true && notice.linkText.endsWith(`/Marketing/Content/PageDetail?sitePageId=${ids.landingPageId}&_openDialog=${dialogId}`)
+        unseen.includes("Open the page to approve it")
+        waiting === true
+        decided.errors.length == 0
+        after.approved === true && after.versionName == at.versionName
+    }
+})
+
+feature("a blog post's review is its wiki page's: its compare and its decision are where Marketing mounts Knowledge", {
+    when() {
+        const wikiPageId = system(() => ec.entity.find("moqui.resource.wiki.WikiBlog").condition("wikiBlogId", ids.blogPostId).one()).wikiPageId
+        const K = "ironstone.commons.KnowledgeServices."
+        const review = asUser(users.author, () => system(() => invoke(K + "request#Review", {wikiPageId, reviewerUserIds: "EX_JOHN_DOE"}))).wikiPageReviewId
+        const as = (path, parameters) => asUser("john.doe", () => page(path, parameters))
+        const shown = JSON.parse(as("Content/Knowledge/diff", {wikiPageId, wikiPageReviewId: review}).output)
+        const unseen = as("Content/Knowledge/decideReview", {wikiPageReviewId: review, decision: "approve"})
+        const inTerminal = asUser("john.doe", () => system(() => invoke(K + "get#PageCompare", {wikiPageId, wikiPageReviewId: review}))).pageChange
+        const approved = as("Content/KnowledgeTui/decideReview",
+            {wikiPageReviewId: review, decision: "approve", comparedVersionName: inTerminal.review.comparedVersionName})
+        const statusId = system(() => ec.entity.find("moqui.resource.wiki.WikiPageReview").condition("wikiPageReviewId", review).one()).statusId
+        return {shown, unseen, inTerminal, approved, statusId}
+    },
+    then({shown, unseen, inTerminal, approved, statusId}) {
+        shown.html.includes("moqui-diff") && !!shown.comparedVersionName
+        unseen.errors.join().includes("Look at what the version changes before you approve it")
+        inTerminal.text.length > 0 && inTerminal.review.canDecide && inTerminal.review.comparedVersionName == shown.comparedVersionName
+        approved.errors.length == 0
+        statusId == "WprApproved"
     }
 })

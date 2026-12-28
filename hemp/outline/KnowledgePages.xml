@@ -81,8 +81,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="snqr5" title="Publish">
         <element id="e32mh" kind="form" label="Request review">
             <interaction>the reviewers, by when, and a note to them</interaction>
-            <response>on the page the review waits with its decisions beside what the version changes; in a terminal they are
-                nowhere else</response>
+            <response>on the page the review waits with its decisions beside what the version changes; it is approved nowhere
+                else</response>
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
             <link type="target" ref="outline/KnowledgeReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#requestReview:post"/>

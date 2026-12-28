@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- NotificationsPanel (design-drawers-commons.md §4, as changed Oct 19; style-guide §3.14 Panel): the Notifications tab of
     the tray panel, laid out for its 400 px. The Notifications / Updates toggle with the Updates unread count, the reason and
     app chips, then Approvals waiting (Notifications only; Approve and Refuse inline, Refuse asking for a reason when the topic
-    requires one), Unread and Earlier (read in the last 7 days), a reminder with its Snooze; Mark all read of the inbox shown and
+    requires one; See the change in place of Approve for a topic with approveAtLink), Unread and Earlier (read in the last 7 days), a reminder with its Snooze; Mark all read of the inbox shown and
     Notification settings.
     A row opens its link and marks it read. The user's own notifications only, through org.moqui.ui.NotificationServices
     (get#UserNotifications, mark#NotificationsViewed, approve# and refuse#NotificationMessage).
@@ -217,7 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="info">${approvalRows.length}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(approvalRows.length))}}]]></text></render-mode>
             </container>
             <!-- in the terminal a list: a row an approval, its title a post that reads it and opens its record (DC-UI-042, Enter),
-                as the center's title, and its decisions on F10; a page review is approved on its page, beside its change -->
+                as the center's title, and its decisions on F10; one with approveAtLink (a page review) opens its page in place of Approve -->
             <section name="ApprovalsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
                 <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
                 <form-list name="ApprovalTuiList" list="approvalRows" skip-form="true" skip-header="true" paginate="false" row-open-field="titleText">
@@ -226,7 +226,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="caption"><default-field title="Summary"><display/></default-field></field>
                     <field name="decide"><default-field title="">
                         <link url="approve" link-type="hidden-form-link" text="Approve" parameter-map="{notificationMessageId:notificationMessageId}"
-                                recent-auth="${approveRecentAuth}" condition="topic !== 'WikiPageReview'"/>
+                                recent-auth="${approveRecentAuth}" condition="!approveAtLink"/>
+                        <link url="openRead" link-type="hidden-form-link" text="See the change" condition="approveAtLink"
+                                parameter-map="{notificationMessageId:notificationMessageId}"/>
                         <container-dialog id="RefuseRowDialog" button-text="Refuse" title="Refuse" condition="refuseReasonRequired">
                             <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
                             <form-single name="RefuseRowForm" transition="refuse">
@@ -252,7 +254,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <render-mode><text type="qvt"><![CDATA[</q-item-label>
                         <div class="row no-wrap items-center q-gutter-xs q-mt-xs">]]></text><text type="tui" template="false">[]</text></render-mode>
                     <link url="approve" link-type="hidden-form-link" btn-type="success" icon="sym_o_check" text="Approve"
-                            parameter-map="{notificationMessageId:row.notificationMessageId}" recent-auth="${row.approveRecentAuth}"/>
+                            parameter-map="{notificationMessageId:row.notificationMessageId}" recent-auth="${row.approveRecentAuth}"
+                            condition="!row.approveAtLink"/>
+                    <link url="openNotification" link-type="hidden-form-link" text="See the change" condition="row.approveAtLink"
+                            parameter-map="{notificationMessageId:row.notificationMessageId}"/>
                     <section name="RefuseWithReason" condition="row.refuseReasonRequired"><widgets>
                         <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" type="danger" button-style="m-btn-flat" width="400" title="Refuse">
                             <label type="p" text="${row.titleText}" style="text-body2"/>
