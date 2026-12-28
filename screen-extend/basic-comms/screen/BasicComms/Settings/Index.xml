@@ -15,6 +15,13 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- IronStone's cards on the Comms settings index: Calls, and the reading defaults and keys in Commons Preferences. -->
 <!-- hemp: mr-boss:outline/CommsInBoss -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <actions-extend when="after"><script><![CDATA[
+        const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
+        const inHousehold = appPaths.inHousehold()
+        commonsSettings = !inHousehold
+        preferencesUrl = inHousehold ? appPaths.path('preferences') : null
+        notificationSettingsUrl = inHousehold ? appPaths.path('notificationSettings') : null
+    ]]></script></actions-extend>
     <widgets-extend name="SettingsCards" where="append">
         <row-col md="4" sm="6"><container-box><box-header title="Calls"/><box-body>
             <label type="p" text="Choose this browser's microphone, camera and speaker, test the microphone and camera, and set the ringtone and how calls start." style="m-muted"/>
@@ -23,8 +30,10 @@ along with this software (see the LICENSE.md file). If not, see
         <row-col md="4" sm="6"><container-box><box-header title="Reading and keys"/><box-body>
             <label type="p" text="Where the reading pane goes, marking mail read, undo send, pictures in mail, and the keyboard shortcuts are in Commons Preferences." style="m-muted"/>
             <container style="row q-gutter-sm">
-                <link url="//Commons/Settings/Preferences" text="Preferences" icon="sym_o_tune"/>
-                <link url="//Commons/Settings/Notifications" text="Notifications" icon="sym_o_notifications"/>
+                <link url="//Commons/Settings/Preferences" text="Preferences" icon="sym_o_tune" condition="commonsSettings"/>
+                <link url="${preferencesUrl}" url-type="plain" text="Preferences" icon="sym_o_tune" condition="preferencesUrl"/>
+                <link url="//Commons/Settings/Notifications" text="Notifications" icon="sym_o_notifications" condition="commonsSettings"/>
+                <link url="${notificationSettingsUrl}" url-type="plain" text="Notifications" icon="sym_o_notifications" condition="notificationSettingsUrl"/>
             </container>
         </box-body></container-box></row-col>
     </widgets-extend>

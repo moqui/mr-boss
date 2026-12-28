@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the panel apart from the timeline: record, user, followers, planned activities, files strip, parties -->
     <transition name="chatterData" method="get" read-only="true">
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#ChatterData').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || ''}).call()
             if (ec.message.hasError()) ec.web.sendJsonResponse({})
@@ -44,7 +45,9 @@ along with this software (see the LICENSE.md file). If not, see
                 reactionList: out.reactionList, canLinkEntry: out.canLinkEntry, canAttach: out.canAttach,
                 followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
                 plannedActivities: out.plannedActivities, fileList: out.fileList, fileCount: out.fileCount, hasContent: out.hasContent,
-                partyList: out.partyList, failedSources: out.failedSources})
+                partyList: out.partyList, failedSources: out.failedSources,
+                // the record's chat room and the composer, null where the person has no such page
+                chatUrl: appPaths.path('chat', {recordEntity: recordEntity || '', recordId: recordId || ''}), composePage: appPaths.path('compose')})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

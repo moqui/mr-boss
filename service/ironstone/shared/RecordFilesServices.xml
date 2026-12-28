@@ -469,14 +469,15 @@ along with this software (see the LICENSE.md file). If not, see
                             const listing = ec.service.sync().name('ironstone.commons.DriveServices.list#FolderView').parameters({driveId: folder.driveId,
                                 path: folder.folderPath}).requireNewTransaction(true).call()
                             if (!ec.message.hasError()) {
-                                filesUrl = `/qapps/Commons/Files?drive=${encodeURIComponent(folder.driveId)}&path=${encodeURIComponent(folder.folderPath)}`
+                                const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
+                                filesUrl = appPaths.path('files', {drive: folder.driveId, path: folder.folderPath})
                                 for (const child of Array.from(listing.fileList || [])) {
                                     if (rowPaths.includes(child.path)) continue
                                     if (content.recordEntityName && (child.isDirectory || !keptFiles.extra(content, folder.folderPath, child.path))) continue
                                     if (child.isDirectory && rowPaths.some((path) => path.startsWith(child.path + '/'))) continue
                                     extraList.push({name: child.name, drivePath: child.path, isDirectory: child.isDirectory === true, size: child.size ?? null,
                                         sizeText: sizeText(child.size), byName: child.modifiedByName || null, dateText: whenText(child.modified), icon: child.icon || 'sym_o_draft',
-                                        url: child.isDirectory ? `/qapps/Commons/Files?drive=${encodeURIComponent(folder.driveId)}&path=${encodeURIComponent(child.path)}` : null})
+                                        url: child.isDirectory ? appPaths.path('files', {drive: folder.driveId, path: child.path}) : null})
                                 }
                             }
                         }

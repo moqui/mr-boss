@@ -33,7 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
             of the user's groups on the Projects root, with no deny; a sprint, milestone or release opens its detail there), else a
             task or request in Commons and a project nowhere;
             a task or request with no project stays in Commons. A client contact (PROJECT_CLIENT) gets a link to a project, work item,
-            milestone, release or request in Projects only (impl-projects.md P10). The Today panel, the notification lists and the
+            milestone, release or request in Projects only (impl-projects.md P10). In a household's request it is HOME's page of the
+            record, or none, and says nothing of a record the user may not see. The Today panel, the notification lists and the
             palette use it.</description>
         <in-parameters>
             <parameter name="docType"><description>MantleParty, MantleTask, MantleEvent, MantleRequest, MantleProject,
@@ -57,6 +58,12 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="url"/><parameter name="icon"/></out-parameters>
         <actions><script><![CDATA[
+            // in a household's request HOME's page of the record, or none (shared/AppPaths.js); what follows is a business's
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()) {
+                const route = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').recordRoute({recordEntityName, docType, id})
+                url = route.url; icon = route.icon
+                return
+            }
             const financeTypes = {MantleInvoice:'invoices',MantlePayment:'payments',MantleGlAccount:'accounts',MantleAcctgTrans:'journals',
                 'mantle.account.invoice.Invoice':'invoices','mantle.account.payment.Payment':'payments','mantle.ledger.account.GlAccount':'accounts','mantle.ledger.transaction.AcctgTrans':'journals'}
             // an employment (People's HR host, impl-people P2): its Employee360 under People for an HR reader of the employer,
@@ -514,7 +521,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const subtitle = [result.entityTypeName, result.code, result.subtitle].filter((part) => part).join(' · ')
                     rows.push({title: result.title, subtitle: subtitle, icon: link.icon, url: link.url})
                 }
-                moreUrl = '/qapps/Commons/Search?q=' + encodeURIComponent(text)
+                moreUrl = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('search', {q: text})
             ]]></script>
         </actions>
     </service>
@@ -547,7 +554,7 @@ along with this software (see the LICENSE.md file). If not, see
                     rows.push({title: title.trim() || party.partyId, subtitle: [kind, party.pseudoId || party.partyId].join(' · '), icon: link.icon, url: link.url})
                 ]]></script>
             </iterate>
-            <set field="moreUrl" from="'/qapps/Commons/Contacts?combinedName=' + encodeURIComponent(text)"/>
+            <set field="moreUrl" from="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('contacts', {combinedName: text})"/>
         </actions>
     </service>
 
@@ -566,6 +573,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rows" type="List"/></out-parameters>
         <actions><script><![CDATA[
             rows = []
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             // Same IdLookup pattern as Records, even when the shell asks only for Pages.
             const byId = idMatch || /^(?:\S*\d\S*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)$/.test(text.trim())
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.search#WikiPages').parameters({text: text, limit: Math.max(20, (limit || 5) * 4), retrieval: byId ? 'lexical' : 'hybrid'}).call() || {}
@@ -577,7 +585,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const path = String(page.pagePath || '')
                 rows.push({title: page.title || page.pageName || path, subtitle: (isNotes ? ec.l10n.localize('My notes') : (page.spaceDescription || page.wikiSpaceId))
                         + (path ? ' · ' + path : ''), icon: isNotes ? 'sym_o_sticky_note_2' : 'sym_o_description',
-                    url: (isNotes ? '/qapps/Commons/Notes?wikiPageId=' : '/qapps/Commons/Knowledge?wikiPageId=') + encodeURIComponent(page.wikiPageId)})
+                    url: appPaths.path(isNotes ? 'note' : 'wiki', {wikiPageId: page.wikiPageId})})
             }
         ]]></script></actions>
     </service>

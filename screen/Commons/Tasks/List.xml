@@ -232,7 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
             const keepMap = Object.assign({list: list}, find, taskRowsPageIndex ? {pageIndex: String(taskRowsPageIndex)} : {})
             keepJson = JSON.stringify(keepMap)
             // The same return context is used by table links, board cards and calendar entries.
-            for (const row of taskRows) row.url += '&taskListFind=' + encodeURIComponent(keepJson)
+            for (const row of taskRows) if (row.url) row.url += '&taskListFind=' + encodeURIComponent(keepJson)
             listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list,
                 params: Object.assign({}, find, {list: key})}))
             listLabel = L(lists.find((entry) => entry[0] === list)[1])

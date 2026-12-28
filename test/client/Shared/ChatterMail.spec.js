@@ -56,6 +56,9 @@ feature("a linked mail's images of other hosts are held back until the reader as
         })
         page.waitFor(() => window.ready(1) && document.querySelector(".m-html-view-show"))
         const first = page.evaluate(() => window.shown())
+        const offered = page.evaluate(() => ({discuss: document.body.innerText.includes("Discuss"), timeline: document.body.innerText.includes("Bob")}))
+        page.evaluate(() => { window.vm.$refs.panel.chatUrl = "/qapps/Comms/Chat"; return Vue.nextTick() })
+        const withChat = page.evaluate(() => document.body.innerText.includes("Discuss"))
         page.getByText("Show quoted text").click()
         page.waitFor(() => window.ready(2) && document.querySelectorAll(".m-html-view-show").length === 2)
         const quoted = page.evaluate(() => window.shown())
@@ -63,9 +66,12 @@ feature("a linked mail's images of other hosts are held back until the reader as
         page.waitFor(() => window.ready(2) && window.shown().framed.length === 2)
         const asked = page.evaluate(() => window.shown())
         page.close()
-        return {first, quoted, asked}
+        return {first, quoted, asked, offered, withChat}
     },
-    then({first, quoted, asked}) {
+    then({first, quoted, asked, offered, withChat}) {
+        // the record's chat room only where the server gives the person's page of it
+        offered.timeline == true && offered.discuss == false
+        withChat == true
         first.frames.length == 1 && first.frames[0].includes("Hello")
         first.framed.length == 0 && first.bars == 1 && first.asked == 0
         // the note's image, of this site, is in the page

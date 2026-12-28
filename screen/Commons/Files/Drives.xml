@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/Drives#esmjk -->
             <form-list name="DriveList" list="driveList" skip-form="true" paginate="false">
                 <field name="shownName"><default-field title="Name">
-                    <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
+                    <link url=".." link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
                 <field name="storageLabel"><default-field title="Storage"><display/></default-field></field>
                 <field name="membersText"><default-field title="Members"><display/></default-field></field>
                 <field name="usedText"><default-field title="Used"><display/></default-field></field>

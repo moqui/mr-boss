@@ -569,6 +569,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const viewIds = new Set(Array.from(scope.viewSpaceIdList || []))
                 const hidden = new Set(Array.from(scope.hiddenPageIdList || []))
                 const mine = 'NOTES_' + me
+                const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
                 const today = fmt(Number(String(ec.user.nowTimestamp)), 'yyyy-MM-dd')
                 const sorted = Array.from(items.entries()).sort((left, right) => right[1].millis - left[1].millis)
                 for (const [id, item] of sorted) {
@@ -585,7 +586,7 @@ along with this software (see the LICENSE.md file). If not, see
                         spaceDescription: isNotes ? L('My notes') : (space?.description || row.wikiSpaceId), kind: item.kind,
                         kindText: L(item.kind === 'changed' ? 'Changed' : 'Opened'), millis: item.millis,
                         whenText: day === today ? fmt(item.millis, 'h:mm a') : fmt(item.millis, 'MMM d'),
-                        url: isNotes ? '/qapps/Commons/Notes?wikiPageId=' + encodeURIComponent(id) : '/qapps/Commons/Knowledge?wikiPageId=' + encodeURIComponent(id)})
+                        url: appPaths.path(isNotes ? 'note' : 'wiki', {wikiPageId: id})})
                 }
             } catch (err) { failed = true; ec.logger.warn(`Recent pages not read: ${err}`) }
         ]]></script></actions>
@@ -766,7 +767,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const heading = String(pageText || '').match(/^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/m)
                     ec.service.sync().name('mantle.party.CommunicationServices.notify#RecordFollowers').parameters({
                         recordEntityName: 'moqui.resource.wiki.WikiPage', recordId: wikiPageId, kind: 'changes',
-                        subject: (heading ? heading[1] : name) + ': ' + note, recordUrl: '/qapps/Commons/Knowledge?wikiPageId=' + encodeURIComponent(wikiPageId)}).call()
+                        subject: (heading ? heading[1] : name) + ': ' + note, recordUrl: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('wiki', {wikiPageId})}).call()
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                 } catch (err) {
                     ec.logger.warn(`The followers of wiki page ${wikiPageId} were not told of version ${versionName}: ${err}`)
@@ -1456,7 +1457,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.request#WikiPageReview').parameters({wikiPageId: wikiPageId,
                 versionName: versionName || null, reviewerUserIdList: ids, dueDate: due, note: note ? String(note).trim() : null,
-                link: '/qapps/Commons/Knowledge?wikiPageId=' + encodeURIComponent(wikiPageId) + '&review=open'}).call()
+                link: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('wiki', {wikiPageId, review: 'open'})}).call()
             if (ec.message.hasError()) return
             wikiPageReviewId = out.wikiPageReviewId
             wikiPageReviewIdList = out.wikiPageReviewIdList
@@ -1526,6 +1527,7 @@ along with this software (see the LICENSE.md file). If not, see
             const fmt = (millis, pattern) => millis == null ? '' : ec.l10n.format(new Date(Number(millis)), pattern)
             const now = Number(String(ec.user.nowTimestamp))
             const me = ec.user.userId
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             reviewList = Array.from(out.reviewList || []).filter((review) => !String(review.wikiSpaceId).startsWith('NOTES_')).map((review) => {
                 const requested = toMillis(review.requestedDate)
                 const due = toMillis(review.dueDate)
@@ -1534,7 +1536,7 @@ along with this software (see the LICENSE.md file). If not, see
                     overdue: due != null && review.statusId === 'WprRequested' && due < now, decidedText: fmt(decided, 'MMM d, h:mm a'),
                     reviewerText: review.reviewerName || ec.l10n.localize('Anyone who may edit'), isRequester: review.requestedByUserId === me,
                     canCancel: review.statusId === 'WprRequested' && review.requestedByUserId === me,
-                    url: '/qapps/Commons/Knowledge?wikiPageId=' + encodeURIComponent(review.wikiPageId) + '&review=' + encodeURIComponent(review.wikiPageReviewId)})
+                    url: appPaths.path('wiki', {wikiPageId: review.wikiPageId, review: review.wikiPageReviewId})})
             })
             reviewCount = reviewList.length
         ]]></script></actions>

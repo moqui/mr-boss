@@ -500,7 +500,7 @@ module.exports = {
                 .then(() => { this.note.records = this.note.records.filter((item) => item !== record); }, () => {});
         },
         copyLink() {
-            const link = window.location.origin + this.linkPath + '?' + moqui.objToSearch({ wikiPageId: this.note.wikiPageId });
+            const link = window.location.origin + moqui.withPageParameters(this.linkPath + '?' + moqui.objToSearch({ wikiPageId: this.note.wikiPageId }));
             const done = () => moqui.notifyMessages([{ type: 'success', message: this.t('Link copied') }]);
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => moqui.notifyMessages([{ type: 'info', message: link }]));
             else moqui.notifyMessages([{ type: 'info', message: link }]);

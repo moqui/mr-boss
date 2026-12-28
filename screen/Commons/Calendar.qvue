@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             <template v-for="group in calendarGroups" :key="group.key">
                 <div class="row items-center no-wrap q-mt-sm">
                     <div class="col text-caption text-weight-medium m-muted">{{group.label}}</div>
-                    <q-btn v-if="group.key === 'mine'" flat dense round size="sm" icon="sym_o_settings" :aria-label="t('Calendar settings and sharing')" @click="go(settingsUrl)">
+                    <q-btn v-if="group.key === 'mine' && settingsUrl" flat dense round size="sm" icon="sym_o_settings" :aria-label="t('Calendar settings and sharing')" @click="go(settingsUrl)">
                         <q-tooltip>{{t('Calendar settings and sharing')}}</q-tooltip></q-btn>
                 </div>
                 <q-list dense>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <q-list dense style="min-width:200px">
                                         <q-item clickable @click="onlyCalendar(cal)"><q-item-section>{{t('Show only this one')}}</q-item-section></q-item>
                                         <q-item v-if="!cal.freeBusyOnly" clickable @click="exportCalendar(cal)"><q-item-section>{{t('Export as .ics')}}</q-item-section></q-item>
-                                        <q-item clickable @click="go(settingsUrl)"><q-item-section>{{t('Settings and sharing')}}</q-item-section></q-item>
+                                        <q-item v-if="settingsUrl" clickable @click="go(settingsUrl)"><q-item-section>{{t('Settings and sharing')}}</q-item-section></q-item>
                                     </q-list>
                                 </q-menu>
                             </q-btn>
@@ -171,8 +171,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <q-item clickable @click="go(schedulesUrl)"><q-item-section avatar><q-icon name="sym_o_meeting_room"></q-icon></q-item-section><q-item-section>{{t('Rooms and equipment')}}</q-item-section></q-item>
                                 <q-item clickable @click="printRange"><q-item-section avatar><q-icon name="sym_o_print"></q-icon></q-item-section><q-item-section>{{t('Print')}}</q-item-section></q-item>
                                 <q-separator></q-separator>
-                                <q-item clickable @click="go(settingsUrl)"><q-item-section avatar><q-icon name="sym_o_calendar_month"></q-icon></q-item-section><q-item-section>{{t('Calendars, sharing and subscriptions')}}</q-item-section></q-item>
-                                <q-item clickable @click="go(preferencesUrl)"><q-item-section avatar><q-icon name="sym_o_tune"></q-icon></q-item-section><q-item-section>{{t('Calendar preferences')}}</q-item-section></q-item>
+                                <q-item v-if="settingsUrl" clickable @click="go(settingsUrl)"><q-item-section avatar><q-icon name="sym_o_calendar_month"></q-icon></q-item-section><q-item-section>{{t('Calendars, sharing and subscriptions')}}</q-item-section></q-item>
+                                <q-item v-if="preferencesUrl" clickable @click="go(preferencesUrl)"><q-item-section avatar><q-icon name="sym_o_tune"></q-icon></q-item-section><q-item-section>{{t('Calendar preferences')}}</q-item-section></q-item>
                             </q-list>
                         </q-menu>
                     </q-btn>
@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-separator></q-separator>
                 <q-inner-loading :showing="search.loading"></q-inner-loading>
                 <q-list v-if="search.results.length" separator>
-                    <q-item v-for="result in search.results" :key="result.workEffortId" clickable @click="go(result.url)">
+                    <q-item v-for="result in search.results" :key="result.workEffortId" :clickable="!!result.url" @click="go(result.url)">
                         <q-item-section avatar><q-icon :name="result.recurring ? 'sym_o_event_repeat' : 'sym_o_event'" :color="result.upcoming ? 'primary' : 'grey-6'"></q-icon></q-item-section>
                         <q-item-section>
                             <q-item-label>{{result.name}}</q-item-label>
@@ -568,7 +568,7 @@ module.exports = {
     name: 'BossCalendar',
     data() {
         return {
-            ready: false, project: null, resource: null, loadingEvents: false, setupFailed: [], failedSources: [], skipped: [],
+            ready: false, project: null, resource: null, loadingEvents: false, settingsUrl: null, preferencesUrl: null, setupFailed: [], failedSources: [], skipped: [],
             calendars: [], projections: [], defaultCalendarId: null, roomOptions: [], me: {}, timeZone: '', todayText: '', nowMinutes: 0,
             secondTimeZone: null, secondTimeZoneLabel: null,
             defaults: { view: 'week', weekStart: 0, workStart: '09:00', workEnd: '17:00', workDays: [1, 2, 3, 4, 5], defaultDuration: 60,
@@ -605,8 +605,6 @@ module.exports = {
         subActive() { return this.calIndex >= 0 && this.pathList.length > this.calIndex + 1; },
         screenPath() { return this.$root.basePath + '/' + (this.calIndex >= 0 ? this.pathList.slice(0, this.calIndex + 1) : ['Commons', 'Calendar']).join('/'); },
         linkPath() { return this.$root.linkBasePath + '/' + (this.calIndex >= 0 ? this.pathList.slice(0, this.calIndex + 1) : ['Commons', 'Calendar']).join('/'); },
-        settingsUrl() { return this.$root.linkBasePath + '/Commons/Settings/Calendars'; },
-        preferencesUrl() { return this.$root.linkBasePath + '/Commons/Settings/Preferences'; },
         schedulesUrl() { return this.linkPath + '/Schedules'; },
         shownView() { return this.phone && !['day', 'agenda'].includes(this.view) ? 'day' : this.view; },
         isTimeGrid() { return ['day', 'workweek', 'week'].includes(this.shownView); },
@@ -987,6 +985,10 @@ module.exports = {
                 this.me = json.me || {};
                 this.roomOptions = json.roomOptions || [];
                 this.projections = json.projectionList || [];
+                // null where the person has no such page; the other calendars of this component do not say, and go to Commons'
+                const pageUrl = (name, page) => (name in json ? json[name] : this.$root.linkBasePath + '/Commons/Settings/' + page);
+                this.settingsUrl = pageUrl('settingsUrl', 'Calendars');
+                this.preferencesUrl = pageUrl('preferencesUrl', 'Preferences');
                 this.setupFailed = json.failedSources || [];
                 this.project = json.project || null;
                 this.resource = json.resource || null;

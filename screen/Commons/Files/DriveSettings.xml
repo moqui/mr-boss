@@ -150,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
             facts = facts.filter((fact) => fact.value)
             // where a device or a git client reaches the drive
             deviceRows = []
+            devicesUrl = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('devices')
             if (syncAddresses.driveUrl) deviceRows.push({what: L('WebDAV'), address: syncAddresses.driveUrl,
                 use: L('Finder, File Explorer, a phone\'s files app, rclone')})
             if (syncAddresses.driveSftpPath && syncAddresses.sftpUrl) deviceRows.push({what: L('SFTP'),
@@ -172,7 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="${titleText}" style="q-my-none"/>
             <label type="span" text="Archived" style="text-caption text-warning" condition="drive.archivedDate"/>
             <container style="col"/>
-            <link url="//Commons/Files" text="Open in Files" icon="sym_o_folder_open" parameter-map="{drive:driveId}"/>
+            <link url=".." text="Open in Files" icon="sym_o_folder_open" parameter-map="{drive:driveId}"/>
         </container>
 
         <container-row>
@@ -251,7 +252,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="address"><default-field title="Address"><display style="text-weight-medium"/></default-field></field>
                             <field name="use"><default-field title=""><display style="m-muted"/></default-field></field>
                         </form-list>
-                        <container style="q-pa-sm"><link url="//Commons/Settings/Sync" text="Set up a device" icon="sym_o_sync" link-type="anchor"/></container>
+                        <container style="q-pa-sm"><link url="${devicesUrl}" url-type="plain" text="Set up a device" icon="sym_o_sync" link-type="anchor"
+                                condition="devicesUrl"/></container>
                     </box-body-nopad></container-box>
                 </widgets></section>
 

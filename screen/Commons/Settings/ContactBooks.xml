@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
             <form-list name="Books" list="bookList" skip-form="true" paginate="false">
                 <field name="contactBookName"><default-field title="Name">
-                    <link url="//Commons/Contacts" link-type="anchor" text="${contactBookName}" parameter-map="{find:'Y', scope:contactBookId}"/></default-field></field>
+                    <link url="../../Contacts" link-type="anchor" text="${contactBookName}" parameter-map="{find:'Y', scope:contactBookId}"/></default-field></field>
                 <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                 <field name="partyCount" align="right"><default-field title="Contacts"><display/></default-field></field>
                 <field name="groupCount" align="right"><default-field title="Groups"><display/></default-field></field>

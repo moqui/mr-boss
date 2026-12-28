@@ -118,7 +118,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-item-section avatar class="m-record-file-icon"><q-icon :name="item.isDirectory ? 'sym_o_folder' : item.icon"></q-icon></q-item-section>
                         <q-item-section>
                             <q-item-label class="ellipsis">
-                                <a href="#" class="text-primary" @click.prevent="item.isDirectory ? go(item.url) : download(driveUrl(item.drivePath, null, false))">{{item.name}}</a></q-item-label>
+                                <template v-if="item.isDirectory && !item.url">{{item.name}}</template>
+                                <a v-else href="#" class="text-primary" @click.prevent="item.isDirectory ? go(item.url) : download(driveUrl(item.drivePath, null, false))">{{item.name}}</a></q-item-label>
                             <q-item-label caption class="ellipsis">{{[item.sizeText, item.byName, item.dateText].filter((part) => part).join(' · ')}}</q-item-label>
                         </q-item-section>
                         <q-item-section v-if="!item.isDirectory" side><q-btn flat round dense size="sm" icon="sym_o_history" :aria-label="t('Versions')"

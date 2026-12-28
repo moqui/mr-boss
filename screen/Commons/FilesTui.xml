@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/FileBrowser#e7es5 -->
             <form-list name="FilesTuiDrives" list="driveList" skip-form="true" paginate="false">
                 <field name="shownName"><default-field title="Drive">
-                    <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
+                    <link url="../Files" link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
                 <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                 <field name="openText"><default-field title=""><display style="text-caption"/></default-field></field>
             </form-list>
@@ -74,20 +74,20 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="FilesTuiFolder" condition="driveId"><widgets>
             <container style="row items-center q-gutter-xs q-mt-md">
                 <section-iterate name="FilesTuiCrumbs" list="breadcrumbList" entry="crumb"><widgets>
-                    <link url="//Commons/Files" link-type="anchor" text="${crumb.name}" parameter-map="{drive:driveId, path:crumb.crumbPath}"/>
+                    <link url="../Files" link-type="anchor" text="${crumb.name}" parameter-map="{drive:driveId, path:crumb.crumbPath}"/>
                 </widgets></section-iterate>
             </container>
             <container-box><box-header title="${folderTitle || ec.l10n.localize('Folder')}"/><box-body-nopad>
                 <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
                 <form-list name="FilesTuiItems" list="fileList" skip-form="true" paginate="false">
                     <field name="shownName"><conditional-field condition="isDirectory" title="Name">
-                        <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:itemDriveId, path:itemPath}"/>
+                        <link url="../Files" link-type="anchor" text="${shownName}" parameter-map="{drive:itemDriveId, path:itemPath}"/>
                     </conditional-field><default-field title="Name"><display/></default-field></field>
                     <field name="sizeText"><default-field title="Size"><display/></default-field></field>
                     <field name="modifiedText"><default-field title="Modified"><display/></default-field></field>
                     <field name="byName"><default-field title="By"><display/></default-field></field>
                     <field name="download"><conditional-field condition="!isDirectory" title="">
-                        <link url="//Commons/Files/download" link-type="anchor" text="Download" parameter-map="{driveId:itemDriveId, path:itemPath}"/>
+                        <link url="../Files/download" link-type="anchor" text="Download" parameter-map="{driveId:itemDriveId, path:itemPath}"/>
                     </conditional-field><default-field title=""><display text=""/></default-field></field>
                 </form-list>
             </box-body-nopad></container-box>

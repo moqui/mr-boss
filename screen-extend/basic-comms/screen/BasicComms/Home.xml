@@ -18,13 +18,22 @@ along with this software (see the LICENSE.md file). If not, see
     internal messages) from the same answer. -->
 <!-- hemp: mr-boss:outline/CommsInBoss -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <actions-extend when="after">
+        <!-- in a household's request HOME's Tasks and Calendar, where the person has them -->
+        <script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
+            tasksUrl = appPaths.path('tasks')
+            calendarUrl = appPaths.path('calendar')
+        ]]></script>
+    </actions-extend>
     <widgets-extend name="HomeRooms" where="before">
         <container-box><box-header title="Follow-ups due"/><box-toolbar>
-            <link url="/qapps/Commons/Tasks" url-type="plain" link-type="anchor" text="Tasks"/>
+            <link url="${tasksUrl}" url-type="plain" link-type="anchor" text="Tasks" condition="tasksUrl"/>
         </box-toolbar><box-body-nopad>
             <!-- hemp: mr-boss:outline/CommsInBoss#ektzt -->
             <form-list name="FollowUps" list="followUpList" skip-form="true" skip-header="true" paginate="false">
-                <field name="title"><default-field><link url="${link}" url-type="plain" text="${title}"/></default-field></field>
+                <field name="title"><conditional-field condition="link"><link url="${link}" url-type="plain" text="${title}"/></conditional-field>
+                    <default-field><display/></default-field></field>
                 <field name="kindLabel"><default-field><display style="text-caption"/></default-field></field>
                 <field name="dueText" align="right"><conditional-field condition="overdue"><label text="${dueText}" style="text-warning text-no-wrap"/></conditional-field>
                     <default-field><label text="${dueText}" style="text-no-wrap"/></default-field></field>
@@ -39,11 +48,12 @@ along with this software (see the LICENSE.md file). If not, see
         </box-body-nopad></container-box>
 
         <container-box><box-header title="Upcoming meetings"/><box-toolbar>
-            <link url="/qapps/Commons/Calendar" url-type="plain" link-type="anchor" text="Calendar"/>
+            <link url="${calendarUrl}" url-type="plain" link-type="anchor" text="Calendar" condition="calendarUrl"/>
         </box-toolbar><box-body-nopad>
             <!-- hemp: mr-boss:outline/CommsInBoss#en1lo -->
             <form-list name="Meetings" list="meetingList" skip-form="true" skip-header="true" paginate="false">
-                <field name="title"><default-field><link url="${link}" url-type="plain" text="${title}"/></default-field></field>
+                <field name="title"><conditional-field condition="link"><link url="${link}" url-type="plain" text="${title}"/></conditional-field>
+                    <default-field><display/></default-field></field>
                 <field name="whenText"><default-field><display style="${isNow ? 'text-caption text-positive text-weight-medium' : 'text-caption'}"/></default-field></field>
                 <field name="join" align="right"><conditional-field condition="joinUrl">
                     <link url="${joinUrl}" url-type="plain" text="Join" icon="sym_o_videocam" link-type="anchor-button" target-window="_blank"/></conditional-field>

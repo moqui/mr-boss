@@ -262,7 +262,8 @@ along with this software (see the LICENSE.md file). If not, see
             icon and label, the app's title (appTitles, by the app's name), when it came ("5 min ago", "Yesterday 3:12
             PM", "Oct 12"), whether it is unread, an approval's summary, and the link a row opens: the record's BOSS screen
             (ironstone.commons.PaletteServices.get#RecordLink) for a notification on a record or for a Mantle record-update topic,
-            except an approval topic's, which opens its own screen link first when it has one (impl-maintenance P16 review), else its own link (one through Commons' openRecord resolved here the same way). openIsScreen is true for a /qapps or /apps link, which opens in the canvas.</description>
+            except an approval topic's, which opens its own screen link first when it has one (impl-maintenance P16 review), else its own link (one through Commons' openRecord resolved here the same way). A household's
+            record opens in HOME, in its household, for who is in it (inHousehold; shared/AppPaths.js). openIsScreen is true for a /qapps or /apps link, which opens in the canvas.</description>
         <in-parameters>
             <parameter name="notificationList" type="List"/>
             <parameter name="appTitles" type="Map"/>
@@ -295,6 +296,7 @@ along with this software (see the LICENSE.md file). If not, see
             const topicRecords = {MantleTask: ['mantle.work.effort.WorkEffort', 'workEffortId'], MantleEvent: ['mantle.work.effort.WorkEffort', 'workEffortId'],
                 MantleRequest: ['mantle.request.Request', 'requestId'], MantleCommunicationEvent: ['mantle.party.communication.CommunicationEvent', 'communicationEventId']}
             const titles = appTitles || {}
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const hiddenItems = ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js')
             for (const row of Array.from(notificationList || [])) {
                 const message = row.message && typeof row.message === 'object' ? row.message : {}
@@ -304,40 +306,37 @@ along with this software (see the LICENSE.md file). If not, see
                     recordEntityName = topicRecords[row.topic][0]
                     recordId = message[topicRecords[row.topic][1]]
                 }
-                // a notification of a task the user may not see (no longer on its project, or a confidential issue's the user is
-                // no Owner of) is not shown: its title and summary would name it (projects/HiddenItems.js mayName)
-                if (recordEntityName === 'mantle.work.effort.WorkEffort' && recordId && !hiddenItems.mayName(recordId)
-                        && ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', recordId).disableAuthz().one()?.workEffortTypeEnumId === 'WetTask') continue
                 let openUrl = null
+                let inHousehold = false
                 // an approval topic's card opens the topic's own screen link first (the place its approver decides it, such as
                 // Maintenance's BookingRequests for ResourceBooking, impl-maintenance P16 review R8), else the record's as any card
                 const ownLink = row.canApprove && row.linkText && /^\/q?apps\//.test(String(row.linkText))
-                        && !/^\/q?apps\/Commons\/openRecord\?/.test(String(row.linkText)) ? String(row.linkText) : null
-                if (ownLink) openUrl = ownLink
-                else if (recordEntityName && recordId) {
+                        && !/^\/q?apps\/\w+\/openRecord\?/.test(String(row.linkText)) ? String(row.linkText) : null
+                const opened = (record) => {
                     try {
-                        openUrl = ec.service.sync().name('ironstone.commons.PaletteServices.get#RecordLink')
-                                .parameters({recordEntityName: recordEntityName, id: recordId}).call()?.url || null
+                        const link = appPaths.open(record)
+                        openUrl = link.url
+                        inHousehold = link.inHousehold
                     } catch (err) {
-                        ec.logger.warn(`Notification ${row.notificationMessageId}: no link for ${recordEntityName} ${recordId}: ${err && err.message ? err.message : err}`)
+                        ec.logger.warn(`Notification ${row.notificationMessageId}: no link for ${record.recordEntityName || record.docType} ${record.id}: ${err && err.message ? err.message : err}`)
                     }
                 }
-                // a link through the record-link resolver (Commons' openRecord: the timesheet topics, impl-people P10) opens where the
-                // resolver sends this user, as the email's link does
-                const resolver = !openUrl && row.linkText ? /^\/q?apps\/Commons\/openRecord\?(.*)$/.exec(String(row.linkText)) : null
+                if (ownLink) openUrl = ownLink
+                else if (recordEntityName && recordId) opened({recordEntityName: recordEntityName, id: recordId})
+                // a notification of a task the user may not see (no longer on its project, or a confidential issue's the user is
+                // no Owner of) is not shown: its title and summary would name it (projects/HiddenItems.js mayName). One of their
+                // household is seen there
+                if (!inHousehold && recordEntityName === 'mantle.work.effort.WorkEffort' && recordId && !hiddenItems.mayName(recordId)
+                        && ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', recordId).disableAuthz().one()?.workEffortTypeEnumId === 'WetTask') continue
+                // a link through the record-link resolver (Commons' openRecord: the timesheet topics, impl-people P10, and HOME's) opens where
+                // the resolver sends this user, as the email's link does
+                const resolver = !openUrl && !inHousehold && row.linkText ? /^\/q?apps\/\w+\/openRecord\?(.*)$/.exec(String(row.linkText)) : null
                 if (resolver) {
-                    const asked = {}
-                    for (const pair of resolver[1].split('&')) {
-                        const at = pair.indexOf('=')
-                        if (at > 0) asked[decodeURIComponent(pair.substring(0, at))] = decodeURIComponent(pair.substring(at + 1).replace(/\+/g, ' '))
-                    }
-                    try {
-                        if (asked.id) openUrl = ec.service.sync().name('ironstone.commons.PaletteServices.get#RecordLink').parameters({docType: asked.docType || null,
-                                recordEntityName: asked.recordEntityName || null, id: asked.id}).call()?.url || null
-                    } catch (err) {
-                        ec.logger.warn(`Notification ${row.notificationMessageId}: no link for ${row.linkText}: ${err && err.message ? err.message : err}`)
-                    }
-                } else if (!openUrl && row.linkText) openUrl = String(row.linkText)
+                    const {docType, recordEntityName: entity, id, ...parameters} = Object.fromEntries(resolver[1].split('&')
+                        .filter((pair) => pair.indexOf('=') > 0).map((pair) => pair.split(/=(.*)/s).slice(0, 2)
+                            .map((part) => decodeURIComponent(part.replace(/\+/g, ' ')))))
+                    if (id) opened({docType: docType || null, recordEntityName: entity || null, id, parameters})
+                } else if (!openUrl && !inHousehold && row.linkText) openUrl = String(row.linkText)
                 const sent = toMillis(row.userSentDate) ?? toMillis(row.sentDate)
                 const reason = reasons[row.reasonEnumId] || ['sym_o_notifications', null]
                 const isApproval = !!row.canApprove && !row.viewedDate
@@ -348,7 +347,7 @@ along with this software (see the LICENSE.md file). If not, see
                     reasonLabel: reason[1] ? L(reason[1]) : null, appLabel: row.appName ? (titles[row.appName] || row.appName) : null,
                     whenText: whenText(sent), unread: !row.viewedDate, isApproval: isApproval, summary: summary,
                     requestedByName: message.requestedByName || row.actorName || null,
-                    openUrl: openUrl, openIsScreen: !!openUrl && /^\/(qapps|apps)\//.test(openUrl)}))
+                    openUrl: openUrl, inHousehold: inHousehold, openIsScreen: !!openUrl && /^\/(qapps|apps)\//.test(openUrl)}))
             }
         ]]></script></actions>
     </service>
@@ -382,10 +381,10 @@ along with this software (see the LICENSE.md file). If not, see
             const keys = {'mantle.party.Party': 'partyId', 'mantle.request.Request': 'requestId', 'mantle.work.effort.WorkEffort': 'workEffortId',
                 'moqui.resource.wiki.WikiPage': 'wikiPageId', 'mantle.party.communication.CommunicationEvent': 'communicationEventId'}
             const keyField = shown.recordEntityName ? keys[shown.recordEntityName] : null
-            const gone = keyField && shown.recordId && ec.entity.find(shown.recordEntityName).condition(keyField, shown.recordId).count() === 0
+            const gone = keyField && shown.recordId && !shown.inHousehold && ec.entity.find(shown.recordEntityName).condition(keyField, shown.recordId).count() === 0
             if (gone || !shown.openUrl) {
                 notice = gone ? ec.l10n.localize('The record of this notification is no longer there') : ec.l10n.localize('This notification has no link')
-                screenUrl = '/qapps/Commons/Notifications'
+                screenUrl = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('notifications')
                 return
             }
             if (shown.openIsScreen) screenUrl = shown.openUrl
@@ -662,13 +661,14 @@ along with this software (see the LICENSE.md file). If not, see
             } catch (err) {
                 ec.logger.warn(`The COMMONS_SETUP preference of ${ec.user.username} is not JSON, ignored: ${err}`)
             }
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             setupItems = [
                 {item: 'mailAccount', icon: 'sym_o_mail', label: L('Add a mail account'), description: L('Read and send your email here'),
-                    url: '/qapps/Comms/Settings/MailAccounts'},
+                    url: appPaths.path('mailAccounts')},
                 {item: 'importContacts', icon: 'sym_o_contacts', label: L('Import contacts'), description: L('From a vCard or CSV file, Google or Outlook'),
-                    url: '/qapps/Commons/Contacts/Import'},
+                    url: appPaths.path('contactImport')},
                 {item: 'connectCalendar', icon: 'sym_o_calendar_month', label: L('Connect a calendar'), description: L('Subscribe to a calendar you already use'),
-                    url: '/qapps/Commons/Settings/Calendars'},
+                    url: appPaths.path('calendars')},
                 {item: 'installPhone', icon: 'sym_o_install_mobile', label: L('Install on your phone'),
                     description: L('Open this site on your phone and add it to the home screen'), url: null}
             ].map((entry) => Object.assign(entry, {state: states[entry.item] || null}))

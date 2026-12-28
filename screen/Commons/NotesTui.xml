@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/Notes#ed2sr -->
     <transition name="createNote" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.create#Note" in-map="{title:(title || null), pageText:(pageText || null)}" out-map="createOut"/>
-        <default-response url="//Commons/Notes"><parameter name="wikiPageId" from="createOut.wikiPageId"/></default-response>
+        <default-response url="../Notes"><parameter name="wikiPageId" from="createOut.wikiPageId"/></default-response>
     </transition>
 
     <!-- the text the user made of the one the editor came with (pageText_base): merged with what others wrote meanwhile, and where that
@@ -112,9 +112,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row q-gutter-sm">
                     <dynamic-dialog id="NotesTuiEditDialog" button-text="Edit" icon="sym_o_edit" transition="../NotesTui" width="900" title="Edit"
                             parameter-map="{wikiPageId:note.wikiPageId, edit:'page'}" condition="note.canEditText"/>
-                    <link url="//Commons/Notes" link-type="anchor" text="History" parameter-map="{wikiPageId:note.wikiPageId, show:'history'}"
+                    <link url="../Notes" link-type="anchor" text="History" parameter-map="{wikiPageId:note.wikiPageId, show:'history'}"
                             condition="note.wikiType === 'md' &amp;&amp; !showHistory"/>
-                    <link url="//Commons/Notes" link-type="anchor" text="Back to the note" parameter-map="{wikiPageId:note.wikiPageId}" condition="showHistory"/>
+                    <link url="../Notes" link-type="anchor" text="Back to the note" parameter-map="{wikiPageId:note.wikiPageId}" condition="showHistory"/>
                     <link url="setPinned" link-type="hidden-form-link" text="${pinText}" condition="canSetTags"
                             parameter-map="{wikiPageId:note.wikiPageId, pinned:!note.pinned}"/>
                     <container-dialog id="NotesTuiTagsDialog" button-text="Tags" width="700" title="Tags" condition="canSetTags">
@@ -134,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" style="text-caption" condition="editedText" text="${editedText}"/>
                     <markdown-view text="${note.text || ''}" live="true"/>
                 </fail-widgets></section>
-                <link url="//Commons/Notes" link-type="anchor" text="All notes"/>
+                <link url="../Notes" link-type="anchor" text="All notes"/>
             </box-body></container-box>
         </widgets></section>
 
@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/Notes#ejnn2 -->
             <form-list name="NotesTuiList" list="noteList" skip-form="true" paginate="false">
                 <field name="title"><default-field title="Note">
-                    <link url="//Commons/Notes" link-type="anchor" text="${title}" parameter-map="{wikiPageId:noteId}"/></default-field></field>
+                    <link url="../Notes" link-type="anchor" text="${title}" parameter-map="{wikiPageId:noteId}"/></default-field></field>
                 <field name="whenText"><default-field title="Changed"><display/></default-field></field>
                 <field name="snippet"><default-field title="Text"><display/></default-field></field>
                 <field name="tagsText"><default-field title="Tags"><display style="text-caption"/></default-field></field>

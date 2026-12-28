@@ -1622,7 +1622,7 @@ module.exports = {
             if (!row.isDirectory) query.file = row.path;
             const clean = {};
             Object.keys(query).forEach((key) => { if (query[key]) clean[key] = query[key]; });
-            return window.location.origin + this.$root.linkBasePath + '/Commons/Files?' + moqui.objToSearch(clean);
+            return window.location.origin + moqui.withPageParameters(this.linkPath + '?' + moqui.objToSearch(clean));
         },
         copyItemLink(row) { this.copyText(this.itemLink(row), t('Link copied: it opens for those who may see the file')); },
         copyText(text, message) {

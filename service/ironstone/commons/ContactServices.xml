@@ -713,6 +713,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const cf = ec.entity.conditionFactory
             const now = Number(String(ec.user.nowTimestamp))
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const day = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd')
             const status = (id) => {
                 if (!id) return ''
@@ -736,7 +737,7 @@ along with this software (see the LICENSE.md file). If not, see
                     startMillis: event.startMillis, statusText: status(event.statusId), statusId: event.statusId,
                     upcoming: Number(event.startMillis || 0) >= now, freeBusyOnly: !!event.freeBusyOnly,
                     // an event the user may not open is Busy (get#FullCalendarData) and opens nothing
-                    url: event.freeBusyOnly ? null : '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.workEffortId)}))
+                    url: event.freeBusyOnly ? null : appPaths.path('event', {workEffortId: event.workEffortId})}))
                 eventList.sort((a, b) => Number(b.startMillis || 0) - Number(a.startMillis || 0))
             } else if (tab === 'tasks') {
                 const closedIds = ['WeComplete', 'WeClosed', 'WeCancelled']
@@ -765,7 +766,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (visible?.recordVisible !== true) continue
                     taskList.push({workEffortId: row.workEffortId, workEffortName: row.workEffortName || row.workEffortId, statusText: status(row.statusId),
                         closed: row.closed, dueText: row.estimatedCompletionDate ? ec.l10n.format(row.estimatedCompletionDate, 'yyyy-MM-dd') : '',
-                        roleText: role(row.roleTypeId), url: '/qapps/Commons/Tasks/TaskDetail?workEffortId=' + encodeURIComponent(row.workEffortId)})
+                        roleText: role(row.roleTypeId), url: appPaths.path('task', {workEffortId: row.workEffortId})})
                 }
             } else if (tab === 'requests') {
                 // the party's newest requests first; the limit of 100 applies to what the user may see, after the request rule, which
@@ -790,7 +791,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (visible?.recordVisible !== true) continue
                     requestList.push({requestId: request.requestId, requestName: request.requestName || request.requestId, statusText: status(request.statusId),
                         roleText: role(row.roleTypeId), dateText: request.requestDate ? ec.l10n.format(request.requestDate, 'yyyy-MM-dd') : '',
-                        url: '/qapps/Commons/Requests/RequestDetail?requestId=' + encodeURIComponent(request.requestId)})
+                        url: appPaths.path('request', {requestId: request.requestId})})
                 }
             }
         ]]></script></actions>

@@ -1092,8 +1092,8 @@ along with this software (see the LICENSE.md file). If not, see
                 recordTitle: name, description: notes}
             if (kind === 'request') { query.requestName = name; if (fromPartyId) { query.customerPartyId = fromPartyId; query.customerName = fromName || '' } }
             else query.workEffortName = name
-            url = '/qapps/Commons/QuickCreate?' + Object.keys(query).filter((key) => query[key] != null && query[key] !== '')
-                    .map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(query[key])).join('&')
+            url = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('quickCreate',
+                Object.fromEntries(Object.entries(query).filter(([, value]) => value != null && value !== '')))
         ]]></script></actions>
     </service>
 
@@ -1145,7 +1145,7 @@ along with this software (see the LICENSE.md file). If not, see
             card = {emailAddress: address, name: party?.name || name || null, partyId: party?.partyId ?? null, isPrivate: party?.isPrivate === true,
                 organizationName: null, phone: null, emailList: [], url: null, recentList: []}
             if (party) {
-                card.url = '/qapps/Commons/Contacts/ContactDetail?partyId=' + encodeURIComponent(party.partyId)
+                card.url = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('contact', {partyId: party.partyId})
                 ec.message.pushErrors()
                 try {
                     const info = ec.service.sync().name('mantle.party.ContactServices.get#PartyContactInfo').parameter('partyId', party.partyId).requireNewTransaction(true).call() || {}
@@ -1234,7 +1234,8 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name(SERVICES[operation] + operation).parameters(parameters || {}).call()
             if (ec.message.hasError()) return
             result = out || {}
-            const eventUrl = (workEffortId) => workEffortId ? '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId) : null
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
+            const eventUrl = (workEffortId) => workEffortId ? appPaths.path('event', {workEffortId}) : null
             if (operation === 'get#ThreadView' && result.thread) for (const message of Array.from(result.thread.messageList || []))
                 if (message.invitation) message.invitation.eventUrl = eventUrl(message.invitation.workEffortId)
             handled = true
@@ -1260,6 +1261,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="replySent" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             replySent = false
             const answer = String(response || '').toLowerCase()
             if (!['accept', 'tentative', 'decline'].includes(answer)) { ec.message.addError(`The answer is accept, tentative or decline, not ${response}`); return }
@@ -1275,7 +1277,7 @@ along with this software (see the LICENSE.md file). If not, see
             const statusOf = {accept: 'WeptAssigned', tentative: 'WeptTentative', decline: 'WeptDeclined'}
             if (workEffortId) {
                 const answered = ec.service.sync().name('mantle.work.EventServices.respond#EventInvitation').parameters({workEffortId: workEffortId,
-                    response: answer, eventUrl: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId)}).call()
+                    response: answer, eventUrl: appPaths.stored('event', {workEffortId})}).call()
                 if (ec.message.hasError()) return
                 statusId = answered.statusId
                 replySent = !!answered.replyIcsText
@@ -1335,7 +1337,7 @@ along with this software (see the LICENSE.md file). If not, see
             workEffortId = out?.workEffortId ?? null
             statusId = out?.statusId ?? null
             replySent = out?.replySent === true
-            eventUrl = workEffortId ? '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId) : null
+            eventUrl = workEffortId ? ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('event', {workEffortId}) : null
         ]]></script></actions>
     </service>
 
@@ -1433,6 +1435,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="rows" type="List"/><parameter name="moreUrl"/></out-parameters>
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             rows = []
             const term = String(text || '').trim()
             if (!term) return
@@ -1443,7 +1446,7 @@ along with this software (see the LICENSE.md file). If not, see
                     searchText: term}).requireNewTransaction(true).call()
                 if (!ec.message.hasError()) for (const list of Array.from(lists.contactListList || []).slice(0, 2)) rows.push({title: list.contactListName,
                     subtitle: ec.l10n.localize('Mailbox') + (list.description ? ' · ' + list.description : ''), icon: 'sym_o_forum',
-                    url: '/qapps/Comms/Inbox?mailbox=' + encodeURIComponent(list.contactListId)})
+                    url: appPaths.path('inbox', {mailbox: list.contactListId})})
             } catch (err) { ec.logger.warn(`Palette mailboxes for ${term} failed: ${err && err.message ? err.message : err}`) }
             finally { ec.message.clearErrors(); ec.message.popErrors() }
             ec.message.pushErrors()
@@ -1453,12 +1456,12 @@ along with this software (see the LICENSE.md file). If not, see
                     const who = row.store === 'email' ? (row.fromName || row.fromAddress || '') : Array.from(row.participantList || []).map((item) => item.name).join(', ')
                     rows.push({title: row.subject || ec.l10n.localize('(no subject)'), subtitle: [row.store === 'email' ? ec.l10n.localize('Mail') : ec.l10n.localize('Message'),
                         who, row.snippet].filter((part) => part).join(' · ').substring(0, 160), icon: row.store === 'email' ? 'sym_o_mail' : 'sym_o_chat_bubble',
-                        url: '/qapps/Comms/Inbox?view=all&q=' + encodeURIComponent(term) + '&thread=' + encodeURIComponent(row.store + ':' + row.threadId)})
+                        url: appPaths.path('inbox', {view: 'all', q: term, thread: row.store + ':' + row.threadId})})
                 }
             } catch (err) { ec.logger.warn(`Palette messages for ${term} failed: ${err && err.message ? err.message : err}`) }
             finally { ec.message.clearErrors(); ec.message.popErrors() }
             rows = rows.slice(0, max)
-            moreUrl = '/qapps/Comms/Inbox?q=' + encodeURIComponent(term)
+            moreUrl = appPaths.path('inbox', {q: term})
         ]]></script></actions>
     </service>
     <!-- ========== One message, with its source ========== -->

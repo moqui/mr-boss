@@ -352,6 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="failedSources" type="List"/>
         </out-parameters>
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             eventList = []
             skippedCalendarIdList = []
             failedSources = []
@@ -430,8 +431,8 @@ along with this software (see the LICENSE.md file). If not, see
                         // its times where it is local, when that is another zone than the user's (TimeZones.js)
                         ...homeTimes(event),
                         isOrganizer: isOrganizer, hasAttendees: (others.get(event.workEffortId) || 0) > 0,
-                        url: event.freeBusyOnly ? null : '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.workEffortId)
-                            + (instanceStart && event.recurringEventId === event.workEffortId ? '&instanceStart=' + encodeURIComponent(instanceStart) : '')})
+                        url: event.freeBusyOnly ? null : appPaths.path('event', {workEffortId: event.workEffortId,
+                            instanceStart: (event.recurringEventId === event.workEffortId && instanceStart) || null})})
                 }
             })
             if (showTasks && partyId) attempt('tasks', () => {
@@ -456,7 +457,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const startText = ec.l10n.format(String(dueMs - 1800000), 'yyyy-MM-dd HH:mm')
                     eventList.push({kind: 'task', key: 'task|' + task.id, workEffortId: task.id, title: task.title, start: due.substring(0, 10) === startText.substring(0, 10) ? startText : due,
                         end: due, allDay: false, color: null, statusId: row?.statusId || null, done: ['WeComplete', 'WeClosed'].includes(row?.statusId),
-                        canEdit: false, url: '/qapps/Commons/Tasks/TaskDetail?workEffortId=' + encodeURIComponent(task.id)})
+                        canEdit: false, url: appPaths.path('task', {workEffortId: task.id})})
                 }
             })
             // the projected calendars turned on, each read in its own attempt (Big-Reviews1 6.7): times from epoch millis to the
@@ -785,8 +786,8 @@ along with this software (see the LICENSE.md file). If not, see
                 calendars: calendars, calendar: calendars[0] || null, organizer: row.ownerPartyId ? {partyId: row.ownerPartyId, name: shownName(row.ownerPartyId),
                     isMe: row.ownerPartyId === myPartyId} : null,
                 attendees: attendees, attendeeCount: attendees.filter((party) => !party.isOrganizer).length, rooms: rooms, equipment: equipment,
-                myStatusId: myStatusId, url: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId)
-                    + (instanceText && !instanceLink && recurrence?.rrule ? '&instanceStart=' + encodeURIComponent(instanceText.substring(0, allDay ? 10 : 16)) : '')}
+                myStatusId: myStatusId, url: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('event', {workEffortId,
+                    instanceStart: instanceText && !instanceLink && recurrence?.rrule ? instanceText.substring(0, allDay ? 10 : 16) : null})}
         ]]></script></actions>
     </service>
 
@@ -1030,7 +1031,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             if (attendees.length) soft(L('Invitations'), () => {
                 const sent = ec.service.sync().name('mantle.work.EventServices.send#EventInvitations').parameters({workEffortId: workEffortId,
-                    partyIdList: attendees, eventUrl: url}).call()
+                    partyIdList: attendees, eventUrl: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('event', {workEffortId})}).call()
                 if (ec.message.hasError()) return
                 invitedPartyIdList = Array.from(sent?.sentPartyIdList || [])
                 warningList.push(...ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js').notInvited(sent?.skippedList))
@@ -1053,7 +1054,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'view'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <service-call name="mantle.work.EventServices.respond#EventInvitation" out-map="answer" in-map="{workEffortId:workEffortId, response:response,
-                    message:message, eventUrl:'/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId)}"/>
+                    message:message, eventUrl:ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('event', {workEffortId})}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="statusId" from="answer.statusId"/>
             <set field="resultMessage" from="ec.l10n.localize({accept: 'You accepted', tentative: 'You answered maybe', decline: 'You declined'}[String(response).toLowerCase()] || 'Answer saved')"/>
@@ -1112,6 +1113,7 @@ along with this software (see the LICENSE.md file). If not, see
             const recurring = new Set(Array.from(eventRows.find('mantle.work.effort.WorkEffortRecurrence').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids)))
                     .selectField('workEffortId').list()).map((row) => row.workEffortId))
             const {calendarDateText} = ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js')
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const items = rows.map((row) => {
                 const startMs = toMillis(row.actualStartDate || row.estimatedStartDate)
                 const allDay = startMs == null && row.allDayStart != null
@@ -1120,7 +1122,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return {workEffortId: row.workEffortId, name: row.workEffortName || '(no title)', location: row.location || null, dayText: dayText,
                     whenText: allDay ? ec.l10n.format(dayText, 'EEE, MMM d, yyyy') : (startMs != null ? ec.l10n.format(String(startMs), 'EEE, MMM d, yyyy h:mm a') : ''),
                     recurring: recurring.has(row.workEffortId), upcoming: sortMs >= nowMs - 86400000 || recurring.has(row.workEffortId), sortMs: sortMs,
-                    url: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(row.workEffortId)}
+                    url: appPaths.path('event', {workEffortId: row.workEffortId})}
             })
             const upcoming = items.filter((item) => item.upcoming).sort((a, b) => a.sortMs - b.sortMs)
             const past = items.filter((item) => !item.upcoming).sort((a, b) => b.sortMs - a.sortMs)

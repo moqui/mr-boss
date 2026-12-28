@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-mb-sm">
             <label type="h5" text="Shares" style="q-my-none"/>
             <container style="col"/>
-            <link url="//Commons/Files" link-type="anchor" text="Back to Files" icon="sym_o_folder"/>
+            <link url=".." link-type="anchor" text="Back to Files" icon="sym_o_folder"/>
         </container>
 
         <container-box><box-header title="Shared with me"/><box-body-nopad>

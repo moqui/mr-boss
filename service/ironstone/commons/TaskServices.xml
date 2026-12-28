@@ -253,10 +253,11 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="taskList" type="List"/>
             <parameter name="entries" type="Map"/>
-            <parameter name="detailPath" default-value="/qapps/Commons/Tasks/TaskDetail"><description>The screen a row links to</description></parameter>
+            <parameter name="detailPath"><description>The screen a row links to, by default the page of a task (shared/AppPaths.js)</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="rowList" type="List"/></out-parameters>
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             rowList = []
             const tasks = Array.from(taskList || [])
             if (!tasks.length) return
@@ -380,7 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const onToday = isOpen && roles.length > 0 && due != null && due < tomorrowStart && !snoozed
                 const link = links[id] ? captionOf(links[id]) : null
                 const others = (assignees[id] || []).map((assigneeId) => names[assigneeId] || assigneeId)
-                rowList.push({workEffortId: id, workEffortName: task.workEffortName || id, url: detailPath + '?workEffortId=' + encodeURIComponent(id),
+                rowList.push({workEffortId: id, workEffortName: task.workEffortName || id, url: detailPath ? detailPath + '?workEffortId=' + encodeURIComponent(id) : appPaths.path('task', {workEffortId: id}),
                     statusId: task.statusId || null, statusLabel: statusLabel(task.statusId), statusColor: colors[task.statusId] || 'grey-7',
                     isDone: isDone, isOpen: isOpen, canUpdate: canUpdate, isOwner: isOwner, roleList: roles, follower: !!entry.follower,
                     dueMillis: due, dueText: dueText, dueEditText: due != null ? dayText(due) : '', estimatedCompletionDate: due != null ? dayText(due) : null, dueAllDay: 'Y',
@@ -817,7 +818,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <set field="requestId" from="requestOut.requestId"/>
             <service-call name="create#mantle.request.RequestWorkEffort" in-map="{requestId:requestId, workEffortId:workEffortId}"/>
-            <set field="url" from="'/qapps/Commons/Requests/RequestDetail?requestId=' + encodeURIComponent(requestId)"/>
+            <set field="url" from="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('request', {requestId})"/>
             <set field="message" from="ec.resource.expand('Request ${requestId} drafted from the task; submit it when it is ready', '', {requestId:requestId})"/>
         </actions>
     </service>

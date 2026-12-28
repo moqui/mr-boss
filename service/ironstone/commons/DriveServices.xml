@@ -779,9 +779,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the person or the group is told, with the item in Files
             const info = ec.service.sync().name('org.moqui.resource.FileServices.get#ResourceInfo').parameters({driveId: driveId, path: path}).call()
             const isDirectory = !path || !!(info.resource && info.resource.isDirectory)
-            const query = isDirectory ? `drive=${encodeURIComponent(driveId)}&path=${encodeURIComponent(path)}`
-                    : `view=shared&drive=${encodeURIComponent(driveId)}&file=${encodeURIComponent(path)}`
-            const url = `/qapps/Commons/Files?${query}`
+            const url = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('files', isDirectory ? {drive: driveId, path} : {view: 'shared', drive: driveId, file: path})
             const authorName = ec.user.userAccount?.userFullName || ec.user.username
             ec.message.pushErrors()
             try {
@@ -848,12 +846,13 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const nowMillis = Number(String(ec.user.nowTimestamp))
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             for (const row of Array.from(out.fileList || []).slice(0, limit || 5)) {
                 const when = row.when || row.modified
                 const sameDay = when && fmt(when, 'yyyy-MM-dd') === fmt(nowMillis, 'yyyy-MM-dd')
                 fileList.push({name: row.name, driveName: row.driveName, folderPath: row.folderPath, icon: row.icon, fileType: row.fileType,
                     whenText: when ? (sameDay ? fmt(when, 'h:mm a') : fmt(when, 'MMM d')) : '', byName: row.modifiedByName || null,
-                    url: `/qapps/Commons/Files?drive=${encodeURIComponent(row.driveId)}&path=${encodeURIComponent(row.folderPath)}&file=${encodeURIComponent(row.path)}`})
+                    url: appPaths.path('files', {drive: row.driveId, path: row.folderPath, file: row.path})})
             }
         ]]></script></actions>
     </service>
@@ -872,12 +871,12 @@ along with this software (see the LICENSE.md file). If not, see
             rows = []
             const out = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: text, limit: (limit || 5) * 3}).call()
             if (ec.message.hasError()) return
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             for (const row of Array.from(out.fileList || []).slice(0, limit || 5)) {
-                const folderQuery = `drive=${encodeURIComponent(row.driveId)}&path=${encodeURIComponent(row.isDirectory ? row.path : row.folderPath)}`
                 rows.push({title: row.name, subtitle: [row.driveName, row.folderPath].filter((part) => part).join(' · '), icon: row.icon,
-                    url: `/qapps/Commons/Files?${folderQuery}${row.isDirectory ? '' : '&file=' + encodeURIComponent(row.path)}`})
+                    url: appPaths.path('files', {drive: row.driveId, path: row.isDirectory ? row.path : row.folderPath, file: row.isDirectory ? null : row.path})})
             }
-            moreUrl = `/qapps/Commons/Files?q=${encodeURIComponent(text)}`
+            moreUrl = appPaths.path('files', {q: text})
         ]]></script></actions>
     </service>
 
@@ -1013,19 +1012,19 @@ along with this software (see the LICENSE.md file). If not, see
             const {shareNote} = ec.resource.script('component://mr-boss/service/ironstone/commons/ShareNotes.js')
             const PERMISSION = {RspView: 'View', RspEdit: 'Edit', RspUpload: 'Upload only'}
             const fmt = (millis) => millis ? ec.l10n.format(new Date(Number(millis)), 'yyyy-MM-dd') : ''
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const decorate = (share) => {
                 const path = share.path || ''
                 const slash = path.lastIndexOf('/')
                 const folder = slash > 0 ? path.slice(0, slash) : ''
-                const query = share.isDirectory ? `drive=${encodeURIComponent(share.driveId)}&path=${encodeURIComponent(path)}`
-                        : `drive=${encodeURIComponent(share.driveId)}&path=${encodeURIComponent(folder)}&file=${encodeURIComponent(path)}`
+                const place = share.isDirectory ? {drive: share.driveId, path} : {drive: share.driveId, path: folder, file: path}
                 return Object.assign({}, share, {driveName: share.driveName || driveName(share.driveId), name: share.name || driveName(share.driveId),
                     permissionLabel: L(PERMISSION[share.permissionEnumId] || 'View'), createdText: fmt(share.createdDate), expireText: fmt(share.expireDate),
-                    lastOpenedText: fmt(share.lastOpenedDate), url: `/qapps/Commons/Files?${query}`, icon: share.isDirectory ? 'sym_o_folder' : 'sym_o_draft'})
+                    lastOpenedText: fmt(share.lastOpenedDate), url: appPaths.path('files', place), icon: share.isDirectory ? 'sym_o_folder' : 'sym_o_draft'})
             }
             incomingList = Array.from(shares.incomingList || []).map((share) => {
                 const row = decorate(share)
-                if (!share.isDirectory) row.url = `/qapps/Commons/Files?view=shared&drive=${encodeURIComponent(share.driveId)}&file=${encodeURIComponent(share.path || '')}`
+                if (!share.isDirectory) row.url = appPaths.path('files', {view: 'shared', drive: share.driveId, file: share.path || ''})
                 row.stateLabel = share.pending ? L('Waiting for you') : (share.declinedDate ? L('Declined') : L('Accepted'))
                 return row
             }).sort((left, right) => (left.pending === right.pending ? (right.createdDate || 0) - (left.createdDate || 0) : (left.pending ? -1 : 1)))

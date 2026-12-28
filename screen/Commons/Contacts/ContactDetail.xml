@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the Consent tab's changes (template/ConsentRecord.xml) -->
     <transition-include name="consentRecord" location="component://mr-boss/template/ConsentRecord.xml"/>
     <transition-include name="consentListSet" location="component://mr-boss/template/ConsentRecord.xml"/>
-    <transition name="contacts" method="get"><default-response url="//Commons/Contacts"/></transition>
+    <transition name="contacts" method="get"><default-response url=".."/></transition>
 
     <actions>
         <set field="recordPartyId" from="partyId"/>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
             <render-mode><text type="html-print"><![CDATA[${printHtml}]]></text></render-mode>
         </widgets><fail-widgets>
             <container style="q-mb-xs">
-                <link url="//Commons/Contacts" link-type="anchor" text="Contacts" icon="arrow_back" parameter-map="{partyId:partyId}"/>
+                <link url=".." link-type="anchor" text="Contacts" icon="arrow_back" parameter-map="{partyId:partyId}"/>
             </container>
             <section-include name="ContactRecordSection" location="component://mr-boss/template/ContactRecord.xml"/>
         </fail-widgets></section>

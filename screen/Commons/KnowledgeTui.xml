@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <conditional-response url="../Docs" condition="ec.context.get('inProjectDetail')"><parameter name="workEffortId"/>
             <parameter name="wikiPageId" from="madePageId"/></conditional-response>
-        <default-response url="//Commons/Knowledge"><parameter name="wikiPageId" from="madePageId"/></default-response>
+        <default-response url="//${ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').commonsOf(appRoot)}/Knowledge"><parameter name="wikiPageId" from="madePageId"/></default-response>
     </transition>
     <transition-include name="restoreVersion" location="component://mr-boss/template/PageVersions.xml"/>
     <transition-include name="publishVersion" location="component://mr-boss/template/PageVersions.xml"/>
@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
         }
         // in a project's Docs tab: its documentation space only, and the links stay in the tab
         projectMode = !!ec.context.get('inProjectDetail')
-        knowledgeUrl = projectMode ? '../Docs' : '//Commons/Knowledge'
+        knowledgeUrl = projectMode ? '../Docs' : '//' + ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').commonsOf(appRoot) + '/Knowledge'
         docs = null; linkedList = []; projectNote = ''; canSetupDocs = false
         let projectSpaceId = null
         if (projectMode) {
