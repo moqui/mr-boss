@@ -1362,25 +1362,26 @@ function today(p) {
     if (p.userId && p.userId !== ec.user.userId) return {items: [], label}
     const userScope = scope()
     if (!userScope.read || !userScope.capabilities.anyRead) return {items: [], label}
-    const thru = p.thruDate ? lib.ms(p.thruDate) : null
+    // the last day in question, in the user's zone, and the start of a deal's day there, as Today's times are
+    const lastDay = p.thruDate ? lib.rangeDay(new Date(lib.ms(p.thruDate) - 1)) : null
+    const startOf = day => lib.ms(ec.l10n.parseTimestamp(day + " 00:00", "yyyy-MM-dd HH:mm"))
     const found = lib.probe("mantle.sales.OpportunityServices.find#Opportunities", {
         mine: "Y",
         statusId: "SalesOppOpen",
-        closeThru: thru != null ? ec.l10n.format(new Date(thru), "yyyy-MM-dd") : null,
+        closeThru: lastDay,
         orderByField: "estimatedCloseDate",
         pageSize: 50
     })
     const items = []
     for (const row of Array.from(found.opportunityList || [])) {
-        const due = lib.ms(row.estimatedCloseDate)
-        if (due == null || (thru != null && due >= thru)) continue
+        if (!row.estimatedCloseDate) continue
         items.push({
             kind: "salesDeal",
             workEffortId: null,
             requestId: null,
             title:
                 (row.typeText ? row.typeText + " " : "") + row.opportunityName + (row.accountName ? " · " + row.accountName : ""),
-            dueDate: new Date(due),
+            dueDate: new Date(startOf(row.estimatedCloseDate)),
             startDate: null,
             endDate: null,
             allDay: true,

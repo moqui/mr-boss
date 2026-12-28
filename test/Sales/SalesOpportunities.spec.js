@@ -74,6 +74,8 @@ feature("Opportunities' board shows the pipeline's stages and the rep's and team
         board.output.includes("Negotiation")
         board.output.includes("Change the stage of Wingtip stores refit")
         board.output.includes("Total ")
+        // the calendar's day of a card is a day, not a time
+        /["']?estimatedCloseDate["']?\s*:\s*["']2026-12-15["']/.test(board.output)
         before == "SalesQualified"
         moved.errors.length == 0
         after == "SalesDiscovery"
@@ -84,12 +86,40 @@ feature(
     "OpportunityDetail shows the deal with its people, competitor, activity and collaboration; another team's rep is told it is not available",
     {
         when() {
+            // the rep far ahead of UTC, where a day kept as a moment is easily another one
+            const inZone = action =>
+                asUser(users.rep, () => {
+                    ec.user.setTimeZone("Pacific/Auckland")
+                    return action()
+                })
+            const own = inZone(() => page("Pipeline/OpportunityDetail", {salesOpportunityId: deals.wingtip}))
+            // another field saved by the form's own transition, the close day posted as the form was given it
+            const closeShown = /["']?estimatedCloseDate["']?\s*:\s*["']([^"']*)["']/.exec(own.output)?.[1]
+            const saved = inZone(() =>
+                page(
+                    "Pipeline/OpportunityDetail/updateOpportunity",
+                    {
+                        salesOpportunityId: deals.wingtip,
+                        expectedRevision: revisionOf(deals.wingtip),
+                        description: "The refit of three stores",
+                        estimatedCloseDate: closeShown
+                    },
+                    "html"
+                )
+            )
+            const stored = system(() =>
+                ec.entity.find("mantle.sales.opportunity.SalesOpportunity").condition("salesOpportunityId", deals.wingtip).one()
+            )
             return {
-                own: asUser(users.rep, () => page("Pipeline/OpportunityDetail", {salesOpportunityId: deals.wingtip})),
+                own,
+                closeShown,
+                saved,
+                description: stored.description,
+                storedDay: ec.l10n.format(stored.estimatedCloseDate, "yyyy-MM-dd", null, "UTC"),
                 other: asUser(users.rep2, () => page("Pipeline/OpportunityDetail", {salesOpportunityId: deals.wingtip}, "html"))
             }
         },
-        then({own, other}) {
+        then({own, closeShown, saved, description, storedDay, other}) {
             own.errors.length == 0
             own.output.includes("Wingtip stores refit")
             own.output.includes("Wingtip Traders")
@@ -100,6 +130,11 @@ feature(
             own.output.includes("Schedule activity")
             own.output.includes("OpportunityChatter")
             own.output.includes("OpportunityFiles")
+            own.output.includes("closing 15 Dec 2026")
+            closeShown == "2026-12-15"
+            saved.errors.length == 0
+            description == "The refit of three stores"
+            storedDay == "2026-12-15"
             // an open opportunity is closed from here, never qualified again
             own.output.includes("Close Wingtip stores refit")
             !own.output.includes("Qualify Wingtip")

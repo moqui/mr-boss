@@ -84,8 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="revision" from="deal.revision"/>
         <!-- the user is given this record by the service that read it, so its form may be filled in with others (Entity-Watch.md) -->
         <script>if (recordFound) ec.entity.watchRecord('mantle.sales.opportunity.SalesOpportunity', salesOpportunityId)</script>
-        <set field="editValues" from="Object.assign({}, deal, {expectedRevision: deal.revision,
-                estimatedCloseDate: deal.estimatedCloseDate ? ec.l10n.format(deal.estimatedCloseDate, 'yyyy-MM-dd') : null})"/>
+        <set field="editValues" from="Object.assign({}, deal, {expectedRevision: deal.revision})"/>
         <set field="qualifyValues" from="{salesOpportunityId:salesOpportunityId, expectedRevision:deal.revision, organizationPartyId:deal.organizationPartyId,
                 accountPartyId:deal.accountPartyId, salesPipelineId:deal.salesPipelineId,
                 accountName:(deal.accountPartyId ? null : firstIntake.submittedOrganization || null),
