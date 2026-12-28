@@ -26,6 +26,12 @@ calendar, contact and EDI files. The line ends stay as the file has them. Where 
 the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Outlook file of the older kind (DOC, PPT,
 XLS, MSG) has no preview: the page says which newer kind to save it as.
 
+In a folder you may change, a picture's menu and its preview have **Mark up**: draw on the picture with a color, freely or with
+lines, rectangles and ellipses, and **Save a copy** keeps the result beside it as "name (marked).png". The picture stays as it was.
+A picture from a phone or a scanner (HEIC, HEIF, TIFF) or a BMP also has **Save as PNG**, for a copy that every browser and program
+shows: at full size, so often larger than the picture, and of the first page where a TIFF has several. A HEIC, HEIF or TIFF is
+marked up at up to 2048 pixels a side; for full size, save it as PNG first.
+
 ### Drives
 
 Files > Drives (**Manage drives** in the rail) lists your drives with their storage, members, space used and your

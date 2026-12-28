@@ -248,7 +248,7 @@ feature("a text on a drive that is a folder of the server's disk, with a byte or
     },
 })
 
-feature("an upload: a new file, then replace (a version with its note), keep both, skip", {
+feature("an upload: a new file, then replace (a version with its note), keep both, skip; a picture kept as a PNG beside it", {
     when() {
         const first = post("upload", { driveId: personalDriveId, path: "Spec folder", contentFile: uploadedFile("plan.txt", "one\n") })
         const check = post("uploadCheck", { driveId: personalDriveId, path: "Spec folder", nameListJson: JSON.stringify(["plan.txt", "other.txt"]) })
@@ -259,10 +259,20 @@ feature("an upload: a new file, then replace (a version with its note), keep bot
             contentFile: [uploadedFile("plan.txt", "four\n"), uploadedFile("new.txt", "new\n")] })
         const folderUpload = post("upload", { driveId: personalDriveId, path: "Spec folder", contentFile: [uploadedFile("a.txt", "a"), uploadedFile("b.txt", "b")],
             relativePath: ["Sub/a.txt", "Sub/deeper/b.txt"] })
-        return { first, check, replaced, both, skipped, folderUpload, versions: get("versions", { driveId: personalDriveId, path: "Spec folder/plan.txt" }),
+        // two pixels of a BMP
+        const bmp = [66, 77, 62, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 40, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0, 0, 0, 0, 0, 8, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 255, 0, 0, 0]
+        post("upload", { driveId: personalDriveId, path: "Spec folder/Sub", contentFile: uploadedFile("Scan.bmp", String.fromCharCode(...bmp), "image/bmp", true) })
+        const convert = (path) => post("convertImage", { driveId: personalDriveId, path })
+        const png = { made: convert("Spec folder/Sub/Scan.bmp"), text: convert("Spec folder/Sub/a.txt"), sub: get("folder", { driveId: personalDriveId, path: "Spec folder/Sub" }) }
+        return { png, first, check, replaced, both, skipped, folderUpload, versions: get("versions", { driveId: personalDriveId, path: "Spec folder/plan.txt" }),
             folder: get("folder", { driveId: personalDriveId, path: "Spec folder" }), deeper: get("folder", { driveId: personalDriveId, path: "Spec folder/Sub/deeper" }) }
     },
-    then({ first, check, replaced, both, skipped, folderUpload, versions, folder, deeper }) {
+    then({ png, first, check, replaced, both, skipped, folderUpload, versions, folder, deeper }) {
+        png.made.json.newPath == "Spec folder/Sub/Scan.png"
+        /^Saved as Scan\.png, \d+ B$/.test(message(png.made))
+        png.text.errors.includes("This file is not a picture")
+        names(png.sub) == ["deeper", "Scan.bmp", "Scan.png", "a.txt"]
         message(first) == "Uploaded plan.txt"
         check.json.conflictList.map((item) => item.name) == ["plan.txt"]
         replaced.json.uploadedList[0].outcome == "replaced"
@@ -393,6 +403,7 @@ feature("joe.developer is refused on john.doe's private files, and reaches the f
         // the drive's access is one rule for a folder, a file and a write (the framework's FileServices): one read, a download, one write
         const out = { folder: get("folder", { driveId: personalDriveId, path: "Documents" }),
             download: render(commons, "Files/download", { driveId: personalDriveId, path: "Documents/Welcome.txt" }),
+            convert: post("convertImage", { driveId: personalDriveId, path: "Pictures/beach.png" }),
             trash: post("trash", { driveId: personalDriveId, pathListJson: JSON.stringify(["Documents/Welcome.txt"]) }),
             search: get("rows", { view: "search", text: "welcome" }),
             shared: get("folder", { driveId: personalDriveId, path: "Projects/Office move" }),
@@ -411,6 +422,7 @@ feature("joe.developer is refused on john.doe's private files, and reaches the f
         v.folder.errors.includes("Folder not found")
         v.download.json.fileList === undefined
         !String(v.download.output).includes("Welcome to My files")
+        v.convert.errors.includes("File not found")
         v.trash.json.trashList[0].outcome == "failed"
         v.trash.json.trashList[0].error == "not found"
         v.search.json.fileList.length == 0
