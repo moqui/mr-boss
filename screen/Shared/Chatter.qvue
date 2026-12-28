@@ -858,6 +858,12 @@ module.exports = {
             this.reloadData();
             if (this.filter === 'all' || this.filter === 'files') this.loadTimeline(false);
         },
+        // the page it is in was drawn again in place after a save (update-in-place): what is being written stays
+        shellRefresh() {
+            if (this.state !== 'ready') return;
+            this.reloadData();
+            this.loadTimeline(false);
+        },
         // a field of this work item was saved in its place on the page: the timeline has it now
         onFieldSaved(event) {
             const { parameters } = event.detail || {};

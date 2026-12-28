@@ -319,6 +319,8 @@ module.exports = {
             console.info('RecordFiles of ' + this.recordEntity + ' ' + this.recordId + ' shows nothing: ' + reason);
         },
         metaText(file) { return [file.sizeText, file.byName, file.dateText].filter((part) => part).join(' · '); },
+        // the page it is in was drawn again in place after a save (update-in-place)
+        shellRefresh() { this.load(); },
         afterUpload() {
             this.uploadOpen = !!this.panel.upload;
             this.pendingFiles = null;

@@ -77,7 +77,8 @@ suite(
         "MarketingCheckInWalk",
         "AssistInvoiceComparison",
         "VaultPersonal",
-        "EntityWatchWalk"
+        "EntityWatchWalk",
+        "RecordsInPlace"
     ],
     {
         server: {
