@@ -63,7 +63,7 @@ const amountsVisible = can => !!(can.buy || can.approve || can.orderApprove || c
 const money = (value, currencyUomId) =>
     value == null ? "" : currencyUomId ? ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId) : String(value)
 const buyerIdsOf = userScope =>
-    userScope.ownerIds || rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 const productText = productId => {
     if (!productId) return ""
     const product = one("mantle.product.Product", {productId})

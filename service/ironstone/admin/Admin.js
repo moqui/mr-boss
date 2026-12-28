@@ -184,14 +184,18 @@ function required(userScope = scope()) {
     if (!userScope.read) denied("ADMIN_UNAVAILABLE", ec.l10n.localize("Admin is not available"))
     return userScope
 }
-const administers = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
+// every one is every business: a household is administered by its organizers, in HOME
+const administers = (userScope, partyId) =>
+    userScope.ownerIds
+        ? !!partyId && userScope.ownerIds.includes(partyId)
+        : !ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").foreign(partyId)
 const isInternal = partyId => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"})
 // a party's name, another user's personal contact by its ID (EntityLib partyName)
 const partyName = partyId => lib.partyName(partyId)
 // The internal organizations the user administers: theirs, or every one for the administrator with none active.
 function organizationIds(userScope) {
     if (userScope.ownerIds) return userScope.ownerIds
-    return rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    return ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 
 // ===== shared context =====

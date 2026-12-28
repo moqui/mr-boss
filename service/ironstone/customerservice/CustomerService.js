@@ -178,7 +178,7 @@ const partyName = partyId => lib.partyName(partyId)
 // The internal organizations a sales record may name: the user's (null for every one).
 function vendorIds(userScope) {
     if (userScope.ownerIds) return userScope.ownerIds
-    return rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    return ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 // A party of the user's organizations (vendorIds): one of them, or a person with a current relationship to one (an
 // employee, agent or member).

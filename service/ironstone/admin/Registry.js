@@ -56,7 +56,7 @@ function organizationsOf(userScope, organizationPartyId) {
         return [organizationPartyId]
     }
     if (userScope.ownerIds) return userScope.ownerIds
-    return rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    return ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 function organizationName(partyId) {
     const organization = partyId ? one("mantle.party.Organization", {partyId}) : null

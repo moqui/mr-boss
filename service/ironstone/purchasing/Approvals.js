@@ -19,7 +19,7 @@ const amountText = (value, currencyUomId) =>
     value == null ? "" : currencyUomId ? ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId) : String(value)
 
 function organizationOf(userScope, organizationPartyId) {
-    const ids = userScope.ownerIds || rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    const ids = userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
     if (!blank(organizationPartyId)) {
         if (!ids.includes(organizationPartyId)) denied("RECORD_UNAVAILABLE", ec.l10n.localize("Organization is not available"))
         return organizationPartyId
@@ -212,7 +212,7 @@ function approverChoices(userScope, term, selected) {
     ]
     if (!userIds.length) return []
     const organizationIds =
-        userScope.ownerIds || rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+        userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
     const accounts = Array.from(find("moqui.security.UserAccount").condition("userId", "in", userIds).list()).filter(
         row => row.partyId && row.disabled !== "Y"
     )

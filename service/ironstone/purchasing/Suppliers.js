@@ -18,7 +18,7 @@ const partyName = partyId => lib.partyName(partyId)
 
 // The buying organization of a read: the given one if it is the user's, else the active one, else the user's first.
 function organizationOf(userScope, organizationPartyId) {
-    const ids = userScope.ownerIds || rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    const ids = userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
     if (!blank(organizationPartyId)) {
         if (!ids.includes(organizationPartyId)) denied("RECORD_UNAVAILABLE", ec.l10n.localize("Organization is not available"))
         return organizationPartyId
