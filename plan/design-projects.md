@@ -1051,7 +1051,9 @@ options of a field, the Edit form, all time, Development) is read when it is ope
   repeating), the next is made as a copy of it
   (type, title, description, project, parent, assignees and team, watchers, priority, labels, component, estimate
   and visibility; not its sprint, time, comments or files) with its start and due from the rule, counted from the
-  item's due date (on schedule) or from the day it was completed, as the rule says. The rule stays on the first item,
+  item's due date (on schedule) or from the day it was completed, as the rule says. On schedule, dates whose day has
+  passed are skipped, so an item finished late makes one next item, due today or later, and not one for each date missed.
+  Days are those of the rule's time zone. The rule stays on the first item,
   the series, and each next item is linked from it by `WorkEffortAssoc` `WeatRecurrenceInstance`; "Stop repeating"
   ends the rule. A recurring item shows the rule in words among its facts ("Every month on the 1st; next made
   on completion").
