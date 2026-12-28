@@ -195,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <actions><script><![CDATA[
             if (hiddenCalendarIds != null) {
-                ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarRail.js').save(hiddenCalendarIds, shownCalendarId)
+                ec.resource.script('component://mr-mantle/service/mantle/work/CalendarRail.js').save(hiddenCalendarIds, shownCalendarId)
             }
             if (projectionIds != null) {
                 const list = (Array.isArray(projectionIds) ? projectionIds : String(projectionIds).split(','))
@@ -256,7 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
             nowText = ec.l10n.format(String(nowMs), 'yyyy-MM-dd HH:mm')
             const partyId = ec.user.userAccount?.partyId || null
             me = {partyId: partyId, name: ec.user.userAccount?.userFullName || ec.user.username, userId: ec.user.userId}
-            const rail = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarRail.js')
+            const rail = ec.resource.script('component://mr-mantle/service/mantle/work/CalendarRail.js')
             // the second hour column: the chosen zone, else the zone set for the user's organization (TimeZones.js), none when
             // turned off, when the organization sets none, or when it shows the user's own times
             const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')

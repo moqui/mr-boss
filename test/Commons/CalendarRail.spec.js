@@ -1,4 +1,4 @@
-// The calendar of a person's household on BOSS's calendar (service/ironstone/commons/CalendarRail.js; mr-home plan/design-core-apps.md §3.3):
+// The calendar of a person's household on BOSS's calendar (mr-mantle's service/mantle/work/CalendarRail.js; mr-home plan/design-core-apps.md §3.3):
 // Bob Jones works for Bob Jones Consulting and is in Jones Household, whose calendar is shared with its people.
 // Run: ./moq test mr-boss --spec CalendarRail
 const prefix = "BCRL"
