@@ -369,7 +369,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.pushErrors()
                     try {
                         const sent = ec.service.sync().name('mantle.work.EventServices.send#EventInvitations').parameters({workEffortId: targetWorkEffortId,
-                            eventUrl: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(targetWorkEffortId)}).call()
+                            eventUrl: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('event', {workEffortId: targetWorkEffortId})}).call()
                         if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                         const count = (sent?.sentPartyIdList || []).length
                         if (count) message += ' · ' + ec.resource.expand('${count} attendees told', '', {count: count})
@@ -546,7 +546,7 @@ along with this software (see the LICENSE.md file). If not, see
             const ids = partyIds == null ? null : (Array.isArray(partyIds) ? partyIds : String(partyIds).split(',')).map((id) => String(id).trim()).filter((id) => id)
             const out = ec.service.sync().name('mantle.work.EventServices.send#EventInvitations').parameters({workEffortId: workEffortId,
                 partyIdList: ids && ids.length ? ids : null, resendAll: resendAll === 'Y' || resendAll === 'true', message: note || null,
-                eventUrl: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId)}).call()
+                eventUrl: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('event', {workEffortId})}).call()
             if (ec.message.hasError()) return
             sentPartyIdList = Array.from(out?.sentPartyIdList || [])
             emailedAddressList = Array.from(out?.emailedAddressList || [])

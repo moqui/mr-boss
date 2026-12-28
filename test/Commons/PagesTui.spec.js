@@ -326,7 +326,7 @@ feature("a page opened from a review, and a history, are on the first screen, wi
     when() {
         const screen = (name) => MNode.parse("component://mr-boss/screen/Commons/" + name + ".xml")
         const spaces = screen("KnowledgeTui").descendants("section").find((node) => node.attribute("name") === "KnowledgeTuiSpacesBox").attribute("condition")
-        const shown = (page, review, showHistory) => ec.resource.condition(spaces, "", { projectMode: false, spaceList: [{}], page, review, showHistory })
+        const shown = (page, review, showHistory) => ec.resource.condition(spaces, "", { mount: { hide: {} }, projectMode: false, spaceList: [{}], page, review, showHistory })
         return { asked: shown({}, "open", false), history: shown({}, null, true), read: shown({}, null, false), noPage: shown(null, "open", false),
             tui: screen("Knowledge").descendants("text").find((node) => node.attribute("type") === "tui").text }
     },

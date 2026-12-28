@@ -76,10 +76,11 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <container style="row items-center q-gutter-sm">
             <label type="h6" text="${rangeText}" style="q-my-none"/>
-            <link url="//Commons/Calendar" link-type="anchor" text="Earlier" parameter-map="{date:previousDay}"/>
-            <link url="//Commons/Calendar" link-type="anchor" text="Today"/>
-            <link url="//Commons/Calendar" link-type="anchor" text="Later" parameter-map="{date:nextDay}"/>
-            <link url="//Commons/Calendar/Schedules" link-type="anchor" text="Rooms and equipment"/>
+            <link url="../Calendar" link-type="anchor" text="Earlier" parameter-map="{date:previousDay}"/>
+            <link url="../Calendar" link-type="anchor" text="Today"/>
+            <link url="../Calendar" link-type="anchor" text="Later" parameter-map="{date:nextDay}"/>
+            <link url="../Calendar/Schedules" link-type="anchor" text="Rooms and equipment"
+                    condition="!ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.calendarRooms"/>
         </container>
         <!-- hemp: mr-boss:outline/CalendarView#eyaad -->
         <form-list name="CalendarTuiAgenda" list="eventList" skip-form="true" paginate="false">
@@ -90,9 +91,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="${ownerUrl}" url-type="plain" link-type="anchor" text="${title}"/></conditional-field>
                 <conditional-field condition="freeBusyOnly || projected" title="Event"><display/></conditional-field>
                 <conditional-field condition="isTask" title="Event">
-                    <link url="//Commons/Tasks/TaskDetail" link-type="anchor" text="${title}" parameter-map="{workEffortId:eventId}"/></conditional-field>
+                    <link url="../Tasks/TaskDetail" link-type="anchor" text="${title}" parameter-map="{workEffortId:eventId}"/></conditional-field>
                 <default-field title="Event">
-                    <link url="//Commons/Calendar/EventDetail" link-type="anchor" text="${title}" parameter-map="{workEffortId:eventId, instanceStart:linkInstanceStart}"/></default-field>
+                    <link url="../Calendar/EventDetail" link-type="anchor" text="${title}" parameter-map="{workEffortId:eventId, instanceStart:linkInstanceStart}"/></default-field>
             </field>
             <field name="location"><default-field title="Where"><display/></default-field></field>
             <field name="noteText"><default-field title=""><display style="text-caption"/></default-field></field>

@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="mantle.work.EventServices.remove#EventAttendee" out-map="removeOut" in-map="{workEffortId:workEffortId, partyId:partyId,
-                        eventUrl:('/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId))}"/>
+                        eventUrl:ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('event', {workEffortId})}"/>
                 <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize(removeOut.notified ? 'Removed from the event and told' : 'Removed from the event'), 'success')</script></if>
             </if>
         </actions>
@@ -175,7 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="mantle.work.EventServices.cancel#EventOccurrence" out-map="cancelOut" in-map="{workEffortId:workEffortId, instanceStart:instanceStart,
-                        scope:(scope || 'all'), notify:notify, eventUrl:('/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId))}"/>
+                        scope:(scope || 'all'), notify:notify, eventUrl:ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('event', {workEffortId})}"/>
                 <if condition="!ec.message.hasError()"><script>ec.message.addMessage(cancelOut.message, 'success')</script></if>
             </if>
         </actions>
@@ -189,7 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}"/>
             <if condition="!ec.message.hasError()">
                 <service-call name="mantle.work.EventServices.restore#EventOccurrence" out-map="restoreOut" in-map="{workEffortId:workEffortId, instanceStart:instanceStart,
-                        notify:notify, eventUrl:('/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId))}"/>
+                        notify:notify, eventUrl:ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('event', {workEffortId})}"/>
                 <if condition="!ec.message.hasError()"><script>ec.message.addMessage(restoreOut.message, 'success')</script></if>
             </if>
         </actions>
@@ -277,7 +277,8 @@ along with this software (see the LICENSE.md file). If not, see
             recurrence = detail.recurrence || {}
             canEdit = !!detail.canEdit
             // the rooms and equipment: an editor, or the organizer of an event an application keeps (impl-maintenance F356)
-            canBook = !!detail.canBook
+            // nothing is booked where the app that mounts the page has no rooms and equipment (ScreenMount.js)
+            canBook = !!detail.canBook && !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.calendarRooms
             managedBy = detail.managedBy || ''
             canRsvp = !!detail.canRsvp
             canSetReminders = !!detail.canSetReminders
@@ -351,8 +352,9 @@ along with this software (see the LICENSE.md file). If not, see
             // the When offers to change it anyway, the bookings kept
             hasBookings = roomRows.length > 0 || equipmentRows.length > 0
             // the record cards of the records it is on (the Chatter panel's recordCard: lookup#ById and the record's screen)
+            const commonsRoot = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').commonsOf(appRoot)
             linkedRecordList = linkedRecordList.map((record) => Object.assign({}, record, {cardHtml: '<m-record-card record-entity="' + enc(record.recordEntityName)
-                    + '" record-id="' + enc(record.recordId) + '" card-url="/apps/Commons/Chatter/recordCard" dense></m-record-card>'}))
+                    + '" record-id="' + enc(record.recordId) + '" card-url="/apps/' + commonsRoot + '/Chatter/recordCard" dense></m-record-card>'}))
             descriptionText = event.description || ''
             reminderOptions = [{key: '0', text: L('At the start')}, {key: '5', text: L('5 minutes before')}, {key: '10', text: L('10 minutes before')},
                 {key: '15', text: L('15 minutes before')}, {key: '30', text: L('30 minutes before')}, {key: '60', text: L('1 hour before')},

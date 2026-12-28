@@ -51,7 +51,13 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             isAdmin = drivesOut.isAdmin === true
-            driveList = Array.from(drivesOut.driveList || []).map((drive) => Object.assign({}, drive, {
+            // what the app that mounts the screen leaves out of it (ScreenMount.js): the records drive, mirrors, and the storage of a
+            // new drive, which is then one of its further options
+            const {fileRecords, fileMirrors, fileStorages} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide
+            recordsShown = !fileRecords
+            mirrorsShown = !fileMirrors
+            storageFolded = !!fileStorages
+            driveList = Array.from(drivesOut.driveList || []).filter((drive) => recordsShown || !drive.isRecords).map((drive) => Object.assign({}, drive, {
                 shownName: drive.isPersonal ? L('My files') : drive.driveName,
                 membersText: drive.isPersonal ? L('Only you') : (drive.isRecords ? L('Everyone, each their own records') : String(drive.memberCount || 0)),
                 stateText: drive.archivedDate ? L('Archived') : (drive.isMirror && drive.lastFetchError ? L('Last fetch failed') + ': ' + drive.lastFetchError
@@ -70,7 +76,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-single name="NewDrive" transition="createDrive" focus-field="driveName">
                     <field name="driveName"><default-field title="Name"><text-line size="40"/></default-field></field>
                     <field name="description"><default-field title="Description"><text-area rows="2" cols="50"/></default-field></field>
-                    <field name="storage"><default-field title="Storage"><radio no-current-selected-key="folder">
+                    <field name="moreOptions"><conditional-field condition="storageFolded" title="Storage"><check><option key="Y" text="More options"/></check></conditional-field>
+                        <default-field><ignored/></default-field></field>
+                    <field name="storage"><conditional-field condition="storageFolded" title="Storage"><radio no-current-selected-key="folder">
+                        <option key="folder" text="Folder: each file keeps its own versions"/>
+                        <option key="gitDb" text="Version-controlled in the database: every change is a commit, and it is in the backup"/>
+                        <option key="gitLocal" text="Version-controlled on disk: a git repository on the server that can be cloned"/>
+                    </radio><visible-when field="moreOptions" value="Y"/></conditional-field>
+                    <default-field title="Storage"><radio no-current-selected-key="folder">
                         <option key="folder" text="Folder: each file keeps its own versions"/>
                         <option key="gitDb" text="Version-controlled in the database: every change is a commit, and it is in the backup"/>
                         <option key="gitLocal" text="Version-controlled on disk: a git repository on the server that can be cloned"/>
@@ -86,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="submitButton"><default-field title="Create"><submit/></default-field></field>
                 </form-single>
             </container-dialog>
-            <container-dialog id="NewMirrorDialog" button-text="Add mirror" icon="sym_o_lock" width="600" title="Add a read-only mirror" disable-condition="!isAdmin" disable-message="Needs system administrator access, which an administrator can grant.">
+            <container-dialog id="NewMirrorDialog" button-text="Add mirror" icon="sym_o_lock" width="600" title="Add a read-only mirror" condition="mirrorsShown" disable-condition="!isAdmin" disable-message="Needs system administrator access, which an administrator can grant.">
                 <!-- hemp: mr-boss:outline/Drives#e4cyl -->
                 <form-single name="NewMirror" transition="createMirror" focus-field="driveName">
                     <field name="driveName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -107,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/Drives#esmjk -->
             <form-list name="DriveList" list="driveList" skip-form="true" paginate="false">
                 <field name="shownName"><default-field title="Name">
-                    <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
+                    <link url=".." link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
                 <field name="storageLabel"><default-field title="Storage"><display/></default-field></field>
                 <field name="membersText"><default-field title="Members"><display/></default-field></field>
                 <field name="usedText"><default-field title="Used"><display/></default-field></field>
@@ -122,7 +135,9 @@ along with this software (see the LICENSE.md file). If not, see
                 </columns>
             </form-list>
         </box-body-nopad></container-box>
-        <label type="p" style="text-caption m-muted q-mt-sm"
+        <label type="p" style="text-caption m-muted q-mt-sm" condition="!recordsShown"
+                text="My files is always there. A shared drive's owner and its managers change its members, quota and settings; an archived drive is read only and leaves the rail."/>
+        <label type="p" style="text-caption m-muted q-mt-sm" condition="recordsShown"
                 text="My files and Records are always there. A shared drive's owner and its managers change its members, quota and settings; an archived drive is read only and leaves the rail."/>
     </widgets>
 </screen>

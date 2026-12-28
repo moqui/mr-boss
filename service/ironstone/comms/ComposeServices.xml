@@ -549,6 +549,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return out.number || null
             }
             const purposeOf = {}
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const last7 = digits.slice(-7)
             const written = [last7, ...['-', ' ', '.'].map((sep) => last7.slice(0, 3) + sep + last7.slice(3))]
             const numberCondition = cf.makeCondition(written.map((form) => cf.makeCondition('contactNumber', 'like', `%${form}%`)), 'or')
@@ -568,7 +569,7 @@ along with this software (see the LICENSE.md file). If not, see
                 seen.push(party.partyId)
                 contactList.push({partyId: party.partyId, name: party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || party.partyId,
                     kind: party.partyTypeEnumId === 'PtyOrganization' ? 'organization' : 'person',
-                    url: '/qapps/Commons/Contacts/ContactDetail?partyId=' + encodeURIComponent(party.partyId), detail: label(purposeOf[party.partyId])})
+                    url: appPaths.path('contact', {partyId: party.partyId}), detail: label(purposeOf[party.partyId])})
             }
             if (!seen.length) return
             // their open requests (cases), as the user may see them
@@ -581,7 +582,7 @@ along with this software (see the LICENSE.md file). If not, see
                     .condition('statusId', 'not-in', ['ReqCompleted', 'ReqCancelled'])
                     .condition(cf.makeCondition('requestTypeEnumId', 'not-equals', 'RqtHrCase', true)).orderBy('-requestDate').limit(10).list()) {
                 recordList.push({title: request.requestName || request.requestId, status: statusText(request.statusId),
-                    url: '/qapps/Commons/Requests/RequestDetail?requestId=' + encodeURIComponent(request.requestId)})
+                    url: appPaths.path('request', {requestId: request.requestId})})
             }
         ]]></script></actions>
     </service>

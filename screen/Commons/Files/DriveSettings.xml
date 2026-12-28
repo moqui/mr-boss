@@ -133,6 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
             const STORAGE = {folder: L('Folder: each file keeps its own versions'), 'git-db': L('Version-controlled in the database'),
                 'git-local': L('Version-controlled on disk'), 'git-remote': L('Read-only mirror')}
             storageText = STORAGE[drive.storage] || drive.storage || ''
+            // SFTP and git are left out where the app that mounts the screen does (ScreenMount.js)
+            shellShown = !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.syncShell
             titleText = isPersonal ? L('My files') : (drive.driveName || driveId)
             quotaMb = drive.quotaBytes != null ? String(Math.round(Number(drive.quotaBytes) / 104857.6) / 10) : ''
             const fmt = (millis) => millis ? ec.l10n.format(new Date(Number(millis)), 'yyyy-MM-dd HH:mm') : ''
@@ -150,11 +152,12 @@ along with this software (see the LICENSE.md file). If not, see
             facts = facts.filter((fact) => fact.value)
             // where a device or a git client reaches the drive
             deviceRows = []
+            devicesUrl = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('devices')
             if (syncAddresses.driveUrl) deviceRows.push({what: L('WebDAV'), address: syncAddresses.driveUrl,
                 use: L('Finder, File Explorer, a phone\'s files app, rclone')})
-            if (syncAddresses.driveSftpPath && syncAddresses.sftpUrl) deviceRows.push({what: L('SFTP'),
+            if (shellShown && syncAddresses.driveSftpPath && syncAddresses.sftpUrl) deviceRows.push({what: L('SFTP'),
                 address: syncAddresses.sftpUrl.replace(/\/$/, '') + encodeURI(syncAddresses.driveSftpPath), use: L('Scripts and file transfer apps')})
-            if (drive.repositoryId) {
+            if (shellShown && drive.repositoryId) {
                 const clone = ec.service.sync().name('org.moqui.git.GitServices.get#GitCloneUrls').parameters({repositoryId: drive.repositoryId}).call()
                 if (ec.message.hasError()) ec.message.clearErrors()
                 else {
@@ -172,7 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="${titleText}" style="q-my-none"/>
             <label type="span" text="Archived" style="text-caption text-warning" condition="drive.archivedDate"/>
             <container style="col"/>
-            <link url="//Commons/Files" text="Open in Files" icon="sym_o_folder_open" parameter-map="{drive:driveId}"/>
+            <link url=".." text="Open in Files" icon="sym_o_folder_open" parameter-map="{drive:driveId}"/>
         </container>
 
         <container-row>
@@ -244,14 +247,16 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <section name="DriveDevices" condition="deviceRows.length"><widgets>
                     <container-box><box-header title="On your devices"/><box-body-nopad>
-                        <label type="p" text="Log in with your username ${syncAddresses.username} and an app password (Settings, Sync); git over HTTPS takes an app password too." style="m-muted q-pa-sm q-mb-none"/>
+                        <label type="p" text="Log in with your username ${syncAddresses.username} and an app password." style="m-muted q-pa-sm q-mb-none" condition="!shellShown"/>
+                        <label type="p" condition="shellShown" text="Log in with your username ${syncAddresses.username} and an app password (Settings, Sync); git over HTTPS takes an app password too." style="m-muted q-pa-sm q-mb-none"/>
                         <!-- hemp: mr-boss:outline/Drives#epaf9 -->
                         <form-list name="DriveDeviceAddresses" list="deviceRows" skip-form="true" paginate="false">
                             <field name="what"><default-field title=""><display/></default-field></field>
                             <field name="address"><default-field title="Address"><display style="text-weight-medium"/></default-field></field>
                             <field name="use"><default-field title=""><display style="m-muted"/></default-field></field>
                         </form-list>
-                        <container style="q-pa-sm"><link url="//Commons/Settings/Sync" text="Set up a device" icon="sym_o_sync" link-type="anchor"/></container>
+                        <container style="q-pa-sm"><link url="${devicesUrl}" url-type="plain" text="Set up a device" icon="sym_o_sync" link-type="anchor"
+                                condition="devicesUrl"/></container>
                     </box-body-nopad></container-box>
                 </widgets></section>
 

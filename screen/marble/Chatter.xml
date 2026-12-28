@@ -52,6 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- served only to a user whose own grants open Commons, for every request under this screen (its transitions and its
         terminal subscreen), whatever name it is mounted under: Marble's root grant would otherwise open it -->
     <always-actions>
+        <!-- Marble's root sets none: a request parameter of the name is no policy (ScreenMount.js) -->
+        <set field="mountPolicy" from="null"/>
         <script>ec.resource.script('component://mr-boss/template/marble/RecordPanels.js').guard()</script>
     </always-actions>
     <widgets>

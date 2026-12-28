@@ -34,11 +34,15 @@ along with this software (see the LICENSE.md file). If not, see
         preferences, time zone, today, the rooms of the quick event -->
     <transition name="calendarSetup" method="get" read-only="true">
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarSetup').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {calendarList: out.calendarList, defaultCalendarId: out.defaultCalendarId,
                 defaults: out.defaults, timeZone: out.timeZone, todayText: out.todayText, nowText: out.nowText, me: out.me,
                 secondTimeZone: out.secondTimeZone, secondTimeZoneLabel: out.secondTimeZoneLabel,
-                roomOptions: out.roomOptions, projectionList: out.projectionList, failedSources: out.failedSources})
+                roomOptions: out.roomOptions, projectionList: out.projectionList, failedSources: out.failedSources,
+                // what the app that mounts the calendar leaves out of it (ScreenMount.js)
+                hide: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide,
+                settingsUrl: appPaths.path('calendars'), preferencesUrl: appPaths.path('preferences')})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -137,7 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
             const out = ec.service.sync().name('mantle.work.EventServices.cancel#EventOccurrence').parameters({workEffortId: id,
                 instanceStart: instanceStart || null, scope: scope || 'all', notify: notify || 'N',
-                eventUrl: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(id)}).call()
+                eventUrl: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('event', {workEffortId: id})}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>
         <default-response type="none"/>

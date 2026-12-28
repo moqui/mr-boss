@@ -143,6 +143,8 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const enc = (text) => WebUtilities.encodeHtml(text)
+            // what the app that mounts the list leaves out of it (ScreenMount.js)
+            mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
             // the find: as given (find=Y, or a scope or text in the URL), else the session's last
             const key = 'bossContactsFind'
             const session = (() => { try { return ec.web ? ec.web.sessionAttributes : null } catch (err) { return null } })()
@@ -152,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
             const state = given ? {scope: scope || 'all', contactBookGroupId: contactBookGroupId || null, text: (text != null ? text : combinedName) || null,
                 letter: letter || null} : Object.assign({scope: 'all', contactBookGroupId: null, text: null, letter: null}, saved)
             if (given) { try { session?.put(key, JSON.stringify(state)) } catch (err) { ec.logger.info("Contacts: the find is not kept: " + err) } }
-            findScope = state.scope
+            findScope = mount.hide.contactDirectory && state.scope === 'directory' ? 'all' : state.scope
             findGroupId = state.contactBookGroupId
             findText = state.text || ''
             findLetter = state.letter || ''
@@ -163,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
             const rows = Array.from(out.rowList || [])
             book = out.contactBook || null
             const books = Array.from(out.contactBookList || [])
-            scopeOptions = out.scopeOptions || []
+            scopeOptions = Array.from(out.scopeOptions || []).filter((option) => !(mount.hide.contactDirectory && option.key === 'directory'))
             rowCount = out.rowCount || 0
             hasMore = !!out.hasMore
             shownCount = rows.length
@@ -231,7 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="col"/>
                 <render-mode><text type="qvt"><![CDATA[${newContactHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "link", id: "ContactsNew", text: ec.l10n.localize("New contact"), url: sri.buildUrl("../../QuickCreate").path + "?kind=contact"})}]]></text></render-mode>
                 <link url="../Import" text="Import" icon="sym_o_upload_file" style="q-ml-sm"/>
-                <link url="../Duplicates" text="Find duplicates" icon="sym_o_join" disable-condition="!isContactAdmin" disable-message="Needs contact administration access, which an administrator can grant." style="q-ml-sm"/>
+                <link url="../Duplicates" text="Find duplicates" icon="sym_o_join" condition="!mount.hide.contactDuplicates" disable-condition="!isContactAdmin" disable-message="Needs contact administration access, which an administrator can grant." style="q-ml-sm"/>
                 <link url="." text="Print" icon="sym_o_print" target-window="_blank" style="q-ml-sm" parameter-map="printParameters"/>
             </container>
 
@@ -326,8 +328,10 @@ along with this software (see the LICENSE.md file). If not, see
                             style="text-caption m-muted q-px-sm q-mt-xs" condition="hasMore"/>
                     <!-- the private contacts of the user's open vaults, merged in the browser and marked (Contacts/VaultContacts.qvue): they
                         never reach the server, so never CardDAV, mail completion or search (mr-moqui plans/archive/Vault-Instances.md §3.6) -->
-                    <dynamic-container id="ContactsVaultContacts" transition="../VaultContacts"
-                            parameter-map="{text:findText, letter:findLetter, scope:findScope, contactBookGroupId:findGroupId}"/>
+                    <section name="ContactsVault" condition="!mount.hide.contactVault"><widgets>
+                        <dynamic-container id="ContactsVaultContacts" transition="../VaultContacts"
+                                parameter-map="{text:findText, letter:findLetter, scope:findScope, contactBookGroupId:findGroupId}"/>
+                    </widgets></section>
                 </split-side>
                 <split-main>
                     <section-include name="ContactRecordSection" location="component://mr-boss/template/ContactRecord.xml"/>

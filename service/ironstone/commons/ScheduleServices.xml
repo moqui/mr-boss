@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="resourceList" type="List"/></out-parameters>
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const L = (value) => ec.l10n.localize(value)
             const cf = ec.entity.conditionFactory
             resourceList = []
@@ -92,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                         name: room.facilityName || room.facilityId, typeLabel: L('Meeting room'), icon: 'sym_o_meeting_room', site: site,
                         description: room.description || null, capacity: room.capacity != null ? toNumber(room.capacity) : null,
                         sizeText: room.facilitySize != null ? ec.l10n.format(room.facilitySize, '#,##0') : null,
-                        url: '/qapps/Commons/Calendar/Schedules/ResourceDetail?resourceType=room&resourceId=' + encodeURIComponent(room.facilityId)}, policy(approvers),
+                        url: appPaths.path('resource', {resourceType: 'room', resourceId: room.facilityId})}, policy(approvers),
                         localOf(room.facilityId)))
                 }
             }
@@ -111,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                     resourceList.push(Object.assign({resourceType: 'equipment', resourceId: asset.assetId, key: 'equipment|' + asset.assetId,
                         name: asset.assetName || asset.assetId, typeLabel: classLabel || L('Equipment'), icon: 'sym_o_devices', site: site,
                         description: asset.comments || null, capacity: asset.capacity != null ? toNumber(asset.capacity) : null, sizeText: null,
-                        url: '/qapps/Commons/Calendar/Schedules/ResourceDetail?resourceType=equipment&resourceId=' + encodeURIComponent(asset.assetId)}, policy(approvers),
+                        url: appPaths.path('resource', {resourceType: 'equipment', resourceId: asset.assetId})}, policy(approvers),
                         localOf(asset.facilityId)))
                 }
             }
@@ -137,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="bookingList" type="List"/><parameter name="failedSources" type="List"/></out-parameters>
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             // the bookings get#FullCalendarData answered, past the user's filters: one they are not on is Busy (mr-mantle WorkRows.js)
             const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             const L = (value) => ec.l10n.localize(value)
@@ -200,7 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                             workEffortAssetAssignId: event.workEffortAssetAssignId || null, allDay: !!event.allDay, bookingStatusId: event.bookingStatusId || null, statusLabel: L(info[0]), statusColor: info[1],
                             organizerName: seen ? nameOf(row?.ownerPartyId) : null, mine: mine, canCancel: mine && !event.recurring,
                             recurring: !!event.recurring, localTimeText: localTimeOf(event),
-                            url: seen ? '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.workEffortId) : null})
+                            url: seen ? appPaths.path('event', {workEffortId: event.workEffortId}) : null})
                     }
                     // Maintenance's resource calendar: the outages and blocks, apart from the bookings (a safe label, no event)
                     if (includeUnavailable) Array.from(out?.unavailableList || []).forEach((block, index) => {
@@ -237,7 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                         // an editor of its calendar may see the event (check#EventAccess): never a Cancel on an item titled Busy (F357 review R2)
                         if (item.canCancel && hidden.has(item.workEffortId)) Object.assign(item, {title: hidden.get(item.workEffortId),
                             organizerName: nameOf(rows.get(item.workEffortId)?.ownerPartyId),
-                            url: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(item.workEffortId)})
+                            url: appPaths.path('event', {workEffortId: item.workEffortId})})
                     }
                 } catch (err) {
                     ec.logger.error(`Booking cancel access for ${ec.user.username} not read, the organizer's alone: ${err && err.message ? err.message : err}`)

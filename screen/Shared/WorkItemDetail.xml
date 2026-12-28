@@ -63,7 +63,9 @@ along with this software (see the LICENSE.md file). If not, see
                     toStatusId, itemContext.app, resolutionEnumId, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js').placeIn(appRoot))
                 fill = needed.length > 0
                 if (fill) {
-                    const neededText = ec.resource.expand('For status ${status} it needs: ${fields}', '', {status: edit.textOf('status', toStatusId), fields: needed.map((entry) => entry.label).join(', ')})
+                    // the status in the word of the app that mounts the page (ScreenMount.js), as in the message below
+                    const status = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word(toStatusId, edit.textOf('status', toStatusId))
+                    const neededText = ec.resource.expand('For status ${status} it needs: ${fields}', '', {status, fields: needed.map((entry) => entry.label).join(', ')})
                     ec.message.addMessage(neededText, 'warning')
                     ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed: {status: toStatusId, ...(resolutionEnumId ? {resolution: resolutionEnumId} : {})}, neededText,
                         needed: needed.map((entry) => entry.field)})
@@ -72,7 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="fill"><return/></if>
             <service-call name="ironstone.commons.TaskServices.set#TaskStatus" out-map="answer" in-map="{workEffortId, toStatusId,
                     resolutionEnumId:(resolutionEnumId || null), stopRepeating:(stopRepeating || null), app:itemContext.app}"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.resource.expand('${workEffortName}: ${statusLabel}', '',
+                    {workEffortName: answer.workEffortName, statusLabel: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word(toStatusId, answer.statusLabel)}), 'success')</script></if>
         </actions>
         <conditional-response url="." condition="fill"><parameter name="workEffortId"/><parameter name="_openDialog" value="WorkItemEditDialog"/></conditional-response>
         <default-response url="."/>
@@ -89,9 +92,14 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.projects.WorkItemServices.update#WorkItem" out-map="saveOut" in-map="{workEffortId:(itemId || workEffortId),
                     values:{[field]:value ?? ''}, readValues:{[field]:currentValue ?? ''}, app:itemContext.app}"/>
             <script><![CDATA[
-                if (!ec.message.hasError() && !saveOut.saved) ec.message.addError(saveOut.message)
+                const statusWord = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word
+                if (!ec.message.hasError() && !saveOut.saved) {
+                    const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
+                    ec.message.addError(edit.notSavedText(edit.inWords(saveOut.conflictList, statusWord)))
+                }
                 const again = itemId ? field === 'status' : ['assignees', 'status'].includes(field)
-                ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: saveOut.valueTexts?.[field] || '–',
+                const savedText = saveOut.valueTexts?.[field] || '–'
+                ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: field === 'status' ? statusWord(value, savedText) : savedText,
                     messageInfos: [{type: 'success', message: saveOut.message}],
                     screenUrl: again ? sri.buildUrl('.').addParameters({workEffortId, shownSubItems, taskListFind}).getUrlWithParams() : null})
             ]]></script>
@@ -105,6 +113,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, itemId, part:itemId ? 'subItems' : 'edit'}"/>
             <service-call name="ironstone.projects.WorkItemServices.get#WorkItemFieldValue" out-map="fieldOut" in-map="{workEffortId:(itemId || workEffortId),
                     field, app:itemContext.app}"/>
+            <!-- the statuses in the words of the app that mounts the page (ScreenMount.js) -->
+            <if condition="field === 'status' &amp;&amp; fieldOut.answer?.options"><set field="fieldOut.answer.options"
+                    from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').named(fieldOut.answer.options, 'value', 'label')"/></if>
             <script>ec.web.sendJsonResponse(fieldOut.answer || {})</script>
         </actions>
         <default-response type="none"/>
@@ -414,6 +425,26 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             ;({item, shows, may, subItems, rules} = workItem)
             compact = peek === 'true'
+            // what the app that mounts the page leaves out of what its context (WorkItemContexts.js) has, and its words for the statuses
+            const screenMount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js')
+            mount = screenMount.state()
+            const {taskRequests, taskProjects, taskTime} = mount.hide
+            if (taskRequests) may.request = false
+            if (taskProjects) may.move = false
+            if (taskTime) shows.time = may.logTime = may.timer = false
+            if (mount.mounted && workItem.available) {
+                subItems.list = screenMount.named(subItems.list, 'statusId', 'statusLabel')
+                workItem.links = screenMount.named(workItem.links, 'statusId', 'statusLabel')
+                if (taskRequests) {
+                    workItem.requests = []
+                    workItem.records = workItem.records.filter(({recordEntityName}) => recordEntityName !== 'mantle.request.Request')
+                }
+                if (taskProjects) {
+                    workItem.path = workItem.path.filter(({isProject}) => !isProject)
+                    workItem.factGroups = workItem.factGroups
+                        .map((group) => ({...group, facts: group.facts.filter(({field}) => field !== 'project')})).filter(({facts}) => facts.length)
+                }
+            }
             // where the page came from and where an item that is not available sends one: a screen of the app (sharedLinks), an address,
             // or the list the page is under
             const linkOf = (to) => !to ? null : to.screen ? {url: sharedLinks[to.screen], type: 'transition', parameters: to.parameters || {}}
@@ -452,8 +483,9 @@ along with this software (see the LICENSE.md file). If not, see
             typeOptions = may.addSubItem ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').types() : []
             relatedShown = workItem.requests.length > 0 || workItem.records.length > 0
             timeShown = shows.time && !!workItem.time && !!(workItem.time.running || workItem.time.count)
+            const commonsRoot = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').commonsOf(appRoot)
             recordCardsHtml = workItem.records.map((record) => '<m-record-card record-entity="' + enc(record.recordEntityName) + '" record-id="' + enc(record.recordId)
-                    + '" card-url="/apps/Commons/Chatter/recordCard" class="q-mb-xs"></m-record-card>').join('')
+                    + '" card-url="/apps/' + commonsRoot + '/Chatter/recordCard" class="q-mb-xs"></m-record-card>').join('')
             // the terminal names each record by its card (get#RecordCard: its type and title, the id alone for a record the user may
             // not see), as m-record-card fetches it in the browser
             recordTexts = sri.getRenderMode() !== 'tui' ? [] : workItem.records.map((record) => {
@@ -527,7 +559,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <!-- the Peek pane is narrow at any width: its status bar and actions stay under the title -->
                     <container style="${compact ? 'col-12' : 'col-12 col-md-auto m-record-status m-status-with-actions'}">
-                        <status-bar id="WorkItemStatusBar" status-id="${item.statusId}" status-flow-id="${workItem.statusBar.statusFlowId}" stages="${workItem.statusBar.stages}"
+                        <status-bar id="WorkItemStatusBar" status-id="${item.statusId}" status-flow-id="${workItem.statusBar.statusFlowId}" stages="${workItem.statusBar.stages}" labels="${mount.words}"
                                 allowed-status-ids="${workItem.statusBar.allowed}" transition="changeStatus" parameter-name="toStatusId"
                                 parameter-map="{workEffortId, shownSubItems, taskListFind}" title="${item.name}"/>
                         <section name="WorkItemActions" condition="may.edit || may.today || moreShown"><widgets>

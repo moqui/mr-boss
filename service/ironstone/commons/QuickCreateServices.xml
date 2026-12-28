@@ -106,7 +106,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <service-call name="ironstone.commons.PaletteServices.get#RecordLink" out-map="recordLinkOut" in-map="{recordEntityName:recordEntity, id:recordId}"/>
             <service-call name="ironstone.commons.QuickCreateServices.link#WorkEffort" in-map="{workEffortId:workEffortId, recordEntity:recordEntity,
-                    recordId:recordId, notifyFollowers:true, recordUrl:(recordUrl || recordLinkOut.url)}"/>
+                    recordId:recordId, notifyFollowers:true,
+                    recordUrl:(ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').storedRecord(recordEntity, recordId) || recordUrl || recordLinkOut.url)}"/>
             <service-call name="ironstone.commons.PaletteServices.get#RecordLink" out-map="linkOut" in-map="{docType:docType, id:workEffortId}"/>
             <set field="url" from="linkOut.url"/>
             <set field="message" from="ec.resource.expand('Activity scheduled: ${workEffortName}', '', {workEffortName:workEffortName})"/>
@@ -190,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.pushErrors()
                     try {
                         const sent = ec.service.sync().name('mantle.work.EventServices.send#EventInvitations').parameters({workEffortId: workEffortId,
-                            partyIdList: attendees, eventUrl: url}).call()
+                            partyIdList: attendees, eventUrl: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').storedRecord('mantle.work.effort.WorkEffort', workEffortId) || url}).call()
                         if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                         notInvited = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js').notInvited(sent?.skippedList)
                     } catch (err) {
@@ -239,7 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ]]></script>
                 <service-call name="mantle.party.CommunicationServices.log#RecordNote" out-map="noteOut" in-map="{recordEntityName:recordEntity,
                         recordId:recordId, subject:title, body:noteText, contentType:noteContentType, mentionPartyIds:mentionPartyIds,
-                        recordUrl:recordLinkOut.url}"/>
+                        recordUrl:(ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').storedRecord(recordEntity, recordId) || recordLinkOut.url)}"/>
                 <if condition="ec.message.hasError()"><return/></if>
                 <set field="communicationEventId" from="noteOut.communicationEventId"/>
                 <set field="url" from="recordLinkOut.url"/>
@@ -268,7 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                         in-map="{wikiSpaceId:wikiSpaceId, pageName:pageName, wikiType:'md', pageText:noteText}"/>
                 <if condition="ec.message.hasError()"><return/></if>
                 <set field="wikiPageId" from="pageOut.wikiPageId"/>
-                <set field="url" from="'/qapps/Commons/Notes?wikiPageId=' + encodeURIComponent(wikiPageId)"/>
+                <set field="url" from="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('note', {wikiPageId})"/>
                 <set field="message" from="ec.resource.expand('Note saved in your notes: ${pageName}', '', {pageName:pageName})"/>
             </else></if>
         </actions>

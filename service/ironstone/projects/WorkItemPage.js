@@ -13,7 +13,11 @@ const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/
 const customs = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCustom.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const L = text => ec.l10n.localize(text)
-const PATHS = {projects: "/qapps/Projects/WorkItems/WorkItemDetail", commons: "/qapps/Commons/Tasks/TaskDetail"}
+const appPaths = ec.resource.script("component://mr-boss/service/ironstone/shared/AppPaths.js")
+const pageUrl = (app, workEffortId) =>
+    app === "projects"
+        ? "/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=" + encodeURIComponent(workEffortId)
+        : appPaths.path("task", {workEffortId})
 const call = (name, parameters = {}) => ec.service.sync().name(name).parameters(parameters).call() || {}
 
 // The facts of the page, group by group, by the field names of WorkItemEdit.js and a few that are only read.
@@ -204,6 +208,7 @@ function pathOf(item, projectName, vis) {
         at = at.parentWorkEffortId && one(WORK, {workEffortId: at.parentWorkEffortId})
     }
     const project = item.rootWorkEffortId && {
+        isProject: true,
         label: projectName,
         url: "/qapps/Projects/Projects/ProjectDetail?workEffortId=" + encodeURIComponent(item.rootWorkEffortId)
     }
@@ -211,7 +216,7 @@ function pathOf(item, projectName, vis) {
         ...(project ? [project] : []),
         ...visibleOf(above, vis).map(row => ({
             label: row.workEffortId + " " + (row.workEffortName || ""),
-            url: PATHS.projects + "?workEffortId=" + encodeURIComponent(row.workEffortId)
+            url: pageUrl("projects", row.workEffortId)
         }))
     ]
 }
@@ -308,7 +313,7 @@ function time(workEffortId, app, vis) {
         if (other)
             answer.elsewhere = {
                 text: nameOf(other.workEffortId, vis) || L("an item you may not see"),
-                url: PATHS[app] + "?workEffortId=" + encodeURIComponent(other.workEffortId),
+                url: pageUrl(app, other.workEffortId),
                 sinceText: fmt(other.fromDate, "MMM d, HH:mm")
             }
         answer.entries = Array.from(
@@ -452,7 +457,7 @@ function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis,
     }
     const url = {
         sprint: row.sprintId && "/qapps/Projects/WorkItems/SprintDetail?workEffortId=" + encodeURIComponent(row.sprintId),
-        parent: text.parent && PATHS.commons + "?workEffortId=" + encodeURIComponent(item.parentWorkEffortId)
+        parent: text.parent && pageUrl("commons", item.parentWorkEffortId)
     }
     const mayEdit = field => !!may.edit && !!rules[field]?.shown && !rules[field].readOnly
     const isEmpty = field => blank(text[field]) && !ALWAYS.includes(field)
@@ -511,7 +516,7 @@ function page({workEffortId, appRoot, peek, shownSubItems}) {
     const {rowList} =
         app === "projects"
             ? call("ironstone.projects.WorkItemServices.decorate#WorkItemRows", {taskList, visibleInfo: vis})
-            : call("ironstone.commons.TaskServices.decorate#TaskRows", {taskList, detailPath: PATHS.commons})
+            : call("ironstone.commons.TaskServices.decorate#TaskRows", {taskList})
     const [row, ...others] = Array.from(rowList)
     const recurrence = app === "projects" && row.isRecurring ? recurrenceOf(workEffortId) : null
     const onIt = people(item, canUpdate && !client, !rules.assignees.readOnly)
@@ -594,6 +599,7 @@ function page({workEffortId, appRoot, peek, shownSubItems}) {
                 ...link,
                 text: link.otherId + " " + (other.workEffortName || ""),
                 url: task?.url || null,
+                statusId: other.statusId,
                 statusLabel: task?.statusLabel || L(statusText(other.statusId)),
                 statusColor: task?.statusColor || "grey-7",
                 isDone: DONE.includes(other.statusId)
@@ -636,4 +642,4 @@ function fieldValue(item, field, app) {
     }
 }
 
-;({page, visibleOf, fieldValue, factText: (field, value) => edit.textOf(field, value) || "–"})
+;({page, visibleOf, pageUrl, fieldValue, factText: (field, value) => edit.textOf(field, value) || "–"})

@@ -66,9 +66,12 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             again = !out.saved
             if (again) {
-                ec.message.addMessage(out.message, 'warning')
+                // a status in the word of the app that mounts the form (ScreenMount.js)
+                const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
+                const conflictList = edit.inWords(out.conflictList, ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word)
+                ec.message.addMessage(edit.notSavedText(conflictList), 'warning')
                 ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed, extra, fields: fields || null, customValues: out.customValues || null,
-                    conflicts: Array.from(out.conflictList, ({field, label, text}) => ({field, label, text}))})
+                    conflicts: conflictList.map(({field, label, text}) => ({field, label, text}))})
             } else ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
         <conditional-response url=".." condition="again"><parameter name="workEffortId"/><parameter name="_openDialog" value="WorkItemEditDialog"/></conditional-response>
@@ -89,7 +92,9 @@ along with this software (see the LICENSE.md file). If not, see
             const customs = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js')
             const firstNeeded = again?.needed?.[0] || ''
             focusField = customs.isRuled(firstNeeded) ? customs.nameOf(firstNeeded) : firstNeeded || focus || ''
-            options = editOut.options
+            // what the app that mounts the form leaves out of it, and its words for the statuses (ScreenMount.js)
+            const screenMount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js')
+            options = {...editOut.options, status: screenMount.named(editOut.options.status, 'key', 'text')}
             // each field that the app offers; of one that is only read, its value as text and the reason at the head of the form
             offered = {}; shown = {}; readOnlyText = {}
             reasons = []
@@ -114,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (const field of listed) if (values[field] !== undefined) values[field] = values[field] ? String(values[field]).split(',') : []
             allFields = !only
             canNote = allFields && ec.resource.script('component://mr-mantle/service/mantle/work/PrivateNotes.js').canWrite(workEffortId)
-            canLogTime = allFields && !!itemContext.may.logTime
+            canLogTime = allFields && !!itemContext.may.logTime && !screenMount.state().hide.taskTime
             workTypes = canLogTime ? Array.from(ec.service.sync().name('mantle.work.TimesheetServices.get#WorkTypes').parameters({partyId: ec.user.userAccount?.partyId}).call()?.offeredList || [],
                 ({enumId, label}) => ({key: enumId, text: label})) : []
             // an item that is not done has no resolution

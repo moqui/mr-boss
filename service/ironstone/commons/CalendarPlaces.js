@@ -7,9 +7,11 @@ const SCREENS = 'component://mr-boss/screen/'
 const CALENDAR = 'ironstone.commons.CalendarServices.'
 const call = (name, parameters) => ec.service.sync().name(name).parameters(parameters || {}).call() || {}
 const list = (value) => Array.from(value || [])
-// the event's own screen, which the notices of a change open: an instance changed on its own by the series and the instance's start
-const eventUrl = (id, instanceStart) => '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(id)
-    + (instanceStart ? '&instanceStart=' + encodeURIComponent(instanceStart) : '')
+const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
+// the event's own screen, an instance changed on its own by the series and the instance's start, and the link to it that the notices
+// of a change have
+const at = (id, instanceStart) => ({workEffortId: id, instanceStart: instanceStart || null})
+const eventUrl = (id, instanceStart) => appPaths.path('event', at(id, instanceStart))
 
 // The time of an event (a drag): {targetWorkEffortId, message, conflictList, ...} of mantle.work.EventServices.update#EventOccurrence,
 // for whoever may change the event.
@@ -19,7 +21,7 @@ function move(p) {
     if (ec.message.hasError()) return {}
     return call('mantle.work.EventServices.update#EventOccurrence', {workEffortId: id, instanceStart: p.instanceStart || null, scope,
         start: p.start || null, end: p.end || null, allDay: p.allDay || null, notify: p.notify || 'N',
-        eventUrl: eventUrl(id, scope !== 'all' ? p.instanceStart : null), allowConflicts: p.allowConflicts === true || p.allowConflicts === 'Y' || p.allowConflicts === 'true'})
+        eventUrl: appPaths.stored('event', at(id, scope !== 'all' ? p.instanceStart : null)), allowConflicts: p.allowConflicts === true || p.allowConflicts === 'Y' || p.allowConflicts === 'true'})
 }
 // A new event (the quick event): {workEffortId, url, message, warningList}. allOrNone is create#QuickEvent's.
 const create = (p) => call(CALENDAR + 'create#QuickEvent', {workEffortName: p.workEffortName || '', start: p.start || '', end: p.end || null, allDay: p.allDay || 'N',

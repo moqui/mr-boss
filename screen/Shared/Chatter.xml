@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the panel apart from the timeline: record, user, followers, planned activities, files strip, parties -->
     <transition name="chatterData" method="get" read-only="true">
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#ChatterData').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || ''}).call()
             if (ec.message.hasError()) ec.web.sendJsonResponse({})
@@ -44,7 +45,10 @@ along with this software (see the LICENSE.md file). If not, see
                 reactionList: out.reactionList, canLinkEntry: out.canLinkEntry, canAttach: out.canAttach,
                 followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
                 plannedActivities: out.plannedActivities, fileList: out.fileList, fileCount: out.fileCount, hasContent: out.hasContent,
-                partyList: out.partyList, failedSources: out.failedSources})
+                partyList: out.partyList, failedSources: out.failedSources,
+                // the record's chat room and the composer, null where the person has no such page, and the composer also where the app
+                // that mounts the panel has no mail from a record (ScreenMount.js)
+                chatUrl: appPaths.path('chat', {recordEntity: recordEntity || '', recordId: recordId || ''}), composePage: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.recordMail ? null : appPaths.path('compose')})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -56,7 +60,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#Timeline').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || '', kinds: kinds || null, beforeDate: beforeDate || null, seenKeys: seenKeys || null, pageSize: pageSize || null,
-                entry: entry || null}).call()
+                // the statuses of a task in the words of the app that mounts the panel (ScreenMount.js)
+                statusWords: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().words, entry: entry || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {entryList: out.entryList, hasMore: out.hasMore, nextBeforeDate: out.nextBeforeDate,
                 nextSeenKeys: out.nextSeenKeys, entryKey: out.entryKey, entryMessage: out.entryMessage, failedSources: out.failedSources})
         ]]></script></actions>
@@ -86,7 +91,12 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="recordCard" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.get#RecordCard" in-map="{recordEntityName:recordEntity, recordId:recordId}" out-map="cardOut"/>
-            <script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : (cardOut.card || {}))</script>
+            <script><![CDATA[
+                const card = cardOut.card || {}
+                // a task's status in the word of the app that mounts the panel (ScreenMount.js)
+                if (card.status?.statusId) card.status = {...card.status, label: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word(card.status.statusId, card.status.label)}
+                ec.web.sendJsonResponse(ec.message.hasError() ? {} : card)
+            ]]></script>
         </actions>
         <default-response type="none"/>
     </transition>

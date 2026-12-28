@@ -118,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="counts" type="Map"/>
         </out-parameters>
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const lists = ['all', 'raised', 'assigned', 'watching', 'closed']
             if (!lists.includes(list)) list = 'all'
             rowList = []; rowCount = 0; pageMaxIndex = 0; pageRangeLow = 0; pageRangeHigh = 0
@@ -257,7 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const customerId = byRole[item.id + '|Customer'] || null
                 const assigneeId = byRole[item.id + '|Assignee'] || null
                 const updated = toMillis(row.lastUpdatedStamp)
-                rowList.push({requestId: item.id, requestName: row.requestName || item.id, url: '/qapps/Commons/Requests/RequestDetail?requestId=' + encodeURIComponent(item.id),
+                rowList.push({requestId: item.id, requestName: row.requestName || item.id, url: appPaths.path('request', {requestId: item.id}),
                     requestTypeEnumId: row.requestTypeEnumId || null, typeLabel: enumLabel(row.requestTypeEnumId), statusId: row.statusId || null,
                     statusLabel: caseLabels[item.id] || '', statusColor: colors[row.statusId] || 'grey-7', priority: row.priority ?? null,
                     priorityText: row.priority != null ? String(row.priority) : '', customerPartyId: customerId, customerName: customerId ? (names[customerId] || customerId) : '',
@@ -294,7 +295,7 @@ along with this software (see the LICENSE.md file). If not, see
                     requestTypeEnumId:requestTypeEnumId, priority:priority, customerPartyId:customerPartyId, description:description,
                     responseRequiredDate:responseRequiredDate, statusId:(draft ? 'ReqDraft' : 'ReqSubmitted')}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <set field="url" from="'/qapps/Commons/Requests/RequestDetail?requestId=' + encodeURIComponent(requestId)"/>
+            <set field="url" from="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('request', {requestId})"/>
             <set field="message" from="ec.resource.expand(draft ? 'Draft saved: ${requestName}' : 'Request submitted: ${requestName}', '', {requestName:requestName.trim()})"/>
         </actions>
     </service>
@@ -332,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="visible" from="!!access.visible"/>
             <if condition="!visible"><return/></if>
             <script><![CDATA[
+                const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
                 const L = (text) => ec.l10n.localize(text)
                 const cf = ec.entity.conditionFactory
                 const partyId = ec.user.userAccount?.partyId || null
@@ -379,7 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
                 rps.sort((left, right) => (order[left.roleTypeId] || 4) - (order[right.roleTypeId] || 4))
                 partyList = rps.map((rp) => ({partyId: rp.partyId, name: nameOf(rp.partyId), roleTypeId: rp.roleTypeId, roleText: roleName(rp.roleTypeId),
                     isMe: rp.partyId === partyId, sinceText: fmt(toMillis(rp.fromDate), 'MMM d, yyyy'),
-                    url: parties[rp.partyId] ? '/qapps/Commons/Contacts/ContactDetail?partyId=' + encodeURIComponent(rp.partyId) : null}))
+                    url: parties[rp.partyId] ? appPaths.path('contact', {partyId: rp.partyId}) : null}))
                 const first = (role) => rps.find((rp) => rp.roleTypeId === role) || null
                 const customer = first('Customer')
                 const assignee = first('Assignee')

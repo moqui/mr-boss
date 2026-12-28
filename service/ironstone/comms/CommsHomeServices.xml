@@ -34,11 +34,12 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const boxes = Array.from(counts?.mailboxList || [])
             if (!boxes.length) return
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const L = (text) => ec.l10n.localize(text)
             cardList.push({key: 'mailboxes', title: L('Mailboxes with unread'), emptyText: L('Nothing new in your mailboxes'),
                 rowList: boxes.filter((box) => (box.unreadCount || 0) > 0).slice(0, 10).map((box) => ({contactListId: box.contactListId,
                     title: box.contactListName || box.contactListId, countText: ec.resource.expand('${n} unread', '', {n: box.unreadCount}),
-                    link: '/qapps/Comms/Inbox?mailbox=' + encodeURIComponent(box.contactListId)}))})
+                    link: appPaths.path('inbox', {mailbox: box.contactListId})}))})
         ]]></script></actions>
     </service>
 
@@ -66,7 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
             const nowMillis = toMillis(ec.user.nowTimestamp)
             const day = (millis) => ec.l10n.format(new Date(Number(millis)), 'yyyy-MM-dd')
             const todayText = day(nowMillis)
-            const INBOX = '/qapps/Comms/Inbox'
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
+            const inbox = (parameters) => appPaths.path('inbox', parameters)
             const count = (n) => ec.l10n.format(n, '#,##0')
             // one part: its own errors and transaction; a failure leaves it out
             const part = (name, run) => {
@@ -97,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                 let notSent = 0
                 for (const account of Array.from(counts.accountList || [])) {
                     if (account.isInternal) {
-                        cardList.push({key: 'internal', title: L('Messages'), value: count(account.unreadCount || 0), icon: 'sym_o_forum', link: INBOX + '?view=internal'})
+                        cardList.push({key: 'internal', title: L('Messages'), value: count(account.unreadCount || 0), icon: 'sym_o_forum', link: inbox({view: 'internal'})})
                         continue
                     }
                     hasMailAccount = true
@@ -105,19 +107,19 @@ along with this software (see the LICENSE.md file). If not, see
                     if (['EasAuthFailed', 'EasError'].includes(account.statusId)) problemAccountList.push({emailAccountId: account.emailAccountId,
                         accountName: account.accountName || account.emailAddress, problemText: account.statusId === 'EasAuthFailed' ? L('the sign-in failed') : L('the last sync failed'),
                         canManage: account.canManage === true,
-                        link: '/qapps/Comms/Settings/MailAccounts/Account?emailAccountId=' + encodeURIComponent(account.emailAccountId) + (account.statusId === 'EasAuthFailed' ? '&fix=Y' : '')})
+                        link: appPaths.path('mailAccount', {emailAccountId: account.emailAccountId, fix: account.statusId === 'EasAuthFailed' ? 'Y' : null})})
                     cardList.push({key: 'account_' + account.emailAccountId, title: account.accountName || account.emailAddress || L('Mail'),
-                        value: account.unreadCount == null ? '–' : count(account.unreadCount), icon: 'sym_o_mail', link: INBOX + '?account=' + encodeURIComponent(account.emailAccountId)})
+                        value: account.unreadCount == null ? '–' : count(account.unreadCount), icon: 'sym_o_mail', link: inbox({account: account.emailAccountId})})
                 }
-                if (hasMailAccount) cardList.push({key: 'notSent', title: L('Not sent'), value: count(notSent), icon: notSent ? 'sym_o_error' : 'sym_o_outbox', link: INBOX + '?view=outbox'})
+                if (hasMailAccount) cardList.push({key: 'notSent', title: L('Not sent'), value: count(notSent), icon: notSent ? 'sym_o_error' : 'sym_o_outbox', link: inbox({view: 'outbox'})})
             })
             part('flagged', () => {
                 const rows = threads({view: 'flagged', pageSize: 100})
-                cardList.push({key: 'flagged', title: L('Flagged'), value: rows.length >= 100 ? '100+' : count(rows.length), icon: 'sym_o_flag', link: INBOX + '?view=flagged'})
+                cardList.push({key: 'flagged', title: L('Flagged'), value: rows.length >= 100 ? '100+' : count(rows.length), icon: 'sym_o_flag', link: inbox({view: 'flagged'})})
             })
             part('snoozed', () => {
                 const rows = threads({view: 'snoozed', pageSize: 200}).filter((row) => row.snoozedThruDate != null && day(toMillis(row.snoozedThruDate)) <= todayText)
-                cardList.push({key: 'snoozed', title: L('Snoozed'), value: count(rows.length), icon: 'sym_o_snooze', link: INBOX + '?view=snoozed'})
+                cardList.push({key: 'snoozed', title: L('Snoozed'), value: count(rows.length), icon: 'sym_o_snooze', link: inbox({view: 'snoozed'})})
             })
             // mentions: chat mentions and the unread notes to the user on records (Comments)
             let rooms = null
@@ -133,13 +135,13 @@ along with this software (see the LICENSE.md file). If not, see
                 const comments = threads({store: 'internal', view: 'comments', unreadOnly: true, pageSize: 100}).length
                 const total = comments + (rooms?.mentionTotal || 0)
                 cardList.push({key: 'mentions', title: L('Mentions'), value: count(total), icon: 'sym_o_alternate_email',
-                    link: comments || !rooms?.mentionTotal ? INBOX + '?view=comments' : '/qapps/Comms/Chat'})
+                    link: comments || !rooms?.mentionTotal ? inbox({view: 'comments'}) : appPaths.path('chat')})
             })
             // missed calls not seen yet (the framework's call history), into the Calls history's Missed tab
             part('missedCalls', () => {
                 const missed = callService('org.moqui.call.CallServices.count#MissedCalls').missedCount || 0
                 cardList.push({key: 'missedCalls', title: L('Missed calls'), value: count(missed), icon: missed ? 'sym_o_phone_missed' : 'sym_o_call',
-                    link: '/qapps/Comms/Calls/History?outcome=missed'})
+                    link: appPaths.path('calls', {outcome: 'missed'})})
             })
             // voicemail not heard yet (the framework's voicemail, V2; a ring group's box counts for its members, V3), into the Voicemail tab;
             // shown only to a user with a box
@@ -148,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!vm.hasBox) return
                 const unheard = vm.unheardCount || 0
                 cardList.push({key: 'voicemail', title: L('Voicemail'), value: count(unheard), icon: 'sym_o_voicemail',
-                    link: '/qapps/Comms/Calls/History?outcome=voicemail'})
+                    link: appPaths.path('calls', {outcome: 'voicemail'})})
             })
             part('needsReply', () => {
                 for (const row of threads({view: 'inbox', needsReply: true, pageSize: 10})) {
@@ -157,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                         .find((person) => person.partyId === row.fromPartyId)?.name || '') : '')
                     needsReplyList.push({rowKey: row.rowKey, subject: row.subject || L('(no subject)'), who: sender,
                         snippet: row.snippet || '', whenText: whenText(toMillis(row.sortDate)), store: row.store,
-                        link: INBOX + '?thread=' + encodeURIComponent(row.rowKey)})
+                        link: inbox({thread: row.rowKey})})
                 }
             })
             part('followUps', () => { followUpList = Array.from(callService('ironstone.comms.CommsHomeServices.get#HomeFollowUps').followUpList || []) })
@@ -165,7 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (rooms) roomList = Array.from(rooms.roomList || []).filter((room) => (room.unreadCount || 0) > 0 || (room.mentionCount || 0) > 0).slice(0, 10)
                 .map((room) => ({chatRoomId: room.chatRoomId, name: room.displayName || room.roomName || room.chatRoomId, unreadCount: room.unreadCount || 0,
                     mentionCount: room.mentionCount || 0, snippet: room.lastMessage ? ((room.lastMessage.senderName ? room.lastMessage.senderName + ': ' : '') +
-                        (encryptedRoomIds.has(room.chatRoomId) ? L('Encrypted message') : (room.lastMessage.snippet || ''))) : '', link: '/qapps/Comms/Chat?chatRoomId=' + encodeURIComponent(room.chatRoomId)}))
+                        (encryptedRoomIds.has(room.chatRoomId) ? L('Encrypted message') : (room.lastMessage.snippet || ''))) : '', link: appPaths.path('chat', {chatRoomId: room.chatRoomId})}))
         ]]></script></actions>
     </service>
 
@@ -196,6 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <select-field field-name="workEffortId,workEffortName,purposeEnumId,estimatedCompletionDate,estimatedStartDate,priority"/>
             </entity-find>
             <script><![CDATA[
+                const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
                 const L = (text) => ec.l10n.localize(text)
                 const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
                 const todayText = fmt(Number(ec.user.nowTimestamp), 'yyyy-MM-dd')
@@ -210,7 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                     items.push({workEffortId: row.workEffortId, title: row.workEffortName || row.workEffortId, due: due,
                         kindLabel: row.purposeEnumId === 'WepPhoneCall' ? L('Call') : L('Email'), icon: row.purposeEnumId === 'WepPhoneCall' ? 'sym_o_call' : 'sym_o_mail',
                         dueText: dueDay === todayText ? L('Today') : fmt(due, 'EEE MMM d'), overdue: dueDay < todayText,
-                        link: '/qapps/Commons/Tasks/TaskDetail?workEffortId=' + encodeURIComponent(row.workEffortId)})
+                        link: appPaths.path('task', {workEffortId: row.workEffortId})})
                 }
                 items.sort((left, right) => left.due - right.due)
                 followUpList = items.slice(0, 10)
@@ -230,6 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="meetingList" type="List"/></out-parameters>
         <actions><script><![CDATA[
+            const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             // the meetings get#FullCalendarData answered, past the user's filters (mr-mantle WorkRows.js)
             const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             const L = (text) => ec.l10n.localize(text)
@@ -261,7 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const started = start <= nowMillis
                 meetingList.push({workEffortId: event.workEffortId, title: event.title || event.workEffortId,
                     whenText: event.allDay ? dayText + ' · ' + L('All day') : dayText + ' ' + fmt(start, 'h:mm a') + (event.endMillis ? ' – ' + fmt(Number(event.endMillis), 'h:mm a') : ''),
-                    joinUrl: joinUrl, isNow: started && !event.allDay, link: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.workEffortId)})
+                    joinUrl: joinUrl, isNow: started && !event.allDay, link: appPaths.path('event', {workEffortId: event.workEffortId})})
             }
         ]]></script></actions>
     </service>

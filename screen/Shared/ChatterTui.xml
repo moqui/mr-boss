@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                 filterList = Array.from(data.filterList || [])
                 filter = filterList.some((item) => item.value === kinds) ? kinds : data.filter
                 const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#Timeline').parameters({recordEntityName: recordEntity,
-                    recordId: recordId, kinds: filter}).call()
+                    recordId: recordId, kinds: filter, statusWords: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().words}).call()
                 if (!ec.message.hasError()) {
                     hasMore = out.hasMore === true
                     const reactionLabels = Object.fromEntries(Array.from(data.reactionList || []).map((item) => [item.key, item.label]))

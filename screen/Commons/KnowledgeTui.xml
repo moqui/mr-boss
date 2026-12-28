@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <conditional-response url="../Docs" condition="ec.context.get('inProjectDetail')"><parameter name="workEffortId"/>
             <parameter name="wikiPageId" from="madePageId"/></conditional-response>
-        <default-response url="//Commons/Knowledge"><parameter name="wikiPageId" from="madePageId"/></default-response>
+        <default-response url="//${ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').commonsOf(appRoot)}/Knowledge"><parameter name="wikiPageId" from="madePageId"/></default-response>
     </transition>
     <transition-include name="restoreVersion" location="component://mr-boss/template/PageVersions.xml"/>
     <transition-include name="publishVersion" location="component://mr-boss/template/PageVersions.xml"/>
@@ -108,7 +108,8 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../Docs"><parameter name="workEffortId"/></error-response>
     </transition>
 
-    <actions><script><![CDATA[
+    <actions><set field="mount" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()"/><script><![CDATA[
+        // mount: what the app that mounts the pages leaves out of them (ScreenMount.js)
         editing = null; editSectionList = []; mineText = ''; pageChange = null; newPage = null; parentOptions = []
         containerId = 'KnowledgeTui'
         // the dialogs of this screen are this screen, where it is mounted; a project's stays that project's
@@ -118,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         if (edit === 'compare') {
             pageChange = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageCompare').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiSpaceId || null, pagePath: pagePath || '', toVersionName: toVersionName || null, wikiPageReviewId: review || null}).call()?.pageChange || null
+            if (pageChange && mount.hide.pageReview) pageChange = Object.assign({}, pageChange, {canPublish: false, review: null})
             return
         }
         if (edit === 'new' || edit === 'create') {
@@ -146,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
         }
         // in a project's Docs tab: its documentation space only, and the links stay in the tab
         projectMode = !!ec.context.get('inProjectDetail')
-        knowledgeUrl = projectMode ? '../Docs' : '//Commons/Knowledge'
+        knowledgeUrl = projectMode ? '../Docs' : '//' + ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').commonsOf(appRoot) + '/Knowledge'
         docs = null; linkedList = []; projectNote = ''; canSetupDocs = false
         let projectSpaceId = null
         if (projectMode) {
@@ -196,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                 openerList = !page.wikiPageId ? [] : fileList.flatMap(({filename}) => openersFor({kind: 'wiki', wikiPageId: page.wikiPageId, attachment: filename}, filename)
                         .map((opener) => ({url: opener.url, text: opener.label + ': ' + filename})))
                 showHistory = show === 'history' && page.exists && page.wikiType === 'md'
-                reviewList = Array.from(page.reviews || []).map((asked) => ({reviewId: asked.wikiPageReviewId, note: asked.note || '', overdue: asked.overdue,
+                reviewList = (mount.hide.pageReview ? [] : Array.from(page.reviews || [])).map((asked) => ({reviewId: asked.wikiPageReviewId, note: asked.note || '', overdue: asked.overdue,
                     askedText: ec.resource.expand('${name} asked for a review of version ${version}', '', {name: asked.requestedByName, version: asked.shortVersionName}),
                     whoText: [asked.reviewerText, asked.dueText ? ec.resource.expand('due ${when}', '', {when: asked.dueText}) : ''].filter((part) => part).join(' · ')}))
                 editAt.wikiPageId = page.wikiPageId; editAt.wikiSpaceId = page.wikiSpaceId; editAt.pagePath = page.pagePath
@@ -348,7 +350,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body-nopad></container-box>
             </widgets></section>
         </widgets></section>
-        <section name="KnowledgeTuiSpacesBox" condition="(!projectMode || spaceList.length) &amp;&amp; !(page &amp;&amp; (review || showHistory))"><widgets>
+        <section name="KnowledgeTuiSpacesBox" condition="!mount.hide.pageSpaces &amp;&amp; (!projectMode || spaceList.length) &amp;&amp; !(page &amp;&amp; (review || showHistory))"><widgets>
         <container-box><box-header title="Spaces"/><box-body-nopad>
             <!-- hemp: mr-boss:outline/KnowledgePages#efotd -->
             <form-list name="KnowledgeTuiSpaces" list="spaceList" skip-form="true" paginate="false">

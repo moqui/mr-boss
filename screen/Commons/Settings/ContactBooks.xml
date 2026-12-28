@@ -119,7 +119,14 @@ along with this software (see the LICENSE.md file). If not, see
             davBookRows = syncAddresses.addressBooksUrl ? bookList.map((book) => ({contactBookName: book.contactBookName,
                 davAddress: syncAddresses.addressBooksUrl + encodeURIComponent(book.contactBookId) + '/',
                 accessText: book.isOwner && !book.isShared ? L('Read and change') : L('Read only: change its contacts here')})) : []
-            orgOptions = Array.from(userOrgList || []).map((org) => ({key: org.partyId, text: org.organizationName || org.partyId}))
+            // a household is the only organization of its request. Where the app that mounts the screen has no choice of one, it is
+            // shown as text, in the app's word for it (ScreenMount.js)
+            const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
+            const householdPartyId = ec.resource.script('component://mr-mantle/service/mantle/Access.js').household()
+            const household = householdPartyId && ec.entity.find('mantle.party.PartyDetail').condition('partyId', householdPartyId).one()
+            orgOptions = (household ? [household] : Array.from(userOrgList || [])).map((org) => ({key: org.partyId, text: org.organizationName || org.partyId}))
+            fixedOrg = mount.hide.organizationChoice ? orgOptions[0] || {} : null
+            organizationWord = mount.words.organization || L('Organization')
         ]]></script>
     </actions>
     <widgets>
@@ -132,7 +139,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="contactBookName"><default-field title="Name"><text-line size="30"/></default-field></field>
                     <field name="visibilityEnumId"><default-field title="Kind"><radio no-current-selected-key="CbvPersonal">
                         <option key="CbvPersonal" text="Personal (only I see it)"/><option key="CbvShared" text="Shared (I choose who sees it)"/></radio></default-field></field>
-                    <field name="ownerPartyId"><default-field title="Organization">
+                    <field name="ownerPartyId" from="fixedOrg?.key"><conditional-field condition="fixedOrg" title="${organizationWord}"><display text="${fixedOrg.text || ''}"/>
+                        <visible-when field="visibilityEnumId" value="CbvShared"/></conditional-field>
+                        <default-field title="Organization">
                         <drop-down allow-empty="true"><list-options list="orgOptions" key="${key}" text="${text}"/></drop-down>
                         <visible-when field="visibilityEnumId" value="CbvShared"/></default-field></field>
                     <field name="description"><default-field title="Description"><text-area rows="2" cols="40"/></default-field></field>
@@ -146,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
             <form-list name="Books" list="bookList" skip-form="true" paginate="false">
                 <field name="contactBookName"><default-field title="Name">
-                    <link url="//Commons/Contacts" link-type="anchor" text="${contactBookName}" parameter-map="{find:'Y', scope:contactBookId}"/></default-field></field>
+                    <link url="../../Contacts" link-type="anchor" text="${contactBookName}" parameter-map="{find:'Y', scope:contactBookId}"/></default-field></field>
                 <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                 <field name="partyCount" align="right"><default-field title="Contacts"><display/></default-field></field>
                 <field name="groupCount" align="right"><default-field title="Groups"><display/></default-field></field>

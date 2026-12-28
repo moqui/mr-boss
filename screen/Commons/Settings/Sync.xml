@@ -67,6 +67,10 @@ along with this software (see the LICENSE.md file). If not, see
                 {what: ec.l10n.localize('Files (SFTP)'), address: addresses.sftpUrl || ec.l10n.localize('Not served here'),
                     use: ec.l10n.localize('For scripts and file transfer apps')}]
             const L = (text) => ec.l10n.localize(text)
+            // SFTP is left out where the app that mounts the screen does (ScreenMount.js), and a phone's steps come first
+            shellShown = !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.syncShell
+            if (!shellShown) addressRows.pop()
+            guideKeys = shellShown ? ['Iphone', 'Mac', 'Android', 'Windows', 'Thunderbird', 'Linux'] : ['Iphone', 'Android', 'Mac', 'Windows', 'Thunderbird', 'Linux']
             const projected = (row) => String(row.collectionId || '').startsWith('projected-')
             syncRows = [].concat(
                 Array.from(calendarCollections?.collectionList || []).map((row) => ({name: row.name, description: row.description || '',
@@ -89,7 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- hemp: mr-boss:outline/DeviceSync#e08vb -->
                 <form-single name="NewAppPassword" transition="createAppPassword" focus-field="name">
                     <field name="name"><default-field title="Device or app"><text-line size="40"/></default-field></field>
-                    <field name="scope"><default-field title="For"><radio no-current-selected-key="dav">
+                    <field name="scope"><conditional-field condition="!shellShown"><hidden default-value="dav"/></conditional-field>
+                        <default-field title="For"><radio no-current-selected-key="dav">
                         <option key="dav" text="Calendars, contacts and files (CalDAV, CardDAV, WebDAV)"/>
                         <option key="ssh" text="Files over SFTP"/></radio></default-field></field>
                     <field name="submitButton"><default-field title="Make the password"><submit/></default-field></field>
@@ -154,28 +159,31 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- SetupGuides: the steps per platform -->
         <label type="h6" text="Set up a device" style="q-mt-md q-mb-sm"/>
         <container-row>
-            <row-col md="6" sm="12"><container-box><box-header title="iPhone and iPad"/><box-body>
+            <section-iterate name="SetupGuides" list="guideKeys" entry="guideKey"><widgets>
+                <section name="GuideIphone" condition="guideKey === 'Iphone'"><widgets><row-col md="6" sm="12"><container-box><box-header title="iPhone and iPad"/><box-body>
                 <label type="p" text="Settings, Calendar (or Contacts), Accounts, Add Account, Other: Add CalDAV Account for calendars and reminders, Add CardDAV Account for contacts. Server: ${addresses.serverHost}; User Name: ${syncUsername}; Password: an app password. The account finds your calendars, tasks (in Reminders) and contact books."/>
                 <label type="p" text="Files: in the Files app, the menu (…) then Connect to Server, with ${addresses.filesUrl}." style="m-muted"/>
-            </box-body></container-box></row-col>
-            <row-col md="6" sm="12"><container-box><box-header title="Mac"/><box-body>
+            </box-body></container-box></row-col></widgets></section>
+                <section name="GuideMac" condition="guideKey === 'Mac'"><widgets><row-col md="6" sm="12"><container-box><box-header title="Mac"/><box-body>
                 <label type="p" text="System Settings, Internet Accounts, Add Account, Add Other Account: CalDAV account and CardDAV account, type Manual, with ${syncUsername}, an app password and the server ${addresses.serverHost}. Calendar, Reminders and Contacts then show them."/>
                 <label type="p" text="Files: in the Finder, Go, Connect to Server (Command-K), with ${addresses.filesUrl}." style="m-muted"/>
-            </box-body></container-box></row-col>
-            <row-col md="6" sm="12"><container-box><box-header title="Android"/><box-body>
+            </box-body></container-box></row-col></widgets></section>
+                <section name="GuideAndroid" condition="guideKey === 'Android'"><widgets><row-col md="6" sm="12"><container-box><box-header title="Android"/><box-body>
                 <label type="p" text="Install DAVx⁵ (from Google Play or F-Droid), add an account with Login with URL and user name: the URL ${davUrl}, ${syncUsername} and an app password. Pick the calendars, task lists (with jtx Board or Tasks.org) and contact books to sync; they show in the phone's own Calendar and Contacts apps."/>
                 <label type="p" text="Files: a file manager with WebDAV (Material Files, Solid Explorer) with ${addresses.filesUrl}." style="m-muted"/>
-            </box-body></container-box></row-col>
-            <row-col md="6" sm="12"><container-box><box-header title="Windows"/><box-body>
+            </box-body></container-box></row-col></widgets></section>
+                <section name="GuideWindows" condition="guideKey === 'Windows'"><widgets><row-col md="6" sm="12"><container-box><box-header title="Windows"/><box-body>
                 <label type="p" text="Files: File Explorer, This PC, Map network drive, Connect to a Web site that you can use to store your documents and pictures, with ${addresses.filesUrl}, then your username and an app password. The server must be reached over HTTPS."/>
                 <label type="p" text="Calendars and contacts: Thunderbird (below), or Outlook with a CalDAV synchronizer add-in." style="m-muted"/>
-            </box-body></container-box></row-col>
-            <row-col md="6" sm="12"><container-box><box-header title="Thunderbird"/><box-body>
+            </box-body></container-box></row-col></widgets></section>
+                <section name="GuideThunderbird" condition="guideKey === 'Thunderbird'"><widgets><row-col md="6" sm="12"><container-box><box-header title="Thunderbird"/><box-body>
                 <label type="p" text="Calendar: New Calendar, On the Network, with ${syncUsername} and the location ${davUrl}; Find Calendars lists them all. Contacts: New Address Book, Add CardDAV Address Book, with the same location. Use an app password when it asks."/>
-            </box-body></container-box></row-col>
-            <row-col md="6" sm="12"><container-box><box-header title="Linux and scripts"/><box-body>
-                <label type="p" text="GNOME Online Accounts and KDE accounts take the CalDAV and CardDAV address ${davUrl}. A file manager opens davs:// with the WebDAV address; rclone and other tools take it as a WebDAV remote. SFTP, when it is served: ${addresses.sftpUrl || 'not served here'}, logged in with the app password."/>
-            </box-body></container-box></row-col>
+            </box-body></container-box></row-col></widgets></section>
+                <section name="GuideLinux" condition="guideKey === 'Linux'"><widgets><row-col md="6" sm="12"><container-box><box-header title="Linux and scripts"/><box-body>
+                <label type="p" condition="!shellShown" text="GNOME Online Accounts and KDE accounts take the CalDAV and CardDAV address ${davUrl}. A file manager opens davs:// with the WebDAV address."/>
+                <label type="p" condition="shellShown" text="GNOME Online Accounts and KDE accounts take the CalDAV and CardDAV address ${davUrl}. A file manager opens davs:// with the WebDAV address; rclone and other tools take it as a WebDAV remote. SFTP, when it is served: ${addresses.sftpUrl || 'not served here'}, logged in with the app password."/>
+            </box-body></container-box></row-col></widgets></section>
+            </widgets></section-iterate>
         </container-row>
     </widgets>
 </screen>

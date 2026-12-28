@@ -20,6 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <always-actions>
         <set field="appRoot" value="Accounting"/>
+        <!-- an app's own screens leave nothing out: a request parameter of the name is no policy (ScreenMount.js) -->
+        <set field="mountPolicy" from="null"/>
         <service-call name="mantle.party.PartyServices.setup#UserOrganizationInfo" out-map="context"/>
         <!-- a refusal (no finance read, an organization outside the scope) ends the render with its reason: past it a
             subscreen would run without the shared context, and one that reads its record with ignore-error would clear the

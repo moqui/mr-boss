@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                 text: fileText, versionNote: versionNote, expectedDigest: expectedDigest || null, crlf: String(crlf) === 'true',
                 anyway: String(anyway || '').includes('Y')})
         ]]></script></actions>
-        <default-response url="//Commons/Files"><parameter name="drive"/><parameter name="path"/><parameter name="file"/></default-response>
+        <default-response url="../Files"><parameter name="drive"/><parameter name="path"/><parameter name="file"/></default-response>
     </transition>
 
     <actions><script><![CDATA[
@@ -73,7 +73,9 @@ along with this software (see the LICENSE.md file). If not, see
         }
         const rail = ec.service.sync().name('ironstone.commons.DriveServices.get#FilesData').call()
         driveId = drive || rail.personalDriveId || null
-        driveList = Array.from(rail.driveList || []).map((item) => ({driveId: item.driveId, shownName: item.driveName || item.driveId,
+        // the records drive is left out where the app that mounts Files does (ScreenMount.js)
+        const {fileRecords} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide
+        driveList = Array.from(rail.driveList || []).filter((item) => !(fileRecords && item.isRecords)).map((item) => ({driveId: item.driveId, shownName: item.driveName || item.driveId,
             kindText: item.isRecords ? L('Records') : item.isMirror ? L('Mirror') : item.driveKindEnumId === 'RdkPersonal' ? L('Personal') : L('Shared'),
             openText: item.driveId === driveId ? L('Open') : ''}))
         fileList = []
@@ -101,9 +103,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" style="text-caption m-muted" text="${factText}" condition="factText"/>
                 <container style="row q-gutter-sm">
                     <!-- a link to the same screen takes its parameters along, but for those it empties -->
-                    <link url="//Commons/Files" link-type="anchor" text="Back to the folder" parameter-map="{drive:driveId, path:folderPath, file:'', sheet:''}"/>
-                    <link url="//Commons/Files/download" link-type="anchor" text="Download" parameter-map="{driveId:driveId, path:shown.path}"/>
-                    <link url="//Commons/Files" link-type="anchor" text="Try again" condition="shown.again"
+                    <link url="../Files" link-type="anchor" text="Back to the folder" parameter-map="{drive:driveId, path:folderPath, file:'', sheet:''}"/>
+                    <link url="../Files/download" link-type="anchor" text="Download" parameter-map="{driveId:driveId, path:shown.path}"/>
+                    <link url="../Files" link-type="anchor" text="Try again" condition="shown.again"
                             parameter-map="{drive:driveId, path:folderPath, file:shown.path, sheet:sheet}"/>
                     <section-iterate name="FilesTuiOpeners" list="openerList" entry="opener"><widgets>
                         <link url="${opener.url}" url-type="plain" text="${opener.label}" link-type="anchor"/>
@@ -113,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="${shown.note}" condition="shown.note"/>
             <container style="row q-gutter-sm">
                 <section-iterate name="FilesTuiSheets" list="shown.sheetNames?.filter(name =&gt; name !== shown.sheetName) || []" entry="sheetName"><widgets>
-                    <link url="//Commons/Files" link-type="anchor" text="${sheetName}"
+                    <link url="../Files" link-type="anchor" text="${sheetName}"
                             parameter-map="{drive:driveId, path:folderPath, file:shown.path, sheet:sheetName}"/>
                 </widgets></section-iterate>
             </container>
@@ -128,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
             <label type="p" style="text-caption m-muted" text="${shown.moreNote}" condition="shown.moreNote"/>
             <label type="p" style="text-caption m-muted" text="${shown.editNote}" condition="shown.editNote"/>
-            <section name="FilesTuiEditor" condition="editValues"><widgets>
+            <section name="FilesTuiEditor" condition="shown.edit"><widgets>
                 <label type="p" style="text-caption m-muted" condition="shown.edit.notes" text="${shown.edit.notes}"/>
                 <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
                 <form-single name="FilesTuiEdit" transition="saveFile" map="editValues">
@@ -148,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- hemp: mr-boss:outline/FileBrowser#e7es5 -->
             <form-list name="FilesTuiDrives" list="driveList" skip-form="true" paginate="false">
                 <field name="shownName"><default-field title="Drive">
-                    <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
+                    <link url="../Files" link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>
                 <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                 <field name="openText"><default-field title=""><display style="text-caption"/></default-field></field>
             </form-list>
@@ -157,21 +159,21 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="FilesTuiFolder" condition="driveId"><widgets>
             <container style="row items-center q-gutter-xs q-mt-md">
                 <section-iterate name="FilesTuiCrumbs" list="breadcrumbList" entry="crumb"><widgets>
-                    <link url="//Commons/Files" link-type="anchor" text="${crumb.name}" parameter-map="{drive:driveId, path:crumb.crumbPath}"/>
+                    <link url="../Files" link-type="anchor" text="${crumb.name}" parameter-map="{drive:driveId, path:crumb.crumbPath}"/>
                 </widgets></section-iterate>
             </container>
             <container-box><box-header title="${folderTitle || ec.l10n.localize('Folder')}"/><box-body-nopad>
                 <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
                 <form-list name="FilesTuiItems" list="fileList" skip-form="true" paginate="false" row-open-field="shownName">
                     <field name="shownName"><conditional-field condition="isDirectory" title="Name">
-                        <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:itemDriveId, path:itemPath}"/>
+                        <link url="../Files" link-type="anchor" text="${shownName}" parameter-map="{drive:itemDriveId, path:itemPath}"/>
                     </conditional-field><default-field title="Name">
-                        <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:itemDriveId, path:folderPath, file:itemPath}"/></default-field></field>
+                        <link url="../Files" link-type="anchor" text="${shownName}" parameter-map="{drive:itemDriveId, path:folderPath, file:itemPath}"/></default-field></field>
                     <field name="sizeText"><default-field title="Size"><display/></default-field></field>
                     <field name="modifiedText"><default-field title="Modified"><display/></default-field></field>
                     <field name="byName"><default-field title="By"><display/></default-field></field>
                     <field name="download"><conditional-field condition="!isDirectory" title="">
-                        <link url="//Commons/Files/download" link-type="anchor" text="Download" parameter-map="{driveId:itemDriveId, path:itemPath}"/>
+                        <link url="../Files/download" link-type="anchor" text="Download" parameter-map="{driveId:itemDriveId, path:itemPath}"/>
                     </conditional-field><default-field title=""><display text=""/></default-field></field>
                 </form-list>
             </box-body-nopad></container-box>

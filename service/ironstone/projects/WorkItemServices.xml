@@ -841,8 +841,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (conflicts.length) {
                     conflictList = conflicts
                     customValues = own.values
-                    message = ec.resource.expand('Not saved, as this changed meanwhile: ${changes}', '',
-                        {changes: conflicts.map((row) => row.label + ' (' + row.text + ')').join(', ')})
+                    message = edit.notSavedText(conflicts)
                     return
                 }
                 if (!edit.complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeComments})) return

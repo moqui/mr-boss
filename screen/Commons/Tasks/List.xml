@@ -154,7 +154,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="moveTaskStatus" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.TaskServices.set#TaskStatus').parameters({workEffortId: workEffortId, toStatusId: toStatusId}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: out.message}]})
+            // in the word that the app that mounts the list has for the status
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.resource.expand('${workEffortName}: ${statusLabel}', '',
+                {workEffortName: out.workEffortName, statusLabel: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word(toStatusId, out.statusLabel)})}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -192,6 +194,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
+        <!-- what the app that mounts the list leaves out of it, and its words for the statuses (ScreenMount.js) -->
+        <set field="mount" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()"/>
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const lists = [['all', 'All open', 'sym_o_checklist'], ['today', 'Today', 'sym_o_today'], ['week', 'Next 7 days', 'sym_o_date_range'],
@@ -214,7 +218,12 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.TaskServices.find#TaskRows').parameters({list: list, text: text || null, statusId: statusId || null,
                 purposeEnumId: purposeEnumId || null, dueFrom: dueFrom, dueThru: dueThru, rootWorkEffortId: rootWorkEffortId || null, recordId: recordId || null,
                 orderByField: orderByField || null, pageIndex: Number(pageIndex || 0) || 0, pageSize: 25, pageNoLimit: param('pageNoLimit') === 'true'}).call() || {}
-            taskRows = Array.from(out.rowList || [])
+            taskRows = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').named(Array.from(out.rowList || []), 'statusId', 'statusLabel')
+            // With words of the mounting app, the statuses of one word are one: an option of the find that has them all, and a column of the board
+            const statusesOf = {}
+            for (const [key, word] of Object.entries(mount.words)) if (key.startsWith('We')) (statusesOf[word] ??= []).push(key)
+            findStatusOptions = Object.entries(statusesOf).map(([word, keys]) => ({key: keys.join(','), text: word}))
+            if (findStatusOptions.length) taskRows = taskRows.map((row) => ({...row, statusId: statusesOf[row.statusLabel]?.[0] || row.statusId}))
             taskRowsCount = out.rowCount || 0
             taskRowsPageIndex = out.pageIndex || 0
             taskRowsPageSize = out.pageSize || 25
@@ -232,7 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
             const keepMap = Object.assign({list: list}, find, taskRowsPageIndex ? {pageIndex: String(taskRowsPageIndex)} : {})
             keepJson = JSON.stringify(keepMap)
             // The same return context is used by table links, board cards and calendar entries.
-            for (const row of taskRows) row.url += '&taskListFind=' + encodeURIComponent(keepJson)
+            for (const row of taskRows) if (row.url) row.url += '&taskListFind=' + encodeURIComponent(keepJson)
             listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list,
                 params: Object.assign({}, find, {list: key})}))
             listLabel = L(lists.find((entry) => entry[0] === list)[1])
@@ -285,8 +294,9 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="TaskFind" transition=".">
             <field name="list"><default-field><hidden/></default-field></field>
             <field name="text"><default-field title="Search"><text-line size="16"/></default-field></field>
-            <field name="statusId"><default-field title="Status">
-                <drop-down allow-empty="true"><entity-options key="${statusId}" text="${description}">
+            <field name="statusId"><conditional-field condition="findStatusOptions.length" title="Status">
+                <drop-down allow-empty="true"><list-options list="findStatusOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                <default-field title="Status"><drop-down allow-empty="true"><entity-options key="${statusId}" text="${description}">
                     <entity-find entity-name="moqui.basic.StatusItem" cache="true">
                         <econdition field-name="statusTypeId" value="WorkEffort"/><order-by field-name="sequenceNum"/></entity-find>
                 </entity-options></drop-down></default-field></field>
@@ -297,10 +307,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <order-by field-name="description"/></entity-find>
                 </entity-options></drop-down></default-field></field>
             <field name="due"><default-field title="Due"><date-period allow-empty="true"/></default-field></field>
-            <field name="rootWorkEffortId"><default-field title="Project">
-                <drop-down allow-empty="true"><list-options list="findProjectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
-            <field name="recordId"><default-field title="Linked record id" tooltip="The id of a request, contact, order or other record the task is on">
-                <text-line size="12"/></default-field></field>
+            <field name="rootWorkEffortId"><conditional-field condition="!mount.hide.taskProjects" title="Project">
+                <drop-down allow-empty="true"><list-options list="findProjectOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                <default-field><ignored/></default-field></field>
+            <field name="recordId"><conditional-field condition="!mount.hide.taskRequests" title="Linked record id" tooltip="The id of a request, contact, order or other record the task is on">
+                <text-line size="12"/></conditional-field><default-field><ignored/></default-field></field>
             <field name="findButton"><default-field title="Find"><submit icon="sym_o_search"/></default-field></field>
             <field-layout><field-row-big><field-ref name="text"/><field-ref name="statusId"/><field-ref name="purposeEnumId"/><field-ref name="due"/>
                 <field-ref name="rootWorkEffortId"/><field-ref name="recordId"/><field-ref name="findButton"/></field-row-big></field-layout>
@@ -362,7 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <option key="9" text="9 (lowest)"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Set priority"><submit/></default-field></field>
                         </form-single></action>
-                    <action><dialog button-text="Move to project" button-icon="sym_o_drive_file_move" title="Move the selected tasks to a project"/>
+                    <action condition="!mount.hide.taskProjects"><dialog button-text="Move to project" button-icon="sym_o_drive_file_move" title="Move the selected tasks to a project"/>
                         <!-- hemp: mr-boss:outline/OwnTasks#ebehh -->
                         <form-single name="BulkMoveToProject" transition="bulkAction">
                             <field name="bulk" from="'moveToProject'"><default-field><hidden/></default-field></field>
@@ -429,9 +440,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </conditional-field>
                     <default-field><label text="${priorityText}" type="span"/></default-field>
                 </field>
-                <field name="projectName"><default-field title="Project"><display/></default-field></field>
+                <field name="projectName" hide="!!mount.hide.taskProjects"><default-field title="Project"><display/></default-field></field>
                 <field name="assigneeText"><default-field title="Assignees"><display/></default-field></field>
-                <field name="hoursText" align="right"><default-field title="Est / rem (h)">
+                <field name="hoursText" align="right" hide="!!mount.hide.taskTime"><default-field title="Est / rem (h)">
                     <label text="${estimatedText || remainingText ? (estimatedText || '0') + ' / ' + (remainingText || '0') : ''}" type="span" style="text-no-wrap"/>
                 </default-field></field>
                 <field name="rowActions" align="right"><default-field title="">
@@ -452,7 +463,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <!-- the views: a card is the row's name (with its record), priority, due and assignees as the list writes them -->
                 <view-board group-field="statusId" card-title-field="workEffortName" card-fields="estimatedCompletionDate,assigneeText" badge-field="priority"
-                        column-order="${boardColumnOrder}" key-fields="workEffortId" transition="moveTaskStatus" parameter-name="toStatusId" status-flow-id="_NA_"/>
+                        column-order="${boardColumnOrder}" column-labels="${mount.words}" key-fields="workEffortId" transition="moveTaskStatus" parameter-name="toStatusId" status-flow-id="_NA_"/>
                 <view-calendar start-field="estimatedCompletionDate" all-day-field="dueAllDay" color-field="statusId" key-fields="workEffortId"
                         transition="moveTaskDue" create-transition="calendarAdd" range-find="true"/>
             </form-list>

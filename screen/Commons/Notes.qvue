@@ -494,7 +494,7 @@ module.exports = {
         },
         // ===== its files =====
         fileUrl(filename, inline) {
-            return this.url('attachment') + '?' + moqui.objToSearch({ wikiPageId: this.note ? this.note.wikiPageId : '', filename, inline: inline ? 'true' : 'false' });
+            return moqui.withPageParameters(this.url('attachment') + '?' + moqui.objToSearch({ wikiPageId: this.note ? this.note.wikiPageId : '', filename, inline: inline ? 'true' : 'false' }));
         },
         // the address a picture of the note's files is shown by in the editor
         imageSource(src) {
@@ -556,7 +556,7 @@ module.exports = {
                 .then(() => { this.note.records = this.note.records.filter((item) => item !== record); }, () => {});
         },
         copyLink() {
-            const link = window.location.origin + this.linkPath + '?' + moqui.objToSearch({ wikiPageId: this.note.wikiPageId });
+            const link = window.location.origin + moqui.withPageParameters(this.linkPath + '?' + moqui.objToSearch({ wikiPageId: this.note.wikiPageId }));
             const done = () => moqui.notifyMessages([{ type: 'success', message: this.t('Link copied') }]);
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => moqui.notifyMessages([{ type: 'info', message: link }]));
             else moqui.notifyMessages([{ type: 'info', message: link }]);

@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <q-space></q-space>
             <span v-if="state === 'ready' && record" class="text-caption m-muted q-mr-xs ellipsis gt-xs">{{record.typeLabel}} {{record.id}}</span>
             <!-- the record's chat room (Comms Chat makes it on first use, design §13 and §15) -->
-            <q-btn v-if="state === 'ready' && record && !forClient" flat dense no-caps size="sm" color="primary" icon="sym_o_forum" :label="narrow ? undefined : t('Discuss')"
+            <q-btn v-if="state === 'ready' && record && !forClient && chatUrl" flat dense no-caps size="sm" color="primary" icon="sym_o_forum" :label="narrow ? undefined : t('Discuss')"
                     :aria-label="t('Discuss in the record chat room')" @click="discuss"><q-tooltip>{{t('Discuss in the record chat room')}}</q-tooltip></q-btn>
             <q-btn v-if="openWindow" flat dense round size="sm" icon="sym_o_open_in_new" class="m-record-panel-float" :aria-label="$root.labels.openInWindow"
                     @click="openWindow"><q-tooltip>{{$root.labels.openInWindow}}</q-tooltip></q-btn>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <m-rich-text v-else v-model="formProps.fields.body" name="body" light rows="2" class="q-mt-xs" :label="t('Message')" :placeholder="t('Write a message to the team…')"></m-rich-text>
                             <div class="row items-center q-gutter-sm q-mt-xs">
                                 <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_send" :label="t('Send')"></q-btn>
-                                <q-btn v-if="!forClient" dense flat no-caps color="primary" icon="sym_o_mail" :label="t('Email…')" @click="openEmail">
+                                <q-btn v-if="!forClient && composePage" dense flat no-caps color="primary" icon="sym_o_mail" :label="t('Email…')" @click="openEmail">
                                     <q-tooltip>{{emailTooltip}}</q-tooltip></q-btn>
                                 <q-space></q-space>
                                 <q-btn v-if="phone" flat round dense size="sm" icon="sym_o_close" :aria-label="t('Close')" @click="composeOpen = false"></q-btn>
@@ -294,7 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <q-item v-if="canLinkEntry && entry.communicationEventId" clickable @click="copyLink(entry)">
                                             <q-item-section avatar><q-icon name="sym_o_link" size="xs"></q-icon></q-item-section>
                                             <q-item-section>{{t('Copy link')}}</q-item-section></q-item>
-                                        <q-item v-if="entry.emailReply" clickable @click="replyByEmail(entry)">
+                                        <q-item v-if="entry.emailReply && composePage" clickable @click="replyByEmail(entry)">
                                             <q-item-section avatar><q-icon name="sym_o_reply" size="xs"></q-icon></q-item-section>
                                             <q-item-section>{{t('Reply by email')}}</q-item-section></q-item>
                                         <q-item v-if="entry.threadUrl" clickable @click="go(entry.threadUrl)">
@@ -462,7 +462,7 @@ module.exports = {
     data() {
         chatterCount += 1;
         return {
-            uid: chatterCount, state: 'loading', record: null, me: {}, forClient: false, canMessage: false, canPrivateNote: false, canSchedule: false, mayUpdate: false,
+            uid: chatterCount, state: 'loading', record: null, me: {}, chatUrl: null, composePage: null, forClient: false, canMessage: false, canPrivateNote: false, canSchedule: false, mayUpdate: false,
             followers: [], isFollowing: false, myKinds: [], planned: [], files: [], fileCount: 0, parties: [], dataFailed: [],
             entries: [], hasMore: false, nextBeforeDate: null, nextSeenKeys: [], timelineFailed: [], loadingTimeline: false, filters: [], filter: 'all', filterPreferenceKey: null, search: '',
             reactionList: [], canLinkEntry: false, canAttach: false, attaching: false, entryKey: null, entryMessage: null,
@@ -609,6 +609,8 @@ module.exports = {
             this.record = json.record || {};
             this.me = json.me || {};
             this.forClient = !!json.forClient;
+            this.chatUrl = json.chatUrl || null;
+            this.composePage = json.composePage || null;
             this.canMessage = !!json.canMessage;
             this.canPrivateNote = !!json.canPrivateNote;
             this.canSchedule = !!json.canSchedule && !this.forClient;
@@ -759,7 +761,7 @@ module.exports = {
             this.markDone.open = true;
         },
         hasActions(entry) {
-            return !!(entry.canReply || (this.canLinkEntry && entry.communicationEventId) || entry.emailReply || entry.threadUrl || entry.url || entry.kind === 'file' || entry.canEdit || entry.canDelete ||
+            return !!(entry.canReply || (this.canLinkEntry && entry.communicationEventId) || (entry.emailReply && this.composePage) || entry.threadUrl || entry.url || entry.kind === 'file' || entry.canEdit || entry.canDelete ||
                 (entry.canUnlink && entry.communicationEventId));
         },
         // the text of an entry to answer: without what it quoted itself, and its mentions as names, so nobody is told again
@@ -799,18 +801,18 @@ module.exports = {
             this.post('unlink', { communicationEventId: entry.communicationEventId }).then((json) => { if (json.unlinked) this.loadTimeline(false); }, () => {});
         },
         go(url) { if (url) this.$root.setUrl(url); },
-        discuss() { this.go('/qapps/Comms/Chat?' + moqui.objToSearch({ recordEntity: this.recordEntity, recordId: this.recordId })); },
+        discuss() { this.go(this.chatUrl); },
         // Comms Compose with the record chip: mantle.party.CommunicationServices.send#EmailDraft files the sent email on this record
         composeQuery(extra) {
             const to = this.emailParties.map((party) => party.email);
             return Object.assign({ recordEntity: this.recordEntity, recordId: this.recordId, to: to.join(','), subject: this.record ? this.record.subject : '' }, extra || {});
         },
-        composeUrl(extra) { return this.$root.linkBasePath + '/Comms/Inbox/Compose?' + moqui.objToSearch(this.composeQuery(extra)); },
         // in a dialog over the record (the composer as embedded), so the user stays here; the page when there is no Comms
         openComposer(extra, title) {
             const query = Object.assign({ mode: 'embedded' }, this.composeQuery(extra));
+            const [page, kept] = this.composePage.replace(/^\/qapps/, '').split('?');
             this.emailDialog = { open: true, key: this.emailDialog.key + 1, title: title || this.t('Email'),
-                url: this.$root.basePath + '/Comms/Inbox/Compose.qvue?' + moqui.objToSearch(query) };
+                url: this.$root.basePath + page + '.qvue?' + (kept ? kept + '&' : '') + moqui.objToSearch(query) };
         },
         openEmail() { this.openComposer(null, this.t('Email')); },
         replyByEmail(entry) { this.openComposer({ replyToCommEventId: entry.communicationEventId, to: '', subject: '' }, this.t('Reply by email')); },
@@ -823,7 +825,7 @@ module.exports = {
             setTimeout(reload, (hold + 10) * 1000);
         },
         fileUrl(file, inline) {
-            return this.url('downloadFile') + '?' + moqui.objToSearch(this.params({ contentKey: file.contentKey, inline: inline ? 'true' : 'false' }));
+            return moqui.withPageParameters(this.url('downloadFile') + '?' + moqui.objToSearch(this.params({ contentKey: file.contentKey, inline: inline ? 'true' : 'false' })));
         },
         // an image shows here, a PDF opens in a tab, anything else downloads
         openFile(file) {
@@ -835,7 +837,7 @@ module.exports = {
         openAttachment(item) {
             const params = this.params({ communicationEventContentId: item.id });
             const lower = String(item.name || '').toLowerCase();
-            const href = (inline) => this.url('attachment') + '?' + moqui.objToSearch(Object.assign({ inline: inline ? 'true' : 'false' }, params));
+            const href = (inline) => moqui.withPageParameters(this.url('attachment') + '?' + moqui.objToSearch(Object.assign({ inline: inline ? 'true' : 'false' }, params)));
             if (/\.(png|jpe?g|gif|webp)$/.test(lower)) this.preview = { open: true, src: href(true), name: item.name, download: href(false) };
             else if (/\.pdf$/.test(lower)) window.open(href(true), '_blank', 'noopener');
             else this.download(href(false));

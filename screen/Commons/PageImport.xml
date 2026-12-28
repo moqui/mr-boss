@@ -13,7 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- "Make a page" of the menus of files, and "From a file" of Knowledge's New page and of Notes (style-guide §3.11 Dialog): a
-    document made a page of a wiki space, the user's own notes unless they choose another, with who reads it beside each choice.
+    document made a page of a wiki space, the user's own notes unless they choose another, with who reads it beside each choice. Where the
+    app that mounts Commons leaves out the choice of a space (ScreenMount.js, pageSpaces), the only other is that of the page it was opened from.
     With fileSource the document is one the user has here (resolved as the user by DocumentSources.js fileFor), else the form asks for
     one of the user's device. Opened in the shell's dialog, or as a page, as in the terminal. Opening it changes nothing:
     org.moqui.resource.WikiServices.import#WikiPage makes the page when the form is sent, and checks the file and the place again. -->
@@ -42,9 +43,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (left.length) ec.message.addMessage(told('Not as in the file: ${list}', {list: left.join('. ')}), 'warning')
             isNote = made.wikiSpaceId === 'NOTES_' + ec.user.userId
         ]]></script></actions>
-        <conditional-response url="//Commons/Notes" condition="isNote"><parameter name="wikiPageId" from="made.wikiPageId"/>
+        <conditional-response url="../Notes" condition="isNote"><parameter name="wikiPageId" from="made.wikiPageId"/>
             <parameter name="wikiSpaceId" from="''"/><parameter name="parentPath" from="''"/><parameter name="fileSource" from="''"/></conditional-response>
-        <default-response url="//Commons/Knowledge"><parameter name="wikiPageId" from="made.wikiPageId"/>
+        <default-response url="../Knowledge"><parameter name="wikiPageId" from="made.wikiPageId"/>
             <parameter name="wikiSpaceId" from="''"/><parameter name="parentPath" from="''"/><parameter name="fileSource" from="''"/></default-response>
         <error-response url="."><parameter name="fileSource"/><parameter name="wikiSpaceId"/><parameter name="parentPath"/></error-response>
     </transition>
@@ -74,10 +75,12 @@ along with this software (see the LICENSE.md file). If not, see
             fileText = fileMessage ? '' : `${fileName} · ${bytesText(file.size)}`
         }
         if (fileMessage) return
+        const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
         // where the user may add pages, their own notes first, each with who reads it: whoever is an administrator reads all
         const notesId = 'NOTES_' + ec.user.userId
         spaceList = [{value: notesId, label: L('My notes (you and administrators only)')}]
-        const spaces = Array.from(ec.service.sync().name('ironstone.commons.KnowledgeServices.get#KnowledgeSetup').call()?.spaceList || []).filter((space) => space.canUpdate)
+        const spaces = Array.from(ec.service.sync().name('ironstone.commons.KnowledgeServices.get#KnowledgeSetup').call()?.spaceList || [])
+                .filter((space) => space.canUpdate && (!mount.hide.pageSpaces || space.wikiSpaceId === wikiSpaceId))
         const roomSpaceIds = !spaces.length ? [] : Array.from(ec.entity.find('moqui.chat.ChatRoom').condition('wikiSpaceId', 'in', spaces.map((space) => space.wikiSpaceId))
                 .selectField('wikiSpaceId').disableAuthz().list()).map((room) => room.wikiSpaceId)
         for (const space of spaces) spaceList.push({value: space.wikiSpaceId, label: ec.resource.expand(roomSpaceIds.includes(space.wikiSpaceId)

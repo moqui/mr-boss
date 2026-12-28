@@ -4,7 +4,7 @@
 const {find, one, text, blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
 const creating = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCreate.js")
-const {visibleOf} = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemPage.js")
+const {visibleOf, pageUrl} = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemPage.js")
 const {DONE: ENDED, employed} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 const {settled, CUSTOM} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
 const labels = ec.resource.script("component://mr-mantle/service/mantle/work/WorkLabels.js")
@@ -363,10 +363,7 @@ function copy(p) {
     }
     return {
         workEffortId,
-        url:
-            (project ? "/qapps/Projects/WorkItems/WorkItemDetail" : "/qapps/Commons/Tasks/TaskDetail") +
-            "?workEffortId=" +
-            encodeURIComponent(workEffortId),
+        url: pageUrl(project ? "projects" : "commons", workEffortId),
         copies: alreadyMade
             ? {...Object.fromEntries(allIds.map(id => [id, ""])), [item.workEffortId]: workEffortId}
             : Object.fromEntries(made),

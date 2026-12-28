@@ -35,12 +35,14 @@ along with this software (see the LICENSE.md file). If not, see
     <subscreens>
         <subscreens-item name="ReportProblem" location="component://mr-boss/screen/Commons/ReportProblem.xml" menu-include="false"/>
     </subscreens>
+    <!-- both are the business's: left out where the app that mounts the message says so (messageWork; ScreenMount.js) -->
+    <actions-extend when="after"><set field="mount" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()"/></actions-extend>
     <widgets-extend name="LinkRecordDialog" where="after">
         <link url="createCase" text="Create a case" icon="sym_o_support_agent" parameter-map="{emailMessageId:detail.emailMessageId}"
-                condition="detail?.kind === 'email' &amp;&amp; detail?.emailMessageId &amp;&amp; ec.user.hasPermission('SUPPORT_CASE_EDIT')"
+                condition="!mount.hide.messageWork &amp;&amp; detail?.kind === 'email' &amp;&amp; detail?.emailMessageId &amp;&amp; ec.user.hasPermission('SUPPORT_CASE_EDIT')"
                 confirmation="Make a case of this message for the customer who sent it?"/>
         <dynamic-dialog id="ReportProblemDialog" button-text="Report a problem" transition="ReportProblem" width="640"
                 parameter-map="{emailMessageId:detail.emailMessageId}"
-                condition="detail?.kind === 'email' &amp;&amp; detail?.emailMessageId &amp;&amp; ec.user.hasPermission('MAINTENANCE_REQUEST')"/>
+                condition="!mount.hide.messageWork &amp;&amp; detail?.kind === 'email' &amp;&amp; detail?.emailMessageId &amp;&amp; ec.user.hasPermission('MAINTENANCE_REQUEST')"/>
     </widgets-extend>
 </screen-extend>
