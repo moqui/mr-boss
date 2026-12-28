@@ -46,6 +46,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="searchIndexName" value="mantle"/>
         <set field="searchLinkSets" value="boss"/>
 
+        <!-- CalcGrid below: people's own files under the profile files, no documents. Set here on every request, so that no
+            request parameter names another -->
+        <set field="reportPolicy" from="{calcProfile:'files', calcDocuments:false}"/>
+
         <service-call name="mantle.party.PartyServices.setup#UserOrganizationInfo" out-map="context"/>
     </always-actions>
 
@@ -56,6 +60,10 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="RecordFiles" location="component://mr-boss/screen/Shared/RecordFiles.xml" menu-include="false"/>
         <!-- the local-map dialog of View map (design-crosscut §3.32), the framework's LocalMap by the thin-wrapper rule -->
         <subscreens-item name="LocalMap" location="component://mr-boss/screen/Shared/LocalMap.xml" menu-include="false"/>
+        <!-- the framework's CalcGrid (mr-moqui docs/tools/Database.md, CalcGrid and access profiles) for a spreadsheet of the
+            user's files, opened from the menus of files (the file-opener below) and so not in the menu: under the profile
+            files alone (reportPolicy above, BOSS_USERS_CALC_FILES), which offers no data, and saved to Files -->
+        <subscreens-item name="CalcGrid" location="component://tools/screen/Dashboards/CalcGrid.xml" menu-include="false"/>
     </subscreens>
 
     <!-- What Commons offers the suite shell (design-drawers-commons.md §1.2, §1.5, §1.7; impl R3): the + menu kinds (each
@@ -86,6 +94,10 @@ along with this software (see the LICENSE.md file). If not, see
             self-service employee) and is offered only to someone with a current employment of their own (Mantle's get#ClaimOffer) -->
         <quick-create kind="peopleNewClaim" label="New claim" icon="sym_o_receipt_long" screen="People/Expenses/ExpenseClaims" sequence="98"
                 condition-service="mantle.humanres.ExpenseServices.get#ClaimOffer"><parameter name="newClaim" value="Y"/></quick-create>
+
+        <!-- the screens that open a file of the user's (mr-moqui docs/ui/Qvt-Client.md, Openers of a file) -->
+        <file-opener name="calcgrid" label="Open in CalcGrid" icon="sym_o_grid_on" screen="Commons/CalcGrid" extensions="xlsx,xlsm,xlsb,ods,csv,tsv"
+                condition-service="org.moqui.calc.CalcServices.offer#FileOpener" sequence="10"/>
 
         <palette-type doc-type="MantleParty"/>
         <palette-type doc-type="MantleTask"/>

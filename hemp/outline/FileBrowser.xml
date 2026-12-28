@@ -47,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                 kind</shows>
             <response>the application opens with the file chosen; nothing is saved there until the user says so</response>
             <link type="designs" ref="framework:story/FilesAndPages#akf7q" pin="c6b128e7"/>
+            <link type="target" ref="tools:outline/CalcDocuments"/>
         </element>
     </section>
     <section id="ssv0s" title="Keep">

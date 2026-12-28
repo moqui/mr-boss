@@ -12,7 +12,7 @@ already there you choose **Replace** (the old file stays as a [version](#version
 folder, a text file or a markdown note. Each item's menu has **Open** (**Preview** for a file), **Download** (a folder
 as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file (**Edit as text** for a CSV, TSV or SVG), **Rename**, **Move**,
 **Copy**, **Add to favorites**, **Tags** and **Move to the trash**. A file that one of your apps can open or import has that
-too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do. The details pane shows a preview with the
+too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do ([Spreadsheets](#spreadsheets)). The details pane shows a preview with the
 details, the **Sharing**, the **Versions** and the **Activity**.
 
 When someone else saved the file while you had it open in **Edit**, **Save** does not write over theirs: the editor says
@@ -25,6 +25,16 @@ open in **Edit**, as saving it would lose characters: download it.
 calendar, contact and EDI files. The line ends stay as the file has them. Where it has both kinds, a line you do not change keeps its own, in a file of up to 50,000 lines. Markdown has a preview, plain text a simple editor, and
 the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Outlook file of the older kind (DOC, PPT,
 XLS, MSG) has no preview: the page says which newer kind to save it as.
+
+### Spreadsheets
+
+**Open in CalcGrid**, on an XLSX, XLSM, XLSB, ODS, CSV or TSV file, also one attached to a message or a page, opens it
+as a sheet to read, calculate and edit, up to 32 MB. The page says what of the file is not in the sheet. Your changes are not in the
+file until you press **Save to Files**: **A copy** goes beside the file as an XLSX, or to My files when you may not write
+there, and **A new version of** the file is offered for an XLSX read whole that you may change. It is kept as a
+[version](#versions), but print settings, data validation and protection may be lost. When the file changed since you
+opened it, nothing is saved until you choose a copy or **Save anyway**. A sheet opened here holds no data of the
+business; for that, open the file in Insights.
 
 ### Drives
 
