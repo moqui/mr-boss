@@ -18,11 +18,15 @@ function keep(slot, recordId, value) {
     ec.web.sessionAttributes[slot] = JSON.stringify({ ...waiting(slot), [recordId]: { ...value, until: Date.now() + WAIT_MILLIS } })
 }
 
-// The values to show, which are then gone. A HEAD shows nothing, so it takes nothing.
-function take(slot) {
+// The values to show, which are then gone: all of them, or for a page of one record its own alone, so that another record's
+// waits for its page. A HEAD shows nothing, so it takes nothing.
+function take(slot, recordId = null) {
     if (!ec.web || String(ec.web.request?.method).toUpperCase() === "HEAD") return []
-    const values = Object.values(waiting(slot))
-    ec.web.sessionAttributes.remove(slot)
-    return values
+    const all = waiting(slot)
+    const [taken, left] = [true, false].map(isTaken =>
+        Object.entries(all).filter(([id]) => (recordId === null || id === String(recordId)) === isTaken))
+    if (left.length) ec.web.sessionAttributes[slot] = JSON.stringify(Object.fromEntries(left))
+    else ec.web.sessionAttributes.remove(slot)
+    return taken.map(([, value]) => value)
 }
 ;({ keep, take })

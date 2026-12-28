@@ -11,7 +11,7 @@ function reveal(userId, factorRecoveryId) {
         ec.message.addMessage(made.reason, "warning")
         return
     }
-    ec.resource.script("component://mr-boss/template/ShownOnce.js").keep("recoveryCodesShown", factorRecoveryId, {
+    ec.resource.script("component://mr-boss/template/ShownOnce.js").keep("recoveryCodesShown", userId, {
         username: made.username,
         recoveryCode: made.recoveryCode,
         codeExpireDate: Number(made.codeExpireDate) || null
