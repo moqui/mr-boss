@@ -900,8 +900,9 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A preview of a file of the record's folder in the records drive (Big-Reviews1 6.4, Joins A2-01): the path is
             checked as get#RecordDriveFile checks it (check#RecordDrivePath: a record the user may see, a path in its folder,
             nothing for a client contact), then org.moqui.resource.FileServices.get#Preview draws it: kind (image, pdf,
-            spreadsheet, text, video, audio or none), a PDF's page count, a spreadsheet's first rows of sheetName (else its first
-            sheet) and a text file's first characters, and hasImage when there is a picture of it (an image's thumbnail, a PDF's
+            spreadsheet, archive, text, video, audio or none), a PDF's page count, a spreadsheet's first rows of sheetName (else its first
+            sheet), what an archive holds and a text file's first characters, with kind none advice and reasonCode, as get#Preview
+            gives them, the text of an SVG picture as svgText (to draw in an image, where no script of it runs), and hasImage when there is a picture of it (an image's thumbnail, a PDF's
             first page, a video's poster) at previewLocation, which only the panel's thumb transition sends. The browser names the
             record and the path, never the drive.</description>
         <in-parameters>
@@ -921,6 +922,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="sheetNames" type="List"/>
             <parameter name="sheetName"/>
             <parameter name="truncated" type="Boolean"/>
+            <parameter name="advice"/>
+            <parameter name="reasonCode"/>
+            <parameter name="svgText"/>
         </out-parameters>
         <actions>
             <service-call name="ironstone.shared.RecordFilesServices.check#RecordDrivePath" out-map="pathOut" in-map="{recordEntityName:recordEntityName, recordId:recordId, drivePath:drivePath}"/>
@@ -941,6 +945,18 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="sheetNames" from="previewOut.sheetNames"/>
             <set field="sheetName" from="previewOut.sheetName"/>
             <set field="truncated" from="previewOut.truncated"/>
+            <set field="advice" from="previewOut.advice"/>
+            <set field="reasonCode" from="previewOut.reasonCode"/>
+            <script><![CDATA[
+                svgText = null
+                if (!/\.svg$/i.test(drivePath)) return
+                ec.message.pushErrors()
+                try {
+                    svgText = ec.service.sync().name('ironstone.commons.DriveServices.get#ItemText').parameters({driveId: pathOut.driveId, path: drivePath})
+                            .requireNewTransaction(true).call()?.text || null
+                    if (svgText) kind = 'image'
+                } finally { ec.message.clearErrors(); ec.message.popErrors() }
+            ]]></script>
         </actions>
     </service>
     <service verb="get" noun="RecordFilesZip">

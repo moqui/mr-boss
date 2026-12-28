@@ -13,32 +13,66 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- The terminal twin of Files (style-guide §4.8): Files.xml's tui text is a dynamic container of this screen. The drives the
-    user may open, then a folder of one (drive, path: the browser's parameters) with its items, a folder opening Files there
-    and a file downloading through Files' own download transition. The same services as Files.qvue (DriveServices
-    get#FilesData and list#FolderView over FileServices, which check the drive's members and shares, R21, and on the records
-    drive the records the user may see, R5). Uploads, sharing, transcripts, the views and the details pane are the browser's. -->
+    user may open, then a folder of one (drive, path: the browser's parameters) with its items, a folder opening Files there,
+    and a file shown here (file, its path) or downloaded through Files' own download transition. The same services as Files.qvue
+    (DriveServices get#FilesData and list#FolderView over FileServices, which check the drive's members and shares, R21, and on
+    the records drive the records the user may see, R5).
+    One file (service/ironstone/commons/TerminalFile.js): its text, the first rows of a sheet or of a table of a database file
+    (sheet), what an archive holds, or why nothing of it is shown and what to do; Download, and the screens of the user's apps that
+    open it. The text of a file that may be edited is in an editor, saved (saveFile) as the browser's: over the file as it was read
+    alone, with its line ends kept, and one that met someone else's save is not saved and stays in the editor. An agent's screen
+    session shows no file, and agent-apps only one that fileFor lets an agent open; neither edits.
+    Uploads, sharing, transcripts, the views and the details pane are the browser's. -->
 <!-- hemp: mr-boss:outline/FileBrowser -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files" default-menu-include="false">
 
     <parameter name="drive"/>
     <parameter name="path"/>
+    <parameter name="file"/>
+    <parameter name="sheet"/>
+
+    <!-- no transaction around the malware scan of the text (FileServices.save#Text) -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
+    <transition name="saveFile" method="post" begin-transaction="false">
+        <actions><script><![CDATA[
+            ec.resource.script('component://mr-boss/service/ironstone/commons/TerminalFile.js').save({driveId: drive || '', path: file || '',
+                text: fileText, versionNote: versionNote, expectedDigest: expectedDigest || null, crlf: String(crlf) === 'true',
+                anyway: String(anyway || '').includes('Y')})
+        ]]></script></actions>
+        <default-response url="//Commons/Files"><parameter name="drive"/><parameter name="path"/><parameter name="file"/></default-response>
+    </transition>
 
     <actions><script><![CDATA[
         const L = (text) => ec.l10n.localize(text)
         const num = (value) => value == null ? null : (typeof value === 'object' && value.toNumber ? value.toNumber() : Number(value))
-        const sizeOf = (value) => {
-            const size = num(value)
-            if (size == null || Number.isNaN(size)) return ''
-            if (size < 1024) return size + ' B'
-            if (size < 1048576) return (size / 1024).toFixed(1) + ' KB'
-            if (size < 1073741824) return (size / 1048576).toFixed(1) + ' MB'
-            return (size / 1073741824).toFixed(1) + ' GB'
-        }
+        const {view, sizeText} = ec.resource.script('component://mr-boss/service/ironstone/commons/TerminalFile.js')
         const when = (millis) => millis == null || Number.isNaN(num(millis)) ? '' : ec.l10n.format(new Date(num(millis)), 'yyyy-MM-dd HH:mm')
+        folderPath = path || ''
+        shown = null; openerList = []; fileNodes = []; editValues = null
+        if (file) {
+            driveId = drive || null
+            shown = view({driveId, path: file, sheetName: sheet || null})
+            if (!shown.source) return
+            // the folder it was opened from: a record's holds files that are kept elsewhere
+            folderPath = path || shown.path.split('/').slice(0, -1).join('/')
+            factText = [shown.sizeText, when(shown.modified)].filter((part) => part).join(' · ')
+            const {openersFor} = ec.resource.script('component://framework/service/org/moqui/resource/FileOpeners.js')
+            openerList = openersFor(shown.source, shown.name).map(({url, label}) => ({url, label}))
+            if (shown.kind === 'text') fileNodes = [{t: 'component', id: 'FilesTuiText', name: 'code', props: {text: shown.text, language: shown.language,
+                readOnly: !shown.edit, rows: Math.max(shown.edit ? 10 : 3, Math.min(shown.lines + 1, 18)),
+                form: shown.edit ? 'FilesTuiEdit' : '', field: shown.edit ? 'fileText' : ''}}]
+            else if (shown.kind === 'spreadsheet' && shown.columns.length) fileNodes = [{t: 'formList', id: 'FilesTuiSheet', name: 'FilesTuiSheet',
+                columns: shown.columns.map((title) => ({title})), rows: shown.rows.map((cells, index) => ({id: String(index), cells})),
+                paging: {index: 0, size: shown.rows.length, count: shown.rows.length}}]
+            if (shown.edit) {
+                editValues = {drive: driveId, path: folderPath, file: shown.path, expectedDigest: shown.edit.expectedDigest, crlf: shown.edit.crlf, fileText: shown.text}
+                versionText = shown.edit.isVersioned ? L('The old file stays as a version') : L('This drive keeps no versions: what is saved over is gone')
+            }
+            return
+        }
         const rail = ec.service.sync().name('ironstone.commons.DriveServices.get#FilesData').call()
         driveId = drive || rail.personalDriveId || null
-        folderPath = path || ''
         driveList = Array.from(rail.driveList || []).map((item) => ({driveId: item.driveId, shownName: item.driveName || item.driveId,
             kindText: item.isRecords ? L('Records') : item.isMirror ? L('Mirror') : item.driveKindEnumId === 'RdkPersonal' ? L('Personal') : L('Shared'),
             openText: item.driveId === driveId ? L('Open') : ''}))
@@ -55,12 +89,61 @@ along with this software (see the LICENSE.md file). If not, see
                         .map((crumb) => ({name: crumb.name || crumb.path, crumbPath: crumb.path}))
                 fileList = Array.from(out.fileList || []).map((row) => ({itemDriveId: driveId, itemPath: row.path,
                     shownName: (row.recordTitle || row.name) + (row.isDirectory ? '/' : ''), isDirectory: row.isDirectory === true,
-                    sizeText: row.isDirectory ? '' : sizeOf(row.size), modifiedText: when(row.modified), byName: row.modifiedByName || '',
+                    sizeText: row.isDirectory ? '' : sizeText(row.size), modifiedText: when(row.modified), byName: row.modifiedByName || '',
                     description: row.description || ''}))
             }
         }
     ]]></script></actions>
     <widgets>
+        <section name="FilesTuiFile" condition="shown"><widgets>
+            <section name="FilesTuiFileHead" condition="shown.source"><widgets>
+                <label type="h5" text="${shown.name}"/>
+                <label type="p" style="text-caption m-muted" text="${factText}" condition="factText"/>
+                <container style="row q-gutter-sm">
+                    <!-- a link to the same screen takes its parameters along, but for those it empties -->
+                    <link url="//Commons/Files" link-type="anchor" text="Back to the folder" parameter-map="{drive:driveId, path:folderPath, file:'', sheet:''}"/>
+                    <link url="//Commons/Files/download" link-type="anchor" text="Download" parameter-map="{driveId:driveId, path:shown.path}"/>
+                    <link url="//Commons/Files" link-type="anchor" text="Try again" condition="shown.again"
+                            parameter-map="{drive:driveId, path:folderPath, file:shown.path, sheet:sheet}"/>
+                    <section-iterate name="FilesTuiOpeners" list="openerList" entry="opener"><widgets>
+                        <link url="${opener.url}" url-type="plain" text="${opener.label}" link-type="anchor"/>
+                    </widgets></section-iterate>
+                </container>
+            </widgets></section>
+            <label type="p" text="${shown.note}" condition="shown.note"/>
+            <container style="row q-gutter-sm">
+                <section-iterate name="FilesTuiSheets" list="shown.sheetNames?.filter(name =&gt; name !== shown.sheetName) || []" entry="sheetName"><widgets>
+                    <link url="//Commons/Files" link-type="anchor" text="${sheetName}"
+                            parameter-map="{drive:driveId, path:folderPath, file:shown.path, sheet:sheetName}"/>
+                </widgets></section-iterate>
+            </container>
+            <label type="p" text="${shown.sheetName}" style="text-weight-medium" condition="shown.sheetName"/>
+            <render-mode><text type="tui"><![CDATA[${JSON.stringify(fileNodes)}]]></text></render-mode>
+            <section name="FilesTuiArchive" condition="shown.nameList?.length"><widgets>
+                <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
+                <form-list name="FilesTuiNames" list="shown.nameList" skip-form="true" paginate="false">
+                    <field name="itemName"><default-field title="Name"><display/></default-field></field>
+                    <field name="itemSize" align="right"><default-field title="Size"><display/></default-field></field>
+                </form-list>
+            </widgets></section>
+            <label type="p" style="text-caption m-muted" text="${shown.moreNote}" condition="shown.moreNote"/>
+            <label type="p" style="text-caption m-muted" text="${shown.editNote}" condition="shown.editNote"/>
+            <section name="FilesTuiEditor" condition="editValues"><widgets>
+                <label type="p" style="text-caption m-muted" condition="shown.edit.notes" text="${shown.edit.notes}"/>
+                <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
+                <form-single name="FilesTuiEdit" transition="saveFile" map="editValues">
+                    <field name="drive"><default-field><hidden/></default-field></field>
+                    <field name="path"><default-field><hidden/></default-field></field>
+                    <field name="file"><default-field><hidden/></default-field></field>
+                    <field name="expectedDigest"><default-field><hidden/></default-field></field>
+                    <field name="crlf"><default-field><hidden/></default-field></field>
+                    <field name="fileText"><default-field title="Text"><hidden/></default-field></field>
+                    <field name="versionNote"><default-field title="What changed (optional)"><text-line size="60"/></default-field></field>
+                    <field name="anyway"><default-field title="" tooltip="${versionText}"><check><option key="Y" text="Save anyway when someone else changed the file"/></check></default-field></field>
+                    <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                </form-single>
+            </widgets></section>
+        </widgets><fail-widgets>
         <container-box><box-header title="Drives"/><box-body-nopad>
             <!-- hemp: mr-boss:outline/FileBrowser#e7es5 -->
             <form-list name="FilesTuiDrives" list="driveList" skip-form="true" paginate="false">
@@ -79,10 +162,11 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <container-box><box-header title="${folderTitle || ec.l10n.localize('Folder')}"/><box-body-nopad>
                 <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
-                <form-list name="FilesTuiItems" list="fileList" skip-form="true" paginate="false">
+                <form-list name="FilesTuiItems" list="fileList" skip-form="true" paginate="false" row-open-field="shownName">
                     <field name="shownName"><conditional-field condition="isDirectory" title="Name">
                         <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:itemDriveId, path:itemPath}"/>
-                    </conditional-field><default-field title="Name"><display/></default-field></field>
+                    </conditional-field><default-field title="Name">
+                        <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:itemDriveId, path:folderPath, file:itemPath}"/></default-field></field>
                     <field name="sizeText"><default-field title="Size"><display/></default-field></field>
                     <field name="modifiedText"><default-field title="Modified"><display/></default-field></field>
                     <field name="byName"><default-field title="By"><display/></default-field></field>
@@ -96,5 +180,6 @@ along with this software (see the LICENSE.md file). If not, see
                     text="${hiddenCount} more record folders are not listed: open them from their records or search in the browser."/>
         </widgets></section>
         <label type="p" style="text-caption m-muted q-mt-sm" text="Uploads, sharing, versions, transcripts and the other views of Files are in the browser."/>
+        </fail-widgets></section>
     </widgets>
 </screen>

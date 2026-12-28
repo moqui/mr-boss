@@ -332,18 +332,26 @@ feature("a record's files are read again, and an upload being filled in stays", 
             const asked = await apply(["filesData"])
             return {asked, shown: document.body.innerText.includes("theirs.pdf"), text: document.querySelector(field).value}
         }, field)
-        // a click on a file shows a kind that has a view here, and downloads any other
+        // a click on a file shows a kind that has a view here, says what there is to say of one with none, and downloads any other
         const opened = page.evaluate(async () => {
             const hrefs = []
             const click = HTMLAnchorElement.prototype.click
             HTMLAnchorElement.prototype.click = function() { hrefs.push(this.getAttribute("href").split("?")[0]) }
             const shown = []
-            for (const kind of ["archive", "none", "spreadsheet"]) {
-                answers.preview = {kind, rows: [["a.txt", 3]]}
-                screenVm.openFile(Vue.reactive({fileName: "theirs", drivePath: "R1/theirs", contentKey: "{}"}))
+            const file = Vue.reactive({fileName: "theirs", drivePath: "R1/theirs", contentKey: "{}"})
+            for (const answer of [{kind: "archive", rows: [["a.txt", 3000]]}, {kind: "none"}, {kind: "spreadsheet", rows: [["b", 3]]},
+                {kind: "none", advice: "Save it as DOCX"}, {kind: "none", reasonCode: "busy", reason: {text: "Busy now", again: true}}]) {
+                answers.preview = answer
+                screenVm.openFile(file)
                 await settle()
-                shown.push(screenVm.preview.open)
+                const dialog = document.querySelector(".q-dialog:last-of-type .q-card")?.innerText || ""
+                shown.push(screenVm.preview.open && ["a.txt", "2.9 KB", "Save it as DOCX", "Busy now", "Try again"].filter(text => dialog.includes(text)))
             }
+            // the last again, an SVG picture by then, drawn from its text
+            answers.preview = {kind: "image", svgText: "<svg/>"}
+            screenVm.showSheet(null)
+            await settle()
+            shown.push(screenVm.preview.src)
             HTMLAnchorElement.prototype.click = click
             screenVm.preview = screenVm.emptyPreview()
             await settle()
@@ -363,7 +371,8 @@ feature("a record's files are read again, and an upload being filled in stays", 
         return {follow, taken, opened, down}
     },
     then({follow, taken, opened, down}) {
-        opened == {shown: [false, false, true], hrefs: Array(2).fill("/apps/Sales/RecordFiles/download")}
+        opened == {shown: [["a.txt", "2.9 KB"], false, [], ["Save it as DOCX"], ["Busy now", "Try again"], "data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E"],
+            hrefs: ["/apps/Sales/RecordFiles/download"]}
         down == {state: "ready", shown: true, text: "The signed one", problems: 1, first: "hidden"}
         follow.path == "/apps/Sales/RecordFiles"
         follow.names == ["filesData"]

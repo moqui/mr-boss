@@ -28,6 +28,26 @@ calendar, contact and EDI files. The line ends stay as the file has them. Where 
 the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Outlook file of the older kind (DOC, PPT,
 XLS, MSG) has no preview: the page says which newer kind to save it as.
 
+The preview of an archive (ZIP, TAR and the like) lists the names and sizes in it, and that of a SQLite database shows the first
+rows of each table under a tab. A document, spreadsheet, archive, message or database file that cannot be shown says why: it is
+too large, has a password, is damaged or is not what its name says, or this server does not read its kind. When the server was only busy or the file took too
+long, **Try again** asks once more. A preview that shows the first part of a file says so.
+
+### Files in a terminal
+
+In the [terminal](https://github.com/moqui/mr-moqui/blob/master/docs/ui/TUI.md) Files lists the drives and folders, and a file's name opens it: a text, the first
+rows of a sheet or a table, the names in an archive, or why there is nothing to show. **Download** and the apps that open the
+file are above it. Pictures, PDF files and recordings are not shown there.
+
+A text file you may change is edited where it is shown, and Ctrl+S or **Save** saves it as a new version with its line ends kept. When
+someone else saved the file meanwhile, your text stays in the editor and nothing is saved: F5 shows theirs beside yours, and **Save
+anyway when someone else changed the file** makes yours the newest. When the file was moved or deleted, or may not be edited here
+any more, F5 leaves your text in the editor and says so. With **Save anyway when someone else changed the file**, a file that is
+gone is made again. These are shown and not edited, and the page says which it is: a file
+over 64 KB or 5,000 lines, one not in UTF-8, one with characters that a terminal does not show (a byte order mark, a form feed, a lone
+carriage return, marks that turn the direction of the text), and a record's file. A tab shows as one space and stays a tab; the Tab key
+adds spaces.
+
 In a folder you may change, a picture's menu and its preview have **Mark up**: draw on the picture with a color, freely or with
 lines, rectangles and ellipses, and **Save a copy** keeps the result beside it as "name (marked).png". The picture stays as it was.
 A picture from a phone or a scanner (HEIC, HEIF, TIFF) or a BMP also has **Save as PNG**, for a copy that every browser and program
@@ -121,5 +141,6 @@ each was opened; **Revoke** ends one at once, as its end date does.
 
 A record's **Files** panel (on a task, a request, an order, a contact) lists its files: **Upload** or drop them, **Add
 from Files** (copies are added; the files stay where they are), preview, download, see and restore versions, upload a
-new version, and **Open in Files**. The same files are in Records, by kind of record, read only there. Who may add and
+new version, and **Open in Files**. A click on a file shows it as Files does, an archive's names too, or says why it cannot; one of
+another kind is downloaded. The same files are in Records, by kind of record, read only there. Who may add and
 remove a record's files is the record's own rule.

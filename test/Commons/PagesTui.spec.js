@@ -3,7 +3,8 @@
 // who may change it saves their own text of it, or of a section, with what others wrote meanwhile in it; where both changed the same
 // lines nothing is written until they say so. Bob Developer, who may only read the handbook, is told what the browser tells him.
 // What a version changed is text (get#PageCompare), and a review is decided only beside it; a new page, versions restored and
-// published, tags, the pin and files (template/PageVersions.xml).
+// published, tags, the pin and files (template/PageVersions.xml). A file of a drive (FilesTui.xml, service/ironstone/commons/
+// TerminalFile.js): its text in an editor with the screens that open it, a save that keeps its line ends, one that met another.
 // Run: ./moq test mr-boss --spec PagesTui
 const commons = "component://mr-boss/screen/Commons.xml"
 const webroot = "component://webroot/screen/webroot.xml"
@@ -494,5 +495,72 @@ feature("a terminal makes a page under another, restores and publishes a version
         set.publishedVersionName == "02"
         set.tags == ["One", "Two"] && set.pinned
         off == "" && !last.pinned && last.tags == ["One", "Two"]
+    },
+})
+
+feature("a text file of a drive is edited in a terminal with its line ends kept, and a save that met someone else's writes nothing until the user says so", {
+    allowMessageErrors: true,
+    when() {
+        const driveId = sys(() => call("org.moqui.resource.FileServices.ensure#PersonalDrive", {})).driveId
+        const file = (name) => ({ driveId, path: `terminal ${RUN} ${name}` })
+        const put = (name, text) => call_("Files/saveText", { driveId, path: "", name: file(name).path, text }, "post")
+        const read = (name) => service("ironstone.commons.DriveServices.get#ItemText", file(name)).text
+        put("prices.csv", 'dish,"price\tnow"\r\nSoup,"4\n5"\r\n')
+        // the one render of FilesTui for a terminal
+        const shown = call_("apps/Commons/FilesTui", { drive: driveId, file: file("prices.csv").path }, null, "tui", webroot)
+        const field = (name) => nodes(shown.output).find((node) => node.id === "FilesTuiEdit." + name).w.value
+        const save = (parameters) => call_("FilesTui/saveFile", { drive: driveId, path: "", file: file("prices.csv").path, crlf: field("crlf"),
+            expectedDigest: field("expectedDigest"), ...parameters }, "post").errors
+        const mine = field("fileText").replace("dish", "Dish")
+        const saved = save({ fileText: mine, versionNote: "From a terminal" })
+        const after = read("prices.csv")
+        const met = save({ fileText: "mine\n" })
+        const kept = read("prices.csv")
+        const over = save({ fileText: "mine\n", anyway: "Y" })
+        const last = read("prices.csv")
+
+        // what is not edited, though the user may write, and what an agent is shown
+        const script = ec.resource.script("component://mr-boss/service/ironstone/commons/TerminalFile.js")
+        const view = (at) => sys(() => script.view(at))
+        const texts = { "feed.txt": "one\ftwo\n", "old.txt": "one\rtwo\r", "marked.txt": "\uFEFFone\n", "large.sql": "select 1;\n".repeat(7000), "plain.txt": "one" }
+        for (const [name, text] of Object.entries(texts)) put(name, text)
+        const refused = Object.keys(texts).map((name) => view(file(name)))
+        const source = ec.resource.getLocationText("component://mr-boss/service/ironstone/commons/TerminalFile.js")
+        const asAgent = (at, answer, inRun, verb = "view") => sys(() => runInContext(source, { ec: { ...["service", "entity", "message", "user", "l10n", "factory"].reduce((all, name) => ({ ...all, [name]: ec[name] }), {}),
+            user: { agentAtWork: inRun ? "A" : null }, llm: { inAgentRun: () => false }, screen: { isAgentRender: () => true },
+            resource: { script: (location) => (location.endsWith("DocumentSources.js") ? { fileFor: () => answer } : ec.resource.script(location)),
+                digestText: (text) => ec.resource.digestText(text) } } })[verb](at))
+        const agent = [asAgent(file("plain.txt"), { reasonCode: "unavailable", message: "Not for an agent" }), asAgent(file("plain.txt"), {}), asAgent(file("plain.txt"), {}, true)]
+        asAgent({ ...file("plain.txt"), text: "an agent's", expectedDigest: refused[4].edit.expectedDigest, crlf: false }, {}, false, "save")
+        const agentSave = ec.message.errorsString
+        ec.message.clearErrors()
+        const onRecord = save({ drive: "BOSS_RECORDS", file: "request/BOSS_DEMO_REQUEST/content_BOSS_DEMO_RC_OPTIONS/calendar-options.txt", fileText: "x" })
+        const missing = view(file("nothing.txt"))
+        const others = as("joe.developer", () => view(file("plain.txt")))
+        return { shown, mine, saved, after, met, kept, over, last, refused, agent, agentSave, plain: read("plain.txt"), onRecord, missing, others }
+    },
+    then({ shown, mine, saved, after, met, kept, over, last, refused, agent, agentSave, plain, onRecord, missing, others }) {
+        shown.errors == ""
+        mine == 'Dish,"price\tnow"\nSoup,"4\n5"\n'
+        const editor = nodes(shown.output).find((node) => node.name === "code").props
+        [editor.readOnly, editor.form, editor.field] == [false, "FilesTuiEdit", "fileText"]
+        editor.text == mine.replace("Dish", "dish")
+        nodes(shown.output).some((node) => node.text === "The lines of this file end in two ways. A line you change takes the way that most have. A tab in this file shows as one space here, and the Tab key adds spaces.")
+        nodes(shown.output).filter((node) => String(node.url || "").includes("fileSource=")).map((node) => node.text).sort() == ["Import contacts", "Open in CalcGrid"]
+        !nodes(shown.output).find((node) => node.text === "Back to the folder").url.includes("prices.csv")
+        nodes(shown.output).find((node) => node.text === "Download").url.startsWith("/apps/Commons/Files/download?")
+        saved == ""
+        after == 'Dish,"price\tnow"\r\nSoup,"4\n5"\r\n'
+        met == "Someone changed this file after you opened it. Your text is kept here and not saved."
+        kept == after
+        over == ""
+        last == "mine\r\n"
+        refused.map(({ kind, edit }) => [kind, !!edit]) == [["text", false], ["text", false], ["text", false], ["text", false], ["text", true]]
+        refused.map(({ editNote }) => (editNote || "").split(" ").slice(0, 5).join(" ")) == ["This file has characters that", "This file has characters that", "This file has characters that", "This file is too large", ""]
+        agent.map(({ kind, text, edit, note }) => [kind, text, edit, (note || "").split(" ").slice(0, 3).join(" ")]) == [[undefined, undefined, undefined, "Not for an"], ["text", "one", undefined, ""], [undefined, undefined, undefined, "An agent does"]]
+        [agentSave, plain] == ["You may not change this file here", "one"]
+        onRecord == "You may not change this file here"
+        missing.note == "This file is not there, or you may not open it."
+        others == missing
     },
 })

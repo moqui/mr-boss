@@ -115,7 +115,8 @@ along with this software (see the LICENSE.md file). If not, see
                 a sheet is looked at without leaving the record</shows>
             <interaction>files dropped or chosen, with a type and a description; or copied from Files; one or all of
                 them downloaded; one removed by who added it or who may change the record</interaction>
-            <response>what is removed is in the trash</response>
+            <response>what is removed is in the trash; of an archive its names and sizes are shown; for a file that cannot
+                be shown, why where that is known, else it is downloaded</response>
             <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#upload:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#addFromFiles:post"/>
