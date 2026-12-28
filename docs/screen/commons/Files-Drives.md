@@ -11,7 +11,8 @@ drive). **Upload** takes files or a whole folder, also by dropping them on the p
 already there you choose **Replace** (the old file stays as a [version](#versions)), **Keep both** or **Skip them**. **New** makes a
 folder, a text file or a markdown note. Each item's menu has **Open** (**Preview** for a file), **Download** (a folder
 as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file, **Rename**, **Move**,
-**Copy**, **Add to favorites**, **Tags** and **Move to the trash**. The details pane shows a preview with the
+**Copy**, **Add to favorites**, **Tags** and **Move to the trash**. A file that one of your apps can open or import has that
+too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do. The details pane shows a preview with the
 details, the **Sharing**, the **Versions** and the **Activity**.
 
 When someone else saved the file while you had it open in **Edit**, **Save** does not write over theirs: the editor says

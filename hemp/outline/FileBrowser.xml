@@ -41,6 +41,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#downloadZip:get"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiItems"/>
         </element>
+        <element id="ew3hd" kind="button" label="Open with">
+            <shows>on a file, also in its preview, the applications of the user that open or import a file of its
+                kind</shows>
+            <response>the application opens with the file chosen; nothing is saved there until the user says so</response>
+            <link type="designs" ref="framework:story/FilesAndPages#akf7q" pin="c6b128e7"/>
+        </element>
     </section>
     <section id="ssv0s" title="Keep">
         <element id="eglo7" kind="button" label="Upload">
