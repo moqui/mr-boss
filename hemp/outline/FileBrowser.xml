@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <screen-outline title="Files" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
-    <description>The user's own files, the shared drives, and the files kept with records. In a terminal folders can
-        be looked through and files downloaded.</description>
+    <description>The user's own files, the shared drives, and the files kept with records. In a terminal folders and
+        files can be looked through, files downloaded, and a text edited.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Files.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/FilesTui.xml"/>
     <section id="sqfxf" title="Find">
@@ -42,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#download:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#downloadZip:get"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiNames"/>
         </element>
         <element id="ew3hd" kind="button" label="Open with">
             <shows>on a file, also in its preview, the applications of the user that open or import a file of its
@@ -64,6 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#compareText:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#newFolder:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#saveText:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/FilesTui.xml#saveFile:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiEdit"/>
         </element>
         <element id="emk4u" kind="button" label="Mark up, Save as PNG">
             <shows>on a picture, also in its preview, where the user may write; Save as PNG on one that not every browser

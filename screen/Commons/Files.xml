@@ -35,6 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="tag"/>
     <parameter name="q"/>
     <parameter name="file"/>
+    <!-- the sheet, or the table of a database file, that a terminal shows -->
+    <parameter name="sheet"/>
 
     <!-- ========== Reads ========== -->
 
@@ -495,9 +497,10 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <render-mode>
             <text type="qvue" location="component://mr-boss/screen/Commons/Files.qvue" template="false"/>
-            <!-- the terminal: FilesTui, the plain screen beside this one, on the same drive and folder -->
+            <!-- the terminal: FilesTui, the plain screen beside this one, on the same drive and folder, or on one file -->
             <text type="tui"><![CDATA[${JSON.stringify([{t: "dynamicContainer", id: "FilesTui",
-                url: sri.buildUrl("../FilesTui").addParameters({drive: drive || null, path: path || null}).getUrlWithParams()}])}]]></text>
+                url: sri.buildUrl("../FilesTui").addParameters({drive: drive || null, path: path || null,
+                    file: file || null, sheet: sheet || null}).getUrlWithParams()}])}]]></text>
             <text type="html,qvt"><![CDATA[<p class="m-muted">Files is a .qvue screen: open it under /qapps.</p>]]></text>
         </render-mode>
     </widgets>
