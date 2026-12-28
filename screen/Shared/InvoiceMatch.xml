@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/BillMatch -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Match"
+        default-menu-title="Match" update-in-place="true"
         default-menu-index="3">
     <parameter name="organizationPartyId"/>
     <parameter name="recordId"/>
@@ -218,7 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-single>
                     </widgets>
                 </section>
-                <container style="row q-col-gutter-md">
+                <container id="MatchTables" style="row q-col-gutter-md">
                     <container style="col-12 col-md-5">
                         <container-box>
                             <box-header title="Bill lines"/>
@@ -363,7 +363,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <section name="MatchExceptions" condition="exceptionRows.length">
                     <widgets>
-                        <container-box type="warning">
+                        <container-box id="MatchExceptionsBox" type="warning">
                             <box-header title="Exceptions"/>
                             <box-body-nopad>
                                 <!-- hemp: mr-boss:outline/BillMatch#ewi93 -->
@@ -405,7 +405,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <section name="MatchApplied" condition="currentMatch">
                     <widgets>
-                        <container-box>
+                        <container-box id="MatchAppliedBox">
                             <box-header title="Applied match"/>
                             <box-body>
                                 <label type="p"

@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="rh.receiveBlockedText"/>
                         <section name="ReturnEligible" condition="rh.canAddItems">
                             <widgets>
-                                <container-box>
+                                <container-box id="ReturnEligibleBox">
                                     <box-header title="Eligible items"/>
                                     <box-body-nopad>
                                         <label text="Nothing more of this ${rh.supplierReturn ? 'supplier' : 'customer'} can be
@@ -190,7 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-box>
                             </widgets>
                         </section>
-                        <container-box>
+                        <container-box id="ReturnItemsBox">
                             <box-header title="Items"/>
                             <box-body-nopad>
                                 <label text="This return has no items yet." type="p" style="q-pa-sm m-muted"
@@ -262,7 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                         <section name="ReturnShipments" condition="shipmentRows.length">
                             <widgets>
-                                <container-box>
+                                <container-box id="ReturnShipmentsBox">
                                     <box-header title="Shipments and receipts"/>
                                     <box-body-nopad>
                                         <form-list name="ReturnShipmentList" list="shipmentRows" skip-form="true"
@@ -308,7 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <set field="inspectionList" from="inspectionRows"/>
                             </actions>
                             <widgets>
-                                <container-box>
+                                <container-box id="ReturnInspectionBox">
                                     <box-header title="Inspection and disposition"/>
                                     <box-body-nopad>
                                         <section-include name="ReturnInspectionList"
@@ -317,7 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-box>
                             </widgets>
                         </section>
-                        <container-box>
+                        <container-box id="ReturnSettlementBox">
                             <box-header title="Settlement"/>
                             <box-body>
                                 <label text="${rh.settlementText}. Credits, refunds and replacements are Accounting's; this
@@ -421,7 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
                 <label text="${rs.receiveBlockedText}." type="p" style="text-warning" condition="rs.receiveBlockedText"/>
-                <container-box>
+                <container-box id="ReturnShipmentItemsBox">
                     <box-header title="Return items"/>
                     <box-body-nopad>
                         <form-list name="ReturnShipmentLines" list="returnLineRows" skip-form="true" paginate="false">
@@ -609,7 +609,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
                 <section name="ReturnReceiptBox" condition="!rs.supplierReturn">
                     <widgets>
-                        <container-box>
+                        <container-box id="ReturnReceiptsBox">
                             <box-header title="Receipts"/>
                             <box-body-nopad>
                                 <label text="Nothing has been received on this return yet." type="p" style="q-pa-sm m-muted"
@@ -673,7 +673,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <section name="ReturnIssueBox" condition="rs.supplierReturn">
                     <widgets>
-                        <container-box>
+                        <container-box id="ReturnPickBox">
                             <box-header title="Pick and pack"/>
                             <box-body-nopad>
                                 <label text="Nothing has been sent back on this shipment yet." type="p"
@@ -719,7 +719,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <set field="inspectionList" from="returnInspectionRows"/>
                     </actions>
                     <widgets>
-                        <container-box>
+                        <container-box id="ReturnShipmentInspectionBox">
                             <box-header title="Inspection and disposition"/>
                             <box-body-nopad>
                                 <section-include name="ReturnInspectionList"
@@ -728,7 +728,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <container-box>
+                <container-box id="ReturnTrackingBox">
                     <box-header title="${rs.supplierReturn ? 'Carrier and tracking' : 'Tracking'}"/>
                     <box-body-nopad>
                         <label text="No package or label yet." type="p" style="q-pa-sm m-muted" condition="!packageRows.length"/>

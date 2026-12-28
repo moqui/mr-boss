@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     previewed per case on BulkReply. -->
 <!-- hemp: mr-boss:outline/CaseList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Cases" default-menu-index="1">
+        default-menu-title="Cases" update-in-place="true" default-menu-index="1">
     <parameter name="view"/>
     <parameter name="text"/>
     <parameter name="requestCategoryId"/>
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- hemp: mr-boss:outline/CaseList#eci8h -->
                             <form-single name="BulkAssign" transition="bulkCases">
                                 <field name="operation" from="'assign'"><default-field><hidden/></default-field></field>
-                                <field name="assigneePartyId">
+                                <field name="toAssigneePartyId">
                                     <default-field title="Assignee" tooltip="Empty unassigns them">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0"

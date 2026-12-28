@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     site) for a receivables editor. Its widgets and transition are template/SalesHandoffs.xml's. -->
 <!-- hemp: mr-boss:outline/InvoiceRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Invoice" default-menu-include="false">
+        default-menu-title="Invoice" update-in-place="true" default-menu-include="false">
 
     <parameter name="invoiceId" required="true"/>
 
@@ -377,7 +377,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body-nopad></container-box>
 
                     <section name="InvoiceMilestones" condition="milestoneRows.length"><widgets>
-                        <container-box><box-header title="Milestones · ${milestoneRows.length}"/><box-body-nopad>
+                        <container-box id="InvoiceMilestonesBox"><box-header title="Milestones · ${milestoneRows.length}"/><box-body-nopad>
                             <!-- hemp: mr-boss:outline/InvoiceRecord#ed5lo -->
                             <form-list name="InvoiceMilestoneLines" list="milestoneRows" skip-form="true" paginate="false">
                                 <field name="invoiceItemSeqId"><default-field title="Line"><display/></default-field></field>
@@ -397,7 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
                     <!-- a client's time: the lines' hours when the project shares them, no one's name, rate or amount -->
                     <section name="ClientTimeBox" condition="clientView &amp;&amp; entryRows.length"><widgets>
-                    <container-box><box-header title="Time · ${inv.hoursText} h"/><box-body-nopad>
+                    <container-box id="ClientTimeListBox"><box-header title="Time · ${inv.hoursText} h"/><box-body-nopad>
                         <!-- hemp: mr-boss:outline/InvoiceRecord#ed5lo -->
                         <form-list name="InvoiceClientTime" list="entryRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="invoiceItemSeqId"><default-field title="Line"><display/></default-field></field>
@@ -414,7 +414,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body-nopad></container-box>
                     </widgets></section>
                     <section name="InvoiceTimeBox" condition="!clientView &amp;&amp; (entryRows.length || !milestoneRows.length)"><widgets>
-                    <container-box><box-header title="Time · ${entryRows.length} entries, ${inv.hoursText} h"/><box-body-nopad>
+                    <container-box id="InvoiceTimeListBox"><box-header title="Time · ${entryRows.length} entries, ${inv.hoursText} h"/><box-body-nopad>
                         <!-- hemp: mr-boss:outline/InvoiceRecord#ed5lo -->
                         <form-list name="InvoiceTime" list="entryRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="invoiceItemSeqId"><default-field title="Line"><display/></default-field></field>
