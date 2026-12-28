@@ -403,9 +403,11 @@ along with this software (see the LICENSE.md file). If not, see
             const topics = Array.from(ec.entity.find('moqui.security.user.NotificationTopic').useCache(true).disableAuthz().list())
             const approvalTopics = new Set(topics.filter((row) => row.approveServiceName).map((row) => row.topic))
             const updateTopics = new Set(topics.filter((row) => !row.approveServiceName && row.inboxEnumId === 'NinUpdates').map((row) => row.topic))
+            // those of another suite's apps are not listed here, so they stay unread
+            const elsewhere = new Set(ec.service.sync().name('org.moqui.ui.ShellServices.get#OtherSuiteTopics').call().topicList)
             const ids = Array.from(ec.entity.find('moqui.security.user.NotificationMessageByUser').condition('userId', ec.user.userId)
                     .condition('viewedDate', null).selectField('notificationMessageId,topic').disableAuthz().list())
-                    .filter((row) => !approvalTopics.has(row.topic) && (updateTopics.has(row.topic) === (inboxEnumId === 'NinUpdates')))
+                    .filter((row) => !approvalTopics.has(row.topic) && !elsewhere.has(row.topic) && (updateTopics.has(row.topic) === (inboxEnumId === 'NinUpdates')))
                     .map((row) => row.notificationMessageId)
             if (!ids.length) return
             viewedCount = ec.service.sync().name('org.moqui.ui.NotificationServices.mark#NotificationsViewed')

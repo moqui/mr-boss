@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="InventoryValuation" location="component://mr-boss/screen/Shared/InventoryValuation.xml" menu-include="false"/>
     </subscreens>
 
-    <shell-providers>
+    <shell-providers suite="business">
         <!-- whose custom fields the user defines, in Settings › Custom fields -->
         <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <quick-create kind="category" label="Category" icon="sym_o_category" screen="Products/Categories/NewCategory" sequence="86"/>

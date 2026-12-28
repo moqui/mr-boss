@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- palette types, quick create, Today sources and notification topics grow with the phases that build their records
         (WH-SHELL) -->
-    <shell-providers>
+    <shell-providers suite="business">
         <palette-source group="Warehouse" label="Warehouse records" icon="sym_o_warehouse"
                 service="ironstone.warehouse.AccessServices.search#Records" sequence="48"/>
         <!-- P7: a receipt (NewReceipt, opened to the receive group by its artifact group), receipt exceptions -->

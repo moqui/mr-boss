@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         (PUR-SHELL): quick create of a request (P10), an RFQ (P11) and a purchase order (P3), each for the groups that may
         create it; Today's due requests, quotes and acknowledgements; the approval, supplier response, late receipt and
         match-exception topics -->
-    <shell-providers>
+    <shell-providers suite="business">
         <!-- P1: purchase orders, quotes and suppliers in the palette (search#Records) -->
         <palette-source group="Purchasing" label="Purchasing records" icon="sym_o_shopping_cart"
                 service="ironstone.purchasing.AccessServices.search#Records" sequence="48"/>

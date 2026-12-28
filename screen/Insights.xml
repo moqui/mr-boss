@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the palette's dashboards, saved reports and flow maps (P4, P9, design §1.2), and Assist's prompts and response action
         (P10) -->
-    <shell-providers>
+    <shell-providers suite="business">
         <!-- Big-Reviews1 (Easy-Wins A1-9): the user's own report failures to act on (a schedule whose last run failed, one
             paused until they resume it), never a KPI reading -->
         <today-source service="ironstone.insights.DeliveryServices.get#TodayItems" label="Insights"/>

@@ -164,7 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P1: the marketing keymap (design §1.2). P2: the palette's campaigns, QuickCampaign, the approval topics and CampaignDetail's
         Assist chip. Quick create's list and event (P3, P16); P21 quick create's send, Today, the Comms providers (record-lookup and
         call-context) and Assist's answer actions. -->
-    <shell-providers>
+    <shell-providers suite="business">
         <!-- P2: the palette's Marketing records, the campaigns of the user's organizations (ironstone.marketing.ContextServices.search#Records) -->
         <palette-source group="Marketing" label="Marketing records" icon="sym_o_campaign"
                 service="ironstone.marketing.ContextServices.search#Records" sequence="52"/>

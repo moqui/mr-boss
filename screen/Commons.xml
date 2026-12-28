@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         document types and groups of
         the palette (service/ironstone/commons/PaletteServices.xml), the go-to keys, the account menu's Preferences and Account,
         and the notification topics whose messages the Notifications tab lists. Screen paths are under the apps root. -->
-    <shell-providers>
+    <shell-providers suite="business">
         <quick-create kind="task" label="Task" icon="sym_o_task_alt" sequence="10"/>
         <!-- an activity (a call, email, to-do or meeting) is always on a record: offered while the screen context has one -->
         <quick-create kind="activity" label="Activity" icon="sym_o_pending_actions" requires-record="true" sequence="15"/>
