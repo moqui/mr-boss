@@ -69,6 +69,10 @@ or a contractor: the separation leaves that new relationship as it is. When they
 the account, whichever was entered first. When the account of a person who works on was closed for another reason, it stays
 closed, and the identity operators there are told.
 
+An account may also be used for something other than work, as by somebody of a household on the same server. It then stays open
+when the last work ends, also with **Close their account** ticked. The person is signed out, their groups from the work end, and what
+belongs to the employer waits for a new owner. The access record says that the account is used beside this work, not for what.
+
 A fixed term, an employment hired with an end date (**Ends** on the hire or the offer), needs no separation: on that date the
 person's account closes as it does with one. The last day with access is the day before **Ends**. The employer's HR officers and
 identity operators are told some days before (two weeks, unless your administrator set another time); for an employer with no HR

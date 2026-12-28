@@ -13,7 +13,9 @@ Start one from the **Lifecycle** box of the user's page, or several from Users' 
 - **Remove from organization**: the person leaves one of your organizations but still works for another. Only that
   organization's relationships end, now or at the date; their account, other access and owned resources stay. When no
   organization is left, they are also signed out and their group memberships end, and what they own waits for a new
-  owner.
+  owner. When the account is also used for something other than work, as by somebody of a household on the same server, their
+  schedules go on, and what belongs to no organization stays with them. The same goes for a separation in People and a fixed
+  term's end, which then leave the account open: its closing steps are **Skipped** and say so.
 - **Restore**: enables a disabled account and clears its end date. Nothing revoked comes back: the person makes new keys
   and app passwords, and ended memberships and paused schedules stay as they are. What still waits for a new owner in a
   Disable of the account stays with the person; what you had handed on stays with its new owner.
