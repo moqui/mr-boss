@@ -30,10 +30,25 @@ const viewedOf = (id) => sys(() => ec.entity.find("moqui.security.user.Notificat
 const notes = () => sys(() => ec.entity.find("mantle.request.RequestCommEvent").condition("requestId", "BOSS_DEMO_REQUEST").list())
     .map((row) => sys(() => ec.entity.find("mantle.party.communication.CommunicationEvent").condition("communicationEventId", row.communicationEventId).one()).body)
 
+const knowledge = "ironstone.commons.KnowledgeServices."
+const asJoe = (run) => { login("joe.developer"); try { return sys(run) } finally { login("john.doe") } }
+// a page review of Joe's that waits on John while the lists are rendered, until the center is
+let wikiPageReviewId
+const reviewRow = () => sys(() => ec.entity.find("moqui.resource.wiki.WikiPageReview").condition({ wikiPageReviewId }).one())
+/** The forms of a browser's page that post to a transition, with the text of what posts them. */
+const formsTo = (output, transition) => (output.match(/<m-form [\s\S]*?<\/m-form>/g) || []).filter((form) => form.includes(`/${transition}"`))
+
 spec({
     setupSpec() {
         login("john.doe")
         sys(() => call("ironstone.commons.DemoServices.load#CommonsDemo", {}))
+        const wikiPageId = sys(() => ec.entity.find("moqui.resource.wiki.WikiPage").condition({ wikiSpaceId: "BOSSKB", pagePath: "Policies" }).one()).wikiPageId
+        wikiPageReviewId = asJoe(() => call(knowledge + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE" })).wikiPageReviewId
+        // of the app the center below is asked for
+        sys(() => call("update#moqui.security.user.NotificationMessage", { notificationMessageId: reviewRow().notificationMessageId, appName: "Commons" }))
+    },
+    cleanupSpec() {
+        if (reviewRow().statusId === "WprRequested") asJoe(() => call(knowledge + "cancel#Review", { wikiPageReviewId }))
     },
 })
 
@@ -73,13 +88,17 @@ feature("the Notifications tab lists the approval waiting, the unread and the ea
         output.includes("Notification settings")
         // the reminder's row offers its snooze (Easy-Wins C2-4)
         output.includes("sym_o_snooze")
+        // a page review opens its page, which shows its change, in place of being approved here
+        output.includes("Joe Developer asked you to review Policies")
+        formsTo(output, "approve").length == 1
+        formsTo(output, "openNotification").filter((form) => form.includes("See the change")).length == 1
     },
 })
 
 // the terminal's rows (the titles' tui twins, ACC-UI-040; DC-UI-042; the panel's lists, R:C2-3): in the tray's panel and in the center (an app's Approvals
 // mounts it), a title is a post to openRead, which reads the row and opens its record; the center's is its rows' open link,
 // which Enter posts (row-open-field), and the panel's (a link of its own there) reads the row as the center's does. A page review has
-// no Approve there, as its page has it beside the change, and Approve selected refuses it, in a browser too
+// See the change in place of Approve, in every client, as its page has it beside the change; Approve selected and a post refuse it
 feature("in the terminal a notification's and an approval's title reads it and opens its record, in the panel and the center", {
     when() {
         // a node and what it holds: its children, and a list's rows' cells
@@ -100,6 +119,7 @@ feature("in the terminal a notification's and an approval's title reads it and o
                 posts: links.filter((node) => String(node.url || "").includes("openNotification")).length,
                 // the panel's approvals and notifications are lists in the terminal (R:C2-3), a row's decisions and Mark read on it
                 lists: nodes.filter((node) => node.t === "formList").map((node) => node.name),
+                change: links.filter((node) => node.text === "See the change").map((node) => node.url),
                 approve: links.filter((node) => node.text === "Approve" && String(node.url || "").includes("/approve")).length,
                 markRead: links.filter((node) => node.text === "Mark read" && String(node.url || "").includes("/markRead")).length
             }
@@ -115,29 +135,22 @@ feature("in the terminal a notification's and an approval's title reads it and o
             row.viewedDate = null
             row.update()
         })
-        const knowledge = "ironstone.commons.KnowledgeServices."
-        const wikiPageId = sys(() => ec.entity.find("moqui.resource.wiki.WikiPage").condition({ wikiSpaceId: "BOSSKB", pagePath: "Policies" }).one()).wikiPageId
-        const asJoe = (run) => { login("joe.developer"); try { return sys(run) } finally { login("john.doe") } }
-        const wikiPageReviewId = asJoe(() => call(knowledge + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE" })).wikiPageReviewId
-        const reviewRow = () => sys(() => ec.entity.find("moqui.resource.wiki.WikiPageReview").condition({ wikiPageReviewId }).one())
-        // of the app the center below is asked for
-        sys(() => call("update#moqui.security.user.NotificationMessage", { notificationMessageId: reviewRow().notificationMessageId, appName: "Commons" }))
         const panel = titles("Panel/Notifications", {})
         const center = titles("Notifications", { appName: "Commons" })
         ec.message.clearAll()
         ec.screen.makeTest().rootScreen(commons).render("Notifications/approveSelected", { notificationMessageId: reviewRow().notificationMessageId }, "post")
         const told = Array.from(ec.message.messageInfos || []).map((info) => String(info.message))
         ec.message.clearAll()
+        const one = post("Panel/Notifications/approve", { notificationMessageId: reviewRow().notificationMessageId })
         const statusId = reviewRow().statusId
-        asJoe(() => call(knowledge + "cancel#Review", { wikiPageReviewId }))
         // the panel's title as the terminal posts it
         const opened = ec.screen.makeTest().rootScreen(webroot).render("apps/Commons/Panel/Notifications/openRead", {notificationMessageId: id}, "post")
         const location = String(opened.header("Location") || "")
         const errors = opened.errorMessages.join(" | ")
         ec.message.clearErrors()
-        return { panel, center, told, statusId, location, errors, viewed: viewedOf(id) }
+        return { panel, center, told, one, statusId, location, errors, viewed: viewedOf(id) }
     },
-    then({ panel, center, told, statusId, location, errors, viewed }) {
+    then({ panel, center, told, one, statusId, location, errors, viewed }) {
         panel.status == 200
         !panel.broken
         panel.mention.url.includes("/Panel/Notifications/openRead")
@@ -149,6 +162,9 @@ feature("in the terminal a notification's and an approval's title reads it and o
         panel.lists.includes("NotificationTuiList")
         panel.approve == 1
         panel.review.url.includes("/Panel/Notifications/openRead")
+        panel.change.length == 1 && panel.change[0].includes("/Panel/Notifications/openRead")
+        center.change.length == 1 && center.change[0].includes("/Notifications/openRead")
+        one.status == 400 && one.text.includes("Open the page to approve it")
         center.approve == 1
         center.review.url.includes("/Notifications/openRead")
         told == ["Not approved: Joe Developer asked you to review Policies. Open the page to approve it: its change is shown there"]
@@ -194,6 +210,8 @@ feature("in Standard a notification's title opens its record and reads it", {
     },
     then({id, output, location, errors, viewed}) {
         !/Error rendering|Exception in render/.test(output)
+        (output.match(/<form[^>]*Notifications\/approve"/g) || []).length == 1
+        output.includes("See the change")
         output.includes("/Notifications/openRead")
         output.includes('name="notificationMessageId" value="' + id + '"')
         errors == ""
@@ -238,6 +256,7 @@ feature("the center lists both inboxes in its rail, the approvals first, their t
             ec.user.setLocale(before)
             sys(() => ec.entity.find("moqui.basic.LocalizedMessage").condition(words).deleteAll())
         }
+        asJoe(() => call(knowledge + "cancel#Review", { wikiPageReviewId }))
         return { notifications, updates: render("Notifications", { inboxEnumId: "NinUpdates", appName: "Commons" }) }
     },
     then({ notifications, updates }) {
@@ -249,6 +268,9 @@ feature("the center lists both inboxes in its rail, the approvals first, their t
         notifications.output.includes("Approve the shared calendar subscription")
         notifications.output.indexOf("Approvals waiting") < notifications.output.indexOf("Joe Developer mentioned you on Request")
         notifications.output.includes("Unread by reason")
+        // the page review has its page's link in place of Approve
+        (notifications.output.match(/<m-form [^>]*Notifications\/approve"/g) || []).length == 1
+        (notifications.output.match(/See the change/g) || []).length == 1
         updates.status == 200
         updates.errors == ""
         updates.output.includes("added the meeting room calendar")

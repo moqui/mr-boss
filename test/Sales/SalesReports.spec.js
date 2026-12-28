@@ -50,18 +50,29 @@ feature("the Sales administrator without cost rights exports the analysis with n
 
 feature("Pipeline analysis and Win/loss render for the report reader with their measures and lists", {
     when() {
-        return asUser("sales.reader", () => ({
-            pipeline: page("Reports/PipelineAnalysis", {organizationPartyId: ids.organizationId, groupBy: "source"}, "html"),
-            winLoss: page(
-                "Reports/WinLoss",
-                {organizationPartyId: ids.organizationId, closedDate_from: "2000-01-01", closedDate_thru: "2100-01-01"},
-                "html"
-            )
-        }))
+        return asUser("sales.reader", () => {
+            // the expected close of one day, as a reader far ahead of UTC asks for it
+            ec.user.setTimeZone("Pacific/Auckland")
+            const day = "2026-12-15"
+            return {
+                pipeline: page(
+                    "Reports/PipelineAnalysis",
+                    {organizationPartyId: ids.organizationId, groupBy: "source", closeDate_from: day, closeDate_thru: day},
+                    "html"
+                ),
+                winLoss: page(
+                    "Reports/WinLoss",
+                    {organizationPartyId: ids.organizationId, closedDate_from: "2000-01-01", closedDate_thru: "2100-01-01"},
+                    "html"
+                )
+            }
+        })
     },
     then({pipeline, winLoss}) {
         pipeline.errors.length == 0
         pipeline.output.includes("Pipeline by source")
+        pipeline.output.includes("Wingtip stores refit") && pipeline.output.includes("15 Dec 2026")
+        !pipeline.output.includes("Wingtip maintenance plan")
         pipeline.output.includes("Time in each stage")
         pipeline.output.includes("Funnel of the lead cohort")
         // the funnel's visit step is Marketing's visits (impl-marketing P20): a count, no longer "Not available"

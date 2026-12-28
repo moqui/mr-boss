@@ -49,8 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
         <set field="groupBy" from="['stage', 'source', 'owner', 'age'].includes(groupBy) ? groupBy : 'stage'"/>
         <!-- the Expected close and Leads created periods (date-period fields), or their from and thru days: [from, thru); Mantle's
-            report takes Dates, each range's first time and a thru it adds a day to (closeThru, cohortThru: their day included), so
-            the range's end less a day -->
+            report takes the close range's first and last days (closeThru, included), the user's own, and the leads' as Dates, the
+            first time and a cohortThru it adds a day to, so that range's end less a day -->
         <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
         <set field="closeRange" from="findDates.dateRange('closeDate', ec.l10n.localize('Expected close'))"/>
         <set field="createdRange" from="findDates.dateRange('createdDate', ec.l10n.localize('Leads created'))"/>
@@ -62,12 +62,13 @@ along with this software (see the LICENSE.md file). If not, see
                 createdDate_pdate: createdDate_pdate || null, createdDate_from: createdDate_from || null, createdDate_thru: createdDate_thru || null,
                 asOfDate: asOfDate || null, groupBy}"/>
         <script><![CDATA[
-            const {toMillis: millis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
+            const {toMillis: millis, dayKey} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const firstOf = from => from == null ? null : new Date(millis(from))
             const lastDayOf = thru => thru == null ? null : new Date(millis(thru) - 86400000)
             reportValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
                 salesPipelineId: salesPipelineId || null, opportunityStageId: opportunityStageId || null, dataSourceId: dataSourceId || null,
-                currencyUomId: currencyUomId || null, closeFrom: firstOf(closeRange.from), closeThru: lastDayOf(closeRange.thru),
+                currencyUomId: currencyUomId || null, closeFrom: dayKey(closeRange.from) || null,
+                closeThru: closeRange.thru == null ? null : dayKey(millis(closeRange.thru) - 1),
                 cohortFrom: firstOf(createdRange.from), cohortThru: lastDayOf(createdRange.thru), asOfDate: asOfDate || null, groupBy}
         ]]></script>
         <set field="loadRefusal" value=""/>

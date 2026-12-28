@@ -28,19 +28,20 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Review.xml#ReviewList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#openPage:get"/>
         </element>
-        <element id="et8c1" kind="button" label="Approve">
+        <element id="et8c1" kind="link" label="See the change">
             <interaction>by the reviewer named, or, if none is, by another who may edit the page</interaction>
-            <response>the version is published; in a terminal, whose list shows no change, the page opens instead, which has
-                Approve beside it</response>
+            <response>the page opens on what the version changes, which has Approve beside it: no list approves a page</response>
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
             <link type="designs" ref="framework:story/FilesAndPages#adf53" pin="2afa524f"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#decideReview:post"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#openPage:get"/>
         </element>
         <element id="eodff" kind="form" label="Request changes">
             <interaction>what should change</interaction>
             <response>the one who asked hears of it</response>
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Review.xml#ChangesForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#requestChanges:post"/>
         </element>
         <element id="ee0h1" kind="button" label="Cancel request">
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>

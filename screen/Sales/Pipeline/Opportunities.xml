@@ -53,11 +53,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="sales.capabilities"/>
         <set field="statusFilter" from="statusId === 'all' ? null : (statusId || 'SalesOppOpen')"/>
         <!-- the Expected close period of the find (a date-period field), or its from and thru days: [from, thru); Mantle's find
-            takes Dates, the first time and a closeThru it adds a day to (that day included), so the range's end less a day -->
+            takes the first and the last day (closeThru, included), the user's own -->
         <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
         <set field="closeRange" from="findDates.dateRange('closeDate', ec.l10n.localize('Expected close'))"/>
-        <set field="closeFirst" from="closeRange.from == null ? null : new Date(closeRange.from instanceof Date ? closeRange.from.getTime() : ec.user.timestampMillis(closeRange.from))"/>
-        <set field="closeLastDay" from="closeRange.thru == null ? null : new Date((closeRange.thru instanceof Date ? closeRange.thru.getTime() : ec.user.timestampMillis(closeRange.thru)) - 86400000)"/>
+        <set field="scriptLib" from="ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')"/>
+        <set field="closeFirst" from="scriptLib.dayKey(closeRange.from) || null"/>
+        <set field="closeLastDay" from="closeRange.thru == null ? null : scriptLib.dayKey(scriptLib.toMillis(closeRange.thru) - 1)"/>
         <if condition="can.anyRead">
             <service-call name="mantle.sales.OpportunityServices.find#Opportunities" out-map="found" transaction="force-new"
                     ignore-error="true"
@@ -267,7 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="amountText" align="right"><default-field title="Amount"><display/></default-field></field>
                             <field name="probabilityText" align="right"><default-field title="Probability"><display/></default-field></field>
                             <field name="closeText"><default-field title="Expected close"><display/></default-field></field>
-                            <field name="estimatedCloseDate"><default-field title="Close date"><display format="yyyy-MM-dd"/></default-field></field>
+                            <field name="estimatedCloseDate"><default-field title="Close date"><display/></default-field></field>
                             <field name="stageText"><default-field title="Stage"><display/></default-field></field>
                             <field name="stageAgeText" align="right"><default-field title="In stage"><display/></default-field></field>
                             <field name="ownerName"><default-field title="Owner"><display/></default-field></field>

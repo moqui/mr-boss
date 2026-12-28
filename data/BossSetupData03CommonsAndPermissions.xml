@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
             typeString="info" showAlert="Y" persistOnSend="Y" receiveNotifications="Y" isPrivate="Y" emailTemplateId="NOTIFICATION"
             titleTemplate="${failed ? 'The duplicate scan stopped before its end' : 'The duplicate scan is done'}"
             linkTemplate="/qapps/Commons/Contacts/Duplicates"/>
-    <!-- a page to review (org.moqui.resource.WikiServices.request#WikiPageReview) opens the page, whoever asks: a terminal approves it only
+    <!-- a page to review (org.moqui.resource.WikiServices.request#WikiPageReview) opens the page, whoever asks: it is approved only
         there, beside its change. A row of its own, as the topic is the framework's seed data and a load of it empties the topic's link -->
     <moqui.security.user.NotificationTopicLink topic="WikiPageReview" topicLinkId="BOSS" sequenceNum="10"
             linkTemplate="/qapps/Commons/Knowledge?wikiPageId=${wikiPageId}&amp;review=open"/>

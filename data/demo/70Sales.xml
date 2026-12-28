@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Wingtip stores refit" accountPartyId="BOSS_SAL_ACC_WINGTIP"
             salesPipelineId="SalesDefault" opportunityStageId="SalesProposal" stageEnteredDate="2026-11-01 09:00:00"
             probabilityModeEnumId="SpmStage" estimatedProbability="50" estimatedAmount="48000" currencyUomId="USD"
-            estimatedCloseDate="2026-12-15 00:00:00" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
+            estimatedCloseDate="2026-12-15" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" dataSourceId="BOSS_SAL_SRC_WEB" nextStep="Send the revised layout"/>
     <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_Q4_ORG" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Wingtip maintenance plan" accountPartyId="BOSS_SAL_ACC_WINGTIP"
             salesPipelineId="SalesDefault" opportunityStageId="SalesQualified" stageEnteredDate="2026-11-01 09:00:00"
             probabilityModeEnumId="SpmStage" estimatedProbability="10" estimatedAmount="12000" currencyUomId="USD"
-            estimatedCloseDate="2027-01-31 00:00:00" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
+            estimatedCloseDate="2027-01-31" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             recurringAmount="1000" recurringPlanEnumId="SrpMonthly"/>
     <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_SVC_ORG" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_SVC" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Contoso lab pilot" accountPartyId="BOSS_SAL_ACC_CONTOSO"
             salesPipelineId="BOSS_SAL_PL_WEST" opportunityStageId="BOSS_SAL_PL_WEST_DEMO" stageEnteredDate="2026-11-01 09:00:00"
             probabilityModeEnumId="SpmStage" estimatedProbability="30" estimatedAmount="30000" currencyUomId="USD"
-            estimatedCloseDate="2027-02-28 00:00:00" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
+            estimatedCloseDate="2027-02-28" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" dataSourceId="BOSS_SAL_SRC_PARTNER"/>
     <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_CONTOSO_PILOT_ORG" salesOpportunityId="BOSS_SAL_OPP_CONTOSO_PILOT" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
@@ -131,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Kim Park renewal" accountPartyId="BOSS_SAL_ACC_KIMPARK"
             salesPipelineId="SalesDefault" opportunityStageId="SalesNegotiation" stageEnteredDate="2026-11-01 09:00:00"
             probabilityModeEnumId="SpmStage" estimatedProbability="75" estimatedAmount="5000" currencyUomId="USD"
-            estimatedCloseDate="2026-10-30 00:00:00" statusId="SalesOppWon" createdDate="2026-10-15 09:00:00"
+            estimatedCloseDate="2026-10-30" statusId="SalesOppWon" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" closedDate="2026-10-28 15:00:00"/>
     <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_KIM_RENEW_ORG" salesOpportunityId="BOSS_SAL_OPP_KIM_RENEW" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Adatum warehouse racks" accountPartyId="BOSS_SAL_ACC_ADATUM"
             salesPipelineId="SalesDefault" opportunityStageId="SalesDiscovery" stageEnteredDate="2026-11-01 09:00:00"
             probabilityModeEnumId="SpmStage" estimatedProbability="25" estimatedAmount="22000" currencyUomId="USD"
-            estimatedCloseDate="2026-11-05 00:00:00" statusId="SalesOppLost" createdDate="2026-10-15 09:00:00"
+            estimatedCloseDate="2026-11-05" statusId="SalesOppLost" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" lostReasonEnumId="SlrCompetitor" closedDate="2026-11-03 10:00:00"/>
     <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_ADATUM_LOST_ORG" salesOpportunityId="BOSS_SAL_OPP_ADATUM_LOST" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
             organizationPartyId="ORG_ZIZI_SALES" opportunityName="Fabrikam line upgrade" accountPartyId="BOSS_SAL_ACC_FABRIKAM"
             salesPipelineId="SalesDefault" opportunityStageId="SalesDiscovery" stageEnteredDate="2026-11-01 09:00:00"
             probabilityModeEnumId="SpmStage" estimatedProbability="25" estimatedAmount="65000" currencyUomId="USD"
-            estimatedCloseDate="2027-03-15 00:00:00" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
+            estimatedCloseDate="2027-03-15" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" dataSourceId="BOSS_SAL_SRC_CALLS"/>
     <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_FABRIKAM_LINE_ORG" salesOpportunityId="BOSS_SAL_OPP_FABRIKAM_LINE" partyId="ORG_ZIZI_SALES" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>

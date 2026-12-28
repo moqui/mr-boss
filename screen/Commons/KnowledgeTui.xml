@@ -264,7 +264,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="submitButton"><default-field title="Create page"><submit/></default-field></field>
                 </form-single>
             </widgets></section>
-            <section-include name="PageCompare" location="component://mr-boss/template/PageVersions.xml"/>
+            <section-include name="PageChange" location="component://mr-boss/template/PageVersions.xml"/>
+            <section-include name="PageChangeActions" location="component://mr-boss/template/PageVersions.xml"/>
             <!-- only here, where the version's change is above it, and only when that was read (get#PageCompare) -->
             <section name="KnowledgeTuiReview" condition="pageChange?.review"><widgets>
                 <container style="row q-gutter-sm">
