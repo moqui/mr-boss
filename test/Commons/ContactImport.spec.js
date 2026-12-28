@@ -74,7 +74,10 @@ feature("the wizard shows its five steps, Source first", {
         const str = sys(() => ec.screen.makeTest().rootScreen("component://mr-boss/screen/Commons/Contacts/Import.xml").renderMode("qvt").withStaticData().render("", {}, null))
         const shown = { status: str.status, errors: str.errorMessages.join(" | "), output: String(str.output || ""), broken: /Error rendering|Exception in render/.test(String(str.output || "")) }
         ec.message.clearErrors()
-        return { shown, source: render("apps/Commons/Contacts/Import/Source", { fresh: "Y", fileSource: JSON.stringify(cards) }), started: newestImport("EX_JOHN_DOE") }
+        // the limit is the import's own, not that of what Assist reads
+        const source = withConf("resource-facade/document-reader@max-bytes", "10", () =>
+            render("apps/Commons/Contacts/Import/Source", { fresh: "Y", fileSource: JSON.stringify(cards) }))
+        return { shown, source, started: newestImport("EX_JOHN_DOE") }
     },
     then({ shown, source, started }) {
         shown.status == 200

@@ -113,16 +113,18 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CalendarSettings#ejc3d -->
     <transition name="importIcs" method="post">
         <actions>
-            <set field="fileText" from="null"/>
-            <if condition="fileSource &amp;&amp; !(Number(calendarFile?.size) &gt; 0)"><script><![CDATA[
+            <!-- where the file is: fileFor's answer alone, never the request's -->
+            <set field="fileLocation" from="null"/>
+            <set field="fromSource" from="!!fileSource &amp;&amp; !(Number(calendarFile?.size) &gt; 0)"/>
+            <if condition="fromSource"><script><![CDATA[
                 const {fileFor} = ec.resource.script('component://framework/service/org/moqui/resource/DocumentSources.js')
                 const {MAX_BYTES} = ec.resource.script('component://mr-mantle/service/mantle/party/ImportFiles.js')
                 const file = fileFor(fileSource, {maxBytes: MAX_BYTES})
                 if (file.reasonCode) ec.message.addError(file.message)
-                else fileText = ec.resource.getLocationText(file.location, 'UTF-8')
+                else fileLocation = file.location
             ]]></script></if>
             <if condition="!ec.message.hasError()"><service-call name="mantle.work.CalendarServices.import#Calendar"
-                    in-map="{calendarId:calendarId, calendarFile:calendarFile, fileText:fileText}" out-map="importOut"/></if>
+                    in-map="{calendarId:calendarId, calendarFile:(fromSource ? null : calendarFile), fileLocation:fileLocation}" out-map="importOut"/></if>
             <if condition="!ec.message.hasError()"><script><![CDATA[
                 const L = (text) => ec.l10n.localize(text)
                 ec.message.addMessage(L('Imported') + ': ' + (importOut.createdCount || 0) + ' ' + L('new') + ', ' + (importOut.updatedCount || 0) + ' ' + L('updated')
@@ -199,7 +201,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (fileSource) {
                 const {fileFor} = ec.resource.script('component://framework/service/org/moqui/resource/DocumentSources.js')
                 const {bytesText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
-                const file = fileFor(fileSource, {infoOnly: true})
+                const {MAX_BYTES} = ec.resource.script('component://mr-mantle/service/mantle/party/ImportFiles.js')
+                const file = fileFor(fileSource, {infoOnly: true, maxBytes: MAX_BYTES})
                 importFile = file.reasonCode ? {message: file.message} : {fileSource, calendarId: importCalendarId, fileText: `${file.fileName} · ${bytesText(file.size)}`}
             }
             colorOptions = [['#1e88e5', 'Blue'], ['#43a047', 'Green'], ['#e53935', 'Red'], ['#fb8c00', 'Orange'], ['#8e24aa', 'Purple'], ['#00897b', 'Teal'],

@@ -44,7 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="fileSource"><script><![CDATA[
             const {fileFor} = ec.resource.script('component://framework/service/org/moqui/resource/DocumentSources.js')
             const {bytesText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
-            const file = fileFor(fileSource, {infoOnly: true})
+            const {MAX_BYTES} = ec.resource.script('component://mr-mantle/service/mantle/party/ImportFiles.js')
+            const file = fileFor(fileSource, {infoOnly: true, maxBytes: MAX_BYTES})
             chosen = file.reasonCode ? {message: file.message} : {fileText: `${file.fileName} · ${bytesText(file.size)}`}
             if (!file.reasonCode) source.fileSource = fileSource
         ]]></script></if>

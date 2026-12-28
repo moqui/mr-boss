@@ -67,7 +67,8 @@ feature("Settings/Calendars lists john.doe's calendars, the shared ones and the 
         const share = "mantle.work.CalendarServices.share#Calendar", unshare = "mantle.work.CalendarServices.unshare#Calendar"
         const link = { calendarId: "BOSS_DEMO_CAL_FAMILY", publish: true }
         const { publishToken } = sys(() => call(share, Object.assign({ permissionEnumId: "CalpFreeBusy" }, link)))
-        const page = render("apps/Commons/Settings/Calendars", { fileSource: JSON.stringify(lessons) })
+        // the limit is the import's own, not that of what Assist reads
+        const page = withConf("resource-facade/document-reader@max-bytes", "10", () => render("apps/Commons/Settings/Calendars", { fileSource: JSON.stringify(lessons) }))
         const agent = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").withStaticData().agent().render("apps/Commons/Settings/Calendars", { lastStandalone: "true" }, null)
         const settings = sys(() => call("ironstone.commons.CalendarServices.get#CalendarSettings", {}))
         ec.message.clearErrors()
@@ -181,15 +182,18 @@ feature("an .ics file imported into Family, again from Files by its owner alone,
         const from = (source) => post("importIcs", { calendarId: "BOSS_DEMO_CAL_FAMILY", fileSource: JSON.stringify(source) })
         const again = from(lessons)
         const refused = [from({ ...lessons, path: "BOSS_TEST none.ics" }), as("joe.developer", () => from(lessons))].map((answer) => answer.errors)
+        // a location is never taken from the request
+        const located = post("importIcs", { calendarId: "BOSS_DEMO_CAL_FAMILY", fileLocation: made.lessons })
         const recitals = all("mantle.work.effort.WorkEffort", { universalId: "boss-test-family-1@example.org" })
         const exported = call_("Settings/Calendars/exportCalendar", { calendarId: "BOSS_DEMO_CAL_FAMILY" }, "post")
-        return { imported, grid, again, refused, recitals, exported }
+        return { imported, grid, again, refused, located, recitals, exported }
     },
-    then({ imported, grid, again, refused, recitals, exported }) {
+    then({ imported, grid, again, refused, located, recitals, exported }) {
         imported.errors == ""
         grid.includes("Piano recital")
         again.errors == ""
         refused.every((text) => text === "This file is not there, or you may not open it.")
+        located.errors == "No calendar file to import"
         recitals.length == 1
         recitals[0].workEffortName == "Piano recital, hall B"
         exported.output.includes("BEGIN:VCALENDAR")
