@@ -13,8 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- NotificationSettings (design-drawers-commons.md §11; style-guide §3.9 Settings): the notification topics the user can set,
-    the framework's that are not private and the notification-topic providers of the apps the user may open (from the shell
-    data), by inbox; each an editable row of in app, email and daily digest, saved as the user's NotificationTopicUser
+    the framework's that are not private and the notification-topic providers of the apps the user may open, but for the
+    topics of another suite's shell, by inbox; each an editable row of in app, email and daily digest, saved as the user's NotificationTopicUser
     (ironstone.commons.CommonsServices.get#NotificationTopicRows, store#TopicSetting). -->
 <!-- hemp: mr-boss:outline/NotificationSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -37,9 +37,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <actions>
         <script><![CDATA[
-            const shellData = sri.getShellData()
+            // of the apps of every suite: the service leaves out those of another suite's shell, as the lists of notifications do
             const topics = []
-            for (const app of (shellData && Array.isArray(shellData.apps) ? shellData.apps : []))
+            for (const app of sri.getShellProviders('notificationTopics', true).apps)
                 for (const topic of (app.providers && app.providers.notificationTopics) || []) if (!topics.includes(topic)) topics.push(topic)
             providerTopics = topics
             const hourPref = parseInt(ec.user.getPreference('NOTIFICATION_DIGEST_HOUR'), 10)

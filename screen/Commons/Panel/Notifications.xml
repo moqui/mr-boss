@@ -106,10 +106,9 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- a row's title posts openNotification (a left-aligned text link: the hidden-form-link button centers its text) -->
         <set field="openAction" from="sri.buildUrl('openNotification').path"/>
         <script><![CDATA[
-            // the app titles for the app chips, from the shell data
-            const shellData = sri.getShellData()
+            // the app titles for the app chips, of every suite, as one's topics may be listed here
             const titles = {}
-            for (const app of (shellData && Array.isArray(shellData.apps) ? shellData.apps : [])) titles[app.name] = String(app.title || app.name)
+            for (const app of sri.getShellProviders('notificationTopics', true).apps) titles[app.name] = String(app.title || app.name)
             appTitles = titles
             const L = (text) => ec.l10n.localize(text)
             const get = (parameters) => ec.service.sync().name('org.moqui.ui.NotificationServices.get#UserNotifications').parameters(parameters).call() || {}

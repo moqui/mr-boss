@@ -83,13 +83,12 @@ along with this software (see the LICENSE.md file). If not, see
 
     <actions>
         <script><![CDATA[
-            const shellData = sri.getShellData()
-            const apps = shellData && Array.isArray(shellData.apps) ? shellData.apps : []
             const keymaps = []
-            for (const app of apps) for (const map of (app.providers && app.providers.keymaps) || [])
+            for (const app of sri.getShellProviders('keymaps').apps) for (const map of (app.providers && app.providers.keymaps) || [])
                 keymaps.push(Object.assign({}, map, {appTitle: app.title || app.name}))
             appKeymaps = keymaps
-            appOptions = apps.map((app) => ({name: app.name, title: app.title || app.name}))
+            // the one to start in may be of any suite, as the launcher lists them
+            appOptions = Array.from(sri.getShellProviders('keymaps', true).apps).map((app) => ({name: app.name, title: app.title || app.name}))
             // The Material shell renders this form in a qvt mode, or (a server-static template) prepares its data through the
             // screen's implicit /actions transition, whose render mode is html; anything else is the Standard or terminal /apps.
             const renderedForMaterial = () => {

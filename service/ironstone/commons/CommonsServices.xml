@@ -259,7 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="decorate" noun="Notifications">
         <description>The rows of org.moqui.ui.NotificationServices.get#UserNotifications as the lists show them: the reason's
-            icon and label, the app's title (appTitles, from the shell data), when it came ("5 min ago", "Yesterday 3:12
+            icon and label, the app's title (appTitles, by the app's name), when it came ("5 min ago", "Yesterday 3:12
             PM", "Oct 12"), whether it is unread, an approval's summary, and the link a row opens: the record's BOSS screen
             (ironstone.commons.PaletteServices.get#RecordLink) for a notification on a record or for a Mantle record-update topic,
             except an approval topic's, which opens its own screen link first when it has one (impl-maintenance P16 review), else its own link (one through Commons' openRecord resolved here the same way). openIsScreen is true for a /qapps or /apps link, which opens in the canvas.</description>
@@ -500,8 +500,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="NotificationTopicRows">
         <description>The notification topics the user can set, for Commons/Settings/Notifications: the topics that are not
-            private, the notification-topic providers of the apps the user may open (providerTopics, from the shell data) and
-            those the user has a setting for, by description in the user's language, each with the user's in-app, email and
+            private, the notification-topic providers of the apps the user may open (providerTopics) and
+            those the user has a setting for, but for those the user finds in another suite's shell (get#OtherSuiteTopics, as the
+            lists and counts), by description in the user's language, each with the user's in-app, email and
             daily digest values (NotificationTopicUser, else the topic's defaults) and by inbox (an approval topic is always in
             Notifications).</description>
         <in-parameters><parameter name="providerTopics" type="List"/></in-parameters>
@@ -515,10 +516,12 @@ along with this software (see the LICENSE.md file). If not, see
             const userId = ec.user.userId
             if (!userId) return
             const provided = new Set(Array.from(providerTopics || []).map((topic) => String(topic)))
+            const elsewhere = new Set(ec.service.sync().name('org.moqui.ui.ShellServices.get#OtherSuiteTopics').call().topicList)
             const settings = new Map(Array.from(ec.entity.find('moqui.security.user.NotificationTopicUser').condition('userId', userId)
                     .disableAuthz().list()).map((row) => [row.topic, row]))
             const yn = (value) => value === 'Y' ? 'Y' : 'N'
             const topics = Array.from(ec.entity.find('moqui.security.user.NotificationTopic').useCache(true).disableAuthz().list())
+                    .filter((topic) => !elsewhere.has(topic.topic))
                     .filter((topic) => topic.isPrivate !== 'Y' || provided.has(topic.topic) || settings.has(topic.topic))
                     .map((topic) => ({topic, label: ec.l10n.localize(topic.description || topic.topic)}))
                     .sort((a, b) => a.label.localeCompare(b.label))
