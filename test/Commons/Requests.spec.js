@@ -326,7 +326,7 @@ feature("RequestDetail: the assignee reassigns; someone not the assignee cannot"
 feature("the customer and assignee searches find who has the partyId asked for", {
     when() {
         const found = (picker, term) => Array.from(get("Requests/RequestDetail/" + picker, { term }).json).find((option) => option.value === term)?.label
-        return { customer: found("customerSearch", "BOSS_DEMO_BRIGHTWATER"), assignee: found("assigneeSearch", "ORG_ZIZI_JD"), nobody: get("Requests/RequestDetail/assigneeSearch", { term: "ORG_ZIZI_" }).json }
+        return { customer: found("customerSearch", "BOSS_DEMO_BRIGHTWATER"), assignee: found("assigneeSearch", "ORG_ZIZI_JD"), nobody: get("Requests/RequestDetail/assigneeSearch", { term: "ORG_ZIZI_J" }).json }
     },
     then({ customer, assignee, nobody }) {
         customer.endsWith("(BRIGHTWATER)")
