@@ -461,10 +461,11 @@ const declaredUnder = {
     Insights: ["InsightsBusinessAlert"],
     CustomerService: ["WarrantyExceptionApproval"]
 }
-// the private topics that no app declares, so no user is offered to turn them off
+// the private topics that no app here declares: no user is offered to turn them off, but for a household's, which HOME declares
 const undeclared = {
     "sign-in, the account's details and recovery": ["AccountSignIn", "AccountSecurity", "FactorRecovery", "VaultRecovery"],
     "administration of the instance": ["DatabaseJob", "DatabaseLoadWrap", "EdgeContentRefused", "EdgeMemberTakeover", "EdgePairingPaused", "EntityExportIncomplete", "ExportEntityDataSnapshot", "GeoDataImport", "GeoDataRefresh", "ImportEntityDataSnapshot", "InstanceLinkAddress", "InstanceRotationFailed", "InstanceRotationWaiting", "InstanceUnsealApproval", "InstanceUnsealRefused", "KeyRotation", "MapOverlayTiles", "MapPackageBuild", "MeshAdminFailures", "MeshAdminUnlock", "OvertureImport", "ServiceJobError", "WebServletError"],
+    "a household's, of mr-home's Household": ["HouseholdAccessChanged"],
     "never sent, and the demo's": ["ProcessTimePeriodPay", "BossDemoApproval"]
 }
 // in the digest by default besides the approval kinds' topics: the other decisions, and work overdue or due soon
