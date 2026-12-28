@@ -175,13 +175,16 @@ feature("a file's menu and its preview open the screens of the user's apps that 
         page.waitFor(() => vm.$refs.files.rail.loaded)
         const menu = page.evaluate(() => {
             const files = vm.$refs.files, went = []
-            const opener = (name, label, extensions, dialog) => ({name, label, icon: null, url: "/qapps/Hub/" + name, extensions, dialog})
+            const opener = (name, label, extensions, dialog, app = "Hub") => ({name, label, icon: null, url: `/qapps/${app}/${name}`, extensions, dialog})
             moqui.webrootVue = {basePath: "/apps", linkBasePath: "/qapps", setUrl: url => went.push(url), shellLoadPath: url => url.replace("/qapps/", "/apps/"),
-                shellData: {apps: [{name: "Hub", providers: {fileOpeners: [opener("sheet", "Open in a sheet", ["csv"]), opener("page", "Make a page", ["csv", "md"], true)]}}]}}
+                shellData: {apps: [{name: "Hub", providers: {fileOpeners: [opener("sheet", "Open in a sheet", ["csv"]), opener("page", "Make a page", ["csv", "md"], true)]}},
+                    {name: "Insights", providers: {fileOpeners: [opener("sheet", "Open in Insights", ["csv", "xlsx"], false, "Insights")]}}]}}
             window.row = {driveId: "DR", path: "Docs/rates.csv", name: "rates.csv", fileType: "text"}
             const openers = row => files.rowActions(row).filter(action => action.key.startsWith("opener:")).map(action => action.label)
             files.runRowAction("opener:sheet", row)
-            const shown = {file: openers(row), other: openers({...row, name: "rates.zip"}), folder: openers({...row, isDirectory: true}), pending: openers({...row, pending: true})}
+            const book = {...row, path: "Docs/rates.xlsx", name: "rates.xlsx"}
+            files.runRowAction("opener:sheet", book)
+            const shown = {file: openers(row), book: openers(book), other: openers({...row, name: "rates.zip"}), folder: openers({...row, isDirectory: true}), pending: openers({...row, pending: true})}
             files.openPreview(row)
             return {...shown, went}
         })
@@ -194,10 +197,12 @@ feature("a file's menu and its preview open the screens of the user's apps that 
     then({menu, dialog}) {
         const source = "?fileSource=" + encodeURIComponent('{"kind":"drive","driveId":"DR","path":"Docs/rates.csv"}')
         menu.file == ["Open in a sheet", "Make a page"]
+        // the first app's sheet does not take it, the second's of the same name does
+        menu.book == ["Open in Insights"]
         menu.other.length == 0
         menu.folder.length == 0
         menu.pending.length == 0
-        menu.went == ["/qapps/Hub/sheet" + source]
+        menu.went == ["/qapps/Hub/sheet" + source, "/qapps/Insights/sheet" + source.replace("rates.csv", "rates.xlsx")]
         dialog.url == "/apps/Hub/page" + source
         !dialog.open
     }

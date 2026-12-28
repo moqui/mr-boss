@@ -1287,7 +1287,7 @@ module.exports = {
             return actions;
         },
         runRowAction(key, row) {
-            const opener = key.startsWith('opener:') && moqui.files.opener(key.slice(7));
+            const opener = key.startsWith('opener:') && moqui.files.openers(this.openSource(row), row.name).find((item) => item.name === key.slice(7));
             if (opener) return moqui.files.open(opener, this.openSource(row));
             const actions = {
                 assist: () => moqui.assist.addDocument({ kind: 'drive', driveId: row.driveId || this.driveId, path: row.path }, row.name),
