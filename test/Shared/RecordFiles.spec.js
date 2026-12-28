@@ -59,11 +59,12 @@ feature("the demo request's files list with their type, size and who added them,
     },
 })
 
-feature("an upload to the request goes through create#RequestContent, two files at once", {
+feature("an upload to the request goes through create#RequestContent, three files at once", {
     when() {
         const before = list("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST" }).length
         const uploaded = call_("upload", Object.assign({ contentTypeEnumId: "RqCntInternal", description: "Room rules",
-            contentFile: [uploadedFile("room-rules.txt", "Book a room for an hour at most."), uploadedFile("room-list.txt", "Room A\nRoom B")] }, request), "post")
+            contentFile: [uploadedFile("room-rules.txt", "Book a room for an hour at most."), uploadedFile("room-list.txt", "Room A\nRoom B"),
+                uploadedFile("room-map.svg", "<svg><title>Rooms</title></svg>")] }, request), "post")
         const rows = list("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST" })
         const row = rows.find((item) => String(item.contentLocation || "").endsWith("/room-rules.txt"))
         const data = call_("filesData", request)
@@ -73,8 +74,8 @@ feature("an upload to the request goes through create#RequestContent, two files 
     then({ uploaded, before, after, row, data, text }) {
         uploaded.status == 200
         uploaded.errors == ""
-        message(uploaded) == "Added 2 files to Request Set up the shared team calendar"
-        after == before + 2
+        message(uploaded) == "Added 3 files to Request Set up the shared team calendar"
+        after == before + 3
         row.contentTypeEnumId == "RqCntInternal"
         row.description == "Room rules"
         row.userId == "EX_JOHN_DOE"
@@ -581,12 +582,13 @@ feature("a record folder's file previews by its kind, a path outside the folder 
         const data = call_("filesData", request)
         const text = call_("preview", Object.assign({ drivePath: fileNamed(data, "calendar-options.txt").drivePath }, request))
         const picture = call_("thumb", Object.assign({ drivePath: fileNamed(data, "team-calendar.png").drivePath, size: "64" }, request))
+        const map = call_("preview", Object.assign({ drivePath: fileNamed(data, "room-map.svg").drivePath }, request))
         const outside = call_("preview", Object.assign({ drivePath: "request/OTHER_REQUEST/content_X/x.txt" }, request))
         const zip = call_("downloadZip", request)
         const hidden = call_("downloadZip", { recordEntity: "mantle.party.Party", recordId: "BOSS_TEST_FILES_PRIVATE" })
-        return { text, picture, outside, zip, hidden }
+        return { text, picture, map, outside, zip, hidden }
     },
-    then({ text, picture, outside, zip, hidden }) {
+    then({ text, picture, map, outside, zip, hidden }) {
         text.status == 200
         text.json.kind == "text"
         text.json.text.includes("Shared calendar in Commons")
@@ -594,6 +596,8 @@ feature("a record folder's file previews by its kind, a path outside the folder 
         picture.status == 200
         picture.output.length > 0
         !picture.output.startsWith("{")
+        // an SVG is given as its text, for the page to draw in an image
+        [map.json.kind, map.json.svgText] == ["image", "<svg><title>Rooms</title></svg>"]
         outside.status == 400
         outside.errors.includes("Not a file of this record")
         zip.status == 200

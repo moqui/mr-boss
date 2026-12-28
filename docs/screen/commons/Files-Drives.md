@@ -28,6 +28,11 @@ calendar, contact and EDI files. The line ends stay as the file has them. Where 
 the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Outlook file of the older kind (DOC, PPT,
 XLS, MSG) has no preview: the page says which newer kind to save it as.
 
+The preview of an archive (ZIP, TAR and the like) lists the names and sizes in it, and that of a SQLite database shows the first
+rows of each table under a tab. A file that has a kind of preview and none now says why: it is too large, has a password, is
+damaged or is not what its name says, or this server does not read its kind. When the server was only busy or the file took too
+long, **Try again** asks once more. A preview that shows the first part of a file says so.
+
 In a folder you may change, a picture's menu and its preview have **Mark up**: draw on the picture with a color, freely or with
 lines, rectangles and ellipses, and **Save a copy** keeps the result beside it as "name (marked).png". The picture stays as it was.
 A picture from a phone or a scanner (HEIC, HEIF, TIFF) or a BMP also has **Save as PNG**, for a copy that every browser and program
@@ -107,5 +112,6 @@ each was opened; **Revoke** ends one at once, as its end date does.
 
 A record's **Files** panel (on a task, a request, an order, a contact) lists its files: **Upload** or drop them, **Add
 from Files** (copies are added; the files stay where they are), preview, download, see and restore versions, upload a
-new version, and **Open in Files**. The same files are in Records, by kind of record, read only there. Who may add and
+new version, and **Open in Files**. A click on a file shows it as Files does, an archive's names too, or says why it cannot; one of
+another kind is downloaded. The same files are in Records, by kind of record, read only there. Who may add and
 remove a record's files is the record's own rule.

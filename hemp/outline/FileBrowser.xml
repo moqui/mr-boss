@@ -31,8 +31,9 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the files of a folder as a list or as pictures</shows>
             <interaction>searched by words, type, date or person; looked into without downloading, or downloaded,
                 several as one archive</interaction>
-            <response>the files of a record can be read here, and are changed on the record; for one of an older office
-                format, which kind to save it as</response>
+            <response>the files of a record can be read here, and are changed on the record; of an archive its names and
+                sizes; for one that cannot be shown, why, and which kind to save one of an older office format
+                as</response>
             <link type="designs" ref="framework:story/FilesAndPages#a9rc9" pin="e6f73173"/>
             <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#rows:get"/>

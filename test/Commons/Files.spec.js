@@ -670,10 +670,10 @@ feature("a spreadsheet previews as its first rows with a tab per sheet", {
     },
 })
 
-feature("a calendar file is edited as text with its line ends kept, a file of a text's name that is none has no preview, and one of an older Office format says what to save it as", {
+feature("a calendar file is edited as text with its line ends kept, a file of a text's name that is none has no preview, one of an older Office format says what to save it as, and a damaged one why", {
     when() {
         const at = (name) => ({ driveId: personalDriveId, path: "Spec previews/" + name })
-        const files = { "days.ics": "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n", "clip.ts": "G\0\0", "old letter.DOC": "x", "query.sql": "select 1\n",
+        const files = { "days.ics": "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n", "clip.ts": "G\0\0", "old letter.DOC": "x", "query.sql": "select 1\n", "broken.zip": "PK\x03\x04 and no more",
             "parts.csv": 'Id,Note\r\n1,"left\nright"\r\n\r\n2,old\r\n3,"\n"\r\n' }
         post("upload", { driveId: personalDriveId, path: "Spec previews", contentFile: Object.entries(files).map(([name, text]) => uploadedFile(name, text)) })
         const read = get("text", at("days.ics"))
@@ -698,11 +698,11 @@ feature("a calendar file is edited as text with its line ends kept, a file of a 
         const manyRead = get("text", at("many.csv")).json
         const manySaved = post("saveText", { ...at("many.csv"), text: manyRead.text.replace(/\r\n/g, "\n") + "end\n", replace: "true", expectedDigest: manyRead.digest, crlf: "true" })
         const manyKept = get("text", at("many.csv")).json.text === many + "end\r\n"
-        const [ics, clip, doc, sql] = Object.keys(files).map((name) => get("preview", at(name)).json)
-        return { read, saved, csv: csv.crlf, csvAfter: csvAfter.text, again, againText, csvTop, manySaved, manyKept, after: get("text", at("days.ics")), ics, clip, doc, sql, lf, folder: get("folder", { driveId: personalDriveId, path: "Spec previews" }),
+        const [ics, clip, doc, sql, broken] = Object.keys(files).map((name) => get("preview", at(name)).json)
+        return { read, saved, csv: csv.crlf, csvAfter: csvAfter.text, again, againText, csvTop, manySaved, manyKept, after: get("text", at("days.ics")), ics, clip, doc, sql, broken, lf, folder: get("folder", { driveId: personalDriveId, path: "Spec previews" }),
             detail: get("detail", at("days.ics")).json.item }
     },
-    then({ read, saved, csv, csvAfter, again, againText, csvTop, manySaved, manyKept, after, ics, clip, doc, sql, lf, folder, detail }) {
+    then({ read, saved, csv, csvAfter, again, againText, csvTop, manySaved, manyKept, after, ics, clip, doc, sql, broken, lf, folder, detail }) {
         read.json.crlf == true && lf.json.crlf == false
         message(saved) == "Saved"
         after.json.text == "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
@@ -715,6 +715,8 @@ feature("a calendar file is edited as text with its line ends kept, a file of a 
         [sql.kind, sql.text] == ["text", "select 2\n"]
         [clip.kind, clip.text, clip.advice] == ["none", null, null]
         [doc.kind, doc.advice] == ["none", "Save it as DOCX or ODT to read or import it here"]
+        // why there is no preview, in the page's words
+        [broken.kind, broken.reasonCode, broken.reason] == ["none", "malformed", { text: "The file could not be read. It may be damaged.", again: false }]
         ["days.ics", "old letter.DOC"].map((name) => [row(folder, name).fileType, row(folder, name).isEditableText]) == [["other", true], ["document", false]]
         [detail.fileType, detail.isEditableText, detail.isText] == ["other", true, true]
     },

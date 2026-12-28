@@ -106,14 +106,17 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Big-Reviews1 6.4 (Joins A2-01): what a preview of a file of the record's folder shows (get#RecordFilePreview): its kind,
-        a PDF's page count, a spreadsheet's first rows, a text's first characters, and whether thumb has a picture of it -->
+        a PDF's page count, a spreadsheet's first rows, the names and sizes in an archive, a text's first characters, and whether
+        thumb has a picture of it; an SVG picture's text (svgText); with kind none what to save the file as (advice) or why it has no preview (reasonCode, reason) -->
     <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
     <transition name="preview" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFilePreview').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || '', drivePath: drivePath || '', size: size || null, sheetName: sheetName || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {kind: out.kind, hasImage: out.hasImage, pages: out.pages, text: out.text,
-                rows: out.rows, sheetNames: out.sheetNames, sheetName: out.sheetName, truncated: out.truncated})
+                rows: out.rows, sheetNames: out.sheetNames, sheetName: out.sheetName, truncated: out.truncated,
+                svgText: out.svgText, advice: out.advice, reasonCode: out.reasonCode,
+                reason: ec.resource.script('component://mr-boss/service/ironstone/shared/FilePreviews.js').reasonOf(out.reasonCode)})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

@@ -117,11 +117,13 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- what a preview shows: the kind (image, pdf, spreadsheet, text, video, audio, none); a text file's first characters; a
+    <!-- what a preview shows: the kind (image, pdf, spreadsheet, archive, text, video, audio, none); a text file's first characters; a
         PDF's page count and whether its first page is drawn at size (hasImage: the thumb transition sends it); a
-        spreadsheet's first rows of sheetName, else the first sheet, with the sheet names; a video's poster (hasImage), its
+        spreadsheet's first rows of sheetName, else the first sheet, with the sheet names (a table of a SQLite file is one); the names
+        and sizes in an archive; a video's poster (hasImage), its
         duration and size; an audio file's duration and waveform peaks (video and audio by the media helper, none without
-        it); for a file of an older format that is not read here (doc, ppt, xls, msg) what to save it as (advice). The open
+        it); for a file of an older format that is not read here (doc, ppt, xls, msg) what to save it as (advice); with kind
+        none why a file of a kind that is read has none (reasonCode, and reason: its text and whether to try again). The open
         is recent. -->
     <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
     <transition name="preview" method="get" read-only="true">
@@ -131,7 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {kind: out.kind, text: out.text, contentType: out.contentType,
                 hasImage: ['pdf', 'video'].includes(out.kind) && !!out.previewLocation, pages: out.pages, rows: out.rows, sheetNames: out.sheetNames,
                 sheetName: out.sheetName, truncated: out.truncated, durationMs: out.durationMs, width: out.width, height: out.height,
-                peaks: out.peaks, advice: out.advice})
+                peaks: out.peaks, advice: out.advice, reasonCode: out.reasonCode,
+                reason: ec.resource.script('component://mr-boss/service/ironstone/shared/FilePreviews.js').reasonOf(out.reasonCode)})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
