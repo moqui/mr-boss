@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
             // a household is the only organization of its request. Where the app that mounts the screen has no choice of one, it is
             // shown as text, in the app's word for it (ScreenMount.js)
             const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
-            const householdPartyId = ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
+            const householdPartyId = ec.resource.script('component://mr-mantle/service/mantle/Access.js').household()
             const household = householdPartyId && ec.entity.find('mantle.party.PartyDetail').condition('partyId', householdPartyId).one()
             orgOptions = (household ? [household] : Array.from(userOrgList || [])).map((org) => ({key: org.partyId, text: org.organizationName || org.partyId}))
             fixedOrg = mount.hide.organizationChoice ? orgOptions[0] || {} : null

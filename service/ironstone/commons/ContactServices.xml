@@ -764,7 +764,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const visible = ec.service.sync().name('mantle.party.CommunicationServices.get#RecordLinkInfo').parameters({
                         recordEntityName: 'mantle.work.effort.WorkEffort', recordId: row.workEffortId, checkOnly: true}).call()
                     if (visible?.recordVisible !== true) continue
-                    taskList.push({workEffortId: row.workEffortId, workEffortName: row.workEffortName || row.workEffortId, statusText: status(row.statusId),
+                    taskList.push({workEffortId: row.workEffortId, workEffortName: row.workEffortName || row.workEffortId, statusId: row.statusId, statusText: status(row.statusId),
                         closed: row.closed, dueText: row.estimatedCompletionDate ? ec.l10n.format(row.estimatedCompletionDate, 'yyyy-MM-dd') : '',
                         roleText: role(row.roleTypeId), url: appPaths.path('task', {workEffortId: row.workEffortId})})
                 }

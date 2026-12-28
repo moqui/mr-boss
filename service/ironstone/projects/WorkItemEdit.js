@@ -345,6 +345,22 @@ function formOptions(item, app, now) {
         })
     )
 }
+// A conflict of compare in words: the value the field has now and who set it.
+const conflictText = ({valueText, changedByName: name, changedDate}) =>
+    name
+        ? ec.resource.expand("${name} set ${value} at ${time}", "", {name, value: valueText || "–", time: timeText(changedDate)})
+        : ec.resource.expand("changed to ${value}", "", {value: valueText || "–"})
+const notSavedText = conflicts =>
+    ec.resource.expand("Not saved, as this changed meanwhile: ${changes}", "", {
+        changes: Array.from(conflicts, row => row.label + " (" + row.text + ")").join(", ")
+    })
+// The conflicts with a status in the words of the app that shows them: word(statusId, own), ScreenMount.js's
+const inWords = (conflicts, word) =>
+    Array.from(conflicts, row => {
+        if (row.field !== "status") return row
+        const valueText = word(row.value, row.valueText)
+        return {...row, valueText, text: conflictText({...row, valueText})}
+    })
 // What a save does: changes {field: value} are the fields the user changed from what the form was opened with (read) and
 // that differ from what they are now; conflicts are those of them that someone changed meanwhile to another value, each
 // with its value now and who changed it last, in words in text. A field with no read value is not checked. current has the
@@ -371,21 +387,20 @@ function compare(workEffortId, posted, read) {
             const save = history.find(entry => entry.changeList.some(change => change.fieldName === historyName(field)))
             const user = save?.authorUserId ? one("moqui.security.UserAccount", {userId: save.authorUserId}) : null
             const name = !user ? null : user.partyId ? partyName(user.partyId) : user.userFullName || user.username
-            const valueText = textOf(field, current[field], workEffortId)
-            const value = valueText || "–"
+            const now = {
+                valueText: textOf(field, current[field], workEffortId),
+                changedByName: name,
+                changedDate: save?.date ?? null
+            }
             return {
                 field,
                 label: L(FIELDS[field][0]),
                 value: current[field],
-                valueText,
-                text: name
-                    ? ec.resource.expand("${name} set ${value} at ${time}", "", {name, value, time: timeText(save.date)})
-                    : ec.resource.expand("changed to ${value}", "", {value}),
+                ...now,
+                text: conflictText(now),
                 yourValue: changes[field],
                 yourText: textOf(field, changes[field], workEffortId),
-                changedByUserId: save?.authorUserId ?? null,
-                changedByName: name,
-                changedDate: save?.date ?? null
+                changedByUserId: save?.authorUserId ?? null
             }
         })
     }
@@ -528,6 +543,8 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     partyName,
     priorityText,
     textOf,
+    inWords,
+    notSavedText,
     compare,
     complete,
     parsed,

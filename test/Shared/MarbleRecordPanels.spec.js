@@ -128,7 +128,8 @@ feature(
                         {partyId: "SPEC_MRP_CUST", lastStandalone: "true"},
                         "qvt"
                     ),
-                    own: request("apps/marble/Chatter/chatterData", order(ORG + "_SO")),
+                    // a policy of a mounted screen (ScreenMount.js) is a root's, never a request's
+                    own: request("apps/marble/Chatter/chatterData", {...order(ORG + "_SO"), mountPolicy: {hide: ["recordMail"]}}),
                     other: request("apps/marble/Chatter/chatterData", order(OTHER + "_SO")),
                     files: request("apps/marble/RecordFiles/filesData", order(ORG + "_SO"))
                 })),
@@ -146,6 +147,7 @@ feature(
             // Marble's own Notes box is where a party's notes are written: the chatter offers no Log note
             skipped || /<m-chatter[^>]*hide="log"/.test(bossy.detail.output)
             skipped || bossy.own.json?.visible == true
+            skipped || /Compose$/.test(bossy.own.json?.composePage) == true
             skipped || bossy.other.json?.visible == false
             skipped || bossy.files.errors == ""
             skipped || bossy.files.json?.visible == true

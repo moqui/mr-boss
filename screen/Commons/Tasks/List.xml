@@ -154,7 +154,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="moveTaskStatus" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.TaskServices.set#TaskStatus').parameters({workEffortId: workEffortId, toStatusId: toStatusId}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: out.message}]})
+            // in the word that the app that mounts the list has for the status
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.resource.expand('${workEffortName}: ${statusLabel}', '',
+                {workEffortName: out.workEffortName, statusLabel: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word(toStatusId, out.statusLabel)})}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

@@ -66,9 +66,12 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             again = !out.saved
             if (again) {
-                ec.message.addMessage(out.message, 'warning')
+                // a status in the word of the app that mounts the form (ScreenMount.js)
+                const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
+                const conflictList = edit.inWords(out.conflictList, ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word)
+                ec.message.addMessage(edit.notSavedText(conflictList), 'warning')
                 ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed, extra, fields: fields || null, customValues: out.customValues || null,
-                    conflicts: Array.from(out.conflictList, ({field, label, text}) => ({field, label, text}))})
+                    conflicts: conflictList.map(({field, label, text}) => ({field, label, text}))})
             } else ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
         <conditional-response url=".." condition="again"><parameter name="workEffortId"/><parameter name="_openDialog" value="WorkItemEditDialog"/></conditional-response>

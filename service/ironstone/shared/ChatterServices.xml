@@ -694,6 +694,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="seenKeys"><description>The nextSeenKeys of the page before, comma separated (or a list)</description></parameter>
             <parameter name="pageSize" type="Integer" default="25"/>
             <parameter name="entry"><description>A communicationEventId: the timeline from that comment on</description></parameter>
+            <parameter name="statusWords" type="Map"><description>Words by statusId, said in place of the statuses' own in the changes of a task: of
+                an app that shows it in its own words (ScreenMount.js)</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="entryList" type="List"/>
@@ -873,6 +875,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 const inProjects = entries.some((entry) => entry.kind === 'commit')
                     && ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Projects')
+                const workHistory = ec.resource.script('component://mr-mantle/service/mantle/work/WorkHistory.js')
                 // the entries of a save, by its group
                 const saves = new Map()
                 // the cursor of the next page (get#RecordTimeline's), else the oldest entry of this one
@@ -934,14 +937,16 @@ along with this software (see the LICENSE.md file). If not, see
                         searchText += ' ' + parts.text
                     } else if (entry.changeList) {
                         // a work item's save: a line for each thing it changed; the description's as a diff to open
-                        const changes = Array.from(entry.changeList)
+                        const worded = (statusId, own) => statusWords?.[statusId] ?? own
+                        const changes = Array.from(entry.changeList, (change) => change.fieldName === 'statusId' && statusWords
+                            ? {...change, text: workHistory.wordsOf({...change, oldText: worded(change.oldValue, change.oldText), newText: worded(change.newValue, change.newText)})} : change)
                         const diff = changes.find((change) => change.diffHtml)
                         const note = diff?.clipped ? '<div class="text-caption">' + escapeHtml(L('Only the first 4000 characters are kept')) + '</div>' : ''
                         Object.assign(decorated, {key: 'audit-' + entry.auditHistorySeqId, icon: 'sym_o_history', color: 'grey-6', kindLabel: L('Change'),
                             title: null, diffHtml: diff ? note + diff.diffHtml : null,
                             changesHtml: changes.map((change) => '<strong>' + escapeHtml(change.label) + '</strong>: ' + escapeHtml(change.text))
                                 .concat(entry.changeReason ? [textHtml(entry.changeReason)] : []).join('<br>')})
-                        searchText += ' ' + entry.body
+                        searchText += ' ' + changes.map((change) => change.label + ': ' + change.text).join(' ')
                     } else if (entry.kind === 'change') {
                         const from = entry.oldValueDescription ?? entry.oldValue ?? ''
                         const to = entry.newValueDescription ?? entry.newValue ?? ''
@@ -1672,7 +1677,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="RecordCard">
         <description>The card of a record for m-record-card (docs/ui/Qvt-Client.md, Record cards): {title, typeLabel, icon, id,
-            entity, url, status {label, color}, fields}, from mantle.GeneralServices.lookup#ById and the record's BOSS screen
+            entity, url, status {label, color, and a task's statusId, for an app that has its own word for it}, fields}, from mantle.GeneralServices.lookup#ById and the record's BOSS screen
             (ironstone.commons.PaletteServices.get#RecordLink), under the user's filters. A record the user may not see answers only its
             id; an order's total is there for one its own app shows the amounts to (Mantle's order/OrderAmounts.js).</description>
         <in-parameters>
@@ -1713,7 +1718,7 @@ along with this software (see the LICENSE.md file). If not, see
                 let status = null
                 if (row.statusId) {
                     const item = ec.entity.find('moqui.basic.StatusItem').condition('statusId', row.statusId).useCache(true).one()
-                    status = {label: item ? item.description : row.statusId, color: colorOf(row.statusId)}
+                    status = {label: item ? item.description : row.statusId, color: colorOf(row.statusId), ...(row.workEffortTypeEnumId === 'WetTask' ? {statusId: row.statusId} : {})}
                 }
                 const fields = []
                 if (entityName === 'mantle.request.Request') {

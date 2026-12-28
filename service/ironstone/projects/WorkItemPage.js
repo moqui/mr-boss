@@ -599,6 +599,7 @@ function page({workEffortId, appRoot, peek, shownSubItems}) {
                 ...link,
                 text: link.otherId + " " + (other.workEffortName || ""),
                 url: task?.url || null,
+                statusId: other.statusId,
                 statusLabel: task?.statusLabel || L(statusText(other.statusId)),
                 statusColor: task?.statusColor || "grey-7",
                 isDone: DONE.includes(other.statusId)
