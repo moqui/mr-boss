@@ -103,6 +103,17 @@ feature("Today names the rep's deal due to close and none of another user's; qui
         const today = asUser(users.rep, () =>
             invoke("ironstone.sales.ContextServices.get#TodayItems", {userId: ec.user.userId, thruDate})
         )
+        // the day of the deal's close, 15 Dec 2026, is the rep's own: far from UTC it is due that day and not the day before
+        const dueBy = thruText =>
+            asUser(users.rep, () => {
+                ec.user.setTimeZone("Pacific/Auckland")
+                const thruDate = ec.l10n.parseTimestamp(thruText + " 00:00", "yyyy-MM-dd HH:mm")
+                const {items} = invoke("ironstone.sales.ContextServices.get#TodayItems", {thruDate})
+                const item = Array.from(items || []).find(row => row.record.recordId === deals.wingtip)
+                return item ? ec.l10n.format(item.dueDate, "yyyy-MM-dd HH:mm") : ""
+            })
+        const dueBefore = dueBy("2026-12-15")
+        const dueThatDay = dueBy("2026-12-16")
         const other = asUser(users.rep, () => invoke("ironstone.sales.ContextServices.get#TodayItems", {userId: "BOSS_SAL_REP2"}))
         const before = system(() =>
             ec.entity
@@ -130,6 +141,8 @@ feature("Today names the rep's deal due to close and none of another user's; qui
         return {
             items: Array.from(today.items || []),
             label: today.label,
+            dueBefore,
+            dueThatDay,
             other: Array.from(other.items || []),
             before,
             after,
@@ -140,6 +153,8 @@ feature("Today names the rep's deal due to close and none of another user's; qui
         r.label == "Sales"
         r.items.some(item => item.record.recordId === deals.wingtip)
         r.items.every(item => item.canUpdate === false)
+        r.dueBefore == ""
+        r.dueThatDay == "2026-12-15 00:00"
         r.other.length == 0
         r.scheduled.errors.length == 0
         r.after == r.before + 1
