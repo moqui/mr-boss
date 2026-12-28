@@ -132,7 +132,7 @@ feature("a file is edited by its name: markdown, plain text or code, also as a n
         // an Escape that closes the editor's search is not the dialog's too, and one with nothing to close in the editor is
         const search = () => page.evaluate(() => [!!document.querySelector(".cm-search"), vm.$refs.files.editor.open])
         page.locator(".cm-content").click()
-        page.keyboard.press("Control+f")
+        page.keyboard.press(page.evaluate(() => (/Mac/.test(navigator.platform) ? "Meta+f" : "Control+f")))
         const searching = search()
         page.keyboard.press("Escape")
         const closed = search()
