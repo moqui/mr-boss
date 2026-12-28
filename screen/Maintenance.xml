@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
         Procedures; P13: g l Preventive plans. Quick create
         (New work order P3, Report a problem P4), Today (P3) and the notification topics (MaintenanceWork P3, MaintenanceDue,
         WorkProcessApproval, ResourceBooking) arrive with their records. -->
-    <shell-providers>
+    <shell-providers suite="business">
         <!-- whose custom fields the user defines, in Settings › Custom fields -->
         <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <palette-source group="Maintenance" label="Maintenance records" icon="sym_o_build"

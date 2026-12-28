@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="ratesOut"
                     in-map="{dialog:'Delivery', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null), rates:true}"/>
             <script>if (!ec.message.hasError() &amp;&amp; ratesOut?.found?.rates) ec.resource.script('component://mr-boss/template/ShownOnce.js')
-                .keep('orderRatesShown', orderId + ':' + orderPartSeqId, {orderId, orderPartSeqId, labels: Array.from(ratesOut.found.rates, rate =&gt; rate.label)})</script>
+                .keep('orderRatesShown', orderId + ':' + orderPartSeqId, {labels: Array.from(ratesOut.found.rates, rate =&gt; rate.label)})</script>
         </actions>
         <default-response type="none"/>
     </transition>
@@ -46,8 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{dialog:'Delivery', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null)}"/>
         <else>
             <set field="dialogOut" from="{found:{available:true, refusedText:' '}}"/>
-            <set field="shownRates" from="ec.resource.script('component://mr-boss/template/ShownOnce.js').take('orderRatesShown')
-                    .find(shown =&gt; shown.orderId === orderId &amp;&amp; shown.orderPartSeqId === orderPartSeqId)?.labels"/>
+            <set field="shownRates" from="ec.resource.script('component://mr-boss/template/ShownOnce.js').take('orderRatesShown', orderId + ':' + orderPartSeqId)[0]?.labels"/>
         </else></if>
         <set field="found" from="dialogOut.found || {available:false}"/>
         <set field="refusedText" from="found.refusedText || ''"/>

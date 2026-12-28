@@ -102,9 +102,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="topicFilter" from="notificationTopics ? Array.from(notificationTopics) : null"/>
         <set field="listTitle" from="notificationsTitle || (isUpdates ? 'Updates' : 'Notifications')"/>
         <script><![CDATA[
-            const shellData = sri.getShellData()
             const titles = {}
-            for (const app of (shellData && Array.isArray(shellData.apps) ? shellData.apps : [])) titles[app.name] = String(app.title || app.name)
+            for (const app of sri.getShellProviders('notificationTopics', true).apps) titles[app.name] = String(app.title || app.name)
             const L = (text) => ec.l10n.localize(text)
             const get = (parameters) => ec.service.sync().name('org.moqui.ui.NotificationServices.get#UserNotifications').parameters(parameters).call() || {}
             const decorate = (list) => Array.from(ec.service.sync().name('ironstone.commons.CommonsServices.decorate#Notifications')

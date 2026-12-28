@@ -331,8 +331,8 @@ along with this software (see the LICENSE.md file). If not, see
             const when = value => value ? ec.l10n.format(Number(value), 'yyyy-MM-dd HH:mm') : ''
             canManage = !!found?.canManage
             canChangeAccount = !!found?.canChangeAccount
-            // the code of a recovery just made, shown this once
-            recoveryCodesShown = ec.resource.script('component://mr-boss/template/ShownOnce.js').take('recoveryCodesShown')
+            // the code of a recovery just made for this user, shown this once
+            recoveryCodesShown = ec.resource.script('component://mr-boss/template/ShownOnce.js').take('recoveryCodesShown', userId)
             // the groups are the account's in every organization, and so is what Login as opens (check#Record accountWide)
             const needsGlobal = !!found?.sharedBeyondScope && !ec.user.hasPermission('ADMIN_IDENTITY_GLOBAL')
             canManageAccess = !!admin?.capabilities?.accessManage && !needsGlobal

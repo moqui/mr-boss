@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CalendarView#ebzt1 -->
     <transition name="saveRailState" method="post">
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.commons.CalendarServices.save#CalendarRailState').parameters({hiddenCalendarIds: hiddenCalendarIds ?? null,
+            ec.service.sync().name('ironstone.commons.CalendarServices.save#CalendarRailState').parameters({hiddenCalendarIds: hiddenCalendarIds ?? null, shownCalendarId: shownCalendarId ?? null,
                 showTasks: showTasks ?? null, showDeclined: showDeclined ?? null, projectionIds: projectionIds ?? null}).call()
             ec.web.sendJsonResponse({})
         ]]></script></actions>

@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A party as the current user may see it (the entity filters, and a personal contact only its owner's) and
             what the user may do with it. With need (view, edit or delete) an error when the user may not; a party the user may
             not see is "not found". Who may change a directory party (canEdit, need edit): a contact admin; an internal
-            organization (OrgInternal) only a holder of ADMIN_SETTINGS_MANAGE who works in it (get#PartyOrganizationInfo
+            organization (OrgInternal) only a holder of ADMIN_SETTINGS_MANAGE (a household's own, of HOUSEHOLD_SETTINGS_MANAGE there) who works in it (get#PartyOrganizationInfo
             userOrgIds, its child organizations included; every one for a system administrator), Admin's OrganizationDetail rule
             (SEC-BOS-89). Who may change its
             identity and channels alone (canEditIdentity, need identity: the names, emails, phones, websites and addresses), besides
@@ -82,9 +82,12 @@ along with this software (see the LICENSE.md file). If not, see
                 isDisabled = found.disabled === 'Y'
                 canEdit = !isDisabled && (isMine || (!isPersonal && isContactAdmin))
                 // an internal organization's own record is Admin's (SEC-BOS-89): its configuration administrator in scope alone
-                if (canEdit && !isPersonal && ec.entity.find('mantle.party.PartyRole').condition({partyId: partyId, roleTypeId: 'OrgInternal'})
+                // and a household's is its organizers', by their permission there and no other
+                const access = ec.resource.script('component://mr-mantle/service/mantle/Access.js')
+                if (ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').isHousehold(partyId))
+                    canEdit = !isDisabled && access.managesSettings(partyId)
+                else if (canEdit && !isPersonal && ec.entity.find('mantle.party.PartyRole').condition({partyId: partyId, roleTypeId: 'OrgInternal'})
                         .disableAuthz().count() > 0) {
-                    const access = ec.resource.script('component://mr-mantle/service/mantle/product/ProductAccess.js')
                     canEdit = access.has('ADMIN_SETTINGS_MANAGE') && (access.areaAdmin('ADMIN') || Array.from(ec.service.sync()
                             .name('mantle.party.PartyServices.get#PartyOrganizationInfo').disableAuthz().call()?.userOrgIds || []).includes(partyId))
                 }

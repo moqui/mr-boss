@@ -1096,13 +1096,13 @@ module.exports = {
             if (!this.hidden.includes(cal.calendarId)) hidden.push(cal.calendarId);
             this.hidden = hidden;
             cal.shown = !hidden.includes(cal.calendarId);
-            this.saveRail({ hiddenCalendarIds: hidden.join(',') });
+            this.saveRail({ hiddenCalendarIds: hidden.join(','), shownCalendarId: cal.shown ? cal.calendarId : '' });
             this.loadEvents(true);
         },
         onlyCalendar(cal) {
             this.hidden = this.calendars.map((other) => other.calendarId).filter((id) => id !== cal.calendarId);
             this.calendars.forEach((other) => { other.shown = !this.hidden.includes(other.calendarId); });
-            this.saveRail({ hiddenCalendarIds: this.hidden.join(',') });
+            this.saveRail({ hiddenCalendarIds: this.hidden.join(','), shownCalendarId: cal.calendarId });
             this.loadEvents(true);
         },
         toggleTasks() {

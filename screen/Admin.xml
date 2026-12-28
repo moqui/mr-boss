@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- palette types, quick create, Today sources, notification topics and Assist prompts grow with the phases that build their
         records (design §1.2): users, groups, connections and jobs in the palette; Invite users in quick create and the palette's actions (P5) -->
-    <shell-providers>
+    <shell-providers suite="business">
         <!-- P2: Health's prompt (design §1.2), answered from the readiness tool admin_get_readiness with the user's own permissions -->
         <assist-prompt label="What is failing?" text="What is failing, and who fixes it?" screen="Admin/Operations/Health" sequence="10"/>
         <!-- P3: GroupDetail's prompt (design §1.2), answered with the user's own permissions from the page's group -->
