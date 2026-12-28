@@ -1580,7 +1580,7 @@ module.exports = {
                 if (this.preview.row !== row) return true;
                 if (json.state === 'ready') {
                     if (json.contentType && !document.createElement(row.fileType).canPlayType(json.contentType)) give();
-                    else Object.assign(media, { preparing: false, src: this.url('play') + '?' + moqui.objToSearch(Object.assign({ v: row.modified || row.versionName || '' }, params)) });
+                    else Object.assign(media, { preparing: false, src: moqui.withPageParameters(this.url('play') + '?' + moqui.objToSearch(Object.assign({ v: row.modified || row.versionName || '' }, params))) });
                     return true;
                 }
                 if (json.state !== 'preparing' && json.state !== 'notReady') { give(); return true; }
@@ -1656,7 +1656,7 @@ module.exports = {
         downloadSelectedZip() {
             const rows = this.selectedRows;
             if (rows.length === 1 && !rows[0].isDirectory) { this.downloadRow(rows[0]); return; }
-            this.download(this.url('downloadZip') + '?' + moqui.objToSearch({ driveId: this.driveId, pathListJson: JSON.stringify(rows.map((row) => row.path)) }));
+            this.download(moqui.withPageParameters(this.url('downloadZip') + '?' + moqui.objToSearch({ driveId: this.driveId, pathListJson: JSON.stringify(rows.map((row) => row.path)) })));
         },
         itemLink(row) {
             const driveId = this.rowDriveId(row);

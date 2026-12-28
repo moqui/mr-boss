@@ -1353,7 +1353,7 @@ module.exports = {
                 .then(() => { this.page.records = this.page.records.filter((item) => item !== record); }, () => {});
         },
         fileUrl(file, inline) {
-            return this.url('attachment') + '?' + moqui.objToSearch(this.withProject({ wikiPageId: this.page ? this.page.wikiPageId : '', filename: file.filename, inline: inline ? 'true' : 'false' }));
+            return moqui.withPageParameters(this.url('attachment') + '?' + moqui.objToSearch(this.withProject({ wikiPageId: this.page ? this.page.wikiPageId : '', filename: file.filename, inline: inline ? 'true' : 'false' })));
         },
         openFile(file) {
             if (file.isImage) this.preview = { open: true, src: this.fileUrl(file, true), name: file.filename };

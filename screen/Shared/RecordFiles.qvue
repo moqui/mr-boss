@@ -281,7 +281,7 @@ module.exports = {
         versionInitial() { return Object.assign({ contentFile: null, versionNote: '', drivePath: this.versions.file ? this.versions.file.drivePath : '' }, this.common); },
         pickerCount() { return Object.keys(this.picker.chosen).filter((key) => this.picker.chosen[key]).length; },
         downloadableCount() { return this.files.filter((file) => file.hasFile).length; },
-        zipUrl() { return this.url('downloadZip') + '?' + moqui.objToSearch(this.common); }
+        zipUrl() { return moqui.withPageParameters(this.url('downloadZip') + '?' + moqui.objToSearch(this.common)); }
     },
     watch: {
         panelKey() { this.state = 'loading'; this.files = []; this.loggedHidden = false; this.load(); }
@@ -352,14 +352,14 @@ module.exports = {
             }, moqui.handleAjaxError);
         },
         fileUrl(file, inline) {
-            return this.url('download') + '?' + moqui.objToSearch(Object.assign({ contentKey: file.contentKey, inline: inline ? 'true' : 'false' }, this.common));
+            return moqui.withPageParameters(this.url('download') + '?' + moqui.objToSearch(Object.assign({ contentKey: file.contentKey, inline: inline ? 'true' : 'false' }, this.common)));
         },
         emptyPreview() {
             return { open: false, loading: false, file: null, name: '', download: '', openUrl: '', kind: 'none', src: '', pages: null, text: null, rows: null,
                 sheetNames: null, sheetName: null, truncated: false, advice: null, reason: null };
         },
         // the picture of a file of the record's folder (thumb, get#RecordFilePreview), by its path there
-        thumbUrl(file, size) { return this.url('thumb') + '?' + moqui.objToSearch(Object.assign({ drivePath: file.drivePath, size: String(size) }, this.common)); },
+        thumbUrl(file, size) { return moqui.withPageParameters(this.url('thumb') + '?' + moqui.objToSearch(Object.assign({ drivePath: file.drivePath, size: String(size) }, this.common))); },
         // a click on a file: a file of the record's folder previews by its kind (Joins A2-01), drawn now and not with the list; a
         // file outside it shows an image here, a PDF in a tab, anything else downloads
         openFile(file) {
@@ -415,7 +415,7 @@ module.exports = {
         driveUrl(drivePath, versionName, inline) {
             const params = Object.assign({ drivePath, inline: inline ? 'true' : 'false' }, this.common);
             if (versionName) params.versionName = versionName;
-            return this.url('driveDownload') + '?' + moqui.objToSearch(params);
+            return moqui.withPageParameters(this.url('driveDownload') + '?' + moqui.objToSearch(params));
         },
         whenFull(millis) {
             if (!millis) return '';

@@ -1128,7 +1128,7 @@ module.exports = {
             this.saveRail({ showDeclined: this.showDeclined ? 'Y' : 'N' });
             this.loadEvents(true);
         },
-        exportCalendar(cal) { this.download(this.url('exportCalendar') + '?calendarId=' + encodeURIComponent(cal.calendarId)); },
+        exportCalendar(cal) { this.download(moqui.withPageParameters(this.url('exportCalendar') + '?calendarId=' + encodeURIComponent(cal.calendarId))); },
         download(href) {
             const link = document.createElement('a');
             link.href = href;

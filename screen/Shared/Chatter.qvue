@@ -825,7 +825,7 @@ module.exports = {
             setTimeout(reload, (hold + 10) * 1000);
         },
         fileUrl(file, inline) {
-            return this.url('downloadFile') + '?' + moqui.objToSearch(this.params({ contentKey: file.contentKey, inline: inline ? 'true' : 'false' }));
+            return moqui.withPageParameters(this.url('downloadFile') + '?' + moqui.objToSearch(this.params({ contentKey: file.contentKey, inline: inline ? 'true' : 'false' })));
         },
         // an image shows here, a PDF opens in a tab, anything else downloads
         openFile(file) {
@@ -837,7 +837,7 @@ module.exports = {
         openAttachment(item) {
             const params = this.params({ communicationEventContentId: item.id });
             const lower = String(item.name || '').toLowerCase();
-            const href = (inline) => this.url('attachment') + '?' + moqui.objToSearch(Object.assign({ inline: inline ? 'true' : 'false' }, params));
+            const href = (inline) => moqui.withPageParameters(this.url('attachment') + '?' + moqui.objToSearch(Object.assign({ inline: inline ? 'true' : 'false' }, params)));
             if (/\.(png|jpe?g|gif|webp)$/.test(lower)) this.preview = { open: true, src: href(true), name: item.name, download: href(false) };
             else if (/\.pdf$/.test(lower)) window.open(href(true), '_blank', 'noopener');
             else this.download(href(false));
