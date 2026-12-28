@@ -1637,12 +1637,12 @@ module.exports = {
 
         // ---- links, downloads ----
         thumbUrl(row, size) {
-            return this.url('thumb') + '?' + moqui.objToSearch({ driveId: this.rowDriveId(row), path: row.path, size: size || 256, v: row.modified || row.versionName || '' });
+            return moqui.withPageParameters(this.url('thumb') + '?' + moqui.objToSearch({ driveId: this.rowDriveId(row), path: row.path, size: size || 256, v: row.modified || row.versionName || '' }));
         },
         downloadUrl(row, inline, versionName) {
             const params = { driveId: this.rowDriveId(row), path: row.path, inline: inline ? 'true' : 'false' };
             if (versionName) params.versionName = versionName;
-            return this.url('download') + '?' + moqui.objToSearch(params);
+            return moqui.withPageParameters(this.url('download') + '?' + moqui.objToSearch(params));
         },
         download(href) {
             const link = document.createElement('a');

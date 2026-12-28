@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
             <label type="p" style="text-caption m-muted" text="${shown.moreNote}" condition="shown.moreNote"/>
             <label type="p" style="text-caption m-muted" text="${shown.editNote}" condition="shown.editNote"/>
-            <section name="FilesTuiEditor" condition="editValues"><widgets>
+            <section name="FilesTuiEditor" condition="shown.edit"><widgets>
                 <label type="p" style="text-caption m-muted" condition="shown.edit.notes" text="${shown.edit.notes}"/>
                 <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
                 <form-single name="FilesTuiEdit" transition="saveFile" map="editValues">
