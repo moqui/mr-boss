@@ -37,6 +37,12 @@ function get(path, parameters) {
     try { json = JSON.parse(output) } catch (err) { json = null }
     return { status: str.status, output, json: json || {} }
 }
+// a user's photo by user id, at the address of every app's avatars (screen-extend/webroot apps.xml)
+function photoOf(userId) {
+    const {status, output} = ec.screen.makeTest().rootScreen(webroot).render("apps/userPhoto", {userId}, null)
+    ec.message.clearErrors()
+    return {status, output: String(output || "")}
+}
 function as(username, run) {
     login(username)
     try { return run() } finally { login("john.doe") }
@@ -311,13 +317,13 @@ feature(
             })
             const page = render("Settings/Account")
             const photo = get("Settings/Account/myPhoto")
-            const byUser = get("Settings/Account/userPhoto", {userId: "EX_JOHN_DOE"})
-            const noUser = get("Settings/Account/userPhoto", {userId: "no-such-user"})
+            const byUser = photoOf("EX_JOHN_DOE")
+            const noUser = photoOf("no-such-user")
             // another user's id is that user's photo, not the viewer's: Joe Developer has none
             const joeId = sys(() =>
                 ec.entity.find("moqui.security.UserAccount").condition("username", "joe.developer").one()
             ).userId
-            const otherUser = get("Settings/Account/userPhoto", {userId: joeId})
+            const otherUser = photoOf(joeId)
             // Chatter: a note by john.doe has his face image, which the panel's avatar transition serves
             const request = {recordEntity: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST"}
             const noteId = post("Chatter/logNote", Object.assign({body: "<p>With my photo.</p>"}, request)).json
@@ -329,7 +335,7 @@ feature(
             const afterJoe = faces("EX_JOHN_DOE").length
             const removed = post("Settings/Account/removePhoto", {})
             const noPhoto = get("Settings/Account/myPhoto")
-            const noByUser = get("Settings/Account/userPhoto", {userId: "EX_JOHN_DOE"})
+            const noByUser = photoOf("EX_JOHN_DOE")
             const pageAfter = render("Settings/Account")
             sys(() =>
                 call(

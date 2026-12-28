@@ -496,8 +496,11 @@ along with this software (see the LICENSE.md file). If not, see
             those the user has a setting for, but for those the user finds in another suite's shell (get#OtherSuiteTopics, as the
             lists and counts), by description in the user's language, each with the user's in-app, email and
             daily digest values (NotificationTopicUser, else the topic's defaults) and by inbox (an approval topic is always in
-            Notifications).</description>
-        <in-parameters><parameter name="providerTopics" type="List"/></in-parameters>
+            Notifications). With onlyProvided the topics of providerTopics alone, as a household's apps show them.</description>
+        <in-parameters>
+            <parameter name="providerTopics" type="List"/>
+            <parameter name="onlyProvided" type="Boolean" default="false"/>
+        </in-parameters>
         <out-parameters>
             <parameter name="notificationsRows" type="List"/>
             <parameter name="updatesRows" type="List"/>
@@ -514,7 +517,7 @@ along with this software (see the LICENSE.md file). If not, see
             const yn = (value) => value === 'Y' ? 'Y' : 'N'
             const topics = Array.from(ec.entity.find('moqui.security.user.NotificationTopic').useCache(true).disableAuthz().list())
                     .filter((topic) => !elsewhere.has(topic.topic))
-                    .filter((topic) => topic.isPrivate !== 'Y' || provided.has(topic.topic) || settings.has(topic.topic))
+                    .filter((topic) => provided.has(topic.topic) || (!onlyProvided && (topic.isPrivate !== 'Y' || settings.has(topic.topic))))
                     .map((topic) => ({topic, label: ec.l10n.localize(topic.description || topic.topic)}))
                     .sort((a, b) => a.label.localeCompare(b.label))
             for (const {topic, label} of topics) {
@@ -530,7 +533,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="store" noun="TopicSetting">
         <description>The current user's setting for a notification topic (NotificationTopicUser): in app, email and daily
-            digest, each Y or N (anything else is N).</description>
+            digest, each Y or N (anything else is N). A topic of another suite's shell is set there (get#OtherSuiteTopics).</description>
         <in-parameters>
             <parameter name="topic" required="true"/>
             <parameter name="receiveNotifications"/>
@@ -539,7 +542,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <actions>
             <entity-find-one entity-name="moqui.security.user.NotificationTopic" value-field="notificationTopic"/>
-            <if condition="notificationTopic == null"><return error="true" message="Notification topic ${topic} not found"/></if>
+            <if condition="notificationTopic == null || ec.service.sync().name('org.moqui.ui.ShellServices.get#OtherSuiteTopics').call().topicList.includes(topic)">
+                <return error="true" message="Notification topic ${topic} not found"/></if>
             <service-call name="store#moqui.security.user.NotificationTopicUser" in-map="{topic:topic, userId:ec.user.userId,
                     receiveNotifications:(receiveNotifications === 'Y' ? 'Y' : 'N'), emailNotifications:(emailNotifications === 'Y' ? 'Y' : 'N'),
                     digest:(digest === 'Y' ? 'Y' : 'N')}"/>
@@ -757,7 +761,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="UserAvatar" allow-remote="false">
         <description>The face image of a user account's own party (the latest PcntFaceImage), for m-avatar given only a user id
             (the header, and any avatar that does not already pass an image). Null when that user has no account, no party
-            or no photo. A signed-in user may see another user's photo: it is the picture shown beside their name.</description>
+            or no photo, or their picture is not for the current user: who works on this server sees everybody's but that of
+            somebody who is here for a household alone, and the people of a household, its guests left out, see each other's.</description>
         <in-parameters><parameter name="userId" required="true"/></in-parameters>
         <out-parameters><parameter name="contentLocation"/><parameter name="partyContentId"/></out-parameters>
         <actions><script><![CDATA[
@@ -765,7 +770,7 @@ along with this software (see the LICENSE.md file). If not, see
             partyContentId = null
             const account = ec.entity.find('moqui.security.UserAccount').condition('userId', String(userId)).useCache(true).one()
             const partyId = account?.partyId
-            if (!partyId) return
+            if (!partyId || !ec.resource.script('component://mr-boss/service/ironstone/commons/Photos.js').maySee(account)) return
             const rows = ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId).condition('partyContentTypeEnumId', 'PcntFaceImage')
                     .orderBy('-contentDate,-partyContentId').limit(1).disableAuthz().list()
             if (!rows.length) return

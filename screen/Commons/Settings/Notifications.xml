@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- NotificationSettings (design-drawers-commons.md §11; style-guide §3.9 Settings): the notification topics the user can set,
     the framework's that are not private and the notification-topic providers of the apps the user may open, but for the
-    topics of another suite's shell, by inbox; each an editable row of in app, email and daily digest, saved as the user's NotificationTopicUser
+    topics of another suite's shell, by inbox; each an editable row of in app, email and daily digest, saved as the user's
+    NotificationTopicUser. An app that mounts the screen may leave out the topics that no app registers (topicsOfNoApp)
     (ironstone.commons.CommonsServices.get#NotificationTopicRows, store#TopicSetting). -->
 <!-- hemp: mr-boss:outline/NotificationSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -36,6 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
+        <set field="mount" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()"/>
+        <set field="helpText" from="mount.words.notificationsHelp || ec.l10n.localize('Mentions, assignments, approvals and reminders come to the Notifications inbox, which the header counts; record updates and system messages come to Updates. A daily digest sends what you have not read in one email, at the hour you choose, in your time zone.')"/>
         <script><![CDATA[
             // of the apps of every suite: the service leaves out those of another suite's shell, as the lists of notifications do
             const topics = []
@@ -48,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (let hour = 0; hour < 24; hour++)
                 digestHourOptions.push({hour: String(hour), label: (hour < 10 ? '0' : '') + hour + ':00'})
         ]]></script>
-        <service-call name="ironstone.commons.CommonsServices.get#NotificationTopicRows" in-map="{providerTopics:providerTopics}" out-map="context"/>
+        <service-call name="ironstone.commons.CommonsServices.get#NotificationTopicRows" in-map="{providerTopics:providerTopics, onlyProvided:!!mount.hide.topicsOfNoApp}" out-map="context"/>
     </actions>
 
     <widgets>
@@ -57,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col"/>
             <link url="../../Notifications" link-type="anchor" text="Notifications" icon="sym_o_notifications"/>
         </container>
-        <label type="p" text="Mentions, assignments, approvals and reminders come to the Notifications inbox, which the header counts; record updates and system messages come to Updates. A daily digest sends what you have not read in one email, at the hour you choose, in your time zone." style="m-muted"/>
+        <label type="p" text="${helpText}" style="m-muted"/>
 
         <container-box><box-header title="Daily digest"/><box-body>
             <!-- hemp: mr-boss:outline/NotificationSettings#et0wm -->

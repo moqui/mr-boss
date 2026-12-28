@@ -32,16 +32,22 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <set field="partyId" from="ec.user.userAccount?.partyId"/>
         <set field="userId" from="ec.user.userId"/>
+        <!-- the parts that an app which mounts the screen leaves out (ScreenMount.js): accountPerson, who one is and how to reach them, which
+            HOME has on a page of its own, and accountGit. What is left out is not taken here either -->
+        <set field="hide" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide"/>
+        <set field="accountTitle" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word('accountTitle', ec.l10n.localize('Account'))"/>
     </always-actions>
 
     <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->
     <transition name="createAccessToken" method="post">
+        <condition><expression>!hide.accountGit</expression></condition>
         <service-call name="org.moqui.impl.UserServices.create#UserAccessToken" out-map="tokenOut" in-map="{description:description, expireDays:expireDays}"/>
         <actions><script>ec.web.sessionAttributes.newAccessToken = tokenOut.accessToken ?? ''</script></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->
     <transition name="revokeAccessToken" method="post">
+        <condition><expression>!hide.accountGit</expression></condition>
         <service-call name="org.moqui.impl.UserServices.revoke#UserAccessToken" in-map="{loginKey:loginKey}"/>
         <actions><message type="success">Access token revoked</message></actions>
         <default-response url="."/><error-response url="."/>
@@ -81,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
     <transition name="updateAccount" method="post">
+        <condition><expression>!hide.accountPerson</expression></condition>
         <service-call name="mantle.party.PartyServices.update#Account" in-map="{userId:ec.user.userId, partyId:ec.user.userAccount?.partyId,
                 firstName:firstName, lastName:lastName, emailAddress:emailAddress, locale:locale, timeZone:timeZone}"/>
         <actions><message type="success">Account saved</message></actions>
@@ -88,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
     <transition name="storeContactInfo" method="post">
+        <condition><expression>!hide.accountPerson</expression></condition>
         <service-call name="mantle.party.ContactServices.store#PartyContactInfo" in-map="{partyId:ec.user.userAccount?.partyId,
                 telecomContactMechId:telecomContactMechId, telecomContactMechPurposeId:'PhonePrimary',
                 countryCode:countryCode, areaCode:areaCode, contactNumber:contactNumber,
@@ -99,26 +107,17 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the photo: a new one takes the place of the one before; remove leaves the initials -->
     <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
     <transition name="uploadPhoto" method="post">
+        <condition><expression>!hide.accountPerson</expression></condition>
         <service-call name="ironstone.commons.CommonsServices.upload#MyPhoto" in-map="{contentFile:contentFile}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Photo saved</message></if></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
     <transition name="removePhoto" method="post">
+        <condition><expression>!hide.accountPerson</expression></condition>
         <service-call name="ironstone.commons.CommonsServices.remove#MyPhoto" out-map="removeOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Photo removed</message></if></actions>
         <default-response url="."/><error-response url="."/>
-    </transition>
-    <!-- a user's photo by user id, for m-avatar (theme STRT_AVATAR_URL). 404 without one, so the initials show. The id is the
-        request's own: the always-actions userId is the signed-in user's, which would put the viewer's photo on every avatar -->
-    <transition name="userPhoto" method="get" read-only="true">
-        <actions><script><![CDATA[
-            const wanted = ec.web?.requestParameters?.userId
-            const out = wanted ? ec.service.sync().name('ironstone.commons.CommonsServices.get#UserAvatar').parameters({userId: String(wanted)}).call() : null
-            if (out?.contentLocation) ec.web.sendResourceResponse(out.contentLocation, true)
-            else ec.web.sendJsonError(404, ec.l10n.localize('No photo'))
-        ]]></script></actions>
-        <default-response type="none"/>
     </transition>
     <!-- the user's own photo, inline; 404 without one, so m-avatar shows the initials -->
     <transition name="myPhoto" method="get" read-only="true">
@@ -251,7 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
 
     <widgets>
-        <label type="h5" text="Account" style="q-mt-none q-mb-sm"/>
+        <label type="h5" text="${accountTitle}" style="q-mt-none q-mb-sm"/>
         <section name="SingleUseCodesDisplay" condition="singleUseCodeText"><widgets>
             <container-box type="warning"><box-header title="Single use codes"/><box-body>
                 <label type="p" text="Write down these codes. They appear only once." style="text-warning"/>
@@ -260,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <container-row>
+            <section name="AccountPerson" condition="!hide.accountPerson"><widgets>
             <row-col md="6">
                 <container-box><box-header title="Photo"/><box-body>
                     <container style="row items-center no-wrap q-col-gutter-md m-account-photo-row">
@@ -334,6 +334,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body></container-box>
                 </widgets></section>
             </row-col>
+            </widgets></section>
 
             <row-col md="6">
                 <container-box><box-header title="Password"/><box-body>
@@ -411,7 +412,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
                 </box-body-nopad></container-box>
 
-                <container-box><box-header title="Git access"/>
+                <container-box condition="!hide.accountGit"><box-header title="Git access"/>
                     <box-toolbar>
                         <container-dialog id="AccountAccessTokenDialog" button-text="New access token" icon="sym_o_key" width="480" title="A new access token" condition="!hasProjects">
                             <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->

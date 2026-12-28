@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a 
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- A user's photo by user id, for m-avatar given only that (the header): the theme's STRT_AVATAR_URL (data/BossSetupData03CommonsAndPermissions.xml), one
+    address for the pages of every app, whichever suite's and whoever's. No app's authorization covers it, so it asks for a signed-in user
+    itself, and the service says whose photo they are shown (service/ironstone/commons/Photos.js). 404 without one, so the initials show. -->
+<screen-extend>
+    <transition name="userPhoto" method="get" read-only="true">
+        <parameter name="userId"/>
+        <actions><script><![CDATA[
+            const wanted = ec.web?.requestParameters?.userId
+            const out = ec.user.userId && wanted ? ec.service.sync().name('ironstone.commons.CommonsServices.get#UserAvatar')
+                    .parameters({userId: String(wanted)}).disableAuthz().call() : null
+            // the photo the service answered, whose file nobody has a grant for here
+            const wasDisabled = ec.artifactExecution.disableAuthz()
+            try {
+                if (out?.contentLocation) ec.web.sendResourceResponse(out.contentLocation, true)
+            } finally {
+                if (!wasDisabled) ec.artifactExecution.enableAuthz()
+            }
+            if (!out?.contentLocation) ec.web.sendJsonError(404, ec.l10n.localize('No photo'))
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+</screen-extend>

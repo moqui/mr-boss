@@ -116,7 +116,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="create" noun="Event">
         <description>An event from estimatedStartDate to estimatedCompletionDate (an hour by default), or all day on those days,
-            in calendarId (the user's default calendar by default), with the user assigned and the attendees invited
+            in calendarId (the user's default calendar by default), with the user assigned (but with includeMe false, as an event
+            of a household's calendar is everybody's in it) and the attendees invited
             (WorkEffortParty WeptOffered and mantle.work.EventServices.send#EventInvitations; an invitation that fails is
             logged and the event stays), on the record in context. With attendees it is a meeting (WepMeeting). Each attendee is a
             party the user may reach (SEC-BOS-88: Mantle's PartyReach.js visibleParties, the rule add#Attendees' finds keep and
@@ -124,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="invite" type="Boolean" default="true"><description>false leaves the invitations to the caller, who has
                 more to say in them (create#QuickEvent: the place, the room, the repeat)</description></parameter>
+            <parameter name="includeMe" type="Boolean" default="true"/>
             <parameter name="workEffortName" required="true" allow-html="any"/>
             <parameter name="estimatedStartDate" type="Timestamp" required="true"/>
             <parameter name="estimatedCompletionDate" type="Timestamp"/>
@@ -160,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const unknown = attendees.find((id) => !reachable.has(id))
                 if (unknown) { ec.message.addError(ec.resource.expand('Party ${partyId} not found', '', {partyId: unknown})); return }
                 const startMillis = Number(String(estimatedStartDate))
-                eventFields = {workEffortName: workEffortName, description: description, calendarId: calendarId, assignToPartyId: myPartyId,
+                eventFields = {workEffortName: workEffortName, description: description, calendarId: calendarId, assignToPartyId: includeMe ? myPartyId : null,
                     purposeEnumId: attendees.length ? 'WepMeeting' : null}
                 if (allDay === 'Y' || allDay === 'true') {
                     const endMillis = estimatedCompletionDate != null ? Number(String(estimatedCompletionDate)) : startMillis

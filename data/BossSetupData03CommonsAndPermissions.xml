@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         /apps, where a transition answers an image request: under /qapps the request gets the page shell, so no image loads.
         An existing database needs this row loaded (the STRT_AVATAR_URL enumeration comes with the framework seed). -->
     <moqui.screen.ScreenThemeResource screenThemeId="DEFAULT_QUASAR" sequenceNum="311" resourceTypeEnumId="STRT_AVATAR_URL"
-            resourceValue="/apps/Commons/Settings/Account/userPhoto?userId=${userId}"/>
+            resourceValue="/apps/userPhoto?userId=${userId}"/>
     <!-- Contacts (design-drawers-commons.md §6, impl M4): contact admins change and delete directory contacts and review the
         duplicates (Commons/Contacts/Duplicates), with Mantle's CONTACT_ADMIN permission (which the ADMIN group has too). A pair
         a contact admin marks "not a duplicate" is Mantle's PartyNotDuplicate; the PartySetting BossNotDuplicates that held such
