@@ -110,9 +110,7 @@ function organizationName(partyId) {
 function organizationIds(userScope) {
     const ids = userScope.mantle.organizationPartyIds
     if (ids != null) return Array.from(ids)
-    return Array.from(find("mantle.party.PartyRole").condition("roleTypeId", "OrgInternal").selectField("partyId").list()).map(
-        row => row.partyId
-    )
+    return ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 const covers = (userScope, partyId) => salesAccess.covers(userScope.mantle, partyId)
 

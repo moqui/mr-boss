@@ -431,7 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- Big-Reviews1 6.11 (B-8): the suggested type, set only when the agent says so -->
                         <section name="CaseTypeSuggested" condition="csSuggestedType &amp;&amp; csSuggestedType.label">
                             <widgets>
-                                <container-box type="info">
+                                <container-box id="CaseTypeSuggestedBox" type="info">
                                     <box-header title="Suggested type: ${csSuggestedType.label}"/>
                                     <box-body>
                                         <label type="p" text="A model read what the customer wrote and suggests this type in place of ${sc.typeText || 'none'}. It may be wrong: set it only if it fits."/>
@@ -450,7 +450,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- Big-Reviews1 6.11 (C2-11): the customer link just made, shown this once; its address is a bearer token -->
                         <section name="CaseLinkShown" condition="csLinkShown">
                             <widgets>
-                                <container-box type="info">
+                                <container-box id="CaseLinkBox" type="info">
                                     <box-header title="The customer's link to case ${requestId}"/>
                                     <box-body>
                                         <label type="p" text="Copy it now: it is shown once. Anyone who has it sees the case as its customer does and may reply, reopen or cancel it, until ${csLinkShown.thruText}. End it in Commons › Settings › Outside links."/>

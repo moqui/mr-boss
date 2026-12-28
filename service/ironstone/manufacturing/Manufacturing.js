@@ -647,7 +647,7 @@ const choiceSources = {
             .selectField("partyId,organizationName")
             .orderBy("organizationName")
             .limit(choiceLimit)
-        if (userScope.ownerIds) query = query.condition("partyId", "in", userScope.ownerIds)
+        query = query.condition("partyId", "in", userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds())
         if (term)
             query = query.condition(
                 factory.makeCondition(
@@ -671,7 +671,7 @@ const choiceSources = {
 // A person's, as one handed on to them, is of no work center (Mantle's store#WorkCenter).
 function calendarFind(userScope) {
     const ownerIds =
-        userScope.ownerIds || Array.from(find("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).list()).map(row => row.partyId)
+        userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
     return find("mantle.work.calendar.Calendar")
         .condition("calendarKindEnumId", "in", ["CalkResource", "CalkShared"])
         .condition("ownerPartyId", "in", ownerIds)

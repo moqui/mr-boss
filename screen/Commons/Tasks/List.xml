@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     URL; each change answers this screen again with it (the keep field, a JSON of the find). -->
 <!-- hemp: mr-boss:outline/OwnTasks -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Tasks" default-menu-include="false">
+        default-menu-title="Tasks" update-in-place="true" default-menu-include="false">
 
     <parameter name="list"/>
     <parameter name="text"/>

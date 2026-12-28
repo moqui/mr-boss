@@ -21,7 +21,7 @@ const text = value => (value == null ? null : String(dec(value).toNumber()))
 // The internal organizations of the user's scope (every internal organization for the administrator with none active).
 function organizationIds(userScope) {
     if (userScope.ownerIds) return userScope.ownerIds
-    return rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    return ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 function replenishmentScope() {
     const userScope = purchasing().required()

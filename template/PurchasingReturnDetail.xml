@@ -186,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </dashboard>
                         <section name="PurchasingReturnEligible" condition="rh.canAddItems">
                             <widgets>
-                                <container-box>
+                                <container-box id="PurchasingReturnEligibleBox">
                                     <box-header title="Eligible receipts"/>
                                     <box-body-nopad>
                                         <label text="No accepted receipt from this supplier is left to send back." type="p"
@@ -261,7 +261,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-box>
                             </widgets>
                         </section>
-                        <container-box>
+                        <container-box id="PurchasingReturnItemsBox">
                             <box-header title="Items"/>
                             <box-body-nopad>
                                 <label text="This return has no items yet." type="p" style="q-pa-sm m-muted"
@@ -345,7 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                             </box-body-nopad>
                         </container-box>
-                        <container-box>
+                        <container-box id="PurchasingReturnShipmentBox">
                             <box-header title="Outbound shipment"/>
                             <box-body-nopad>
                                 <label type="p" style="q-pa-sm m-muted" condition="!shipmentRows.length"
@@ -375,7 +375,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                         <section name="PurchasingReturnReplacements" condition="replacementRows.length">
                             <widgets>
-                                <container-box>
+                                <container-box id="PurchasingReturnReplacementsBox">
                                     <box-header title="Replacement orders"/>
                                     <box-body-nopad>
                                         <form-list name="PurchasingReturnReplacementList" list="replacementRows"
@@ -409,7 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-box>
                             </widgets>
                         </section>
-                        <container-box>
+                        <container-box id="PurchasingReturnCreditBox">
                             <box-header title="Credit"/>
                             <box-body>
                                 <label type="p" text="${rh.settlementText || 'Nothing credited yet.'}"/>

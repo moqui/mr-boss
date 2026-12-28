@@ -47,13 +47,14 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
-    <!-- the selected cases' change (a transition with actions, so the row selection posts its ids) -->
+    <!-- the selected cases' change (a transition with actions, so the row selection posts its ids); toAssigneePartyId is named apart
+        from the list's own assigneePartyId, by which the answer would show the assignee's cases alone -->
     <transition name="bulkCases" method="post">
         <actions>
             <set field="requestIds" from="(Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(','))
                     .filter((id) =&gt; id)"/>
             <service-call name="ironstone.customerservice.CaseServices.apply#CaseBatch" out-map="applied"
-                    in-map="{appRoot:appRoot, requestIds:requestIds, operation:operation, assigneePartyId:(assigneePartyId ?? null),
+                    in-map="{appRoot:appRoot, requestIds:requestIds, operation:operation, assigneePartyId:(toAssigneePartyId ?? null),
                         toStatusId:(toStatusId || null), resolutionEnumId:(resolutionEnumId || null), reason:(reason || null),
                         recordTagDefinitionIds:(recordTagDefinitionIds || null), tagMode:(tagMode || null), operationKey:(operationKey || null)}"/>
             <script>if (!ec.message.hasError()) ec.message.addMessage(applied.message, applied.failedCount ? 'warning' : 'success')</script>

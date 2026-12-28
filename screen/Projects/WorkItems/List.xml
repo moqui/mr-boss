@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     WorkItemFind.js kept). -->
 <!-- hemp: mr-boss:outline/WorkItemList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Work items" default-menu-include="false">
+        default-menu-title="Work items" update-in-place="true" default-menu-include="false">
 
     <parameter name="list"/>
     <parameter name="text"/>

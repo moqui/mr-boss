@@ -239,7 +239,8 @@ feature("TaskDetail time: the timer counts the hours, Log time adds more to this
         ec.user.setEffectiveTime(null)
         const dialog = render("apps/Commons/Tasks/TaskDetail/LogTime", { workEffortId: task })
         const added = post("Tasks/TaskDetail/LogTime/saveEntry", { workEffortId: task, entryItemId: task, day: dayText(0), hours: "1.5", comments: "BOSS_TEST wrote the summary" })
-        sys(() => call("mantle.work.TimeServices.store#TimeEntry", { partyId: "ORG_ZIZI_JD", workEffortId: task, fromDate: new Date(startMillis - 86400000), hours: 1 }))
+        // in this week: the demo has submitted Joe's week before it
+        sys(() => call("mantle.work.TimeServices.store#TimeEntry", { partyId: "ORG_ZIZI_JD", workEffortId: task, fromDate: new Date(), hours: 1 }))
         const entries = all("mantle.work.time.TimeEntry", { workEffortId: task, partyId: "EX_JOHN_DOE" })
         const logged = entries.find((entry) => entry.comments === "BOSS_TEST wrote the summary")
         const shown = pageOf(task, "Commons").time

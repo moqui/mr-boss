@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
     user may not see is "not available". -->
 <!-- hemp: mr-boss:outline/RequestRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Request" default-menu-include="false">
+        default-menu-title="Request" update-in-place="true" default-menu-include="false">
 
     <parameter name="requestId" required="true"/>
     <parameter name="tab"/>
@@ -210,7 +210,8 @@ along with this software (see the LICENSE.md file). If not, see
                     dueDate:(dueDate || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(taskOut.message, 'success')</script></if>
         </actions>
-        <default-response url="."><parameter name="requestId"/><parameter name="tab" value="tasks"/></default-response>
+        <!-- a case shows its tasks in its Work tab -->
+        <default-response url="."><parameter name="requestId"/><parameter name="tab" from="appRoot === 'CustomerService' ? 'work' : 'tasks'"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->

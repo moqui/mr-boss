@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- Send message: internal, to users; Email… opens Comms Compose with the record's parties. A client contact's
                         goes to the team on the record (impl-projects.md P10b): no one to pick, no mentions, no email -->
                     <chatter-done v-if="tab === 'message'" :key="'message' + formKeys.message" :done="afterMessage">
-                        <m-form :action="action('sendMessage')" :fields-initial="messageInitial" v-slot="formProps">
+                        <m-form ref="messageForm" :action="action('sendMessage')" :fields-initial="messageInitial" v-slot="formProps">
                             <m-drop-down v-if="!forClient" v-model="formProps.fields.toUserIds" name="toUserIds" multiple server-search :server-min-length="1" :options-url="url('searchUsers')" options-method="get"
                                     value-field="id" :label="t('To (people here)')"></m-drop-down>
                             <div v-else class="text-caption m-muted">{{t('To the team working on this')}}</div>
@@ -538,7 +538,14 @@ module.exports = {
     watch: {
         panelKey() { this.reset(); this.load(); },
         // a link to another comment of this record, followed on its page
-        '$root.currentParameters.entry'() { if (this.state === 'ready' && this.linkedEntry()) this.loadTimeline(false, this.linkedEntry()); }
+        '$root.currentParameters.entry'() { if (this.state === 'ready' && this.linkedEntry()) this.loadTimeline(false, this.linkedEntry()); },
+        // the record has another name: a subject the user did not change follows it
+        'record.subject'(now, before) {
+            const form = this.$refs.messageForm;
+            if (!form || form.fields.subject !== before) return;
+            form.fields.subject = now;
+            form.fieldsOriginal.subject = now;
+        }
     },
     methods: {
         t(text) { return moqui.t(text); },
@@ -857,6 +864,12 @@ module.exports = {
             if (detail.recordEntity !== this.recordEntity || String(detail.recordId) !== String(this.recordId)) return;
             this.reloadData();
             if (this.filter === 'all' || this.filter === 'files') this.loadTimeline(false);
+        },
+        // the page it is in was drawn again in place after a save (update-in-place): what is being written stays
+        shellRefresh() {
+            if (this.state !== 'ready') return;
+            this.reloadData();
+            this.loadTimeline(false);
         },
         // a field of this work item was saved in its place on the page: the timeline has it now
         onFieldSaved(event) {

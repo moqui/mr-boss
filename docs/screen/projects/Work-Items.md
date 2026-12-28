@@ -232,7 +232,8 @@ fields** shows the empty ones too, so that you can fill them in; the page stays 
   open item of the same project that you choose. An item with sub-items, comments, files, requests, branches, commits or merge
   requests is not deleted: cancel it instead.
 - **Repeat** makes the next item when one is completed or cancelled, counted from the due date or the day it is
-  completed; **Stop repeating** keeps the items made.
+  completed. Counted from the due date, dates that have passed are skipped: an item finished late makes one next item, due
+  today or later. **Stop repeating** keeps the items made.
 
 Under the facts are the description and what the item has: **Sub-items** (the tree with its roll-ups, where status, priority,
 assignee and due date change in place, and a drag moves an item; ten show, the open ones first, then a hundred more at a

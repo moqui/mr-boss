@@ -81,7 +81,7 @@ const money = (value, currencyUomId) =>
 
 // The internal organizations a list may show (the user's, or every one for the administrator with none active).
 function buyerIdsOf(userScope) {
-    return userScope.ownerIds || rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    return userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 const internalIds = () => rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
 // A find of the purchase parts of the buyers: an internal customer, a vendor that is not internal, no quote.

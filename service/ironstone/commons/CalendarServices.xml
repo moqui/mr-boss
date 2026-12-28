@@ -266,8 +266,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (chosen === 'none') return
                 let zone = zones.isZone(chosen) ? chosen : null
                 if (!zone && partyId) {
-                    const orgIds = Array.from(ec.service.sync().name('mantle.party.PartyServices.get#PartyInternalOrgIds')
-                            .parameters({partyId: partyId}).call()?.userOrgIds || [])
+                    const orgIds = ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').inMode(
+                            ec.service.sync().name('mantle.party.PartyServices.get#PartyInternalOrgIds')
+                            .parameters({partyId: partyId}).call()?.userOrgIds)
                     zone = orgIds.length ? zones.knownOrganizationZone(orgIds[0]) : null
                 }
                 if (zone && zones.wallIn(nowMs, zone) !== nowText) secondTimeZone = zone

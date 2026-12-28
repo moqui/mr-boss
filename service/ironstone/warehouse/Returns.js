@@ -45,9 +45,7 @@ const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/ot
 // The internal organizations of the user's returns: a customer return's vendor, a supplier return's customer.
 function internalOrganizations(userScope) {
     if (userScope.facilityOwnerIds) return userScope.partyOwnerIds
-    return Array.from(find("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).selectField("partyId").list()).map(
-        r => r.partyId
-    )
+    return ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 const isSupplierReturn = (header, internal) => internal.includes(header.customerPartyId)
 

@@ -105,7 +105,7 @@ function partyName(partyId) {
 // The internal organizations whose results the user sees: theirs, or every one for the administrator with none active.
 function organizationIds(userScope) {
     if (userScope.ownerIds) return userScope.ownerIds
-    return rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    return ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 
 // ===== organization analytics defaults (P10; design §11 Settings, impl-insights §4) =====

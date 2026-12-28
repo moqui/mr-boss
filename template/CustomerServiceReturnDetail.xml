@@ -557,7 +557,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                         <section name="CsReturnDecisions" condition="decisionRows.length">
                             <widgets>
-                                <container-box>
+                                <container-box id="CsReturnDecisionsBox">
                                     <box-header title="Decisions"/>
                                     <box-body-nopad>
                                         <form-list name="CsReturnDecisionList" list="decisionRows" skip-form="true" paginate="false">
@@ -576,7 +576,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="CsReturnCases" condition="caseRows.length">
                             <widgets>
-                                <container-box>
+                                <container-box id="CsReturnCasesBox">
                                     <box-header title="Cases"/>
                                     <box-body-nopad>
                                         <form-list name="CsReturnCaseList" list="caseRows" skip-form="true" paginate="false">

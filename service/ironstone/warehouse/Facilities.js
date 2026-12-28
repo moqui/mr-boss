@@ -764,9 +764,7 @@ function choices(p) {
             const mantleScope = facilityScope.scope()
             const ids =
                 mantleScope.organizationPartyIds ||
-                Array.from(
-                    find("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).selectField("partyId").limit(500).list()
-                ).map(row => row.partyId)
+                ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds().slice(0, 500)
             const names = lib.partyNames(ids)
             return withSelected(
                 ids

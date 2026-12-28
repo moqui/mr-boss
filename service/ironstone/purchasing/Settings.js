@@ -24,7 +24,7 @@ function settingsScope(write = false) {
     return userScope
 }
 function organizationOf(userScope, organizationPartyId) {
-    const ids = userScope.ownerIds || rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    const ids = userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
     if (!blank(organizationPartyId)) {
         if (!ids.includes(organizationPartyId)) denied("RECORD_UNAVAILABLE", ec.l10n.localize("Organization is not available"))
         return organizationPartyId

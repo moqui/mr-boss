@@ -319,9 +319,7 @@ function salesContext() {
     Object.assign(capabilities, {stockPlan: false, stockManage: false, glPost: false, marginRead: false})
     const organizationPartyIds =
         userScope.organizationPartyIds == null
-            ? Array.from(
-                  ec.entity.find("mantle.party.PartyRole").condition("roleTypeId", "OrgInternal").disableAuthz().list()
-              ).map(row => row.partyId)
+            ? ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
             : Array.from(userScope.organizationPartyIds)
     return {
         capabilities,

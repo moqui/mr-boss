@@ -34,7 +34,7 @@ const dayMs = 24 * 60 * 60 * 1000
 
 // The internal organizations a list may show (the user's, or every one for the administrator with none active).
 function buyerIdsOf(userScope) {
-    return userScope.ownerIds || rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
+    return userScope.ownerIds || ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").businessIds()
 }
 // The open Change hold of an order and where its change stands: none, started or applied (waiting for its approval).
 function changeState(order) {
