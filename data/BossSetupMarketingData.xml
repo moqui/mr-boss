@@ -356,9 +356,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ===== Marketing P15: tracking links; a landing page's optional review (impl-marketing P15, §4 Nov 14) ===== -->
     <!-- Tracking links are in the Content area, every Marketing reader's (no area group); a landing page's review notice (Mantle seeds
-        MarketingPageReview with its decision services) opens its PageDetail -->
+        MarketingPageReview with its decision services) opens its PageDetail with the change shown (its PageReviewDialog) -->
     <moqui.security.user.NotificationTopic topic="MarketingPageReview" digestDefault="Y"
-            linkTemplate="/qapps/Marketing/Content/PageDetail?sitePageId=${sitePageId}"/>
+            linkTemplate="/qapps/Marketing/Content/PageDetail?sitePageId=${sitePageId}&amp;_openDialog=PageReviewDialog"/>
     <!-- ===== end of Marketing P15 ===== -->
 
     <!-- ===== Marketing P18: check-in and the shared door tablet (impl-marketing P18, §4 Nov 13, §5 Q7; F83; design-marketing §9 CheckIn,

@@ -140,7 +140,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Request review"><submit/></default-field></field>
                             </form-single>
                         </container-dialog>
-                        <!-- the decisions are in this dialog only, beside the change -->
+                        <!-- the decisions are in this dialog only, beside the change; the review's notice opens it by its id (_openDialog,
+                                BossSetupMarketingData.xml) -->
                         <dynamic-dialog id="PageReviewDialog" button-text="See the change" icon="sym_o_approval" width="900" transition="PageReview"
                                 title="Review ${sitePage.title}, version ${pageReview.versionShort}" condition="pageReview &amp;&amp; reviewCan.canDecide"
                                 parameter-map="{sitePageId:sitePageId}"/>

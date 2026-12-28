@@ -129,9 +129,12 @@ feature("a landing page's review is decided beside its change against the versio
         )
         const after = review(users.author).review
         store(before)
-        return {at, browser, terminal, notice, unseen, waiting, decided, after}
+        // the id of the dialog that shows the change, which the notice's link names
+        const dialogId = ec.resource.getLocationText("component://mr-boss/screen/Shared/PageDetail.xml", false)
+            .match(/<dynamic-dialog id="(\w+)"[^>]*transition="PageReview"/)?.[1]
+        return {at, browser, terminal, notice, unseen, waiting, decided, after, dialogId}
     },
-    then({at, browser, terminal, notice, unseen, waiting, decided, after}) {
+    then({at, browser, terminal, notice, unseen, waiting, decided, after, dialogId}) {
         browser.status == 200 && browser.errors.length == 0
         browser.output.includes(`to ${at.versionShort}: +`)
         // the page's text is shown as text, and is no template of the browser's
@@ -143,7 +146,7 @@ feature("a landing page's review is decided beside its change against the versio
         terminal.output.includes('"name":"code"') && terminal.output.includes("decidePageReview")
         // the wiki's own Restore and Publish are not there
         ![browser, terminal].some(one => /restoreVersion|publishVersion/.test(one.output))
-        notice.approveAtLink == true && notice.linkText.includes("/Marketing/Content/PageDetail?sitePageId=" + ids.landingPageId)
+        notice.approveAtLink == true && notice.linkText.endsWith(`/Marketing/Content/PageDetail?sitePageId=${ids.landingPageId}&_openDialog=${dialogId}`)
         unseen.includes("Open the page to approve it")
         waiting === true
         decided.errors.length == 0
