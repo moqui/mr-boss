@@ -5,7 +5,7 @@
 // Run: ./moq test-client mr-boss --offline --spec FollowedScreens
 spec({server: false, timeout: 15})
 
-/** The screen at file on a page of its own: calls has the GETs and POSTs it makes, answers what each is answered. */
+/** The screen at file (below mr-boss/screen, or component/... of another) on a page of its own: calls has the GETs and POSTs it makes, answers what each is answered. */
 function screenPage(file, path, answers, more = {}) {
     const page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
     page.setContent(`<!doctype html><html><head><link rel="stylesheet" href="/libs/quasar/quasar.prod.css">
@@ -14,7 +14,7 @@ function screenPage(file, path, answers, more = {}) {
         page.addScript(src)
     page.evaluate(
         async ([file, path, given, more]) => {
-            const text = await (await fetch("/files/component/mr-boss/screen/" + file)).text()
+            const text = await (await fetch("/files/" + (file.startsWith("component/") ? "" : "component/mr-boss/screen/") + file)).text()
             const part = tag => text.slice(text.indexOf("<" + tag + ">") + tag.length + 2, text.lastIndexOf("</" + tag + ">"))
             const module = {}
             new Function("module", part("script"))(module)
@@ -383,6 +383,32 @@ feature("Calendar: its events are read again, after the calendars when those cha
         events == ["calendarEvents"]
         setup == ["calendarSetup", "calendarEvents"]
         behind == {unshown: ["calendarSetup", "calendarEvents"], asked: [], back: ["calendarSetup", "calendarEvents"]}
+    }
+})
+
+feature("A board: back on the list of boards the user has it open no more, so the others do not see them there", {
+    when() {
+        const page = screenPage("component/basic-comms/screen/BasicComms/Boards/Board.qvue", ["Comms", "Boards", "Board"], {
+            notesBoards: {boards: [{wikiPageId: "B1", title: "Plan"}], changed: []},
+            // a scene that cannot be read: the page without the editor
+            board: {title: "Plan", canEdit: true, scene: "no scene", versionList: []}
+        }, {root: {currentParameters: {wikiPageId: "B1"}}})
+        page.waitFor(() => !!screenVm.board)
+        const follow = followed(page)
+        const list = page.evaluate(async () => {
+            unshown.length = calls.length = 0
+            vm.currentParameters = {}
+            await settle()
+            return {unshown: unshown.slice(), asked: calls.map(call => call.name), boards: screenVm.boards.length}
+        })
+        page.close()
+        return {follow, list}
+    },
+    then({follow, list}) {
+        follow.names == ["board", "notesBoards"]
+        follow.there == true
+        follow.first == ["board"]
+        list == {unshown: ["board"], asked: ["notesBoards"], boards: 1}
     }
 })
 
