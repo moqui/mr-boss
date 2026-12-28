@@ -221,6 +221,9 @@ Rules of the framework's git server that a user of Projects, Code may notice fro
 
 - A branch rule with a user group that pushes directly and no required approval: only a member of the group merges into the
   branch. To let others merge, ask for an approval in the rule, or add them to the group.
+- A branch rule with protected files (Settings, Branch rules of a repository) and no user group for them: a lead of its projects,
+  or an administrator, approves a merge request that changes one, never its author. Before, such a merge request did not merge. To
+  keep the approval to fewer people, name a user group in the rule.
 - A pipeline run made again gets the protected secrets only when the first run was protected and its branch or tag still leads to
   its commit. For another commit start a new run on the branch.
 - The repository of a drive or of a wiki space runs no pipelines until an operator with `GIT_CI_ADMIN` turns them on for it

@@ -721,6 +721,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (!access.canDelete) return
             canChange = true
             const yes = (value) => value === 'Y' || value === true
+            // a rule's list as the text its form has
+            const listed = (values) => Array.from(values || []).join(', ')
             const part = (name, run) => {
                 ec.message.pushErrors()
                 try { run(); if (ec.message.hasError()) throw new Error(ec.message.getErrorsString()) }
@@ -733,9 +735,9 @@ along with this software (see the LICENSE.md file). If not, see
                     allowForcePush: yes(rule.allowForcePush) ? 'Y' : 'N', allowDelete: yes(rule.allowDelete) ? 'Y' : 'N',
                     requireMergeRequest: yes(rule.requireMergeRequest) ? 'Y' : 'N', requiredApprovals: rule.requiredApprovals ?? 0,
                     dismissStaleApprovals: yes(rule.dismissStaleApprovals) ? 'Y' : 'N',
-                    excludePusherApprovals: yes(rule.excludePusherApprovals) ? 'Y' : 'N', requiredStatusContexts: rule.requiredStatusContexts || '',
-                    allowedMergeMethods: Array.isArray(rule.allowedMergeMethods) ? rule.allowedMergeMethods.join(',') : (rule.allowedMergeMethods || ''),
-                    pushUserGroupId: rule.pushUserGroupId || ''})
+                    excludePusherApprovals: yes(rule.excludePusherApprovals) ? 'Y' : 'N', requiredStatusContexts: listed(rule.requiredStatusContexts),
+                    allowedMergeMethods: listed(rule.allowedMergeMethods), pushUserGroupId: rule.pushUserGroupId || '',
+                    protectedPaths: listed(rule.protectedPaths), pathApproverGroupId: rule.pathApproverGroupId || ''})
             })
             part('the webhooks', () => {
                 const hooks = ec.service.sync().name('org.moqui.git.GitServices.find#GitWebhooks').parameters({repositoryId}).call() || {}

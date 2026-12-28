@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                     requiredApprovals:(requiredApprovals || 0), dismissStaleApprovals:(dismissStaleApprovals || 'N'),
                     excludePusherApprovals:(excludePusherApprovals || 'N'), requiredStatusContexts:(requiredStatusContexts || null),
                     allowedMergeMethods:(allowedMergeMethods ? (allowedMergeMethods instanceof Array || (typeof allowedMergeMethods === 'object' &amp;&amp; allowedMergeMethods.length != null) ? Array.from(allowedMergeMethods).join(',') : allowedMergeMethods) : null),
-                    pushUserGroupId:(pushUserGroupId || null)}"/>
+                    pushUserGroupId:(pushUserGroupId || null), protectedPaths:(protectedPaths || null), pathApproverGroupId:(pathApproverGroupId || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize('Branch rule saved'), 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="repositoryId"/></default-response>
@@ -366,6 +366,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <option key="GmmMerge" text="Merge commit"/><option key="GmmFastForward" text="Fast-forward"/>
                                     <option key="GmmSquash" text="Squash"/><option key="GmmRebase" text="Rebase"/></check></default-field></field>
                                 <field name="pushUserGroupId"><default-field title="Only this user group pushes directly, and merges where no approval is required (a user group id)"><text-line size="30"/></default-field></field>
+                                <field name="protectedPaths"><default-field title="Protected files, separated by commas (ci.xml, docs/*)"><text-line size="40"/></default-field></field>
+                                <field name="pathApproverGroupId"><default-field title="Only this user group approves a change of the protected files (a user group id; none: a maintainer)"><text-line size="30"/></default-field></field>
                                 <field name="submitButton"><default-field title="Save rule"><submit/></default-field></field>
                             </form-single>
                         </container-dialog>
@@ -375,7 +377,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="BranchRules" list="ruleList" skip-form="true" paginate="false">
                             <field name="refPattern"><default-field title="Branch"><label text="${refPattern}" type="span" style="text-mono text-weight-medium"/></default-field></field>
                             <field name="summary"><default-field title="Protection">
-                                <label text="${[allowForcePush === 'Y' ? ec.l10n.localize('force pushes allowed') : ec.l10n.localize('no force push'), allowDelete === 'Y' ? ec.l10n.localize('may be deleted') : ec.l10n.localize('no delete'), requireMergeRequest === 'Y' ? ec.l10n.localize('merge requests only') : '', requiredApprovals === 1 ? ec.l10n.localize('1 approval') : requiredApprovals ? ec.resource.expand('$' + '{count} approvals', '', {count: requiredApprovals}) : '', dismissStaleApprovals === 'Y' ? ec.l10n.localize('stale approvals dismissed') : '', excludePusherApprovals === 'Y' ? ec.l10n.localize('pushers need another approval') : '', requiredStatusContexts ? ec.resource.expand('checks: $' + '{value}', '', {value: requiredStatusContexts}) : '', allowedMergeMethods ? ec.resource.expand('methods: $' + '{value}', '', {value: allowedMergeMethods}) : '', pushUserGroupId ? ec.resource.expand('pushes: $' + '{value}', '', {value: pushUserGroupId}) : ''].filter((part) => part).join(' · ')}" type="span" style="text-caption"/>
+                                <label text="${[allowForcePush === 'Y' ? ec.l10n.localize('force pushes allowed') : ec.l10n.localize('no force push'), allowDelete === 'Y' ? ec.l10n.localize('may be deleted') : ec.l10n.localize('no delete'), requireMergeRequest === 'Y' ? ec.l10n.localize('merge requests only') : '', requiredApprovals === 1 ? ec.l10n.localize('1 approval') : requiredApprovals ? ec.resource.expand('$' + '{count} approvals', '', {count: requiredApprovals}) : '', dismissStaleApprovals === 'Y' ? ec.l10n.localize('stale approvals dismissed') : '', excludePusherApprovals === 'Y' ? ec.l10n.localize('pushers need another approval') : '', requiredStatusContexts ? ec.resource.expand('checks: $' + '{value}', '', {value: requiredStatusContexts}) : '', allowedMergeMethods ? ec.resource.expand('methods: $' + '{value}', '', {value: allowedMergeMethods}) : '', pushUserGroupId ? ec.resource.expand('pushes: $' + '{value}', '', {value: pushUserGroupId}) : '', !protectedPaths ? '' : pathApproverGroupId ? ec.resource.expand('protected files: $' + '{value} (approved by $' + '{group})', '', {value: protectedPaths, group: pathApproverGroupId}) : ec.resource.expand('protected files: $' + '{value} (approved by a maintainer)', '', {value: protectedPaths})].filter((part) => part).join(' · ')}" type="span" style="text-caption"/>
                             </default-field></field>
                             <field name="actions"><default-field title="">
                                 <container-dialog id="EditRuleDialog" button-text="Edit" icon="sym_o_edit" width="600" title="The branch rule ${refPattern}">
@@ -393,6 +395,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="requiredStatusContexts"><default-field title="Checks required"><text-line size="40"/></default-field></field>
                                         <field name="allowedMergeMethods"><default-field title="Merge methods allowed (none: any)"><text-line size="40"/></default-field></field>
                                         <field name="pushUserGroupId"><default-field title="Only this user group pushes directly, and merges where no approval is required"><text-line size="30"/></default-field></field>
+                                        <field name="protectedPaths"><default-field title="Protected files, separated by commas (ci.xml, docs/*)"><text-line size="40"/></default-field></field>
+                                        <field name="pathApproverGroupId"><default-field title="Only this user group approves a change of the protected files (a user group id; none: a maintainer)"><text-line size="30"/></default-field></field>
                                         <field name="submitButton"><default-field title="Save rule"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>

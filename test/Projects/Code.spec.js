@@ -109,14 +109,29 @@ feature("Repositories: the demo's repositories by chip, each user seeing those o
 feature("RepositoryDetail: the header and each tab on the demo, and a repository the user may not view is not available", {
     when() {
         const tab = (name, parameters) => render(`apps/Projects/Code/RepositoryDetail/${name}`, Object.assign({ repositoryId: "iron" }, parameters || {}))
-        return { header: render("apps/Projects/Code/RepositoryDetail", { repositoryId: "iron" }, "qvt", "2"), files: tab("Files"),
+        // two branch rules with protected files, one approved by a group and one by who maintains the repository, for the one render
+        const rule = (refPattern) => sys(() => ec.entity.find("moqui.resource.GitBranchRule").condition({ repositoryId: "iron", refPattern }).one())
+        const store = (refPattern, fields) => post("Code/RepositoryDetail/Settings/storeRule", Object.assign({ repositoryId: "iron", refPattern, requireMergeRequest: "Y",
+            branchRuleId: rule(refPattern)?.branchRuleId || "" }, fields))
+        const locked = { protectedPaths: "ci.xml, docs/*", requiredStatusContexts: "ci/build, ci/test" }
+        const stored = [store("bt-grouped", Object.assign({ pathApproverGroupId: "ADMIN" }, locked)), store("bt-maintained", locked)].map((out) => out.errors).join("")
+        const pages = { header: render("apps/Projects/Code/RepositoryDetail", { repositoryId: "iron" }, "qvt", "2"), files: tab("Files"),
             file: tab("Files", { path: "src/tree.js", line: "3" }), dir: tab("Files", { path: "src" }), commits: tab("Commits"), history: tab("Commits", { path: "src/board.js" }),
             branches: tab("Branches"), tags: tab("Tags"), activity: tab("Activity"), settings: tab("Settings"),
             joeSettings: as("joe.developer", () => tab("Settings")),
             bobAcme: as("bob.developer", () => render("apps/Projects/Code/RepositoryDetail", { repositoryId: "acme-portal" }, "qvt", "2")),
             nothing: tab("Files", { path: "no/such/thing" }) }
+        const kept = rule("bt-grouped")
+        const rules = { stored, paths: kept.protectedPaths, group: kept.pathApproverGroupId }
+        // both fields emptied in the form
+        store("bt-grouped", { protectedPaths: "", pathApproverGroupId: "" })
+        const emptied = rule("bt-grouped")
+        rules.emptied = [emptied.protectedPaths, emptied.pathApproverGroupId]
+        for (const refPattern of ["bt-grouped", "bt-maintained"])
+            post("Code/RepositoryDetail/Settings/deleteRule", { repositoryId: "iron", branchRuleId: rule(refPattern).branchRuleId })
+        return Object.assign(pages, { rules })
     },
-    then({ header, files, file, dir, commits, history, branches, tags, activity, settings, joeSettings, bobAcme, nothing }) {
+    then({ rules, header, files, file, dir, commits, history, branches, tags, activity, settings, joeSettings, bobAcme, nothing }) {
         for (const page of [header, files, file, dir, commits, history, branches, tags, activity, settings, joeSettings, bobAcme, nothing]) {
             assert(page.status == 200, page.errors)
             assert(!page.broken, page.output.substring(0, 300))
@@ -147,6 +162,13 @@ feature("RepositoryDetail: the header and each tab on the demo, and a repository
         activity.output.includes("Push log")
         settings.output.includes("Branch rules")
         settings.output.includes("1 approval")
+        rules.stored == ""
+        rules.paths == "ci.xml,docs/*"
+        rules.group == "ADMIN"
+        rules.emptied == [null, null]
+        settings.output.includes("protected files: ci.xml, docs/* (approved by ADMIN)")
+        settings.output.includes("protected files: ci.xml, docs/* (approved by a maintainer)")
+        settings.output.includes("checks: ci/build, ci/test")
         joeSettings.output.includes("changed by its maintainers")
         !joeSettings.output.includes("Branch rules")
         bobAcme.output.includes("is not available")
