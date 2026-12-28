@@ -343,7 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <div class="col" style="min-width:0">
                         <!-- edited together (m-coedit over the page's co-edited document), also to see what others write -->
                         <m-coedit v-if="useCoedit" v-show="editing || following === 'on'" id="boss-knowledge-editor" :key="'coedit-' + page.wikiPageId" :doc-key="'WikiPage:' + page.wikiPageId"
-                                rows="20" :placeholder="t('Write the page; others editing it now see each change')" :follows="!!following" @status="coeditStatusIs" @fallback="coeditFallback"
+                                rows="20" :placeholder="t('Write the page; others editing it now see each change')" :follows="!!following" :image-source="imageSource" @status="coeditStatusIs" @fallback="coeditFallback"
                                 @saved="coeditSaved" @wrote="coeditWrote"></m-coedit>
                         <div v-if="following === 'on'" id="boss-knowledge-following" class="text-caption m-muted q-mt-xs" role="status">{{canEdit ? t('Others are writing this page: you see each change, and may write too.') : t('Others are writing this page: you see each change.')}}</div>
                         <!-- the editor -->
@@ -1044,6 +1044,11 @@ module.exports = {
             if (!target) return null;
             const missing = target.found === false;
             return { href: this.pageUrl(target.wikiSpaceId, target.pagePath), missing, title: missing ? this.t('This page has not been made yet') : '' };
+        },
+        // the address a picture is shown by in the editor: also of a file that someone added since the page was loaded
+        imageSource(src) {
+            const filename = moqui.markdown.attachmentName(src);
+            return filename ? this.fileUrl({ filename }, true) : this.resolveLink(src, { image: true });
         },
         // the outline beside the page: its headings to the fourth level
         onOutline(list) { this.outline = (list || []).filter((entry) => entry.level <= 4); },

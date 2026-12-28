@@ -13,7 +13,8 @@ see.
 - **Requests**: the requests you raised, are assigned or watch, with **New request**.
 - **Files**: drives, folders and files, with **Drives** and **Shares**.
 - **Knowledge**: spaces of shared pages, with **Spaces** and **Review**.
-- **Notes**: your own notes, which only you see.
+- **Notes**: your own notes, which only you see. A note that has files, as a page captured from the web has its pictures,
+  lists them under its text.
 - **Notifications**, **Vault** and **Settings** (Account, Preferences, Notifications, Contact books, Calendars, Sync
   and Vault key).
 
