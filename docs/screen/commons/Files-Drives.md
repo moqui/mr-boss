@@ -32,8 +32,9 @@ XLS, MSG) has no preview: the page says which newer kind to save it as.
 as a sheet to read, calculate and edit, up to 32 MB. The page says what of the file is not in the sheet. Your changes are not in the
 file until you press **Save to Files**. Until then they are only on the server, which keeps them while the page is open, for up to
 twelve hours after your last change, and for 20 minutes after you go to another screen: open CalcGrid again and choose the
-sheet under **Left with changes that are not saved**. They are lost when you close the tab or your computer sleeps for
-longer than that. **A copy** goes beside the file as an XLSX, or to My files when you may not write
+sheet under **Left with changes that are not saved**. They are lost when you close or reload the tab, when your computer
+sleeps for more than 20 minutes, and 20 minutes after your sign-in ends, as it does when you do nothing for an hour.
+**A copy** goes beside the file as an XLSX, or to My files when you may not write
 there, and **A new version of** the file is offered for an XLSX read whole that you may change. It is kept as a
 [version](#versions), but print settings, data validation and protection may be lost. When the file changed since you
 opened it, nothing is saved until you choose a copy or **Save anyway**. A sheet opened here holds no data of the
