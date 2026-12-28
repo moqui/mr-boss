@@ -5,7 +5,7 @@
 // Run: ./moq test-client mr-boss --offline --spec FollowedScreens
 spec({server: false, timeout: 15})
 
-/** The screen at file on a page of its own: calls has the GETs and POSTs it makes, answers what each is answered. */
+/** The screen at file (below mr-boss/screen, or component/... of another) on a page of its own: calls has the GETs and POSTs it makes, answers what each is answered. */
 function screenPage(file, path, answers, more = {}) {
     const page = browser.newPage({viewport: {width: 1280, height: 900}, settleAfterAction: false})
     page.setContent(`<!doctype html><html><head><link rel="stylesheet" href="/libs/quasar/quasar.prod.css">
@@ -14,7 +14,7 @@ function screenPage(file, path, answers, more = {}) {
         page.addScript(src)
     page.evaluate(
         async ([file, path, given, more]) => {
-            const text = await (await fetch("/files/component/mr-boss/screen/" + file)).text()
+            const text = await (await fetch("/files/" + (file.startsWith("component/") ? "" : "component/mr-boss/screen/") + file)).text()
             const part = tag => text.slice(text.indexOf("<" + tag + ">") + tag.length + 2, text.lastIndexOf("</" + tag + ">"))
             const module = {}
             new Function("module", part("script"))(module)
@@ -76,7 +76,7 @@ const apply = (page, ...names) => page.evaluate(names => window.apply(names), na
 
 feature("Files: its rail and its rows are read again, and the text open in the editor, the selection and the user's place stay", {
     when() {
-        const file = name => ({name, path: "Docs/" + name, fileType: "text", contentType: "text/plain", isDirectory: false, size: 3, tags: []})
+        const file = name => ({name, path: "Docs/" + name, fileType: "text", isEditableText: true, contentType: "text/plain", isDirectory: false, size: 3, tags: []})
         const page = screenPage("Commons/Files.qvue", ["Commons", "Files"], {
             filesData: {driveList: [{driveId: "D1", isPersonal: true, canWrite: true, driveName: "Mine"}], personalDriveId: "D1"},
             folder: {fileList: ["b.txt", "c.txt", "d.txt"].map(file), folder: {path: "Docs", name: "Docs", canWrite: true, canUpload: true, level: 3},
@@ -332,6 +332,31 @@ feature("a record's files are read again, and an upload being filled in stays", 
             const asked = await apply(["filesData"])
             return {asked, shown: document.body.innerText.includes("theirs.pdf"), text: document.querySelector(field).value}
         }, field)
+        // a click on a file shows a kind that has a view here, says what there is to say of one with none, and downloads any other
+        const opened = page.evaluate(async () => {
+            const hrefs = []
+            const click = HTMLAnchorElement.prototype.click
+            HTMLAnchorElement.prototype.click = function() { hrefs.push(this.getAttribute("href").split("?")[0]) }
+            const shown = []
+            const file = Vue.reactive({fileName: "theirs", drivePath: "R1/theirs", contentKey: "{}"})
+            for (const answer of [{kind: "archive", rows: [["a.txt", 3000]]}, {kind: "none"}, {kind: "spreadsheet", rows: [["b", 3]]},
+                {kind: "none", advice: "Save it as DOCX"}, {kind: "none", reasonCode: "busy", reason: {text: "Busy now", again: true}}]) {
+                answers.preview = answer
+                screenVm.openFile(file)
+                await settle()
+                const dialog = document.querySelector(".q-dialog:last-of-type .q-card")?.innerText || ""
+                shown.push(screenVm.preview.open && ["a.txt", "2.9 KB", "Save it as DOCX", "Busy now", "Try again"].filter(text => dialog.includes(text)))
+            }
+            // the last again, an SVG picture by then, drawn from its text
+            answers.preview = {kind: "image", svgText: "<svg/>"}
+            screenVm.showSheet(null)
+            await settle()
+            shown.push(screenVm.preview.src)
+            HTMLAnchorElement.prototype.click = click
+            screenVm.preview = screenVm.emptyPreview()
+            await settle()
+            return {shown, hrefs}
+        })
         // the server gives no answer now: the panel stays as it is, and only one that never loaded is not shown
         const down = page.evaluate(async field => {
             window.down = true
@@ -343,9 +368,11 @@ feature("a record's files are read again, and an upload being filled in stays", 
             return {...out, first: screenVm.state}
         }, field)
         page.close()
-        return {follow, taken, down}
+        return {follow, taken, opened, down}
     },
-    then({follow, taken, down}) {
+    then({follow, taken, opened, down}) {
+        opened == {shown: [["a.txt", "2.9 KB"], false, [], ["Save it as DOCX"], ["Busy now", "Try again"], "data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E"],
+            hrefs: ["/apps/Sales/RecordFiles/download"]}
         down == {state: "ready", shown: true, text: "The signed one", problems: 1, first: "hidden"}
         follow.path == "/apps/Sales/RecordFiles"
         follow.names == ["filesData"]
@@ -383,6 +410,32 @@ feature("Calendar: its events are read again, after the calendars when those cha
         events == ["calendarEvents"]
         setup == ["calendarSetup", "calendarEvents"]
         behind == {unshown: ["calendarSetup", "calendarEvents"], asked: [], back: ["calendarSetup", "calendarEvents"]}
+    }
+})
+
+feature("A board: back on the list of boards the user has it open no more, so the others do not see them there", {
+    when() {
+        const page = screenPage("component/basic-comms/screen/BasicComms/Boards/Board.qvue", ["Comms", "Boards", "Board"], {
+            notesBoards: {boards: [{wikiPageId: "B1", title: "Plan"}], changed: []},
+            // a scene that cannot be read: the page without the editor
+            board: {title: "Plan", canEdit: true, scene: "no scene", versionList: []}
+        }, {root: {currentParameters: {wikiPageId: "B1"}}})
+        page.waitFor(() => !!screenVm.board)
+        const follow = followed(page)
+        const list = page.evaluate(async () => {
+            unshown.length = calls.length = 0
+            vm.currentParameters = {}
+            await settle()
+            return {unshown: unshown.slice(), asked: calls.map(call => call.name), boards: screenVm.boards.length}
+        })
+        page.close()
+        return {follow, list}
+    },
+    then({follow, list}) {
+        follow.names == ["board", "notesBoards"]
+        follow.there == true
+        follow.first == ["board"]
+        list == {unshown: ["board"], asked: ["notesBoards"], boards: 1}
     }
 })
 

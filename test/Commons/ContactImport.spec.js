@@ -1,7 +1,7 @@
 // The contact import wizard (screen/Commons/Contacts/Import.xml and its steps; design-drawers-commons.md §6 ContactImport; impl M4): step
 // by step as the wizard's Next posts each step's form, for a Google Contacts CSV (test/files/contacts-google.csv: two new people and Mary
 // Doe, already john.doe's personal contact, skipped as a duplicate) and a vCard (test/files/contacts.vcf: Ada Lovelace new, Robin Fischer
-// updated with the card's phone), and a CSV with a row that fails, whose failures download as CSV. Between the steps the draft is in
+// updated with the card's phone; a file john.doe has in Files, named by fileSource), and a CSV with a row that fails, whose failures download as CSV. Between the steps the draft is in
 // john.doe's own folder of the resource store (dbresource://ironstone/ContactImport/EX_JOHN_DOE/<importId>/), which another user's
 // wizard never reads. Authorization stays on, as for a browser request.
 // Run: ./moq test mr-boss --spec ContactImport
@@ -52,11 +52,20 @@ const personByEmail = (email) => sys(() => {
     const info = ec.entity.find("mantle.party.contact.PartyContactMechInfo").condition("infoString", email).condition("contactMechTypeEnumId", "CmtEmailAddress").list()
     return Array.from(info).map((row) => ec.entity.find("mantle.party.PartyDetail").condition("partyId", row.partyId).one())
 })
-let googleId, vcardId, badId
+let googleId, vcardId, badId, cardsLocation
+const cards = { kind: "drive", path: "BOSS_TEST contacts.vcf" }
 
 spec({
     stepwise: true,
-    setupSpec() { login("john.doe") },
+    setupSpec() {
+        login("john.doe")
+        sys(() => {
+            cards.driveId = call("org.moqui.resource.FileServices.ensure#PersonalDrive", {}).driveId
+            cardsLocation = ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", cards.driveId).one().rootLocation.replace(/\/+$/, "") + "/" + cards.path
+            ec.resource.getLocationReference(cardsLocation).putText(ec.resource.getLocationText(`${demo}/contacts.vcf`))
+        })
+    },
+    cleanupSpec() { sys(() => ec.resource.getLocationReference(cardsLocation).delete()) },
 })
 
 feature("the wizard shows its five steps, Source first", {
@@ -65,9 +74,12 @@ feature("the wizard shows its five steps, Source first", {
         const str = sys(() => ec.screen.makeTest().rootScreen("component://mr-boss/screen/Commons/Contacts/Import.xml").renderMode("qvt").withStaticData().render("", {}, null))
         const shown = { status: str.status, errors: str.errorMessages.join(" | "), output: String(str.output || ""), broken: /Error rendering|Exception in render/.test(String(str.output || "")) }
         ec.message.clearErrors()
-        return { shown, source: render("apps/Commons/Contacts/Import/Source", {}) }
+        // the limit is the import's own, not that of what Assist reads
+        const source = withConf("resource-facade/document-reader@max-bytes", "10", () =>
+            render("apps/Commons/Contacts/Import/Source", { fresh: "Y", fileSource: JSON.stringify(cards) }))
+        return { shown, source, started: newestImport("EX_JOHN_DOE") }
     },
-    then({ shown, source }) {
+    then({ shown, source, started }) {
         shown.status == 200
         shown.errors == ""
         !shown.broken
@@ -77,6 +89,9 @@ feature("the wizard shows its five steps, Source first", {
         source.output.includes("Outlook CSV")
         source.output.includes("vCard")
         source.output.includes("Character set")
+        // opened with a file of Files, it names it and has started no import
+        source.output.includes("BOSS_TEST contacts.vcf · ")
+        started == null
     },
 })
 
@@ -201,8 +216,7 @@ feature("Google CSV, step 5: Import creates two personal contacts in the book wi
 
 feature("vCard: step by step with the update policy, Ada Lovelace is created and Robin Fischer gets the card's phone", {
     when() {
-        const text = ec.resource.getLocationReference(`${demo}/contacts.vcf`).getText()
-        const saved = post("Contacts/Import/Source/saveSource", { contactFile: uploadedFile("contacts.vcf", text, "text/vcard"), presetId: "vcard", characterSet: "UTF-8" })
+        const saved = post("Contacts/Import/Source/saveSource", { fileSource: JSON.stringify(cards), presetId: "vcard", characterSet: "UTF-8" })
         vcardId = newestImport("EX_JOHN_DOE")
         const parsedDraft = draftOf("EX_JOHN_DOE", vcardId)
         const mapping = render("apps/Commons/Contacts/Import/Mapping", { importId: vcardId })
@@ -218,7 +232,7 @@ feature("vCard: step by step with the update policy, Ada Lovelace is created and
     },
     then({ saved, parsedDraft, mapping, mapped, options, preview, ran, draft, ada, robinPhones, robinCount }) {
         saved.errors == ""
-        parsedDraft.fileKind == "vcard"
+        parsedDraft.fileKind == "vcard" && parsedDraft.fileName == "BOSS_TEST contacts.vcf"
         parsedDraft.rowCount == 2
         mapping.errors == ""
         mapping.output.includes("vCard")
@@ -371,15 +385,17 @@ feature("another user's wizard never opens john.doe's import", {
             const preview = render("apps/Commons/Contacts/Import/Preview", { importId: googleId })
             const ran = post("Contacts/Import/Result/runImport", { importId: googleId })
             const failures = post("Contacts/Import/Result/failuresCsv", { importId: badId })
+            const file = post("Contacts/Import/Source/saveSource", { fileSource: JSON.stringify(cards), characterSet: "UTF-8" })
             const traversal = render("apps/Commons/Contacts/Import/Preview", { importId: `../EX_JOHN_DOE/${googleId}` })
-            return { preview, ran, failures, traversal }
+            return { preview, ran, failures, file, traversal }
         } finally { login("john.doe") }
     },
-    then({ preview, ran, failures, traversal }) {
+    then({ preview, ran, failures, file, traversal }) {
         preview.output.includes("Start with the file.")
         !preview.output.includes("Grace Hopper")
         ran.errors.includes("This import is not available")
         !failures.output.includes("not an email address")
+        file.errors == "This file is not there, or you may not open it."
         traversal.output.includes("Start with the file.")
     },
 })

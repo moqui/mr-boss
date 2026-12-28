@@ -46,7 +46,8 @@ may read. On first use, **Getting started** points to Dashboards and Reports.
 
 Dashboards, Library panels and Wall display; Report builder (Explore, Analysis and Datasets); Reports, the catalog of
 every app's reports you may open, and Saved reports, your own and your groups' saved work; Scheduled reports and
-Management digest; Business alerts; Business flows; Settings; and CalcGrid.
+Management digest; Business alerts; Business flows; Settings; and CalcGrid, which also opens a spreadsheet of your files
+and saves a sheet to them ([Spreadsheets](../commons/Files-Drives.md#spreadsheets)).
 
 ### Asking Assist
 

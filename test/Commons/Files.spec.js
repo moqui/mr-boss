@@ -97,6 +97,8 @@ feature("a folder lists its files: folders first, versions with notes, tags, fav
         row(documents, "Budget 2027.csv").tags.map((tag) => tag.tagName) == ["Work"]
         row(documents, "Budget 2027.csv").shared
         row(documents, "Budget 2027.csv").fileType == "spreadsheet"
+        row(documents, "Budget 2027.csv").isEditableText == true
+        row(projects, "Office move").isEditableText == false
         row(documents, "Meeting notes.md").versionNote == "Dates confirmed with Bob"
         row(documents, "Meeting notes.md").modifiedByName == "John Doe"
         row(projects, "Office move").shared
@@ -246,7 +248,7 @@ feature("a text on a drive that is a folder of the server's disk, with a byte or
     },
 })
 
-feature("an upload: a new file, then replace (a version with its note), keep both, skip", {
+feature("an upload: a new file, then replace (a version with its note), keep both, skip; a picture kept as a PNG beside it", {
     when() {
         const first = post("upload", { driveId: personalDriveId, path: "Spec folder", contentFile: uploadedFile("plan.txt", "one\n") })
         const check = post("uploadCheck", { driveId: personalDriveId, path: "Spec folder", nameListJson: JSON.stringify(["plan.txt", "other.txt"]) })
@@ -257,10 +259,20 @@ feature("an upload: a new file, then replace (a version with its note), keep bot
             contentFile: [uploadedFile("plan.txt", "four\n"), uploadedFile("new.txt", "new\n")] })
         const folderUpload = post("upload", { driveId: personalDriveId, path: "Spec folder", contentFile: [uploadedFile("a.txt", "a"), uploadedFile("b.txt", "b")],
             relativePath: ["Sub/a.txt", "Sub/deeper/b.txt"] })
-        return { first, check, replaced, both, skipped, folderUpload, versions: get("versions", { driveId: personalDriveId, path: "Spec folder/plan.txt" }),
+        // two pixels of a BMP
+        const bmp = [66, 77, 62, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 40, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0, 0, 0, 0, 0, 8, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 255, 0, 0, 0]
+        post("upload", { driveId: personalDriveId, path: "Spec folder/Sub", contentFile: uploadedFile("Scan.bmp", String.fromCharCode(...bmp), "image/bmp", true) })
+        const convert = (path) => post("convertImage", { driveId: personalDriveId, path })
+        const png = { made: convert("Spec folder/Sub/Scan.bmp"), text: convert("Spec folder/Sub/a.txt"), sub: get("folder", { driveId: personalDriveId, path: "Spec folder/Sub" }) }
+        return { png, first, check, replaced, both, skipped, folderUpload, versions: get("versions", { driveId: personalDriveId, path: "Spec folder/plan.txt" }),
             folder: get("folder", { driveId: personalDriveId, path: "Spec folder" }), deeper: get("folder", { driveId: personalDriveId, path: "Spec folder/Sub/deeper" }) }
     },
-    then({ first, check, replaced, both, skipped, folderUpload, versions, folder, deeper }) {
+    then({ png, first, check, replaced, both, skipped, folderUpload, versions, folder, deeper }) {
+        png.made.json.newPath == "Spec folder/Sub/Scan.png"
+        /^Saved as Scan\.png, \d+ B$/.test(message(png.made))
+        png.text.errors.includes("This file is not a picture")
+        names(png.sub) == ["deeper", "Scan.bmp", "Scan.png", "a.txt"]
         message(first) == "Uploaded plan.txt"
         check.json.conflictList.map((item) => item.name) == ["plan.txt"]
         replaced.json.uploadedList[0].outcome == "replaced"
@@ -345,6 +357,7 @@ feature("search by name, a tag, favorites and recent across the drives", {
         names(search) == ["Budget 2027.csv"]
         search.json.fileList[0].driveName == "My files"
         search.json.fileList[0].folderPath == "Documents"
+        [search, favorites, recent].map((answer) => row(answer, "Budget 2027.csv")?.isEditableText ?? null).join() == "true,true,true"
         names(inFolder) == ["Plan.md"]
         names(tag) == ["Meeting notes.md"]
         names(favorites).includes("Budget 2027.csv")
@@ -390,6 +403,7 @@ feature("joe.developer is refused on john.doe's private files, and reaches the f
         // the drive's access is one rule for a folder, a file and a write (the framework's FileServices): one read, a download, one write
         const out = { folder: get("folder", { driveId: personalDriveId, path: "Documents" }),
             download: render(commons, "Files/download", { driveId: personalDriveId, path: "Documents/Welcome.txt" }),
+            convert: post("convertImage", { driveId: personalDriveId, path: "Pictures/beach.png" }),
             trash: post("trash", { driveId: personalDriveId, pathListJson: JSON.stringify(["Documents/Welcome.txt"]) }),
             search: get("rows", { view: "search", text: "welcome" }),
             shared: get("folder", { driveId: personalDriveId, path: "Projects/Office move" }),
@@ -408,6 +422,7 @@ feature("joe.developer is refused on john.doe's private files, and reaches the f
         v.folder.errors.includes("Folder not found")
         v.download.json.fileList === undefined
         !String(v.download.output).includes("Welcome to My files")
+        v.convert.errors.includes("File not found")
         v.trash.json.trashList[0].outcome == "failed"
         v.trash.json.trashList[0].error == "not found"
         v.search.json.fileList.length == 0
@@ -634,11 +649,19 @@ feature("a spreadsheet previews as its first rows with a tab per sheet", {
     when() {
         uploadFixture("Spec previews", "Move costs.xlsx")
         const path = "Spec previews/Move costs.xlsx"
-        return { first: get("preview", { driveId: personalDriveId, path }), again: get("preview", { driveId: personalDriveId, path }),
+        post("upload", { driveId: personalDriveId, path: "Spec previews", contentFile: [uploadedFile("broken.xlsx", "PK\x03\x04 and no more")] })
+        // no sheet of this name, in a workbook over the limit of the document reader, which says why: it is still read for another
+        const noSheet = withConf("resource-facade/document-reader@max-bytes", "100",
+            () => ["Nope", "Costs"].map((sheetName) => get("preview", { driveId: personalDriveId, path, sheetName }).json.kind))
+        return { noSheet, first: get("preview", { driveId: personalDriveId, path }), again: get("preview", { driveId: personalDriveId, path }),
             notes: get("preview", { driveId: personalDriveId, path, sheetName: "Notes" }),
+            // also when the reason is kept
+            broken: [1, 2].map(() => get("preview", { driveId: personalDriveId, path: "Spec previews/broken.xlsx" }).json),
             folder: get("folder", { driveId: personalDriveId, path: "Spec previews" }) }
     },
-    then({ first, again, notes, folder }) {
+    then({ noSheet, first, again, notes, broken, folder }) {
+        noSheet == ["none", "spreadsheet"]
+        broken.map(({ kind, reasonCode }) => [kind, reasonCode]) == [["none", "malformed"], ["none", "malformed"]]
         first.status == 200
         first.errors == ""
         first.json.kind == "spreadsheet"
@@ -652,6 +675,59 @@ feature("a spreadsheet previews as its first rows with a tab per sheet", {
         notes.json.sheetName == "Notes"
         notes.json.rows == [["Book the movers by Friday"]]
         row(folder, "Move costs.xlsx").fileType == "spreadsheet"
+    },
+})
+
+feature("a calendar file is edited as text with its line ends kept, a file of a text's name that is none has no preview, one of an older Office format says what to save it as, and a damaged one why", {
+    when() {
+        const at = (name) => ({ driveId: personalDriveId, path: "Spec previews/" + name })
+        const files = { "days.ics": "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n", "clip.ts": "G\0\0", "old letter.DOC": "x", "query.sql": "select 1\n", "broken.zip": "PK\x03\x04 and no more",
+            "broken.docx": "PK\x03\x04 and no more",
+            "parts.csv": 'Id,Note\r\n1,"left\nright"\r\n\r\n2,old\r\n3,"\n"\r\n' }
+        post("upload", { driveId: personalDriveId, path: "Spec previews", contentFile: Object.entries(files).map(([name, text]) => uploadedFile(name, text)) })
+        const read = get("text", at("days.ics"))
+        const saved = post("saveText", { ...at("days.ics"), text: "BEGIN:VCALENDAR\nVERSION:2.0\r\nEND:VCALENDAR\n", replace: "true", expectedDigest: read.json.digest, crlf: "true" })
+        const lf = get("text", at("query.sql"))
+        post("saveText", { ...at("query.sql"), text: "select 2\r\n", replace: "true", expectedDigest: lf.json.digest, crlf: "false" })
+        // rows end with \r\n and a line in a cell with \n; an editor gives every end as \n
+        const csv = get("text", at("parts.csv")).json
+        const saveCsv = (from, to) => { const now = get("text", at("parts.csv")).json
+            return post("saveText", { ...at("parts.csv"), text: now.text.replace(/\r\n/g, "\n").replace(from, to), replace: "true", expectedDigest: now.digest, crlf: String(now.crlf) }) }
+        saveCsv("2,old", "2,new\n4,more")
+        const csvAfter = get("text", at("parts.csv")).json
+        // the same save sent again, with the digest it had: saved, and nothing is changed
+        const again = post("saveText", { ...at("parts.csv"), text: csvAfter.text.replace(/\r\n/g, "\n"), replace: "true", expectedDigest: csv.digest, crlf: "true" })
+        const againText = get("text", at("parts.csv")).json.text
+        // an empty line more at the top takes no other line's end
+        saveCsv("Id,Note", "\nId,Note")
+        const csvTop = get("text", at("parts.csv")).json.text
+        // many short lines, near the size that opens to edit
+        const many = "12345678\r\n".repeat(180000)
+        post("upload", { driveId: personalDriveId, path: "Spec previews", contentFile: [uploadedFile("many.csv", many)] })
+        const manyRead = get("text", at("many.csv")).json
+        const manySaved = post("saveText", { ...at("many.csv"), text: manyRead.text.replace(/\r\n/g, "\n") + "end\n", replace: "true", expectedDigest: manyRead.digest, crlf: "true" })
+        const manyKept = get("text", at("many.csv")).json.text === many + "end\r\n"
+        const [ics, clip, doc, sql, ...broken] = Object.keys(files).slice(0, 6).map((name) => get("preview", at(name)).json)
+        return { read, saved, csv: csv.crlf, csvAfter: csvAfter.text, again, againText, csvTop, manySaved, manyKept, after: get("text", at("days.ics")), ics, clip, doc, sql, broken, lf, folder: get("folder", { driveId: personalDriveId, path: "Spec previews" }),
+            detail: get("detail", at("days.ics")).json.item }
+    },
+    then({ read, saved, csv, csvAfter, again, againText, csvTop, manySaved, manyKept, after, ics, clip, doc, sql, broken, lf, folder, detail }) {
+        read.json.crlf == true && lf.json.crlf == false
+        message(saved) == "Saved"
+        after.json.text == "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
+        csv == true
+        csvAfter == 'Id,Note\r\n1,"left\nright"\r\n\r\n2,new\r\n4,more\r\n3,"\n"\r\n'
+        [message(again), againText] == ["Saved", csvAfter]
+        csvTop == "\r\n" + csvAfter
+        [message(manySaved), manyKept] == ["Saved", true]
+        [ics.kind, ics.text] == ["text", after.json.text]
+        [sql.kind, sql.text] == ["text", "select 2\n"]
+        [clip.kind, clip.text, clip.advice] == ["none", null, null]
+        [doc.kind, doc.advice] == ["none", "Save it as DOCX or ODT to read or import it here"]
+        // why there is no preview, in the page's words
+        broken.map(({ kind, reasonCode, reason }) => [kind, reasonCode, reason]) == Array(2).fill(["none", "malformed", { text: "The file could not be read. It may be damaged.", again: false }])
+        ["days.ics", "old letter.DOC"].map((name) => [row(folder, name).fileType, row(folder, name).isEditableText]) == [["other", true], ["document", false]]
+        [detail.fileType, detail.isEditableText, detail.isText] == ["other", true, true]
     },
 })
 

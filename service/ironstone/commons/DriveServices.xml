@@ -84,36 +84,6 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <service verb="get" noun="FileType" allow-remote="false">
-        <description>The kind of a file by its name, as FileServices names it (image, video, audio, pdf, spreadsheet,
-            presentation, document, archive, text, other; folder for a folder), with the icon the screens show for it.</description>
-        <in-parameters>
-            <parameter name="name"/>
-            <parameter name="isDirectory" type="Boolean" default="false"/>
-        </in-parameters>
-        <out-parameters><parameter name="fileType"/><parameter name="icon"/></out-parameters>
-        <actions><script><![CDATA[
-            const text = String(name || '')
-            const ext = text.includes('.') ? text.slice(text.lastIndexOf('.') + 1).toLowerCase() : ''
-            const contentType = isDirectory ? '' : (ec.resource.contentTypeOf(text) || '')
-            if (isDirectory) fileType = 'folder'
-            else if (contentType.startsWith('image/')) fileType = 'image'
-            else if (contentType.startsWith('video/')) fileType = 'video'
-            else if (contentType.startsWith('audio/')) fileType = 'audio'
-            else if (ext === 'pdf') fileType = 'pdf'
-            else if (['xls', 'xlsx', 'ods', 'csv'].includes(ext)) fileType = 'spreadsheet'
-            else if (['ppt', 'pptx', 'odp'].includes(ext)) fileType = 'presentation'
-            else if (['doc', 'docx', 'odt', 'rtf'].includes(ext)) fileType = 'document'
-            else if (['zip', 'gz', 'tgz', 'bz2', 'xz', '7z', 'rar', 'tar'].includes(ext)) fileType = 'archive'
-            else if (contentType.startsWith('text/') || ['md', 'txt', 'json', 'xml', 'yaml', 'yml'].includes(ext)) fileType = 'text'
-            else fileType = 'other'
-            const icons = {folder: 'sym_o_folder', image: 'sym_o_image', video: 'sym_o_movie', audio: 'sym_o_music_note', pdf: 'sym_o_picture_as_pdf',
-                spreadsheet: 'sym_o_table_chart', presentation: 'sym_o_slideshow', document: 'sym_o_article', archive: 'sym_o_folder_zip',
-                text: 'sym_o_description', other: 'sym_o_draft'}
-            icon = icons[fileType]
-        ]]></script></actions>
-    </service>
-
     <service verb="get" noun="RecordFolder" allow-remote="false">
         <description>Where a record's files are in the records drive: the drive, its root, the record's own folder (the mapped
             folder of the record's entity with the record id below it; for a pattern such as asset/*/maintenance the folder
@@ -239,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
             hiddenCount = out.moreRecordCount || 0
             breadcrumbList = Array.from(out.breadcrumbList || []).map((crumb) => Object.assign({}, crumb))
             let rows = Array.from(out.fileList || []).map((row) => Object.assign({}, row))
-            const typeOf = (row) => ec.service.sync().name('ironstone.commons.DriveServices.get#FileType').parameters({name: row.name, isDirectory: row.isDirectory}).call()
+            const {kindOf} = ec.resource.script('component://framework/service/org/moqui/resource/FileKinds.js')
             if (drive.driveKindEnumId === 'RdkRecords') {
                 const root = String(drive.rootLocation || '').replace(/\/+$/, '')
                 // the record folders of a mapped folder (FileServices listed only those the user may see), named by their titles
@@ -329,8 +299,9 @@ along with this software (see the LICENSE.md file). If not, see
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
             for (const row of rows) {
-                const kind = typeOf(row)
+                const kind = kindOf(row.name, row.isDirectory || row.isRecordFolder)
                 row.fileType = row.isRecordFolder ? 'folder' : (row.fileType || kind.fileType)
+                row.isEditableText ??= kind.isEditableText
                 row.icon = row.recordIcon || (row.isRecordFolder ? 'sym_o_folder_special' : kind.icon)
             }
             fileList = rows
@@ -342,7 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
             made to the user, not declined), sharedByMe (the user's shares and links), tag (find#Resources by tagId, a tag the
             user sees), search (find#Resources by text with the type, period and person filters, in one drive and folder when
             driveId is given) and trash (list#Trash of driveId). FileServices leaves out the rows of records the user may not
-            see. Each row has driveId, driveName, path, name, isDirectory, size, modified, fileType and icon where the source
+            see. Each row has driveId, driveName, path, name, isDirectory, size, modified, fileType, isEditableText and icon where the source
             has them.</description>
         <in-parameters>
             <parameter name="view" required="true"/>
@@ -455,9 +426,11 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             } else { ec.message.addError(`Unknown view ${view}`); return }
             if (ec.message.hasError()) return
+            const {kindOf} = ec.resource.script('component://framework/service/org/moqui/resource/FileKinds.js')
             for (const row of rows) {
-                const kind = ec.service.sync().name('ironstone.commons.DriveServices.get#FileType').parameters({name: row.name, isDirectory: row.isDirectory === true}).call()
+                const kind = kindOf(row.name, row.isDirectory === true)
                 row.fileType = row.fileType || kind.fileType
+                row.isEditableText ??= kind.isEditableText
                 row.icon = kind.icon
                 if (!row.driveName) row.driveName = driveName(row.driveId)
                 if (row.modifiedByUserId && !row.modifiedByName) row.modifiedByName = nameOf(row.modifiedByUserId)
@@ -501,9 +474,8 @@ along with this software (see the LICENSE.md file). If not, see
             const isRecords = drive?.driveKindEnumId === 'RdkRecords'
             access = {level: levels.level, permissionEnumId: levels.permissionEnumId, isOwner: levels.isOwner, canWrite: levels.canWrite,
                 canUpload: levels.canUpload, canShare: levels.level >= 2 && !isRecords, viaShareId: levels.viaShareId ?? null}
-            const kind = ec.service.sync().name('ironstone.commons.DriveServices.get#FileType').parameters({name: item.name, isDirectory: item.isDirectory}).call()
-            item.fileType = kind.fileType
-            item.icon = kind.icon
+            const {kindOf} = ec.resource.script('component://framework/service/org/moqui/resource/FileKinds.js')
+            Object.assign(item, kindOf(item.name, item.isDirectory))
             if (item.modifiedByUserId) {
                 const account = ec.entity.find('moqui.security.UserAccount').condition('userId', item.modifiedByUserId).useCache(true).disableAuthz().one()
                 item.modifiedByName = account ? (account.userFullName || account.username) : item.modifiedByUserId
@@ -627,6 +599,10 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="versionNote"/>
             <parameter name="replace" type="Boolean" default="false"/>
             <parameter name="expectedDigest"><description>With replace: the digest get#ItemText gave with the text the edit was made of</description></parameter>
+            <parameter name="crlf" type="Boolean"><description>What get#ItemText answered for the file that was edited, as an
+                editor in a browser gives every line end as \n: a line that is in the file as it was read ends as it did there (a
+                CSV has \r\n after a row and may have \n in a cell), any other with \r\n or \n by this. None keeps the text as it
+                came</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="newPath"/>
@@ -657,7 +633,49 @@ along with this software (see the LICENSE.md file). If not, see
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
                 if (exists) { ec.message.addError(L('Something by that name is already there')); return }
             }
-            const out = ec.service.sync().name('org.moqui.resource.FileServices.save#Text').parameters({driveId: driveId, path: target, text: text ?? '',
+            let body = String(text ?? '')
+            if (crlf != null) {
+                const onlyLf = (value) => value.replace(/\r\n/g, '\n')
+                body = onlyLf(body)
+                const access = replace && expectedDigest ? ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess')
+                        .parameters({driveId: driveId, path: target}).call() : null
+                let read = '', asRead = false
+                if (access?.drive && access.canWrite) {
+                    const file = ec.resource.getLocationReference(`${access.drive.rootLocation.replace(/\/+$/, '')}/${target}`)
+                    // within get#ItemText's limit; one that is no UTF-8 text (written over all the same) has no lines to go by
+                    if (file.exists && file.file && Number(file.size) <= 2 * 1024 * 1024) {
+                        try { read = String(file.getText() ?? '') } catch (err) { ec.logger.info(`Line ends of drive ${driveId} file ${target} not kept: ${err}`) }
+                        asRead = ec.resource.digest(file.location) === expectedDigest
+                    }
+                }
+                if (read && onlyLf(read) === body) {
+                    // the text that is there, as of a save sent again: save#Text takes it as saved
+                    body = read
+                } else if (asRead && /\r\n/.test(read) && /(^|[^\r])\n/.test(read) && read.length - read.replace(/\n/g, '').length <= 50000) {
+                    // a file with both kinds of line end: a line that was there keeps its own, first by its place from the start and
+                    // the end of the file, then by its text. One of more lines gets one kind, as their list is too much for a script.
+                    const was = read.split('\n'), lines = body.split('\n')
+                    const wasLast = was.pop(), last = lines.pop()
+                    const bare = (line) => line.endsWith('\r') ? line.slice(0, -1) : line
+                    const most = Math.min(was.length, lines.length)
+                    let start = 0, end = 0
+                    while (start < most && bare(was[start]) === lines[start]) { lines[start] = was[start]; start++ }
+                    while (wasLast === last && end < most - start && bare(was[was.length - 1 - end]) === lines[lines.length - 1 - end]) {
+                        lines[lines.length - 1 - end] = was[was.length - 1 - end]
+                        end++
+                    }
+                    const ends = new Map()
+                    for (let at = was.length - 1 - end; at >= start; at--) {
+                        const line = bare(was[at])
+                        if (!ends.has(line)) ends.set(line, [])
+                        ends.get(line).push(line === was[at] ? '' : '\r')
+                    }
+                    for (let at = start; at < lines.length - end; at++) lines[at] += ends.get(lines[at])?.pop() ?? (crlf ? '\r' : '')
+                    lines.push(last)
+                    body = lines.join('\n')
+                } else if (crlf) body = body.replace(/\n/g, '\r\n')
+            }
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.save#Text').parameters({driveId: driveId, path: target, text: body,
                 versionNote: versionNote || null, expectedDigest: replace && expectedDigest || null}).call()
             if (ec.message.hasError()) return
             conflict = out.conflict === true
@@ -685,10 +703,13 @@ along with this software (see the LICENSE.md file). If not, see
                 file has one too</description></parameter>
             <parameter name="versionName"/>
             <parameter name="canWrite" type="Boolean"/>
+            <parameter name="crlf" type="Boolean"><description>Whether its lines end with \r\n (most of them, where it has both), which
+                its save takes back: calendar, contact and EDI files need it</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             text = null
             digest = null
+            crlf = null
             const info = ec.service.sync().name('org.moqui.resource.FileServices.get#ResourceInfo').parameters({driveId: driveId, path: path, opened: true}).call()
             if (ec.message.hasError()) return
             const resource = info.resource
@@ -710,6 +731,8 @@ along with this software (see the LICENSE.md file). If not, see
                 return
             }
             text = read
+            const pairs = (read.match(/\r\n/g) || []).length
+            crlf = pairs > 0 && pairs * 2 >= (read.match(/\n/g) || []).length
             versionName = resource.versionName ?? null
             canWrite = resource.canWrite === true
         ]]></script></actions>

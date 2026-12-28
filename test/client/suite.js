@@ -2,6 +2,7 @@
 suite(
     [
         "NotesResponses",
+        "PageImport",
         "VaultLock",
         "ProjectsPlanningResponses",
         "ProjectsDiffState",

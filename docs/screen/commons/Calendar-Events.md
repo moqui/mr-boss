@@ -11,7 +11,8 @@ each with its color and a check box; a calendar shared as free/busy only shows w
 show** adds **My tasks** (each on its due day) and **Declined events**. Each calendar's menu has **Export as .ics**;
 **Settings and sharing** opens Settings > Calendars, where you make calendars, share them (**See only when I am
 busy**, **See all the details**, **Make changes to events** or **Make changes and share**), subscribe to a feed's
-address, import an .ics file and set up a phone or desktop app.
+address, import an .ics file and set up a phone or desktop app. An .ics file in Files, a mail or a page has **Add to a
+calendar** in its menu: Settings > Calendars opens with it, you choose the calendar and press **Import**.
 
 The header has **Today**, previous and next, the views **Day**, **Work week**, **Week**, **Month** and **Agenda**,
 **Search events**, and in its menu **Find a time** and **Print**. Keys: `t` today, `d` `x` `w` `m` `a` the views, `n`

@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     drives the user may open, as a browser. The component is Files.qvue next to this file: the rail (My files, the shared
     drives, Records, Shared with me, Shared by me, Recent, Favorites, the tags, Trash, the open drive's storage), the folder
     as a list or a grid with breadcrumbs, sort, type filter and search, uploads (files or a folder, by drop or pick, with the
-    replace, keep both or skip question and progress), new folders and text files, rename, move and copy, download and zip,
+    replace, keep both or skip question and progress), new folders and text files, a picture marked up or kept as a PNG, rename, move and copy, download and zip,
     trash and restore, favorites, tags, the share dialog (people and groups, links with a password and expiry), the details
     pane (preview, details, sharing, versions with compare and restore, activity), Transcribe on an audio or video file (a
     job on the server, its transcript saved to Knowledge or Files) and the Files key scope; its subscreens
@@ -35,6 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="tag"/>
     <parameter name="q"/>
     <parameter name="file"/>
+    <!-- the sheet, or the table of a database file, that a terminal shows -->
+    <parameter name="sheet"/>
 
     <!-- ========== Reads ========== -->
 
@@ -119,11 +121,14 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- what a preview shows: the kind (image, pdf, spreadsheet, text, video, audio, none); a text file's first characters; a
+    <!-- what a preview shows: the kind (image, pdf, spreadsheet, archive, text, video, audio, none); a text file's first characters; a
         PDF's page count and whether its first page is drawn at size (hasImage: the thumb transition sends it); a
-        spreadsheet's first rows of sheetName, else the first sheet, with the sheet names; a video's poster (hasImage), its
+        spreadsheet's first rows of sheetName, else the first sheet, with the sheet names (a table of a SQLite file is one); the names
+        and sizes in an archive; a video's poster (hasImage), its
         duration and size; an audio file's duration and waveform peaks (video and audio by the media helper, none without
-        it). The open is recent. -->
+        it); for a file of an older format that is not read here (doc, ppt, xls, msg) what to save it as (advice); with kind
+        none why a file of a kind that is read has none (reasonCode, and reason: its text and whether to try again). The open
+        is recent. -->
     <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
     <transition name="preview" method="get" read-only="true">
         <actions><script><![CDATA[
@@ -132,7 +137,8 @@ along with this software (see the LICENSE.md file). If not, see
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {kind: out.kind, text: out.text, contentType: out.contentType,
                 hasImage: ['pdf', 'video'].includes(out.kind) && !!out.previewLocation, pages: out.pages, rows: out.rows, sheetNames: out.sheetNames,
                 sheetName: out.sheetName, truncated: out.truncated, durationMs: out.durationMs, width: out.width, height: out.height,
-                peaks: out.peaks})
+                peaks: out.peaks, advice: out.advice, reasonCode: out.reasonCode,
+                reason: ec.resource.script('component://mr-boss/service/ironstone/shared/FilePreviews.js').reasonOf(out.reasonCode)})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -202,11 +208,14 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- a text file's whole text and its digest, for the editor -->
+    <!-- a text file's whole text, its digest and whether its lines end with \r\n (crlf, which saveText gives back), for the editor
+        and to show an SVG picture -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="text" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.get#ItemText').parameters({driveId: driveId || '', path: path || ''}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {text: out.text, digest: out.digest, versionName: out.versionName, canWrite: out.canWrite})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {text: out.text, digest: out.digest, versionName: out.versionName, canWrite: out.canWrite,
+                crlf: out.crlf})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -245,6 +254,18 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- a picture kept as a PNG beside it, with no transaction while it is decoded (FileServices.convert#ImageFile) -->
+    <!-- hemp: mr-boss:outline/FileBrowser#emk4u -->
+    <transition name="convertImage" method="post" begin-transaction="false">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.convert#ImageFile').parameters({driveId: driveId || '', path: path || ''}).call()
+            if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
+            const {bytesText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
+            ec.web.sendJsonResponse({newPath: out.newPath, name: out.name, messageInfos: [{type: 'success',
+                message: ec.resource.expand('Saved as ${name}, ${size}', '', {name: out.name, size: bytesText(out.size)})}]})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="newFolder" method="post">
         <actions><script><![CDATA[
@@ -272,7 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.create#TextFile').parameters({driveId: driveId || '', path: path || '',
                 name: name || null, text: text ?? '', versionNote: versionNote || null, replace: String(replace) === 'true',
-                expectedDigest: expectedDigest || null}).call()
+                expectedDigest: expectedDigest || null, crlf: crlf ? String(crlf) === 'true' : null}).call()
             if (!ec.message.hasError() && out.conflict) {
                 ec.web.sendJsonResponse({changed: true, gone: out.gone, digest: out.currentDigest, diff: out.diff ? {html: out.diff.html, stats: out.diff.stats} : null})
                 return
@@ -478,9 +499,10 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <render-mode>
             <text type="qvue" location="component://mr-boss/screen/Commons/Files.qvue" template="false"/>
-            <!-- the terminal: FilesTui, the plain screen beside this one, on the same drive and folder -->
+            <!-- the terminal: FilesTui, the plain screen beside this one, on the same drive and folder, or on one file -->
             <text type="tui"><![CDATA[${JSON.stringify([{t: "dynamicContainer", id: "FilesTui",
-                url: sri.buildUrl("../FilesTui").addParameters({drive: drive || null, path: path || null}).getUrlWithParams()}])}]]></text>
+                url: sri.buildUrl("../FilesTui").addParameters({drive: drive || null, path: path || null,
+                    file: file || null, sheet: sheet || null}).getUrlWithParams()}])}]]></text>
             <text type="html,qvt"><![CDATA[<p class="m-muted">Files is a .qvue screen: open it under /qapps.</p>]]></text>
         </render-mode>
     </widgets>

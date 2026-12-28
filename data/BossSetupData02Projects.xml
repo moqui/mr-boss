@@ -517,6 +517,9 @@ along with this software (see the LICENSE.md file). If not, see
             authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_COMMS_CLIENT" userGroupId="BOSS_PROJECT_CLIENT" artifactGroupId="BOSS_COMMS"
             authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
+    <!-- and CalcGrid over one's own files, which BOSS_USERS holds -->
+    <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_CALC_FILES_CLIENT" userGroupId="BOSS_PROJECT_CLIENT" artifactGroupId="CALC_PROFILE_FILES"
+            authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
     <!-- the Mantle permission that makes the project services see a client's part only (mantle.work.ProjectServices
         get#ClientProjectInfo, get#VisibleProjectInfo; CommunicationServices get#RecordLinkInfo, get#RecordTimeline) -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0712" userGroupId="BOSS_PROJECT_CLIENT" userPermissionId="PROJECT_CLIENT" fromDate="0"/>

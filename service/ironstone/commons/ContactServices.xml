@@ -1646,14 +1646,16 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="save" noun="ImportSource">
-        <description>The import's first step: the file (an upload, or the file already in the draft when none is given) read as
-            text in its character set (mantle.party.ContactImportServices.read#ContactFileText: UTF-8, Windows-1252, ISO-8859-1,
+        <description>The import's first step: the file (an upload, else a file of the user's named by fileSource, else the one
+            already in the draft) read as text in its character set (mantle.party.ContactImportServices.read#ContactFileText: UTF-8, Windows-1252, ISO-8859-1,
             or UTF-16 with or without its byte order mark), kept as the draft's source file, and parsed
             (mantle.party.ContactImportServices.parse#ContactFile) for its kind, preset, columns and mapping, which start the
             draft. A new import gets an id; the same importId replaces its file.</description>
         <in-parameters>
             <parameter name="importId"/>
             <parameter name="contactFile" type="FileItem"/>
+            <parameter name="fileSource"><description>A file the user has here, by its typed keys as JSON: resolved as the user
+                (DocumentSources.js fileFor), so called with authorization on</description></parameter>
             <parameter name="presetId"/>
             <parameter name="characterSet" default-value="UTF-8"/>
         </in-parameters>
@@ -1668,15 +1670,22 @@ along with this software (see the LICENSE.md file). If not, see
                 current = null
             }
             const hasUpload = contactFile != null && Number(contactFile.size || 0) > 0
-            if (!hasUpload && !current?.fileLocation) { ec.message.addValidationError(null, 'contactFile', null, L('Choose a vCard or CSV file'), null); return }
+            let chosen = null
+            if (!hasUpload && fileSource) {
+                const {fileFor} = ec.resource.script('component://framework/service/org/moqui/resource/DocumentSources.js')
+                const {MAX_BYTES} = ec.resource.script('component://mr-mantle/service/mantle/party/ImportFiles.js')
+                chosen = fileFor(fileSource, {maxBytes: MAX_BYTES})
+                if (chosen.reasonCode) { ec.message.addError(chosen.message); return }
+            }
+            if (!hasUpload && !chosen && !current?.fileLocation) { ec.message.addValidationError(null, 'contactFile', null, L('Choose a vCard or CSV file'), null); return }
             const folder = `dbresource://ironstone/ContactImport/${userId}/${importId}`
             let fileName = current?.draft?.fileName || null
             let fileExt = current?.draft?.fileExt || null
             const charset = String(characterSet || 'UTF-8').toUpperCase()
-            if (hasUpload) {
-                fileName = String(contactFile.getName ? contactFile.getName() : contactFile.name || 'contacts')
-                const read = ec.service.sync().name('mantle.party.ContactImportServices.read#ContactFileText').parameters({contactFile: contactFile,
-                    characterSet: charset}).call()
+            if (hasUpload || chosen) {
+                fileName = chosen ? chosen.fileName : String(contactFile.getName ? contactFile.getName() : contactFile.name || 'contacts')
+                const read = ec.service.sync().name('mantle.party.ContactImportServices.read#ContactFileText').parameters({contactFile: chosen ? null : contactFile,
+                    fileLocation: chosen?.location, characterSet: charset}).call()
                 if (ec.message.hasError()) return
                 const text = String(read?.text ?? '')
                 fileExt = /\.vcf$|\.vcard$/i.test(fileName) || /^\s*BEGIN:VCARD/i.test(text) ? 'vcf' : 'csv'

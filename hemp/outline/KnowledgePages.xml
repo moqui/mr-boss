@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
         Markdown, with their files, tags, history and reviews.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Knowledge.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/KnowledgeTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/PageImport.xml"/>
     <link type="code" file="template/PageVersions.xml"/>
     <section id="swkhx" title="Find">
         <element id="efotd" kind="table" label="Pages">
@@ -34,8 +35,10 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e09x7" kind="label" label="Page">
             <shows>the text, its headings, which pages lead to it, its files and tags, and what was said about
                 it</shows>
-            <interaction>watched, to hear when it changes</interaction>
+            <interaction>watched, to hear when it changes; a file of it opened in another application or imported
+                there</interaction>
             <link type="designs" ref="framework:story/FilesAndPages#a9rc9" pin="e6f73173"/>
+            <link type="designs" ref="framework:story/FilesAndPages#akf7q" pin="c6b128e7"/>
             <link type="designs" ref="framework:story/FilesAndPages#aqdjx" pin="b34d7f20"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#page:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#followPage:post"/>
@@ -44,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="susik" title="Write">
         <element id="ecn11" kind="form" label="Edit">
+            <shows>the page as it will read, with its pictures where they stand</shows>
             <interaction>written together with whoever else has the page open; saved as a version, with a note on
                 what changed</interaction>
             <response>if somebody else saved meanwhile, both texts can be compared and none is lost</response>
@@ -54,6 +58,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiEditPage"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#uploadAttachment:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#deleteAttachment:post"/>
+        </element>
+        <element id="ei4pf" kind="form" label="Make a page, From a file">
+            <shows>who reads each space it may go to, the user's own notes first</shows>
+            <interaction>a document in Files, a message or a page, by its menu, or one of the user's device; the space, the page it
+                goes under and its name; a book as a page for each chapter; whether the file itself is kept</interaction>
+            <response>the page opens with the pictures of the document, and what it does not have as the file has it is said; no
+                page is written over</response>
+            <link type="designs" ref="framework:story/FilesAndPages#akf7q" pin="c6b128e7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/PageImport.xml#PageImport"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/PageImport.xml#importPage:post"/>
         </element>
         <element id="eeryt" kind="form" label="New page, Rename, Move to…, Duplicate…, Delete">
             <interaction>a page of text or a whiteboard; a page moved with those under it</interaction>

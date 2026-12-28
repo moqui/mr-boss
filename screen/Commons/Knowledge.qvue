@@ -344,7 +344,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <div class="col" style="min-width:0">
                         <!-- edited together (m-coedit over the page's co-edited document), also to see what others write -->
                         <m-coedit v-if="useCoedit" v-show="editing || following === 'on'" id="boss-knowledge-editor" :key="'coedit-' + page.wikiPageId" :doc-key="'WikiPage:' + page.wikiPageId"
-                                rows="20" :placeholder="t('Write the page; others editing it now see each change')" :follows="!!following" @status="coeditStatusIs" @fallback="coeditFallback"
+                                rows="20" :placeholder="t('Write the page; others editing it now see each change')" :follows="!!following" :image-source="imageSource" @status="coeditStatusIs" @fallback="coeditFallback"
                                 @saved="coeditSaved" @wrote="coeditWrote"></m-coedit>
                         <div v-if="following === 'on'" id="boss-knowledge-following" class="text-caption m-muted q-mt-xs" role="status">{{canEdit ? t('Others are writing this page: you see each change, and may write too.') : t('Others are writing this page: you see each change.')}}</div>
                         <!-- the editor -->
@@ -469,6 +469,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <q-item-section side>
                                         <div class="row no-wrap">
                                             <q-btn v-if="canAskAssist && !page.viewingOld" flat round dense size="sm" icon="sym_o_auto_awesome" :aria-label="t('Ask Assist')" @click="askPage(file)"><q-tooltip>{{t('Ask Assist')}}</q-tooltip></q-btn>
+                                            <m-file-openers :source="page.wikiPageId ? { kind: 'wiki', wikiPageId: page.wikiPageId, attachment: file.filename } : null" :name="file.filename" round size="sm"></m-file-openers>
                                             <q-btn flat round dense size="sm" icon="sym_o_download" @click="download(fileUrl(file, false))"><q-tooltip>{{t('Download')}}</q-tooltip></q-btn>
                                             <q-btn v-if="page.canUpdate" flat round dense size="sm" color="negative" icon="sym_o_delete" @click="confirmRemoveFile(file)"><q-tooltip>{{t('Remove')}}</q-tooltip></q-btn>
                                         </div>
@@ -590,6 +591,9 @@ along with this software (see the LICENSE.md file). If not, see
             <div v-else class="text-caption m-muted">{{t('A whiteboard is made at the top of the space and opens in the board editor.')}}</div>
             <div class="text-caption m-muted">{{t("Letters, digits, spaces and . , ' - _ : ( ) ! ? The name is part of the page's address, so links can name it.")}}</div>
             <div class="row justify-end q-gutter-sm">
+                <!-- hemp: mr-boss:outline/KnowledgePages#ei4pf -->
+                <q-btn v-if="canImport && newPage.kind !== 'excalidraw'" id="boss-knowledge-fromfile" flat no-caps color="primary" icon="sym_o_upload_file" :label="t('From a file')" @click="importPage"></q-btn>
+                <q-space></q-space>
                 <q-btn flat no-caps :label="t('Cancel')" v-close-popup></q-btn>
                 <q-btn unelevated no-caps color="primary" :label="t('Create and edit')" :disable="!String(newPage.name || '').trim()" :loading="newPage.busy" @click="createPage"></q-btn>
             </div>
@@ -759,6 +763,7 @@ module.exports = {
         linkPath() { return this.$root.linkBasePath + '/' + (this.kIndex >= 0 ? this.pathList.slice(0, this.kIndex + 1) : ['Commons', 'Knowledge']).join('/'); },
         spacesUrl() { return this.linkPath + '/Spaces'; },
         reviewUrl() { return this.linkPath + '/Review'; },
+        canImport() { return !!(moqui.files && moqui.files.opener('page')); },
         params() { return this.$root.currentParameters || {}; },
         space() { return this.spaces.find((space) => space.wikiSpaceId === this.spaceId) || null; },
         spaceOptions() { return this.spaces.map((space) => ({ value: space.wikiSpaceId, label: space.description })); },
@@ -1047,6 +1052,11 @@ module.exports = {
             const missing = target.found === false;
             return { href: this.pageUrl(target.wikiSpaceId, target.pagePath), missing, title: missing ? this.t('This page has not been made yet') : '' };
         },
+        // the address a picture is shown by in the editor: also of a file that someone added since the page was loaded
+        imageSource(src) {
+            const filename = moqui.markdown.attachmentName(src);
+            return filename ? this.fileUrl({ filename }, true) : this.resolveLink(src, { image: true });
+        },
         // the outline beside the page: its headings to the fourth level
         onOutline(list) { this.outline = (list || []).filter((entry) => entry.level <= 4); },
         // a link to a page here opens it in place (an edit not saved asks first); Ctrl or Cmd opens a new tab, as m-markdown leaves it
@@ -1126,9 +1136,14 @@ module.exports = {
         expandTo(path) {
             const parts = String(path || '').split('/').filter((part) => part);
             const ancestors = [];
-            for (let i = 1; i < parts.length; i++) ancestors.push(parts.slice(0, i).join('/'));
             let chain = Promise.resolve();
-            for (const ancestor of ancestors) chain = chain.then(() => (this.treeCache[ancestor] ? null : this.fetchChildren(ancestor)));
+            // also again where the page on the way is not listed: it was made since, as from a file
+            parts.forEach((part, i) => {
+                const parent = parts.slice(0, i).join('/');
+                const child = parts.slice(0, i + 1).join('/');
+                if (parent) ancestors.push(parent);
+                chain = chain.then(() => ((this.treeCache[parent] || []).some((item) => item.pagePath === child) ? null : this.fetchChildren(parent)));
+            });
             return chain.then(() => {
                 this.rebuildTree();
                 const keys = new Set(this.expandedKeys);
@@ -1385,6 +1400,12 @@ module.exports = {
             this.request('pageOptions', { wikiSpaceId: this.spaceId }).then((json) => { this.newPage.options = json.optionList || this.newPage.options; }, () => {});
             this.$nextTick(() => setTimeout(() => { const el = document.getElementById('boss-knowledge-newname'); if (el) el.focus(); }, 150));
             return true;
+        },
+        // a document of the user's device made a page here: PageImport asks for it, in the shell's dialog and so after this one
+        importPage() {
+            const at = { wikiSpaceId: this.spaceId, parentPath: this.newPage.parentPath || '' };
+            this.newPage.open = false;
+            this.$nextTick(() => moqui.files.open(moqui.files.opener('page'), null, at));
         },
         createPage() {
             const name = String(this.newPage.name || '').trim();

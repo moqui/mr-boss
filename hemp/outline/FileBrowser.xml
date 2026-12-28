@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <screen-outline title="Files" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
-    <description>The user's own files, the shared drives, and the files kept with records. In a terminal folders can
-        be looked through and files downloaded.</description>
+    <description>The user's own files, the shared drives, and the files kept with records. In a terminal folders and
+        files can be looked through, files downloaded, and a text edited.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Files.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commons/FilesTui.xml"/>
     <section id="sqfxf" title="Find">
@@ -31,7 +31,9 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the files of a folder as a list or as pictures</shows>
             <interaction>searched by words, type, date or person; looked into without downloading, or downloaded,
                 several as one archive</interaction>
-            <response>the files of a record can be read here, and are changed on the record</response>
+            <response>the files of a record can be read here, and are changed on the record; of an archive its names and
+                sizes; for one that cannot be shown, why, and which kind to save one of an older office format
+                as</response>
             <link type="designs" ref="framework:story/FilesAndPages#a9rc9" pin="e6f73173"/>
             <link type="designs" ref="story/WorkOnRecord#a252s" pin="1b0adcd3"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#rows:get"/>
@@ -40,19 +42,39 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#download:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#downloadZip:get"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiNames"/>
+        </element>
+        <element id="ew3hd" kind="button" label="Open with">
+            <shows>on a file, also in its preview, the applications of the user that open or import a file of its
+                kind</shows>
+            <response>the application opens with the file chosen; nothing is saved there until the user says so</response>
+            <link type="designs" ref="framework:story/FilesAndPages#akf7q" pin="c6b128e7"/>
+            <link type="target" ref="tools:outline/CalcDocuments"/>
         </element>
     </section>
     <section id="ssv0s" title="Keep">
         <element id="eglo7" kind="button" label="Upload">
-            <interaction>files or a whole folder dropped in, a folder made, or a text written</interaction>
+            <interaction>files or a whole folder dropped in, a folder made, or a text written; any file that is text
+                edited in place, a table or a drawing as its text, its line ends kept</interaction>
             <response>for a file that is there already: replaced as a new version, both kept, or left out; an edited text
                 is not saved over what someone else saved meanwhile until the user, who can compare the two, says so</response>
             <link type="designs" ref="framework:story/FilesAndPages#a0ym3" pin="920fe6de"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#upload:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#uploadCheck:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#text:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#compareText:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#newFolder:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#saveText:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/FilesTui.xml#saveFile:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiEdit"/>
+        </element>
+        <element id="emk4u" kind="button" label="Mark up, Save as PNG">
+            <shows>on a picture, also in its preview, where the user may write; Save as PNG on one that not every browser
+                shows</shows>
+            <interaction>lines, shapes and free strokes drawn over the picture</interaction>
+            <response>a copy is kept beside the picture, which stays as it was</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a0ym3" pin="920fe6de"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#convertImage:post"/>
         </element>
         <element id="eci5d" kind="button" label="Rename, Move, Copy, Add to favorites, Add tags">
             <link type="designs" ref="framework:story/FilesAndPages#a0ym3" pin="920fe6de"/>

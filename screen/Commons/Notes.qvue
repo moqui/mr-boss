@@ -13,11 +13,12 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Commons Notes (design-drawers-commons.md §10 Notes), the component Notes.xml serves in the qvue render mode. The list (from
     1024 px a column beside the note; below it the list, or the note with a back arrow): New note (made at once, typing starts
-    in it), the search line, the tags as chips with their counts, then the notes, pinned first and then the latest changed,
+    in it) and one from a file (PageImport), the search line, the tags as chips with their counts, then the notes, pinned first and then the latest changed,
     each with its title, the start of its text, when it changed, its tags and a pin. The note: its title (the first heading,
     else its name), the save state (Saved, Saving, Not saved; it saves itself a moment after typing stops), Pin, History and
-    the menu (Save a named version, Move to a space, Copy link, Delete), its tags, the markdown text area with its preview, and
-    the tasks, events and requests it is linked to. A note moved to a space becomes a page there with its history. Notes have
+    the menu (Save a named version, Move to a space, Copy link, Delete), its tags, the markdown text area with its preview,
+    the tasks, events and requests it is linked to, and its files when it has any (the pictures of a captured page), which open
+    here or in the apps that take them. A note moved to a space becomes a page there with its history. Notes have
     no review and no publish (design §10). Keys: n new note, / search, Ctrl+S save now. -->
 <template><div class="boss-notes">
     <m-screen-context record-entity="moqui.resource.wiki.WikiPage" :record-id="note ? note.wikiPageId : ''" :title="note ? note.title : t('Notes')"></m-screen-context>
@@ -30,6 +31,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <div class="col text-h6">{{t('Notes')}}</div>
                 <q-btn unelevated no-caps color="primary" icon="sym_o_add" :label="t('New note')" :loading="creating" @click="newNote">
                     <q-tooltip>{{t('New note')}} (n)</q-tooltip></q-btn>
+                <!-- hemp: mr-boss:outline/Notes#eimnt -->
+                <q-btn v-if="canImport" id="boss-notes-fromfile" flat dense round icon="sym_o_upload_file" class="q-ml-xs" :aria-label="t('New note from a file')" @click="importNote">
+                    <q-tooltip>{{t('New note from a file')}}</q-tooltip></q-btn>
             </div>
             <m-text-line id="boss-notes-search" name="notesSearch" v-model="searchText" :label="t('Search notes')"></m-text-line>
             <div v-if="tags.length" class="row q-gutter-xs q-mt-xs">
@@ -130,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </div>
                 <!-- the note's co-edited document (each device and tab live; saved as a version when left a while), else the markdown text -->
                 <m-coedit v-else-if="useCoedit" id="boss-notes-editor" :key="'coedit-' + note.wikiPageId" :doc-key="'WikiPage:' + note.wikiPageId" rows="18"
-                        :placeholder="t('Write the note')" @fallback="coeditFallback" @saved="coeditSaved"></m-coedit>
+                        :placeholder="t('Write the note')" :image-source="imageSource" @fallback="coeditFallback" @saved="coeditSaved"></m-coedit>
                 <m-text-area v-else id="boss-notes-editor" name="pageText" v-model="text" editor-type="md" rows="18" :label="t('Note (Markdown)')"></m-text-area>
 
                 <!-- the records it is linked to -->
@@ -145,6 +149,26 @@ along with this software (see the LICENSE.md file). If not, see
                         <m-drop-down id="boss-notes-record" name="linkRecord" :model-value="linkRecordValue" server-search :server-min-length="2" allow-empty
                                 :options-url="url('searchRecords')" options-method="get" :label="t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
                     </div>
+                </div>
+
+                <!-- its files; a whiteboard's are its pictures, which the board editor shows -->
+                <div v-if="files.length" id="boss-notes-files" class="q-mt-md">
+                    <div class="text-caption text-weight-medium m-muted">{{t('Files')}} ({{files.length}})</div>
+                    <q-list dense separator>
+                        <q-item v-for="file in files" :key="file.filename" dense class="q-px-xs">
+                            <q-item-section avatar style="min-width:28px"><q-icon :name="file.isImage ? 'sym_o_image' : 'sym_o_draft'" size="xs"></q-icon></q-item-section>
+                            <q-item-section>
+                                <q-item-label class="ellipsis"><a href="#" class="text-primary" @click.prevent="openFile(file)">{{file.filename}}</a></q-item-label>
+                                <q-item-label caption>{{[file.sizeText, file.dateText].filter((part) => part).join(' · ')}}</q-item-label>
+                            </q-item-section>
+                            <q-item-section side>
+                                <div class="row no-wrap">
+                                    <m-file-openers :source="{ kind: 'wiki', wikiPageId: note.wikiPageId, attachment: file.filename }" :name="file.filename" round size="sm"></m-file-openers>
+                                    <q-btn flat round dense size="sm" icon="sym_o_download" :aria-label="t('Download') + ' ' + file.filename" @click="download(file)"><q-tooltip>{{t('Download')}}</q-tooltip></q-btn>
+                                </div>
+                            </q-item-section>
+                        </q-item>
+                    </q-list>
                 </div>
             </template>
         </div>
@@ -220,6 +244,10 @@ along with this software (see the LICENSE.md file). If not, see
             </q-list>
         </template>
     </m-dialog>
+
+    <m-dialog v-model="preview.open" :title="preview.name" width="900">
+        <div class="text-center"><img v-if="preview.src" :src="preview.src" :alt="preview.name" style="max-width:100%;max-height:70vh"></div>
+    </m-dialog>
 </div></template>
 
 <script>
@@ -237,10 +265,11 @@ module.exports = {
             move: { open: false, spaceId: null, spaceOptions: [], parentPath: '', options: [], name: '', busy: false },
             history: { open: false, loading: false, versions: [], canRestore: false },
             diff: { open: false, loading: false, html: '', stats: {}, boards: [], fromShort: '', toShort: '' },
-            confirmOpen: false
+            preview: { open: false, src: '', name: '' }, confirmOpen: false
         };
     },
     computed: {
+        canImport() { return !!(moqui.files && moqui.files.opener('page')); },
         canAskAssist() { return !!(moqui.assist?.addDocument && moqui.assist.featureOn('documents')); },
         phone() { return this.$q.screen.lt.sm; },
         wide() { return this.$q.screen.gt.sm; },
@@ -253,6 +282,7 @@ module.exports = {
         // edited together when the page has its notification socket: the server keeps each change and saves it
         isBoard() { return !!this.note && this.note.wikiType === 'excalidraw'; },
         useCoedit() { return !this.coeditOff && !this.isBoard && !!(this.note && this.note.wikiPageId && this.$root.notificationClient); },
+        files() { return (!this.isBoard && this.note && this.note.attachments) || []; },
         // a whiteboard is never saved from here: its scene is the board editor's
         dirty() { return !!this.note && !this.isBoard && !this.useCoedit && this.text !== this.savedText; },
         liveTitle() {
@@ -336,6 +366,8 @@ module.exports = {
             }, () => { this.creating = false; });
             return true;
         },
+        // a document of the user's device made a note: PageImport asks for it, in the shell's dialog
+        importNote() { this.flush().then(() => moqui.files.open(moqui.files.opener('page'), null)); },
         // ===== the note =====
         openSelected() {
             const id = this.selectedId;
@@ -369,6 +401,8 @@ module.exports = {
                 this.text = this.savedText;
                 this.baseText = null;
                 this.baseVersion = page.currentVersionName || null;
+                // made since the list was read, as from a file
+                if (!again && this.ready && !this.loadingList && !this.tag && !this.searchText && !this.notes.some((item) => item.wikiPageId === id)) this.loadList();
                 if (this.focusEditor) {
                     this.focusEditor = false;
                     this.$nextTick(() => { const el = document.getElementById('boss-notes-editor'); if (el && el.focus) el.focus(); });
@@ -457,6 +491,28 @@ module.exports = {
             this.text = this.note ? (this.note.text || '') : '';
             this.savedText = this.text;
             moqui.notifyMessages(null, this.t('Live editing is not available here now; edit the markdown text') + (event && event.message ? ' (' + event.message + ')' : ''));
+        },
+        // ===== its files =====
+        fileUrl(filename, inline) {
+            return this.url('attachment') + '?' + moqui.objToSearch({ wikiPageId: this.note ? this.note.wikiPageId : '', filename, inline: inline ? 'true' : 'false' });
+        },
+        // the address a picture of the note's files is shown by in the editor
+        imageSource(src) {
+            const filename = moqui.markdown.attachmentName(src);
+            return filename ? this.fileUrl(filename, true) : null;
+        },
+        openFile(file) {
+            if (file.isImage) this.preview = { open: true, src: this.fileUrl(file.filename, true), name: file.filename };
+            else if (/\.pdf$/i.test(file.filename)) window.open(this.fileUrl(file.filename, true), '_blank', 'noopener');
+            else this.download(file);
+        },
+        download(file) {
+            const link = document.createElement('a');
+            link.href = this.fileUrl(file.filename, false);
+            link.setAttribute('download', '');
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
         },
         coeditSaved(event) { this.savedAt = event && event.name ? this.t('by') + ' ' + event.name : ''; },
         openNamed() { this.named = { open: true, note: '' }; },
@@ -567,7 +623,7 @@ module.exports = {
             }, () => {});
         },
         keyBindings() {
-            const quiet = () => !this.named.open && !this.move.open && !this.history.open && !this.confirmOpen;
+            const quiet = () => !this.named.open && !this.move.open && !this.history.open && !this.preview.open && !this.confirmOpen;
             return [
                 { keys: 'n', label: this.t('Notes: new note'), action: 'notesNew', when: quiet, run: () => this.newNote() },
                 { keys: '/', label: this.t('Notes: search'), action: 'notesSearch', when: quiet, run: () => { const el = document.getElementById('boss-notes-search'); if (el) el.focus(); return true; } },

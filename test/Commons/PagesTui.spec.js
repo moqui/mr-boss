@@ -3,7 +3,8 @@
 // who may change it saves their own text of it, or of a section, with what others wrote meanwhile in it; where both changed the same
 // lines nothing is written until they say so. Bob Developer, who may only read the handbook, is told what the browser tells him.
 // What a version changed is text (get#PageCompare), and a review is decided only beside it; a new page, versions restored and
-// published, tags, the pin and files (template/PageVersions.xml).
+// published, tags, the pin and files (template/PageVersions.xml). A file of a drive (FilesTui.xml, service/ironstone/commons/
+// TerminalFile.js): its text in an editor with the screens that open it, a save that keeps its line ends, one that met another.
 // Run: ./moq test mr-boss --spec PagesTui
 const commons = "component://mr-boss/screen/Commons.xml"
 const webroot = "component://webroot/screen/webroot.xml"
@@ -48,6 +49,8 @@ function nodes(output) {
     return all
 }
 
+const made = {}
+
 spec({ setupSpec() { login("john.doe") }, cleanup() { login("john.doe") } })
 
 const TEXT = `# Terminal page ${RUN}\n\nFirst words.\n\n## Tasks\n\n- one\n- two\n\n## Notes\n\nNone.\n`
@@ -61,7 +64,10 @@ feature("a page that someone writes is read as they write it, and written togeth
         write("joe.developer", wikiPageId, TEXT, TEXT.replace("None.", "See [[Policies/Travel|Travel]]."))
         // a tag, a file, and Joe's request for a review of it
         service(pages + "set#PageTags", { wikiPageId, tags: "Spec, Terminal" })
-        sys(() => service(pages + "get#PageRef", { wikiPageId }).pageReference.findChildFile("_attachments/menu.txt").putText("Soup"))
+        sys(() => {
+            for (const [name, text] of [["menu.txt", "Soup"], ["prices.csv", "dish,price\nSoup,4\n"]])
+                service(pages + "get#PageRef", { wikiPageId }).pageReference.findChildFile("_attachments/" + name).putText(text)
+        })
         const reviewId = as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE", note: "The tasks" }))
             .wikiPageReviewId
         // the path in the parameters, as the browser and the links have it (the one render of KnowledgeTui for a terminal)
@@ -113,6 +119,14 @@ feature("a page that someone writes is read as they write it, and written togeth
         nodes(live.output).find((node) => node.text === "History").url.includes("show=history")
         const download = nodes(live.output).find((node) => node.text === "Download").url
         download.startsWith("/apps/Commons/Knowledge/attachment?") && download.includes(`wikiPageId=${wikiPageId}&filename=menu.txt`)
+        // each opener of an app that takes a file of its kind, as a link with the file's keys (calcgrid asks offer#FileOpener)
+        const openers = nodes(live.output).filter((node) => String(node.url || "").includes("fileSource="))
+        openers.map((node) => node.text).sort() == ["Import contacts: prices.csv", "Make a page: menu.txt", "Open in CalcGrid: prices.csv"]
+        openers.some((node) => node.url.startsWith("/qapps/Commons/Contacts/Import/Source?fresh=Y&fileSource="))
+        openers.some((node) => node.url.startsWith("/qapps/Commons/CalcGrid?fileSource="))
+        const attached = { kind: "wiki", wikiPageId, attachment: "prices.csv" }
+        openers.map((node) => JSON.parse(decodeURIComponent(node.url.split("fileSource=")[1])))
+            .filter((source) => source.attachment === "prices.csv") == [attached, attached]
         file == TEXT
         saved.errors == ""
         both == TEXT.replace("First words.", "My words.").replace("None.", "See [[Policies/Travel|Travel]].")
@@ -233,8 +247,11 @@ feature("who may only read a page is refused with the browser's words, and a not
             browser: call_("Knowledge/savePage", { wikiPageId, pageText: "Mine\n" }, "post") }))
         const noteId = service(pages + "create#Note", { title: `Terminal note ${RUN}` }).wikiPageId
         const start = editing({ wikiPageId: noteId, notesOnly: true })
+        made.noteId = noteId
+        sys(() => service(pages + "get#PageRef", { wikiPageId: noteId }).pageReference.findChildFile("_attachments/Menu.html")
+            .putText("<title>Menu of the day</title><p>Soup</p><script>alert(1)</script><p><img src='https://example.com/soup.png' alt='Bowl'></p>"))
         write("john.doe", noteId, start.editing.pageText, start.editing.pageText + "\nFrom the browser.\n")
-        const live = call_("NotesTui", { wikiPageId: noteId }, null, "tui")
+        const live = call_("apps/Commons/NotesTui", { wikiPageId: noteId }, null, "tui", webroot)
         const saved = call_("NotesTui/saveNote", { wikiPageId: noteId, pageText_base: start.editing.pageText, pageText: "Mine first.\n\n" + start.editing.pageText }, "post")
         return { bob, page: fileText(wikiPageId), live, saved, note: fileText(noteId),
             other: as("joe.developer", () => call_("NotesTui/saveNote", { wikiPageId: noteId, pageText: "Joe's" }, "post")),
@@ -251,6 +268,9 @@ feature("who may only read a page is refused with the browser's words, and a not
         nodes(live.output).some((node) => node.text === "Being edited by you: this is the text as it is written.")
         nodes(live.output).find((node) => node.text === "History").url.includes("show=history")
         nodes(live.output).some((node) => node.text === "Pin") && nodes(live.output).some((node) => node.name === "NotesTuiTagsForm")
+        // its files, to download or to open with what takes them
+        nodes(live.output).find((node) => node.text === "Download").url.startsWith("/apps/Commons/Notes/attachment?")
+        nodes(live.output).find((node) => node.text === "Make a page: Menu.html").url.startsWith("/qapps/Commons/PageImport?fileSource=")
         // a note is not published
         !live.output.includes("publishVersion")
         saved.errors == ""
@@ -258,6 +278,47 @@ feature("who may only read a page is refused with the browser's words, and a not
         note.includes("From the browser.")
         other.errors.includes("Page not found")
         page_.errors.includes("Note not found")
+    },
+})
+
+// the framework's WikiCapture has the import itself; here the form, the one render of it, and who may have the file
+feature("a document the user has here is made a page from the terminal, in their notes unless they choose a space", {
+    when() {
+        const fileSource = JSON.stringify({ kind: "wiki", wikiPageId: made.noteId, attachment: "Menu.html" })
+        const post = (parameters) => {
+            const out = ec.screen.makeTest().rootScreen(webroot).render("apps/Commons/PageImport/importPage", { fileSource, ...parameters }, "post")
+            const errors = out.errorMessages.join(" | ")
+            ec.message.clearErrors()
+            return { errors, location: String(out.header("Location") || "") }
+        }
+        const form = call_("apps/Commons/PageImport", { fileSource }, null, "tui", webroot)
+        const note = post({})
+        const page = post({ wikiSpaceId: "BOSSKB", parentPath: `Read only ${RUN}`, pageName: "Menu", keepOriginal: "no" })
+        const others = as("joe.developer", () => post({ wikiSpaceId: "BOSSKB" }))
+        const reader = as("bob.developer", () => post({ wikiSpaceId: "BOSSKB" }))
+        const at = (where) => service(pages + "get#PageView", { wikiPageId: where.location.split("wikiPageId=")[1] }).page
+        return { form, note, page, others, reader, noted: at(note), paged: at(page) }
+    },
+    then({ form, note, page, others, reader, noted, paged }) {
+        form.errors == ""
+        const field = (name) => nodes(form.output).find((node) => node.t === "field" && node.name === name)
+        field("fileText").w.text.startsWith("Menu.html · ")
+        !field("documentFile") && !field("bookPages") && field("keepOriginal").w.value == "yes"
+        field("parentPath").visibleWhen == { field: "wikiSpaceId", value: "NOTES_EX_JOHN_DOE", operator: "not-equals" }
+        const space = field("wikiSpaceId").w
+        space.value == "NOTES_EX_JOHN_DOE"
+        space.options[0].label == "My notes (you and administrators only)"
+        space.options.some((option) => option.value === "BOSSKB" && option.label === "Team handbook (everyone may read it)")
+        note.errors == ""
+        note.location.includes("/Commons/Notes?wikiPageId=")
+        noted.isMyNotes && noted.title == "Menu of the day" && noted.attachments.map((file) => file.filename) == ["Menu.html"]
+        noted.text == "# Menu of the day\n\nSoup\n\n![Bowl](https://example.com/soup.png)\n"
+        page.errors == ""
+        page.location.includes("/Commons/Knowledge?wikiPageId=")
+        paged.wikiSpaceId == "BOSSKB" && paged.pagePath == `Read only ${RUN}/Menu` && paged.attachments == []
+        // the whole of what a refused import says: its one reason
+        others.errors == "This file is not there, or you may not open it."
+        reader.errors == "You may not add pages to this space"
     },
 })
 
@@ -434,5 +495,72 @@ feature("a terminal makes a page under another, restores and publishes a version
         set.publishedVersionName == "02"
         set.tags == ["One", "Two"] && set.pinned
         off == "" && !last.pinned && last.tags == ["One", "Two"]
+    },
+})
+
+feature("a text file of a drive is edited in a terminal with its line ends kept, and a save that met someone else's writes nothing until the user says so", {
+    allowMessageErrors: true,
+    when() {
+        const driveId = sys(() => call("org.moqui.resource.FileServices.ensure#PersonalDrive", {})).driveId
+        const file = (name) => ({ driveId, path: `terminal ${RUN} ${name}` })
+        const put = (name, text) => call_("Files/saveText", { driveId, path: "", name: file(name).path, text }, "post")
+        const read = (name) => service("ironstone.commons.DriveServices.get#ItemText", file(name)).text
+        put("prices.csv", 'dish,"price\tnow"\r\nSoup,"4\n5"\r\n')
+        // the one render of FilesTui for a terminal
+        const shown = call_("apps/Commons/FilesTui", { drive: driveId, file: file("prices.csv").path }, null, "tui", webroot)
+        const field = (name) => nodes(shown.output).find((node) => node.id === "FilesTuiEdit." + name).w.value
+        const save = (parameters) => call_("FilesTui/saveFile", { drive: driveId, path: "", file: file("prices.csv").path, crlf: field("crlf"),
+            expectedDigest: field("expectedDigest"), ...parameters }, "post").errors
+        const mine = field("fileText").replace("dish", "Dish")
+        const saved = save({ fileText: mine, versionNote: "From a terminal" })
+        const after = read("prices.csv")
+        const met = save({ fileText: "mine\n" })
+        const kept = read("prices.csv")
+        const over = save({ fileText: "mine\n", anyway: "Y" })
+        const last = read("prices.csv")
+
+        // what is not edited, though the user may write, and what an agent is shown
+        const script = ec.resource.script("component://mr-boss/service/ironstone/commons/TerminalFile.js")
+        const view = (at) => sys(() => script.view(at))
+        const texts = { "feed.txt": "one\ftwo\n", "old.txt": "one\rtwo\r", "marked.txt": "\uFEFFone\n", "large.sql": "select 1;\n".repeat(7000), "plain.txt": "one" }
+        for (const [name, text] of Object.entries(texts)) put(name, text)
+        const refused = Object.keys(texts).map((name) => view(file(name)))
+        const source = ec.resource.getLocationText("component://mr-boss/service/ironstone/commons/TerminalFile.js")
+        const asAgent = (at, answer, inRun, verb = "view") => sys(() => runInContext(source, { ec: { ...["service", "entity", "message", "user", "l10n", "factory"].reduce((all, name) => ({ ...all, [name]: ec[name] }), {}),
+            user: { agentAtWork: inRun ? "A" : null }, llm: { inAgentRun: () => false }, screen: { isAgentRender: () => true },
+            resource: { script: (location) => (location.endsWith("DocumentSources.js") ? { fileFor: () => answer } : ec.resource.script(location)),
+                digestText: (text) => ec.resource.digestText(text) } } })[verb](at))
+        const agent = [asAgent(file("plain.txt"), { reasonCode: "unavailable", message: "Not for an agent" }), asAgent(file("plain.txt"), {}), asAgent(file("plain.txt"), {}, true)]
+        asAgent({ ...file("plain.txt"), text: "an agent's", expectedDigest: refused[4].edit.expectedDigest, crlf: false }, {}, false, "save")
+        const agentSave = ec.message.errorsString
+        ec.message.clearErrors()
+        const onRecord = save({ drive: "BOSS_RECORDS", file: "request/BOSS_DEMO_REQUEST/content_BOSS_DEMO_RC_OPTIONS/calendar-options.txt", fileText: "x" })
+        const missing = view(file("nothing.txt"))
+        const others = as("joe.developer", () => view(file("plain.txt")))
+        return { shown, mine, saved, after, met, kept, over, last, refused, agent, agentSave, plain: read("plain.txt"), onRecord, missing, others }
+    },
+    then({ shown, mine, saved, after, met, kept, over, last, refused, agent, agentSave, plain, onRecord, missing, others }) {
+        shown.errors == ""
+        mine == 'Dish,"price\tnow"\nSoup,"4\n5"\n'
+        const editor = nodes(shown.output).find((node) => node.name === "code").props
+        [editor.readOnly, editor.form, editor.field] == [false, "FilesTuiEdit", "fileText"]
+        editor.text == mine.replace("Dish", "dish")
+        nodes(shown.output).some((node) => node.text === "The lines of this file end in two ways. A line you change takes the way that most have. A tab in this file shows as one space here, and the Tab key adds spaces.")
+        nodes(shown.output).filter((node) => String(node.url || "").includes("fileSource=")).map((node) => node.text).sort() == ["Import contacts", "Open in CalcGrid"]
+        !nodes(shown.output).find((node) => node.text === "Back to the folder").url.includes("prices.csv")
+        nodes(shown.output).find((node) => node.text === "Download").url.startsWith("/apps/Commons/Files/download?")
+        saved == ""
+        after == 'Dish,"price\tnow"\r\nSoup,"4\n5"\r\n'
+        met == "Someone changed this file after you opened it. Your text is kept here and not saved."
+        kept == after
+        over == ""
+        last == "mine\r\n"
+        refused.map(({ kind, edit }) => [kind, !!edit]) == [["text", false], ["text", false], ["text", false], ["text", false], ["text", true]]
+        refused.map(({ editNote }) => (editNote || "").split(" ").slice(0, 5).join(" ")) == ["This file has characters that", "This file has characters that", "This file has characters that", "This file is too large", ""]
+        agent.map(({ kind, text, edit, note }) => [kind, text, edit, (note || "").split(" ").slice(0, 3).join(" ")]) == [[undefined, undefined, undefined, "Not for an"], ["text", "one", undefined, ""], [undefined, undefined, undefined, "An agent does"]]
+        [agentSave, plain] == ["You may not change this file here", "one"]
+        onRecord == "You may not change this file here"
+        missing.note == "This file is not there, or you may not open it."
+        others == missing
     },
 })

@@ -1853,12 +1853,7 @@ along with this software (see the LICENSE.md file). If not, see
             const space = ec.service.sync().name('org.moqui.resource.WikiServices.ensure#UserNotesSpace').call()
             if (ec.message.hasError() || !space?.wikiSpaceId) return
             wikiSpaceId = space.wikiSpaceId
-            // in NFC, letters, digits and combining marks (after a letter or digit) of any script and .,'-_:()!? only (create#Page's
-            // rule), at most 80 characters and 200 bytes in UTF-8 (by whole characters), room for " (n)" under create#Page's 240
-            const cleanChars = Array.from(String(title || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{Nd}_.\-,':()!? ]+/gu, ' ')
-                .replace(/(^|[^\p{L}\p{M}\p{Nd}])\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim()).slice(0, 80)
-            while (encodeURIComponent(cleanChars.join('')).replace(/%[0-9A-F]{2}/g, '_').length > 200) cleanChars.pop()
-            const cleanTitle = cleanChars.join('').trim()
+            const cleanTitle = ec.resource.script('component://framework/service/org/moqui/resource/WikiPageName.js').cleanName(title)
             const base = cleanTitle || (L('Note') + ' ' + ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd HH.mm'))
             const inUse = (name) => ec.entity.find('moqui.resource.wiki.WikiPage').condition('wikiSpaceId', wikiSpaceId).condition('pagePath', name).count() > 0
             let name = base

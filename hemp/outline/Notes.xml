@@ -42,6 +42,19 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/NotesTui.xml#NotesTuiEditNote"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/NotesTui.xml#saveNote:post"/>
         </element>
+        <element id="eimnt" kind="button" label="New note from a file">
+            <response>the text and the pictures of a document of the user's device are a note</response>
+            <link type="designs" ref="framework:story/FilesAndPages#akf7q" pin="c6b128e7"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+        </element>
+        <element id="es7kf" kind="table" label="Files">
+            <shows>the files of a note that has any, as the pictures of a page that was captured; in the text the pictures
+                are seen where they stand, also while it is written</shows>
+            <interaction>one looked at or downloaded, or opened in an application of the user that takes its kind</interaction>
+            <link type="designs" ref="framework:story/FilesAndPages#akf7q" pin="c6b128e7"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#attachment:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/NotesTui.xml#NotesTuiFiles"/>
+        </element>
         <element id="ewqd3" kind="table" label="History, Save a named version">
             <link type="designs" ref="framework:story/FilesAndPages#acv9h" pin="cc55fd56"/>
             <link type="designs" ref="framework:story/FilesAndPages#aqdjx" pin="b34d7f20"/>

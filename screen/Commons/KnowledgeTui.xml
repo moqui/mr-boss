@@ -178,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                 .map((space) => ({spaceId: space.wikiSpaceId, description: space.description || space.wikiSpaceId,
                     storageText: space.storageText || '', openText: !wikiPageId && space.wikiSpaceId === openSpaceId ? ec.l10n.localize('Open') : ''}))
         page = null
-        showHistory = false; canAddPage = false; canSetTags = false; pageTags = ''; pinText = ''; fileList = []; reviewList = []
+        showHistory = false; canAddPage = false; canSetTags = false; pageTags = ''; pinText = ''; fileList = []; openerList = []; reviewList = []
         crumbList = []
         childList = []
         changeText = ''
@@ -194,6 +194,9 @@ along with this software (see the LICENSE.md file). If not, see
                 pageTags = Array.from(page.tags || []).join(', ')
                 pinText = ec.l10n.localize(page.pinned ? 'Unpin' : 'Pin')
                 fileList = Array.from(page.attachments || [])
+                const {openersFor} = ec.resource.script('component://framework/service/org/moqui/resource/FileOpeners.js')
+                openerList = !page.wikiPageId ? [] : fileList.flatMap(({filename}) => openersFor({kind: 'wiki', wikiPageId: page.wikiPageId, attachment: filename}, filename)
+                        .map((opener) => ({url: opener.url, text: opener.label + ': ' + filename})))
                 showHistory = show === 'history' && page.exists && page.wikiType === 'md'
                 reviewList = (mount.hide.pageReview ? [] : Array.from(page.reviews || [])).map((asked) => ({reviewId: asked.wikiPageReviewId, note: asked.note || '', overdue: asked.overdue,
                     askedText: ec.resource.expand('${name} asked for a review of version ${version}', '', {name: asked.requestedByName, version: asked.shortVersionName}),
@@ -426,6 +429,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="${knowledgeUrl}/attachment" link-type="anchor" text="Download"
                                 parameter-map="{wikiPageId:page.wikiPageId, filename:filename, workEffortId:editAt.workEffortId}"/></default-field></field>
                 </form-list>
+                <section-iterate name="KnowledgeTuiFileOpeners" list="openerList" entry="opener"><widgets>
+                    <link url="${opener.url}" url-type="plain" text="${opener.text}" link-type="anchor"/>
+                </widgets></section-iterate>
             </box-body-nopad></container-box>
             </widgets></section>
             <section name="KnowledgeTuiChildPages" condition="childList &amp;&amp; childList.length &gt; 0"><widgets>

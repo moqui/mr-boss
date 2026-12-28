@@ -19,8 +19,9 @@ along with this software (see the LICENSE.md file). If not, see
     A box with the files (name, type chip, size, who and when, description), each previewed on a click, downloaded or removed,
     and all of them as one zip (Big-Reviews1 6.4, Joins A2-06). A file of the record's folder in the records drive previews by
     its kind through the preview and thumb transitions (Joins A2-01): an image's thumbnail in the list, and when it is opened
-    the image, a PDF's first page with its page count, a sheet's first rows or a text's first lines; nothing but an image's
-    thumbnail is drawn with the list. Any other file shows an image here, a PDF in a tab, and anything else downloads; Upload opens the drop zone with the file picker (several at
+    the image (an SVG from its text), a PDF's first page with its page count, a sheet's first rows, the names and sizes in an
+    archive or a text's first lines; one that has none though its kind is read says why, or what to save it as, and any other
+    downloads; nothing but an image's thumbnail is drawn with the list. Any other file shows an image here, a PDF in a tab, and anything else downloads; Upload opens the drop zone with the file picker (several at
     once), the type (the record's content type enumeration) and a description. Files dropped anywhere on the box go into the
     upload. With Files and drives (M8) the record's folder is in the records drive: each file's Versions (download a version,
     restore it, upload a new version with a note), the folder's other files, Add from Files (the drive picker: copies of the
@@ -197,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
         </div>
     </m-dialog>
 
-    <!-- a file's preview: an image, a PDF's first page with its page count, a sheet's first rows, a text's first lines -->
+    <!-- a file's preview: an image, a PDF's first page with its page count, a sheet's first rows, what an archive holds, a text's first lines, or why there is none -->
     <m-dialog v-model="preview.open" :title="preview.name" width="900">
         <div v-if="preview.loading" class="q-pa-xl text-center"><q-spinner size="32px"></q-spinner></div>
         <div v-else-if="preview.src" class="text-center">
@@ -215,12 +216,22 @@ along with this software (see the LICENSE.md file). If not, see
             <div v-if="!(preview.rows || []).length" class="q-pa-lg m-muted text-center">{{t('This sheet is empty')}}</div>
             <div v-if="preview.truncated" class="text-caption m-muted q-mt-sm">{{t('The first rows and columns of the sheet; download it for the rest.')}}</div>
         </div>
+        <div v-else-if="preview.kind === 'archive'" class="text-left">
+            <div v-if="(preview.rows || []).length" class="scroll" style="max-height:64vh"><table class="q-table q-table--dense q-table--bordered">
+                <thead><tr><th class="text-left">{{t('Name')}}</th><th class="text-right">{{t('Size')}}</th></tr></thead>
+                <tbody><tr v-for="([name, size], index) in preview.rows" :key="index"><td style="white-space:normal;word-break:break-word">{{name}}</td><td class="text-right">{{sizeText(size)}}</td></tr></tbody>
+            </table></div>
+            <div v-else class="q-pa-lg m-muted text-center">{{t('This archive is empty')}}</div>
+            <div v-if="preview.truncated" class="text-caption m-muted q-mt-sm">{{t('The first names of the archive; download it for the rest.')}}</div>
+        </div>
         <q-card v-else-if="preview.kind === 'text'" flat bordered class="text-left q-pa-md scroll" style="max-height:64vh">
             <div class="text-body2" style="white-space:pre-wrap;font-family:ui-monospace,monospace">{{preview.text}}</div>
-            <div v-if="preview.text && preview.text.length >= 4000" class="text-caption m-muted q-mt-sm">{{t('The first part of the file; download it for the rest.')}}</div>
+            <div v-if="preview.truncated" class="text-caption m-muted q-mt-sm">{{t('The first part of the file; download it for the rest.')}}</div>
         </q-card>
         <div v-else class="q-pa-xl m-muted text-center"><q-icon name="sym_o_draft" size="64px"></q-icon>
-            <div class="text-body1 q-mt-sm">{{t('No preview of this kind of file')}}</div></div>
+            <div class="text-body1 q-mt-sm">{{preview.reason ? preview.reason.text : t('No preview of this kind of file')}}</div>
+            <div v-if="preview.advice" class="text-body2 q-mt-xs">{{preview.advice}}</div>
+            <q-btn v-if="preview.reason && preview.reason.again" flat dense no-caps color="primary" class="q-mt-md" icon="sym_o_refresh" :label="t('Try again')" @click="showSheet(preview.sheetName)"></q-btn></div>
         <div class="row q-mt-sm q-gutter-sm"><q-space></q-space>
             <q-btn v-if="preview.openUrl" flat dense no-caps color="primary" icon="sym_o_open_in_new" :label="t('Open')" :href="preview.openUrl" target="_blank" type="a"></q-btn>
             <q-btn flat dense no-caps color="primary" icon="sym_o_download" :label="t('Download')" :href="preview.download" type="a"></q-btn></div>
@@ -345,7 +356,7 @@ module.exports = {
         },
         emptyPreview() {
             return { open: false, loading: false, file: null, name: '', download: '', openUrl: '', kind: 'none', src: '', pages: null, text: null, rows: null,
-                sheetNames: null, sheetName: null, truncated: false };
+                sheetNames: null, sheetName: null, truncated: false, advice: null, reason: null };
         },
         // the picture of a file of the record's folder (thumb, get#RecordFilePreview), by its path there
         thumbUrl(file, size) { return this.url('thumb') + '?' + moqui.objToSearch(Object.assign({ drivePath: file.drivePath, size: String(size) }, this.common)); },
@@ -370,17 +381,28 @@ module.exports = {
             moqui.request(this.url('preview'), { params }).then((result) => {
                 if (this.preview.file !== file) return;
                 const json = result.json || {};
-                if (!json.kind || json.kind === 'none' || ((json.kind === 'video' || json.kind === 'audio') && !json.hasImage)) {
+                // a file that has no view here downloads, but for one there is something to say of
+                const isShown = ['image', 'pdf', 'spreadsheet', 'archive', 'text'].includes(json.kind);
+                if (!(isShown || json.advice || json.reason || (['video', 'audio'].includes(json.kind) && json.hasImage))) {
                     this.preview.open = false;
                     this.download(this.fileUrl(file, false));
                     return;
                 }
                 Object.assign(this.preview, { loading: false, kind: json.kind, pages: json.pages || null, text: json.text || null, rows: json.rows || null,
-                    sheetNames: json.sheetNames || null, sheetName: json.sheetName || null, truncated: !!json.truncated,
-                    src: json.hasImage ? this.thumbUrl(file, 1200) : '' });
+                    sheetNames: json.sheetNames || null, sheetName: json.sheetName || sheetName, advice: json.advice || null, reason: json.reason || null,
+                    // the text of most kinds is the first 4,000 characters, which does not say whether there is more
+                    truncated: json.truncated ?? (json.text || '').length >= 4000,
+                    // an SVG in an image of this page's own: no script of it runs there, nor does it load anything
+                    src: json.svgText ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(json.svgText) : json.hasImage ? this.thumbUrl(file, 1200) : '' });
             }, (err) => { this.preview.loading = false; this.preview.open = false; moqui.handleAjaxError(err); });
         },
         showSheet(name) { if (this.preview.file) { this.preview.loading = true; this.loadPreview(this.preview.file, name); } },
+        sizeText(size) {
+            if (size == null) return '';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            const unit = Math.min(units.length - 1, Math.floor(Math.log(Math.max(size, 1)) / Math.log(1024)));
+            return (unit ? (size / Math.pow(1024, unit)).toFixed(1) : size) + ' ' + units[unit];
+        },
         download(href) {
             const link = document.createElement('a');
             link.href = href;

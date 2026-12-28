@@ -1,5 +1,5 @@
 // The real Files view with made-up answers: it fills its page even when space is reserved without resizing the browser, and its
-// text editor keeps a text whose save was not taken.
+// text editor keeps a text whose save was not taken. FilesOpeners has what a file is opened with.
 // Run ./moq test-client mr-boss --offline --spec FilesLayout
 spec({server: false, timeout: 15})
 
@@ -10,30 +10,8 @@ function filesPage(viewport) {
         <link rel="stylesheet" href="/css/WebrootVue.qvt.css"></head><body>
         <header id="top" style="height:51px"></header>
         <main class="q-page m-layout-page q-pa-sm"><div id="app"></div></main></body></html>`)
-    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
-    page.evaluate(async () => {
-        const text = await (await fetch("/files/component/mr-boss/screen/Commons/Files.qvue")).text()
-        const part = tag => text.slice(text.indexOf("<" + tag + ">") + tag.length + 2, text.lastIndexOf("</" + tag + ">"))
-        const module = {}
-        new Function("module", part("script"))(module)
-        window.answers = {}
-        window.calls = []
-        moqui.request = async (url, options) => {
-            const name = url.split("/").pop(), params = {...options?.params}
-            calls.push({name, params})
-            return {json: answers[name] ? await answers[name](params) : {}}
-        }
-        const app = Vue.createApp({
-            data() { return {basePath: "/apps", linkBasePath: "/qapps", currentPathList: ["Commons", "Files"], currentParameters: {}} },
-            methods: {addSubscreen() {}},
-            template: '<files-screen ref="files"/>'
-        })
-        app.use(Quasar)
-        Object.entries(moqui.qvt.components).forEach(([name, component]) => app.component(name, component))
-        app.component("files-screen", Object.assign(module.exports, {template: part("template")}))
-        window.vm = app.mount("#app")
-        return true
-    })
+    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootExt.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
+    page.evaluate(files.read("test/client/pages/FilesPage.js"))
     return page
 }
 
