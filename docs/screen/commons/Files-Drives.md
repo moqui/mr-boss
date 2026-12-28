@@ -12,7 +12,9 @@ already there you choose **Replace** (the old file stays as a [version](#version
 folder, a text file or a markdown note. Each item's menu has **Open** (**Preview** for a file), **Download** (a folder
 as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file (**Edit as text** for a CSV, TSV or SVG), **Rename**, **Move**,
 **Copy**, **Add to favorites**, **Tags** and **Move to the trash**. A file that one of your apps can open or import has that
-too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do. The details pane shows a preview with the
+too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do. These are **Open in CalcGrid** ([Spreadsheets](#spreadsheets)), **Add to a calendar** (ICS), **Import contacts**
+(VCF, CSV), **Import into mail** (EML, MBOX), **Show on a map** (GPX, KML, GeoJSON and other map files) and **Add to a board** (pictures,
+PDF, Excalidraw drawings and Mermaid diagrams). The details pane shows a preview with the
 details, the **Sharing**, the **Versions** and the **Activity**.
 
 When someone else saved the file while you had it open in **Edit**, **Save** does not write over theirs: the editor says
@@ -25,6 +27,26 @@ open in **Edit**, as saving it would lose characters: download it.
 calendar, contact and EDI files. The line ends stay as the file has them. Where it has both kinds, a line you do not change keeps its own, in a file of up to 50,000 lines. Markdown has a preview, plain text a simple editor, and
 the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Outlook file of the older kind (DOC, PPT,
 XLS, MSG) has no preview: the page says which newer kind to save it as.
+
+In a folder you may change, a picture's menu and its preview have **Mark up**: draw on the picture with a color, freely or with
+lines, rectangles and ellipses, and **Save a copy** keeps the result beside it as "name (marked).png". The picture stays as it was.
+A picture from a phone or a scanner (HEIC, HEIF, TIFF) or a BMP also has **Save as PNG**, for a copy that every browser and program
+shows: at full size, so often larger than the picture, and of the first page where a TIFF has several. A HEIC, HEIF or TIFF is
+marked up at up to 2048 pixels a side; for full size, save it as PNG first.
+
+### Spreadsheets
+
+**Open in CalcGrid**, on an XLSX, XLSM, XLSB, ODS, CSV or TSV file, also one attached to a message or a page, opens it
+as a sheet to read, calculate and edit, up to 32 MB. The page says what of the file is not in the sheet. Your changes are not in the
+file until you press **Save to Files**. Until then they are only on the server, which keeps them while the page is open, for up to
+twelve hours after your last change, and for 20 minutes after you go to another screen: open CalcGrid again and choose the
+sheet under **Left with changes that are not saved**. They are lost when you close or reload the tab, when your computer
+sleeps for more than 20 minutes, and 20 minutes after your sign-in ends, as it does when you do nothing for an hour.
+**A copy** goes beside the file as an XLSX, or to My files when you may not write
+there, and **A new version of** the file is offered for an XLSX read whole that you may change. It is kept as a
+[version](#versions), but print settings, data validation and protection may be lost. When the file changed since you
+opened it, nothing is saved until you choose a copy or **Save anyway**. A sheet opened here holds no data of the
+business; for that, open the file in Insights.
 
 ### Drives
 

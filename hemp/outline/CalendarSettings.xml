@@ -68,10 +68,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#fetchNow:post"/>
         </element>
         <element id="ejc3d" kind="form" label="Import .ics">
+            <interaction>an .ics file uploaded, or chosen in the menu of one in Files, a message or a page, and the calendar
+                its events go in</interaction>
             <response>an event that was imported before is updated</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#aff6t" pin="a74bef5e"/>
             <link type="designs" ref="framework:story/PrintAndConvert#a3pf0" pin="1e9695e5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ImportIcs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ImportIcsFile"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#importIcs:post"/>
         </element>
         <element id="eygab" kind="table" label="Phones and desktop apps">

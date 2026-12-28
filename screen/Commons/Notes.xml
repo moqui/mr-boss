@@ -60,6 +60,21 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- a file of the user's own note, as Knowledge's attachment: inline for a picture or a PDF when asked. Another's note, one that is
+        not there and a file it has not give the same answer -->
+    <!-- hemp: mr-boss:outline/Notes#es7kf -->
+    <transition name="attachment" method="get" read-only="true">
+        <actions><script><![CDATA[
+            const page = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameter('wikiPageId', wikiPageId || '').call()
+            const out = !ec.message.hasError() && page?.isMyNotes ? ec.service.sync().name('ironstone.commons.KnowledgeServices.get#Attachment')
+                    .parameters({wikiPageId: wikiPageId, filename: filename || ''}).call() : null
+            if (!ec.message.hasError() && out?.location) { ec.web.sendResourceResponse(out.location, String(inline) === 'true' && out.inlineAllowed); return }
+            ec.message.clearErrors()
+            ec.message.addError(ec.l10n.localize('File not found'))
+            ec.web.sendJsonResponse({})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
     <!-- the spaces a note may move to (the user may add pages there) -->
     <!-- hemp: mr-boss:outline/Notes#ec6p8 -->
     <transition name="moveTargets" method="get" read-only="true">

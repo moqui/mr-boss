@@ -46,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="susik" title="Write">
         <element id="ecn11" kind="form" label="Edit">
+            <shows>the page as it will read, with its pictures where they stand</shows>
             <interaction>written together with whoever else has the page open; saved as a version, with a note on
                 what changed</interaction>
             <response>if somebody else saved meanwhile, both texts can be compared and none is lost</response>

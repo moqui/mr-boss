@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     drives the user may open, as a browser. The component is Files.qvue next to this file: the rail (My files, the shared
     drives, Records, Shared with me, Shared by me, Recent, Favorites, the tags, Trash, the open drive's storage), the folder
     as a list or a grid with breadcrumbs, sort, type filter and search, uploads (files or a folder, by drop or pick, with the
-    replace, keep both or skip question and progress), new folders and text files, rename, move and copy, download and zip,
+    replace, keep both or skip question and progress), new folders and text files, a picture marked up or kept as a PNG, rename, move and copy, download and zip,
     trash and restore, favorites, tags, the share dialog (people and groups, links with a password and expiry), the details
     pane (preview, details, sharing, versions with compare and restore, activity), Transcribe on an audio or video file (a
     job on the server, its transcript saved to Knowledge or Files) and the Files key scope; its subscreens
@@ -244,6 +244,18 @@ along with this software (see the LICENSE.md file). If not, see
             const infos = [{type: 'success', message: out.message}]
             for (const row of Array.from(out.uploadedList || [])) if (row.outcome === 'failed') infos.push({type: 'warning', message: row.name + ': ' + row.error})
             ec.web.sendJsonResponse({uploadedList: out.uploadedList, messageInfos: infos})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- a picture kept as a PNG beside it, with no transaction while it is decoded (FileServices.convert#ImageFile) -->
+    <!-- hemp: mr-boss:outline/FileBrowser#emk4u -->
+    <transition name="convertImage" method="post" begin-transaction="false">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.convert#ImageFile').parameters({driveId: driveId || '', path: path || ''}).call()
+            if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
+            const {bytesText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
+            ec.web.sendJsonResponse({newPath: out.newPath, name: out.name, messageInfos: [{type: 'success',
+                message: ec.resource.expand('Saved as ${name}, ${size}', '', {name: out.name, size: bytesText(out.size)})}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

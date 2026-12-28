@@ -4,7 +4,8 @@
 // reads nothing; and the Tools app's own access is not offered under the mount. The profile's own rules (the entities offered,
 // another organization's rows, an entity no filter applies to) are Mantle's spec's, mr-mantle test/order/CalcGridSales.spec.js.
 // A saved document's range is read as a panel over the framework's dataset calcgrid (data/BossSetupData09DatasetAccess.xml),
-// and a saved document is scheduled on Insights' schedules screen.
+// and a saved document is scheduled on Insights' schedules screen. And Commons' CalcGrid (screen/Commons.xml): a user's own
+// files under the profile files, which offers no data, opened by fileSource and saved to Files.
 // Run: ./moq test mr-boss --spec InsightsCalcGrid
 const {ids, users, asUser, system, transition} = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
 const ROOT = "component://mr-boss/screen/Insights.xml"
@@ -25,8 +26,9 @@ const panel = (user, parameters) => asUser(user, () => {
     return {errors, names: fields.map((field) => field.name), values: fields.map((field) => Array.from(field.values || []))}
 })
 const json = (answer) => { try { return JSON.parse(answer.output) } catch (e) { return {} } }
-const ask = (user, name, parameters, method) => {
-    const answer = transition(user, ROOT, "CalcGrid/" + name, parameters || {}, method === undefined ? null : method)
+const COMMONS = "component://mr-boss/screen/Commons.xml"
+const ask = (user, name, parameters, method, root) => {
+    const answer = transition(user, root || ROOT, "CalcGrid/" + name, parameters || {}, method === undefined ? null : method)
     return {status: answer.status, json: json(answer)}
 }
 // a saved document of the author's over the spec's orders, with a Summary sheet counting them: its id
@@ -129,9 +131,12 @@ feature("a Sales administrator holds the sales profile under Insights and reads 
     },
     then({access, profileIds, offered, opened, texts, noProfile, reader, readerProfiles, readerOpen, system}) {
         access.status == 200
-        profileIds.join(",") == "sales"
+        // their own files too, last: what they read under when they chose nothing is the sales data
+        profileIds.join(",") == "sales,files"
+        access.json.current == "sales"
         access.json.tools === false
         access.json.canAuthor === true
+        access.json.canSave === true
         offered.includes(ORDERS)
         !opened.json.errors
         opened.json.sheets[0].dataRows == 1
@@ -140,8 +145,11 @@ feature("a Sales administrator holds the sales profile under Insights and reads 
         !!noProfile.json.errors
         !noProfile.json.roomId
         reader.status == 200
-        readerProfiles == 0
-        reader.json.canAuthor === false
+        readerProfiles == 1
+        // they author over their own files, and the report engine saves no document of theirs: Save document is not offered
+        reader.json.current == "files"
+        reader.json.canAuthor === true
+        reader.json.canSave === false
         String(readerOpen.json.errors).includes("Not available")
         !readerOpen.json.roomId
         // an instance administrator has the Tools app, which a mount does not offer
@@ -160,8 +168,8 @@ feature("a Sales administrator reads a saved document's range as a panel over th
         // the author is in the Insights root group, which BOSS_INS_REPORT_ENGINE denies every ReportServices operation; the
         // dataset's artifact and get#CalcFrame are not among them, and run#Query is the readers' ALWAYS
         const author = panel(users.author, {definitionId, range: "Summary!A1:B2", profileId: "sales"})
-        // every Insights group holds the dataset, and get#CalcFrame decides: a reader with no profile is refused the access,
-        // and a sales reader who holds the profile the document, which is not shared with them
+        // every Insights group holds the dataset, and get#CalcFrame decides: a reader who holds no profile but their own files'
+        // and a sales reader who holds the sales profile are each refused the document, which is not shared with them
         const reader = panel(users.reader, {definitionId, range: "Summary!A1:B2"})
         const salesReader = panel(users.flow, {definitionId, range: "Summary!A1:B2", profileId: "sales"})
         // a saved document is scheduled on Insights' Scheduled reports (the mount's schedules link), which preselects it: a
@@ -180,7 +188,7 @@ feature("a Sales administrator reads a saved document's range as a panel over th
         // the author's own organization's order alone
         Number(String(author.values[1][0])) == 1
         // refused by get#CalcFrame itself, not by the dataset's grant
-        reader.errors.includes("Not available")
+        reader.errors.includes("may not read")
         !reader.errors.includes("not authorized")
         reader.values.length == 0
         salesReader.errors.includes("may not read")
@@ -240,7 +248,7 @@ feature("a Sales administrator's dataset listing under Insights offers calcgrid'
     },
     then({saved, profiles, documents}) {
         !saved.errors
-        profiles.join(",") == "sales"
+        profiles.join(",") == "sales,files"
         documents.includes(saved.definitionId)
     },
     cleanup() {
@@ -253,15 +261,29 @@ feature("a sales manager and a sales reader who are Insights users hold the sale
         const manager = ask(users.distributor, "calcAccess")
         const reader = ask(users.flow, "calcAccess")
         const managerNew = ask(users.distributor, "calcOpen", {profileId: "sales", entityName: ORDERS}, "post")
-        return {manager, reader, managerNew,
+        // nor do they open a spreadsheet of their own under it: a blank one, or a workbook file (refused before it is read)
+        const readerBlank = ask(users.flow, "calcOpen", {profileId: "sales", blank: "true"}, "post")
+        const readerFile = asUser(users.flow, () => {
+            const out = ec.service.sync().name("org.moqui.calc.CalcServices.open#CalcDocument")
+                .parameters({profileId: "sales", workbookBytes: new Uint8Array([80, 75]), workbookName: "own.xlsx"}).disableAuthz().call() || {}
+            return {roomId: out.roomId, errors: ec.message.getErrorsString()}
+        })
+        ec.message.clearErrors()
+        return {manager, reader, managerNew, readerBlank, readerFile,
+            authors: [manager, reader].map((access) => Array.from(access.json.profiles || []).find((profile) => profile.profileId === "sales").canAuthor),
             profiles: [manager, reader].map((access) => Array.from(access.json.profiles || []).map((profile) => profile.profileId).join(","))}
     },
-    then({manager, reader, managerNew, profiles}) {
-        profiles.join(";") == "sales;sales"
+    then({manager, reader, managerNew, readerBlank, readerFile, authors, profiles}) {
+        profiles.join(";") == "sales,files;sales,files"
         manager.json.canAuthor === false
         reader.json.canAuthor === false
         String(managerNew.json.errors).includes("Not available")
         !managerNew.json.roomId
+        authors.join() == "false,false"
+        String(readerBlank.json.errors).includes("Not available")
+        !readerBlank.json.roomId
+        readerFile.errors.trim() == "Not available"
+        !readerFile.roomId
     },
 })
 
@@ -310,6 +332,122 @@ feature("a saved document an Insights author schedules for themselves is run and
     // real mail once the template's server is put back
     cleanup() {
         removeMade()
+    },
+})
+
+// CalcGrid over one's own files (the file-opener calcgrid): the flow editor, a sales reader and so no author of anything else,
+// opens a CSV of their drive in Commons, saves it beside as an XLSX and then as new versions of that, and finds no other
+// person's file. The access is the profile files alone (data/BossSetupData01GroupsAndLaunchers.xml BOSS_USERS_CALC_FILES).
+feature("a user opens a file of theirs in Commons under a profile with no data, saves a copy and new versions to Files, and is told of another's change", {
+    when() {
+        const FILES = "org.moqui.resource.FileServices."
+        const run = (user, name, parameters) => asUser(user, () => ec.service.sync().name(FILES + name).parameters(parameters).disableAuthz().call() || {})
+        const [driveId, otherDriveId] = [users.flow, users.author].map((user) => run(user, "ensure#PersonalDrive", {}).driveId)
+        for (const [user, drive] of [[users.flow, driveId], [users.author, otherDriveId]])
+            run(user, "upload#Resource", {driveId: drive, path: "INSCG", fileList: ["item,cost\nTea,5\n"], relativePathList: ["budget.csv"]})
+        const drive = (path, id) => JSON.stringify({kind: "drive", driveId: id || driveId, path})
+        const commons = (name, parameters, method) => ask(users.flow, name, parameters, method === undefined ? "post" : method, COMMONS).json
+        const type = (roomId, value) => commons("calcEdit", {roomId, opsJson: JSON.stringify([{op: "input", sheet: 0, row: 3, column: 1, value}])})
+        const texts = (roomId) => Array.from(commons("calcCells", {roomId, sheet: 0, row: 1, column: 1, width: 3, height: 5}, null).texts || []).map((text) => String(text.text)).join()
+        try {
+            const access = commons("calcAccess", {}, null)
+            const opened = commons("calcOpenFile", {fileSource: drive("INSCG/budget.csv")})
+            const roomId = opened.roomId
+            type(roomId, "Milk")
+            const copy = commons("calcSaveFile", {roomId, fileSource: opened.file.fileSource, mode: "copy", name: "../my/budget.csv"})
+            // a new version of the copy; the same digest again is stale, as another's change is
+            type(roomId, "Bread")
+            const replace = (expectedDigest) => commons("calcSaveFile", {roomId, fileSource: copy.fileSource, mode: "replace", expectedDigest})
+            const replaced = replace(copy.digest)
+            run(users.flow, "upload#Resource", {driveId, path: "INSCG", fileList: ["another's"], relativePathList: [copy.name]})
+            type(roomId, "Salt")
+            const conflict = replace(replaced.digest)
+            const unchecked = replace("")
+            const anyway = replace(conflict.currentDigest)
+            const again = commons("calcOpenFile", {fileSource: copy.fileSource})
+            const csv = commons("calcSaveFile", {roomId, fileSource: drive("INSCG/budget.csv"), mode: "replace", expectedDigest: opened.file.digest})
+            const document = commons("calcSave", {roomId, title: "Not here"})
+            // an xlsx shared with them alone, to change: a new version may go into it, and a copy goes to their own files
+            const bytes = system(() => ec.resource.getLocationReference(run(users.flow, "get#ResourceInfo", {driveId, path: copy.path}).resource.location).openStream().readAllBytes())
+            run(users.author, "upload#Resource", {driveId: otherDriveId, path: "INSCG", fileList: [bytes], relativePathList: ["shared.xlsx"]})
+            const flowId = system(() => ec.entity.find("moqui.security.UserAccount").condition("username", users.flow).one().userId)
+            run(users.author, "share#Resource", {driveId: otherDriveId, path: "INSCG/shared.xlsx", sharedWithUserId: flowId, permissionEnumId: "RspEdit"})
+            const shared = commons("calcOpenFile", {fileSource: drive("INSCG/shared.xlsx", otherDriveId)})
+            const sharedSave = commons("calcSaveFile", {roomId: shared.roomId, fileSource: shared.file?.fileSource, mode: "replace", expectedDigest: shared.file?.digest})
+            // a workbook larger than a save takes is refused by its size (maxBytes, 32 MB in CalcGrid.js)
+            const large = asUser(users.flow, () => {
+                ec.service.sync().name("org.moqui.calc.CalcServices.export#CalcDocument").parameters({roomId, profileId: "files", maxBytes: 100}).disableAuthz().call()
+                const errors = String(ec.message.getErrorsString())
+                ec.message.clearErrors()
+                return errors
+            })
+            const versions = Array.from(run(users.flow, "get#Versions", {driveId, path: copy.path}).versionList || []).length
+            const seen = texts(again.roomId)
+            const denied = [drive("INSCG/budget.csv", otherDriveId), drive("INSCG/none.csv")].map((fileSource) => commons("calcOpenFile", {fileSource}))
+            // under Insights the sales figures stay the current data, and a file opens under the one access they author under
+            const insights = ask(users.flow, "calcAccess").json
+            const underSales = ask(users.flow, "calcOpenFile", {profileId: "sales", fileSource: copy.fileSource}, "post").json
+            const underFiles = ask(users.flow, "calcOpenFile", {profileId: insights.fileAccess, fileSource: copy.fileSource}, "post").json
+            const offer = (user) => asUser(user, () => ec.service.sync().name("org.moqui.calc.CalcServices.offer#FileOpener").parameters({kind: "calcgrid"}).disableAuthz().call()?.offer)
+            const client = {offer: offer(users.client), refused: transition(users.client, COMMONS, "CalcGrid/calcAccess", {}, null).errors}
+            // a terminal draws the file's sheet, with Save to Files (the one render of Commons' CalcGrid)
+            const terminal = asUser(users.flow, () => String(ec.screen.makeTest().rootScreen(COMMONS).renderMode("tui").render("CalcGrid", {fileSource: copy.fileSource}, null).output))
+            return {access, opened, copy, replaced, conflict, unchecked, anyway, seen, again, csv, document, shared, sharedSave, large, versions, denied, insights, underSales, underFiles, offered: offer(users.flow), client, terminal}
+        } finally {
+            run(users.flow, "trash#Resource", {driveId, pathList: ["INSCG"]})
+            run(users.author, "trash#Resource", {driveId: otherDriveId, pathList: ["INSCG"]})
+            ec.message.clearErrors()
+        }
+    },
+    then({access, opened, copy, replaced, conflict, unchecked, anyway, seen, again, csv, document, shared, sharedSave, large, versions, denied, insights, underSales, underFiles, offered, client, terminal}) {
+        access.profiles.map((profile) => profile.profileId + profile.canAuthor) == ["filestrue"]
+        access.documents === false
+        access.canSave === false
+        access.canShare === false
+        !opened.errors
+        opened.file.name == "budget.csv"
+        opened.file.canReplace === false
+        opened.file.folder.endsWith(" / INSCG")
+        // a name brings no path with it
+        !copy.errors
+        copy.path == "INSCG/_my_budget.xlsx"
+        copy.canReplace === true
+        !replaced.errors
+        !replaced.conflict
+        replaced.path == copy.path
+        replaced.digest != copy.digest
+        conflict.conflict === true
+        conflict.gone === false
+        !conflict.path
+        unchecked.errors.includes("Open the file again")
+        !anyway.conflict
+        anyway.path == copy.path
+        versions >= 4
+        seen == "item,cost,Tea,5,Salt"
+        again.file.canReplace === true
+        csv.errors.includes("save a copy")
+        document.errors.includes("Save to Files")
+        !document.definitionId
+        shared.file.canReplace === true
+        shared.file.folder == "My files"
+        !sharedSave.errors
+        sharedSave.path == "INSCG/shared.xlsx"
+        large.includes("download it as XLSX instead")
+        // another person's file and one that is not there: the same answer
+        denied[0].errors.includes("not there")
+        denied[0].errors == denied[1].errors
+        !denied[0].roomId
+        insights.current == "sales"
+        insights.canAuthor === false
+        insights.fileAccess == "files"
+        underSales.errors.includes("Not available")
+        !underFiles.errors
+        offered === true
+        client.offer === false
+        client.refused.includes("not authorized")
+        terminal.includes('"saveToFiles":true')
+        terminal.includes("Changes stay here until you choose Save to Files")
+        !terminal.includes("All documents")
     },
 })
 

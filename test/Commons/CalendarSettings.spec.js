@@ -4,13 +4,15 @@
 // subscription whose fetch failed; a calendar is created, renamed, colored, made the default and deleted; Family is shared with
 // Joe Developer, who then sees its events, and unshared; a feed is subscribed to, fetched now from an address that does not
 // answer (its status failed, with the reason) and stored from a feed's text (ok, its event on the grid); an .ics file is
-// imported into a calendar and a calendar exported. The calendar defaults are saved as preferences that the calendar reads (the
+// imported into a calendar, uploaded or a file he has in Files (fileSource), which joe.developer may not have, and a calendar exported. The calendar defaults are saved as preferences that the calendar reads (the
 // Calendar box itself is CommonsSettings' render of Preferences). Joe may not change or export john.doe's Family calendar.
 // Run: ./moq test mr-boss --spec CalendarSettings
 const webroot = "component://webroot/screen/webroot.xml"
 const commons = "component://mr-boss/screen/Commons.xml"
 let D
 const made = {}
+// an .ics file in john.doe's Files
+const lessons = {kind: "drive", path: "BOSS_TEST lessons.ics"}
 
 function render(path, parameters) {
     const str = ec.screen.makeTest().rootScreen(webroot).renderMode("qvt").withStaticData().render(path, Object.assign({ lastStandalone: "true" }, parameters || {}), null)
@@ -50,8 +52,14 @@ spec({
         login("john.doe")
         sys(() => call("ironstone.commons.CalendarDemoServices.load#CalendarDemo", {}))
         D = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+        sys(() => {
+            lessons.driveId = call("org.moqui.resource.FileServices.ensure#PersonalDrive", {}).driveId
+            made.lessons = one("moqui.resource.ResourceDrive", {driveId: lessons.driveId}).rootLocation.replace(/\/+$/, "") + "/" + lessons.path
+            ec.resource.getLocationReference(made.lessons).putText(ics("boss-test-family-1@example.org", "Piano recital, hall B", day(4)))
+        })
     },
     cleanup() { login("john.doe") },
+    cleanupSpec() { sys(() => ec.resource.getLocationReference(made.lessons).delete()) },
 })
 
 feature("Settings/Calendars lists john.doe's calendars, the shared ones and the subscription whose fetch failed, with the link of his own for him to copy and not for an agent", {
@@ -59,14 +67,15 @@ feature("Settings/Calendars lists john.doe's calendars, the shared ones and the 
         const share = "mantle.work.CalendarServices.share#Calendar", unshare = "mantle.work.CalendarServices.unshare#Calendar"
         const link = { calendarId: "BOSS_DEMO_CAL_FAMILY", publish: true }
         const { publishToken } = sys(() => call(share, Object.assign({ permissionEnumId: "CalpFreeBusy" }, link)))
-        const page = render("apps/Commons/Settings/Calendars")
+        // the limit is the import's own, not that of what Assist reads
+        const page = withConf("resource-facade/document-reader@max-bytes", "10", () => render("apps/Commons/Settings/Calendars", { fileSource: JSON.stringify(lessons) }))
         const agent = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").withStaticData().agent().render("apps/Commons/Settings/Calendars", { lastStandalone: "true" }, null)
         const settings = sys(() => call("ironstone.commons.CalendarServices.get#CalendarSettings", {}))
         ec.message.clearErrors()
         sys(() => call(unshare, link))
-        return { page, settings, publishToken, agent: String(agent.output || "") }
+        return { page, settings, publishToken, agent: String(agent.output || ""), lessonsBefore: all("mantle.work.effort.WorkEffort", { universalId: "boss-test-family-1@example.org" }).length }
     },
-    then({ page, settings, publishToken, agent }) {
+    then({ page, settings, publishToken, agent, lessonsBefore }) {
         page.status == 200
         !page.broken
         page.output.includes("Family")
@@ -77,6 +86,9 @@ feature("Settings/Calendars lists john.doe's calendars, the shared ones and the 
         page.output.includes("Phones and desktop apps (CalDAV)")
         page.output.includes("/dav/calendars/john.doe/")
         page.output.includes("/cal/" + publishToken)
+        // opened with a file, it names it in the form that imports it, and has imported nothing
+        page.output.includes("ImportIcsFile") && page.output.includes("BOSS_TEST lessons.ics · ")
+        lessonsBefore == 0
         // an agent reads that the link is there and what it shows
         agent.includes("only the busy times") && !agent.includes(publishToken)
         !JSON.stringify(settings).includes(publishToken)
@@ -163,19 +175,25 @@ feature("a feed: subscribed, fetched now from an address that does not answer (f
     },
 })
 
-feature("an .ics file imported into Family, a calendar exported as .ics", {
+feature("an .ics file imported into Family, again from Files by its owner alone, a calendar exported as .ics", {
     when() {
         const imported = post("importIcs", { calendarId: "BOSS_DEMO_CAL_FAMILY", calendarFile: uploadedFile("family.ics", ics("boss-test-family-1@example.org", "Piano recital", day(4)), "text/calendar") })
         const grid = calendarEvents(D, day(6), "BOSS_DEMO_CAL_FAMILY").map((event) => event.title)
-        const again = post("importIcs", { calendarId: "BOSS_DEMO_CAL_FAMILY", calendarFile: uploadedFile("family.ics", ics("boss-test-family-1@example.org", "Piano recital, hall B", day(4)), "text/calendar") })
+        const from = (source) => post("importIcs", { calendarId: "BOSS_DEMO_CAL_FAMILY", fileSource: JSON.stringify(source) })
+        const again = from(lessons)
+        const refused = [from({ ...lessons, path: "BOSS_TEST none.ics" }), as("joe.developer", () => from(lessons))].map((answer) => answer.errors)
+        // a location is never taken from the request
+        const located = post("importIcs", { calendarId: "BOSS_DEMO_CAL_FAMILY", fileLocation: made.lessons })
         const recitals = all("mantle.work.effort.WorkEffort", { universalId: "boss-test-family-1@example.org" })
         const exported = call_("Settings/Calendars/exportCalendar", { calendarId: "BOSS_DEMO_CAL_FAMILY" }, "post")
-        return { imported, grid, again, recitals, exported }
+        return { imported, grid, again, refused, located, recitals, exported }
     },
-    then({ imported, grid, again, recitals, exported }) {
+    then({ imported, grid, again, refused, located, recitals, exported }) {
         imported.errors == ""
         grid.includes("Piano recital")
         again.errors == ""
+        refused.every((text) => text === "This file is not there, or you may not open it.")
+        located.errors == "No calendar file to import"
         recitals.length == 1
         recitals[0].workEffortName == "Piano recital, hall B"
         exported.output.includes("BEGIN:VCALENDAR")

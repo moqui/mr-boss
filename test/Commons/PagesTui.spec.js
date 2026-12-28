@@ -61,7 +61,10 @@ feature("a page that someone writes is read as they write it, and written togeth
         write("joe.developer", wikiPageId, TEXT, TEXT.replace("None.", "See [[Policies/Travel|Travel]]."))
         // a tag, a file, and Joe's request for a review of it
         service(pages + "set#PageTags", { wikiPageId, tags: "Spec, Terminal" })
-        sys(() => service(pages + "get#PageRef", { wikiPageId }).pageReference.findChildFile("_attachments/menu.txt").putText("Soup"))
+        sys(() => {
+            for (const [name, text] of [["menu.txt", "Soup"], ["prices.csv", "dish,price\nSoup,4\n"]])
+                service(pages + "get#PageRef", { wikiPageId }).pageReference.findChildFile("_attachments/" + name).putText(text)
+        })
         const reviewId = as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE", note: "The tasks" }))
             .wikiPageReviewId
         // the path in the parameters, as the browser and the links have it (the one render of KnowledgeTui for a terminal)
@@ -113,6 +116,13 @@ feature("a page that someone writes is read as they write it, and written togeth
         nodes(live.output).find((node) => node.text === "History").url.includes("show=history")
         const download = nodes(live.output).find((node) => node.text === "Download").url
         download.startsWith("/apps/Commons/Knowledge/attachment?") && download.includes(`wikiPageId=${wikiPageId}&filename=menu.txt`)
+        // each opener of an app that takes a file of its kind, as a link with the file's keys (calcgrid asks offer#FileOpener)
+        const openers = nodes(live.output).filter((node) => String(node.url || "").includes("fileSource="))
+        openers.map((node) => node.text).sort() == ["Import contacts: prices.csv", "Open in CalcGrid: prices.csv"]
+        openers.some((node) => node.url.startsWith("/qapps/Commons/Contacts/Import/Source?fresh=Y&fileSource="))
+        openers.some((node) => node.url.startsWith("/qapps/Commons/CalcGrid?fileSource="))
+        const attached = { kind: "wiki", wikiPageId, attachment: "prices.csv" }
+        openers.map((node) => JSON.parse(decodeURIComponent(node.url.split("fileSource=")[1]))) == [attached, attached]
         file == TEXT
         saved.errors == ""
         both == TEXT.replace("First words.", "My words.").replace("None.", "See [[Policies/Travel|Travel]].")

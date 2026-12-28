@@ -18,13 +18,15 @@ along with this software (see the LICENSE.md file). If not, see
     Stop sharing, its link by which anyone reads it without signing in (CalendarLink: make, change, copy, a new address, end; the
     address for the calendar's owner alone, out of agents' renders), Export .ics and Delete (not the default); the subscriptions to calendar feeds (Subscriptions: address, refresh,
     last fetch and its status or error, Fetch now, Unsubscribe) with Subscribe; and Import .ics into a calendar the user may
-    change. Everything goes through mantle.work.CalendarServices, which checks the user's permission on each calendar
+    change, on the page for a file the user has here (fileSource: "Add to a calendar" of the menus of files). Everything goes through mantle.work.CalendarServices, which checks the user's permission on each calendar
     (ironstone.commons.CalendarServices.get#CalendarSettings reads the shares only of the calendars the user manages: IronStone R21).
     CalDavInfo: the CalDAV address of the user's calendars and of each one (org.moqui.resource.DavServices.get#SyncAddresses), for a
     phone or a desktop app logged in with an app password (Settings, Sync). Google and Microsoft 365 accounts come later. -->
 <!-- hemp: mr-boss:outline/CalendarSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Calendars" default-menu-index="5" menu-image="sym_o_calendar_month" menu-image-type="icon">
+
+    <parameter name="fileSource"><description>A file of the user's to import from, by its typed keys (DocumentSources.js fileFor)</description></parameter>
 
     <!-- hemp: mr-boss:outline/CalendarSettings#er86b -->
     <transition name="createCalendar" method="post">
@@ -111,14 +113,26 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/CalendarSettings#ejc3d -->
     <transition name="importIcs" method="post">
         <actions>
-            <service-call name="mantle.work.CalendarServices.import#Calendar" in-map="{calendarId:calendarId, calendarFile:calendarFile}" out-map="importOut"/>
+            <!-- where the file is: fileFor's answer alone, never the request's -->
+            <set field="fileLocation" from="null"/>
+            <set field="fromSource" from="!!fileSource &amp;&amp; !(Number(calendarFile?.size) &gt; 0)"/>
+            <if condition="fromSource"><script><![CDATA[
+                const {fileFor} = ec.resource.script('component://framework/service/org/moqui/resource/DocumentSources.js')
+                const {MAX_BYTES} = ec.resource.script('component://mr-mantle/service/mantle/party/ImportFiles.js')
+                const file = fileFor(fileSource, {maxBytes: MAX_BYTES})
+                if (file.reasonCode) ec.message.addError(file.message)
+                else fileLocation = file.location
+            ]]></script></if>
+            <if condition="!ec.message.hasError()"><service-call name="mantle.work.CalendarServices.import#Calendar"
+                    in-map="{calendarId:calendarId, calendarFile:(fromSource ? null : calendarFile), fileLocation:fileLocation}" out-map="importOut"/></if>
             <if condition="!ec.message.hasError()"><script><![CDATA[
                 const L = (text) => ec.l10n.localize(text)
                 ec.message.addMessage(L('Imported') + ': ' + (importOut.createdCount || 0) + ' ' + L('new') + ', ' + (importOut.updatedCount || 0) + ' ' + L('updated')
                     + (importOut.failedCount ? ' · ' + importOut.failedCount + ' ' + L('not read') : ''), importOut.failedCount ? 'warning' : 'success')
             ]]></script></if>
         </actions>
-        <default-response url="."/>
+        <!-- the file is done with: its form does not show again -->
+        <default-response url="."><parameter name="fileSource" from="''"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- a calendar as an .ics download -->
@@ -182,6 +196,15 @@ along with this software (see the LICENSE.md file). If not, see
             importOptions = calendarList.filter((calendar) => ['CalpEdit', 'CalpManage'].includes(calendar.permissionEnumId) && calendar.calendarKindEnumId !== 'CalkSubscription')
                     .map((calendar) => ({key: calendar.calendarId, text: calendar.calendarName}))
             importCalendarId = settings.defaultCalendarId || (importOptions[0] ? importOptions[0].key : null)
+            // the file another screen's menu opened this one with: named here, read when Import is pressed
+            importFile = null
+            if (fileSource) {
+                const {fileFor} = ec.resource.script('component://framework/service/org/moqui/resource/DocumentSources.js')
+                const {bytesText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
+                const {MAX_BYTES} = ec.resource.script('component://mr-mantle/service/mantle/party/ImportFiles.js')
+                const file = fileFor(fileSource, {infoOnly: true, maxBytes: MAX_BYTES})
+                importFile = file.reasonCode ? {message: file.message} : {fileSource, calendarId: importCalendarId, fileText: `${file.fileName} · ${bytesText(file.size)}`}
+            }
             colorOptions = [['#1e88e5', 'Blue'], ['#43a047', 'Green'], ['#e53935', 'Red'], ['#fb8c00', 'Orange'], ['#8e24aa', 'Purple'], ['#00897b', 'Teal'],
                 ['#6d4c41', 'Brown'], ['#3949ab', 'Indigo'], ['#d81b60', 'Pink'], ['#757575', 'Grey']].map(([key, text]) => ({key: key, text: L(text)}))
             permissionOptions = [{key: 'CalpFreeBusy', text: L('See only when I am busy')}, {key: 'CalpView', text: L('See all the details')},
@@ -234,6 +257,25 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
             </container-dialog>
         </container>
+
+        <!-- the file chosen in Files, a message or a page, with the form of the Import .ics dialog -->
+        <section name="ImportFile" condition="importFile"><widgets>
+            <container-box><box-header title="Import events from an .ics file"/><box-body>
+                <label type="p" text="${importFile.message}" condition="importFile.message"/>
+                <label type="p" text="You have no calendar whose events you may change." condition="!importFile.message &amp;&amp; !importOptions.length"/>
+                <section name="ImportFileForm" condition="!importFile.message &amp;&amp; importOptions.length"><widgets>
+                    <label type="p" text="Events of the file go in the calendar you choose; an event imported before (the same UID) is updated." style="m-muted"/>
+                    <!-- hemp: mr-boss:outline/CalendarSettings#ejc3d -->
+                    <form-single name="ImportIcsFile" transition="importIcs" map="importFile">
+                        <field name="fileSource"><default-field><hidden/></default-field></field>
+                        <field name="fileText"><default-field title="File"><display also-hidden="false"/></default-field></field>
+                        <field name="calendarId"><default-field title="Into">
+                            <drop-down><list-options list="importOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                        <field name="submitButton"><default-field title="Import"><submit/></default-field></field>
+                    </form-single>
+                </widgets></section>
+            </box-body></container-box>
+        </widgets></section>
 
         <!-- Calendars: mine and shared with me -->
         <container-box><box-header title="My calendars and calendars shared with me"/><box-body-nopad>

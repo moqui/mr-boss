@@ -4,7 +4,7 @@
 // and a tag narrow it; a new note, saved on idle with no note and as a named version, a save that met another; pin, tags, a
 // linked request; delete; Move to a space (database files keep the rows, a git space gets the history replayed); QuickCreate's
 // note kind lands here; and the recent pages (Commons Home lists them, CommonsSettings' render of Home). Joe Developer and Bob Developer may not read, change or find another
-// user's notes (the notes space's restrictView and restrictUpdate). Authorization stays on.
+// user's notes (the notes space's restrictView and restrictUpdate), nor have a file of one. Authorization stays on.
 // Run: ./moq test mr-boss --spec Notes
 const commons = "component://mr-boss/screen/Commons.xml"
 const RUN = Date.now().toString(36).slice(-3).toUpperCase()
@@ -266,8 +266,15 @@ feature("delete takes a note away; QuickCreate's note kind without a record land
     },
 })
 
-feature("Joe Developer and Bob Developer may not read, change or find another user's notes", {
+feature("Joe Developer and Bob Developer may not read, change or find another user's notes, nor have their files", {
     when() {
+        const wikiPageId = post("createNote", { title: `Spec files ${RUN}` }).json.wikiPageId
+        call_("Knowledge/uploadAttachment", { wikiPageId, attachmentFile: uploadedFile("shelf.txt", "The shelf") }, "post")
+        const file = (id, filename) => { const { status, errors, output } = get("attachment", { wikiPageId: id, filename }); return { status, errors, output } }
+        const files = { list: note(wikiPageId).attachments.map((item) => item.filename), own: file(wikiPageId, "shelf.txt").output,
+            // no file of it, no note, one of another user, and a page that is no note
+            refused: [file(wikiPageId, "none.txt"), file("NO_NOTE", "shelf.txt"), as("joe.developer", () => file(wikiPageId, "shelf.txt")),
+                file(pageId("BOSSKB", "Office"), "shelf.txt"), file(wikiPageId, "../Groceries.md")] }
         const groceries = pageId("NOTES_EX_JOHN_DOE", "Groceries")
         const joeNote = pageId("NOTES_ORG_ZIZI_JD", "Conference talk draft")
         const joe = as("joe.developer", () => ({ read: get("note", { wikiPageId: groceries }), save: post("saveNote", { wikiPageId: groceries, pageText: "Mine" }),
@@ -275,9 +282,14 @@ feature("Joe Developer and Bob Developer may not read, change or find another us
         const bob = as("bob.developer", () => ({ list: get("notes") }))
         // john.doe, an administrator, reads another's note in Knowledge (the wiki's rule) but it is not one of his notes
         const john = { inNotes: get("note", { wikiPageId: joeNote }) }
-        return { joe, bob, john, still: sys(() => ec.resource.getLocationText("dbresource://WikiSpace/NOTES_EX_JOHN_DOE/Groceries.md")) }
+        return { files, joe, bob, john, still: sys(() => ec.resource.getLocationText("dbresource://WikiSpace/NOTES_EX_JOHN_DOE/Groceries.md")) }
     },
-    then({ joe, bob, john, still }) {
+    then({ files, joe, bob, john, still }) {
+        files.list == ["shelf.txt"]
+        files.own == "The shelf"
+        [...new Set(files.refused.map((answer) => answer.errors))] == ["File not found"]
+        [...new Set(files.refused.map((answer) => `${answer.status} ${answer.output}`))].length == 1
+        !files.refused[0].output.includes("The shelf")
         joe.read.errors.includes("Page not found")
         joe.save.errors.includes("Page not found")
         !joe.search.json.pageList.some((hit) => hit.wikiSpaceId === "NOTES_EX_JOHN_DOE")

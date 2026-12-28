@@ -171,9 +171,11 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
     }
 })
 
-feature("a file's menu and its preview open the screens of the user's apps that take its kind, the preview closed first", {
+feature("a file's menu and its preview open the screens of the user's apps that take its kind, and a picture's its markup, the preview closed first", {
     when() {
         const page = filesPage({width: 1080, height: 900})
+        // no picture is there for the markup
+        page.allowProblems(/404[^\n]*\/Files\/(download|thumb)/)
         page.waitFor(() => vm.$refs.files.rail.loaded)
         const menu = page.evaluate(() => {
             const files = vm.$refs.files, went = []
@@ -193,10 +195,55 @@ feature("a file's menu and its preview open the screens of the user's apps that 
         page.getByRole("button", {name: "Open with rates.csv", exact: true}).click()
         page.locator('[data-file-opener="page"]').click()
         const dialog = page.waitFor(() => moqui.webrootVue.quickCreateShow && {open: vm.$refs.files.preview.open, url: moqui.webrootVue.quickCreateUrl})
+        const pictures = page.evaluate(async () => {
+            const files = vm.$refs.files
+            window.photo = {driveId: "DR", path: "Docs/shelf.v2.jpg", name: "shelf.v2.jpg", fileType: "image"}
+            const keys = () => ["a.png", "a.HEIC", "a.tif", "a.svg", "a.pdf"].map(name => files.rowActions({...photo, name}).map(action => action.key).filter(key => /markUp|savePng/.test(key)).join())
+            const reader = keys()
+            files.rail.drives = [{driveId: "DR", canWrite: true}]
+            files.$root.currentParameters = {view: "recent"}
+            await Vue.nextTick()
+            const writer = keys()
+            moqui.notifyMessages = () => {}
+            files.openPreview(photo)
+            return {reader, writer}
+        })
+        page.getByRole("button", {name: "Mark up", exact: true}).click()
+        const over = page.waitFor(() => document.querySelector(".m-image-markup") && {dialogs: document.querySelectorAll(".q-dialog").length, name: document.querySelector(".m-image-markup strong").innerText})
+        // it stays until the copy is kept
+        const saves = page.evaluate(async () => {
+            const files = vm.$refs.files, sent = [], real = window.XMLHttpRequest
+            window.XMLHttpRequest = class {
+                upload = {}
+                open() {}
+                setRequestHeader() {}
+                getResponseHeader() { return null }
+                send(form) {
+                    const file = form.get("contentFile")
+                    sent.push([form.get("driveId"), form.get("path"), form.get("conflictPolicy"), file.name, file.type])
+                    Object.assign(this, sent.length === 1 ? {status: 400, responseText: '{"errors": "The drive is full"}'} : {status: 200, responseText: '{"uploadedList": [{"outcome": "created"}]}'})
+                    setTimeout(() => this.onload(), 0)
+                }
+            }
+            const open = []
+            for (let i = 0; i < 2; i++) {
+                files.saveMarkup(new Blob(["png"]))
+                await new Promise(resolve => setTimeout(resolve, 20))
+                open.push(!!files.markup.row)
+            }
+            window.XMLHttpRequest = real
+            return {sent, open}
+        })
+        page.waitFor(() => !document.querySelector(".m-image-markup"))
         page.close()
-        return {menu, dialog}
+        return {menu, dialog, pictures, over, saves}
     },
-    then({menu, dialog}) {
+    then({menu, dialog, pictures, over, saves}) {
+        pictures.reader == ["", "", "", "", ""]
+        pictures.writer == ["markUp", "markUp,savePng", "markUp,savePng", "", ""]
+        over == {dialogs: 1, name: "shelf.v2.jpg"}
+        saves.sent == Array(2).fill(["DR", "Docs", "keepBoth", "shelf.v2 (marked).png", "image/png"])
+        saves.open == [true, false]
         const source = "?fileSource=" + encodeURIComponent('{"kind":"drive","driveId":"DR","path":"Docs/rates.csv"}')
         menu.file == ["Open in a sheet", "Make a page"]
         // the first app's sheet does not take it, the second's of the same name does
