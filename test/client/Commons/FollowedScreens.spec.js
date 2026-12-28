@@ -332,6 +332,23 @@ feature("a record's files are read again, and an upload being filled in stays", 
             const asked = await apply(["filesData"])
             return {asked, shown: document.body.innerText.includes("theirs.pdf"), text: document.querySelector(field).value}
         }, field)
+        // a click on a file shows a kind that has a view here, and downloads any other
+        const opened = page.evaluate(async () => {
+            const hrefs = []
+            const click = HTMLAnchorElement.prototype.click
+            HTMLAnchorElement.prototype.click = function() { hrefs.push(this.getAttribute("href").split("?")[0]) }
+            const shown = []
+            for (const kind of ["archive", "none", "spreadsheet"]) {
+                answers.preview = {kind, rows: [["a.txt", 3]]}
+                screenVm.openFile(Vue.reactive({fileName: "theirs", drivePath: "R1/theirs", contentKey: "{}"}))
+                await settle()
+                shown.push(screenVm.preview.open)
+            }
+            HTMLAnchorElement.prototype.click = click
+            screenVm.preview = screenVm.emptyPreview()
+            await settle()
+            return {shown, hrefs}
+        })
         // the server gives no answer now: the panel stays as it is, and only one that never loaded is not shown
         const down = page.evaluate(async field => {
             window.down = true
@@ -343,9 +360,10 @@ feature("a record's files are read again, and an upload being filled in stays", 
             return {...out, first: screenVm.state}
         }, field)
         page.close()
-        return {follow, taken, down}
+        return {follow, taken, opened, down}
     },
-    then({follow, taken, down}) {
+    then({follow, taken, opened, down}) {
+        opened == {shown: [false, false, true], hrefs: Array(2).fill("/apps/Sales/RecordFiles/download")}
         down == {state: "ready", shown: true, text: "The signed one", problems: 1, first: "hidden"}
         follow.path == "/apps/Sales/RecordFiles"
         follow.names == ["filesData"]
