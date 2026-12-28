@@ -10,7 +10,7 @@ function filesPage(viewport) {
         <link rel="stylesheet" href="/css/WebrootVue.qvt.css"></head><body>
         <header id="top" style="height:51px"></header>
         <main class="q-page m-layout-page q-pa-sm"><div id="app"></div></main></body></html>`)
-    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
+    for (const src of ["/libs/vue/vue.global.prod.js", "/libs/quasar/quasar.umd.prod.js", "/js/MoquiLib.js", "/js/WebrootExt.js", "/js/WebrootVue.qvt.js"]) page.addScript(src)
     page.evaluate(async () => {
         const text = await (await fetch("/files/component/mr-boss/screen/Commons/Files.qvue")).text()
         const part = tag => text.slice(text.indexOf("<" + tag + ">") + tag.length + 2, text.lastIndexOf("</" + tag + ">"))
@@ -31,7 +31,7 @@ function filesPage(viewport) {
         app.use(Quasar)
         // where what loads later, as the code editor, is registered
         moqui.qvt.app = app
-        Object.entries(moqui.qvt.components).forEach(([name, component]) => app.component(name, component))
+        Object.entries({...moqui.qvt.components, ...moqui.qvtComponents}).forEach(([name, component]) => app.component(name, component))
         app.component("files-screen", Object.assign(module.exports, {template: part("template")}))
         window.vm = app.mount("#app")
         return true
@@ -168,6 +168,45 @@ feature("a text edit that meets someone else's save keeps the editor and its tex
         done.saves[3].text == "mine and theirs"
         done.saves[3].replace == null
         !done.open
+    }
+})
+
+feature("a file's menu and its preview open the screens of the user's apps that take its kind, the preview closed first", {
+    when() {
+        const page = filesPage({width: 1080, height: 900})
+        page.waitFor(() => vm.$refs.files.rail.loaded)
+        const menu = page.evaluate(() => {
+            const files = vm.$refs.files, went = []
+            const opener = (name, label, extensions, dialog, app = "Hub") => ({name, label, icon: null, url: `/qapps/${app}/${name}`, extensions, dialog})
+            moqui.webrootVue = {basePath: "/apps", linkBasePath: "/qapps", setUrl: url => went.push(url), shellLoadPath: url => url.replace("/qapps/", "/apps/"),
+                shellData: {apps: [{name: "Hub", providers: {fileOpeners: [opener("sheet", "Open in a sheet", ["csv"]), opener("page", "Make a page", ["csv", "md"], true)]}},
+                    {name: "Insights", providers: {fileOpeners: [opener("sheet", "Open in Insights", ["csv", "xlsx"], false, "Insights")]}}]}}
+            window.row = {driveId: "DR", path: "Docs/rates.csv", name: "rates.csv", fileType: "text"}
+            const openers = row => files.rowActions(row).filter(action => action.key.startsWith("opener:")).map(action => action.label)
+            files.runRowAction("opener:sheet", row)
+            const book = {...row, path: "Docs/rates.xlsx", name: "rates.xlsx"}
+            files.runRowAction("opener:sheet", book)
+            const shown = {file: openers(row), book: openers(book), other: openers({...row, name: "rates.zip"}), folder: openers({...row, isDirectory: true}), pending: openers({...row, pending: true})}
+            files.openPreview(row)
+            return {...shown, went}
+        })
+        page.getByRole("button", {name: "Open with rates.csv", exact: true}).click()
+        page.locator('[data-file-opener="page"]').click()
+        const dialog = page.waitFor(() => moqui.webrootVue.quickCreateShow && {open: vm.$refs.files.preview.open, url: moqui.webrootVue.quickCreateUrl})
+        page.close()
+        return {menu, dialog}
+    },
+    then({menu, dialog}) {
+        const source = "?fileSource=" + encodeURIComponent('{"kind":"drive","driveId":"DR","path":"Docs/rates.csv"}')
+        menu.file == ["Open in a sheet", "Make a page"]
+        // the first app's sheet does not take it, the second's of the same name does
+        menu.book == ["Open in Insights"]
+        menu.other.length == 0
+        menu.folder.length == 0
+        menu.pending.length == 0
+        menu.went == ["/qapps/Hub/sheet" + source, "/qapps/Insights/sheet" + source.replace("rates.csv", "rates.xlsx")]
+        dialog.url == "/apps/Hub/page" + source
+        !dialog.open
     }
 })
 

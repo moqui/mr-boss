@@ -468,6 +468,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <q-item-section side>
                                         <div class="row no-wrap">
                                             <q-btn v-if="canAskAssist && !page.viewingOld" flat round dense size="sm" icon="sym_o_auto_awesome" :aria-label="t('Ask Assist')" @click="askPage(file)"><q-tooltip>{{t('Ask Assist')}}</q-tooltip></q-btn>
+                                            <m-file-openers :source="page.wikiPageId ? { kind: 'wiki', wikiPageId: page.wikiPageId, attachment: file.filename } : null" :name="file.filename" round size="sm"></m-file-openers>
                                             <q-btn flat round dense size="sm" icon="sym_o_download" @click="download(fileUrl(file, false))"><q-tooltip>{{t('Download')}}</q-tooltip></q-btn>
                                             <q-btn v-if="page.canUpdate" flat round dense size="sm" color="negative" icon="sym_o_delete" @click="confirmRemoveFile(file)"><q-tooltip>{{t('Remove')}}</q-tooltip></q-btn>
                                         </div>

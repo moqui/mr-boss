@@ -475,6 +475,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-space></q-space>
                 <q-btn flat dense no-caps icon="sym_o_download" :label="isPhone ? undefined : t('Download')" :aria-label="t('Download')" @click="downloadRow(preview.row)"></q-btn>
                 <q-btn v-if="canEditText(preview.row)" flat dense no-caps icon="sym_o_edit" :label="isPhone ? undefined : editLabel(preview.row)" :aria-label="editLabel(preview.row)" @click="openEditor(preview.row)"></q-btn>
+                <m-file-openers :source="openSource(preview.row)" :name="preview.row.name" :label="isPhone ? undefined : t('Open with')" @open="preview.open = false"></m-file-openers>
                 <q-btn flat dense no-caps icon="sym_o_info" :label="isPhone ? undefined : t('Details')" :aria-label="t('Details')" @click="detailFromPreview"></q-btn>
             </div>
             <div class="text-center">
@@ -1252,6 +1253,8 @@ module.exports = {
             else { this.sortBy = value; this.sortDesc = value !== 'name'; }
         },
         saveMode(value) { try { localStorage.setItem('ironstone.files.mode', value); } catch (err) { /* no storage */ } },
+        // the file as the screens that open it are given it (moqui.files); none for a folder, the trash or a share not answered
+        openSource(row) { return row.isDirectory || row.pending || this.view === 'trash' ? null : { kind: 'drive', driveId: this.rowDriveId(row), path: row.path }; },
         rowActions(row) {
             const actions = [];
             const add = (key, label, icon, danger) => actions.push({ key, label, icon, danger: !!danger });
@@ -1273,6 +1276,7 @@ module.exports = {
             if (this.view === 'drive' && this.canShareHere) add('share', t('Share'), 'sym_o_person_add');
             add('copyLink', t('Copy a link to it'), 'sym_o_link');
             if (this.canEditText(row)) add('edit', this.editLabel(row), 'sym_o_edit');
+            moqui.files.openers(this.openSource(row), row.name).forEach((opener) => add('opener:' + opener.name, opener.label, opener.icon || 'sym_o_file_open'));
             if (this.canTranscribe(row)) add('transcribe', t('Transcribe'), 'sym_o_speech_to_text');
             if (this.canWriteHere) add('rename', t('Rename'), 'sym_o_drive_file_rename_outline');
             if (this.canWriteHere) add('move', t('Move'), 'sym_o_drive_file_move');
@@ -1287,6 +1291,8 @@ module.exports = {
             return actions;
         },
         runRowAction(key, row) {
+            const opener = key.startsWith('opener:') && moqui.files.openers(this.openSource(row), row.name).find((item) => item.name === key.slice(7));
+            if (opener) return moqui.files.open(opener, this.openSource(row));
             const actions = {
                 assist: () => moqui.assist.addDocument({ kind: 'drive', driveId: row.driveId || this.driveId, path: row.path }, row.name),
                 open: () => this.openRow(row), openFolder: () => (row.isDirectory ? this.openDrive(row.driveId, row.path) : this.openPreview(row)),

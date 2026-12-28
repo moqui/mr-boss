@@ -34,8 +34,10 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e09x7" kind="label" label="Page">
             <shows>the text, its headings, which pages lead to it, its files and tags, and what was said about
                 it</shows>
-            <interaction>watched, to hear when it changes</interaction>
+            <interaction>watched, to hear when it changes; a file of it opened in another application or imported
+                there</interaction>
             <link type="designs" ref="framework:story/FilesAndPages#a9rc9" pin="e6f73173"/>
+            <link type="designs" ref="framework:story/FilesAndPages#akf7q" pin="c6b128e7"/>
             <link type="designs" ref="framework:story/FilesAndPages#aqdjx" pin="b34d7f20"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#page:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#followPage:post"/>

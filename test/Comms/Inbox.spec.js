@@ -557,8 +557,20 @@ feature("a message downloads as an .eml file, with its files", {
     },
 })
 
+// where a screen has a message's file for its user (DocumentSources.js fileFor)
+const messageFile = (attachmentId, options) => sys(() => ec.resource.script("component://framework/service/org/moqui/resource/DocumentSources.js")
+    .fileFor({ kind: "mail", store: "internal", attachmentId }, options))
+
 feature("another user reaches none of john.doe's mail: threads, files, state changes and MessageDetail are not found", {
     when() {
+        // a file of the private Leadership mailbox, whose bytes the message keeps: a screen has a copy of them, for a reader alone
+        const files = ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
+        const event = "mantle.party.communication.CommunicationEvent"
+        const planId = sys(() => files.create(event, "BOSS_DEMO_MAIL_POST3", { fileName: "Leadership plan.ics", contentText: "BEGIN:VCALENDAR" }))
+        const mine = messageFile(planId)
+        const copy = sys(() => ec.resource.getLocationReference(mine.location))
+        const plan = { mine, text: sys(() => copy.getText()), told: messageFile(planId, { infoOnly: true }), large: messageFile(planId, { maxBytes: 5 }) }
+        sys(() => copy.delete())
         login("joe.developer")
         try {
             const data = get("inboxData")
@@ -567,10 +579,14 @@ feature("another user reaches none of john.doe's mail: threads, files, state cha
             const state = post("state", { targetsJson: targets([{ store: "email", threadId: "BOSS_DEMO_MAIL_ACME1" }]), action: "trash" })
             const internalThread = get("thread", { store: "internal", threadId: "BOSS_DEMO_MAIL_IM4" })
             const notMine = get("thread", { store: "internal", threadId: "BOSS_DEMO_MAIL_POST3" })
+            plan.notMine = messageFile(planId)
             const detail = ec.screen.makeTest().rootScreen(comms).renderMode("qvt").withStaticData().render("Inbox/MessageDetail", { emailMessageId: "BOSS_DEMO_MAIL_ACME1", lastStandalone: "-2" }, null)
             ec.message.clearErrors()
-            return { data, thread, attachment, state, internalThread, notMine, detail: String(detail.output || "") }
-        } finally { login("john.doe") }
+            return { data, thread, attachment, state, internalThread, notMine, plan, detail: String(detail.output || "") }
+        } finally {
+            login("john.doe")
+            sys(() => ec.transaction.runUseOrBegin(null, "End file", () => files.end(event, "BOSS_DEMO_MAIL_POST3", planId)))
+        }
     },
     then(v) {
         !v.data.json.accountList.some((account) => account.emailAccountId == "BOSS_DEMO_MAIL_ACCT")
@@ -581,6 +597,11 @@ feature("another user reaches none of john.doe's mail: threads, files, state cha
         // Joe is a cc of Bob's message, so he reads it; a post of the private Leadership mailbox, where Joe only asked to join, he does not
         v.internalThread.status == 200
         v.notMine.errors.includes("not found")
+        /^runtime:\/\/tmp\/drive-source\/[A-Za-z0-9_-]{16,}\/Leadership_plan\.ics$/.test(v.plan.mine.location)
+        v.plan.mine.fileName == "Leadership plan.ics" && v.plan.mine.size == 15 && v.plan.text == "BEGIN:VCALENDAR"
+        v.plan.told.size == 15 && !("location" in v.plan.told)
+        v.plan.large.reasonCode == "limit" && !("location" in v.plan.large)
+        v.plan.notMine.reasonCode == "unavailable" && !("location" in v.plan.notMine)
         v.detail.includes("Message not found")
         !v.detail.includes("Quarterly order for the Biziwork parts")
         one("moqui.basic.email.EmailMessage", { emailMessageId: "BOSS_DEMO_MAIL_ACME1" }).emailFolderId == "BOSS_DEMO_MAIL_F_INBOX"
