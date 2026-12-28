@@ -369,7 +369,8 @@ module.exports = {
             moqui.request(this.url('preview'), { params }).then((result) => {
                 if (this.preview.file !== file) return;
                 const json = result.json || {};
-                if (!json.kind || json.kind === 'none' || ((json.kind === 'video' || json.kind === 'audio') && !json.hasImage)) {
+                // a kind that has no view here downloads, as a file with no preview does
+                if (!(['image', 'pdf', 'spreadsheet', 'text'].includes(json.kind) || (['video', 'audio'].includes(json.kind) && json.hasImage))) {
                     this.preview.open = false;
                     this.download(this.fileUrl(file, false));
                     return;

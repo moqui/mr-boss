@@ -13,7 +13,8 @@ folder, a text file or a markdown note. Each item's menu has **Open** (**Preview
 as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file (**Edit as text** for a CSV, TSV or SVG), **Rename**, **Move**,
 **Copy**, **Add to favorites**, **Tags** and **Move to the trash**. A file that one of your apps can open or import has that
 too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do. These are **Open in CalcGrid** ([Spreadsheets](#spreadsheets)), **Make a page** ([Documents as pages](#documents-as-pages)), **Add to a calendar** (ICS), **Import contacts**
-(VCF, CSV), **Import into mail** (EML, MBOX) and **Show on a map** (GPX, KML, GeoJSON and other map files). The details pane shows a preview with the
+(VCF, CSV), **Import into mail** (EML, MBOX), **Show on a map** (GPX, KML, GeoJSON and other map files) and **Add to a board** (pictures,
+PDF, Excalidraw drawings and Mermaid diagrams). The details pane shows a preview with the
 details, the **Sharing**, the **Versions** and the **Activity**.
 
 When someone else saved the file while you had it open in **Edit**, **Save** does not write over theirs: the editor says
