@@ -599,8 +599,10 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="versionNote"/>
             <parameter name="replace" type="Boolean" default="false"/>
             <parameter name="expectedDigest"><description>With replace: the digest get#ItemText gave with the text the edit was made of</description></parameter>
-            <parameter name="crlf" type="Boolean"><description>What get#ItemText answered for the file that was edited: its lines
-                end as they did, as an editor in a browser gives every line end as \n. None keeps the text as it came</description></parameter>
+            <parameter name="crlf" type="Boolean"><description>What get#ItemText answered for the file that was edited, as an
+                editor in a browser gives every line end as \n: a line that is in the file as it was read ends as it did there (a
+                CSV has \r\n after a row and may have \n in a cell), any other with \r\n or \n by this. None keeps the text as it
+                came</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="newPath"/>
@@ -632,7 +634,29 @@ along with this software (see the LICENSE.md file). If not, see
                 if (exists) { ec.message.addError(L('Something by that name is already there')); return }
             }
             let body = String(text ?? '')
-            if (crlf != null) body = body.replace(/\r?\n/g, crlf ? '\r\n' : '\n')
+            if (crlf != null) {
+                // the ends of each line of the file as it was read, in their order; of one changed since, its save is a conflict
+                const ends = new Map()
+                const access = replace && expectedDigest ? ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess')
+                        .parameters({driveId: driveId, path: target}).call() : null
+                if (access?.drive && access.canWrite) {
+                    const file = ec.resource.getLocationReference(`${access.drive.rootLocation.replace(/\/+$/, '')}/${target}`)
+                    let read = ''
+                    // within get#ItemText's limit; one that is no UTF-8 text (written over all the same) has no lines to go by
+                    if (file.exists && file.file && Number(file.size) <= 2 * 1024 * 1024 && ec.resource.digest(file.location) === expectedDigest) {
+                        try { read = String(file.getText() ?? '') } catch (err) { ec.logger.info(`Line ends of drive ${driveId} file ${target} not kept: ${err}`) }
+                    }
+                    const parts = read.split(/(\r?\n)/)
+                    for (let at = 0; at + 1 < parts.length; at += 2) {
+                        if (!ends.has(parts[at])) ends.set(parts[at], [])
+                        ends.get(parts[at]).push(parts[at + 1])
+                    }
+                }
+                const lines = body.split(/\r?\n/), last = lines.pop()
+                // from the back of each list, which pop takes at once
+                for (const list of ends.values()) list.reverse()
+                body = lines.map((line) => line + (ends.get(line)?.pop() ?? (crlf ? '\r\n' : '\n'))).join('') + last
+            }
             const out = ec.service.sync().name('org.moqui.resource.FileServices.save#Text').parameters({driveId: driveId, path: target, text: body,
                 versionNote: versionNote || null, expectedDigest: replace && expectedDigest || null}).call()
             if (ec.message.hasError()) return
@@ -662,7 +686,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="versionName"/>
             <parameter name="canWrite" type="Boolean"/>
             <parameter name="crlf" type="Boolean"><description>Whether its lines end with \r\n (most of them, where it has both), which
-                its save gives back: calendar, contact and EDI files need it</description></parameter>
+                its save takes back: calendar, contact and EDI files need it</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             text = null
