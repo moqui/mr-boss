@@ -359,6 +359,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const hours = (value) => value == null || value === '' ? '' : ec.l10n.format(value, '#,##0.##')
 
+            // a household's task is changed by its people, whoever it is given to
+            const homeTasks = ec.resource.script('component://mr-mantle/service/mantle/work/HouseholdTasks.js')
             for (const task of tasks) {
                 const id = task.workEffortId
                 const entry = mine[id] || {roles: [], snoozedThru: null, follower: false}
@@ -366,7 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const isOwner = !!partyId && task.ownerPartyId === partyId
                 const production = task.purposeEnumId === 'WepProductionRun' || productionRunIds.has(task.rootWorkEffortId)
                         || productionRunIds.has(task.parentWorkEffortId)
-                const canUpdate = !production && !managedIds.has(id) && (isOwner || roles.includes('Assignee'))
+                const canUpdate = !production && !managedIds.has(id) && (homeTasks.householdOf(task) ? homeTasks.allows(task) : isOwner || roles.includes('Assignee'))
                 const isDone = ['WeComplete', 'WeClosed'].includes(task.statusId)
                 const isOpen = !isDone && task.statusId !== 'WeCancelled'
                 const due = toMillis(task.estimatedCompletionDate) ?? toMillis(task.estimatedStartDate)
@@ -511,8 +513,11 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
+            <set field="statusWords" from="ec.resource.script('component://mr-mantle/service/mantle/work/StatusWords.js')"/>
             <if condition="app !== 'projects' &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').PROJECTS_ONLY.includes(toStatusId)">
-                <!-- the status by its words (Closed, Approved), never its id -->
+                <!-- the status by its words (Closed, Approved), never its id; a home has the same word for two of them (Mantle's StatusWords.js) -->
+                <if condition="statusWords.isHome(access.workEffort.organizationPartyId)">
+                    <return error="true" message="${ec.l10n.localize('This task cannot be set to that status; choose another')}"/></if>
                 <entity-find-one entity-name="moqui.basic.StatusItem" value-field="refusedStatus" cache="true"><field-map field-name="statusId" from="toStatusId"/></entity-find-one>
                 <set field="refusedStatusLabel" from="refusedStatus?.description ? ec.l10n.localize(refusedStatus.description) : ec.l10n.localize('that status')"/>
                 <return error="true" message="A task in Commons cannot be set to ${refusedStatusLabel}; that is done in Projects"/></if>
@@ -523,9 +528,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.TaskServices.set#TaskStatus" in-map="{workEffortId:workEffortId, statusId:toStatusId,
                     resolutionEnumId:(resolutionEnumId || null)}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <entity-find-one entity-name="moqui.basic.StatusItem" value-field="toStatus" cache="true"><field-map field-name="statusId" from="toStatusId"/></entity-find-one>
             <set field="workEffortName" from="access.workEffort.workEffortName || workEffortId"/>
-            <set field="statusLabel" from="toStatus?.description || toStatusId"/>
+            <set field="statusLabel" from="statusWords.wordOf(toStatusId, access.workEffort.organizationPartyId)"/>
             <set field="message" from="ec.resource.expand('${workEffortName}: ${statusLabel}', '', {workEffortName:workEffortName, statusLabel:statusLabel})"/>
         </actions>
     </service>
@@ -782,6 +786,16 @@ along with this software (see the LICENSE.md file). If not, see
                     <if condition="ec.message.hasError()"><return/></if>
                 </if>
             </if>
+            <!-- under a household's task it is the household's from the start, as who sees a task does not change -->
+            <if condition="access.householdPartyId">
+                <service-call name="mantle.work.TaskServices.create#SimpleTask" out-map="created"
+                        in-map="{workEffortName:workEffortName.trim(), parentWorkEffortId:workEffortId, assignToPartyId:ec.user.userAccount?.partyId,
+                            estimatedCompletionDate:(dueDate ? String(dueDate).trim() : null)}"/>
+                <if condition="ec.message.hasError()"><return/></if>
+                <set field="subTaskId" from="created.workEffortId"/>
+                <set field="message" from="ec.resource.expand('Sub-task added: ${name}', '', {name:workEffortName.trim()})"/>
+                <return/>
+            </if>
             <service-call name="ironstone.commons.QuickCreateServices.create#Task" out-map="created"
                     in-map="{workEffortName:workEffortName.trim(), estimatedCompletionDate:(dueDate ? String(dueDate).trim() : null)}"/>
             <if condition="ec.message.hasError()"><return/></if>
@@ -824,7 +838,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="delete" noun="OwnTask">
-        <description>Delete a task the user owns, or an item of a project they manage: its people, links and labels go with it
+        <description>Delete a task the user owns, an item of a project they manage, or a household's task they made or, as an organizer,
+            any of its tasks (get#TaskAccess canDelete): its people, links and labels go with it
             (mantle.work.WorkEffortServices.delete#WorkEffort). One with time logged, sub-items, comments, files, a request it
             serves or code is refused: cancel it instead. With moveTimeTo its time is no hindrance: every entry goes to that item
             and the task goes, or neither (projects/WorkItemDelete.js).</description>
@@ -837,7 +852,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="!access.isOwner &amp;&amp; !access.canManage"><return error="true" message="${ec.l10n.localize('Only the task\'s owner may delete it; cancel it instead')}"/></if>
+            <if condition="!access.canDelete"><return error="true" message="${ec.l10n.localize(access.householdPartyId
+                ? 'Only who made the task, or an organizer, deletes it' : 'Only the task\'s owner may delete it; cancel it instead')}"/></if>
             <script><![CDATA[
                 const refuse = (why) => ec.message.addError(ec.resource.expand('Task ${workEffortId} has ${why}, so it is not deleted: cancel it instead', '',
                         {workEffortId: workEffortId, why}))

@@ -222,10 +222,10 @@ function open(workEffortId, appRoot, {peek = false, visibleProjectInfo = null} =
         return answer
     }
     const rows = [context, ...(client ? [CLIENT] : []), ...(peek ? [PEEK] : [])]
-    const {canUpdate, isOwner, canManage} = access
+    const {canUpdate, canDelete} = access
     const may = flags("may", rows)
     for (const action of ["edit", "logTime", "timer", "addSubItem", "link", "repeat", "branch", "move"]) may[action] &&= !!canUpdate
-    may.delete &&= !!(isOwner || canManage)
+    may.delete &&= !!canDelete
     return {...answer, access, back: admitted.back || context.back || null, shows: flags("shows", rows), may}
 }
 // Whether an item is under another, at any depth.

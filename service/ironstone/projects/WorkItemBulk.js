@@ -144,7 +144,7 @@ function runOne(workEffortId, action, asked) {
                 .parameters({workEffortId, need: "check", app: "projects"})
                 .call() || {}
         if (!access.visible) return {reason: L("not available")}
-        if ((action !== "copy" && !access.canUpdate) || (action === "delete" && !access.canManage && !access.isOwner))
+        if ((action !== "copy" && !access.canUpdate) || (action === "delete" && !access.canDelete))
             return {reason: L("you may not change it")}
         const changed = ACTIONS[action](workEffortId, asked, access.workEffort)
         return {
