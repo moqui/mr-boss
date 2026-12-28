@@ -255,18 +255,31 @@ feature("a file is edited by its name: markdown, plain text or code, also as a n
         page.waitFor(() => document.querySelector(".cm-content")?.innerText.includes("select 1"))
         page.evaluate(() => { vm.$refs.files.openEditor({driveId: "DR", path: "days.ics", name: "days.ics"}); return true })
         page.waitFor(() => document.querySelector(".cm-content")?.innerText.includes("END:VCALENDAR"))
+        // an Escape that closes the editor's search is not the dialog's too, and one with nothing to close in the editor is
+        const search = () => page.evaluate(() => [!!document.querySelector(".cm-search"), vm.$refs.files.editor.open])
+        page.locator(".cm-content").click()
+        page.keyboard.press("Control+f")
+        const searching = search()
+        page.keyboard.press("Escape")
+        const closed = search()
         page.locator(".cm-content").fill("BEGIN:VCALENDAR\nVERSION:2.0\nEND:VCALENDAR")
         page.getByRole("button", {name: "Save", exact: true}).click()
         page.waitFor(() => calls.some(call => call.name === "saveText") && !vm.$refs.files.editor.open)
         const saved = page.evaluate(() => calls.find(call => call.name === "saveText").params)
+        page.evaluate(() => { vm.$refs.files.openEditor({driveId: "DR", path: "days.ics", name: "days.ics"}); return true })
+        page.waitFor(() => document.querySelector(".cm-content")?.innerText.includes("END:VCALENDAR"))
+        page.locator(".cm-content").click()
+        page.keyboard.press("Escape")
+        const left = page.waitFor(() => !vm.$refs.files.editor.open)
         page.close()
-        return {first, drawn, saved}
+        return {first, drawn, saved, searches: [searching, closed], left}
     },
-    then({first, drawn, saved}) {
+    then({first, drawn, saved, searches, left}) {
         first.labels == ["Edit as text", "Edit as text", "Edit", ""]
         first.thumb == false
         first.types == ["md", null, null, null, "code", "code"]
         !!drawn
+        searches == [[true, true], [false, true]] && !!left
         [saved.text, saved.crlf, saved.expectedDigest] == ["BEGIN:VCALENDAR\nVERSION:2.0\nEND:VCALENDAR", "true", "D1"]
     }
 })
