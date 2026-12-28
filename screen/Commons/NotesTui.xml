@@ -16,8 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     notes, pinned first, the note open (wikiPageId) with its text, and a form for a new note. The same services as Notes.qvue
     (KnowledgeServices get#NotesList, get#PageView with the same isMyNotes check as its note transition, create#Note), over the
     user's own notes space: another user's note is not found. A note being written in another window of the user's is shown as it is
-    written (get#PageLive), and is edited as Markdown in a dialog of this screen (edit), saved with save#PageText. Its
-    versions (show), what each changed, its tags and its pin are template/PageVersions.xml's. Formatted editing and moving a note are
+    written (get#PageLive) with its files, to download or to open with a screen that takes them, and is edited as Markdown in a
+    dialog of this screen (edit), saved with save#PageText. Its versions (show), what each changed, its tags and its pin are template/PageVersions.xml's. Formatted editing and moving a note are
     the browser's. -->
 <!-- hemp: mr-boss:outline/Notes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         noteList = ec.message.hasError() ? [] : Array.from(out.noteList || []).map((note) => ({noteId: note.wikiPageId,
             title: (note.pinned ? '* ' : '') + (note.title || L('Untitled')), whenText: note.whenText || '', snippet: note.snippet || '',
             tagsText: Array.from(note.tags || []).join(', ')}))
-        note = null; showHistory = false; canSetTags = false; pageTags = ''; pinText = ''
+        note = null; showHistory = false; canSetTags = false; pageTags = ''; pinText = ''; fileList = []; openerList = []
         if (wikiPageId && !ec.message.hasError()) {
             const view = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageView').parameter('wikiPageId', wikiPageId).call()
             if (!ec.message.hasError() && !view.page?.isMyNotes) ec.message.addError(L('Note not found'))
@@ -86,6 +86,11 @@ along with this software (see the LICENSE.md file). If not, see
                 canSetTags = note.canUpdate && !Array.from(view.failedParts || []).includes('tags')
                 pinText = L(note.pinned ? 'Unpin' : 'Pin')
                 pageTags = Array.from(note.tags || []).join(', ')
+                // a whiteboard's are its pictures
+                fileList = note.wikiType === 'md' ? Array.from(note.attachments || []) : []
+                const {openersFor} = ec.resource.script('component://framework/service/org/moqui/resource/FileOpeners.js')
+                openerList = fileList.flatMap(({filename}) => openersFor({kind: 'wiki', wikiPageId: note.wikiPageId, attachment: filename}, filename)
+                    .map((opener) => ({url: opener.url, text: opener.label + ': ' + filename})))
                 const live = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageLive').parameters({wikiPageId: wikiPageId}).call() || {}
                 if (live.text != null) { note.text = live.text; editedText = live.editedText }
             }
@@ -133,6 +138,22 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets><fail-widgets>
                     <label type="p" style="text-caption" condition="editedText" text="${editedText}"/>
                     <markdown-view text="${note.text || ''}" live="true"/>
+                    <section name="NotesTuiFilesBox" condition="fileList.length"><widgets>
+                    <container-box><box-header title="Files"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Notes#es7kf -->
+                        <form-list name="NotesTuiFiles" list="fileList" skip-form="true" paginate="false">
+                            <field name="filename"><default-field title="Name"><display/></default-field></field>
+                            <field name="sizeText"><default-field title="Size"><display/></default-field></field>
+                            <field name="dateText"><default-field title="Changed"><display/></default-field></field>
+                            <field name="download"><default-field title="">
+                                <link url="//Commons/Notes/attachment" link-type="anchor" text="Download"
+                                        parameter-map="{wikiPageId:note.wikiPageId, filename:filename}"/></default-field></field>
+                        </form-list>
+                        <section-iterate name="NotesTuiFileOpeners" list="openerList" entry="opener"><widgets>
+                            <link url="${opener.url}" url-type="plain" text="${opener.text}" link-type="anchor"/>
+                        </widgets></section-iterate>
+                    </box-body-nopad></container-box>
+                    </widgets></section>
                 </fail-widgets></section>
                 <link url="//Commons/Notes" link-type="anchor" text="All notes"/>
             </box-body></container-box>
