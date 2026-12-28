@@ -60,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="ChatScheduleFailed"/>
         <notification-topic topic="ChatTextMember"/>
         <notification-topic topic="EmailMailboxFull"/>
+        <file-opener name="mail" label="Import into mail" icon="sym_o_mail" screen="Comms/Settings/MailAccounts/Import" extensions="eml,mbox" dialog="true" sequence="30"/>
         <keymap><key keys="g i" label="Inbox" screen="Comms/Inbox"/></keymap>
         <!-- the Internal account and mailboxes in the BasicComms screens (plans/archive/Comms-Framework.md §3.3) -->
         <inbox-source name="boss.internal" service="ironstone.comms.InboxServices.get#InboxSource"/>
