@@ -308,8 +308,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="check" noun="RecordUrl" allow-remote="false">
         <description>The link a notification about the record opens: recordUrl when it is a /qapps screen path (the host page,
-            the current app's record screen, as the panel sends it), else the record's Commons or Comms screen. In a household's request
-            it is the link that opens the record for whoever has it (shared/AppPaths.js).</description>
+            the current app's record screen, as the panel sends it), else the record's Commons or Comms screen. For a household's
+            record, and in a household's request, it is Commons' link that opens the record for whoever has it (shared/AppPaths.js).</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>

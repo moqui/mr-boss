@@ -779,13 +779,15 @@ along with this software (see the LICENSE.md file). If not, see
             // the person or the group is told, with the item in Files
             const info = ec.service.sync().name('org.moqui.resource.FileServices.get#ResourceInfo').parameters({driveId: driveId, path: path}).call()
             const isDirectory = !path || !!(info.resource && info.resource.isDirectory)
-            const url = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('files', isDirectory ? {drive: driveId, path} : {view: 'shared', drive: driveId, file: path})
+            const place = isDirectory ? {path} : {view: 'shared', file: path}
+            const url = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').stored('files', {drive: driveId, ...place})
             const authorName = ec.user.userAccount?.userFullName || ec.user.username
             ec.message.pushErrors()
             try {
                 const nm = ec.makeNotificationMessage().topic('FileShare').message({fileName: itemName, location: url, authorUserId: ec.user.userId,
                     authorName: authorName, driveId: driveId, path: path, isDirectory: isDirectory, permissionEnumId: parameters.permissionEnumId,
-                    note: note || null}).link(url)
+                    note: note || null}).link(ec.resource.script('component://mr-mantle/service/mantle/record/RecordRoutes.js')
+                        .noticeLinks(url, 'moqui.resource.ResourceDrive', driveId, place))
                 if (userId) nm.userId(userId)
                 else nm.userGroupId(groupId)
                 if (nm.actorUserId) nm.actorUserId(ec.user.userId)

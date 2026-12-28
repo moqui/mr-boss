@@ -312,15 +312,8 @@ along with this software (see the LICENSE.md file). If not, see
                 // Maintenance's BookingRequests for ResourceBooking, impl-maintenance P16 review R8), else the record's as any card
                 const ownLink = row.canApprove && row.linkText && /^\/q?apps\//.test(String(row.linkText))
                         && !/^\/q?apps\/\w+\/openRecord\?/.test(String(row.linkText)) ? String(row.linkText) : null
-                const opened = (record) => {
-                    try {
-                        const link = appPaths.open(record)
-                        openUrl = link.url
-                        inHousehold = link.inHousehold
-                    } catch (err) {
-                        ec.logger.warn(`Notification ${row.notificationMessageId}: no link for ${record.recordEntityName || record.docType} ${record.id}: ${err && err.message ? err.message : err}`)
-                    }
-                }
+                // one that fails is logged there and has no link
+                const opened = (record) => { ({url: openUrl, inHousehold} = appPaths.open(record)) }
                 if (ownLink) openUrl = ownLink
                 else if (recordEntityName && recordId) opened({recordEntityName: recordEntityName, id: recordId})
                 // a notification of a task the user may not see (no longer on its project, or a confidential issue's the user is

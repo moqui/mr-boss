@@ -4,8 +4,10 @@
 // is then plain text. No service or shared screen writes such an address itself.
 //
 // path(name, parameters): the page to go to now. A parameter that is null is left out.
-// stored(name, parameters): the link of a mail, a push or a stored notice. A household's names the record, and is resolved as it is opened.
-// open(record): where a stored link leads the signed-in person, as Commons' openRecord does.
+// stored(name, parameters): the link of a mail, a push or a stored notice, always the business's: the page, or for a household's record
+// Commons' openRecord, which resolves it as it is opened. It says nothing of who sends it. Who has HOME alone gets HOME's own beside it, as the
+// notice is sent (noticeLinks of Mantle's RecordRoutes.js).
+// open(record): where a stored link leads the signed-in person, as the openRecord of Commons and of HOME do.
 // commonsOf(appRoot): the app that has Contacts, Notes and Commons' other pages, for a screen that several apps mount. CC0 plus patent grant.
 const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
 const access = ec.resource.script("component://mr-mantle/service/mantle/Access.js")
@@ -34,7 +36,7 @@ const PAGES = {
     preferences: ["Commons/Settings/Preferences"],
     notificationSettings: ["Commons/Settings/Notifications"],
     devices: ["Commons/Settings/Sync"],
-    chat: ["Comms/Chat"],
+    chat: ["Comms/Chat", "moqui.chat.ChatRoom", "chatRoomId"],
     inbox: ["Comms/Inbox"],
     message: ["Comms/Inbox/MessageDetail", MESSAGE, "communicationEventId"],
     compose: ["Comms/Inbox/Compose"],
@@ -53,6 +55,8 @@ const DOCUMENTS = {
     MantleWikiPage: PAGE,
     MantleCommunicationEvent: MESSAGE
 }
+// The records whose page get#RecordLink does not know
+const APART = ["files", "chat"]
 const entityOf = ({recordEntityName, docType}) => recordEntityName || DOCUMENTS[docType] || null
 let loaded = null
 const routes = () => (loaded ||= ec.resource.script("component://mr-mantle/service/mantle/record/RecordRoutes.js"))
@@ -77,13 +81,15 @@ function path(name, parameters = {}) {
 }
 function stored(name, parameters = {}) {
     const [, entity, field] = PAGES[name]
-    if (!households.mode()) return path(name, parameters)
     const {[field]: id, ...further} = parameters
-    return storedRecord(entity, id, further)
+    return storedRecord(entity, id, further) || path(name, parameters)
 }
-// A household's link to any record, or null in a business's request, whose services have the page they came from
+// The link to any record of a household, and to every record in a household's request, whose pages are no business's. Null for any other: its
+// services have the page they came from
 const storedRecord = (recordEntityName, id, further = {}) =>
-    households.mode() ? routes().openUrl(recordEntityName, id, further) : null
+    id && (households.mode() || routes().householdOf(recordEntityName, id))
+        ? "/apps/Commons/openRecord?" + query({recordEntityName, id, ...further})
+        : null
 
 // What get#RecordLink answers in a household's request
 const recordRoute = record => routes().recordRoute({recordEntityName: entityOf(record), recordId: record.id})
@@ -94,9 +100,43 @@ function appOpens(url) {
     const location = app && ec.screen.pathLocation("", "apps/" + app)
     return !app || (!!location && !!ec.artifactExecution.isPermittedOwn(location, "AT_XML_SCREEN", "view"))
 }
+// An address with what a stored link says of the page beside it
+function withFurther(url, parameters = {}) {
+    const [address, ...anchor] = url.split("#")
+    const there = (address.split("?")[1] || "").split("&").map(pair => decodeURIComponent(pair.split("=")[0]))
+    const further = query(Object.fromEntries(Object.entries(parameters || {}).filter(([name]) => !there.includes(name))))
+    return [address + (further && (address.includes("?") ? "&" : "?") + further), ...anchor].join("#")
+}
+// The business's page of a record, for who sees it, or null
+function businessPage(record) {
+    const {recordEntityName, docType, id, parameters} = record
+    const apart = APART.find(name => PAGES[name][1] === recordEntityName)
+    if (apart)
+        return routes().sees(recordEntityName, id, parameters || {}) ? path(apart, {[PAGES[apart][2]]: id, ...parameters}) : null
+    const link = ec.service
+        .sync()
+        .name("ironstone.commons.PaletteServices.get#RecordLink")
+        .parameters({recordEntityName: recordEntityName || null, docType: docType || null, id})
+        .call()
+    if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+    return link?.url ? withFurther(link.url, parameters) : null
+}
 // open({recordEntityName or docType, id, parameters}): {url, inHousehold}. A household's record opens in HOME, in its household, and a
-// business's in the business's apps, whichever of the two the request is of. Without a right to it, as for a record that is not there, url is null.
+// business's in the business's apps, whichever of the two the request is of. Without a right to it, as for a record that is not there, url is
+// null. What fails is logged and leaves no error: the caller has one answer for everything that does not open.
 function open(record) {
+    ec.message.pushErrors()
+    try {
+        return opened(record)
+    } catch (err) {
+        ec.logger.warn(`No link for ${record.recordEntityName || record.docType} ${record.id}: ${err?.message ?? err}`)
+        return {url: null, inHousehold: false}
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+function opened(record) {
     const recordEntityName = entityOf(record)
     if (recordEntityName && (households.mode() || households.ids().length)) {
         const found = routes().openRecord({recordEntityName, recordId: record.id, parameters: record.parameters})
@@ -104,13 +144,8 @@ function open(record) {
     }
     const fromHome = !!households.mode()
     const url = access.inBusiness(() => {
-        const {recordEntityName, docType, id} = record
-        const link = ec.service
-            .sync()
-            .name("ironstone.commons.PaletteServices.get#RecordLink")
-            .parameters({recordEntityName: recordEntityName || null, docType: docType || null, id})
-            .call()
-        return link?.url && (!fromHome || appOpens(link.url)) ? link.url : null
+        const page = businessPage(record)
+        return page && (!fromHome || appOpens(page)) ? page : null
     })
     return {url, inHousehold: false}
 }
