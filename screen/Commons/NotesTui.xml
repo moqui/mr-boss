@@ -93,7 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
     ]]></script></actions>
     <widgets>
         <section name="NotesTuiEdit" condition="edit"><widgets>
-            <section-include name="PageCompare" location="component://mr-boss/template/PageVersions.xml"/>
+            <section-include name="PageChange" location="component://mr-boss/template/PageVersions.xml"/>
+            <section-include name="PageChangeActions" location="component://mr-boss/template/PageVersions.xml"/>
             <section name="NotesTuiEditText" condition="editing"><widgets>
                 <!-- hemp: mr-boss:outline/Notes#ed2sr -->
                 <form-single name="NotesTuiEditNote" transition="saveNote" map="editing" background-reload-id="NotesTui">

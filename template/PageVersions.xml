@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     site in the browser too (Shared/PageDetail/PageReview): its history, what a version changed, Restore
     and Publish, and the page's tags and pin. The screen includes the transitions it needs by name, and the sections with these in its
     context: ownUrl (itself, where it is mounted), editAt (the page: wikiPageId, wikiSpaceId, pagePath, workEffortId), containerId (the
-    container it is in, which loads again after a save) and, for PageCompare, pageChange (KnowledgeServices.get#PageCompare). A dialog of the
+    container it is in, which loads again after a save) and, for PageChange and PageChangeActions, pageChange (KnowledgeServices.get#PageCompare). A dialog of the
     terminal does not scroll, so the history is on the screen, and a change is in the terminal's text component, which scrolls. On 24
     lines there is room for it and four lines of buttons: notes, which may be long, stay on the screen, so that nothing pushes the
     change out of the dialog. -->
@@ -74,13 +74,18 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
 
-        <section name="PageCompare" condition="pageChange"><widgets>
+        <!-- the change alone, for a page whose own decision stands beside it -->
+        <section name="PageChange" condition="pageChange"><widgets>
             <label type="p" text="${pageChange.changeText}"/>
             <label type="p" style="text-caption" condition="pageChange.review?.basedText" text="${pageChange.review?.basedText || ''}"/>
             <render-mode><text type="tui"><![CDATA[${JSON.stringify({t: "component", id: "PageCompareText", name: "code",
                 props: {text: pageChange.text, readOnly: true, rows: 10}})}]]></text>
                 <!-- the escaped table of the server's diff; v-pre, as the page's text is no template -->
                 <text type="qvt,html"><![CDATA[<div v-pre class="q-mb-md" style="max-height: 60vh; overflow: auto;">${pageChange.html}</div>]]></text></render-mode>
+        </widgets></section>
+
+        <!-- Restore and Publish, under PageChange -->
+        <section name="PageChangeActions" condition="pageChange"><widgets>
             <container style="row q-gutter-sm">
                 <section name="PageRestore" condition="pageChange.canRestore"><widgets>
                     <form-single name="PageRestoreForm" transition="restoreVersion" map="pageChange" background-reload-id="${containerId}">

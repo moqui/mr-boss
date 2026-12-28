@@ -33,13 +33,12 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError() || !change) return
             const basedText = published === pageReview.versionName ? ec.l10n.localize('This version is published already.')
                 : !published && change.fromShort ? ec.l10n.localize('No version is published: it is compared with the one before it.') : ''
-            // of the change only: the wiki's Restore and Publish are not this page's
-            pageChange = Object.assign({}, change, {canRestore: false, canPublish: false, review: {basedText}})
+            pageChange = Object.assign({}, change, {review: {basedText}})
         ]]></script></if>
     </actions>
     <widgets>
         <label type="p" text="No review of this page waits for you." condition="!canDecide"/>
-        <section-include name="PageCompare" location="component://mr-boss/template/PageVersions.xml"/>
+        <section-include name="PageChange" location="component://mr-boss/template/PageVersions.xml"/>
         <section name="PageReviewDecisions" condition="pageChange"><widgets>
             <container style="row items-center q-gutter-sm">
                 <!-- hemp: mr-boss:outline/SitePageRecord#erjny -->

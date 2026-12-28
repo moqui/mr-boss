@@ -173,6 +173,8 @@ const READ = [
     "List.xml: subProjectCount && !subProjectsOn ? ",
     "Overview.xml: timeBudget.hasBudget ? '<div",
     "Training.xml: isTrainer ? '<q-chip",
+    // the table of the server's diff, which escapes the page's text (KnowledgeServices.get#PageCompare)
+    "PageVersions.xml: pageChange.html",
 ]
 // The expressions of a text, each ${...} to its own closing brace.
 const expressionsOf = (text) => {
