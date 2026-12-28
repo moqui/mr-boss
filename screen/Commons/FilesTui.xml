@@ -39,7 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
         const rail = ec.service.sync().name('ironstone.commons.DriveServices.get#FilesData').call()
         driveId = drive || rail.personalDriveId || null
         folderPath = path || ''
-        driveList = Array.from(rail.driveList || []).map((item) => ({driveId: item.driveId, shownName: item.driveName || item.driveId,
+        // the records drive is left out where the app that mounts Files does (ScreenMount.js)
+        const {fileRecords} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide
+        driveList = Array.from(rail.driveList || []).filter((item) => !(fileRecords && item.isRecords)).map((item) => ({driveId: item.driveId, shownName: item.driveName || item.driveId,
             kindText: item.isRecords ? L('Records') : item.isMirror ? L('Mirror') : item.driveKindEnumId === 'RdkPersonal' ? L('Personal') : L('Shared'),
             openText: item.driveId === driveId ? L('Open') : ''}))
         fileList = []

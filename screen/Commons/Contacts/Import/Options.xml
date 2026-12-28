@@ -57,7 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const books = Array.from(booksOut.contactBookList || []).filter((book) => ['CbpEdit', 'CbpManage'].includes(book.permissionEnumId))
-            isContactAdmin = ec.user.hasPermission('CONTACT_ADMIN')
+            // the directory is offered to a contact admin, but where the app that mounts the screen has none (ScreenMount.js)
+            mayImportToDirectory = ec.user.hasPermission('CONTACT_ADMIN') && !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.contactDirectory
             bookOptions = books.map((book) => ({key: book.contactBookId, text: book.contactBookName + (book.isOwner ? ' · ' + L('yours') : ' · ' + L('shared'))}))
             const defaultBook = books.find((book) => book.isOwner && book.isDefault) || books.find((book) => book.isOwner)
             const saved = draft.options || {}
@@ -75,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- hemp: mr-boss:outline/ContactImport#eutxd -->
                 <form-single name="ImportOptions" transition="saveOptions" map="options">
                     <field name="importId"><default-field><hidden/></default-field></field>
-                    <field name="asPersonal"><conditional-field condition="isContactAdmin" title="Import as">
+                    <field name="asPersonal"><conditional-field condition="mayImportToDirectory" title="Import as">
                         <radio><option key="Y" text="My personal contacts (only I see them)"/><option key="N" text="Directory contacts (my organization sees them)"/></radio>
                     </conditional-field><default-field><hidden/></default-field></field>
                     <field name="contactBookId"><default-field title="Into the book">

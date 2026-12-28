@@ -46,8 +46,9 @@ along with this software (see the LICENSE.md file). If not, see
                 followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
                 plannedActivities: out.plannedActivities, fileList: out.fileList, fileCount: out.fileCount, hasContent: out.hasContent,
                 partyList: out.partyList, failedSources: out.failedSources,
-                // the record's chat room and the composer, null where the person has no such page
-                chatUrl: appPaths.path('chat', {recordEntity: recordEntity || '', recordId: recordId || ''}), composePage: appPaths.path('compose')})
+                // the record's chat room and the composer, null where the person has no such page, and the composer also where the app
+                // that mounts the panel has no mail from a record (ScreenMount.js)
+                chatUrl: appPaths.path('chat', {recordEntity: recordEntity || '', recordId: recordId || ''}), composePage: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.recordMail ? null : appPaths.path('compose')})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

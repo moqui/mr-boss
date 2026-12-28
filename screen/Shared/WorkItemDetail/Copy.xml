@@ -49,7 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.projects.WorkItemServices.get#WorkItemCopyOptions" out-map="copyOut" in-map="{workEffortId, app:itemContext.app}"/>
         <script>copyValues = {workEffortId, title: copyOut.title, rootWorkEffortId: copyOut.rootWorkEffortId, copyParts: copyOut.parts, listFind: listFind || '', listProjectId: listProjectId || '',
-            operationKey: StringUtilities.getRandomString(20)}</script>
+            operationKey: StringUtilities.getRandomString(20)}
+            projectsHidden = !!ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.taskProjects</script>
     </actions>
 
     <widgets>
@@ -61,7 +62,9 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="operationKey"><default-field><hidden/></default-field></field>
             <field name="title"><default-field title="Title"><text-line size="60"/></default-field></field>
             <field name="rootWorkEffortId"><conditional-field condition="copyOut.projectNeeded" title="Project"><drop-down><list-options list="copyOut.projectOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
-                <conditional-field condition="copyOut.projectOptions?.length" title="Project"><drop-down allow-empty="true"><list-options list="copyOut.projectOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                <conditional-field condition="copyOut.projectOptions?.length &amp;&amp; !projectsHidden" title="Project"><drop-down allow-empty="true"><list-options list="copyOut.projectOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                <!-- the copy stays in the item's project where the app that mounts the dialog shows none -->
+                <conditional-field condition="projectsHidden"><hidden/></conditional-field>
                 <default-field><ignored/></default-field></field>
             <field name="copyParts"><conditional-field condition="copyOut.partOptions?.length" title="With"><check><list-options list="copyOut.partOptions" key="${key}" text="${text}"/></check></conditional-field>
                 <default-field><ignored/></default-field></field>

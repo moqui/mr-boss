@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
             </q-list>
             <q-separator class="q-my-sm"></q-separator>
             <q-list dense>
-                <q-item clickable dense class="q-px-xs rounded-borders" @click="go(schedulesUrl)">
+                <q-item v-if="roomsShown" clickable dense class="q-px-xs rounded-borders" @click="go(schedulesUrl)">
                     <q-item-section avatar style="min-width:28px"><q-icon name="sym_o_meeting_room" size="sm"></q-icon></q-item-section>
                     <q-item-section>{{t('Rooms and equipment')}}</q-item-section>
                 </q-item>
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-menu auto-close>
                             <q-list dense style="min-width:220px">
                                 <q-item clickable @click="openFindTime"><q-item-section avatar><q-icon name="sym_o_event_available"></q-icon></q-item-section><q-item-section>{{t('Find a time')}}</q-item-section></q-item>
-                                <q-item clickable @click="go(schedulesUrl)"><q-item-section avatar><q-icon name="sym_o_meeting_room"></q-icon></q-item-section><q-item-section>{{t('Rooms and equipment')}}</q-item-section></q-item>
+                                <q-item v-if="roomsShown" clickable @click="go(schedulesUrl)"><q-item-section avatar><q-icon name="sym_o_meeting_room"></q-icon></q-item-section><q-item-section>{{t('Rooms and equipment')}}</q-item-section></q-item>
                                 <q-item clickable @click="printRange"><q-item-section avatar><q-icon name="sym_o_print"></q-icon></q-item-section><q-item-section>{{t('Print')}}</q-item-section></q-item>
                                 <q-separator></q-separator>
                                 <q-item v-if="settingsUrl" clickable @click="go(settingsUrl)"><q-item-section avatar><q-icon name="sym_o_calendar_month"></q-icon></q-item-section><q-item-section>{{t('Calendars, sharing and subscriptions')}}</q-item-section></q-item>
@@ -415,7 +415,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <div class="q-mt-sm"><m-drop-down v-model="formProps.fields.attendeePartyIds" name="attendeePartyIds" id="BossCalQuickPeople" multiple server-search :server-min-length="1"
                         :options-url="url('searchPeople')" options-method="get" :label="t('Invite people')"></m-drop-down></div>
                 <div class="row q-col-gutter-sm q-mt-none">
-                    <div class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.facilityId" name="facilityId" id="BossCalQuickRoom" :options="roomOptions" :label="t('Meeting room')" allow-empty></m-drop-down></div>
+                    <div v-if="roomsShown" class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.facilityId" name="facilityId" id="BossCalQuickRoom" :options="roomOptions" :label="t('Meeting room')" allow-empty></m-drop-down></div>
                     <div class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.reminderMinutes" name="reminderMinutes" id="BossCalQuickReminder" :options="reminderOptions" :label="t('Reminder')" allow-empty></m-drop-down></div>
                 </div>
                 <div class="q-mt-sm"><m-text-line v-model="formProps.fields.location" name="location" id="BossCalQuickLocation" :label="t('Location or link')"></m-text-line></div>
@@ -508,10 +508,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== Find a time ===== -->
     <m-dialog v-model="find.open" :title="t('Find a time')" width="560">
         <div>
-            <div class="text-body2 m-muted q-mb-sm">{{t('The free times of you, the people and the room you pick, in their working hours.')}}</div>
+            <div class="text-body2 m-muted q-mb-sm">{{roomsShown ? t('The free times of you, the people and the room you pick, in their working hours.')
+                : t('The free times of you and the people you pick, in their working hours.')}}</div>
             <m-drop-down v-model="find.partyIds" name="findPartyIds" id="BossCalFindPeople" multiple server-search :server-min-length="1" :options-url="url('searchPeople')" options-method="get" :label="t('People')"></m-drop-down>
             <div class="row q-col-gutter-sm q-mt-none">
-                <div class="col-12 col-sm-6"><m-drop-down v-model="find.facilityId" name="findFacilityId" id="BossCalFindRoom" :options="roomOptions" allow-empty :label="t('Meeting room')"></m-drop-down></div>
+                <div v-if="roomsShown" class="col-12 col-sm-6"><m-drop-down v-model="find.facilityId" name="findFacilityId" id="BossCalFindRoom" :options="roomOptions" allow-empty :label="t('Meeting room')"></m-drop-down></div>
                 <div class="col-6 col-sm-3"><m-drop-down v-model="find.duration" name="findDuration" id="BossCalFindDuration" :options="durationOptions" :label="t('How long')"></m-drop-down></div>
                 <div class="col-6 col-sm-3"><m-drop-down v-model="find.days" name="findDays" id="BossCalFindDays" :options="dayCountOptions" :label="t('Look ahead')"></m-drop-down></div>
             </div>
@@ -569,7 +570,7 @@ module.exports = {
     data() {
         return {
             ready: false, project: null, resource: null, loadingEvents: false, settingsUrl: null, preferencesUrl: null, setupFailed: [], failedSources: [], skipped: [],
-            calendars: [], projections: [], defaultCalendarId: null, roomOptions: [], me: {}, timeZone: '', todayText: '', nowMinutes: 0,
+            calendars: [], projections: [], defaultCalendarId: null, roomOptions: [], roomsShown: false, me: {}, timeZone: '', todayText: '', nowMinutes: 0,
             secondTimeZone: null, secondTimeZoneLabel: null,
             defaults: { view: 'week', weekStart: 0, workStart: '09:00', workEnd: '17:00', workDays: [1, 2, 3, 4, 5], defaultDuration: 60,
                 defaultReminder: '10', showDeclined: false, showWeekNumbers: false, showTasks: false, hiddenCalendarIds: [] },
@@ -984,6 +985,8 @@ module.exports = {
                 this.todayText = json.todayText || this.todayText;
                 this.me = json.me || {};
                 this.roomOptions = json.roomOptions || [];
+                // the rooms and equipment, but where the app that mounts the calendar leaves them out (ScreenMount.js)
+                this.roomsShown = !(json.hide && json.hide.calendarRooms);
                 this.projections = json.projectionList || [];
                 // null where the person has no such page; the other calendars of this component do not say, and go to Commons'
                 const pageUrl = (name, page) => (name in json ? json[name] : this.$root.linkBasePath + '/Commons/Settings/' + page);

@@ -213,7 +213,11 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="ContactRecordSection">
             <actions>
-                <set field="tab" from="['overview', 'activity', 'calendar', 'tasks', 'requests', 'files', 'consent'].includes(tab) ? tab : 'overview'"/>
+                <!-- what the app that mounts the record leaves out of it, and its words (ScreenMount.js) -->
+                <set field="mount" from="ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()"/>
+                <set field="tabKeys" from="['overview', 'activity', 'calendar', 'tasks', ...(mount.hide.contactRequests ? [] : ['requests']), 'files',
+                        ...(mount.hide.contactConsent ? [] : ['consent'])]"/>
+                <set field="tab" from="tabKeys.includes(tab) ? tab : 'overview'"/>
                 <set field="rec" from="{found: false}"/>
                 <if condition="recordPartyId">
                     <service-call name="ironstone.commons.ContactServices.get#ContactRecord" out-map="rec"
@@ -274,7 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
                     // the photo dialog's: the photo as it is, larger
                     photoAvatarHtml = '<m-avatar name="' + enc(record.name) + '"' + (avatarUrl ? ' image="' + enc(avatarUrl) + '"' : '') + ' size="72px"></m-avatar>'
                     const tabs = [['overview', 'Overview'], ['activity', 'Activity'], ['calendar', 'Calendar'], ['tasks', 'Tasks'], ['requests', 'Requests'],
-                        ['files', 'Files'], ['consent', 'Consent']]
+                        ['files', 'Files'], ['consent', 'Consent']].filter(([key]) => tabKeys.includes(key))
                     // the terminal's tabs, as links
                     tabLinks = tabs.map(([key, label]) => ({key, text: L(label), url: linkTo({partyId: recordPartyId, tab: key})}))
                     tabsHtml = '<q-tabs dense no-caps inline-label narrow-indicator outside-arrows mobile-arrows align="left" active-color="primary" indicator-color="primary"'
@@ -309,13 +313,13 @@ along with this software (see the LICENSE.md file). If not, see
                     bookList = rec.bookList || []
                     otherBookList = rec.otherBookList || []
                     noteList = rec.noteList || []
-                    employeeCard = rec.employeeCard || null
+                    employeeCard = (!mount.hide.contactEmployee && rec.employeeCard) || null
                     personalBanner = isPersonal ? ec.resource.expand(record.personalBookText ? 'Private · in ${books}' : 'Private · only you see this contact', '',
                             {books: record.personalBookText}) : null
-                    roleText = (rec.roleList || []).map((role) => role.description).join(', ')
+                    roleText = mount.hide.contactRoles ? '' : (rec.roleList || []).map((role) => role.description).join(', ')
                     captionText = [record.kindLabel, record.pseudoId, roleText].filter((part) => part).join(' · ')
                     eventList = (act.eventList || []).map((event) => Object.assign({}, event, {linkHtml: event.url ? mLink(event.url, event.title) : enc(event.title)}))
-                    taskList = (act.taskList || []).map((task) => Object.assign({}, task, {linkHtml: task.url ? mLink(task.url, task.workEffortName, task.closed ? 'm-muted' : '') : enc(task.workEffortName)}))
+                    taskList = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').named(act.taskList || [], 'statusId', 'statusText').map((task) => Object.assign({}, task, {linkHtml: task.url ? mLink(task.url, task.workEffortName, task.closed ? 'm-muted' : '') : enc(task.workEffortName)}))
                     requestList = (act.requestList || []).map((request) => Object.assign({}, request, {linkHtml: request.url ? mLink(request.url, request.requestName) : enc(request.requestName)}))
                     isConsentAdmin = !!access.isContactAdmin
                     mergedToPartyId = rec.mergedToPartyId
@@ -430,7 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="//${commonsRoot}/Contacts/ContactDetail" text="Print" icon="sym_o_print" target-window="_blank"
                                             parameter-map="{partyId:recordPartyId, renderMode:'html-print'}"/>
                                     <container-dialog id="ContactLinkDialog" button-text="Link to a directory party" icon="sym_o_link" width="560" title="Link to a directory party"
-                                            condition="access.isMine">
+                                            condition="access.isMine &amp;&amp; !mount.hide.contactDirectory">
                                         <label type="p" text="Make this personal contact a directory contact your organization sees, or merge it into a directory party that is the same person or organization." style="m-muted"/>
                                         <form-single name="ContactLinkForm" transition="contactLink" recent-auth="${linkAsks}">
                                             <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
@@ -450,7 +454,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="PersonalBanner" condition="isPersonal"><widgets>
                         <container-box type="info"><box-body>
                             <label type="span" text="${personalBanner}"/>
-                            <section name="LinkHint" condition="access.isMine"><widgets>
+                            <section name="LinkHint" condition="access.isMine &amp;&amp; !mount.hide.contactDirectory"><widgets>
                                 <label type="span" text=" · Link it to a directory party to share it with your organization." style="m-muted"/>
                             </widgets></section>
                         </box-body></container-box>

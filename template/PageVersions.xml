@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const versions = Array.from(found.versionList || [])
                 moreVersions = versions.length > 100
                 versionList = versions.slice(0, 100).map((version) => Object.assign({}, version, {stateText: [version.isCurrent ? ec.l10n.localize('current') : '',
-                    version.isPublished ? ec.l10n.localize('published') : ''].filter((part) => part).join(', ')}))
+                    version.isPublished && !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.pageReview ? ec.l10n.localize('published') : ''].filter((part) => part).join(', ')}))
             ]]></script></actions>
             <widgets>
                 <container-box><box-header title="History"/><box-body-nopad>

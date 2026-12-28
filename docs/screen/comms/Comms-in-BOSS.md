@@ -53,7 +53,7 @@ request** and **Create an event** for everyone; and for the people whose work it
 Service), **Create lead** and **Create RFQ** (Sales), on a chat message or a mail; **Report a problem** (Maintenance),
 on a chat message or a received mail's message page; and on a chat message only, **Add to my claim** (a receipt photo
 of your own, as a draft line of your expense claim) and **Create application** (recruiting). An action is shown only to
-people who may use it.
+people who may use it, and those for a business's work only in BOSS's Comms, not where another app shows the same chat.
 
 On a call or a voicemail, Sales users have **Log call on opportunity**; a voicemail also has Create a case, Report a
 problem and Create lead.

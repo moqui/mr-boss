@@ -50,6 +50,11 @@ along with this software (see the LICENSE.md file). If not, see
                 out.filesUrl = null
                 out.extraList = []
             }
+            // no way into the records drive where the app that mounts the panel leaves the drive out (ScreenMount.js)
+            if (!ec.message.hasError() && ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.fileRecords) {
+                out.filesUrl = null
+                out.extraList = Array.from(out.extraList || []).map((item) => Object.assign({}, item, {url: null}))
+            }
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {visible: true, record: {title: recordOut.title, typeLabel: recordOut.typeLabel},
                 hasContent: out.hasContent, canUpload: out.canUpload, fileList: out.fileList, fileCount: out.fileCount, typeOptions: out.typeOptions,
                 defaultTypeId: out.defaultTypeId, recordsDriveId: out.recordsDriveId, recordFolderPath: out.recordFolderPath, filesUrl: out.filesUrl,

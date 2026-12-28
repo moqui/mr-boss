@@ -40,6 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
                 defaults: out.defaults, timeZone: out.timeZone, todayText: out.todayText, nowText: out.nowText, me: out.me,
                 secondTimeZone: out.secondTimeZone, secondTimeZoneLabel: out.secondTimeZoneLabel,
                 roomOptions: out.roomOptions, projectionList: out.projectionList, failedSources: out.failedSources,
+                // what the app that mounts the calendar leaves out of it (ScreenMount.js)
+                hide: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide,
                 settingsUrl: appPaths.path('calendars'), preferencesUrl: appPaths.path('preferences')})
         ]]></script></actions>
         <default-response type="none"/>

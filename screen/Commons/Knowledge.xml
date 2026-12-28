@@ -76,7 +76,10 @@ along with this software (see the LICENSE.md file). If not, see
                 ? (spaceList.some((space) => space.wikiSpaceId === out.defaultWikiSpaceId) ? out.defaultWikiSpaceId : (spaceList[0]?.wikiSpaceId || null)) : out.defaultWikiSpaceId
             ec.web.sendJsonResponse({spaceList: spaceList, defaultWikiSpaceId: defaultSpaceId,
                 recentList: project || service ? [] : out.recentList, reviewCount: out.reviewCount, me: out.me, failedParts: out.failedParts, project: project,
-                service: service})
+                service: service,
+                // what the app that mounts the pages leaves out of them (ScreenMount.js), and its page of notes, null where the person has none
+                hide: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide,
+                notesUrl: ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('note')})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

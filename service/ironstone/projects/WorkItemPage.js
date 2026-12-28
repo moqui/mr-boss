@@ -208,6 +208,7 @@ function pathOf(item, projectName, vis) {
         at = at.parentWorkEffortId && one(WORK, {workEffortId: at.parentWorkEffortId})
     }
     const project = item.rootWorkEffortId && {
+        isProject: true,
         label: projectName,
         url: "/qapps/Projects/Projects/ProjectDetail?workEffortId=" + encodeURIComponent(item.rootWorkEffortId)
     }

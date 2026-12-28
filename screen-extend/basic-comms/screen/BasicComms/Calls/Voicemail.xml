@@ -35,12 +35,12 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Sales P5: Log call on opportunity, for a Sales user (BOSS_SAL_LOG_CALL) -->
         <subscreens-item name="SalesLogCall" location="component://mr-boss/screen/Sales/Pipeline/LogCall.xml" menu-include="false"/>
     </subscreens>
-    <ext-action name="boss.createCase" slot="voicemail-actions" sequence="20" label="Create a case" icon="sym_o_support_agent" transition="createCase" permission="SUPPORT_CASE_EDIT">
+    <ext-action name="boss.createCase" slot="voicemail-actions" app-root="Comms,BasicComms" sequence="20" label="Create a case" icon="sym_o_support_agent" transition="createCase" permission="SUPPORT_CASE_EDIT">
         <parameter name="voicemailId"/>
     </ext-action>
     <!-- Maintenance P19 (the user's call of Nov 12): Report a problem prefilled with the voicemail's transcript (Commons' ReportProblem
         mounted here, for a user who may report; the audio stays in Comms) -->
-    <ext-action name="maintenance.reportProblem" slot="voicemail-actions" sequence="30" label="Report a problem" icon="sym_o_report_problem" screen="ReportProblem">
+    <ext-action name="maintenance.reportProblem" slot="voicemail-actions" app-root="Comms,BasicComms" sequence="30" label="Report a problem" icon="sym_o_report_problem" screen="ReportProblem">
         <parameter name="voicemailId"/>
     </ext-action>
     <!-- Sales P5 (design-sales §1.4 Comms hooks, §3 Leads): Create lead from the voicemail (its transcript, never its audio, the
@@ -55,10 +55,10 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <ext-action name="sales.createLead" slot="voicemail-actions" sequence="40" label="Create lead" icon="sym_o_person_add" transition="createLead" permission="SALES_OPPORTUNITY_EDIT">
+    <ext-action name="sales.createLead" slot="voicemail-actions" app-root="Comms,BasicComms" sequence="40" label="Create lead" icon="sym_o_person_add" transition="createLead" permission="SALES_OPPORTUNITY_EDIT">
         <parameter name="voicemailId"/>
     </ext-action>
-    <ext-action name="sales.logCall" slot="voicemail-actions" sequence="50" label="Log call on opportunity" icon="sym_o_call_log" screen="SalesLogCall">
+    <ext-action name="sales.logCall" slot="voicemail-actions" app-root="Comms,BasicComms" sequence="50" label="Log call on opportunity" icon="sym_o_call_log" screen="SalesLogCall">
         <parameter name="voicemailId"/>
     </ext-action>
 </screen-extend>

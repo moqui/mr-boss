@@ -74,6 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <always-actions>
         <set field="appRoot" value="People"/>
+        <!-- an app's own screens leave nothing out: a request parameter of the name is no policy (ScreenMount.js) -->
+        <set field="mountPolicy" from="null"/>
 
         <service-call name="mantle.party.PartyServices.setup#UserOrganizationInfo" out-map="context"/>
         <!-- P30: a shared device's request (a clocking kiosk; its route group admits Time/ClockingKiosk and its transitions alone) runs

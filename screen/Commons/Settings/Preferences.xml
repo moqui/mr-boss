@@ -107,6 +107,11 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.work.CalendarServices.get#UserCalendars" out-map="userCalendarsOut"/>
         <service-call name="org.moqui.comms.MailSettingsServices.get#MailDefaults" out-map="mailDefaultsOut"/>
         <script><![CDATA[
+            // the organization's own zone, in the words of the app that mounts the screen (ScreenMount.js)
+            const screenMount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js')
+            organizationZoneText = screenMount.word('organizationZone', ec.l10n.localize("My organization's time zone"))
+            organizationZoneHelp = screenMount.word('organizationZoneHelp',
+                ec.l10n.localize("A second hour column in the day and week views; your organization's zone shows only when it is not yours"))
             const defaults = calendarDefaultsOut.defaults || {}
             calendarDefaults = {view: defaults.view, weekStart: String(defaults.weekStart ?? 0), workStart: defaults.workStart, workEnd: defaults.workEnd,
                 workDays: (defaults.workDays || []).map(String), defaultDuration: String(defaults.defaultDuration || 60), defaultReminder: defaults.defaultReminder || '',
@@ -161,8 +166,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="showWeekNumbers"><default-field title=""><check><option key="Y" text="Show week numbers"/></check></default-field></field>
                         <!-- the grid's second hour column (CalendarServices.get#CalendarSetup) -->
                         <field name="secondTimeZone"><default-field title="Also show the hours of"
-                                tooltip="A second hour column in the day and week views; your organization's zone shows only when it is not yours">
-                            <drop-down><option key="auto" text="My organization's time zone"/><option key="none" text="No other time zone"/>
+                                tooltip="${organizationZoneHelp}">
+                            <drop-down><option key="auto" text="${organizationZoneText}"/><option key="none" text="No other time zone"/>
                                 <list-options list="ec.l10n.getAvailableTimeZones()"/></drop-down></default-field></field>
                         <field name="saveButton"><default-field title="Save"><submit/></default-field></field>
                         <field-layout>

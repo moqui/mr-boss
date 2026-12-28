@@ -277,7 +277,8 @@ along with this software (see the LICENSE.md file). If not, see
             recurrence = detail.recurrence || {}
             canEdit = !!detail.canEdit
             // the rooms and equipment: an editor, or the organizer of an event an application keeps (impl-maintenance F356)
-            canBook = !!detail.canBook
+            // nothing is booked where the app that mounts the page has no rooms and equipment (ScreenMount.js)
+            canBook = !!detail.canBook && !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.calendarRooms
             managedBy = detail.managedBy || ''
             canRsvp = !!detail.canRsvp
             canSetReminders = !!detail.canSetReminders

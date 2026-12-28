@@ -27,6 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <always-actions>
         <set field="appRoot" value="Manufacturing"/>
+        <!-- an app's own screens leave nothing out: a request parameter of the name is no policy (ScreenMount.js) -->
+        <set field="mountPolicy" from="null"/>
 
         <service-call name="mantle.party.PartyServices.setup#UserOrganizationInfo" out-map="context"/>
         <set field="panelName" from="(() => { const names = Array.from(sri.getScreenUrlInfo().fullPathNameList || []).map(String);

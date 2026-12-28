@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         create-from provider boss.records (Comms.xml; ChatServices.create#FromChat kind lead, ironstone.sales.ContextServices
         create#LeadFromMessage): the sender's inquiry as a lead of the user's, the message filed on it as its source; refused for a
         user without Sales (its services are BOSS_SALES' alone). P8 adds Create RFQ beside it. -->
-    <ext-action name="sales.createLead" slot="message-actions" sequence="40" label="Create lead" icon="sym_o_person_add"
+    <ext-action name="sales.createLead" slot="message-actions" app-root="Comms,BasicComms" sequence="40" label="Create lead" icon="sym_o_person_add"
             transition="createRecord" hook="create-from" permission="SALES_OPPORTUNITY_EDIT">
         <parameter name="emailMessageId"/><parameter name="communicationEventId"/><parameter name="kind" value="lead"/>
     </ext-action>
@@ -127,13 +127,13 @@ along with this software (see the LICENSE.md file). If not, see
         createRecord transition and create-from provider (ChatServices.create#FromChat kind quoteRequest,
         ironstone.sales.ContextServices create#QuoteRequestFromMessage): the message as a request for quote of the user's, its files
         on it; a message the user may not read is refused before anything is written, and a user without Sales is refused. -->
-    <ext-action name="sales.createRfq" slot="message-actions" sequence="41" label="Create RFQ" icon="sym_o_contract_edit"
+    <ext-action name="sales.createRfq" slot="message-actions" app-root="Comms,BasicComms" sequence="41" label="Create RFQ" icon="sym_o_contract_edit"
             transition="createRecord" hook="create-from" permission="SALES_QUOTE_EDIT">
         <parameter name="emailMessageId"/><parameter name="communicationEventId"/><parameter name="kind" value="quoteRequest"/>
     </ext-action>
     <!-- Customer Service P6: a case for the customer who sent a received mail, as on the message's own page (MessageDetail.xml) and
         on a chat message, through the same provider (ChatServices.create#FromChat kind case); not on an internal message -->
-    <ext-action name="boss.createCase" slot="message-actions" sequence="30" label="Create a case" icon="sym_o_support_agent"
+    <ext-action name="boss.createCase" slot="message-actions" app-root="Comms,BasicComms" sequence="30" label="Create a case" icon="sym_o_support_agent"
             transition="createRecord" hook="create-from" permission="SUPPORT_CASE_EDIT" condition="emailMessageId">
         <parameter name="emailMessageId"/><parameter name="kind" value="case"/>
     </ext-action>

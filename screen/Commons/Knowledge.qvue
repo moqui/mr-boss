@@ -60,11 +60,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <div v-if="project && project.storageText" class="text-caption m-muted ellipsis">{{project.storageText}}</div>
                 </div>
                 <template v-else>
-                <div class="col">
+                <div v-if="hide.pageSpaces" class="col text-subtitle2 ellipsis" style="min-width:0">{{space ? space.description : ''}}</div>
+                <div v-else class="col">
                     <m-drop-down id="boss-knowledge-space" name="knowledgeSpace" :model-value="spaceId" :options="spaceOptions" :label="t('Space')"
                             @update:model-value="openSpace"></m-drop-down>
                 </div>
-                <q-btn flat dense round icon="sym_o_settings" class="q-ml-xs" :aria-label="t('Spaces and their settings')" @click="go(spacesUrl)"><q-tooltip>{{t('Spaces and their settings')}}</q-tooltip></q-btn>
+                <q-btn v-if="ready && !hide.pageSpaces" flat dense round icon="sym_o_settings" class="q-ml-xs" :aria-label="t('Spaces and their settings')" @click="go(spacesUrl)"><q-tooltip>{{t('Spaces and their settings')}}</q-tooltip></q-btn>
                 </template>
                 <q-btn v-if="!wide" flat dense round icon="close" @click="sideOpen = false"></q-btn>
             </div>
@@ -155,16 +156,16 @@ along with this software (see the LICENSE.md file). If not, see
                 </div>
             </div>
             <q-list v-else dense>
-                <q-item clickable dense class="rounded-borders q-px-xs" @click="go(reviewUrl)">
+                <q-item v-if="ready && !hide.pageReview" clickable dense class="rounded-borders q-px-xs" @click="go(reviewUrl)">
                     <q-item-section avatar style="min-width:28px"><q-icon name="sym_o_rate_review" size="xs"></q-icon></q-item-section>
                     <q-item-section>{{t('Reviews')}}</q-item-section>
                     <q-item-section v-if="reviewCount" side><q-badge color="primary" :label="reviewCount"></q-badge></q-item-section>
                 </q-item>
-                <q-item clickable dense class="rounded-borders q-px-xs" @click="go(spacesUrl)">
+                <q-item v-if="ready && !hide.pageSpaces" clickable dense class="rounded-borders q-px-xs" @click="go(spacesUrl)">
                     <q-item-section avatar style="min-width:28px"><q-icon name="sym_o_folder_shared" size="xs"></q-icon></q-item-section>
                     <q-item-section>{{t('Spaces')}}</q-item-section>
                 </q-item>
-                <q-item clickable dense class="rounded-borders q-px-xs" @click="go(notesUrl)">
+                <q-item v-if="notesUrl" clickable dense class="rounded-borders q-px-xs" @click="go(notesUrl)">
                     <q-item-section avatar style="min-width:28px"><q-icon name="sym_o_sticky_note_2" size="xs"></q-icon></q-item-section>
                     <q-item-section>{{t('My notes')}}</q-item-section>
                 </q-item>
@@ -238,7 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <div class="row items-center q-gutter-x-xs q-mt-xs">
                                 <q-chip v-if="page.restricted" dense square icon="sym_o_lock" class="m-tonal text-warning">{{page.restrictView ? t('Restricted page') : t('Members only')}}
                                     <q-tooltip>{{page.restrictView ? t('Only the people named on this page may read it') : t('Only the members of this space may read it')}}</q-tooltip></q-chip>
-                                <template v-if="!page.isNotes && page.exists">
+                                <template v-if="!page.isNotes && page.exists && !hide.pageReview">
                                     <q-chip v-if="page.isPublished" dense square icon="sym_o_public" class="m-tonal text-positive">{{t('Published')}} {{page.publishedShort}}</q-chip>
                                     <q-chip v-else-if="page.publishedVersionName" dense square icon="sym_o_edit_note" class="m-tonal text-info">{{t('Draft')}} · {{t('published')}} {{page.publishedShort}}</q-chip>
                                     <q-chip v-else dense square icon="sym_o_edit_note" class="m-tonal">{{t('Draft')}}</q-chip>
@@ -553,7 +554,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <span class="text-weight-medium">{{version.shortName}}</span>
                             <span class="m-muted"> · {{version.dateText}} · {{version.userName || t('unknown')}}</span>
                             <q-chip v-if="version.isCurrent" dense square class="m-tonal text-primary q-my-none">{{t('current')}}</q-chip>
-                            <q-chip v-if="version.isPublished" dense square class="m-tonal text-positive q-my-none">{{t('published')}}</q-chip>
+                            <q-chip v-if="version.isPublished && !hide.pageReview" dense square class="m-tonal text-positive q-my-none">{{t('published')}}</q-chip>
                         </q-item-label>
                         <q-item-label v-if="version.note || version.movedFrom" caption>
                             {{version.note}}<span v-if="version.movedFrom">{{version.note ? ' · ' : ''}}{{t('moved from')}} {{version.movedFrom}}</span>
@@ -698,7 +699,7 @@ module.exports = {
     name: 'BossKnowledge',
     data() {
         return {
-            ready: false, spaces: [], spaceId: null, recent: [], reviewCount: 0, me: {}, sideOpen: false,
+            ready: false, spaces: [], spaceId: null, recent: [], reviewCount: 0, me: {}, hide: {}, notesUrl: null, sideOpen: false,
             page: null, loadingPage: false, notAvailable: false, loadedKey: '', pageSeq: 0, pageShown: 0, outline: [],
             treeCache: {}, treeNodes: [], expandedKeys: [], treeReady: false, treeSpaceId: null,
             drag: null, dropHint: { key: null, position: null },
@@ -758,7 +759,6 @@ module.exports = {
         linkPath() { return this.$root.linkBasePath + '/' + (this.kIndex >= 0 ? this.pathList.slice(0, this.kIndex + 1) : ['Commons', 'Knowledge']).join('/'); },
         spacesUrl() { return this.linkPath + '/Spaces'; },
         reviewUrl() { return this.linkPath + '/Review'; },
-        notesUrl() { return this.$root.linkBasePath + '/Commons/Notes'; },
         params() { return this.$root.currentParameters || {}; },
         space() { return this.spaces.find((space) => space.wikiSpaceId === this.spaceId) || null; },
         spaceOptions() { return this.spaces.map((space) => ({ value: space.wikiSpaceId, label: space.description })); },
@@ -785,9 +785,9 @@ module.exports = {
         isBoard() { return !!this.page && this.page.wikiType === 'excalidraw'; },
         // a whiteboard is approved beside the picture of the version asked about, the last of the compare, which says what it leaves out
         changeShown() { return !this.diff.boards.length || !!this.diff.boards[this.diff.boards.length - 1].previewUrl; },
-        canPublish() { return !this.inCommerce && !!(this.page && this.page.exists && this.page.canUpdate && !this.page.isNotes && this.page.wikiPageId && !this.page.isPublished && this.page.currentVersionName && !this.page.viewingOld); },
-        canRequestReview() { return !this.inCommerce && !!(this.page && this.page.exists && this.page.canUpdate && !this.page.isNotes && this.page.wikiPageId && !this.page.viewingOld); },
-        openReviews() { return this.page ? (this.page.reviews || []).filter((review) => review.statusId === 'WprRequested') : []; },
+        canPublish() { return !this.inCommerce && !this.hide.pageReview && !!(this.page && this.page.exists && this.page.canUpdate && !this.page.isNotes && this.page.wikiPageId && !this.page.isPublished && this.page.currentVersionName && !this.page.viewingOld); },
+        canRequestReview() { return !this.inCommerce && !this.hide.pageReview && !!(this.page && this.page.exists && this.page.canUpdate && !this.page.isNotes && this.page.wikiPageId && !this.page.viewingOld); },
+        openReviews() { return this.page && !this.hide.pageReview ? (this.page.reviews || []).filter((review) => review.statusId === 'WprRequested') : []; },
         reviewChipText() { return this.openReviews.map((review) => this.reviewText(review)).join(' · '); },
         missingLinks() {
             if (!this.page) return [];
@@ -932,6 +932,9 @@ module.exports = {
                 this.spaces = json.spaceList || [];
                 this.recent = json.recentList || [];
                 this.reviewCount = json.reviewCount || 0;
+                // what the app that mounts the pages leaves out of them (ScreenMount.js)
+                this.hide = json.hide || {};
+                this.notesUrl = 'notesUrl' in json ? json.notesUrl : this.$root.linkBasePath + '/Commons/Notes';
                 this.me = json.me || {};
                 this.project = json.project || null;
                 this.service = json.service || null;
@@ -1493,7 +1496,7 @@ module.exports = {
             const loaded = this.request('history', page.wikiPageId ? { wikiPageId: page.wikiPageId } : { wikiSpaceId: page.wikiSpaceId, pagePath: page.pagePath }).then((json) => {
                 this.history.versions = json.versionList || [];
                 this.history.canRestore = !!json.canRestore;
-                this.history.canPublish = !!json.canPublish;
+                this.history.canPublish = !!json.canPublish && !this.hide.pageReview;
                 this.history.storage = json.storage;
                 this.history.loading = false;
             }, () => { this.history.loading = false; });
