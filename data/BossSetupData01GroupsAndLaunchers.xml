@@ -130,6 +130,14 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/><filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
 
+    <!-- The spreadsheets of every internal user's own files: CalcGrid's profile files (mr-moqui tools/data/MonitoringSecurityData.xml),
+        which offers no data of the database. All actions, so view to read under it and update to author under it, and under no
+        other profile: a reader of the sales figures stays their reader (docs/tools/Database.md in mr-moqui, CalcGrid and access
+        profiles). Commons shows CalcGrid fixed to it (screen/Commons.xml). A project client is denied it
+        (BossSetupData02Projects.xml), as Commons is. -->
+    <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_USERS_CALC_FILES" userGroupId="BOSS_USERS" artifactGroupId="CALC_PROFILE_FILES"
+            authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+
     <!-- App administrators have root access; business capabilities are still checked by domain services. Sales' root user group,
         its ironstone.sales service pattern and its areas are in data/BossSetupSalesData.xml (impl-sales P1). -->
     <artifactGroups artifactGroupId="BOSS_SALES" authorizationArea="SALES" description="IronStone Sales App (via root screen)">
