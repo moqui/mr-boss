@@ -48,6 +48,8 @@ function nodes(output) {
     return all
 }
 
+const made = {}
+
 spec({ setupSpec() { login("john.doe") }, cleanup() { login("john.doe") } })
 
 const TEXT = `# Terminal page ${RUN}\n\nFirst words.\n\n## Tasks\n\n- one\n- two\n\n## Notes\n\nNone.\n`
@@ -118,11 +120,12 @@ feature("a page that someone writes is read as they write it, and written togeth
         download.startsWith("/apps/Commons/Knowledge/attachment?") && download.includes(`wikiPageId=${wikiPageId}&filename=menu.txt`)
         // each opener of an app that takes a file of its kind, as a link with the file's keys (calcgrid asks offer#FileOpener)
         const openers = nodes(live.output).filter((node) => String(node.url || "").includes("fileSource="))
-        openers.map((node) => node.text).sort() == ["Import contacts: prices.csv", "Open in CalcGrid: prices.csv"]
+        openers.map((node) => node.text).sort() == ["Import contacts: prices.csv", "Make a page: menu.txt", "Open in CalcGrid: prices.csv"]
         openers.some((node) => node.url.startsWith("/qapps/Commons/Contacts/Import/Source?fresh=Y&fileSource="))
         openers.some((node) => node.url.startsWith("/qapps/Commons/CalcGrid?fileSource="))
         const attached = { kind: "wiki", wikiPageId, attachment: "prices.csv" }
-        openers.map((node) => JSON.parse(decodeURIComponent(node.url.split("fileSource=")[1]))) == [attached, attached]
+        openers.map((node) => JSON.parse(decodeURIComponent(node.url.split("fileSource=")[1])))
+            .filter((source) => source.attachment === "prices.csv") == [attached, attached]
         file == TEXT
         saved.errors == ""
         both == TEXT.replace("First words.", "My words.").replace("None.", "See [[Policies/Travel|Travel]].")
@@ -243,8 +246,11 @@ feature("who may only read a page is refused with the browser's words, and a not
             browser: call_("Knowledge/savePage", { wikiPageId, pageText: "Mine\n" }, "post") }))
         const noteId = service(pages + "create#Note", { title: `Terminal note ${RUN}` }).wikiPageId
         const start = editing({ wikiPageId: noteId, notesOnly: true })
+        made.noteId = noteId
+        sys(() => service(pages + "get#PageRef", { wikiPageId: noteId }).pageReference.findChildFile("_attachments/Menu.html")
+            .putText("<title>Menu of the day</title><p>Soup</p><script>alert(1)</script><p><img src='https://example.com/soup.png' alt='Bowl'></p>"))
         write("john.doe", noteId, start.editing.pageText, start.editing.pageText + "\nFrom the browser.\n")
-        const live = call_("NotesTui", { wikiPageId: noteId }, null, "tui")
+        const live = call_("apps/Commons/NotesTui", { wikiPageId: noteId }, null, "tui", webroot)
         const saved = call_("NotesTui/saveNote", { wikiPageId: noteId, pageText_base: start.editing.pageText, pageText: "Mine first.\n\n" + start.editing.pageText }, "post")
         return { bob, page: fileText(wikiPageId), live, saved, note: fileText(noteId),
             other: as("joe.developer", () => call_("NotesTui/saveNote", { wikiPageId: noteId, pageText: "Joe's" }, "post")),
@@ -261,6 +267,9 @@ feature("who may only read a page is refused with the browser's words, and a not
         nodes(live.output).some((node) => node.text === "Being edited by you: this is the text as it is written.")
         nodes(live.output).find((node) => node.text === "History").url.includes("show=history")
         nodes(live.output).some((node) => node.text === "Pin") && nodes(live.output).some((node) => node.name === "NotesTuiTagsForm")
+        // its files, to download or to open with what takes them
+        nodes(live.output).find((node) => node.text === "Download").url.startsWith("/apps/Commons/Notes/attachment?")
+        nodes(live.output).find((node) => node.text === "Make a page: Menu.html").url.startsWith("/qapps/Commons/PageImport?fileSource=")
         // a note is not published
         !live.output.includes("publishVersion")
         saved.errors == ""
@@ -268,6 +277,46 @@ feature("who may only read a page is refused with the browser's words, and a not
         note.includes("From the browser.")
         other.errors.includes("Page not found")
         page_.errors.includes("Note not found")
+    },
+})
+
+// the framework's WikiCapture has the import itself; here the form, the one render of it, and who may have the file
+feature("a document the user has here is made a page from the terminal, in their notes unless they choose a space", {
+    when() {
+        const fileSource = JSON.stringify({ kind: "wiki", wikiPageId: made.noteId, attachment: "Menu.html" })
+        const post = (parameters) => {
+            const out = ec.screen.makeTest().rootScreen(webroot).render("apps/Commons/PageImport/importPage", { fileSource, ...parameters }, "post")
+            const errors = out.errorMessages.join(" | ")
+            ec.message.clearErrors()
+            return { errors, location: String(out.header("Location") || "") }
+        }
+        const form = call_("apps/Commons/PageImport", { fileSource }, null, "tui", webroot)
+        const note = post({})
+        const page = post({ wikiSpaceId: "BOSSKB", parentPath: `Read only ${RUN}`, pageName: "Menu", keepOriginal: "no" })
+        const others = as("joe.developer", () => post({ wikiSpaceId: "BOSSKB" }))
+        const reader = as("bob.developer", () => post({ wikiSpaceId: "BOSSKB" }))
+        const at = (where) => service(pages + "get#PageView", { wikiPageId: where.location.split("wikiPageId=")[1] }).page
+        return { form, note, page, others, reader, noted: at(note), paged: at(page) }
+    },
+    then({ form, note, page, others, reader, noted, paged }) {
+        form.errors == ""
+        const field = (name) => nodes(form.output).find((node) => node.t === "field" && node.name === name)
+        field("fileText").w.text.startsWith("Menu.html · ")
+        !field("documentFile") && !field("bookPages") && field("keepOriginal").w.value == "yes"
+        field("parentPath").visibleWhen == { field: "wikiSpaceId", value: "NOTES_EX_JOHN_DOE", operator: "not-equals" }
+        const space = field("wikiSpaceId").w
+        space.value == "NOTES_EX_JOHN_DOE"
+        space.options[0].label == "My notes (you and administrators only)"
+        space.options.some((option) => option.value === "BOSSKB" && option.label === "Team handbook (everyone may read it)")
+        note.errors == ""
+        note.location.includes("/Commons/Notes?wikiPageId=")
+        noted.isMyNotes && noted.title == "Menu of the day" && noted.attachments.map((file) => file.filename) == ["Menu.html"]
+        noted.text == "# Menu of the day\n\nSoup\n\n![Bowl](https://example.com/soup.png)\n"
+        page.errors == ""
+        page.location.includes("/Commons/Knowledge?wikiPageId=")
+        paged.wikiSpaceId == "BOSSKB" && paged.pagePath == `Read only ${RUN}/Menu` && paged.attachments == []
+        others.errors.includes("This file is not there, or you may not open it.")
+        reader.errors.includes("You may not add pages to this space")
     },
 })
 

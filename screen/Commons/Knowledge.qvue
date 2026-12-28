@@ -590,6 +590,9 @@ along with this software (see the LICENSE.md file). If not, see
             <div v-else class="text-caption m-muted">{{t('A whiteboard is made at the top of the space and opens in the board editor.')}}</div>
             <div class="text-caption m-muted">{{t("Letters, digits, spaces and . , ' - _ : ( ) ! ? The name is part of the page's address, so links can name it.")}}</div>
             <div class="row justify-end q-gutter-sm">
+                <!-- hemp: mr-boss:outline/KnowledgePages#ei4pf -->
+                <q-btn v-if="canImport && newPage.kind !== 'excalidraw'" id="boss-knowledge-fromfile" flat no-caps color="primary" icon="sym_o_upload_file" :label="t('From a file')" @click="importPage"></q-btn>
+                <q-space></q-space>
                 <q-btn flat no-caps :label="t('Cancel')" v-close-popup></q-btn>
                 <q-btn unelevated no-caps color="primary" :label="t('Create and edit')" :disable="!String(newPage.name || '').trim()" :loading="newPage.busy" @click="createPage"></q-btn>
             </div>
@@ -759,6 +762,7 @@ module.exports = {
         linkPath() { return this.$root.linkBasePath + '/' + (this.kIndex >= 0 ? this.pathList.slice(0, this.kIndex + 1) : ['Commons', 'Knowledge']).join('/'); },
         spacesUrl() { return this.linkPath + '/Spaces'; },
         reviewUrl() { return this.linkPath + '/Review'; },
+        canImport() { return !!(moqui.files && moqui.files.opener('page')); },
         notesUrl() { return this.$root.linkBasePath + '/Commons/Notes'; },
         params() { return this.$root.currentParameters || {}; },
         space() { return this.spaces.find((space) => space.wikiSpaceId === this.spaceId) || null; },
@@ -1129,9 +1133,14 @@ module.exports = {
         expandTo(path) {
             const parts = String(path || '').split('/').filter((part) => part);
             const ancestors = [];
-            for (let i = 1; i < parts.length; i++) ancestors.push(parts.slice(0, i).join('/'));
             let chain = Promise.resolve();
-            for (const ancestor of ancestors) chain = chain.then(() => (this.treeCache[ancestor] ? null : this.fetchChildren(ancestor)));
+            // also again where the page on the way is not listed: it was made since, as from a file
+            parts.forEach((part, i) => {
+                const parent = parts.slice(0, i).join('/');
+                const child = parts.slice(0, i + 1).join('/');
+                if (parent) ancestors.push(parent);
+                chain = chain.then(() => ((this.treeCache[parent] || []).some((item) => item.pagePath === child) ? null : this.fetchChildren(parent)));
+            });
             return chain.then(() => {
                 this.rebuildTree();
                 const keys = new Set(this.expandedKeys);
@@ -1388,6 +1397,12 @@ module.exports = {
             this.request('pageOptions', { wikiSpaceId: this.spaceId }).then((json) => { this.newPage.options = json.optionList || this.newPage.options; }, () => {});
             this.$nextTick(() => setTimeout(() => { const el = document.getElementById('boss-knowledge-newname'); if (el) el.focus(); }, 150));
             return true;
+        },
+        // a document of the user's device made a page here: PageImport asks for it, in the shell's dialog and so after this one
+        importPage() {
+            const at = { wikiSpaceId: this.spaceId, parentPath: this.newPage.parentPath || '' };
+            this.newPage.open = false;
+            this.$nextTick(() => moqui.files.open(moqui.files.opener('page'), null, at));
         },
         createPage() {
             const name = String(this.newPage.name || '').trim();

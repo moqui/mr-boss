@@ -12,7 +12,7 @@ already there you choose **Replace** (the old file stays as a [version](#version
 folder, a text file or a markdown note. Each item's menu has **Open** (**Preview** for a file), **Download** (a folder
 as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file (**Edit as text** for a CSV, TSV or SVG), **Rename**, **Move**,
 **Copy**, **Add to favorites**, **Tags** and **Move to the trash**. A file that one of your apps can open or import has that
-too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do. These are **Open in CalcGrid** ([Spreadsheets](#spreadsheets)), **Add to a calendar** (ICS), **Import contacts**
+too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do. These are **Open in CalcGrid** ([Spreadsheets](#spreadsheets)), **Make a page** ([Documents as pages](#documents-as-pages)), **Add to a calendar** (ICS), **Import contacts**
 (VCF, CSV), **Import into mail** (EML, MBOX) and **Show on a map** (GPX, KML, GeoJSON and other map files). The details pane shows a preview with the
 details, the **Sharing**, the **Versions** and the **Activity**.
 
@@ -46,6 +46,20 @@ there, and **A new version of** the file is offered for an XLSX read whole that 
 [version](#versions), but print settings, data validation and protection may be lost. When the file changed since you
 opened it, nothing is saved until you choose a copy or **Save anyway**. A sheet opened here holds no data of the
 business; for that, open the file in Insights.
+
+### Documents as pages
+
+**Make a page**, on a DOCX, ODT, RTF, EPUB, PPTX, ODP, HTML, Markdown or text file, also one attached to a message or a page,
+makes a page of its text with its pictures. For a file of your own device use **From a file**, in **New page** of Knowledge
+or beside **New note** in Notes.
+
+The page goes to your notes unless you choose another space, and the list says who may read each. **Under** puts it below
+another page of that space. With no **Page name** it has the title of the document, and a number when a page has that name
+already: no page is written over. The file itself is kept with the page unless you say otherwise, but for Markdown and text.
+
+A book (EPUB) becomes a page for each chapter, at most 200, below one with the list of them, or **One page**. In your notes it
+is always one page. After it is made a message says what the page does not have as the file has it, such as comments, headers
+and footers, or pictures that are too large. The file does not change, and later changes of it do not reach the page.
 
 ### Drives
 

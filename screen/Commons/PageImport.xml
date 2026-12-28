@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- "Make a page" of the menus of files, and "From a file" of Knowledge's New page and of Notes (style-guide §3.11 Dialog): a
+    document made a page of a wiki space, the user's own notes unless they choose another, with who reads it beside each choice.
+    With fileSource the document is one the user has here (resolved as the user by DocumentSources.js fileFor), else the form asks for
+    one of the user's device. Opened in the shell's dialog, or as a page, as in the terminal. Opening it changes nothing:
+    org.moqui.resource.WikiServices.import#WikiPage makes the page when the form is sent, and checks the file and the place again. -->
+<!-- hemp: mr-boss:outline/KnowledgePages -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Make a page" default-menu-include="false">
+
+    <parameter name="fileSource"/>
+    <parameter name="wikiSpaceId"/>
+    <parameter name="parentPath"/>
+
+    <!-- no transaction: reading, converting and scanning the file take time, and each page is made in one of its own -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#ei4pf -->
+    <transition name="importPage" method="post" begin-transaction="false">
+        <service-call name="org.moqui.resource.WikiServices.import#WikiPage" out-map="made" in-map="{fileSource:(fileSource || null), file:(documentFile || null),
+                wikiSpaceId:(wikiSpaceId || null), parentPath:(parentPath || null), pageName:(pageName || null), split:(bookPages !== 'one'),
+                keepOriginal:(keepOriginal === 'yes' ? true : keepOriginal === 'no' ? false : null)}"/>
+        <actions><script><![CDATA[
+            const told = (text, values) => ec.resource.expand(text, '', values)
+            const name = made.pagePath.split('/').pop()
+            ec.message.addMessage(made.pageCount > 1 ? told('Page ${name} made, with ${count} pages under it', {name, count: made.pageCount - 1})
+                    : told('Page ${name} made', {name}), 'success')
+            const left = Array.from(made.warningList || [])
+            if (left.length) ec.message.addMessage(told('Not as in the file: ${list}', {list: left.join('. ')}), 'warning')
+            isNote = made.wikiSpaceId === 'NOTES_' + ec.user.userId
+        ]]></script></actions>
+        <conditional-response url="//Commons/Notes" condition="isNote"><parameter name="wikiPageId" from="made.wikiPageId"/>
+            <parameter name="wikiSpaceId" from="''"/><parameter name="parentPath" from="''"/><parameter name="fileSource" from="''"/></conditional-response>
+        <default-response url="//Commons/Knowledge"><parameter name="wikiPageId" from="made.wikiPageId"/>
+            <parameter name="wikiSpaceId" from="''"/><parameter name="parentPath" from="''"/><parameter name="fileSource" from="''"/></default-response>
+        <error-response url="."><parameter name="fileSource"/><parameter name="wikiSpaceId"/><parameter name="parentPath"/></error-response>
+    </transition>
+    <transition name="parentPages" method="get" read-only="true">
+        <parameter name="wikiSpaceId"/>
+        <actions><script><![CDATA[
+            const out = !wikiSpaceId || wikiSpaceId.startsWith('NOTES_') ? {}
+                    : ec.service.sync().name('ironstone.commons.KnowledgeServices.get#SpacePageOptions').parameters({wikiSpaceId}).call() || {}
+            ec.web.sendJsonResponse(ec.message.hasError() ? [] : Array.from(out.optionList || []).filter((option) => option.value))
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+
+    <actions><script><![CDATA[
+        const L = (text) => ec.l10n.localize(text)
+        const {EXTENSIONS, keepsOriginal} = ec.resource.script('component://framework/service/org/moqui/resource/WikiImport.js')
+        fileMessage = null
+        fileText = ''
+        accept = EXTENSIONS.map((extension) => '.' + extension).join(',')
+        let fileName = ''
+        if (fileSource) {
+            const {fileFor} = ec.resource.script('component://framework/service/org/moqui/resource/DocumentSources.js')
+            const {bytesText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
+            const file = fileFor(fileSource, {infoOnly: true})
+            fileMessage = file.message || null
+            fileName = file.fileName || ''
+            fileText = fileMessage ? '' : `${fileName} · ${bytesText(file.size)}`
+        }
+        if (fileMessage) return
+        // where the user may add pages, their own notes first, each with who reads it: whoever is an administrator reads all
+        const notesId = 'NOTES_' + ec.user.userId
+        spaceList = [{value: notesId, label: L('My notes (you and administrators only)')}]
+        const spaces = Array.from(ec.service.sync().name('ironstone.commons.KnowledgeServices.get#KnowledgeSetup').call()?.spaceList || []).filter((space) => space.canUpdate)
+        const roomSpaceIds = !spaces.length ? [] : Array.from(ec.entity.find('moqui.chat.ChatRoom').condition('wikiSpaceId', 'in', spaces.map((space) => space.wikiSpaceId))
+                .selectField('wikiSpaceId').disableAuthz().list()).map((room) => room.wikiSpaceId)
+        for (const space of spaces) spaceList.push({value: space.wikiSpaceId, label: ec.resource.expand(roomSpaceIds.includes(space.wikiSpaceId)
+                ? '${space} (those who may read its room)' : space.restrictView ? '${space} (its members may read it)' : '${space} (everyone may read it)', '', {space: space.description})})
+        isOneFile = !!fileSource
+        askBook = !isOneFile || /\.epub$/i.test(fileName)
+        importForm = {fileSource, wikiSpaceId: spaceList.some((space) => space.value === wikiSpaceId) ? wikiSpaceId : notesId, parentPath,
+            keepOriginal: !isOneFile ? 'default' : keepsOriginal(fileName) ? 'yes' : 'no', bookPages: 'chapters', notesId}
+    ]]></script></actions>
+    <widgets>
+        <label type="p" text="${fileMessage}" condition="fileMessage"/>
+        <section name="PageImport" condition="!fileMessage"><widgets>
+            <!-- hemp: mr-boss:outline/KnowledgePages#ei4pf -->
+            <form-single name="PageImport" transition="importPage" map="importForm">
+                <field name="fileSource"><default-field><hidden/></default-field></field>
+                <field name="fileText"><conditional-field title="File" condition="isOneFile"><display also-hidden="false" text="${fileText}"/></conditional-field>
+                    <default-field><ignored/></default-field></field>
+                <field name="documentFile"><conditional-field title="" condition="isOneFile"><ignored/></conditional-field>
+                    <default-field title="File" tooltip="DOCX, ODT, RTF, EPUB, PPTX, ODP, HTML, Markdown or text"><file accept="${accept}"/></default-field></field>
+                <field name="pageName"><default-field title="Page name" tooltip="Empty: the title of the document"><text-line size="50"/></default-field></field>
+                <field name="wikiSpaceId"><default-field title="In"><drop-down><list-options list="spaceList" key="${value}" text="${label}"/></drop-down></default-field></field>
+                <field name="parentPath"><default-field title="Under" tooltip="Empty: at the top level">
+                    <drop-down allow-empty="true"><dynamic-options transition="parentPages" value-field="value" label-field="label">
+                        <depends-on field="wikiSpaceId"/></dynamic-options></drop-down>
+                    <visible-when field="wikiSpaceId" operator="not-equals" value="${importForm.notesId}"/></default-field></field>
+                <field name="bookPages"><conditional-field title="" condition="!askBook"><ignored/></conditional-field>
+                    <default-field title="Of a book (EPUB)"><radio><option key="chapters" text="A page for each chapter"/><option key="one" text="One page"/></radio>
+                    <visible-when field="wikiSpaceId" operator="not-equals" value="${importForm.notesId}"/></default-field></field>
+                <field name="keepOriginal"><conditional-field title="The file itself" condition="isOneFile">
+                        <radio><option key="yes" text="Keep it with the page"/><option key="no" text="Do not keep it"/></radio></conditional-field>
+                    <default-field title="The file itself"><drop-down><option key="default" text="Keep it, except Markdown and text"/>
+                        <option key="yes" text="Keep it with the page"/><option key="no" text="Do not keep it"/></drop-down></default-field></field>
+                <field name="submitButton"><default-field title="Make the page"><submit/></default-field></field>
+            </form-single>
+        </widgets></section>
+    </widgets>
+</screen>

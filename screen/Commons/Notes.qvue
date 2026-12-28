@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Commons Notes (design-drawers-commons.md §10 Notes), the component Notes.xml serves in the qvue render mode. The list (from
     1024 px a column beside the note; below it the list, or the note with a back arrow): New note (made at once, typing starts
-    in it), the search line, the tags as chips with their counts, then the notes, pinned first and then the latest changed,
+    in it) and one from a file (PageImport), the search line, the tags as chips with their counts, then the notes, pinned first and then the latest changed,
     each with its title, the start of its text, when it changed, its tags and a pin. The note: its title (the first heading,
     else its name), the save state (Saved, Saving, Not saved; it saves itself a moment after typing stops), Pin, History and
     the menu (Save a named version, Move to a space, Copy link, Delete), its tags, the markdown text area with its preview,
@@ -31,6 +31,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <div class="col text-h6">{{t('Notes')}}</div>
                 <q-btn unelevated no-caps color="primary" icon="sym_o_add" :label="t('New note')" :loading="creating" @click="newNote">
                     <q-tooltip>{{t('New note')}} (n)</q-tooltip></q-btn>
+                <!-- hemp: mr-boss:outline/Notes#eimnt -->
+                <q-btn v-if="canImport" id="boss-notes-fromfile" flat dense round icon="sym_o_upload_file" class="q-ml-xs" :aria-label="t('New note from a file')" @click="importNote">
+                    <q-tooltip>{{t('New note from a file')}}</q-tooltip></q-btn>
             </div>
             <m-text-line id="boss-notes-search" name="notesSearch" v-model="searchText" :label="t('Search notes')"></m-text-line>
             <div v-if="tags.length" class="row q-gutter-xs q-mt-xs">
@@ -266,6 +269,7 @@ module.exports = {
         };
     },
     computed: {
+        canImport() { return !!(moqui.files && moqui.files.opener('page')); },
         canAskAssist() { return !!(moqui.assist?.addDocument && moqui.assist.featureOn('documents')); },
         phone() { return this.$q.screen.lt.sm; },
         wide() { return this.$q.screen.gt.sm; },
@@ -362,6 +366,8 @@ module.exports = {
             }, () => { this.creating = false; });
             return true;
         },
+        // a document of the user's device made a note: PageImport asks for it, in the shell's dialog
+        importNote() { this.flush().then(() => moqui.files.open(moqui.files.opener('page'), null)); },
         // ===== the note =====
         openSelected() {
             const id = this.selectedId;
@@ -395,6 +401,8 @@ module.exports = {
                 this.text = this.savedText;
                 this.baseText = null;
                 this.baseVersion = page.currentVersionName || null;
+                // made since the list was read, as from a file
+                if (!again && this.ready && !this.loadingList && !this.tag && !this.searchText && !this.notes.some((item) => item.wikiPageId === id)) this.loadList();
                 if (this.focusEditor) {
                     this.focusEditor = false;
                     this.$nextTick(() => { const el = document.getElementById('boss-notes-editor'); if (el && el.focus) el.focus(); });

@@ -168,7 +168,9 @@ along with this software (see the LICENSE.md file). If not, see
             <key keys="g v" label="Vault" screen="Commons/Vault"/>
         </keymap>
 
-        <!-- the screens a file of Files, a message or a page may be opened with: its events, its contacts -->
+        <!-- the screens a file of Files, a message or a page may be opened with: a document as a page, its events, its contacts -->
+        <file-opener name="page" label="Make a page" icon="sym_o_article" screen="Commons/PageImport"
+                extensions="docx,odt,rtf,epub,pptx,odp,html,htm,md,markdown,txt" dialog="true" sequence="20"/>
         <file-opener name="calendar" label="Add to a calendar" icon="sym_o_calendar_add_on" screen="Commons/Settings/Calendars" extensions="ics" sequence="30"/>
         <file-opener name="contacts" label="Import contacts" icon="sym_o_contacts" screen="Commons/Contacts/Import/Source?fresh=Y" extensions="vcf,vcard,csv" sequence="60"/>
 
