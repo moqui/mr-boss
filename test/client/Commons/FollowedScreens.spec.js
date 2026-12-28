@@ -76,7 +76,7 @@ const apply = (page, ...names) => page.evaluate(names => window.apply(names), na
 
 feature("Files: its rail and its rows are read again, and the text open in the editor, the selection and the user's place stay", {
     when() {
-        const file = name => ({name, path: "Docs/" + name, fileType: "text", contentType: "text/plain", isDirectory: false, size: 3, tags: []})
+        const file = name => ({name, path: "Docs/" + name, fileType: "text", isEditableText: true, contentType: "text/plain", isDirectory: false, size: 3, tags: []})
         const page = screenPage("Commons/Files.qvue", ["Commons", "Files"], {
             filesData: {driveList: [{driveId: "D1", isPersonal: true, canWrite: true, driveName: "Mine"}], personalDriveId: "D1"},
             folder: {fileList: ["b.txt", "c.txt", "d.txt"].map(file), folder: {path: "Docs", name: "Docs", canWrite: true, canUpload: true, level: 3},

@@ -19,10 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     pane: breadcrumbs, the folder as a list or a grid (name with its type icon or a thumbnail, modified, by, size, tags, shared
     and favorite marks), sort, the type chips, search across the drives or in the folder, selection with the checkboxes (Shift
     for a range) and the actions on it, a drop zone for files and folders, the upload tracker; the preview overlay with
-    previous and next (a PDF in the browser's viewer, on a phone its first page drawn by the server; a spreadsheet's first
+    previous and next (an SVG picture from its text; a PDF in the browser's viewer, on a phone its first page drawn by the server; a spreadsheet's first
     rows with a tab per sheet; a video with its poster, duration and size, audio with its waveform and duration, each played
-    as its web variant where the browser cannot play the original: started by playPrepare, waited for, served by play); the
-    details pane (preview: a PDF's first page with its page count or a spreadsheet's first
+    as its web variant where the browser cannot play the original: started by playPrepare, waited for, served by play; for an
+    older Office format what to save it as); the editor of a text (isEditableText of its row, by the name: Markdown and plain
+    text in theirs, everything else in the code editor, its line ends kept); the details pane (preview: a PDF's first page with its page count or a spreadsheet's first
     rows; details and tags, sharing, versions with compare and restore, activity). Transcribe, in an audio or video file's
     menu, starts a job on the server (transcribeFile), shown in a card with its progress (transcriptStatus, polled) and a
     stop; when it is done the save dialog opens (m-transcript-save, webroot WebrootCall.js, which the shell registers for
@@ -347,7 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- details -->
                             <template v-if="detail.tab === 'details'">
                                 <q-card flat bordered class="q-mb-md flex flex-center cursor-pointer" style="min-height:120px;overflow:hidden" @click="previewDetailItem">
-                                    <img v-if="detail.item.fileType === 'image'" :src="thumbUrl(detail.item, 320)" :alt="detail.item.name" style="max-width:100%;max-height:220px">
+                                    <img v-if="detail.item.fileType === 'image' && !isSvg(detail.item)" :src="thumbUrl(detail.item, 320)" :alt="detail.item.name" style="max-width:100%;max-height:220px">
                                     <div v-else-if="detail.preview && detail.preview.hasImage" class="column items-center q-pa-sm">
                                         <img :src="thumbUrl(detail.item, 320)" :alt="detail.item.name" class="m-files-page" style="max-width:100%;max-height:220px">
                                         <div class="text-caption m-muted q-mt-xs">{{pagesLabel(detail.preview.pages)}}</div>
@@ -473,12 +474,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-btn flat round dense icon="sym_o_chevron_right" :disable="preview.index >= previewRows.length - 1" :aria-label="t('Next')" @click="movePreview(1)"><q-tooltip>{{t('Next')}}</q-tooltip></q-btn>
                 <q-space></q-space>
                 <q-btn flat dense no-caps icon="sym_o_download" :label="isPhone ? undefined : t('Download')" :aria-label="t('Download')" @click="downloadRow(preview.row)"></q-btn>
-                <q-btn v-if="canEditText(preview.row)" flat dense no-caps icon="sym_o_edit" :label="isPhone ? undefined : t('Edit')" :aria-label="t('Edit')" @click="openEditor(preview.row)"></q-btn>
+                <q-btn v-if="canEditText(preview.row)" flat dense no-caps icon="sym_o_edit" :label="isPhone ? undefined : editLabel(preview.row)" :aria-label="editLabel(preview.row)" @click="openEditor(preview.row)"></q-btn>
                 <q-btn flat dense no-caps icon="sym_o_info" :label="isPhone ? undefined : t('Details')" :aria-label="t('Details')" @click="detailFromPreview"></q-btn>
             </div>
             <div class="text-center">
                 <div v-if="preview.loading" class="q-pa-xl"><q-spinner size="32px"></q-spinner></div>
-                <img v-else-if="preview.kind === 'image'" :src="thumbUrl(preview.row, 1600)" :alt="preview.row.name" style="max-width:100%;max-height:72vh">
+                <img v-else-if="preview.kind === 'image'" :src="preview.svg || thumbUrl(preview.row, 1600)" :alt="preview.row.name" style="max-width:100%;max-height:72vh">
                 <div v-else-if="preview.kind === 'pdf' && isPhone && preview.hasImage" class="column items-center">
                     <img :src="thumbUrl(preview.row, 1200)" :alt="preview.row.name" class="m-files-page" style="max-width:100%;max-height:64vh">
                     <div class="text-caption m-muted q-mt-sm">{{pagesLabel(preview.pages)}}</div>
@@ -523,6 +524,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </q-card>
                 <div v-else class="q-pa-xl m-muted"><q-icon :name="preview.row.icon || 'sym_o_draft'" size="64px"></q-icon>
                     <div class="text-body1 q-mt-sm">{{t('No preview of this kind of file')}}</div>
+                    <div v-if="preview.advice" class="text-body2 q-mt-xs">{{preview.advice}}</div>
                     <q-btn unelevated no-caps color="primary" class="q-mt-md" icon="sym_o_download" :label="t('Download')" @click="downloadRow(preview.row)"></q-btn></div>
             </div>
         </div>
@@ -549,7 +551,7 @@ along with this software (see the LICENSE.md file). If not, see
     <m-dialog :model-value="editor.open" @update:model-value="editor.open = $event || editor.saving" :persistent="editor.saving || !!editor.changed" :title="editor.isNew ? t('New file') : editor.name" width="900">
         <m-text-line v-if="editor.isNew" v-model="editor.name" name="textName" :label="t('Name')" class="q-mb-sm"></m-text-line>
         <div v-if="editor.loading" class="q-pa-lg text-center"><q-spinner></q-spinner></div>
-        <m-text-area v-else v-model="editor.text" name="textBody" :editor-type="/\.md$/i.test(editor.name || '') ? 'md' : undefined" rows="16" :label="t('Text')"></m-text-area>
+        <m-text-area v-else v-model="editor.text" name="textBody" :editor-type="editorType(editor.name)" :file-name="editor.name" rows="16" :label="t('Text')"></m-text-area>
         <m-text-line v-if="!editor.isNew" v-model="editor.note" name="versionNote" :label="t('What changed (optional)')" class="q-mt-sm"></m-text-line>
         <!-- a save that met someone else's -->
         <q-banner v-if="editor.changed" dense rounded class="q-mt-md boss-files-changed" :class="dark ? 'bg-grey-9' : 'bg-orange-1'">
@@ -752,11 +754,11 @@ module.exports = {
             loadedKey: null, requestSeq: 0, selected: {}, lastIndex: null, focusIndex: -1, dragOver: false, dragDepth: 0, draggedRows: null,
             detail: { key: null, driveId: null, path: null, loading: false, error: null, item: null, drive: null, access: null, shareList: [], linkList: [],
                 record: null, tab: 'details', versions: null, activity: null, preview: null },
-            preview: { open: false, index: 0, row: null, kind: 'none', text: null, loading: false, hasImage: false, pages: null, sheet: null,
+            preview: { open: false, index: 0, row: null, kind: 'none', text: null, loading: false, hasImage: false, pages: null, sheet: null, svg: null, advice: null,
                 media: { src: null, variant: false, preparing: false, unplayable: false, durationMs: null, width: null, height: null, peaks: null } },
             nameDialog: { open: false, kind: 'folder', title: '', okLabel: '', name: '', row: null, saving: false },
             linkDialog: { open: false, text: '' },
-            editor: { open: false, isNew: true, folder: '', path: '', name: '', text: '', note: '', saving: false, loading: false, driveId: null, digest: null, changed: null },
+            editor: { open: false, isNew: true, folder: '', path: '', name: '', text: '', note: '', saving: false, loading: false, driveId: null, digest: null, crlf: false, changed: null },
             move: { open: false, mode: 'move', items: [], fromDriveId: null, driveId: null, path: '', rows: [], crumbs: [], loading: false, saving: false, canWrite: false },
             share: { open: false, row: null, withValue: null, permission: 'RspView', expire: '', note: '', saving: false, linkLabel: '', linkPermission: 'RspView',
                 linkPassword: '', linkExpire: '', linkSaving: false, newLink: null, shareList: [], linkList: [] },
@@ -1160,7 +1162,9 @@ module.exports = {
             const drive = this.rail.drives.concat(this.drive || []).find((item) => item.driveId === driveId);
             return !!(drive && drive.isVersioned);
         },
-        hasThumb(row) { return row.fileType === 'image' && !row.isDirectory && this.view !== 'trash' && this.view !== 'sharedByMe'; },
+        // no thumbnail is made of an SVG: a list has its icon, and the preview draws its text
+        isSvg(row) { return /\.svg$/i.test(row.name || ''); },
+        hasThumb(row) { return row.fileType === 'image' && !row.isDirectory && !this.isSvg(row) && this.view !== 'trash' && this.view !== 'sharedByMe'; },
         iconColor(row) {
             const colors = { folder: 'primary', image: 'positive', pdf: 'negative', spreadsheet: 'positive', presentation: 'warning', video: 'info', audio: 'info' };
             return colors[row.fileType] || undefined;
@@ -1268,7 +1272,7 @@ module.exports = {
             add('download', row.isDirectory ? t('Download as zip') : t('Download'), 'sym_o_download');
             if (this.view === 'drive' && this.canShareHere) add('share', t('Share'), 'sym_o_person_add');
             add('copyLink', t('Copy a link to it'), 'sym_o_link');
-            if (this.canEditText(row)) add('edit', t('Edit'), 'sym_o_edit');
+            if (this.canEditText(row)) add('edit', this.editLabel(row), 'sym_o_edit');
             if (this.canTranscribe(row)) add('transcribe', t('Transcribe'), 'sym_o_speech_to_text');
             if (this.canWriteHere) add('rename', t('Rename'), 'sym_o_drive_file_rename_outline');
             if (this.canWriteHere) add('move', t('Move'), 'sym_o_drive_file_move');
@@ -1492,7 +1496,7 @@ module.exports = {
             if (!row) return;
             const kinds = { image: 'image', pdf: 'pdf', video: 'video', audio: 'audio' };
             Object.assign(this.preview, { index: Math.max(0, index), row, text: null, kind: kinds[row.fileType] || 'none', loading: false,
-                hasImage: false, pages: null, sheet: null, media: { src: null, variant: false, preparing: false, unplayable: false,
+                hasImage: false, pages: null, sheet: null, svg: null, advice: null, media: { src: null, variant: false, preparing: false, unplayable: false,
                     durationMs: row.durationMs ?? null, width: row.width ?? null, height: row.height ?? null, peaks: null } });
             if (!kinds[row.fileType]) {
                 this.preview.loading = true;
@@ -1501,6 +1505,7 @@ module.exports = {
                     const json = result.json || {};
                     this.preview.kind = ['text', 'pdf', 'spreadsheet'].includes(json.kind) ? json.kind : 'none';
                     this.preview.text = json.text || '';
+                    this.preview.advice = json.advice || null;
                     if (json.kind === 'spreadsheet') this.preview.sheet = json;
                     this.preview.loading = false;
                 }, () => { this.preview.loading = false; this.preview.kind = 'none'; });
@@ -1526,6 +1531,14 @@ module.exports = {
                     Object.assign(this.preview.media, { durationMs: json.durationMs ?? this.preview.media.durationMs, width: json.width ?? this.preview.media.width,
                         height: json.height ?? this.preview.media.height, peaks: json.peaks || null });
                 }, () => {});
+            } else if (this.isSvg(row)) {
+                // its text in an image of this page's own: no script of an uploaded file runs there, nor does it load anything
+                this.preview.loading = true;
+                moqui.request(this.url('text'), { params: { driveId: this.rowDriveId(row), path: row.path } }).then((result) => {
+                    if (this.preview.row !== row) return;
+                    const text = (result.json || {}).text;
+                    Object.assign(this.preview, { loading: false, kind: text ? 'image' : 'none', svg: text ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text) : null });
+                }, () => { if (this.preview.row === row) Object.assign(this.preview, { loading: false, kind: 'none' }); });
             } else {
                 // the open counts as recent (the preview transition records it)
                 moqui.request(this.url('preview'), { params: { driveId: this.rowDriveId(row), path: row.path } }).catch(() => {});
@@ -1653,25 +1666,33 @@ module.exports = {
             call.then(() => { dialog.saving = false; dialog.open = false; this.loadMain(); }, () => { dialog.saving = false; });
         },
         canEditText(row) {
-            if (!row || row.isDirectory || row.fileType !== 'text') return false;
+            if (!row || !row.isEditableText) return false;
             if (this.view === 'drive') return this.canWriteHere;
             const drive = this.rail.drives.find((item) => item.driveId === row.driveId);
             return !!(drive && drive.canWrite && !drive.isRecords);
         },
+        // a table and a picture have other ways to be changed, so theirs says it is the text
+        editLabel(row) { return /\.(csv|tsv|svg)$/i.test(row.name || '') ? t('Edit as text') : t('Edit'); },
+        // markdown and plain text have their own editors; the code editor is for source, data and configuration
+        editorType(name) {
+            const extension = (/\.([^.]+)$/.exec(name || '') || [])[1] || 'txt';
+            return /^(md|markdown)$/i.test(extension) ? 'md' : /^(txt|log)$/i.test(extension) ? undefined : 'code';
+        },
         openNewText(kind) {
             if (!this.canWriteHere) return;
             this.editor = { open: true, isNew: true, folder: this.path, path: '', name: kind === 'md' ? t('Note') + '.md' : t('Untitled') + '.txt',
-                text: kind === 'md' ? '# ' + t('Note') + '\n\n' : '', note: '', saving: false, loading: false, driveId: this.driveId, digest: null, changed: null };
+                text: kind === 'md' ? '# ' + t('Note') + '\n\n' : '', note: '', saving: false, loading: false, driveId: this.driveId, digest: null, crlf: false, changed: null };
         },
         openEditor(row) {
             this.preview.open = false;
             const driveId = this.rowDriveId(row);
-            this.editor = { open: true, isNew: false, folder: '', path: row.path, name: row.name, text: '', note: '', saving: false, loading: true, driveId, digest: null, changed: null };
+            this.editor = { open: true, isNew: false, folder: '', path: row.path, name: row.name, text: '', note: '', saving: false, loading: true, driveId, digest: null, crlf: false, changed: null };
             // this file's editor, as another may be open once it answers
             const editor = this.editor;
             moqui.request(this.url('text'), { params: { driveId, path: row.path } }).then((result) => {
                 editor.text = (result.json || {}).text || '';
                 editor.digest = (result.json || {}).digest || null;
+                editor.crlf = (result.json || {}).crlf === true;
                 editor.loading = false;
             }, (err) => { editor.open = false; moqui.handleAjaxError(err); });
         },
@@ -1685,9 +1706,9 @@ module.exports = {
             const slash = editor.path.lastIndexOf('/');
             const params = editor.isNew ? { driveId: editor.driveId, path: editor.folder, name: String(editor.name || '').trim(), text: editor.text || '' }
                 : changed && changed.gone ? { driveId: editor.driveId, path: slash < 0 ? '' : editor.path.slice(0, slash), name: editor.path.slice(slash + 1),
-                    text: editor.text || '', versionNote: editor.note || '' }
+                    text: editor.text || '', versionNote: editor.note || '', crlf: String(!!editor.crlf) }
                 : { driveId: editor.driveId, path: editor.path, text: editor.text || '', versionNote: editor.note || '', replace: 'true',
-                    expectedDigest: (changed ? changed.digest : editor.digest) || '' };
+                    expectedDigest: (changed ? changed.digest : editor.digest) || '', crlf: String(!!editor.crlf) };
             this.post('saveText', params).then((json) => {
                 editor.saving = false;
                 if (json.changed) { editor.changed = { gone: json.gone, digest: json.digest, diff: json.diff, text: params.text }; return; }

@@ -121,7 +121,8 @@ along with this software (see the LICENSE.md file). If not, see
         PDF's page count and whether its first page is drawn at size (hasImage: the thumb transition sends it); a
         spreadsheet's first rows of sheetName, else the first sheet, with the sheet names; a video's poster (hasImage), its
         duration and size; an audio file's duration and waveform peaks (video and audio by the media helper, none without
-        it). The open is recent. -->
+        it); for a file of an older format that is not read here (doc, ppt, xls, msg) what to save it as (advice). The open
+        is recent. -->
     <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
     <transition name="preview" method="get" read-only="true">
         <actions><script><![CDATA[
@@ -130,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {kind: out.kind, text: out.text, contentType: out.contentType,
                 hasImage: ['pdf', 'video'].includes(out.kind) && !!out.previewLocation, pages: out.pages, rows: out.rows, sheetNames: out.sheetNames,
                 sheetName: out.sheetName, truncated: out.truncated, durationMs: out.durationMs, width: out.width, height: out.height,
-                peaks: out.peaks})
+                peaks: out.peaks, advice: out.advice})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -200,11 +201,14 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- a text file's whole text and its digest, for the editor -->
+    <!-- a text file's whole text, its digest and whether its lines end with \r\n (crlf, which saveText gives back), for the editor
+        and to show an SVG picture -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="text" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.get#ItemText').parameters({driveId: driveId || '', path: path || ''}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {text: out.text, digest: out.digest, versionName: out.versionName, canWrite: out.canWrite})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {text: out.text, digest: out.digest, versionName: out.versionName, canWrite: out.canWrite,
+                crlf: out.crlf})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -270,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.create#TextFile').parameters({driveId: driveId || '', path: path || '',
                 name: name || null, text: text ?? '', versionNote: versionNote || null, replace: String(replace) === 'true',
-                expectedDigest: expectedDigest || null}).call()
+                expectedDigest: expectedDigest || null, crlf: crlf ? String(crlf) === 'true' : null}).call()
             if (!ec.message.hasError() && out.conflict) {
                 ec.web.sendJsonResponse({changed: true, gone: out.gone, digest: out.currentDigest, diff: out.diff ? {html: out.diff.html, stats: out.diff.stats} : null})
                 return

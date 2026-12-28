@@ -10,7 +10,7 @@ A folder shows as a list or a grid, with sort, a type filter and **Search files*
 drive). **Upload** takes files or a whole folder, also by dropping them on the page. When a file of the same name is
 already there you choose **Replace** (the old file stays as a [version](#versions)), **Keep both** or **Skip them**. **New** makes a
 folder, a text file or a markdown note. Each item's menu has **Open** (**Preview** for a file), **Download** (a folder
-as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file, **Rename**, **Move**,
+as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file (**Edit as text** for a CSV, TSV or SVG), **Rename**, **Move**,
 **Copy**, **Add to favorites**, **Tags** and **Move to the trash**. The details pane shows a preview with the
 details, the **Sharing**, the **Versions** and the **Activity**.
 
@@ -19,6 +19,11 @@ so and keeps your text until you save it or press **Cancel**. **Compare** shows 
 text, also after you edited it further, and **Save anyway** makes yours the newest [version](#versions) (theirs stays as one). When the
 file was moved or deleted meanwhile, **Save anyway** makes it again where it was. A text file that is not in UTF-8 does not
 open in **Edit**, as saving it would lose characters: download it.
+
+**Edit** opens any file that is text by its name, up to 2 MB: notes, tables, web pages, configuration, source code, and
+calendar, contact and EDI files, whose line ends stay as they were. Markdown has a preview, plain text a simple editor, and
+the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Outlook file of the older kind (DOC, PPT,
+XLS, MSG) has no preview: the page says which newer kind to save it as.
 
 ### Drives
 

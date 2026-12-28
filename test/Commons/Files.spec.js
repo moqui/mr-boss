@@ -97,6 +97,8 @@ feature("a folder lists its files: folders first, versions with notes, tags, fav
         row(documents, "Budget 2027.csv").tags.map((tag) => tag.tagName) == ["Work"]
         row(documents, "Budget 2027.csv").shared
         row(documents, "Budget 2027.csv").fileType == "spreadsheet"
+        row(documents, "Budget 2027.csv").isEditableText == true
+        row(projects, "Office move").isEditableText == false
         row(documents, "Meeting notes.md").versionNote == "Dates confirmed with Bob"
         row(documents, "Meeting notes.md").modifiedByName == "John Doe"
         row(projects, "Office move").shared
@@ -345,6 +347,7 @@ feature("search by name, a tag, favorites and recent across the drives", {
         names(search) == ["Budget 2027.csv"]
         search.json.fileList[0].driveName == "My files"
         search.json.fileList[0].folderPath == "Documents"
+        [search, favorites, recent].map((answer) => row(answer, "Budget 2027.csv")?.isEditableText ?? null).join() == "true,true,true"
         names(inFolder) == ["Plan.md"]
         names(tag) == ["Meeting notes.md"]
         names(favorites).includes("Budget 2027.csv")
@@ -652,6 +655,32 @@ feature("a spreadsheet previews as its first rows with a tab per sheet", {
         notes.json.sheetName == "Notes"
         notes.json.rows == [["Book the movers by Friday"]]
         row(folder, "Move costs.xlsx").fileType == "spreadsheet"
+    },
+})
+
+feature("a calendar file is edited as text with its line ends kept, a file of a text's name that is none has no preview, and one of an older Office format says what to save it as", {
+    when() {
+        const at = (name) => ({ driveId: personalDriveId, path: "Spec previews/" + name })
+        const files = { "days.ics": "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n", "clip.ts": "G\0\0", "old letter.DOC": "x", "query.sql": "select 1\n" }
+        post("upload", { driveId: personalDriveId, path: "Spec previews", contentFile: Object.entries(files).map(([name, text]) => uploadedFile(name, text)) })
+        const read = get("text", at("days.ics"))
+        const saved = post("saveText", { ...at("days.ics"), text: "BEGIN:VCALENDAR\nVERSION:2.0\r\nEND:VCALENDAR\n", replace: "true", expectedDigest: read.json.digest, crlf: "true" })
+        const lf = get("text", at("query.sql"))
+        post("saveText", { ...at("query.sql"), text: "select 2\r\n", replace: "true", expectedDigest: lf.json.digest, crlf: "false" })
+        const [ics, clip, doc, sql] = Object.keys(files).map((name) => get("preview", at(name)).json)
+        return { read, saved, after: get("text", at("days.ics")), ics, clip, doc, sql, lf, folder: get("folder", { driveId: personalDriveId, path: "Spec previews" }),
+            detail: get("detail", at("days.ics")).json.item }
+    },
+    then({ read, saved, after, ics, clip, doc, sql, lf, folder, detail }) {
+        read.json.crlf == true && lf.json.crlf == false
+        message(saved) == "Saved"
+        after.json.text == "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
+        [ics.kind, ics.text] == ["text", after.json.text]
+        [sql.kind, sql.text] == ["text", "select 2\n"]
+        [clip.kind, clip.text, clip.advice] == ["none", null, null]
+        [doc.kind, doc.advice] == ["none", "Save it as DOCX or ODT to read or import it here"]
+        ["days.ics", "old letter.DOC"].map((name) => [row(folder, name).fileType, row(folder, name).isEditableText]) == [["other", true], ["document", false]]
+        [detail.fileType, detail.isEditableText, detail.isText] == ["other", true, true]
     },
 })
 

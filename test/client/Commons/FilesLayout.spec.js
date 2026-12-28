@@ -1,5 +1,5 @@
 // The real Files view with made-up answers: it fills its page even when space is reserved without resizing the browser, and its
-// text editor keeps a text whose save was not taken.
+// text editor keeps a text whose save was not taken and goes by the file's name.
 // Run ./moq test-client mr-boss --offline --spec FilesLayout
 spec({server: false, timeout: 15})
 
@@ -29,6 +29,8 @@ function filesPage(viewport) {
             template: '<files-screen ref="files"/>'
         })
         app.use(Quasar)
+        // where what loads later, as the code editor, is registered
+        moqui.qvt.app = app
         Object.entries(moqui.qvt.components).forEach(([name, component]) => app.component(name, component))
         app.component("files-screen", Object.assign(module.exports, {template: part("template")}))
         window.vm = app.mount("#app")
@@ -222,5 +224,49 @@ feature("Save anyway and Replace say that the old file stays as a version only o
         seen.KEEPS.join() == "The old file stays as a version,The old file stays as a version"
         seen.SHARED.join() == "The old file stays as a version,The old file stays as a version"
         seen.DISK.join() == ","
+    }
+})
+
+feature("a file is edited by its name: markdown, plain text or code, also as a new file is named; a table and a picture say it is their text, and an SVG is drawn from it", {
+    when() {
+        const page = filesPage({width: 1080, height: 900})
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#0a0"/></svg>'
+        const first = page.evaluate(async svg => {
+            const files = vm.$refs.files
+            answers.text = params => /svg$/.test(params.path) ? {text: svg} : {text: "BEGIN:VCALENDAR\nEND:VCALENDAR", digest: "D1", crlf: true}
+            answers.saveText = () => ({newPath: "days.ics"})
+            const row = (name, fileType, more) => ({driveId: "DR", path: name, name, fileType, isEditableText: true, icon: "sym_o_draft", ...more})
+            files.rail.drives = [{driveId: "DR", canWrite: true}]
+            files.$root.currentParameters = {view: "recent"}
+            await Vue.nextTick()
+            const labels = [row("a.csv", "spreadsheet"), row("a.svg", "image"), row("a.sql", "other"), row("a.xlsx", "spreadsheet", {isEditableText: false})]
+                .map(row => files.canEditText(row) ? files.editLabel(row) : "")
+            files.openPreview(Vue.reactive(row("a.svg", "image")))
+            return {labels, thumb: files.hasThumb(row("a.svg", "image")), types: ["a.md", "a.txt", "a.LOG", "noname", "a.ics", "a.csv"].map(files.editorType)}
+        }, svg)
+        const drawn = page.waitFor(() => {
+            const image = document.querySelector('img[alt="a.svg"]')
+            return image?.src.startsWith("data:image/svg+xml") && image.naturalWidth === 40
+        })
+        // a new file starts as plain text and becomes code by its name, for which the code editor loads
+        page.evaluate(() => { Object.assign(vm.$refs.files.editor, {open: true, isNew: true, name: "Untitled.txt", text: "select 1"}); return true })
+        page.waitFor(() => document.querySelector('textarea[name="textBody"]')?.value === "select 1")
+        page.evaluate(() => { vm.$refs.files.editor.name = "query.sql"; return true })
+        page.waitFor(() => document.querySelector(".cm-content")?.innerText.includes("select 1"))
+        page.evaluate(() => { vm.$refs.files.openEditor({driveId: "DR", path: "days.ics", name: "days.ics"}); return true })
+        page.waitFor(() => document.querySelector(".cm-content")?.innerText.includes("END:VCALENDAR"))
+        page.locator(".cm-content").fill("BEGIN:VCALENDAR\nVERSION:2.0\nEND:VCALENDAR")
+        page.getByRole("button", {name: "Save", exact: true}).click()
+        page.waitFor(() => calls.some(call => call.name === "saveText") && !vm.$refs.files.editor.open)
+        const saved = page.evaluate(() => calls.find(call => call.name === "saveText").params)
+        page.close()
+        return {first, drawn, saved}
+    },
+    then({first, drawn, saved}) {
+        first.labels == ["Edit as text", "Edit as text", "Edit", ""]
+        first.thumb == false
+        first.types == ["md", null, null, null, "code", "code"]
+        !!drawn
+        [saved.text, saved.crlf, saved.expectedDigest] == ["BEGIN:VCALENDAR\nVERSION:2.0\nEND:VCALENDAR", "true", "D1"]
     }
 })
