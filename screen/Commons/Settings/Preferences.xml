@@ -21,7 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
     ironstone.commons.CalendarServices.set#CalendarDefaults, which Calendar.qvue reads); and MailDefaults: where the reading pane goes,
     whether archive opens the next conversation, when an open message is marked read, how long Undo send waits, whether
     pictures in mail show at once, threads or messages, the default account, where the signature goes and the two phone
-    swipe actions (org.moqui.comms.MailSettingsServices.set#MailDefaults, the preferences the Inbox and Compose read). Sound
+    swipe actions (org.moqui.comms.MailSettingsServices.set#MailDefaults, the preferences the Inbox and Compose read); and
+    ClientTelemetry: what the user's pages and the mobile app report of errors and use, up to what the server collects, left out while it
+    collects nothing (org.moqui.monitor.MonitorServices.set#ClientTelemetryLevel, docs/tools/Monitoring.md of mr-moqui, Client events). Sound
     defaults come later. -->
 <!-- hemp: mr-boss:outline/Preferences -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -69,6 +71,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Preferences#ek7tm -->
+    <transition name="saveReports" method="post">
+        <service-call name="org.moqui.monitor.MonitorServices.set#ClientTelemetryLevel" in-map="{level:level}"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize(level === 'off' ?
+                'Saved. Nothing more is sent, and what was sent before is deleted.' : 'Your choice is saved'), 'success')</script></if></actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
     <!-- hemp: mr-boss:outline/Preferences#eaide -->
     <transition name="setKey" method="post">
         <service-call name="ironstone.commons.CommonsServices.set#KeymapOverride" in-map="{scope:scope, id:id, keys:keys, defaultKeys:defaultKeys}"/>
@@ -106,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.commons.CalendarServices.get#CalendarDefaults" out-map="calendarDefaultsOut"/>
         <service-call name="mantle.work.CalendarServices.get#UserCalendars" out-map="userCalendarsOut"/>
         <service-call name="org.moqui.comms.MailSettingsServices.get#MailDefaults" out-map="mailDefaultsOut"/>
+        <service-call name="org.moqui.monitor.MonitorServices.get#ClientTelemetryChoice" out-map="reportChoice"/>
         <script><![CDATA[
             // the organization's own zone, in the words of the app that mounts the screen (ScreenMount.js)
             const screenMount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js')
@@ -113,6 +124,9 @@ along with this software (see the LICENSE.md file). If not, see
             organizationZoneText = screenMount.word('organizationZone', ec.l10n.localize("My organization's time zone"))
             organizationZoneHelp = screenMount.word('organizationZoneHelp',
                 ec.l10n.localize("A second hour column in the day and week views; your organization's zone shows only when it is not yours"))
+            reportLevels = Array.from(reportChoice.levelList || [])
+            showsReports = reportLevels.length > 0
+            reportsTiming = !!reportChoice.tracing
             const defaults = calendarDefaultsOut.defaults || {}
             calendarDefaults = {view: defaults.view, weekStart: String(defaults.weekStart ?? 0), workStart: defaults.workStart, workEnd: defaults.workEnd,
                 workDays: (defaults.workDays || []).map(String), defaultDuration: String(defaults.defaultDuration || 60), defaultReminder: defaults.defaultReminder || '',
@@ -221,6 +235,17 @@ along with this software (see the LICENSE.md file). If not, see
                         </field-layout>
                     </form-single>
                     <label type="p" text="Accounts, signatures, rules and the automatic reply are in Comms settings." style="text-caption m-muted q-mb-none q-mt-sm"/>
+                </box-body></container-box>
+                <container-box condition="showsReports"><box-header title="Reports of errors and use"/><box-body>
+                    <!-- hemp: mr-boss:outline/Preferences#ek7tm -->
+                    <form-single name="ClientTelemetry" transition="saveReports" map="reportChoice">
+                        <field name="level"><default-field title="What your pages and the mobile app tell this server"><radio>
+                            <list-options list="reportLevels" key="${level}" text="${description}"/></radio></default-field></field>
+                        <field name="saveButton"><default-field title="Save"><submit/></default-field></field>
+                    </form-single>
+                    <section name="ReportsTiming" condition="reportsTiming"><widgets>
+                        <label type="p" text="Page loads and requests are timed as well, unless you choose nothing." style="text-caption m-muted q-mb-none q-mt-sm"/>
+                    </widgets></section>
                 </box-body></container-box>
             </row-col>
             <row-col lg="7" md="6">

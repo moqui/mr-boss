@@ -36,6 +36,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Preferences.xml#MailDefaults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveMailDefaults:post"/>
         </element>
+        <element id="ek7tm" kind="form" label="Reports of errors and use">
+            <shows>what the server collects of a person's pages, only where it collects at all and lets them choose</shows>
+            <interaction>as much as the server collects, less, or nothing</interaction>
+            <response>nothing ends it in every open page and deletes what was sent before</response>
+            <link type="designs" ref="story/KeepOwnOffice#aihw5" pin="385f2328"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Preferences.xml#ClientTelemetry"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveReports:post"/>
+        </element>
         <element id="eaide" kind="table" label="Keyboard shortcuts">
             <link type="designs" ref="story/KeepOwnOffice#aihw5" pin="385f2328"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Preferences.xml#Keymap"/>

@@ -106,6 +106,37 @@ feature("the notification topics are described in the user's language", {
     },
 })
 
+feature("What one's pages report is chosen up to what the server collects, and is one's own", {
+    when() {
+        const KEY = "telemetry.client.level"
+        const read = () => JSON.parse(ec.screen.makeTest().rootScreen(webroot).render("apps/Commons/Settings/Preferences/actions", {}, null).output || "{}")
+        const nothing = read()
+        return withConf("telemetry/client@level", "error", () => {
+            try {
+                const first = read()
+                const above = post("Settings/Preferences/saveReports", { level: "interaction" })
+                const kept = ec.user.getPreference(KEY)
+                const off = post("Settings/Preferences/saveReports", { level: "off" })
+                return { nothing, first, above, kept, off, chosen: ec.user.getPreference(KEY), after: read() }
+            } finally {
+                sys(() => ec.entity.find("moqui.security.UserPreference").condition({ userId: "EX_JOHN_DOE", preferenceKey: KEY }).deleteAll())
+            }
+        })
+    },
+    then({ nothing, first, above, kept, off, chosen, after }) {
+        // a server that collects nothing has nothing to choose
+        nothing.showsReports == false
+        first.showsReports == true
+        first.reportChoice.level == "error"
+        first.reportChoice.levelList.map((row) => row.level).join() == "error,crash,off"
+        above.errors != ""
+        !kept
+        off.errors == ""
+        chosen == "off"
+        after.reportChoice.level == "off"
+    },
+})
+
 feature("Preferences shows the keys of the shell and of the apps, saves an override in KEYMAP and resets it", {
     when() {
         const before = render("Settings/Preferences")
