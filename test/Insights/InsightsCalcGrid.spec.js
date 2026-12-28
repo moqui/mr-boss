@@ -253,15 +253,29 @@ feature("a sales manager and a sales reader who are Insights users hold the sale
         const manager = ask(users.distributor, "calcAccess")
         const reader = ask(users.flow, "calcAccess")
         const managerNew = ask(users.distributor, "calcOpen", {profileId: "sales", entityName: ORDERS}, "post")
-        return {manager, reader, managerNew,
+        // nor do they open a spreadsheet of their own under it: a blank one, or a workbook file (refused before it is read)
+        const readerBlank = ask(users.flow, "calcOpen", {profileId: "sales", blank: "true"}, "post")
+        const readerFile = asUser(users.flow, () => {
+            const out = ec.service.sync().name("org.moqui.calc.CalcServices.open#CalcDocument")
+                .parameters({profileId: "sales", workbookBytes: new Uint8Array([80, 75]), workbookName: "own.xlsx"}).disableAuthz().call() || {}
+            return {roomId: out.roomId, errors: ec.message.getErrorsString()}
+        })
+        ec.message.clearErrors()
+        return {manager, reader, managerNew, readerBlank, readerFile,
+            authors: [manager, reader].map((access) => Array.from(access.json.profiles || []).some((profile) => profile.canAuthor !== false)),
             profiles: [manager, reader].map((access) => Array.from(access.json.profiles || []).map((profile) => profile.profileId).join(","))}
     },
-    then({manager, reader, managerNew, profiles}) {
+    then({manager, reader, managerNew, readerBlank, readerFile, authors, profiles}) {
         profiles.join(";") == "sales;sales"
         manager.json.canAuthor === false
         reader.json.canAuthor === false
         String(managerNew.json.errors).includes("Not available")
         !managerNew.json.roomId
+        authors.join() == "false,false"
+        String(readerBlank.json.errors).includes("Not available")
+        !readerBlank.json.roomId
+        readerFile.errors.trim() == "Not available"
+        !readerFile.roomId
     },
 })
 
