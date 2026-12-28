@@ -15,11 +15,9 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Knowledge Review (design-drawers-commons.md §10 Review; style-guide §3.2 List): page versions waiting for a review, from
     ironstone.commons.KnowledgeServices.find#Reviews over WikiServices.find#WikiPageReviews (only pages the user may read): To do (the
     user's to decide), Requested by me, and All, open or of any status. A row names the version asked about and the one
-    published now, which approving replaces, and opens the page on the review's compare (the
-    requested version against the one published when it was asked); Approve publishes the version, Request changes sends a
-    note back to the requester (decide#WikiPageReview, which checks the review is the user's to decide), and the requester
-    may cancel. The tray's Notifications tab decides the same reviews (topic WikiPageReview). In a terminal, whose lists show no
-    change, both open the page instead: it has Approve beside what the version changes (KnowledgeTui). -->
+    published now, which approving replaces. Its title and See the change open the page on the review's compare, which has Approve
+    beside what the version changes: a list shows none, so it approves none. Request changes sends a note back to the requester
+    (decide#WikiPageReview, which checks the review is the user's to decide), and the requester may cancel. -->
 <!-- hemp: mr-boss:outline/KnowledgeReview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review" default-menu-index="2" menu-image="sym_o_fact_check" menu-image-type="icon">
@@ -27,12 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="filter"/>
     <parameter name="status"/>
 
-    <!-- hemp: mr-boss:outline/KnowledgeReview#et8c1 -->
-    <transition name="decideReview" method="post">
-        <service-call name="ironstone.commons.KnowledgeServices.decide#Review" in-map="{wikiPageReviewId:wikiPageReviewId, decision:decision,
-                decisionNote:decisionNote}" out-map="decideOut"/>
-        <actions><if condition="!ec.message.hasError()">
-            <message type="success">${decideOut.statusId === 'WprApproved' ? 'Approved and published' : 'Changes requested'}</message></if></actions>
+    <!-- hemp: mr-boss:outline/KnowledgeReview#eodff -->
+    <transition name="requestChanges" method="post">
+        <service-call name="ironstone.commons.KnowledgeServices.decide#Review" in-map="{wikiPageReviewId:wikiPageReviewId, decision:'changes',
+                decisionNote:decisionNote}"/>
+        <actions><if condition="!ec.message.hasError()"><message type="success">Changes requested</message></if></actions>
         <default-response url="."><parameter name="filter"/><parameter name="status"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeReview#ee0h1 -->
@@ -41,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><if condition="!ec.message.hasError()"><message type="success">Review request cancelled</message></if></actions>
         <default-response url="."><parameter name="filter"/><parameter name="status"/></default-response>
     </transition>
-    <!-- hemp: mr-boss:outline/KnowledgeReview#e8013 -->
+    <!-- hemp: mr-boss:outline/KnowledgeReview#e8013 mr-boss:outline/KnowledgeReview#et8c1 -->
     <transition name="openPage" method="get"><default-response url=".."/></transition>
 
     <actions>
@@ -51,7 +48,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="reviewList" from="found.reviewList || []"/>
         <service-call name="ironstone.commons.KnowledgeServices.find#Reviews" in-map="{filter:'toDo'}" out-map="toDoOut"/>
         <set field="toDoCount" from="toDoOut.reviewCount || 0"/>
-        <set field="inTerminal" from="sri.getRenderMode() === 'tui'"/>
         <set field="filterLabel" from="{toDo:'to review', requested:'you asked to have reviewed', all:'in review'}[filter]"/>
     </actions>
     <widgets>
@@ -91,17 +87,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <default-field title="Status"><display/></default-field></field>
                 <field name="note"><default-field title="Note"><display text="${note || decisionNote || ''}" style="text-caption"/></default-field></field>
                 <field name="actions" align="right"><default-field title="">
-                    <link url="decideReview" link-type="hidden-form-link" text="Approve" btn-type="success" condition="canDecide &amp;&amp; !inTerminal"
-                            confirmation="Approve version ${shortVersionName} of ${pageName} and publish it?"
-                            parameter-map="{wikiPageReviewId:wikiPageReviewId, decision:'approve', filter:filter, status:status}"/>
-                    <link url="openPage" link-type="anchor" text="See the change" condition="inTerminal &amp;&amp; canDecide"
+                    <link url="openPage" link-type="anchor" text="See the change" condition="canDecide"
                             parameter-map="{wikiPageId:wikiPageId, review:wikiPageReviewId}"/>
                     <container-dialog id="ChangesDialog" button-text="Request changes" width="520" title="Request changes: ${pageName}" condition="canDecide">
                         <!-- hemp: mr-boss:outline/KnowledgeReview#eodff -->
-                        <form-single name="ChangesForm" transition="decideReview">
+                        <form-single name="ChangesForm" transition="requestChanges">
                             <field name="workEffortId" from="ec.context.get('projectTabId')"><default-field><hidden/></default-field></field>
                             <field name="wikiPageReviewId" from="wikiPageReviewId"><default-field><hidden/></default-field></field>
-                            <field name="decision"><default-field><hidden default-value="changes"/></default-field></field>
                             <field name="filter" from="filter"><default-field><hidden/></default-field></field>
                             <field name="status" from="status"><default-field><hidden/></default-field></field>
                             <field name="decisionNote"><default-field title="What should change"><text-area rows="4" cols="50"/></default-field></field>

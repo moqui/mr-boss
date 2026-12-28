@@ -12,7 +12,8 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- The versions of a Knowledge page or a note in the terminal (KnowledgeTui, NotesTui): its history, what a version changed, Restore
+<!-- The versions of a Knowledge page or a note in the terminal (KnowledgeTui, NotesTui), and what a version changed for a page of a
+    site in the browser too (Shared/PageDetail/PageReview): its history, what a version changed, Restore
     and Publish, and the page's tags and pin. The screen includes the transitions it needs by name, and the sections with these in its
     context: ownUrl (itself, where it is mounted), editAt (the page: wikiPageId, wikiSpaceId, pagePath, workEffortId), containerId (the
     container it is in, which loads again after a save) and, for PageCompare, pageChange (KnowledgeServices.get#PageCompare). A dialog of the
@@ -77,7 +78,9 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="${pageChange.changeText}"/>
             <label type="p" style="text-caption" condition="pageChange.review?.basedText" text="${pageChange.review?.basedText || ''}"/>
             <render-mode><text type="tui"><![CDATA[${JSON.stringify({t: "component", id: "PageCompareText", name: "code",
-                props: {text: pageChange.text, readOnly: true, rows: 10}})}]]></text></render-mode>
+                props: {text: pageChange.text, readOnly: true, rows: 10}})}]]></text>
+                <!-- the escaped table of the server's diff; v-pre, as the page's text is no template -->
+                <text type="qvt,html"><![CDATA[<div v-pre class="q-mb-md" style="max-height: 60vh; overflow: auto;">${pageChange.html}</div>]]></text></render-mode>
             <container style="row q-gutter-sm">
                 <section name="PageRestore" condition="pageChange.canRestore"><widgets>
                     <form-single name="PageRestoreForm" transition="restoreVersion" map="pageChange" background-reload-id="${containerId}">

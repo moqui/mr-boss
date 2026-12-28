@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageContent.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageText.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageReview.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageHistory.xml"/>
@@ -37,14 +38,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#PageRouteForm"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#saveRoute:post"/>
         </element>
-        <element id="erjny" kind="form" label="Request review, Review">
-            <interaction>for a landing page: asked for this version, and approved or refused with a reason</interaction>
+        <element id="erjny" kind="form" label="Request review, See the change">
+            <interaction>for a landing page: asked for this version, and approved or refused with a reason beside what it changes
+                against the one on the site</interaction>
             <response>publishing does not wait for it</response>
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0" pin="4137154c"/>
             <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc" pin="ba7c4289"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail.xml#RequestReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#requestPageReview:post"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail.xml#DecideReview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageReview.xml#ApproveReview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageReview.xml#RefuseReview"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#decidePageReview:post"/>
         </element>
         <element id="efery" kind="form" label="Publish">

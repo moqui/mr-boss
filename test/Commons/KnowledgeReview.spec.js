@@ -1,7 +1,7 @@
 // Knowledge review (screen/Commons/Knowledge.xml and its subscreen Review, service/ironstone/commons/KnowledgeServices.xml over
 // org.moqui.resource.WikiServices request, decide, cancel and find#WikiPageReviews; impl-drawers-commons.md M9, R23; design §10
-// Review): a version asked for review from the page, decided from the tray's Notifications tab (approve publishes it, refuse
-// asks for changes with the reason) or from the page and the Review list, cancelled by the one who asked; the requester told
+// Review): a version asked for review from the page, approved only on the page beside its change (which publishes it), sent back for
+// changes with the reason there, from the tray's Notifications tab or from the Review list, cancelled by the one who asked; the requester told
 // on WikiPageReviewDecision with a link that opens the page on its review. On the knowledge demo (data/demo/20FilesKnowledgeAndMail.xml):
 // joe.developer edits the Team handbook, bob.developer reads it, john.doe administers it. Every review this spec asks of
 // john.doe is decided here, so his tray keeps the M2 demo's one approval for the specs after this one.
@@ -52,14 +52,9 @@ feature("the demo's review waits on john.doe in To do and on the page, and opens
         const found = sys(() => call("ironstone.commons.KnowledgeServices.find#Reviews", { filter: "toDo" })).reviewList
         const demo = found.find((row) => row.wikiPageReviewId === "BOSS_DEMO_WPR_RELEASE")
         const diff = get("diff", { wikiPageId: demo.wikiPageId, fromVersionName: demo.baseVersionName, toVersionName: demo.versionName })
-        // the list of a terminal decides nothing (its condition, as a screen without a terminal's template is rendered in one mode)
-        const links = MNode.parse("component://mr-boss/screen/Commons/Knowledge/Review.xml").descendants("link")
-        const offered = (text, inTerminal) => ec.resource.condition(links.find((link) => link.attribute("text") === text).attribute("condition"), "",
-            { canDecide: true, inTerminal })
-        return { toDo, demo, diff, list: render("Knowledge/Review"), terminal: ["Approve", "See the change"].map((text) => offered(text, true)),
-            approvals: links.filter((link) => link.attribute("url") === "decideReview").length }
+        return { toDo, demo, diff, list: render("Knowledge/Review") }
     },
-    then({ toDo, demo, diff, list, terminal, approvals }) {
+    then({ toDo, demo, diff, list }) {
         toDo.map((row) => row.wikiPageReviewId) == ["BOSS_DEMO_WPR_RELEASE"]
         demo.canDecide
         demo.baseVersionName == "02"
@@ -73,17 +68,17 @@ feature("the demo's review waits on john.doe in To do and on the page, and opens
         list.status == 200
         list.output.includes("Release process")
         list.output.includes("To do")
-        // in a browser the list approves; the change is a terminal's way, whose list has no Approve
-        list.output.includes("Knowledge/Review/decideReview")
-        !list.output.includes("See the change")
-        terminal == [false, true]
-        approvals == 1
+        // the list approves nothing: it opens the page on the review's change
+        list.output.includes("See the change")
+        list.output.includes("Knowledge/Review/requestChanges")
+        !list.output.includes("Approve") && !list.output.includes("decideReview")
     },
 })
 
-feature("joe.developer asks bob.developer to review a version; Bob approves it from the tray, which publishes it; Joe is told with a link to the page's review", {
+feature("joe.developer asks bob.developer to review a version; Bob cannot approve it unseen, and beside its change does, which publishes it; Joe is told with a link to the page's review", {
     when() {
         made.travel = pageId("BOSSKB", "Policies/Travel")
+        const before = pageRow(made.travel).publishedVersionName
         const requested = as("joe.developer", () => {
             save(made.travel, "# Travel\n\nTake the train when it is under four hours. Book flights a month ahead.\n", "Book flights ahead")
             return post("requestReview", { wikiPageId: made.travel, reviewerUserIds: "ORG_ZIZI_BD", dueDate: today(), note: "Check the booking rule" })
@@ -92,17 +87,21 @@ feature("joe.developer asks bob.developer to review a version; Bob approves it f
         const bob = as("bob.developer", () => {
             const toDo = sys(() => call("ironstone.commons.KnowledgeServices.find#Reviews", { filter: "toDo" })).reviewList
             const tray = approvalFor(made.travelReview)
-            const approved = call_("Panel/Notifications/approve", { notificationMessageId: tray.notificationMessageId }, "post")
-            return { toDo, tray, approved, after: approvalFor(made.travelReview) }
+            const unseen = [call_("Panel/Notifications/approve", { notificationMessageId: tray.notificationMessageId }, "post"),
+                post("decideReview", { wikiPageReviewId: made.travelReview, decision: "approve" })].map((out) => out.errors)
+            const waiting = { status: review(made.travelReview).statusId, published: pageRow(made.travel).publishedVersionName, tray: approvalFor(made.travelReview) != null }
+            const { comparedVersionName } = get("diff", { wikiPageId: made.travel, wikiPageReviewId: made.travelReview }).json
+            const approved = post("decideReview", { wikiPageReviewId: made.travelReview, decision: "approve", comparedVersionName })
+            return { toDo, tray, unseen, waiting, approved, after: approvalFor(made.travelReview) }
         })
         const joe = as("joe.developer", () => {
             const told = decisions().find((row) => row.recordId === made.travelReview)
             const rows = sys(() => call("ironstone.commons.CommonsServices.decorate#Notifications", { notificationList: [told] })).rows
             return { told, row: rows[0] }
         })
-        return { requested, bob, joe, review: review(made.travelReview), page: pageRow(made.travel) }
+        return { requested, bob, joe, review: review(made.travelReview), page: pageRow(made.travel), before }
     },
-    then({ requested, bob, joe, review, page }) {
+    then({ requested, bob, joe, review, page, before }) {
         requested.errors == ""
         requested.json.messageInfos[0].message == "Review requested"
         bob.toDo.some((row) => row.wikiPageReviewId === made.travelReview && row.canDecide && row.pageName === "Travel")
@@ -110,6 +109,10 @@ feature("joe.developer asks bob.developer to review a version; Bob approves it f
         bob.tray.refuseReasonRequired
         bob.tray.titleText == "Joe Developer asked you to review Travel"
         bob.tray.linkText == `/qapps/Commons/Knowledge?wikiPageId=${made.travel}&review=open`
+        bob.tray.approveAtLink
+        bob.unseen[0].includes("Open the page to approve it: its change is shown there")
+        bob.unseen[1].includes("Look at what the version changes before you approve it")
+        bob.waiting == { status: "WprRequested", published: before, tray: true }
         bob.approved.errors == ""
         bob.after == null
         review.statusId == "WprApproved"
@@ -213,7 +216,7 @@ feature("a whiteboard's review shows the pictures of its versions, each drawn fr
         const saved = draw(id, 90)
         const requested = post("requestReview", { wikiPageId: id, reviewerUserIds: "ORG_ZIZI_BD" })
         const bob = as("bob.developer", () => ({ compared: get("diff", { wikiPageId: id, wikiPageReviewId: requested.json.wikiPageReviewId }),
-            approved: post("decideReview", { wikiPageReviewId: requested.json.wikiPageReviewId, decision: "approve" }) }))
+            approved: post("decideReview", { wikiPageReviewId: requested.json.wikiPageReviewId, decision: "approve", comparedVersionName: "none" }) }))
         const published = pageRow(id).publishedVersionName
         // a copy has the files of the board it was made from, and versions of its own that start at 01 again
         draw(id, 70)
@@ -296,7 +299,7 @@ feature("the one who asked cancels; a review for anyone who may edit goes to the
         const anyone = as("joe.developer", () => post("requestReview", { wikiPageId: pageId("BOSSKB", "Office") }))
         const johnTray = approvalFor(anyone.json.wikiPageReviewId) != null
         const bobView = as("bob.developer", () => get("page", { wikiPageId: pageId("BOSSKB", "Office") }).json.page.reviews)
-        const approved = call_("Knowledge/Review/decideReview", { wikiPageReviewId: anyone.json.wikiPageReviewId, decision: "approve", filter: "toDo" }, "post")
+        const approved = post("decideReview", { wikiPageReviewId: anyone.json.wikiPageReviewId, decision: "approve", comparedVersionName: "none" })
         const johnTrayAfter = approvalFor(anyone.json.wikiPageReviewId) != null
         // another version is published while a review of Office waits: the list names that one, not the one of when it was asked for
         const officeId = pageId("BOSSKB", "Office")

@@ -455,8 +455,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="approve" noun="Notifications">
         <description>Bulk approve: org.moqui.ui.NotificationServices.approve#NotificationMessage for each notification given
             (a list, or comma separated), each on its own: one that fails is logged and named with its reason, the others are
-            approved. A page review (topic WikiPageReview) is not approved here, as nobody sees in a list what the version changes:
-            its page shows that beside its Approve. When one of them is of a topic whose approval asks for a recent sign-in (NotificationTopic.approveRecentAuth: a
+            approved. An approval that is given on its page only (NotificationTopic.approveAtLink: a page review, whose change no
+            list shows) is such a failure. When one of them is of a topic whose approval asks for a recent sign-in (NotificationTopic.approveRecentAuth: a
             pay run, a pay adjustment) it is asked for once, before any is approved.</description>
         <in-parameters><parameter name="notificationMessageId" required="true"/></in-parameters>
         <out-parameters><parameter name="approvedCount" type="Integer"/><parameter name="failedIds" type="List"/></out-parameters>
@@ -476,7 +476,6 @@ along with this software (see the LICENSE.md file). If not, see
             for (const id of ids) {
                 ec.message.pushErrors()
                 try {
-                    if (mine.get(id)?.topic === 'WikiPageReview') throw new Error(ec.l10n.localize('Open the page to approve it: its change is shown there'))
                     ec.service.sync().name('org.moqui.ui.NotificationServices.approve#NotificationMessage').parameters({notificationMessageId: id})
                             .requireNewTransaction(true).call()
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
