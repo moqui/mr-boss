@@ -61,7 +61,7 @@ feature("a page that someone writes is read as they write it, and written togeth
         write("joe.developer", wikiPageId, TEXT, TEXT.replace("None.", "See [[Policies/Travel|Travel]]."))
         // a tag, a file, and Joe's request for a review of it
         service(pages + "set#PageTags", { wikiPageId, tags: "Spec, Terminal" })
-        sys(() => service(pages + "get#PageRef", { wikiPageId }).pageReference.findChildFile("_attachments/menu.txt").putText("Soup"))
+        sys(() => service(pages + "get#PageRef", { wikiPageId }).pageReference.findChildFile("_attachments/people.vcf").putText("BEGIN:VCARD"))
         const reviewId = as("joe.developer", () => service(pages + "request#Review", { wikiPageId, reviewerUserIds: "EX_JOHN_DOE", note: "The tasks" }))
             .wikiPageReviewId
         // the path in the parameters, as the browser and the links have it (the one render of KnowledgeTui for a terminal)
@@ -112,7 +112,11 @@ feature("a page that someone writes is read as they write it, and written togeth
         nodes(live.output).find((node) => node.text === "Pin").url.includes("setPinned")
         nodes(live.output).find((node) => node.text === "History").url.includes("show=history")
         const download = nodes(live.output).find((node) => node.text === "Download").url
-        download.startsWith("/apps/Commons/Knowledge/attachment?") && download.includes(`wikiPageId=${wikiPageId}&filename=menu.txt`)
+        download.startsWith("/apps/Commons/Knowledge/attachment?") && download.includes(`wikiPageId=${wikiPageId}&filename=people.vcf`)
+        // the screen of an app that takes such a file, as a link with the file's keys
+        const opener = nodes(live.output).find((node) => node.text === "Import contacts: people.vcf")?.url || ""
+        opener.startsWith("/qapps/Commons/Contacts/Import/Source?fresh=Y&fileSource=")
+        JSON.parse(decodeURIComponent(opener.split("fileSource=")[1])) == { kind: "wiki", wikiPageId, attachment: "people.vcf" }
         file == TEXT
         saved.errors == ""
         both == TEXT.replace("First words.", "My words.").replace("None.", "See [[Policies/Travel|Travel]].")
