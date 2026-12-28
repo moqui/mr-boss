@@ -32,6 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
                 wikiSpaceId:(wikiSpaceId || null), parentPath:(parentPath || null), pageName:(pageName || null), split:(bookPages !== 'one'),
                 keepOriginal:(keepOriginal === 'yes' ? true : keepOriginal === 'no' ? false : null)}"/>
         <actions><script><![CDATA[
+            // refused: the error-response tells the service's reason
+            if (ec.message.hasError()) return
             const told = (text, values) => ec.resource.expand(text, '', values)
             const name = made.pagePath.split('/').pop()
             ec.message.addMessage(made.pageCount > 1 ? told('Page ${name} made, with ${count} pages under it', {name, count: made.pageCount - 1})

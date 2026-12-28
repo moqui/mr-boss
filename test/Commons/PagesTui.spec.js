@@ -315,8 +315,9 @@ feature("a document the user has here is made a page from the terminal, in their
         page.errors == ""
         page.location.includes("/Commons/Knowledge?wikiPageId=")
         paged.wikiSpaceId == "BOSSKB" && paged.pagePath == `Read only ${RUN}/Menu` && paged.attachments == []
-        others.errors.includes("This file is not there, or you may not open it.")
-        reader.errors.includes("You may not add pages to this space")
+        // the whole of what a refused import says: its one reason
+        others.errors == "This file is not there, or you may not open it."
+        reader.errors == "You may not add pages to this space"
     },
 })
 
