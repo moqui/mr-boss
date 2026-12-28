@@ -136,6 +136,7 @@ feature("a Sales administrator holds the sales profile under Insights and reads 
         access.json.current == "sales"
         access.json.tools === false
         access.json.canAuthor === true
+        access.json.canSave === true
         offered.includes(ORDERS)
         !opened.json.errors
         opened.json.sheets[0].dataRows == 1
@@ -145,7 +146,10 @@ feature("a Sales administrator holds the sales profile under Insights and reads 
         !noProfile.json.roomId
         reader.status == 200
         readerProfiles == 1
+        // they author over their own files, and the report engine saves no document of theirs: Save document is not offered
         reader.json.current == "files"
+        reader.json.canAuthor === true
+        reader.json.canSave === false
         String(readerOpen.json.errors).includes("Not available")
         !readerOpen.json.roomId
         // an instance administrator has the Tools app, which a mount does not offer
@@ -398,6 +402,7 @@ feature("a user opens a file of theirs in Commons under a profile with no data, 
     then({access, opened, copy, replaced, conflict, unchecked, anyway, seen, again, csv, document, shared, sharedSave, large, versions, denied, insights, underSales, underFiles, offered, client, terminal}) {
         access.profiles.map((profile) => profile.profileId + profile.canAuthor) == ["filestrue"]
         access.documents === false
+        access.canSave === false
         access.canShare === false
         !opened.errors
         opened.file.name == "budget.csv"
