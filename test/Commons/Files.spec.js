@@ -673,16 +673,32 @@ feature("a calendar file is edited as text with its line ends kept, a file of a 
         const saveCsv = (from, to) => { const now = get("text", at("parts.csv")).json
             return post("saveText", { ...at("parts.csv"), text: now.text.replace(/\r\n/g, "\n").replace(from, to), replace: "true", expectedDigest: now.digest, crlf: String(now.crlf) }) }
         saveCsv("2,old", "2,new\n4,more")
+        const csvAfter = get("text", at("parts.csv")).json
+        // the same save sent again, with the digest it had: saved, and nothing is changed
+        const again = post("saveText", { ...at("parts.csv"), text: csvAfter.text.replace(/\r\n/g, "\n"), replace: "true", expectedDigest: csv.digest, crlf: "true" })
+        const againText = get("text", at("parts.csv")).json.text
+        // an empty line more at the top takes no other line's end
+        saveCsv("Id,Note", "\nId,Note")
+        const csvTop = get("text", at("parts.csv")).json.text
+        // many short lines, near the size that opens to edit
+        const many = "12345678\r\n".repeat(180000)
+        post("upload", { driveId: personalDriveId, path: "Spec previews", contentFile: [uploadedFile("many.csv", many)] })
+        const manyRead = get("text", at("many.csv")).json
+        const manySaved = post("saveText", { ...at("many.csv"), text: manyRead.text.replace(/\r\n/g, "\n") + "end\n", replace: "true", expectedDigest: manyRead.digest, crlf: "true" })
+        const manyKept = get("text", at("many.csv")).json.text === many + "end\r\n"
         const [ics, clip, doc, sql] = Object.keys(files).map((name) => get("preview", at(name)).json)
-        return { read, saved, csv: csv.crlf, csvAfter: get("text", at("parts.csv")).json.text, after: get("text", at("days.ics")), ics, clip, doc, sql, lf, folder: get("folder", { driveId: personalDriveId, path: "Spec previews" }),
+        return { read, saved, csv: csv.crlf, csvAfter: csvAfter.text, again, againText, csvTop, manySaved, manyKept, after: get("text", at("days.ics")), ics, clip, doc, sql, lf, folder: get("folder", { driveId: personalDriveId, path: "Spec previews" }),
             detail: get("detail", at("days.ics")).json.item }
     },
-    then({ read, saved, csv, csvAfter, after, ics, clip, doc, sql, lf, folder, detail }) {
+    then({ read, saved, csv, csvAfter, again, againText, csvTop, manySaved, manyKept, after, ics, clip, doc, sql, lf, folder, detail }) {
         read.json.crlf == true && lf.json.crlf == false
         message(saved) == "Saved"
         after.json.text == "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"
         csv == true
         csvAfter == 'Id,Note\r\n1,"left\nright"\r\n\r\n2,new\r\n4,more\r\n3,"\n"\r\n'
+        [message(again), againText] == ["Saved", csvAfter]
+        csvTop == "\r\n" + csvAfter
+        [message(manySaved), manyKept] == ["Saved", true]
         [ics.kind, ics.text] == ["text", after.json.text]
         [sql.kind, sql.text] == ["text", "select 2\n"]
         [clip.kind, clip.text, clip.advice] == ["none", null, null]

@@ -22,7 +22,7 @@ file was moved or deleted meanwhile, **Save anyway** makes it again where it was
 open in **Edit**, as saving it would lose characters: download it.
 
 **Edit** opens any file that is text by its name, up to 2 MB: notes, tables, web pages, configuration, source code, and
-calendar, contact and EDI files. A line you do not change keeps the line end it had. Markdown has a preview, plain text a simple editor, and
+calendar, contact and EDI files. The line ends stay as the file has them. Where it has both kinds, a line you do not change keeps its own, in a file of up to 50,000 lines. Markdown has a preview, plain text a simple editor, and
 the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Outlook file of the older kind (DOC, PPT,
 XLS, MSG) has no preview: the page says which newer kind to save it as.
 

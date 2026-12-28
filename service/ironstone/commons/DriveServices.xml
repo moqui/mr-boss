@@ -635,27 +635,45 @@ along with this software (see the LICENSE.md file). If not, see
             }
             let body = String(text ?? '')
             if (crlf != null) {
-                // the ends of each line of the file as it was read, in their order; of one changed since, its save is a conflict
-                const ends = new Map()
+                const onlyLf = (value) => value.replace(/\r\n/g, '\n')
+                body = onlyLf(body)
                 const access = replace && expectedDigest ? ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess')
                         .parameters({driveId: driveId, path: target}).call() : null
+                let read = '', asRead = false
                 if (access?.drive && access.canWrite) {
                     const file = ec.resource.getLocationReference(`${access.drive.rootLocation.replace(/\/+$/, '')}/${target}`)
-                    let read = ''
                     // within get#ItemText's limit; one that is no UTF-8 text (written over all the same) has no lines to go by
-                    if (file.exists && file.file && Number(file.size) <= 2 * 1024 * 1024 && ec.resource.digest(file.location) === expectedDigest) {
+                    if (file.exists && file.file && Number(file.size) <= 2 * 1024 * 1024) {
                         try { read = String(file.getText() ?? '') } catch (err) { ec.logger.info(`Line ends of drive ${driveId} file ${target} not kept: ${err}`) }
-                    }
-                    const parts = read.split(/(\r?\n)/)
-                    for (let at = 0; at + 1 < parts.length; at += 2) {
-                        if (!ends.has(parts[at])) ends.set(parts[at], [])
-                        ends.get(parts[at]).push(parts[at + 1])
+                        asRead = ec.resource.digest(file.location) === expectedDigest
                     }
                 }
-                const lines = body.split(/\r?\n/), last = lines.pop()
-                // from the back of each list, which pop takes at once
-                for (const list of ends.values()) list.reverse()
-                body = lines.map((line) => line + (ends.get(line)?.pop() ?? (crlf ? '\r\n' : '\n'))).join('') + last
+                if (read && onlyLf(read) === body) {
+                    // the text that is there, as of a save sent again: save#Text takes it as saved
+                    body = read
+                } else if (asRead && /\r\n/.test(read) && /(^|[^\r])\n/.test(read) && read.length - read.replace(/\n/g, '').length <= 50000) {
+                    // a file with both kinds of line end: a line that was there keeps its own, first by its place from the start and
+                    // the end of the file, then by its text. One of more lines gets one kind, as their list is too much for a script.
+                    const was = read.split('\n'), lines = body.split('\n')
+                    const wasLast = was.pop(), last = lines.pop()
+                    const bare = (line) => line.endsWith('\r') ? line.slice(0, -1) : line
+                    const most = Math.min(was.length, lines.length)
+                    let start = 0, end = 0
+                    while (start < most && bare(was[start]) === lines[start]) { lines[start] = was[start]; start++ }
+                    while (wasLast === last && end < most - start && bare(was[was.length - 1 - end]) === lines[lines.length - 1 - end]) {
+                        lines[lines.length - 1 - end] = was[was.length - 1 - end]
+                        end++
+                    }
+                    const ends = new Map()
+                    for (let at = was.length - 1 - end; at >= start; at--) {
+                        const line = bare(was[at])
+                        if (!ends.has(line)) ends.set(line, [])
+                        ends.get(line).push(line === was[at] ? '' : '\r')
+                    }
+                    for (let at = start; at < lines.length - end; at++) lines[at] += ends.get(lines[at])?.pop() ?? (crlf ? '\r' : '')
+                    lines.push(last)
+                    body = lines.join('\n')
+                } else if (crlf) body = body.replace(/\n/g, '\r\n')
             }
             const out = ec.service.sync().name('org.moqui.resource.FileServices.save#Text').parameters({driveId: driveId, path: target, text: body,
                 versionNote: versionNote || null, expectedDigest: replace && expectedDigest || null}).call()
