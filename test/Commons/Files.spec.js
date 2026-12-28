@@ -650,13 +650,17 @@ feature("a spreadsheet previews as its first rows with a tab per sheet", {
         uploadFixture("Spec previews", "Move costs.xlsx")
         const path = "Spec previews/Move costs.xlsx"
         post("upload", { driveId: personalDriveId, path: "Spec previews", contentFile: [uploadedFile("broken.xlsx", "PK\x03\x04 and no more")] })
-        return { first: get("preview", { driveId: personalDriveId, path }), again: get("preview", { driveId: personalDriveId, path }),
+        // no sheet of this name, in a workbook over the limit of the document reader, which says why: it is still read for another
+        const noSheet = withConf("resource-facade/document-reader@max-bytes", "100",
+            () => ["Nope", "Costs"].map((sheetName) => get("preview", { driveId: personalDriveId, path, sheetName }).json.kind))
+        return { noSheet, first: get("preview", { driveId: personalDriveId, path }), again: get("preview", { driveId: personalDriveId, path }),
             notes: get("preview", { driveId: personalDriveId, path, sheetName: "Notes" }),
-            // read, and as it is kept
+            // also when the reason is kept
             broken: [1, 2].map(() => get("preview", { driveId: personalDriveId, path: "Spec previews/broken.xlsx" }).json),
             folder: get("folder", { driveId: personalDriveId, path: "Spec previews" }) }
     },
-    then({ first, again, notes, broken, folder }) {
+    then({ noSheet, first, again, notes, broken, folder }) {
+        noSheet == ["none", "spreadsheet"]
         broken.map(({ kind, reasonCode }) => [kind, reasonCode]) == [["none", "malformed"], ["none", "malformed"]]
         first.status == 200
         first.errors == ""
