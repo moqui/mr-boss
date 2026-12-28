@@ -64,6 +64,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#newFolder:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#saveText:post"/>
         </element>
+        <element id="emk4u" kind="button" label="Mark up, Save as PNG">
+            <shows>on a picture, also in its preview, where the user may write; Save as PNG on one that not every browser
+                shows</shows>
+            <interaction>lines, shapes and free strokes drawn over the picture</interaction>
+            <response>a copy is kept beside the picture, which stays as it was</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a0ym3" pin="920fe6de"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#convertImage:post"/>
+        </element>
         <element id="eci5d" kind="button" label="Rename, Move, Copy, Add to favorites, Add tags">
             <link type="designs" ref="framework:story/FilesAndPages#a0ym3" pin="920fe6de"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#rename:post"/>

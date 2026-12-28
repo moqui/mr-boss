@@ -116,11 +116,13 @@ feature("a page that someone writes is read as they write it, and written togeth
         nodes(live.output).find((node) => node.text === "History").url.includes("show=history")
         const download = nodes(live.output).find((node) => node.text === "Download").url
         download.startsWith("/apps/Commons/Knowledge/attachment?") && download.includes(`wikiPageId=${wikiPageId}&filename=menu.txt`)
-        // a file is opened with the screens that take its kind (the file-opener calcgrid of Commons, asked of offer#FileOpener)
+        // each opener of an app that takes a file of its kind, as a link with the file's keys (calcgrid asks offer#FileOpener)
         const openers = nodes(live.output).filter((node) => String(node.url || "").includes("fileSource="))
-        openers.map((node) => node.text) == ["Open in CalcGrid: prices.csv"]
-        openers[0].url.includes("Commons/CalcGrid?fileSource=")
-        JSON.parse(decodeURIComponent(openers[0].url.split("fileSource=")[1])) == { kind: "wiki", wikiPageId, attachment: "prices.csv" }
+        openers.map((node) => node.text).sort() == ["Import contacts: prices.csv", "Open in CalcGrid: prices.csv"]
+        openers.some((node) => node.url.startsWith("/qapps/Commons/Contacts/Import/Source?fresh=Y&fileSource="))
+        openers.some((node) => node.url.startsWith("/qapps/Commons/CalcGrid?fileSource="))
+        const attached = { kind: "wiki", wikiPageId, attachment: "prices.csv" }
+        openers.map((node) => JSON.parse(decodeURIComponent(node.url.split("fileSource=")[1]))) == [attached, attached]
         file == TEXT
         saved.errors == ""
         both == TEXT.replace("First words.", "My words.").replace("None.", "See [[Policies/Travel|Travel]].")

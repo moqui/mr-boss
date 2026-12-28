@@ -14,20 +14,23 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Import step 1, ImportSource (design-drawers-commons.md §6): the file (vCard .vcf, or CSV with the Google Contacts, Outlook
     or a generic header), its kind and character set. saveSource keeps it in the import's draft
-    (ironstone.commons.ContactServices.save#ImportSource) and answers the importId the next steps carry. -->
+    (ironstone.commons.ContactServices.save#ImportSource) and answers the importId the next steps carry. With fileSource ("Import
+    contacts" of the menus of files) the file is one the user has here, unless another is chosen. The answer empties fresh and
+    fileSource, so that the wizard does not carry them on and Back shows the draft. -->
 <!-- hemp: mr-boss:outline/ContactImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Source" default-menu-index="1" server-static="qvt" menu-image="sym_o_dynamic_feed" menu-image-type="icon">
 
     <parameter name="importId"/>
     <parameter name="fresh"><description>Y: a new import, leaving the one in the URL</description></parameter>
+    <parameter name="fileSource"><description>A file of the user's to import from, by its typed keys (DocumentSources.js fileFor)</description></parameter>
 
     <!-- hemp: mr-boss:outline/ContactImport#el6kc -->
     <transition name="saveSource" method="post">
-        <service-call name="ironstone.commons.ContactServices.save#ImportSource" in-map="{importId:importId, contactFile:contactFile, presetId:presetId,
+        <service-call name="ironstone.commons.ContactServices.save#ImportSource" in-map="{importId:importId, contactFile:contactFile, fileSource:fileSource, presetId:presetId,
                 characterSet:characterSet}" out-map="sourceOut"/>
         <actions><set field="importId" from="sourceOut?.importId || importId"/></actions>
-        <default-response url="."><parameter name="importId"/></default-response>
+        <default-response url="."><parameter name="importId"/><parameter name="fresh" from="''"/><parameter name="fileSource" from="''"/></default-response>
         <error-response url="."/>
     </transition>
 
@@ -36,17 +39,32 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.commons.ContactServices.get#ImportDraft" in-map="{importId:importId}" out-map="draftOut"/>
         <set field="draft" from="draftOut.draft || {}"/>
         <set field="source" from="{importId:(draftOut.found ? importId : null), presetId:(draft.chosenPresetId || ''), characterSet:(draft.characterSet || 'UTF-8')}"/>
-        <set field="hasFile" from="!!draftOut.found"/>
+        <!-- the file another screen's menu opened this one with: named here, read when the step is sent -->
+        <set field="chosen" from="null"/>
+        <if condition="fileSource"><script><![CDATA[
+            const {fileFor} = ec.resource.script('component://framework/service/org/moqui/resource/DocumentSources.js')
+            const {bytesText} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
+            const {MAX_BYTES} = ec.resource.script('component://mr-mantle/service/mantle/party/ImportFiles.js')
+            const file = fileFor(fileSource, {infoOnly: true, maxBytes: MAX_BYTES})
+            chosen = file.reasonCode ? {message: file.message} : {fileText: `${file.fileName} · ${bytesText(file.size)}`}
+            if (!file.reasonCode) source.fileSource = fileSource
+        ]]></script></if>
+        <set field="hasFile" from="!!draftOut.found &amp;&amp; !chosen"/>
     </actions>
     <widgets>
         <container-box><box-header title="The file"/><box-body>
             <label type="p" text="A vCard file (.vcf) from a phone, Apple Contacts or Thunderbird, or a CSV file exported from Google Contacts, Outlook or a spreadsheet. Nothing is imported until the last step." style="m-muted"/>
+            <section name="ChosenFile" condition="chosen"><widgets>
+                <label type="p" text="${chosen.message}" condition="chosen.message"/>
+                <label type="p" text="Chosen: ${chosen.fileText}. Go on, or choose another file to import that one instead." condition="chosen.fileText"/>
+            </widgets></section>
             <section name="CurrentFile" condition="hasFile"><widgets>
                 <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount === 1 ? 'contact' : 'contacts'}, ${draft.fileKind === 'vcard' ? 'vCard' : 'CSV'}). Choose another file to replace it, or go on."/>
             </widgets></section>
             <!-- hemp: mr-boss:outline/ContactImport#el6kc -->
             <form-single name="ImportSource" transition="saveSource" map="source">
                 <field name="importId"><default-field><hidden/></default-field></field>
+                <field name="fileSource"><default-field><hidden/></default-field></field>
                 <field name="contactFile"><default-field title="File"><file/></default-field></field>
                 <field name="presetId"><default-field title="Kind">
                     <radio no-current-selected-key=""><option key="" text="Find it from the file"/><option key="google" text="Google Contacts CSV"/>

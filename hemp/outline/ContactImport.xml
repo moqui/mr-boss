@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sjuie" title="Import contacts">
         <element id="el6kc" kind="form" label="The file">
             <interaction>a vCard file, or a file of comma-separated values from Google, Outlook or a
-                spreadsheet</interaction>
+                spreadsheet, uploaded or chosen in its menu in Files, a message or a page</interaction>
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo" pin="943b6e8e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Source.xml#ImportSource"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Source.xml#saveSource:post"/>

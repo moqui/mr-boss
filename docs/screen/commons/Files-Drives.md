@@ -12,7 +12,8 @@ already there you choose **Replace** (the old file stays as a [version](#version
 folder, a text file or a markdown note. Each item's menu has **Open** (**Preview** for a file), **Download** (a folder
 as a zip), **Share**, **Copy a link to it** (for those who may see it), **Edit** for a text file (**Edit as text** for a CSV, TSV or SVG), **Rename**, **Move**,
 **Copy**, **Add to favorites**, **Tags** and **Move to the trash**. A file that one of your apps can open or import has that
-too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do ([Spreadsheets](#spreadsheets)). The details pane shows a preview with the
+too, also under **Open with** in its preview: the app opens with the file chosen, and saves nothing until you do. These are **Open in CalcGrid** ([Spreadsheets](#spreadsheets)), **Add to a calendar** (ICS), **Import contacts**
+(VCF, CSV), **Import into mail** (EML, MBOX) and **Show on a map** (GPX, KML, GeoJSON and other map files). The details pane shows a preview with the
 details, the **Sharing**, the **Versions** and the **Activity**.
 
 When someone else saved the file while you had it open in **Edit**, **Save** does not write over theirs: the editor says
@@ -25,6 +26,12 @@ open in **Edit**, as saving it would lose characters: download it.
 calendar, contact and EDI files. The line ends stay as the file has them. Where it has both kinds, a line you do not change keeps its own, in a file of up to 50,000 lines. Markdown has a preview, plain text a simple editor, and
 the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Outlook file of the older kind (DOC, PPT,
 XLS, MSG) has no preview: the page says which newer kind to save it as.
+
+In a folder you may change, a picture's menu and its preview have **Mark up**: draw on the picture with a color, freely or with
+lines, rectangles and ellipses, and **Save a copy** keeps the result beside it as "name (marked).png". The picture stays as it was.
+A picture from a phone or a scanner (HEIC, HEIF, TIFF) or a BMP also has **Save as PNG**, for a copy that every browser and program
+shows: at full size, so often larger than the picture, and of the first page where a TIFF has several. A HEIC, HEIF or TIFF is
+marked up at up to 2048 pixels a side; for full size, save it as PNG first.
 
 ### Spreadsheets
 

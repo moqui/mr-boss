@@ -23,7 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
     rows with a tab per sheet; a video with its poster, duration and size, audio with its waveform and duration, each played
     as its web variant where the browser cannot play the original: started by playPrepare, waited for, served by play; for an
     older Office format what to save it as); the editor of a text (isEditableText of its row, by the name: Markdown and plain
-    text in theirs, everything else in the code editor, its line ends kept); the details pane (preview: a PDF's first page with its page count or a spreadsheet's first
+    text in theirs, everything else in the code editor, its line ends kept); a picture drawn on (m-image-markup) and kept as a
+    copy beside it, or one that not every browser shows kept as a PNG (convertImage), where the user may write; the details pane (preview: a PDF's first page with its page count or a spreadsheet's first
     rows; details and tags, sharing, versions with compare and restore, activity). Transcribe, in an audio or video file's
     menu, starts a job on the server (transcribeFile), shown in a card with its progress (transcriptStatus, polled) and a
     stop; when it is done the save dialog opens (m-transcript-save, webroot WebrootCall.js, which the shell registers for
@@ -466,7 +467,7 @@ along with this software (see the LICENSE.md file). If not, see
     <div v-show="subActive"><m-subscreens-active></m-subscreens-active></div>
 
     <!-- ===== Preview: the file over the page, with the one before and the one after ===== -->
-    <m-dialog v-model="preview.open" :title="preview.row ? preview.row.name : ''" width="1100">
+    <m-dialog v-model="preview.open" :title="preview.row ? preview.row.name : ''" width="1100" @on-hide="markup.shown = !!markup.row">
         <div v-if="preview.row">
             <div class="row items-center no-wrap q-mb-sm q-gutter-x-xs">
                 <q-btn flat round dense icon="sym_o_chevron_left" :disable="preview.index <= 0" :aria-label="t('Previous')" @click="movePreview(-1)"><q-tooltip>{{t('Previous')}}</q-tooltip></q-btn>
@@ -475,6 +476,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-space></q-space>
                 <q-btn flat dense no-caps icon="sym_o_download" :label="isPhone ? undefined : t('Download')" :aria-label="t('Download')" @click="downloadRow(preview.row)"></q-btn>
                 <q-btn v-if="canEditText(preview.row)" flat dense no-caps icon="sym_o_edit" :label="isPhone ? undefined : editLabel(preview.row)" :aria-label="editLabel(preview.row)" @click="openEditor(preview.row)"></q-btn>
+                <q-btn v-if="canMarkUp(preview.row)" flat dense no-caps icon="sym_o_draw" :label="isPhone ? undefined : t('Mark up')" :aria-label="t('Mark up')" @click="markUp(preview.row)"></q-btn>
+                <q-btn v-if="canSavePng(preview.row)" flat dense no-caps icon="sym_o_image" :label="isPhone ? undefined : t('Save as PNG')" :aria-label="t('Save as PNG')" :loading="converting" @click="savePng(preview.row)"></q-btn>
                 <m-file-openers :source="openSource(preview.row)" :name="preview.row.name" :label="isPhone ? undefined : t('Open with')" @open="preview.open = false"></m-file-openers>
                 <q-btn flat dense no-caps icon="sym_o_info" :label="isPhone ? undefined : t('Details')" :aria-label="t('Details')" @click="detailFromPreview"></q-btn>
             </div>
@@ -658,6 +661,11 @@ along with this software (see the LICENSE.md file). If not, see
             <q-btn flat no-caps :label="t('Cancel')" @click="tagsDialog.open = false"></q-btn></div>
     </m-dialog>
 
+    <!-- ===== Mark up a picture: over the whole page, once the preview is closed; the copy is kept beside the picture ===== -->
+    <q-dialog :model-value="markup.shown" maximized persistent no-shake transition-duration="0" :aria-label="t('Mark up')">
+        <m-image-markup v-if="markup.row" :src="markup.src" :name="markup.row.name" :busy="markup.busy" @save="saveMarkup" @close="closeMarkup"></m-image-markup>
+    </q-dialog>
+
     <!-- ===== An upload whose names are there already ===== -->
     <m-dialog v-model="conflicts.open" :title="t('Some files are already here')" width="520" @update:model-value="(open) => { if (!open) resolveConflicts(null) }">
         <div class="text-body2">{{conflictsText}}</div>
@@ -767,6 +775,8 @@ module.exports = {
             conflicts: { open: false, driveId: null, list: [], note: '', resolve: null },
             confirmOpen: false,
             diff: { open: false, title: '', html: '', loading: false },
+            // the picture being marked up, shown once no dialog is over the page
+            markup: { row: null, driveId: null, src: '', shown: false, busy: false }, converting: false,
             uploads: [], uploadSeq: 0, picked: null, pickedFolder: null,
             // a file's transcript: the user's job (transcriptStatus: state, progress, fileName, message), its poll, and the save
             // dialog's source (the job's id: its document stays on the server)
@@ -1277,6 +1287,8 @@ module.exports = {
             add('copyLink', t('Copy a link to it'), 'sym_o_link');
             if (this.canEditText(row)) add('edit', this.editLabel(row), 'sym_o_edit');
             moqui.files.openers(this.openSource(row), row.name).forEach((opener) => add('opener:' + opener.name, opener.label, opener.icon || 'sym_o_file_open'));
+            if (this.canMarkUp(row)) add('markUp', t('Mark up'), 'sym_o_draw');
+            if (this.canSavePng(row)) add('savePng', t('Save as PNG'), 'sym_o_image');
             if (this.canTranscribe(row)) add('transcribe', t('Transcribe'), 'sym_o_speech_to_text');
             if (this.canWriteHere) add('rename', t('Rename'), 'sym_o_drive_file_rename_outline');
             if (this.canWriteHere) add('move', t('Move'), 'sym_o_drive_file_move');
@@ -1297,6 +1309,7 @@ module.exports = {
                 assist: () => moqui.assist.addDocument({ kind: 'drive', driveId: row.driveId || this.driveId, path: row.path }, row.name),
                 open: () => this.openRow(row), openFolder: () => (row.isDirectory ? this.openDrive(row.driveId, row.path) : this.openPreview(row)),
                 download: () => this.downloadRow(row), share: () => this.openShare(row), copyLink: () => this.copyItemLink(row), edit: () => this.openEditor(row),
+                markUp: () => this.markUp(row), savePng: () => this.savePng(row),
                 rename: () => this.openRename(row), move: () => this.openMove('move', [row]), copy: () => this.openMove('copy', [row]),
                 favorite: () => this.toggleFavorite(row), tags: () => this.openTags(row), versions: () => this.showDetail(row, 'versions'),
                 details: () => this.showDetail(row), record: () => this.go(row.recordUrl), accept: () => this.answerShare(row, 'accept'),
@@ -1671,8 +1684,9 @@ module.exports = {
                 : this.post('rename', { driveId: this.driveId, path: dialog.row.path, newName: name });
             call.then(() => { dialog.saving = false; dialog.open = false; this.loadMain(); }, () => { dialog.saving = false; });
         },
-        canEditText(row) {
-            if (!row || !row.isEditableText) return false;
+        canEditText(row) { return !!row && !!row.isEditableText && this.mayWriteAt(row); },
+        // whether the user may change the file, and keep another beside it
+        mayWriteAt(row) {
             if (this.view === 'drive') return this.canWriteHere;
             const drive = this.rail.drives.find((item) => item.driveId === row.driveId);
             return !!(drive && drive.canWrite && !drive.isRecords);
@@ -1883,6 +1897,39 @@ module.exports = {
             if (this.view === 'drive') this.loadMain();
         },
 
+        // ---- pictures: marked up, or kept as a PNG, as a copy beside them ----
+        canMarkUp(row) { return !!row && !row.isDirectory && /\.(png|jpe?g|gif|webp|bmp|heic|heif|tiff?)$/i.test(row.name || '') && this.mayWriteAt(row); },
+        // those that not every browser and program takes
+        canSavePng(row) { return !!row && !row.isDirectory && /\.(heic|heif|tiff?|bmp)$/i.test(row.name || '') && this.mayWriteAt(row); },
+        markUp(row) {
+            // the picture itself, or for one that not every browser shows the server's drawing of it, no side over 2048 pixels
+            const src = /\.(heic|heif|tiff?)$/i.test(row.name) ? this.thumbUrl(row, 2048) : this.downloadUrl(row, true);
+            this.markup = { row, driveId: this.rowDriveId(row), src, shown: !this.preview.open, busy: false };
+            this.preview.open = false;
+        },
+        closeMarkup() { this.markup = { row: null, driveId: null, src: '', shown: false, busy: false }; },
+        // it stays open until the copy is there, so that nothing drawn is lost
+        saveMarkup(blob) {
+            const markup = this.markup;
+            if (!markup.row || markup.busy) return;
+            markup.busy = true;
+            const path = String(markup.row.path || '');
+            const name = t('{name} (marked)').replace('{name}', () => markup.row.name.replace(/\.[^.]*$/, '')) + '.png';
+            this.sendUpload(markup.driveId, path.slice(0, Math.max(0, path.lastIndexOf('/'))), [{ file: new File([blob], name, { type: 'image/png' }) }], 'keepBoth', '').then((saved) => {
+                markup.busy = false;
+                if (!saved || this.markup !== markup) return;
+                this.closeMarkup();
+                if (this.view !== 'drive') this.loadMain();
+            });
+        },
+        savePng(row) {
+            if (this.converting) return;
+            this.converting = true;
+            this.$root.loading++;
+            this.post('convertImage', { driveId: this.rowDriveId(row), path: row.path }).then(() => { this.loadMain(); this.loadRail(); }, () => {})
+                .finally(() => { this.converting = false; this.$root.loading--; });
+        },
+
         // ---- uploads ----
         pickFiles() { this.clickPicker('filePicker'); },
         pickFolder() { this.clickPicker('folderPicker'); },
@@ -1952,7 +1999,10 @@ module.exports = {
             this.conflicts.resolve = null;
             if (resolve) resolve(policy);
         },
+        // answers, once the server has, whether every file is kept
         sendUpload(driveId, path, entries, policy, note) {
+            let answer;
+            const answered = new Promise((resolve) => { answer = resolve; });
             const form = new FormData();
             form.append('driveId', driveId);
             form.append('path', path || '');
@@ -1993,9 +2043,11 @@ module.exports = {
                 if (this.driveId === driveId && this.path === path) this.loadMain();
                 this.loadRail();
                 setTimeout(() => { this.uploads = this.uploads.filter((item) => item !== batch || item.state === 'sending'); }, 8000);
+                answer(batch.state === 'done' && (json.uploadedList || []).every((row) => row.outcome !== 'failed'));
             };
-            xhr.onerror = () => { batch.state = 'failed'; batch.message = t('The upload failed: no connection'); };
+            xhr.onerror = () => { batch.state = 'failed'; batch.message = t('The upload failed: no connection'); answer(false); };
             xhr.send(form);
+            return answered;
         },
         // rows dragged onto a folder of the list move into it
         onRowDragStart(row, event) {
@@ -2046,7 +2098,7 @@ module.exports = {
                     cancel: { label: t('Cancel'), flat: true, noCaps: true } }).onOk(() => resolve()).onDismiss(() => { this.confirmOpen = false; });
             });
         },
-        anyDialog() { return this.preview.open || this.nameDialog.open || this.editor.open || this.move.open || this.share.open || this.tagsDialog.open || this.conflicts.open || this.diff.open || this.confirmOpen; },
+        anyDialog() { return this.preview.open || !!this.markup.row || this.nameDialog.open || this.editor.open || this.move.open || this.share.open || this.tagsDialog.open || this.conflicts.open || this.diff.open || this.confirmOpen; },
         inField(event) {
             const target = event && event.target;
             if (!target) return false;
