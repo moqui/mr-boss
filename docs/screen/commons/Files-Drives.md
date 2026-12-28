@@ -29,8 +29,8 @@ the rest an editor with line numbers and colors. A Word, PowerPoint, Excel or Ou
 XLS, MSG) has no preview: the page says which newer kind to save it as.
 
 The preview of an archive (ZIP, TAR and the like) lists the names and sizes in it, and that of a SQLite database shows the first
-rows of each table under a tab. A file that has a kind of preview and none now says why: it is too large, has a password, is
-damaged or is not what its name says, or this server does not read its kind. When the server was only busy or the file took too
+rows of each table under a tab. A document, spreadsheet, archive, message or database file that cannot be shown says why: it is
+too large, has a password, is damaged or is not what its name says, or this server does not read its kind. When the server was only busy or the file took too
 long, **Try again** asks once more. A preview that shows the first part of a file says so.
 
 ### Files in a terminal
@@ -41,7 +41,9 @@ file are above it. Pictures, PDF files and recordings are not shown there.
 
 A text file you may change is edited where it is shown, and Ctrl+S or **Save** saves it as a new version with its line ends kept. When
 someone else saved the file meanwhile, your text stays in the editor and nothing is saved: F5 shows theirs beside yours, and **Save
-anyway when someone else changed the file** makes yours the newest. These are shown and not edited, and the page says which it is: a file
+anyway when someone else changed the file** makes yours the newest. When the file was moved or deleted, or may not be edited here
+any more, F5 leaves your text in the editor and says so. With **Save anyway when someone else changed the file**, a file that is
+gone is made again. These are shown and not edited, and the page says which it is: a file
 over 64 KB or 5,000 lines, one not in UTF-8, one with characters that a terminal does not show (a byte order mark, a form feed, a lone
 carriage return, marks that turn the direction of the text), and a record's file. A tab shows as one space and stays a tab; the Tab key
 adds spaces.
