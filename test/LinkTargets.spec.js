@@ -7,6 +7,8 @@ const APPS = ["Commons", "Comms", "Sales", "Marketing", "CustomerService", "Comm
     "Manufacturing", "Maintenance", "Accounting", "People", "Projects", "Insights", "Admin"]
 const SCREEN = "component://mr-boss/screen/"
 const KNOWN = {
+    // the invitation of a guest to an event, only in an app whose MountPolicy has the word for it (HOME's), which has the transition
+    "component://mr-boss/screen/Commons/Calendar/EventDetail.xml": ["//${appRoot}/inviteOutside"],
     // parts of a shared box or dialog that its condition keeps from the apps without their transition: the whole consent history
     // (consentFull) is Comms' own page's, a requirement is linked from the work it is of (wrqForWork), and an order's page
     // prepares the receipt of its own parts (prepareOrderPart)
