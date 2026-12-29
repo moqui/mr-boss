@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         const book = bookId ? books.find((entry) => entry.contactBookId === bookId) : null
         bookName = book ? book.contactBookName : null
         planText = ec.resource.expand('${rows} rows of ${file} as ${kind}${book}, duplicates ${policy}.', '', {rows: draft.rowCount || 0, file: draft.fileName || '',
-            kind: options.asPersonal === false ? L('directory contacts') : L('your personal contacts'), book: bookName ? ' ' + L('into') + ' ' + bookName : '',
+            kind: options.asPersonal === false ? ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js').isHome() ? L("the household's contacts") : L('directory contacts') : L('your personal contacts'), book: bookName ? ' ' + L('into') + ' ' + bookName : '',
             policy: {skip: L('skipped'), update: L('updated'), create: L('created anyway')}[options.duplicatePolicy || 'skip']})
         const total = Number(result.rowCount || 0)
         const doneCount = Number(result.createdCount || 0) + Number(result.updatedCount || 0) + Number(result.skippedCount || 0) + Number(result.failedCount || 0)

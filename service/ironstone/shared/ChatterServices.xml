@@ -175,6 +175,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="requireVisible" type="Boolean" default="false"/>
             <parameter name="forFiles" type="Boolean" default="false"><description>For the record's files (RecordFiles): a client
                 contact (the PROJECT_CLIENT permission) sees the files of a request only (impl-projects.md P10)</description></parameter>
+            <parameter name="nameOnly" type="Boolean" default="false"><description>For the record's name and link alone, with nothing kept on it: a
+                person of the household in use has a name there, and no panel (Mantle's get#RecordLinkInfo withRecords)</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="visible" type="Boolean"/>
@@ -201,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
             let why = null
             try {
                 out = ec.service.sync().name('mantle.party.CommunicationServices.get#RecordLinkInfo')
-                        .parameters({recordEntityName: recordEntityName, recordId: recordId, checkOnly: true}).call()
+                        .parameters({recordEntityName: recordEntityName, recordId: recordId, checkOnly: true, withRecords: !nameOnly}).call()
                 if (ec.message.hasError()) why = ec.message.getErrorsString()
                 else if (out?.recordVisible !== true) why = out?.notVisibleReason || `${recordEntityName} ${recordId} not found`
                 else if (forFiles && isClient && out.recordEntityName !== 'mantle.request.Request') why = `${recordEntityName} ${recordId} has no files for a client`
@@ -213,7 +215,9 @@ along with this software (see the LICENSE.md file). If not, see
             }
             if (why) {
                 ec.logger.warn(`Chatter: ${recordEntityName} ${recordId} is not visible to user ${ec.user.username}, nothing shown: ${why}`)
-                if (requireVisible) ec.message.addError(why)
+                // a home's page is told so without an id
+                if (requireVisible) ec.message.addError(ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
+                        ? ec.l10n.localize('This is not available to you') : why)
                 return
             }
             info = out
@@ -1687,7 +1691,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="card" type="Map"/></out-parameters>
         <actions>
             <service-call name="ironstone.shared.ChatterServices.get#RecordInfo" out-map="recordOut"
-                    in-map="{recordEntityName:recordEntityName, recordId:recordId}"/>
+                    in-map="{recordEntityName:recordEntityName, recordId:recordId, nameOnly:true}"/>
             <if condition="!recordOut.visible"><set field="card" from="{id:recordId, title:recordId}"/><return/></if>
             <service-call name="mantle.GeneralServices.lookup#ById" in-map="{lookupId:recordId}" out-map="found"/>
             <script><![CDATA[
@@ -1728,7 +1732,7 @@ along with this software (see the LICENSE.md file). If not, see
                     else fields.push({label: L('Due'), value: dateText(row.estimatedCompletionDate)})
                     fields.push({label: L('Purpose'), value: enumText(row.purposeEnumId)})
                 } else if (entityName === 'mantle.party.Party') {
-                    fields.push({label: L('Id'), value: row.pseudoId || ''})
+                    if (!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()) fields.push({label: L('Id'), value: row.pseudoId || ''})
                 } else if (entityName === 'mantle.order.OrderHeader') {
                     if (row.grandTotal != null && ec.resource.script('component://mr-mantle/service/mantle/order/OrderAmounts.js').amountsShown(recordId))
                         fields.push({label: L('Total'), value: ec.l10n.formatCurrency(row.grandTotal, row.currencyUomId || 'USD')})

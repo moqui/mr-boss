@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         const options = draft.options || {duplicatePolicy: 'skip'}
         const out = ec.service.sync().name('mantle.party.ContactImportServices.preview#Contacts').parameters({fileLocation: current.fileLocation,
             fileName: draft.fileExt === 'vcf' ? 'source.vcf' : 'source.csv', presetId: draft.fileKind === 'csv' ? draft.presetId : null,
-            columnMapping: draft.columnMapping || null, duplicatePolicy: options.duplicatePolicy || 'skip', maxRows: 200}).call()
+            columnMapping: draft.columnMapping || null, duplicatePolicy: options.duplicatePolicy || 'skip', asPersonal: options.asPersonal !== false, maxRows: 200}).call()
         if (ec.message.hasError()) { previewError = ec.message.getErrorsString(); ec.message.clearErrors(); hasDraft = false; return }
         const actions = {create: L('Create'), update: L('Update'), skip: L('Skip')}
         const reasons = {email: L('same email'), phone: L('same phone and name'), name: L('same name'), file: L('an earlier row')}

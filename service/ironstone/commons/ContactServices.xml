@@ -312,13 +312,17 @@ along with this software (see the LICENSE.md file). If not, see
                 const found = findParties({personalContacts: 'only'})
                 return (found.ids || []).concat(contactBookList.filter((entry) => entry.isOwner).flatMap((book) => bookMembers(book.contactBookId).map((member) => member.partyId)))
             }
+            // the contacts that a household shares: those in its book and every other that it owns, as a contact's company is
+            const sharedByHome = () => {
+                const owned = rowsOf(findParties({personalContacts: 'exclude', pageSize: 200}).ids || []).filter((row) => row.homeKind === 'household')
+                return owned.map((row) => row.partyId).concat(bookMembers(home.bookId()).map((member) => member.partyId))
+            }
 
             let ids = []
             let total = null
             if (atHome && (scope === 'all' || scope === 'household')) {
                 ids = rowsOf(home.people()).filter((row) => !words || matches(row)).map((row) => row.partyId)
-                if (scope === 'all') ids = ids.concat(contactBookList.filter((entry) => !entry.isOwner).flatMap((book) => bookMembers(book.contactBookId)
-                    .map((member) => member.partyId)), mine())
+                if (scope === 'all') ids = ids.concat(home.bookId() ? sharedByHome() : [], mine())
             } else if (scope === 'all' || scope === 'directory') {
                 // the directory is the parties with a role (customer, supplier, employee, contact, account, ...); a personal contact has none
                 const found = findParties(scope === 'directory' ? {personalContacts: 'exclude', hasRole: true} : {hasRole: true})
@@ -345,7 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ids = members.filter((id) => !grouped.has(id))
             } else {
                 contactBook = books.get(scope)
-                ids = bookMembers(scope, contactBookGroupId).map((member) => member.partyId)
+                ids = atHome && scope === home.bookId() && !contactBookGroupId ? sharedByHome() : bookMembers(scope, contactBookGroupId).map((member) => member.partyId)
             }
 
             ids = Array.from(new Set(ids)).filter((id) => id !== '_NA_')
@@ -483,16 +487,17 @@ along with this software (see the LICENSE.md file). If not, see
                 return value ? (value.description || id) : id
             }
 
-            // in a household's request: no ids, roles or employee's card, and of somebody else of the household nothing that is written about them
+            // in a household's request: no ids, roles or employee's card, and of its people nothing that is written about them, sent to them or
+            // kept with them, which may be from where they work
             const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
             const atHome = home.isHome()
-            const isPerson = access.homeKind === 'person'
+            const keepsRecords = home.keepsRecords(partyId)
             mergedToPartyId = party.mergedToPartyId || null
             record = {homeKind: access.homeKind || null, placeText: atHome ? home.placeTexts([partyId]).get(partyId) || null : null, partyId: party.partyId, pseudoId: atHome ? null : party.pseudoId || party.partyId, partyTypeEnumId: party.partyTypeEnumId, isOrganization: isOrg,
                 name: nameOf(party), firstName: party.firstName ?? null, middleName: party.middleName ?? null, lastName: party.lastName ?? null,
                 nickname: party.nickname ?? null, personalTitle: party.personalTitle ?? null, suffix: party.suffix ?? null,
                 birthDate: isOrg ? null : dayOf(privacy.birthDates([partyId]).get(partyId)), privateLeftOut: privacy.limits(partyId),
-                organizationName: party.organizationName ?? null, comments: isPerson ? null : party.comments ?? null,
+                organizationName: party.organizationName ?? null, comments: keepsRecords ? party.comments ?? null : null, keepsRecords: keepsRecords,
                 kindLabel: L(isOrg ? 'Organization' : 'Person'), hasFaceImage: ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId)
                         .condition('partyContentTypeEnumId', 'PcntFaceImage').count() > 0}
             const accessOut = {visible: true, isPersonal: !!access.isPersonal, isMine: !!access.isMine, isContactAdmin: !!access.isContactAdmin,
@@ -691,14 +696,15 @@ along with this software (see the LICENSE.md file). If not, see
                 const inGroups = new Set(groupIds.length ? Array.from(ec.entity.find('mantle.party.contact.ContactBookGroupParty')
                         .condition(cf.makeCondition('contactBookGroupId', 'in', groupIds)).condition('partyId', partyId).list()).map((row) => row.contactBookGroupId) : [])
                 bookList.push({contactBookPartyId: member[0].contactBookPartyId, contactBookId: book.contactBookId,
-                    contactBookName: book.contactBookName, isOwner: book.isOwner, isDefault: book.isDefault, canEdit: canEditBook, isFavorite: member[0].isFavorite === 'Y',
+                    contactBookName: book.contactBookName, isOwner: book.isOwner, isDefault: book.isDefault, canEdit: canEditBook,
+                    mayLeave: !home.staysInBook(book.contactBookId, partyId), isFavorite: member[0].isFavorite === 'Y',
                     groupList: (book.groupList || []).map((group) => ({contactBookGroupId: group.contactBookGroupId, groupName: group.groupName,
                         member: inGroups.has(group.contactBookGroupId)})),
                     memberGroupText: (book.groupList || []).filter((group) => inGroups.has(group.contactBookGroupId)).map((group) => group.groupName).join(', ')})
             }
 
             const notes = ec.resource.script('component://mr-mantle/service/mantle/record/RecordNotes.js')
-            noteList = notes.list('mantle.party.Party', partyId, {limit:50}).map((event) => {
+            noteList = !keepsRecords ? [] : notes.list('mantle.party.Party', partyId, {limit:50}).map((event) => {
                 const user = event.noteUserId ? ec.entity.find('moqui.security.UserAccount').condition('userId', event.noteUserId).useCache(true).disableAuthz().one() : null
                 return {communicationEventId:event.communicationEventId, noteDateText:ec.l10n.format(event.entryDate, 'yyyy-MM-dd HH:mm'),
                     noteText:event.body ?? '', userName:user ? (user.userFullName || user.username) : '', mine:notes.author(event)}
@@ -920,7 +926,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!organizationPartyId) { ec.message.addError(ec.l10n.localize('Choose the organization')); return }
             const org = ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: organizationPartyId}).call()
             if (!org?.visible || org.party.partyTypeEnumId !== 'PtyOrganization') {
-                ec.message.addError(ec.resource.expand('Organization ${id} not found', '', {id: organizationPartyId})); return }
+                ec.message.addError(access.homeKind ? ec.l10n.localize('This contact is not available') : ec.resource.expand('Organization ${id} not found', '', {id: organizationPartyId})); return }
             if (access.isPersonal === false && org.isPersonal) {
                 ec.message.addError(ec.l10n.localize('A directory contact cannot work for one of your personal contacts')); return }
             const existing = Array.from(ec.entity.find('mantle.party.PartyRelationship').condition('fromPartyId', partyId).condition('toPartyId', organizationPartyId)
@@ -957,7 +963,7 @@ along with this software (see the LICENSE.md file). If not, see
             const access = ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: partyId, need: 'edit'}).call()
             if (ec.message.hasError()) return
             const other = ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: otherPartyId}).call()
-            if (!other?.visible) { ec.message.addError(ec.resource.expand('Contact ${partyId} not found', '', {partyId: otherPartyId})); return }
+            if (!other?.visible) { ec.message.addError(access.homeKind ? ec.l10n.localize('This contact is not available') : ec.resource.expand('Contact ${partyId} not found', '', {partyId: otherPartyId})); return }
             if (otherPartyId === partyId) { ec.message.addError(ec.l10n.localize('Choose another contact')); return }
             if (access.homeKind) {
                 // what somebody is to somebody else, a label that gives nobody anything
@@ -1348,11 +1354,12 @@ along with this software (see the LICENSE.md file). If not, see
             keepOptions = []
             const L = (text) => ec.l10n.localize(text)
             if (partyId === otherPartyId) { ec.message.addError(L('Choose two different contacts')); return }
+            const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
             const records = []
             for (const id of [partyId, otherPartyId]) {
                 const out = ec.service.sync().name('ironstone.commons.ContactServices.get#ContactRecord').parameters({partyId: id}).call()
                 if (ec.message.hasError()) return
-                if (!out?.found) { ec.message.addError(ec.resource.expand('Contact ${partyId} not found', '', {partyId: id})); return }
+                if (!out?.found) { ec.message.addError(home.isHome() ? L('This contact is not available') : ec.resource.expand('Contact ${partyId} not found', '', {partyId: id})); return }
                 const internal = ec.entity.find('mantle.party.PartyRole').condition('partyId', id).condition('roleTypeId', 'OrgInternal').count() > 0
                 records.push(Object.assign({}, out.record, {access: out.access, internal: internal,
                     emails: (out.contactMechList || []).filter((mech) => mech.kind === 'email').map((mech) => mech.value).join(', '),
@@ -1399,7 +1406,7 @@ along with this software (see the LICENSE.md file). If not, see
             // HR or payroll merges two and changes no contact: the kept one keeps its own fields
             if (Object.values(guards).some((found) => found.admittedBy === 'people')) for (const field of fieldList) field.choosable = false
             const refused = [guarded(left, right), guarded(right, left)].find((found) => found.reasonCode && found.reasonCode !== 'PERMISSION_DENIED')
-            if (!canMerge && refused) reason = refused.message
+            if (!canMerge && refused) reason = left.homeKind ? L(refused.message) : refused.message
             else if (!canMerge) reason = !left.access.canEdit || !right.access.canEdit ? L('You may not change both contacts')
                 : left.homeKind ? L('These contacts are not merged with each other') : L('A directory contact is not merged into a personal contact: link the personal contact to the directory instead')
         ]]></script></actions>
@@ -1440,7 +1447,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             if (ec.message.hasError()) return
             const after = ec.entity.find('mantle.party.Party').condition('partyId', otherPartyId).one()
-            if (after?.mergedToPartyId !== keepPartyId) { ec.message.addError(ec.resource.expand('${other} was not merged into ${keep}', '', {other: otherPartyId, keep: keepPartyId})); return }
+            if (after?.mergedToPartyId !== keepPartyId) { ec.message.addError(ec.resource.expand('${other} was not merged into ${keep}', '', pair.left.homeKind
+                ? {other: pair.right.name, keep: pair.left.name} : {other: otherPartyId, keep: keepPartyId})); return }
             // the kept one has no duplicate left for the scan to show, until the next one finds another
             ec.service.sync().name('update#mantle.party.Party').parameters({partyId: keepPartyId, hasDuplicates: 'N'}).call()
             partyId = keepPartyId

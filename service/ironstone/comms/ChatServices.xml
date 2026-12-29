@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.pushErrors()
                     try {
                         const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#RecordInfo').parameters({recordEntityName: wanted.recordEntityName,
-                            recordId: wanted.recordId}).call()
+                            recordId: wanted.recordId, nameOnly: true}).call()
                         recordList.push({recordEntityName: wanted.recordEntityName, recordId: wanted.recordId,
                             entity: out?.info?.recordEntityName || wanted.recordEntityName, visible: !!out?.visible, title: out?.visible ? out.title : null,
                             typeLabel: out?.visible ? out.typeLabel : null, url: out?.visible ? (out.url || null) : null, icon: out?.icon || 'sym_o_description'})

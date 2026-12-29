@@ -353,7 +353,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const cacheKey = record.recordEntityName + '|' + record.recordId
                     if (!(cacheKey in infoCache)) {
                         const info = ec.service.sync().name('ironstone.shared.ChatterServices.get#RecordInfo').parameters({recordEntityName: record.recordEntityName,
-                            recordId: record.recordId}).call()
+                            recordId: record.recordId, nameOnly: true}).call()
                         ec.message.clearErrors()
                         infoCache[cacheKey] = info && info.visible ? {recordEntityName: info.info?.recordEntityName || record.recordEntityName, recordId: record.recordId,
                             title: info.title || record.recordId, typeLabel: info.typeLabel || null, url: info.url || null, icon: info.icon || 'sym_o_link'} : null

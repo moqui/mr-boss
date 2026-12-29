@@ -204,7 +204,9 @@ along with this software (see the LICENSE.md file). If not, see
             bookChoices = editableBooks.map((entry) => ({key: entry.contactBookId, text: entry.contactBookName + (entry.isOwner ? '' : ' · ' + L('shared'))}))
             groupChoices = editableBooks.flatMap((entry) => Array.from(entry.groupList || []).map((group) => ({key: group.contactBookGroupId,
                     text: entry.contactBookName + ' · ' + group.groupName})))
+            // (what a household shares stays in its book until it is deleted)
             bookScopeEditable = !!book && ['CbpEdit', 'CbpManage'].includes(book.permissionEnumId)
+                    && book.contactBookId !== ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js').bookId()
             emptyText = filtered ? L('No contacts match') : (book || findScope === 'mine' ? L('No contacts yet · Import or add one') : L('No contacts'))
             // Print: this find as a contact sheet
             // (the list's own parameters it does not print are left out)
