@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Account" default-menu-index="1" menu-image="sym_o_manage_accounts" menu-image-type="icon"
         update-in-place="false">
-    <!-- not updated in place: a new access token and single use codes are shown once, and asking for the page again loses them -->
+    <!-- not updated in place: a new access token and single use codes are shown once, so the page is loaded whole after a save -->
 
     <always-actions>
         <set field="partyId" from="ec.user.userAccount?.partyId"/>

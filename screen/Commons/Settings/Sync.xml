@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/DeviceSync -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Sync" default-menu-index="6" menu-image="sym_o_sync" menu-image-type="icon" update-in-place="false">
-    <!-- not updated in place: a new app password is shown once, and asking for the page again loses it -->
+    <!-- not updated in place: a new app password is shown once, so the page is loaded whole after a save -->
 
     <!-- hemp: mr-boss:outline/DeviceSync#e08vb -->
     <transition name="createAppPassword" method="post">
