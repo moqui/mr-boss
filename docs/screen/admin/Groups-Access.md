@@ -39,7 +39,8 @@ the reason is shown under the header.
   will, or is in a group that is not for customers is not found, and is refused with the reason if asked for otherwise. For
   anybody else **Add member** is off and says why. Who registered at a public site is found once the code from the mail has
   been entered. When a member comes to work for you, end the membership: until then their account stays one from outside,
-  with no Assist, record rooms or drives, which whoever invites or hires them is told. The group is offered for no account of staff and in no invitation. The
+  with no Assist, record rooms or drives, which whoever invites or hires them is told. Where a single sign-on gives the group, take the role away in the directory too, as the next
+  sign-in gives it again. The group is offered for no account of staff and in no invitation. The
   dialog says what is still checked for a member.
 - **Capabilities**: the permissions granted, each with its kind and whether it is sealed, and the app gates with their
   row rules. **Grant** chooses a registered bundle and the whole bundle, one of its permissions or one of its app gates;

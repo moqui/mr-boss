@@ -501,12 +501,15 @@ feature("the client restriction survives composed price-editor grants and disabl
         as("john.doe", () => {
             // Mantle refuses such a group to who is in one of ours: a row from before that rule
             const wasOff = ec.artifactExecution.disableEntityEca()
-            call("create#moqui.security.UserGroupMember", {
-                userId: "BOSS_PRD_PRICE_EDIT",
-                userGroupId: "BOSS_PROJECT_CLIENT",
-                fromDate: new Date(0).toISOString()
-            })
-            if (!wasOff) ec.artifactExecution.enableEntityEca()
+            try {
+                call("create#moqui.security.UserGroupMember", {
+                    userId: "BOSS_PRD_PRICE_EDIT",
+                    userGroupId: "BOSS_PROJECT_CLIENT",
+                    fromDate: new Date(0).toISOString()
+                })
+            } finally {
+                if (!wasOff) ec.artifactExecution.enableEntityEca()
+            }
         })
         let result
         try {

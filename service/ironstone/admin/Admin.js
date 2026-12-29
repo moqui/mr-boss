@@ -722,7 +722,11 @@ function staffAccounts() {
 // The groups that make their members' accounts ones from outside everywhere (EXTERNAL_USER; the village's visitors of mr-three):
 // for a customer's account, on the group's own page, and never proposed for one of staff. Mantle has the rule of whose an account is.
 const customerAccounts = () => ec.resource.script("component://mr-mantle/service/mantle/party/CustomerAccounts.js")
-const outsideGroups = () => customerAccounts().outsideGroupIds()
+// those of a later day too, as the rule on the membership has it
+const outsideGroups = () => {
+    const {outsideGroupIds, isOpen} = customerAccounts()
+    return outsideGroupIds(isOpen)
+}
 // The customers' accounts whose name, username or address matches the term, for a group of outsideGroups. Such an account is in an
 // instance administrator's scope alone (Mantle's identity scope), and a term is needed, as there may be many. One whose address is
 // not verified says so: once it is in a group it can verify none.
