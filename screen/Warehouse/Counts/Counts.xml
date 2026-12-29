@@ -39,7 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.warehouse.CountServices.get#CountList" out-map="due"
                     in-map="{facilityId:facilityId || warehouse.facilityId, view:'due',
-                        rowKeys:Array.from(dueKeyList || []).map(String)}"/>
+                        rowKeys:(typeof dueKeyList === 'string' ? dueKeyList.split(',') : Array.from(dueKeyList || []))
+                            .map(String).filter(Boolean)}"/>
             <iterate list="Array.from(due.dueRows).filter(row =&gt; row.itemType !== 'count'
                     &amp;&amp; !row.openPhysicalInventoryId)" entry="row">
                 <service-call name="ironstone.warehouse.AccessServices.check#Record" out-map="checked"

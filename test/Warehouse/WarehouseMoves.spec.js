@@ -174,8 +174,9 @@ feature("a move of quarantined stock into a pick bin is refused", {
 feature("Relocate of five assets with one invalid moves the other four and names it", {
     when() {
         const ids = ["BOSS_WH_P5_B", "BOSS_WH_P5_C", "BOSS_WH_P5_D", "BOSS_WH_P5_E", "BOSS_WH_P5_HELD"]
+        // the ticked rows as the list posts them: one comma separated text
         const relocated = asUser("warehouse.move", () =>
-            post("Inventory/Assets/relocateAssets", {assetIdList: ids, toLocationSeqId: "01020201", operationKey: key()})
+            post("Inventory/Assets/relocateAssets", {assetIdList: ids.join(","), toLocationSeqId: "01020201", operationKey: key()})
         )
         return {relocated, moved: stockAt("01020201"), held: one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P5_HELD"})}
     },
