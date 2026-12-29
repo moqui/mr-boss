@@ -272,9 +272,12 @@ feature("supplier screen #path renders in #mode with the canonical guarded sourc
                 .render(path, Object.assign({lastStandalone: "-2"}, parameters), null)
         )
         if (result.errorMessages.length) log.warn(result.errorMessages.join(" | "))
+        // a form that is a link (m-form-link, for a transition with no actions) would leave out the ticked rows
+        const postsTickedRows = mode !== "qvt" || path !== "SupplierPrices/List" || /<m-form [^>]*SupplierBulkSelection/.test(result.output)
         result.status == 200
         result.errorMessages.length == 0
         !/Error rendering|Exception in render/.test(result.output)
+        postsTickedRows
     }
 })
 feature("an offer's Correct form carries its change stamp, and End on a supplier's page ends the offer and stays there", {
