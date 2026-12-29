@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- ===== the side pane: a column from 1024 px, a drawer over the page below ===== -->
         <div v-if="!wide && sideOpen && !inCommerce" class="fixed-full bg-black" style="opacity:.35;z-index:3000" @click="sideOpen = false"></div>
         <div v-if="(wide || sideOpen) && !inCommerce" :class="wide ? 'col-auto q-pr-md' : 'fixed-left q-pa-md shadow-8 scroll ' + (dark ? 'bg-dark' : 'bg-white')"
-                :style="wide ? {width: '280px', position: 'sticky', top: '58px', maxHeight: 'calc(100vh - 66px)', overflowY: 'auto'} : {width: 'min(320px, 86vw)', zIndex: 3001}">
+                :style="wide ? {width: '280px', position: 'sticky', top: '58px', maxHeight: 'calc(100vh - var(--m-foot, 0px) - 66px)', overflowY: 'auto'} : {width: 'min(320px, 86vw)', zIndex: 3001}">
             <div class="row items-center no-wrap q-mb-sm">
                 <div v-if="inProject" class="col" style="min-width:0">
                     <div class="text-subtitle2 ellipsis">{{project && project.spaceName ? project.spaceName : t('Documentation')}}</div>
