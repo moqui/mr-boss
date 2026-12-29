@@ -4,15 +4,18 @@ function isBoard(pageReference) {
     return /\.excalidraw$/i.test(String(pageReference?.location || ""))
 }
 
+// Null in a request of HOME, whose Comms has no board editor yet
 function editorUrl(wikiPageId) {
+    if (ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").mode()) return null
     const root = (ec.factory.getConfValue("comms@app-root") || "/qapps/BasicComms").replace(/\/+$/, "")
     return root + "/Boards/Board?wikiPageId=" + encodeURIComponent(wikiPageId || "")
 }
 
 // The picture kept of the board as saved last, null when there is none.
 function pictureUrl(pageReference, wikiPageId) {
-    if (!wikiPageId || !pageReference.getChild("_attachments")?.getChild("_board.svg")?.exists) return null
-    return editorUrl(wikiPageId).replace("?", "/image?") + "&filename=_board.svg"
+    const editor = editorUrl(wikiPageId)
+    if (!wikiPageId || !editor || !pageReference.getChild("_attachments")?.getChild("_board.svg")?.exists) return null
+    return editor.replace("?", "/image?") + "&filename=_board.svg"
 }
 
 // What of a board its picture does not show (WikiBoardScene.js draw), for one who judges the board by it; empty when it shows all.

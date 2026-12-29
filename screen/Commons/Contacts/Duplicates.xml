@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     permission: BOSS_CONTACT_ADMIN or ADMIN). -->
 <!-- hemp: mr-boss:outline/ContactDuplicates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Duplicates" default-menu-index="3" menu-image="sym_o_content_copy" menu-image-type="icon">
+        default-menu-title="Duplicates" default-menu-index="3" default-menu-include="!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()" menu-image="sym_o_content_copy" menu-image-type="icon">
 
     <parameter name="reason"/>
     <parameter name="contactBookId"/>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ContactDuplicates#eywkn -->
     <transition name="runScan" method="post">
         <actions><script><![CDATA[
-            if (!ec.user.hasPermission('CONTACT_ADMIN')) {
+            if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN')) {
                 ec.message.addError(ec.l10n.localize('Only contact admins review duplicates')); return }
             if (ec.service.sync().name('ironstone.commons.ContactServices.get#DuplicateScan').call().running) {
                 ec.message.addMessage(ec.l10n.localize('A scan is running already'), 'warning'); return }
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <set field="isContactAdmin" from="ec.user.hasPermission('CONTACT_ADMIN')"/>
+        <set field="isContactAdmin" from="ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN')"/>
         <if condition="isContactAdmin">
             <service-call name="ironstone.commons.ContactServices.get#DuplicatePairs" in-map="{reason:reason}" out-map="dupOut"/>
             <service-call name="mantle.party.ContactBookServices.get#UserContactBooks" out-map="booksOut"/>

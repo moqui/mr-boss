@@ -37,18 +37,20 @@ along with this software (see the LICENSE.md file). If not, see
             const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#ChatterData').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || ''}).call()
+            // no id and no time where the app that mounts the panel shows neither of a task (ScreenMount.js)
+            const {hide} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
             if (ec.message.hasError()) ec.web.sendJsonResponse({})
             else if (!out.visible) ec.web.sendJsonResponse({visible: false})
-            else ec.web.sendJsonResponse({visible: true, record: out.record, me: out.me, forClient: out.forClient, canMessage: out.canMessage,
+            else ec.web.sendJsonResponse({visible: true, record: hide.taskKeys ? {...out.record, id: ''} : out.record, me: out.me, forClient: out.forClient, canMessage: out.canMessage,
                 canPrivateNote: out.canPrivateNote, canSchedule: out.canSchedule, mayUpdate: out.mayUpdate,
-                filterList: out.filterList, filter: out.filter, filterPreferenceKey: out.filterPreferenceKey,
+                filterList: hide.taskTime ? Array.from(out.filterList || []).filter((row) => row.value !== 'time') : out.filterList, filter: out.filter, filterPreferenceKey: out.filterPreferenceKey,
                 reactionList: out.reactionList, canLinkEntry: out.canLinkEntry, canAttach: out.canAttach,
                 followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
                 plannedActivities: out.plannedActivities, fileList: out.fileList, fileCount: out.fileCount, hasContent: out.hasContent,
                 partyList: out.partyList, failedSources: out.failedSources,
                 // the record's chat room and the composer, null where the person has no such page, and the composer also where the app
                 // that mounts the panel has no mail from a record (ScreenMount.js)
-                chatUrl: appPaths.path('chat', {recordEntity: recordEntity || '', recordId: recordId || ''}), composePage: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.recordMail ? null : appPaths.path('compose')})
+                chatUrl: appPaths.path('chat', {recordEntity: recordEntity || '', recordId: recordId || ''}), composePage: hide.recordMail ? null : appPaths.path('compose')})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -151,7 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/RecordParts#eqh0k -->
     <transition name="sendMessage" method="post">
         <actions><script><![CDATA[
-            const forClient = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
+            const forClient = !!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             const out = forClient ? ec.service.sync().name('ironstone.client.ClientServices.send#ChatterMessage').parameters({recordEntityName: recordEntity,
                     recordId: recordId, subject: subject || null, body: body, recordUrl: recordUrl || null}).call()
                 : ec.service.sync().name('ironstone.shared.ChatterServices.send#Message').parameters({recordEntityName: recordEntity, recordId: recordId,
@@ -164,7 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
     <transition name="reply" method="post">
         <actions><script><![CDATA[
-            const forClient = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
+            const forClient = !!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             const out = ec.service.sync().name(forClient ? 'ironstone.client.ClientServices.reply#ChatterMessage' : 'ironstone.shared.ChatterServices.reply#Entry')
                 .parameters({recordEntityName: recordEntity, recordId: recordId, parentCommEventId: parentCommEventId, body: body, recordUrl: recordUrl || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId,

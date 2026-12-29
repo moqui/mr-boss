@@ -572,7 +572,7 @@ along with this software (see the LICENSE.md file). If not, see
                 canView = !!access.canView; canUpdate = !!access.canUpdate; canManage = !!access.canManage
                 // its costs are for those who manage money, never a client contact (design-projects.md §1.1; impl-projects.md P10)
                 if (canView) { plan = ec.resource.script('component://mr-mantle/service/mantle/Access.js').workFields(row.getMap()); project = access.project }
-                if (plan && ec.user.hasPermission('PROJECT_CLIENT')) delete plan.costUomId
+                if (plan && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) delete plan.costUomId
             }
             if (need === 'none') return
             const label = ec.l10n.localize(kind === 'release' ? 'Release' : kind === 'milestone' ? 'Milestone' : 'Plan item')
@@ -1191,7 +1191,7 @@ along with this software (see the LICENSE.md file). If not, see
             const kept = ec.service.sync().name('mantle.work.ProjectServices.get#ReleaseNotes').parameters({workEffortId: workEffortId}).call() || {}
             // a client contact (impl-projects.md P10b) reads the notes once published, never a draft or a generated one (which names
             // every item of the release, the team's own too), and no page link (the docs space is not its)
-            if (ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')) {
+            if (ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) {
                 const published = !!kept.wikiPageId && !!String(kept.notesText || '').trim()
                 notes = {notesText: published ? kept.notesText : '', draft: false, savedText: '', published: published, pagePath: '', pageUrl: '',
                     docsSpaceId: null, openCount: 0, clientHidden: !published}

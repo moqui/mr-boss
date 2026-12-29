@@ -361,7 +361,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (type === 'MantleTask' && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').shown(id)) { url = null; icon = 'sym_o_task_alt'; return }
             // a client contact (the PROJECT_CLIENT permission, impl-projects.md P10) has Projects alone: a project, work item, milestone,
             // release or request opens its detail there (which checks the client may see it), anything else has no link
-            if (ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')) {
+            if (ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) {
                 const client = {MantleProject: ['/qapps/Projects/Projects/ProjectDetail?workEffortId=', 'sym_o_assignment'],
                     MantleTask: ['/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=', 'sym_o_task_alt'],
                     MantleMilestone: ['/qapps/Projects/Projects/MilestoneDetail?workEffortId=', 'sym_o_flag'],

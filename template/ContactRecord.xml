@@ -116,6 +116,14 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."/>
     </transition>
+    <!-- in HOME: a copy of one's own contact among those that the household shares -->
+    <transition name="contactShare" method="post">
+        <actions><script><![CDATA[
+            const shared = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js').share(partyId)
+            if (shared) { partyId = shared; ec.message.addMessage(ec.l10n.localize("A copy is with the household's contacts"), 'success') }
+        ]]></script></actions>
+        <default-response url="."/>
+    </transition>
     <transition name="contactDelete" method="post">
         <actions>
             <!-- removed when nothing refers to it, else disabled and out of its books (mantle.party.ContactBookServices.delete#Contacts:
@@ -225,6 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </if>
                 <!-- the kinds of relationship another app keeps and the user may not give (add#ContactRelationship refuses them) -->
                 <set field="withheldKinds" from="ec.resource.script('component://mr-mantle/service/mantle/party/Relationships.js').withheldKinds()"/>
+                <set field="homeKinds" from="ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode() ? ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').HOME_RELATIONSHIPS : null"/>
                 <set field="act" from="{}"/>
                 <if condition="rec.found &amp;&amp; ['calendar', 'tasks', 'requests'].includes(tab)">
                     <service-call name="ironstone.commons.ContactServices.get#ContactActivity" in-map="{partyId:recordPartyId, tab:tab}" out-map="act"/>
@@ -250,7 +259,13 @@ along with this software (see the LICENSE.md file). If not, see
                     // HR merges the people it employs and payroll whom it pays, with no right to change contacts: Compare says which
                     // (mantle/humanres/PeopleMerge.js admits)
                     canMerge = canEdit || (!isPersonal && !access.isDisabled
-                            && ['PEOPLE_HR_EDIT', 'PAYROLL_CONFIGURE'].some((permission) => ec.user.hasPermission(permission)))
+                            && ['PEOPLE_HR_EDIT', 'PAYROLL_CONFIGURE'].some((permission) => ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds(permission)))
+                    // in a household's request: whether one's own contact may be shared, the relationships it has, and whose page a member's is
+                    const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
+                    mayShare = access.isMine && !access.isDisabled && home.isHome() && home.mayEdit()
+                    homeText = record.homeKind === 'self' ? L('This is you. What you share with the household is on About you.') : record.homeKind === 'person'
+                        ? L('Their phone, email and birthday are here as far as they share them with the household.') : record.homeKind === 'household'
+                        ? L('Everyone in the household sees this contact.') : null
                     // a personal contact with a bank account takes it to the directory party it is linked to: who links it is asked
                     // to confirm who they are (merge#Parties)
                     linkAsks = !!access.isMine && ec.resource.script('component://mr-mantle/service/mantle/party/PartyMerge.js').paidByBank([recordPartyId])
@@ -331,7 +346,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ContactNotFound" condition="!recordFound"><widgets>
                     <section name="ContactNotFoundId" condition="recordPartyId"><widgets>
                         <container-box type="warning"><box-header title="Not available"/><box-body>
-                            <label type="p" text="Contact ${recordPartyId} is not available: it does not exist, or it is someone else's personal contact."/>
+                            <label type="p" text="Contact ${recordPartyId} is not available: it does not exist, or it is someone else's personal contact." condition="!homeKinds"/>
+                            <label type="p" text="This contact is not available: it does not exist, or only somebody else sees it." condition="homeKinds"/>
                             <link url="//${commonsRoot}/Contacts" text="Back to Contacts" link-type="anchor"/>
                         </box-body></container-box>
                     </widgets><fail-widgets>
@@ -444,6 +460,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="submitButton"><default-field title="Link"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>
+                                    <link url="contactShare" link-type="hidden-form-link" text="Share with the household" icon="sym_o_home" condition="mayShare"
+                                            confirmation="A copy of the name, birthday, phones, emails and addresses goes to the household's contacts, where everyone of the household sees it. Your contact stays yours."
+                                            parameter-map="{partyId:recordPartyId}"/>
                                     <link url="contactDelete" link-type="hidden-form-link" text="Delete" icon="sym_o_delete" btn-type="danger" condition="access.canDelete"
                                             confirmation="Delete ${record.name}?" parameter-map="{partyId:recordPartyId}"/>
                                 </button-menu>
@@ -458,6 +477,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="span" text=" · Link it to a directory party to share it with your organization." style="m-muted"/>
                             </widgets></section>
                         </box-body></container-box>
+                    </widgets></section>
+                    <section name="HomeBanner" condition="homeText"><widgets>
+                        <container-box type="info"><box-body><label type="span" text="${homeText}"/></box-body></container-box>
                     </widgets></section>
                     <section name="MergedBanner" condition="access.isDisabled"><widgets>
                         <container-box type="warning"><box-body>
@@ -763,7 +785,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </widgets></section>
 
                                         <!-- a person's organizations and titles -->
-                                        <section name="OrganizationBox" condition="!record.isOrganization"><widgets>
+                                        <section name="OrganizationBox" condition="!record.isOrganization &amp;&amp; !['self', 'person'].includes(record.homeKind)"><widgets>
                                             <container-box><box-header title="Organization and title"/>
                                                 <box-toolbar>
                                                     <container-dialog id="ContactOrgAddDialog" button-text="Add" icon="add" width="560" title="Add an organization" condition="canEdit">
@@ -816,6 +838,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <drop-down no-current-selected-key="PrtContact"><entity-options key="${enumId}" text="${description}">
                                                                 <entity-find entity-name="moqui.basic.Enumeration" cache="true"><econdition field-name="enumTypeId" value="PartyRelationshipType"/>
                                                                     <econdition field-name="enumId" operator="not-in" from="withheldKinds" ignore-if-empty="true"/>
+                                                                    <econdition field-name="enumId" operator="in" from="homeKinds" ignore-if-empty="true"/>
                                                                     <order-by field-name="description"/></entity-find></entity-options></drop-down></default-field></field>
                                                         <field name="direction"><default-field title="Which way"><radio no-current-selected-key="to">
                                                             <option key="to" text="${record.name} is this of the other"/><option key="from" text="The other is this of ${record.name}"/></radio></default-field></field>
@@ -997,7 +1020,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 sri.buildUrl('//Comms/Consent/Contact'))"/>
                         <!-- impl-marketing P3 (F67, owner contract): a Marketing consent editor who is no contact admin goes to Marketing's
                             Consent mount, which answers for their organizations' lists -->
-                        <set field="marketingConsentUrl" from="!isConsentAdmin &amp;&amp; ec.user.hasPermission('MARKETING_CONSENT_EDIT') &amp;&amp; ec.user.hasPermission('MARKETING_AUDIENCE_VIEW')
+                        <set field="marketingConsentUrl" from="!isConsentAdmin &amp;&amp; ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('MARKETING_CONSENT_EDIT') &amp;&amp; ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('MARKETING_AUDIENCE_VIEW')
                                 ? (url =&gt; url.getDisableLink() ? null : url.path + '?partyId=' + encodeURIComponent(recordPartyId))(
                                     sri.buildUrl('//Marketing/Audiences/Consent/Contact')) : null"/>
                     </actions><widgets>

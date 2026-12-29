@@ -361,7 +361,8 @@ along with this software (see the LICENSE.md file). If not, see
             </form-list>
         </box-body-nopad></container-box>
         </widgets></section>
-        <label type="p" style="text-caption m-muted" condition="!projectMode &amp;&amp; (!spaceList || spaceList.length === 0)" text="No spaces you may read."/>
+        <label type="p" style="text-caption m-muted" condition="!projectMode &amp;&amp; !mount.hide.pageSpaces &amp;&amp; (!spaceList || spaceList.length === 0)" text="No spaces you may read."/>
+        <label type="p" style="text-caption m-muted" condition="mount.hide.pageSpaces &amp;&amp; (!spaceList || spaceList.length === 0)" text="The pages of a household are for who lives in it."/>
 
         <section name="KnowledgeTuiPage" condition="page"><widgets>
             <container style="row items-center q-gutter-xs q-mt-md">
@@ -445,7 +446,8 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body-nopad></container-box>
             </widgets></section>
             </fail-widgets></section>
-            <label type="p" style="text-caption m-muted q-mt-sm" text="Asking for a review, adding files, moving pages and formatted editing are in the browser."/>
+            <label type="p" style="text-caption m-muted q-mt-sm" condition="!mount.hide.pageReview" text="Asking for a review, adding files, moving pages and formatted editing are in the browser."/>
+            <label type="p" style="text-caption m-muted q-mt-sm" condition="mount.hide.pageReview" text="Adding files, moving pages and formatted editing are in the browser."/>
         </widgets></section>
         </fail-widgets></section>
     </widgets>

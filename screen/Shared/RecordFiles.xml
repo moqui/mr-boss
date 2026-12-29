@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="upload" method="post">
         <actions><script><![CDATA[
             // a client contact adds files to a request it sees (ironstone.client.ClientServices, impl-projects.md P10b); nothing else
-            const forClient = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
+            const forClient = !!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             if (forClient && recordEntity !== 'mantle.request.Request') { ec.message.addError(ec.l10n.localize('You may not add files here')); ec.web.sendJsonResponse({}); return }
             const out = forClient ? ec.service.sync().name('ironstone.client.ClientServices.upload#ClientRequestFile').parameters({requestId: recordId,
                     contentFile: contentFile || null, description: description || null}).call()

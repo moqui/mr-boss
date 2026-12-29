@@ -24,6 +24,10 @@ const refuse = (words, values) => {
 }
 const call = (name, parameters) => ec.service.sync().name(name).parameters(parameters).call() || {}
 const me = () => ec.user.userAccount?.partyId || null
+const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
+const {refOf} = ec.resource.script("component://mr-mantle/service/mantle/work/StatusWords.js")
+const homeTasks = ec.resource.script("component://mr-mantle/service/mantle/work/HouseholdTasks.js")
+const isHome = () => !!households.mode()
 const isProject = workEffortId => !!workEffortId && one(WORK, {workEffortId})?.workEffortTypeEnumId === "WetProject"
 const mayUpdate = workEffortId =>
     !!call("mantle.work.TaskServices.get#TaskAccess", {workEffortId, need: "check", app: "projects"}).canUpdate
@@ -103,7 +107,8 @@ const linkable = item =>
 const partText = {
     subItems: count => (count == null ? L("Sub-items") : L("Sub-items (${count})", {count})),
     files: count => (count == null ? L("Files") : L("Files (${count})", {count})),
-    people: count => (count == null ? L("People, who are each told") : L("People (${count}), who are each told", {count})),
+    // a home's task tells nobody
+    people: count => (isHome() ? L("People (${count})", {count}) : count == null ? L("People, who are each told") : L("People (${count}), who are each told", {count})),
     link: () => L("Link to the original")
 }
 /* What the dialog for several items has: the parts there may be, and those that are chosen first. */
@@ -225,8 +230,10 @@ function copy(p) {
     const parts = new Set(p.parts == null ? USUAL : edit.listOf(p.parts))
     const unknown = Array.from(parts).filter(part => !PARTS.includes(part))
     if (unknown.length) return refuse("${part} is not a part of a copy", {part: unknown.join(", ")})
-    const {workEffort: item} = call("mantle.work.TaskServices.get#TaskAccess", {workEffortId: p.workEffortId, need: "view", app})
+    const {workEffort: item, householdPartyId} = call("mantle.work.TaskServices.get#TaskAccess", {workEffortId: p.workEffortId, need: "view", app})
     if (ec.message.hasError()) return null
+    // the copy of a household's task is the household's too, with the people of the original only when they are asked for
+    const home = householdPartyId && households.inside(households.mode()) ? householdPartyId : null
     const own = isProject(item.rootWorkEffortId) ? item.rootWorkEffortId : null
     const project = p.rootWorkEffortId || own
     if (project && !creating.mayAdd(project)) return refuse("You may not add work items to project ${project}", {project})
@@ -244,13 +251,13 @@ function copy(p) {
                 background: true
             })
         return refuse("${workEffortId} has ${count} sub-items, too many to copy at once: copy it without them", {
-            workEffortId: item.workEffortId,
+            workEffortId: refOf(item),
             count: rows.length
         })
     }
     if (rows.length >= MOST)
         return refuse("${workEffortId} has ${count} sub-items, and a copy has ${most} work items at most: copy it without them", {
-            workEffortId: item.workEffortId,
+            workEffortId: refOf(item),
             count: rows.length,
             most: MOST
         })
@@ -269,7 +276,7 @@ function copy(p) {
     const offProjectPartyIds = Array.from(new Set(onItems.map(row => row.partyId))).filter(id => there && !there.has(id))
     const shared = new Map()
     const mayBeOn = ({partyId}) =>
-        !offProjectPartyIds.includes(partyId) && creating.once(shared, "party|" + partyId, () => edit.choosable(partyId))
+        !offProjectPartyIds.includes(partyId) && !(home && homeTasks.isOutside(item, partyId)) && creating.once(shared, "party|" + partyId, () => edit.choosable(partyId))
     const people = grouped(onItems.filter(mayBeOn))
     const now = edit.valuesOf(all, [...COLUMNS, ...PLANNED, "labels"])
     const internalCount = project && creating.sharesNew(project) ? all.filter(row => !isShared(row)).length : 0
@@ -303,6 +310,7 @@ function copy(p) {
         const custom = customOf(row, values.type || "WepTask", left)
         const out = creating.make({
             project,
+            household: project ? null : home,
             values,
             times,
             operationKey: isTop ? p.operationKey : null,
@@ -318,7 +326,7 @@ function copy(p) {
         settled(workEffortId, () => storeCustom(workEffortId, custom))
         lost.push(...copyFiles(files.get(id), workEffortId))
         for (const {partyId, roleTypeId} of people.get(id))
-            if (roleTypeId !== "Assignee" && !ec.message.hasError()) edit.assign(workEffortId, partyId, roleTypeId)
+            if ((home || roleTypeId !== "Assignee") && !ec.message.hasError()) edit.assign(workEffortId, partyId, roleTypeId)
         return out
     }
     const make = () => {
@@ -338,7 +346,7 @@ function copy(p) {
             if (ec.message.hasError()) {
                 const reason = ec.message.getErrorsString().trim()
                 ec.message.clearErrors()
-                refuse("Nothing was copied, as ${workEffortId} cannot be: ${reason}", {workEffortId: row.workEffortId, reason})
+                refuse("Nothing was copied, as ${workEffortId} cannot be: ${reason}", {workEffortId: refOf(row), reason})
             }
         }
         return top
@@ -346,7 +354,10 @@ function copy(p) {
     const {workEffortId, title, alreadyMade} = notices.together(make)
     if (ec.message.hasError()) return null
     const count = made.size - 1
-    const words = alreadyMade
+    const inHome = count > 0 ? (count === 1 ? "Copied with 1 sub-item: ${title}" : "Copied with ${count} sub-items: ${title}") : "Copied: ${title}"
+    const words = isHome()
+        ? inHome
+        : alreadyMade
         ? "Copied already as ${workEffortId}: ${title}"
         : count > 0
           ? count === 1

@@ -39,6 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <actions><script><![CDATA[
         const deletion = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemDelete.js')
+        // the item by its name where the app that mounts the page shows no id
+        itemRef = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.taskKeys
+            ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').values(workEffortId).title : workEffortId
         hinderText = deletion.hindrances(workEffortId).join(', ')
         goesText = deletion.goesWith(workEffortId)
         time = hinderText ? null : deletion.timeOf(workEffortId)
@@ -46,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <section name="DeleteNot" condition="hinderText"><widgets>
-            <label type="p" text="${workEffortId} has ${hinderText}, so it is not deleted: cancel it instead" style="q-mb-none"/>
+            <label type="p" text="${itemRef} has ${hinderText}, so it is not deleted: cancel it instead" style="q-mb-none"/>
         </widgets><fail-widgets>
             <label type="p" text="Also deleted: ${goesText}" condition="goesText"/>
             <label type="p" text="${time.text}" condition="time"/>
@@ -59,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="moveTimeTo"><conditional-field condition="time" title="Its time goes to (key or words of its title)">
                         <drop-down><dynamic-options transition="../itemSearch" server-search="true" min-length="0" parameter-map="{workEffortId, use:'moveTime'}"/></drop-down></conditional-field>
                     <default-field><ignored/></default-field></field>
-                <field name="submitButton"><default-field title="Delete ${workEffortId}"><submit type="danger" icon="sym_o_delete"/></default-field></field>
+                <field name="submitButton"><default-field title="Delete ${itemRef}"><submit type="danger" icon="sym_o_delete"/></default-field></field>
             </form-single>
             </widgets></section>
         </fail-widgets></section>

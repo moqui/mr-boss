@@ -58,7 +58,7 @@ function names(row, location) {
 // Whether the framework counts the user's own records of the screen as opening it (no grant inherited from the stack).
 const held = location => !!ec.artifactExecution.isPermittedOwn(location, SCREEN, "AUTHZA_VIEW")
 // Whether no grant counts for the user on a BOSS screen path: nobody signed in, or a Projects client contact outside Projects.
-const shut = path => !ec.user.userId || (!/^Projects(\/|\.xml$|$)/.test(String(path)) && ec.user.hasPermission("PROJECT_CLIENT"))
+const shut = path => !ec.user.userId || (!/^Projects(\/|\.xml$|$)/.test(String(path)) && ec.resource.script("component://mr-mantle/service/mantle/Access.js").projectClient())
 const bossPath = location => String(location).replace(/^component:\/\/mr-boss\/screen\//, "")
 
 // A screen's own records among authzRows: found (any names it: the tri-state's "no record, the root decides" when none), allowed

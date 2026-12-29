@@ -28,8 +28,10 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const current = ec.service.sync().name('ironstone.commons.ContactServices.get#ImportDraft').parameters({importId: importId}).call()
             if (!current?.found) { ec.message.addError(L('This import is not available; start again from the file')); return }
-            const personal = asPersonal !== 'N'
-            const admin = ec.user.hasPermission('CONTACT_ADMIN')
+            // in a household's request the book says it: one's own, or the one that the household shares
+            const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
+            const personal = home.isHome() ? !contactBookId || contactBookId !== home.bookId() : asPersonal !== 'N'
+            const admin = home.isHome() ? home.mayEdit() : ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN')
             if (!personal && !admin) { ec.message.addValidationError(null, 'asPersonal', null, L('Only contact admins import into the directory'), null); return }
             if (!['skip', 'update', 'create'].includes(duplicatePolicy)) { ec.message.addValidationError(null, 'duplicatePolicy', null, L('Choose what to do with duplicates'), null); return }
             const books = ec.service.sync().name('mantle.party.ContactBookServices.get#UserContactBooks').call()?.contactBookList || []
@@ -56,9 +58,10 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="mantle.party.ContactBookServices.get#UserContactBooks" out-map="booksOut"/>
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            const books = Array.from(booksOut.contactBookList || []).filter((book) => ['CbpEdit', 'CbpManage'].includes(book.permissionEnumId))
+            const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
+            const books = (home.isHome() ? home.books(Array.from(booksOut.contactBookList || [])) : Array.from(booksOut.contactBookList || [])).filter((book) => ['CbpEdit', 'CbpManage'].includes(book.permissionEnumId))
             // the directory is offered to a contact admin, but where the app that mounts the screen has none (ScreenMount.js)
-            mayImportToDirectory = ec.user.hasPermission('CONTACT_ADMIN') && !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.contactDirectory
+            mayImportToDirectory = ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN') && !ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.contactDirectory
             bookOptions = books.map((book) => ({key: book.contactBookId, text: book.contactBookName + (book.isOwner ? ' · ' + L('yours') : ' · ' + L('shared'))}))
             const defaultBook = books.find((book) => book.isOwner && book.isDefault) || books.find((book) => book.isOwner)
             const saved = draft.options || {}

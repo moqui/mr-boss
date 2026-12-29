@@ -276,7 +276,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
     <transition name="createBoard" method="post">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('org.moqui.resource.WikiServices.create#WikiBoard').parameters({wikiSpaceId: wikiSpaceId || '',
+            // where the app that mounts the pages has no board editor nothing is made that could not be opened
+            if (ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide.pageBoards) ec.message.addError(ec.l10n.localize('Whiteboards are not part of these pages'))
+            const out = ec.message.hasError() ? {} : ec.service.sync().name('org.moqui.resource.WikiServices.create#WikiBoard').parameters({wikiSpaceId: wikiSpaceId || '',
                 pageName: pageName || ''}).call()
             const board = ec.resource.script('component://mr-boss/service/ironstone/commons/BoardPage.js')
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {wikiPageId: out.wikiPageId,

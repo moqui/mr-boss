@@ -201,9 +201,11 @@ along with this software (see the LICENSE.md file). If not, see
 
             <div v-else-if="!spaceOptions.length && !page" class="q-pa-lg text-center">
                 <q-icon name="sym_o_menu_book" size="48px" class="m-muted"></q-icon>
-                <div class="text-h6 q-mt-sm">{{t('No spaces yet')}}</div>
-                <div class="text-body2 m-muted q-mb-md">{{t('A space holds the pages of a team, a project or a help center.')}}</div>
-                <q-btn unelevated no-caps color="primary" icon="sym_o_add" :label="t('Create a space')" @click="go(spacesUrl + '?_openDialog=NewSpaceDialog')"></q-btn>
+                <div class="text-h6 q-mt-sm">{{hide.pageSpaces ? t('No pages here') : t('No spaces yet')}}</div>
+                <!-- a guest of a household, or somebody in none -->
+                <div v-if="hide.pageSpaces" class="text-body2 m-muted">{{t('The pages of a household are for who lives in it.')}}</div>
+                <div v-else class="text-body2 m-muted q-mb-md">{{t('A space holds the pages of a team, a project or a help center.')}}</div>
+                <q-btn v-if="!hide.pageSpaces" unelevated no-caps color="primary" icon="sym_o_add" :label="t('Create a space')" @click="go(spacesUrl + '?_openDialog=NewSpaceDialog')"></q-btn>
             </div>
 
             <div v-else-if="notAvailable" class="q-pa-lg text-center">
@@ -364,7 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <div v-else-if="!page.exists" class="q-pa-lg text-center">
                             <q-icon name="sym_o_note_add" size="40px" class="m-muted"></q-icon>
                             <div class="text-subtitle1 q-mt-sm">{{t('This page has not been made yet')}}</div>
-                            <div class="text-body2 m-muted q-mb-md">{{page.wikiSpaceId}} / {{page.pagePath}}</div>
+                            <div class="text-body2 m-muted q-mb-md">{{hide.pageSpaces ? '' : page.wikiSpaceId + ' / '}}{{page.pagePath}}</div>
                             <q-btn v-if="page.canUpdate" unelevated no-caps color="primary" icon="sym_o_add" :label="t('Create this page')" @click="createMissing(page.wikiSpaceId, page.pagePath)"></q-btn>
                         </div>
 
@@ -373,7 +375,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <img v-if="page.boardPreviewUrl" :src="page.boardPreviewUrl" alt="" class="rounded-borders"
                                     style="max-width:100%;max-height:60vh;display:block;border:1px solid rgba(127,127,127,.3)">
                             <div v-else class="text-body2 m-muted">{{t('This whiteboard has no preview yet.')}}</div>
-                            <q-btn unelevated no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(page.boardUrl)"></q-btn>
+                            <q-btn v-if="page.boardUrl" unelevated no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(page.boardUrl)"></q-btn>
                         </div>
 
                         <!-- the rendered page -->
@@ -415,7 +417,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <q-item v-for="link in missingLinks" :key="link.toWikiSpaceId + '/' + link.toPagePath" dense class="q-px-xs">
                                         <q-item-section avatar style="min-width:28px"><q-icon name="sym_o_link_off" size="xs" color="negative"></q-icon></q-item-section>
                                         <q-item-section><q-item-label class="ellipsis">{{link.linkText || link.toPagePath}}</q-item-label>
-                                            <q-item-label caption class="ellipsis">{{link.toWikiSpaceId}} / {{link.toPagePath}}</q-item-label></q-item-section>
+                                            <q-item-label caption class="ellipsis">{{hide.pageSpaces ? '' : link.toWikiSpaceId + ' / '}}{{link.toPagePath}}</q-item-label></q-item-section>
                                         <q-item-section v-if="canCreateIn(link.toWikiSpaceId)" side>
                                             <q-btn flat dense no-caps size="sm" color="primary" :label="t('Create')" @click="createMissing(link.toWikiSpaceId, link.toPagePath)"></q-btn></q-item-section>
                                     </q-item>
@@ -434,7 +436,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <div class="col"><m-text-line id="boss-knowledge-tag" name="newTag" v-model="newTag" :label="t('Add a tag')" @keyup.enter="addTag"></m-text-line></div>
                                 <q-btn flat dense round icon="sym_o_add" color="primary" class="q-ml-xs" :disable="!String(newTag || '').trim()" @click="addTag"><q-tooltip>{{t('Add the tag')}}</q-tooltip></q-btn>
                             </div>
-                            <div class="text-caption text-weight-medium m-muted q-mt-md">{{t('Linked tasks and requests')}}</div>
+                            <div class="text-caption text-weight-medium m-muted q-mt-md">{{hide.taskRequests ? t('Linked tasks') : t('Linked tasks and requests')}}</div>
                             <q-list v-if="page.records.length" dense>
                                 <q-item v-for="record in page.records" :key="record.recordEntityName + record.recordId" dense class="q-px-xs" :clickable="!!record.url" @click="record.url && go(record.url)">
                                     <q-item-section avatar style="min-width:28px"><q-icon :name="record.icon || 'sym_o_description'" size="xs"></q-icon></q-item-section>
@@ -446,7 +448,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <div v-else class="text-body2 m-muted">{{t('None yet')}}</div>
                             <div v-if="page.canUpdate && page.wikiPageId" class="q-mt-xs">
                                 <m-drop-down id="boss-knowledge-record" name="linkRecord" :model-value="linkRecordValue" server-search :server-min-length="2" allow-empty
-                                        :options-url="url('searchRecords')" options-method="get" :options-parameters="withProject({})" :label="t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
+                                        :options-url="url('searchRecords')" options-method="get" :options-parameters="withProject({})" :label="hide.taskRequests ? t('Link a task or event') : t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
                             </div>
                         </m-container-box>
                     </div>
@@ -533,7 +535,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <div v-if="board.previewUrl && board.notShownText" class="text-body2 text-warning" style="overflow-wrap:anywhere">{{board.notShownText}}</div>
                         </div>
                     </div>
-                    <q-btn flat dense no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(page.boardUrl)"></q-btn>
+                    <q-btn v-if="page.boardUrl" flat dense no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(page.boardUrl)"></q-btn>
                 </div>
                 <div v-else-if="diff.html" class="scroll rounded-borders" style="max-height:45vh" v-html="diff.html"></div>
                 <div v-else class="text-body2 m-muted">{{t('No differences')}}</div>
@@ -585,7 +587,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <m-dialog v-model="newPage.open" :title="t('New page')" width="560">
         <div class="q-gutter-y-sm">
-            <q-btn-toggle id="boss-knowledge-newkind" v-model="newPage.kind" no-caps unelevated toggle-color="primary" :options="[{label: t('Page'), value: 'md'}, {label: t('Whiteboard'), value: 'excalidraw'}]"></q-btn-toggle>
+            <q-btn-toggle v-if="!hide.pageBoards" id="boss-knowledge-newkind" v-model="newPage.kind" no-caps unelevated toggle-color="primary" :options="[{label: t('Page'), value: 'md'}, {label: t('Whiteboard'), value: 'excalidraw'}]"></q-btn-toggle>
             <m-text-line id="boss-knowledge-newname" name="pageName" v-model="newPage.name" :label="t('Name')" @keyup.enter="createPage"></m-text-line>
             <m-drop-down v-if="newPage.kind !== 'excalidraw'" id="boss-knowledge-newparent" name="parentPath" v-model="newPage.parentPath" :options="newPage.options" allow-empty :label="t('Under')"></m-drop-down>
             <div v-else class="text-caption m-muted">{{t('A whiteboard is made at the top of the space and opens in the board editor.')}}</div>
@@ -613,7 +615,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <m-dialog v-model="move.open" :title="t('Move') + (page ? ': ' + page.title : '')" width="560">
         <div class="q-gutter-y-sm">
-            <m-drop-down id="boss-knowledge-movespace" name="toWikiSpaceId" :model-value="move.spaceId" :options="moveSpaceOptions" :label="t('To the space')"
+            <m-drop-down v-if="!hide.pageSpaces" id="boss-knowledge-movespace" name="toWikiSpaceId" :model-value="move.spaceId" :options="moveSpaceOptions" :label="t('To the space')"
                     @update:model-value="moveSpaceChanged"></m-drop-down>
             <m-drop-down id="boss-knowledge-moveparent" name="toParentPath" v-model="move.parentPath" :options="move.options" allow-empty :label="t('Under')"></m-drop-down>
             <m-text-line id="boss-knowledge-movename" name="toPageName" v-model="move.name" :label="t('Name')"></m-text-line>
@@ -628,7 +630,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <m-dialog v-model="duplicate.open" :title="t('Duplicate') + (page ? ': ' + page.title : '')" width="560">
         <div class="q-gutter-y-sm">
-            <m-drop-down id="boss-knowledge-dupspace" name="toWikiSpaceId" :model-value="duplicate.spaceId" :options="duplicateSpaceOptions" :label="t('To the space')"
+            <m-drop-down v-if="!hide.pageSpaces" id="boss-knowledge-dupspace" name="toWikiSpaceId" :model-value="duplicate.spaceId" :options="duplicateSpaceOptions" :label="t('To the space')"
                     @update:model-value="duplicateSpaceChanged"></m-drop-down>
             <m-drop-down id="boss-knowledge-dupparent" name="toParentPath" v-model="duplicate.parentPath" :options="duplicate.options" allow-empty :label="t('Under')"></m-drop-down>
             <m-text-line id="boss-knowledge-dupname" name="toPageName" v-model="duplicate.name" :label="t('Name of the copy')" @keyup.enter="submitDuplicate"></m-text-line>
@@ -1387,8 +1389,10 @@ module.exports = {
         },
         copyLink() {
             const page = this.page;
-            const link = window.location.origin + this.$root.linkBasePath + '/Commons/Knowledge?' + moqui.objToSearch(page.wikiPageId ? { wikiPageId: page.wikiPageId }
-                : { wikiSpaceId: page.wikiSpaceId, pagePath: page.pagePath });
+            // of an app with one space of its own the page there, with what its pages need (the household of HOME's)
+            const base = this.hide.pageSpaces ? this.linkPath : this.$root.linkBasePath + '/Commons/Knowledge';
+            const link = window.location.origin + moqui.withPageParameters(base + '?' + moqui.objToSearch(page.wikiPageId ? { wikiPageId: page.wikiPageId }
+                : { wikiSpaceId: page.wikiSpaceId, pagePath: page.pagePath }));
             const done = () => moqui.notifyMessages([{ type: 'success', message: this.t('Link copied') }]);
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => moqui.notifyMessages([{ type: 'info', message: link }]));
             else moqui.notifyMessages([{ type: 'info', message: link }]);

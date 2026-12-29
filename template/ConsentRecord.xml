@@ -31,6 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="consentRecord" method="post">
         <actions>
+            <!-- a household has no contact lists or consent -->
+            <if condition="ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()"><message error="true">This contact is not available</message><return/></if>
             <service-call name="ironstone.comms.ConsentServices.record#Consent" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Consent recorded</message></if>
         </actions>
@@ -38,6 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="consentListSet" method="post">
         <actions>
+            <!-- a household has no contact lists or consent -->
+            <if condition="ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()"><message error="true">This contact is not available</message><return/></if>
             <service-call name="ironstone.comms.ConsentServices.set#ListSubscription" out-map="setOut"
                     in-map="{partyId:partyId, contactListId:contactListId, subscribe:(subscribe === 'Y'), contactMechId:(contactMechId || null), evidenceText:evidenceText}"/>
             <if condition="!ec.message.hasError()"><message type="success">${subscribe === 'Y' ? 'Subscribed' : 'Unsubscribed'}${setOut.changed ? '' : ' (no change)'}</message></if>
@@ -47,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the contact's whole history as CSV, for a data request -->
     <transition name="consentHistoryExport" method="post">
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()) { ec.message.addError(ec.l10n.localize('This contact is not available')); return }
             const out = ec.service.sync().name('ironstone.comms.ConsentServices.export#ConsentHistory').parameters({partyId: partyId}).call()
             if (!ec.message.hasError() && out?.csvText) ec.web.sendTextResponse(out.csvText, 'text/csv', out.fileName)
             else ec.web.sendJsonResponse({})

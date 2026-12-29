@@ -26,7 +26,7 @@ function mayAdd(projectId) {
     return (
         !!seen.allProjects ||
         Array.from(seen.memberProjectIds || []).includes(projectId) ||
-        (Array.from(seen.visibleProjectIds || []).includes(projectId) && ec.user.hasPermission("PROJECT_MANAGE"))
+        (Array.from(seen.visibleProjectIds || []).includes(projectId) && ec.resource.script("component://mr-mantle/service/mantle/Access.js").holds("PROJECT_MANAGE"))
     )
 }
 // Whether a new item of the project is shared with its client.
@@ -64,13 +64,14 @@ function once(shared, key, read) {
     if (!shared.has(key)) shared.set(key, read())
     return shared.get(key)
 }
-/* Makes an item in a project the user may add to, or with none a task of the user's own, of values {field: text} with the parent
+/* Makes an item in a project the user may add to, or with none a task of the user's own (with household, of that household's and given to nobody), of values {field: text} with the parent
  * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day. With a
  * component and no assignee it goes to the component's lead, as leadText says. Several of one project, made one after the other in
  * a transaction, are given one map as shared. custom is what a form posts of its custom fields; with none they get their defaults, but
  * for a caller that gives them itself after it (customDefaults false): copied has those for the rules, by custom:key. */
 function make({
     project,
+    household = null,
     values: given,
     times = {},
     operationKey,
@@ -113,8 +114,8 @@ function make({
         rootWorkEffortId: project || null,
         parentWorkEffortId: parent || null,
         sequenceNum: project ? nextRank(project, parent || null, shared) : null,
-        ownerPartyId: me,
-        assignToPartyId: project ? null : me,
+        ownerPartyId: household || me,
+        assignToPartyId: project || household ? null : me,
         operationKey: operationKey || null,
         customDefaults
     })

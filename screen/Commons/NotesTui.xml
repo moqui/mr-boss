@@ -51,6 +51,16 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
 
+    <!-- in HOME: a copy of the note as a page of the household -->
+    <!-- hemp: mr-boss:outline/Notes#ec6p8 -->
+    <transition name="shareNote" method="post">
+        <actions><script><![CDATA[
+            const shared = ec.resource.script('component://mr-boss/service/ironstone/commons/NoteSharing.js').share({wikiPageId, toPageName: toPageName || null})
+            if (shared) ec.message.addMessage(shared.message, 'success')
+        ]]></script></actions>
+        <default-response url="../Notes"><parameter name="wikiPageId"/></default-response>
+    </transition>
+
     <transition-include name="restoreVersion" location="component://mr-boss/template/PageVersions.xml"/>
     <transition-include name="publishVersion" location="component://mr-boss/template/PageVersions.xml"/>
     <transition-include name="setTags" location="component://mr-boss/template/PageVersions.xml"/>
@@ -75,6 +85,10 @@ along with this software (see the LICENSE.md file). If not, see
         noteList = ec.message.hasError() ? [] : Array.from(out.noteList || []).map((note) => ({noteId: note.wikiPageId,
             title: (note.pinned ? '* ' : '') + (note.title || L('Untitled')), whenText: note.whenText || '', snippet: note.snippet || '',
             tagsText: Array.from(note.tags || []).join(', ')}))
+        // in HOME a note is shared by a copy
+        const {shares: isShared, shareSpaceId: sharedSpaceId} = ec.resource.script('component://mr-boss/service/ironstone/commons/NoteSharing.js').offer()
+        noteShares = !!isShared
+        shareSpaceId = sharedSpaceId || null
         note = null; showHistory = false; canSetTags = false; pageTags = ''; pinText = ''; fileList = []; openerList = []
         if (wikiPageId && !ec.message.hasError()) {
             const view = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageView').parameter('wikiPageId', wikiPageId).call()
@@ -122,6 +136,15 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="../Notes" link-type="anchor" text="Back to the note" parameter-map="{wikiPageId:note.wikiPageId}" condition="showHistory"/>
                     <link url="setPinned" link-type="hidden-form-link" text="${pinText}" condition="canSetTags"
                             parameter-map="{wikiPageId:note.wikiPageId, pinned:!note.pinned}"/>
+                    <container-dialog id="NotesTuiShareDialog" button-text="Share with the household" width="700" title="Share with the household" condition="shareSpaceId &amp;&amp; note.exists">
+                        <label type="p" text="A copy goes to the household pages, where everyone of the household reads and changes it. Your note stays yours."/>
+                        <!-- hemp: mr-boss:outline/Notes#ec6p8 -->
+                        <form-single name="NotesTuiShareForm" transition="shareNote">
+                            <field name="wikiPageId" from="note.wikiPageId"><default-field><hidden/></default-field></field>
+                            <field name="toPageName" from="note.pageName"><default-field title="Page name"><text-line size="50"/></default-field></field>
+                            <field name="submitButton"><default-field title="Share a copy"><submit/></default-field></field>
+                        </form-single>
+                    </container-dialog>
                     <container-dialog id="NotesTuiTagsDialog" button-text="Tags" width="700" title="Tags" condition="canSetTags">
                         <!-- hemp: mr-boss:outline/Notes#ejnn2 -->
                         <form-single name="NotesTuiTagsForm" transition="setTags" background-reload-id="NotesTui">
@@ -179,7 +202,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="submitButton"><default-field title="Create note"><submit/></default-field></field>
             </form-single>
         </box-body></container-box>
-        <label type="p" style="text-caption m-muted q-mt-sm" text="Formatted editing and moving a note are in the browser."/>
+        <label type="p" style="text-caption m-muted q-mt-sm" text="Formatted editing and moving a note are in the browser." condition="!noteShares"/>
+        <label type="p" style="text-caption m-muted q-mt-sm" text="Formatted editing is in the browser." condition="noteShares"/>
         </fail-widgets></section>
     </widgets>
 </screen>

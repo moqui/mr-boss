@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     (decide#WikiPageReview, which checks the review is the user's to decide), and the requester may cancel. -->
 <!-- hemp: mr-boss:outline/KnowledgeReview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Review" default-menu-index="2" menu-image="sym_o_fact_check" menu-image-type="icon">
+        default-menu-title="Review" default-menu-index="2" default-menu-include="!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()" menu-image="sym_o_fact_check" menu-image-type="icon">
 
     <parameter name="filter"/>
     <parameter name="status"/>

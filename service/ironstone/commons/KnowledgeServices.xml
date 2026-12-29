@@ -79,6 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
             wikiSpaceId = refOut.wikiSpaceId
             pagePath = refOut.pagePath || ''
             wikiPageId = refOut.wikiPageId || null
+            // in a request of HOME the household's pages and the user's own notes alone (Mantle's HouseholdPages.js)
+            if (!ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').knows(wikiSpaceId)) return notFound()
             const rights = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess')
                     .parameters(wikiPageId ? {wikiPageId: wikiPageId} : {wikiSpaceId: wikiSpaceId}).call() || {}
             if (!rights.canView) {
@@ -110,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The side pane of Knowledge: the spaces the user may view (get#WikiViewScope; no notes space), each with
             what the user may do there and its storage; the space to open (wikiSpaceId when given and visible, else the last
             one opened, the KNOWLEDGE_SPACE preference, else the first); the pages the user opened or changed lately (not
-            notes); the reviews waiting on the user; and the user.</description>
+            notes); the reviews waiting on the user; and the user. In a household's request its one space, and no reviews.</description>
         <in-parameters><parameter name="wikiSpaceId"/></in-parameters>
         <out-parameters>
             <parameter name="spaceList" type="List"/>
@@ -130,7 +132,8 @@ along with this software (see the LICENSE.md file). If not, see
                     : access.repositoryKind === 'local' ? L('Git on disk') : L('Git in the database'))
                     : access.storage === 'db' ? L('Database files') : access.storage === 'files' ? L('Files on the server') : L('Other')
             const scope = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiViewScope').call() || {}
-            const viewIds = new Set(Array.from(scope.viewSpaceIdList || []))
+            const homePages = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js')
+            const viewIds = new Set(Array.from(scope.viewSpaceIdList || []).filter(homePages.knows))
             for (const space of Array.from(ec.entity.find('moqui.resource.wiki.WikiSpace').orderBy('description,wikiSpaceId').list())) {
                 if (!viewIds.has(space.wikiSpaceId) || String(space.wikiSpaceId).startsWith('NOTES_')) continue
                 const access = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess').parameter('wikiSpaceId', space.wikiSpaceId).call() || {}
@@ -146,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                 recentList = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#RecentPages').parameters({limit: 6, includeNotes: false}).call()?.pageList || []
             } catch (err) { ec.logger.warn(`Knowledge setup: the recent pages not read: ${err}`); failedParts.push('recent') }
             ec.message.pushErrors()
-            try {
+            if (!homePages.isHome()) try {
                 reviewCount = ec.service.sync().name('org.moqui.resource.WikiServices.find#WikiPageReviews').parameter('filter', 'toDo').call()?.reviewCount || 0
                 if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
             } catch (err) { ec.logger.warn(`Knowledge setup: the reviews not counted: ${err}`); failedParts.push('reviews') }
@@ -523,6 +526,8 @@ along with this software (see the LICENSE.md file). If not, see
             const now = Number(String(ec.user.nowTimestamp))
             list = [{id: wikiPageId, at: now}].concat(list.filter((item) => item && item.id && item.id !== wikiPageId)).slice(0, 20)
             ec.user.setPreference('KNOWLEDGE_RECENT', JSON.stringify(list))
+            // the space that Commons opens next is not a household's, which has one alone
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').isHome()) return
             if (wikiSpaceId && !String(wikiSpaceId).startsWith('NOTES_') && ec.user.getPreference('KNOWLEDGE_SPACE') !== wikiSpaceId)
                 ec.user.setPreference('KNOWLEDGE_SPACE', wikiSpaceId)
         ]]></script></actions>
@@ -566,7 +571,7 @@ along with this software (see the LICENSE.md file). If not, see
             } catch (err) { failed = true; ec.logger.warn(`Recent pages: the changed pages not read: ${err}`) }
             try {
                 const scope = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiViewScope').call() || {}
-                const viewIds = new Set(Array.from(scope.viewSpaceIdList || []))
+                const viewIds = new Set(Array.from(scope.viewSpaceIdList || []).filter(ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').knows))
                 const hidden = new Set(Array.from(scope.hiddenPageIdList || []))
                 const mine = 'NOTES_' + me
                 const appPaths = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js')
@@ -616,6 +621,7 @@ along with this software (see the LICENSE.md file). If not, see
             const needle = String(text || '').trim()
             if (!needle) return
             const me = ec.user.userId
+            const homePages = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js')
             const mine = me ? 'NOTES_' + me : null
             const spaceId = scope === 'notes' ? mine : (wikiSpaceId || null)
             if (scope === 'notes' && !mine) return
@@ -626,6 +632,7 @@ along with this software (see the LICENSE.md file). If not, see
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
             for (const hit of Array.from(out.pageList || [])) {
                 const isNotes = String(hit.wikiSpaceId).startsWith('NOTES_')
+                if (!homePages.knows(hit.wikiSpaceId)) continue
                 if (scope === 'notes' ? hit.wikiSpaceId !== mine : isNotes) continue
                 const millis = hit.updatedDate == null || hit.updatedDate === '' ? null : Number(String(hit.updatedDate))
                 pageList.push({wikiPageId: hit.wikiPageId, wikiSpaceId: hit.wikiSpaceId, spaceDescription: hit.spaceDescription, pagePath: hit.pagePath || '',
@@ -649,7 +656,7 @@ along with this software (see the LICENSE.md file). If not, see
             optionList = []
             const L = (text) => ec.l10n.localize(text)
             const access = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess').parameter('wikiSpaceId', wikiSpaceId).call() || {}
-            if (!access.canView) { ec.message.addError(L('Space not found')); return }
+            if (!access.canView || !ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').knows(wikiSpaceId)) { ec.message.addError(L('Space not found')); return }
             canUpdate = !!access.canUpdate
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiSpacePages').parameter('wikiSpaceId', wikiSpaceId).call() || {}
             optionList.push({value: '', label: L('Top level')})
@@ -1134,6 +1141,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="publishedVersionName"/></out-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId, need: 'update'}).call()
             if (ec.message.hasError() || !ref?.found) return
@@ -1281,6 +1289,7 @@ along with this software (see the LICENSE.md file). If not, see
                 (decide#Review), it is refused when another is published by then</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const run = (name, parameters) => ec.service.sync().name('ironstone.commons.KnowledgeServices.' + name).parameters(parameters).call() || {}
             review = wikiPageId ? Array.from(run('find#Reviews', {filter: 'all', wikiPageId: wikiPageId, statusId: 'WprRequested'}).reviewList || [])
@@ -1443,6 +1452,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="wikiPageReviewIdList" type="List"/>
         </out-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId, need: 'update'}).call()
             if (ec.message.hasError() || !ref?.found) return
@@ -1481,6 +1491,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="wikiPageId"/>
         </out-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.decide#WikiPageReview').parameters({wikiPageReviewId: wikiPageReviewId,
                 decision: decision, decisionNote: decisionNote ? String(decisionNote).trim() : null, comparedVersionName: comparedVersionName || null}).call()
             if (ec.message.hasError()) return
@@ -1498,6 +1509,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="statusId"/></out-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.cancel#WikiPageReview').parameters({wikiPageReviewId: wikiPageReviewId,
                 note: note || null}).call()
             if (ec.message.hasError()) return
@@ -1521,6 +1533,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="reviewCount" type="Integer"/>
         </out-parameters>
         <actions><script><![CDATA[
+            // a household's pages have none
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').isHome()) { reviewList = []; reviewCount = 0; return }
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.find#WikiPageReviews').parameters({filter: filter || 'toDo',
                 statusId: statusId || 'WprRequested', wikiSpaceId: wikiSpaceId || null, wikiPageId: wikiPageId || null, limit: 200}).call() || {}
             const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
@@ -1877,6 +1891,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="isAdmin" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
+            // a household's pages have none
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').isHome()) { spaceList = []; return }
             spaceList = []
             const L = (text) => ec.l10n.localize(text)
             // a mirror among the storages offered: create#Space's rule
@@ -1921,6 +1937,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="repositoryId"/>
         </out-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const kinds = {db: null, gitdb: 'db', gitlocal: 'local', mirror: 'remote'}
             if (!(storage in kinds)) { ec.message.addError(L('Choose where the space keeps its pages')); return }
@@ -1957,6 +1974,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="versionCount" type="Integer"/>
         </out-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const kinds = {db: null, gitdb: 'db', gitlocal: 'local'}
             if (!(storage in kinds)) { ec.message.addError(L('A clone is kept in database files or a git repository')); return }
@@ -1981,6 +1999,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="restrictedPageList" type="List"/>
         </out-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             memberList = []
             restrictedPageList = []
             const L = (text) => ec.l10n.localize(text)
@@ -2054,6 +2073,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="allowAnyHtml"/>
         </in-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const access = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess').parameter('wikiSpaceId', wikiSpaceId).call() || {}
             if (!access.canView || String(wikiSpaceId).startsWith('NOTES_')) { ec.message.addError(L('Space not found')); return }
@@ -2101,6 +2121,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="permission" default-value="view"><description>view, edit or admin</description></parameter>
         </in-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const access = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess').parameter('wikiSpaceId', wikiSpaceId).call() || {}
             if (!access.canView || String(wikiSpaceId).startsWith('NOTES_')) { ec.message.addError(L('Space not found')); return }
@@ -2126,6 +2147,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="userId" required="true"/>
         </in-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const access = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess').parameter('wikiSpaceId', wikiSpaceId).call() || {}
             if (!access.canView || String(wikiSpaceId).startsWith('NOTES_')) { ec.message.addError(L('Space not found')); return }
@@ -2152,6 +2174,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="restrictUpdate"/>
         </in-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId, need: 'admin'}).call()
             if (ec.message.hasError() || !ref?.found) return
             const fields = {wikiPageId: wikiPageId}
@@ -2176,6 +2199,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="permission" default-value="view"><description>view or edit</description></parameter>
         </in-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const L = (text) => ec.l10n.localize(text)
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId, need: 'admin'}).call()
             if (ec.message.hasError() || !ref?.found) return
@@ -2195,6 +2219,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="userId" required="true"/>
         </in-parameters>
         <actions><script><![CDATA[
+            if (ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdPages.js').refused()) return
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId, need: 'admin'}).call()
             if (ec.message.hasError() || !ref?.found) return
             ec.entity.find('moqui.resource.wiki.WikiPageUser').condition({wikiPageId: wikiPageId, userId: userId}).deleteAll()

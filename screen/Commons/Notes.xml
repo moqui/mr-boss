@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#NotesList').parameters({text: text || null, tag: tag || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {wikiSpaceId: out.wikiSpaceId, noteList: out.noteList, tagList: out.tagList,
-                totalCount: out.totalCount})
+                totalCount: out.totalCount, ...ec.resource.script('component://mr-boss/service/ironstone/commons/NoteSharing.js').offer()})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -173,12 +173,28 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/Notes#ec6p8 -->
     <transition name="moveNote" method="post">
         <actions><script><![CDATA[
+            // in HOME a note stays its writer's, and is shared by a copy (shareNote)
+            if (ec.resource.script('component://mr-boss/service/ironstone/commons/NoteSharing.js').offer().shares) {
+                ec.message.addError(ec.l10n.localize('A note is shared with the household by a copy'))
+                ec.web.sendJsonResponse({})
+                return
+            }
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.move#Page').parameters({wikiPageId: wikiPageId || '',
                 toWikiSpaceId: toWikiSpaceId || '', toParentPath: toParentPath || '', toPageName: toPageName || null, versionNote: versionNote || null}).call()
             if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
-            const link = sri.buildUrl('../Knowledge').path + '?wikiPageId=' + encodeURIComponent(wikiPageId)
+            const link = ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').path('wiki', {wikiPageId})
             ec.web.sendJsonResponse({wikiSpaceId: out.wikiSpaceId, pagePath: out.pagePath, replayed: out.replayed, versionCount: out.versionCount,
                 messageInfos: [{type: 'success', message: ec.l10n.localize('Moved to the space'), link: link, linkText: ec.l10n.localize('Open the page')}]})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- in HOME: a copy of the note as a page of the household -->
+    <!-- hemp: mr-boss:outline/Notes#ec6p8 -->
+    <transition name="shareNote" method="post">
+        <actions><script><![CDATA[
+            const out = ec.resource.script('component://mr-boss/service/ironstone/commons/NoteSharing.js').share({wikiPageId, toParentPath, toPageName})
+            ec.web.sendJsonResponse(!out || ec.message.hasError() ? {} : {wikiPageId: out.wikiPageId,
+                messageInfos: [{type: 'success', message: out.message, link: out.url, linkText: ec.l10n.localize('Open the page')}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

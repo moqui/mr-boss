@@ -14,6 +14,8 @@ const HIDDEN = "hidden"
 // the statuses of one who is on a work item in name only
 const AWAY = ["WeptDeclined", "WeptUnassigned"]
 const L = text => ec.l10n.localize(text)
+const homeTasks = ec.resource.script("component://mr-mantle/service/mantle/work/HouseholdTasks.js")
+const isHome = () => !!ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").mode()
 // The fields by name: [label, kind, the entity field or what its name in the history is (WorkHistory.js)]; and what the item's status
 // flow makes of them for the user.
 const itemRules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
@@ -22,6 +24,8 @@ const customs = () => ec.resource.script("component://mr-boss/service/ironstone/
 const isField = name => Object.hasOwn(FIELDS, name)
 // Commons offers these fields of a work item, Projects all of them.
 const COMMONS = ["title", "type", "description", "priority", "due", "status", "resolution", "assignees"]
+// Of those a home has no kinds of work, and no reason for how one ended.
+const inCommons = field => COMMONS.includes(field) && !(isHome() && ["type", "resolution"].includes(field))
 const REQUIRED = ["title", "type", "priority", "status", "visibility"]
 // What an app (commons or projects) lets a user who may change a work item do with each of its fields: {shown, required, readOnly (why
 // it is only read, or null)}. issue is Mantle's get#TaskIssue of the item, from a caller that has it.
@@ -44,7 +48,7 @@ function appRules(item, issue, app) {
         Object.keys(FIELDS).map(field => [
             field,
             {
-                shown: app === "projects" || COMMONS.includes(field),
+                shown: app === "projects" || inCommons(field),
                 required: REQUIRED.includes(field),
                 readOnly: readOnly[field] ?? null
             }
@@ -172,9 +176,11 @@ function shortDay(value) {
     return ec.l10n.format(date, year === thisYear ? "MMM d" : "MMM d, yyyy")
 }
 function partyName(partyId) {
+    const here = homeTasks.nameHere(partyId)
+    if (here) return here
     const party = ec.entity.find("mantle.party.PartyDetail").condition("partyId", partyId).one()
     if (!party || (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId)) return L("Someone")
-    return party.organizationName || [party.firstName, party.lastName].filter(Boolean).join(" ") || partyId
+    return party.organizationName || [party.firstName, party.lastName].filter(Boolean).join(" ") || (isHome() ? L("Someone") : partyId)
 }
 // The party when the user may put them on a work item, else null.
 function choosable(partyId) {
@@ -186,7 +192,8 @@ function choosable(partyId) {
 function assignable(partyId) {
     const party = choosable(partyId)
     if (party) return party
-    ec.message.addError(ec.resource.expand("${partyId} is not someone a work item can be assigned to", "", {partyId}))
+    if (isHome()) ec.message.addError(L("Choose somebody of the household"))
+    else ec.message.addError(ec.resource.expand("${partyId} is not someone a work item can be assigned to", "", {partyId}))
     return null
 }
 // The roles a person is given on a work item in an app, {key, text}: Mantle's of a task, less the watcher, who follows it.
@@ -235,6 +242,7 @@ function textOf(field, value, workEffortId = null) {
     if (kind === "work" || kind === "plan") {
         if (!mayName(value)) return L("An item you may not see")
         const name = one(WORK, {workEffortId: value})?.workEffortName
+        if (kind === "work" && isHome()) return name || L("This task")
         return kind === "plan" ? name || value : value + (name ? " " + name : "")
     }
     if (kind === "labels")
@@ -314,7 +322,7 @@ function optionsOf(field, item, app, value) {
                 .sort((left, right) => (right.key === me) - (left.key === me) || left.text.localeCompare(right.text))
             const found = rootWorkEffortId
                 ? []
-                : optionList("ironstone.commons.TaskServices.search#Assignees", {}).map(({value: key, label: text}) => ({
+                : optionList("ironstone.commons.TaskServices.search#Assignees", {workEffortId}).map(({value: key, label: text}) => ({
                       key,
                       text
                   }))

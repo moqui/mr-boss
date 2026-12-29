@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         const mount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
         // where the user may add pages, their own notes first, each with who reads it: whoever is an administrator reads all
         const notesId = 'NOTES_' + ec.user.userId
-        spaceList = [{value: notesId, label: L('My notes (you and administrators only)')}]
+        spaceList = [{value: notesId, label: mount.words.ownNotes || L('My notes (you and administrators only)')}]
         const spaces = Array.from(ec.service.sync().name('ironstone.commons.KnowledgeServices.get#KnowledgeSetup').call()?.spaceList || [])
                 .filter((space) => space.canUpdate && (!mount.hide.pageSpaces || space.wikiSpaceId === wikiSpaceId))
         const roomSpaceIds = !spaces.length ? [] : Array.from(ec.entity.find('moqui.chat.ChatRoom').condition('wikiSpaceId', 'in', spaces.map((space) => space.wikiSpaceId))

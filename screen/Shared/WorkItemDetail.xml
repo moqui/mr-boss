@@ -40,9 +40,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requirements"/>
     <parameter name="peek"/>
     <parameter name="taskListFind"/>
+    <!-- Y after a change of status, where the app that mounts the page offers to take it back -->
+    <parameter name="canUndo"/>
 
     <always-actions><script><![CDATA[
-        taskListReturn = appRoot === 'Commons' ? ec.service.sync().name('ironstone.commons.TaskServices.get#TaskListFind')
+        taskListReturn = ['Commons', 'HomeCommons'].includes(appRoot) ? ec.service.sync().name('ironstone.commons.TaskServices.get#TaskListFind')
                 .parameters({findJson: taskListFind || null}).call() : {findMap: {}, findJson: null}
         taskListFind = taskListReturn.findJson || null
         // the Log time dialog (Projects/Time/TimeEntries/EditEntry.xml) is about this item here
@@ -76,10 +78,23 @@ along with this software (see the LICENSE.md file). If not, see
                     resolutionEnumId:(resolutionEnumId || null), stopRepeating:(stopRepeating || null), app:itemContext.app}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.resource.expand('${workEffortName}: ${statusLabel}', '',
                     {workEffortName: answer.workEffortName, statusLabel: ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').word(toStatusId, answer.statusLabel)}), 'success')</script></if>
+            <set field="canUndo" from="!ec.message.hasError() &amp;&amp; ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().words.taskUndo ? 'Y' : null"/>
         </actions>
         <conditional-response url="." condition="fill"><parameter name="workEffortId"/><parameter name="_openDialog" value="WorkItemEditDialog"/></conditional-response>
+        <conditional-response url="." condition="canUndo"><parameter name="workEffortId"/><parameter name="taskListFind"/><parameter name="canUndo"/></conditional-response>
         <default-response url="."/>
         <error-response url="."/>
+    </transition>
+    <!-- the user's own last change of the status taken back, within ten minutes (Mantle's WorkUndo.js) -->
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ewexs -->
+    <transition name="undoStatus" method="post">
+        <actions>
+            <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
+            <service-call name="mantle.work.TaskServices.undo#TaskStatus" in-map="{workEffortId}"/>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize('Taken back'), 'success')</script></if>
+        </actions>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="taskListFind"/></default-response>
+        <error-response url="."><parameter name="workEffortId"/><parameter name="taskListFind"/></error-response>
     </transition>
     <!-- a field edited in its place (m-editable), as JSON: of the item, or of one of its sub-items (itemId). currentValue is what the
         editor was opened with; when someone changed the field since then nothing is saved, and the message says who. What the page
@@ -209,7 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term}" out-map="found"/>
+            <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term, workEffortId}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>
@@ -428,7 +443,9 @@ along with this software (see the LICENSE.md file). If not, see
             // what the app that mounts the page leaves out of what its context (WorkItemContexts.js) has, and its words for the statuses
             const screenMount = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js')
             mount = screenMount.state()
-            const {taskRequests, taskProjects, taskTime} = mount.hide
+            const {taskRequests, taskProjects, taskTime, taskKeys} = mount.hide
+            // what the page calls the item: its id, or where the app that mounts it shows none its name
+            itemRef = taskKeys && workItem.available ? item.name : workEffortId
             if (taskRequests) may.request = false
             if (taskProjects) may.move = false
             if (taskTime) shows.time = may.logTime = may.timer = false
@@ -477,7 +494,8 @@ along with this software (see the LICENSE.md file). If not, see
                 wrqWorkEffortId = workEffortId
                 wrqEmpty = 'This item meets none of the project\'s requirements.'
             }
-            roleOptions = [...(may.edit ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').roles(workItem.app) : []),
+            // a home's task is given to somebody of the household, and a private one to nobody
+            roleOptions = item.seenByText ? (may.edit && item.isGiven ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').roles(workItem.app) : []) : [...(may.edit ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').roles(workItem.app) : []),
                 ...(may.watch ? [{key: 'Follower', text: ec.l10n.localize('Follower')}] : [])]
             moreShown = ['repeat', 'branch', 'move', 'copy', 'request', 'delete'].some((name) => may[name])
             typeOptions = may.addSubItem ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').types() : []
@@ -546,7 +564,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${item.name}" type="h5" style="${item.isDone ? 'm-muted' : ''}" condition="!may.edit"/>
                         </container>
                         <container style="row items-center q-gutter-x-sm text-caption m-muted">
-                            <label id="WorkItemKey" text="${workEffortId}" type="span" style="text-mono text-weight-medium m-workitem-key"/>
+                            <label id="WorkItemKey" text="${workEffortId}" type="span" style="text-mono text-weight-medium m-workitem-key" condition="!mount.hide.taskKeys"/>
+                            <label id="WorkItemSeenBy" text="${item.seenByText}" type="span" condition="item.seenByText"/>
                             <!-- an issue's number in its repository, linked to its public page -->
                             <link url="${workItem.issue?.pageUrl}" url-type="plain" link-type="anchor" target-window="_blank" text="${workItem.issue?.numberText}"
                                     tooltip="The public issue page of ${workItem.issue?.repositoryPath}" style="text-mono" condition="workItem.issue?.pageUrl"/>
@@ -577,6 +596,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="stopTimer" link-type="hidden-form" text="Stop timer" icon="sym_o_timer_off" condition="may.timer &amp;&amp; workItem.time?.running" parameter-map="{workEffortId}"/>
                             <link url="startTimer" link-type="hidden-form" text="Start timer" icon="sym_o_timer" condition="may.timer &amp;&amp; !workItem.time?.running" parameter-map="{workEffortId}"/>
                             <link url="addToToday" link-type="hidden-form" text="Add to Today" icon="sym_o_today" condition="may.today" parameter-map="{workEffortId}"/>
+                            <link url="undoStatus" link-type="hidden-form" text="${mount.words.taskUndo}" icon="sym_o_undo" condition="canUndo === 'Y' &amp;&amp; mount.words.taskUndo &amp;&amp; may.edit"
+                                    parameter-map="{workEffortId, taskListFind}"/>
                             <button-menu text="More" icon="more_horiz" condition="moreShown">
                                 <container-dialog id="WorkItemRepeatDialog" button-text="Repeat" icon="sym_o_repeat" width="560" title="Repeat ${workEffortId}" condition="may.repeat">
                                     <!-- hemp: mr-boss:outline/WorkItemRecord#echrq -->
@@ -613,7 +634,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <dynamic-dialog id="WorkItemCopyDialog" button-text="Copy" icon="sym_o_content_copy" title="Copy ${workEffortId}" transition="Copy" width="560" condition="may.copy"
+                                <dynamic-dialog id="WorkItemCopyDialog" button-text="Copy" icon="sym_o_content_copy" title="Copy ${itemRef}" transition="Copy" width="560" condition="may.copy"
                                         parameter-map="{workEffortId}"/>
                                 <link url="convertToRequest" link-type="hidden-form-link" text="Convert to request" icon="sym_o_support" condition="may.request"
                                         confirmation="Draft a request from ${item.name}?" parameter-map="{workEffortId}"/>
@@ -712,7 +733,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-list name="SubItemList" list="subItems.list" skip-form="true" paginate="false">
                                 <field name="subItemId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName"><default-field title="Item">
-                                    <link url="${url}" url-type="plain" text="${subItemId} ${workEffortName}" style="${isDone ? 'm-muted' : ''}"/></default-field></field>
+                                    <link url="${url}" url-type="plain" text="${mount.hide.taskKeys ? '' : subItemId + ' '}${workEffortName}" style="${isDone ? 'm-muted' : ''}"/></default-field></field>
                                 <field name="statusLabel"><conditional-field condition="canUpdate" title="Status">
                                         <editable id="SubItemStatus_${subItemId}" text="${statusLabel}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'status', shownSubItems, taskListFind}">
                                             <editable-load transition="fieldValue" parameter-map="{workEffortId, itemId:subItemId, field:'status'}"/></editable></conditional-field>
@@ -800,7 +821,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets></section>
                         <dynamic-dialog id="WorkItemDescribeDialog" button-text="Description" icon="sym_o_notes" button-style="m-btn-flat" transition="Edit" width="640"
                                 condition="may.edit &amp;&amp; !item.description &amp;&amp; rules.description.shown &amp;&amp; !rules.description.readOnly" parameter-map="{workEffortId, fields:'description'}"/>
-                        <container-dialog id="WorkItemAddFileDialog" button-text="File" icon="sym_o_attach_file" button-style="m-btn-flat" width="480" title="Add a file to ${workEffortId}"
+                        <container-dialog id="WorkItemAddFileDialog" button-text="File" icon="sym_o_attach_file" button-style="m-btn-flat" width="480" title="Add a file to ${itemRef}"
                                 condition="shows.files &amp;&amp; !workItem.hasFiles">
                             <!-- hemp: mr-boss:outline/WorkItemRecord#ejg2f -->
                             <form-single name="WorkItemAddFile" transition="addFile">
@@ -848,7 +869,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <container-box id="WorkItemPeople"><box-header title="People"/>
                     <box-toolbar>
-                        <container-dialog id="WorkItemPersonDialog" button-text="Add" icon="sym_o_person_add" width="480" title="Add a person to ${workEffortId}" condition="roleOptions.length">
+                        <container-dialog id="WorkItemPersonDialog" button-text="Add" icon="sym_o_person_add" width="480" title="Add a person to ${itemRef}" condition="roleOptions.length">
                             <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
                             <form-single name="WorkItemAddPerson" transition="changePerson" focus-field="partyId">
                                 <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>

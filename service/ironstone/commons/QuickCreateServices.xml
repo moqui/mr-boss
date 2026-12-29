@@ -22,14 +22,16 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="create" noun="Task">
         <description>A task for the user or someone else (assignToPartyId, default the user's party), owned by the user, due on
-            estimatedCompletionDate, on the record in context.</description>
+            estimatedCompletionDate, on the record in context. In a household's request with audience household it is the
+            household's, given to assignToPartyId or to nobody.</description>
         <in-parameters>
             <parameter name="workEffortName" required="true"/>
             <parameter name="estimatedCompletionDate" type="Timestamp"/>
-            <parameter name="assignToPartyId" default="ec.user.userAccount?.partyId"/>
+            <parameter name="assignToPartyId" />
             <parameter name="priority" type="Long" default="5"/>
             <parameter name="description" allow-html="any"/>
             <parameter name="purposeEnumId" default-value="WepTask"/>
+            <parameter name="audience"><description>household, or the user's own</description></parameter>
             <parameter name="recordEntity"/>
             <parameter name="recordId"/>
         </in-parameters>
@@ -37,11 +39,19 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <!-- the assignee a party the user may reach (Mantle's PartyReach.js visibleParties, as create#Event's attendees,
                 SEC-BOS-113): never another user's personal contact or another top-level organization's staff -->
-            <service-call name="ironstone.commons.QuickCreateServices.check#Assignee" in-map="{partyId:assignToPartyId}"/>
-            <if condition="ec.message.hasError()"><return/></if>
+            <set field="ownerPartyId" from="ec.user.userAccount?.partyId"/>
+            <if condition="audience !== 'household'"><set field="assignToPartyId" from="assignToPartyId || ownerPartyId"/></if>
+            <if condition="audience === 'household'"><then>
+                <!-- who it is given to is of the household, by its own rule (HouseholdTasks.js), with an account or without -->
+                <set field="ownerPartyId" from="ec.resource.script('component://mr-mantle/service/mantle/Access.js').household()"/>
+                <if condition="!ownerPartyId"><return error="true" message="Open a household first"/></if>
+            </then><else>
+                <service-call name="ironstone.commons.QuickCreateServices.check#Assignee" in-map="{partyId:assignToPartyId}"/>
+                <if condition="ec.message.hasError()"><return/></if>
+            </else></if>
             <service-call name="mantle.work.TaskServices.create#SimpleTask" out-map="context" in-map="{workEffortName:workEffortName,
                     estimatedCompletionDate:estimatedCompletionDate, assignToPartyId:assignToPartyId, priority:priority, description:description,
-                    purposeEnumId:purposeEnumId, ownerPartyId:ec.user.userAccount?.partyId}"/>
+                    purposeEnumId:purposeEnumId, ownerPartyId:ownerPartyId}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <service-call name="ironstone.commons.QuickCreateServices.link#WorkEffort" in-map="{workEffortId:workEffortId, recordEntity:recordEntity, recordId:recordId}"/>
             <service-call name="ironstone.commons.PaletteServices.get#RecordLink" out-map="linkOut" in-map="{docType:'MantleTask', id:workEffortId}"/>
@@ -289,7 +299,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="emailAddress"><text-email/></parameter>
             <parameter name="phone"/>
             <parameter name="organizationPartyId"><description>A person's organization</description></parameter>
-            <parameter name="contactBookId"><description>A book, DIRECTORY, or empty for the default book</description></parameter>
+            <parameter name="contactBookId"><description>A book, DIRECTORY, or empty for the default book. In a household's request the book
+                the household shares makes one of its contacts, which is in the user's own book too; there is no DIRECTORY</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="partyId"/><parameter name="contactBookId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions>
@@ -312,9 +323,19 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 if (emailAddress) contact.emails = [{emailAddress: String(emailAddress).trim(), contactMechPurposeId: 'EmailPrimary'}]
                 if (phoneParts) contact.phones = [Object.assign({contactMechPurposeId: 'PhonePrimary'}, phoneParts)]
+                const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
                 isDirectory = contactBookId === 'DIRECTORY'
+                isShared = !!contactBookId && home.isHome() && contactBookId === home.bookId()
+                if (isDirectory && home.isHome()) ec.message.addError(ec.l10n.localize("You may not change the household's contacts"))
             ]]></script>
-            <if condition="isDirectory"><then>
+            <if condition="ec.message.hasError()"><return/></if>
+            <if condition="isShared"><then>
+                <set field="partyId" from="ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js').create(contact)"/>
+                <if condition="ec.message.hasError()"><return/></if>
+                <service-call name="mantle.party.ContactBookServices.ensure#UserDefaultContactBook" out-map="ownBook"/>
+                <service-call name="mantle.party.ContactBookServices.add#ContactBookParties" in-map="{contactBookId:ownBook.contactBookId, partyId:partyId}"/>
+                <if condition="ec.message.hasError()"><return/></if>
+            </then><else-if condition="isDirectory">
                 <service-call name="mantle.party.ContactBookServices.store#ContactParty" out-map="storeOut"
                         in-map="{contact:contact, roleTypeId:(partyTypeEnumId === 'PtyOrganization' ? 'Account' : 'Contact')}"/>
                 <if condition="ec.message.hasError()"><return/></if>
@@ -322,7 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="contactBookId" from="null"/>
                 <set field="activeOrgId" from="ec.user.context?.activeOrgId"/>
                 <if condition="activeOrgId"><service-call name="update#mantle.party.Party" in-map="{partyId:partyId, ownerPartyId:activeOrgId}"/></if>
-            </then><else>
+            </else-if><else>
                 <service-call name="mantle.party.ContactBookServices.create#PersonalContact" out-map="personalOut" in-map="Object.assign({
                         contactBookId:contactBookId, partyTypeEnumId:contact.partyTypeEnumId, firstName:contact.firstName, lastName:contact.lastName,
                         organizationName:contact.organizationName, organizationPartyId:contact.organizationPartyId, emailAddress:emailAddress},
@@ -334,7 +355,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.PaletteServices.get#RecordLink" out-map="linkOut"
                     in-map="{docType:'MantleParty', id:partyId, partyTypeEnumId:contact.partyTypeEnumId}"/>
             <set field="url" from="linkOut.url"/>
-            <set field="message" from="ec.resource.expand(isDirectory ? 'Contact added to the directory: ${name}' : 'Contact added: ${name}', '', {name:contactName})"/>
+            <set field="message" from="ec.resource.expand(isShared ? 'Contact added for the household: ${name}' : isDirectory ? 'Contact added to the directory: ${name}' : 'Contact added: ${name}', '', {name:contactName})"/>
         </actions>
     </service>
 

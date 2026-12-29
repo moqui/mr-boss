@@ -55,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="contactBooks" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactLink" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
+    <transition-include name="contactShare" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactDelete" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactExport" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactAvatar" location="component://mr-boss/template/ContactRecord.xml"/>
@@ -164,13 +165,14 @@ along with this software (see the LICENSE.md file). If not, see
             findScope = out.scope || 'all'
             const rows = Array.from(out.rowList || [])
             book = out.contactBook || null
+            // (a household's request names the book it shares as the scopes do)
             const books = Array.from(out.contactBookList || [])
             scopeOptions = Array.from(out.scopeOptions || []).filter((option) => !(mount.hide.contactDirectory && option.key === 'directory'))
             rowCount = out.rowCount || 0
             hasMore = !!out.hasMore
             shownCount = rows.length
             filtered = !!(findText || findLetter || findGroupId)
-            isContactAdmin = ec.user.hasPermission('CONTACT_ADMIN')
+            isContactAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN')
 
             // side by side the first row fills the main pane; stacked, no selection shows the list alone
             recordPartyId = partyId || (rows.length ? rows[0].partyId : null)
@@ -181,7 +183,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const selected = row.partyId === recordPartyId
                 const image = row.hasFaceImage ? ' image="' + enc(avatarBase + '?partyId=' + encodeURIComponent(row.partyId)) + '"' : ''
                 const second = [row.emailAddress, row.phone].filter((part) => part).join(' · ')
-                const icon = row.isPersonal ? '<q-icon name="sym_o_lock" size="xs" class="m-muted"><q-tooltip>' + enc(L('Personal: only you see it')) + '</q-tooltip></q-icon>' : ''
+                const icon = row.isPersonal ? '<q-icon name="sym_o_lock" size="xs" class="m-muted"><q-tooltip>' + enc(L('Personal: only you see it')) + '</q-tooltip></q-icon>'
+                    : row.homeKind === 'household' ? '<q-icon name="sym_o_home" size="xs" class="m-muted"><q-tooltip>' + enc(L('Everyone in the household sees it')) + '</q-tooltip></q-icon>' : ''
                 const star = row.isFavorite ? '<q-icon name="star" size="xs" class="text-warning"></q-icon>' : ''
                 return Object.assign({}, row, {rowHtml: '<div class="row no-wrap items-center q-gutter-x-sm m-contact-row' + (selected ? ' m-contact-row-selected' : '') + '" data-party="' + enc(row.partyId) + '">'
                     + '<m-avatar name="' + enc(row.name) + '"' + image + ' size="32px"></m-avatar>'

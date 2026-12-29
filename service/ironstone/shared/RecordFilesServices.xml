@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
             // record's entity themselves (mayChangeRecord) lets them change or remove another user's file
             const ruled = (allowed) => { contentType.recordRule = true; return allowed }
             // A visible request is not permission to read the team's internal or unclassified attachments.
-            contentType.clientRequest = info.recordEntityName === 'mantle.request.Request' && ec.user.hasPermission('PROJECT_CLIENT')
+            contentType.clientRequest = info.recordEntityName === 'mantle.request.Request' && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             if (contentType.clientRequest) {
                 // Mantle's one rule for the request files a customer may see (CaseRelations uses it too)
                 contentType.clientContentTypeIds = Array.from(ec.resource

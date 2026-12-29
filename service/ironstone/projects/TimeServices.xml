@@ -1051,7 +1051,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="itemTime" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             itemTime = null
-            if (!ec.user.userId || ec.user.hasPermission('PROJECT_CLIENT')) return
+            if (!ec.user.userId || ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) return
             const L = (text) => ec.l10n.localize(text)
             const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'check', app: app}).call() || {}
             if (!access.visible) return
@@ -1119,7 +1119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="clientHours" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             clientHours = {shared: false, weekRows: [], itemRows: [], totalText: '0', entryCount: 0}
-            if (!ec.user.userId || !ec.user.hasPermission('PROJECT_CLIENT')) return
+            if (!ec.user.userId || !ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) return
             const n = (value) => ec.l10n.format(Math.round(value * 100) / 100, '#,##0.##')
             ec.message.pushErrors()
             const wasDisabled = ec.artifactExecution.disableAuthz()

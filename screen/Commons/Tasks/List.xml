@@ -44,6 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="due_pdate"/>
     <parameter name="due_from"/>
     <parameter name="due_thru"/>
+    <!-- the task whose done check was just used, where the app that mounts the list offers to take it back -->
+    <parameter name="undoId"/>
 
     <!-- hemp: mr-boss:outline/OwnTasks#ekjrw -->
     <transition name="taskDetail" method="get"><default-response url="../TaskDetail"/></transition>
@@ -53,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="quickAdd" method="post">
         <actions>
             <service-call name="ironstone.commons.TaskServices.quickAdd#Task" out-map="addOut" in-map="{workEffortName:(workEffortName || ''),
-                    dueDate:(dueDate || null), list:list, rootWorkEffortId:(rootWorkEffortId || null)}"/>
+                    dueDate:(dueDate || null), list:list, rootWorkEffortId:(rootWorkEffortId || null), audience:(audience || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(addOut.message, 'success')</script></if>
             <script><![CDATA[
                 let kept = {}
@@ -73,6 +75,27 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.commons.TaskServices.toggle#TaskDone" out-map="doneOut" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(doneOut.message, 'success')</script></if>
+            <set field="undoId" from="!ec.message.hasError() &amp;&amp; ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().words.taskUndo ? workEffortId : null"/>
+            <script><![CDATA[
+                let kept = {}
+                try { kept = JSON.parse(keep || '{}') || {} } catch (err) { kept = {} }
+                ec.context.putAll(kept)
+            ]]></script>
+        </actions>
+        <default-response url=".">
+            <parameter name="list"/><parameter name="text"/><parameter name="statusId"/><parameter name="purposeEnumId"/>
+            <parameter name="rootWorkEffortId"/><parameter name="recordId"/><parameter name="orderByField"/><parameter name="pageIndex"/>
+            <parameter name="due_period"/><parameter name="due_poffset"/><parameter name="due_pdate"/><parameter name="due_from"/><parameter name="due_thru"/>
+            <parameter name="undoId"/>
+        </default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- the user's own last change of the task's status taken back, within ten minutes (Mantle's WorkUndo.js) -->
+    <!-- hemp: mr-boss:outline/OwnTasks#ez6kh -->
+    <transition name="undoDone" method="post">
+        <actions>
+            <service-call name="mantle.work.TaskServices.undo#TaskStatus" in-map="{workEffortId:workEffortId}"/>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize('Taken back'), 'success')</script></if>
             <script><![CDATA[
                 let kept = {}
                 try { kept = JSON.parse(keep || '{}') || {} } catch (err) { kept = {} }
@@ -178,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const due = estimatedCompletionDate == null ? '' : String(estimatedCompletionDate).trim().substring(0, 16)
             const out = ec.service.sync().name('ironstone.commons.TaskServices.quickAdd#Task').parameters({workEffortName: workEffortName || '', dueDate: due || null,
-                list: list || 'all', rootWorkEffortId: rootWorkEffortId || null}).call()
+                list: list || 'all', rootWorkEffortId: rootWorkEffortId || null, audience: ['household', 'anyone'].includes(list) ? 'household' : null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>
         <default-response type="none"/>
@@ -200,8 +223,19 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const lists = [['all', 'All open', 'sym_o_checklist'], ['today', 'Today', 'sym_o_today'], ['week', 'Next 7 days', 'sym_o_date_range'],
                 ['overdue', 'Overdue', 'sym_o_assignment_late'], ['assigned', 'Assigned to me', 'sym_o_person'], ['created', 'Created by me', 'sym_o_edit_note'],
-                ['watching', 'Watching', 'sym_o_visibility'], ['done', 'Done', 'sym_o_task_alt']]
-            if (!lists.some((entry) => entry[0] === list)) list = 'all'
+                ['watching', 'Watching', 'sym_o_visibility'], ['done', 'Done', 'sym_o_task_alt'],
+                // a home's (TaskLists.js)
+                ['mine', 'Mine', 'sym_o_person'], ['private', 'Private', 'sym_o_lock'], ['household', 'Household', 'sym_o_home'],
+                ['anyone', 'Anyone can do these', 'sym_o_group_add']]
+            const names = ec.resource.script('component://mr-boss/service/ironstone/commons/TaskLists.js').names()
+            const shownLists = Array.from(names, (name) => lists.find((entry) => entry[0] === name))
+            if (!names.includes(list)) list = names[0]
+            // who sees a new task is chosen as it is made (HouseholdTasks.js): the household's people, or the user alone
+            const households = ec.resource.script('component://mr-mantle/service/mantle/party/Households.js')
+            const householdPartyId = names.includes('household') ? households.mode().householdPartyId : null
+            audienceOptions = householdPartyId ? [{key: 'household', text: ec.resource.expand('Everyone in ${householdName} sees it', '', {householdName:
+                    ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js').partyName(householdPartyId)})}, {key: 'mine', text: L('Only you see it')}] : []
+            audienceStart = ['mine', 'private'].includes(list) ? 'mine' : 'household'
             const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
             // the due period of the find (the date-period field), or its from and thru
             const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
@@ -223,6 +257,8 @@ along with this software (see the LICENSE.md file). If not, see
             const statusesOf = {}
             for (const [key, word] of Object.entries(mount.words)) if (key.startsWith('We')) (statusesOf[word] ??= []).push(key)
             findStatusOptions = Object.entries(statusesOf).map(([word, keys]) => ({key: keys.join(','), text: word}))
+            // who sees a home's task beside the record that it is on
+            taskRows = taskRows.map((row) => row.seenByText && row.recordCaption ? {...row, recordCaption: row.recordCaption + ' · ' + row.seenByText} : row)
             if (findStatusOptions.length) taskRows = taskRows.map((row) => ({...row, statusId: statusesOf[row.statusLabel]?.[0] || row.statusId}))
             taskRowsCount = out.rowCount || 0
             taskRowsPageIndex = out.pageIndex || 0
@@ -242,7 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
             keepJson = JSON.stringify(keepMap)
             // The same return context is used by table links, board cards and calendar entries.
             for (const row of taskRows) if (row.url) row.url += '&taskListFind=' + encodeURIComponent(keepJson)
-            listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list,
+            listChips = shownLists.map(([key, label, icon]) => ({key: key, label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list,
                 params: Object.assign({}, find, {list: key})}))
             listLabel = L(lists.find((entry) => entry[0] === list)[1])
             // the find filters by every project of the list; the move dialog offers only those the user may put tasks in,
@@ -257,7 +293,8 @@ along with this software (see the LICENSE.md file). If not, see
                     .filter((id) => ['WeInPlanning', 'WeInProgress', 'WeOnHold', 'WeComplete'].includes(id) || shownStatuses.has(id))
             const empty = {all: 'No open tasks · add one above', today: 'Nothing due today', week: 'Nothing due in the next 7 days',
                 overdue: 'Nothing overdue', assigned: 'No open tasks assigned to you', created: 'No open tasks you created',
-                watching: 'You are not watching any open task', done: 'No tasks done yet'}
+                watching: 'You are not watching any open task', done: 'No tasks done yet', mine: 'Nothing for you to do', private: 'No open tasks that only you see',
+                household: 'No open tasks of the household', anyone: 'Nothing that waits for somebody'}
             emptyText = filtered ? L('No tasks match') : L(empty[list])
             newTaskHtml = '<q-btn unelevated no-caps dense color="primary" class="q-ml-sm" icon="sym_o_add_task" label="' + sri.encodeHtml(L('New task')) + '"'
                     + ' @click="$root.openQuickCreate({url: \'' + WebUtilities.encodeHtmlJsSafe(sri.buildUrl('../../QuickCreate').path) + '?kind=task\', label: \'' + WebUtilities.encodeHtmlJsSafe(L('New task')) + '\'})"></q-btn>'
@@ -300,7 +337,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <entity-find entity-name="moqui.basic.StatusItem" cache="true">
                         <econdition field-name="statusTypeId" value="WorkEffort"/><order-by field-name="sequenceNum"/></entity-find>
                 </entity-options></drop-down></default-field></field>
-            <field name="purposeEnumId"><default-field title="Purpose">
+            <field name="purposeEnumId" hide="!!mount.hide.taskTypes"><default-field title="Purpose">
                 <drop-down allow-empty="true"><entity-options key="${enumId}" text="${description}">
                     <entity-find entity-name="moqui.basic.Enumeration" cache="true">
                         <econdition field-name="enumTypeId" value="WorkEffortPurpose"/><econdition field-name="parentEnumId" value="WetTask"/>
@@ -321,6 +358,10 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <render-mode><text type="qvt"><![CDATA[</q-expansion-item>]]></text><text type="tui" template="false">[]</text></render-mode>
 
+        <section name="UndoDone" condition="undoId &amp;&amp; mount.words.taskUndo"><widgets>
+            <container style="q-mb-sm"><link url="undoDone" link-type="hidden-form" text="${mount.words.taskUndo}" icon="sym_o_undo" parameter-map="{workEffortId:undoId, keep:keepJson}"/></container>
+        </widgets></section>
+
         <container-box><box-header title="${listLabel} · ${taskRowsCount}"/><box-body-nopad>
             <!-- the quick-add row: a task for the user; Enter adds it and the cursor is back in the name -->
             <container style="q-px-sm q-pt-sm m-task-quick-add">
@@ -332,8 +373,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="workEffortName" from="''"><default-field title="Add a task"><text-line size="36"/></default-field></field>
                     <field name="dueDate" from="list === 'today' ? ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd') : ''">
                         <default-field title="Due"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+                    <field name="audience" from="audienceStart"><conditional-field condition="audienceOptions.length" title="Who sees it">
+                        <drop-down><list-options list="audienceOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
                     <field name="addButton"><default-field title="Add"><submit icon="sym_o_add"/></default-field></field>
-                    <field-layout><field-row-big><field-ref name="workEffortName"/><field-ref name="dueDate"/><field-ref name="addButton"/></field-row-big></field-layout>
+                    <field-layout><field-row-big><field-ref name="workEffortName"/><field-ref name="dueDate"/><field-ref name="audience"/><field-ref name="addButton"/></field-row-big></field-layout>
                 </form-single>
             </container>
 
@@ -404,6 +447,11 @@ along with this software (see the LICENSE.md file). If not, see
                     <conditional-field condition="recordCaption">
                         <link url="taskDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId, taskListFind:keepJson}" style="${isDone ? 'm-muted' : ''}"/>
                         <label text="${recordCaption}" type="div" style="text-caption m-muted"/>
+                    </conditional-field>
+                    <!-- a home's: who sees it -->
+                    <conditional-field condition="seenByText">
+                        <link url="taskDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId, taskListFind:keepJson}" style="${isDone ? 'm-muted' : ''}"/>
+                        <label text="${seenByText}" type="div" style="text-caption m-muted"/>
                     </conditional-field>
                     <default-field>
                         <link url="taskDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId, taskListFind:keepJson}" style="${isDone ? 'm-muted' : ''}"/>

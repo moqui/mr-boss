@@ -64,6 +64,10 @@ const LABELS = {
     start: "Start",
     budget: "Budget"
 }
+const homeTasks = ec.resource.script("component://mr-mantle/service/mantle/work/HouseholdTasks.js")
+const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
+const {refOf} = ec.resource.script("component://mr-mantle/service/mantle/work/StatusWords.js")
+const isHome = () => !!households.mode()
 const labelOf = field => L(LABELS[field] || edit.FIELDS[field][0])
 // The most sub-items a page opens with, and the user's own time entries.
 const SUB_ITEMS = 10
@@ -104,10 +108,11 @@ function visibleOf(list, vis) {
     const asked = openable(list.filter(row => !known(row)).map(row => row.workEffortId))
     return list.filter(row => known(row) || asked.has(row.workEffortId))
 }
-// Another item as it is named, null for one the user may not see.
+// Another item as it is named, in a home without its id; null for one the user may not see.
 function nameOf(workEffortId, vis) {
     const row = one(WORK, {workEffortId})
-    return row && visibleOf([row], vis).length ? workEffortId + " " + (row.workEffortName || "") : null
+    if (!row || !visibleOf([row], vis).length) return null
+    return isHome() ? edit.textOf("parent", workEffortId) : workEffortId + " " + (row.workEffortName || "")
 }
 // The items right under the item, in their rank, each with the roll-up of what is under it (Projects).
 function subItems(item, app, vis) {
@@ -221,12 +226,13 @@ function pathOf(item, projectName, vis) {
     ]
 }
 
-// The names and the users of parties: {name, userId, disabled} by partyId; one whose record is private is named by the id alone.
+// The names and the users of parties: {name, userId, disabled} by partyId; one whose record is private is named by the id alone, and in a home
+// nobody is.
 function peopleOf(partyIds) {
     const ids = unique(partyIds)
-    const known = {}
+    const known = isHome() ? Object.fromEntries(ids.map(id => [id, {name: edit.partyName(id)}])) : {}
     if (!ids.length) return known
-    for (const party of find("mantle.party.PartyDetail").condition("partyId", "in", ids).list())
+    for (const party of isHome() ? [] : find("mantle.party.PartyDetail").condition("partyId", "in", ids).list())
         known[party.partyId] = {
             name:
                 party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId
@@ -260,7 +266,8 @@ function people(item, canUpdate, mayAssign) {
     const known = peopleOf([ownerPartyId, ...parties.map(({partyId}) => partyId), ...accounts.map(({partyId}) => partyId)])
     const person = (partyId, more) => ({partyId, name: partyId, userId: null, isMe: partyId === me, ...known[partyId], ...more})
     const groups = []
-    if (ownerPartyId) groups.push({key: "Owner", label: L("Owner"), list: [person(ownerPartyId, {canRemove: false})]})
+    // whose a home's task is, is said beside its name
+    if (ownerPartyId && !isHome()) groups.push({key: "Owner", label: L("Owner"), list: [person(ownerPartyId, {canRemove: false})]})
     const order = {Assignee: 0, Watcher: 2}
     for (const roleTypeId of unique(parties.map(party => party.roleTypeId)).sort((a, b) => (order[a] ?? 1) - (order[b] ?? 1)))
         groups.push({
@@ -555,7 +562,10 @@ function page({workEffortId, appRoot, peek, shownSubItems}) {
                       day: edit.shortDay(added.changedDate)
                   })
                 : "",
-            updatedText: ec.resource.expand("Updated ${ago}", "", {ago: agoText(item.lastUpdatedStamp)})
+            updatedText: ec.resource.expand("Updated ${ago}", "", {ago: agoText(item.lastUpdatedStamp)}),
+            // in a home: who sees it, and whether it may be given to somebody else
+            seenByText: isHome() ? homeTasks.seenByText(item) : "",
+            isGiven: isHome() && homeTasks.choices(item).length > 1
         },
         statusBar: edit.statusBar(item, app, canUpdate && !client),
         path: shows.path ? pathOf(item, row.projectName, vis) : [],
@@ -631,7 +641,7 @@ function fieldValue(item, field, app) {
     }
     const value = edit.values(workEffortId)[field]
     if (field === "assignees" && edit.listOf(value).length > 1) {
-        ec.message.addError(ec.resource.expand("Several people are assigned to ${workEffortId}: change them with Edit", "", {workEffortId}))
+        ec.message.addError(ec.resource.expand("Several people are assigned to ${workEffortId}: change them with Edit", "", {workEffortId: refOf(item)}))
         return {}
     }
     if (WIDGETS[field] !== "select" && field !== "status") return {value, allowEmpty: !rule.required}

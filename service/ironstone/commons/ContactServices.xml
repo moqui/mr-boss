@@ -45,7 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
             current contact of an account owned by an organization of the scope (mantle/sales/SalesAccess.js contactAccounts, not a
             shared account) and has no user account (isSalesEditor); and, for a shared (_NA_) customer or supplier that is nothing
             else, a holder of the edit permission of its roles, by Mantle's rule (mantle/party/PartyNotes.js tradeOnly); never the
-            organizations, relationships, notes, photo or delete, which stay canEdit's.</description>
+            organizations, relationships, notes, photo or delete, which stay canEdit's. In a household's request what the user may see and
+            change is Mantle's rule for its contacts (mantle/party/HouseholdContacts.js).</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="need"><description>view, edit or delete; empty only reports</description></parameter>
@@ -64,15 +65,36 @@ along with this software (see the LICENSE.md file). If not, see
                 websites, addresses): canEdit, a Sales account editor of the contact (isSalesEditor), or an editor of a shared
                 customer's or supplier's roles</description></parameter>
             <parameter name="canDelete" type="Boolean"/>
+            <parameter name="homeKind"><description>In a household's request what the party is there: self, mine, person or household
+                (Mantle's HouseholdContacts.js kindsOf), or home, the household itself</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const userId = ec.user.userId || null
             visible = false; isPersonal = false; isMine = false; isSelf = false; isDisabled = false; canEdit = false; canDelete = false
             isSalesEditor = false; canEditIdentity = false
-            isContactAdmin = !!userId && ec.user.hasPermission('CONTACT_ADMIN')
+            isContactAdmin = !!userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN')
             const found = ec.entity.find('mantle.party.PartyDetail').condition('partyId', partyId).one()
             // nor a person who is only an applicant, but to who recruits them
             const reach = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js')
+            const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
+            if (home.isHome()) {
+                // the household's people, the contacts it shares and one's own: no directory, and no contact admin
+                homeKind = found == null ? null : home.kindsOf([found]).get(partyId) || (partyId === home.household() ? 'home' : null)
+                visible = !!homeKind
+                if (visible) {
+                    party = found.getMap()
+                    isPersonal = isMine = homeKind === 'mine'
+                    isSelf = homeKind === 'self'
+                    isDisabled = found.disabled === 'Y'
+                    canEdit = canEditIdentity = canDelete = !isDisabled && home.mayChange(homeKind)
+                    // the household itself, on the pages that show a record's files or change where it is
+                    if (homeKind === 'home') canEdit = canEditIdentity = !isDisabled && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesSettings(partyId)
+                }
+                if (need && !visible) ec.message.addError(ec.l10n.localize('This contact is not available'))
+                else if ((['edit', 'identity'].includes(need) && !canEdit) || (need === 'delete' && !canDelete)) ec.message.addError(ec.resource.expand(isDisabled
+                    ? '${name} was merged or deleted' : need === 'delete' ? 'You may not delete ${name}' : 'You may not change ${name}', '', {name: home.refOf(partyId)}))
+                return
+            }
             if (found != null && (!found.privateOwnerUserId || found.privateOwnerUserId === userId) && reach.withoutApplicants([found]).length) {
                 visible = true
                 party = found.getMap()
@@ -97,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // contact admin's; a shared customer or supplier itself is also its trade's (Mantle's tradeOnly)
                 if (!canEdit && !isDisabled && !isPersonal && !!userId && found.partyTypeEnumId === 'PtyPerson'
                         && !!found.ownerPartyId && found.ownerPartyId !== '_NA_'
-                        && ec.user.hasPermission('SALES_ACCOUNT_EDIT')
+                        && ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('SALES_ACCOUNT_EDIT')
                         && ec.entity.find('moqui.security.UserAccount').condition('partyId', partyId).disableAuthz().count() === 0) {
                     const sales = ec.resource.script('component://mr-mantle/service/mantle/sales/SalesAccess.js')
                     const salesScope = sales.scope()
@@ -152,8 +174,13 @@ along with this software (see the LICENSE.md file). If not, see
                     byId.set(party.partyId, party.getMap())
                 }
             }
-            const shown = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').withoutApplicants(ids.filter((id) => byId.has(id)))
+            let shown = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').withoutApplicants(ids.filter((id) => byId.has(id)))
+            // in a household's request its people, the contacts it shares and one's own, and what each person is there
+            const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
+            const homeKinds = home.isHome() ? home.kindsOf(shown.map((id) => byId.get(id))) : null
+            if (homeKinds) shown = shown.filter((id) => homeKinds.has(id))
             if (!shown.length) return
+            const places = homeKinds ? home.placeTexts(shown) : new Map()
             const group = (list, key) => {
                 const map = new Map()
                 for (const item of list) { const k = item[key]; if (!map.has(k)) map.set(k, []); map.get(k).push(item) }
@@ -196,7 +223,8 @@ along with this software (see the LICENSE.md file). If not, see
                 rowList.push({partyId: id, pseudoId: party.pseudoId || id, partyTypeEnumId: party.partyTypeEnumId, isOrganization: isOrg, name: name,
                     sortName: String(isOrg ? name : (party.firstName || party.lastName || name)).toLowerCase(),
                     organizationName: organizationName, organizationPartyId: rel ? rel.toPartyId : null, jobTitle: jobTitle,
-                    subtitle: isOrg ? ec.l10n.localize('Organization') : [jobTitle, organizationName].filter((part) => part).join(' · '),
+                    subtitle: isOrg ? ec.l10n.localize('Organization') : [places.get(id), jobTitle, organizationName].filter((part) => part).join(' · '),
+                    homeKind: homeKinds ? homeKinds.get(id) : null,
                     emailAddress: email ? email.infoString : null, phone: phone ? phoneText(phone) : null,
                     isPersonal: !!party.privateOwnerUserId, hasFaceImage: faces.has(id), isFavorite: favorites.has(id)})
             }
@@ -212,7 +240,8 @@ along with this software (see the LICENSE.md file). If not, see
             user's personal contacts), a contact book id (find#ContactBookParties,
             with contactBookGroupId), recent (the parties of the user's communication events of the last 90 days, the latest
             first) and ungrouped (the members of the user's books that are in no group of them). The rows are
-            get#ContactRows'. The scope's book, its groups and the user's books come back for the scope selector and the chips.
+            get#ContactRows'. In a household's request the scopes are Mantle's of its contacts (HouseholdContacts.js): all, household (its
+            people), the book it shares, mine and one's other books. The scope's book, its groups and the user's books come back for the scope selector and the chips.
         </description>
         <in-parameters>
             <parameter name="scope" default-value="all"/>
@@ -243,11 +272,14 @@ along with this software (see the LICENSE.md file). If not, see
             hasMore = false
             contactBook = null
             contactBookList = Array.from(ec.service.sync().name('mantle.party.ContactBookServices.get#UserContactBooks').call()?.contactBookList || [])
+            const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
+            const atHome = home.isHome()
+            if (atHome) contactBookList = home.books(contactBookList)
             const books = new Map(contactBookList.map((book) => [book.contactBookId, book]))
-            scopeOptions = [{key: 'all', text: L('All contacts')}, {key: 'mine', text: L('My contacts')}, {key: 'directory', text: L('Directory')}]
+            scopeOptions = atHome ? home.scopes(contactBookList) : [{key: 'all', text: L('All contacts')}, {key: 'mine', text: L('My contacts')}, {key: 'directory', text: L('Directory')}]
                     .concat(contactBookList.map((book) => ({key: book.contactBookId, text: book.contactBookName + (book.isOwner ? '' : ' · ' + L('shared'))})))
                     .concat([{key: 'recent', text: L('Recently contacted')}, {key: 'ungrouped', text: L('Not in a group')}])
-            if (!['all', 'mine', 'directory', 'recent', 'ungrouped'].includes(scope) && !books.has(scope)) scope = 'all'
+            if (!(atHome ? ['all', 'mine', 'household'] : ['all', 'mine', 'directory', 'recent', 'ungrouped']).includes(scope) && !books.has(scope)) scope = 'all'
 
             const digits = words.replace(/\D/g, '')
             const isPhone = digits.length >= 3 && !/[A-Za-z@]/.test(words)
@@ -270,17 +302,30 @@ along with this software (see the LICENSE.md file). If not, see
                 return Array.from(out?.contactList || [])
             }
 
+            // what a row shows, for the scopes whose finds do not take the text
+            const lower = words.toLowerCase()
+            const matches = (row) => [row.name, row.organizationName, row.emailAddress].some((value) => value && String(value).toLowerCase().includes(lower))
+                    || (isPhone && row.phone && String(row.phone).replace(/\D/g, '').includes(digits))
+            const rowsOf = (partyIdList) => partyIdList.length ? Array.from(ec.service.sync().name('ironstone.commons.ContactServices.get#ContactRows')
+                    .parameters({partyIdList: partyIdList}).call()?.rowList || []) : []
+            const mine = () => {
+                const found = findParties({personalContacts: 'only'})
+                return (found.ids || []).concat(contactBookList.filter((entry) => entry.isOwner).flatMap((book) => bookMembers(book.contactBookId).map((member) => member.partyId)))
+            }
+
             let ids = []
             let total = null
-            if (scope === 'all' || scope === 'directory') {
+            if (atHome && (scope === 'all' || scope === 'household')) {
+                ids = rowsOf(home.people()).filter((row) => !words || matches(row)).map((row) => row.partyId)
+                if (scope === 'all') ids = ids.concat(contactBookList.filter((entry) => !entry.isOwner).flatMap((book) => bookMembers(book.contactBookId)
+                    .map((member) => member.partyId)), mine())
+            } else if (scope === 'all' || scope === 'directory') {
                 // the directory is the parties with a role (customer, supplier, employee, contact, account, ...); a personal contact has none
                 const found = findParties(scope === 'directory' ? {personalContacts: 'exclude', hasRole: true} : {hasRole: true})
                 ids = found.ids || []
                 total = found.count
             } else if (scope === 'mine') {
-                const found = findParties({personalContacts: 'only'})
-                ids = (found.ids || []).slice()
-                for (const book of contactBookList.filter((entry) => entry.isOwner)) for (const member of bookMembers(book.contactBookId)) ids.push(member.partyId)
+                ids = mine()
             } else if (scope === 'recent') {
                 if (myPartyId) {
                     const since = new Date(Number(String(ec.user.nowTimestamp)) - 90 * 86400000)
@@ -304,13 +349,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
 
             ids = Array.from(new Set(ids)).filter((id) => id !== '_NA_')
-            let rows = ids.length ? Array.from(ec.service.sync().name('ironstone.commons.ContactServices.get#ContactRows').parameters({partyIdList: ids}).call()?.rowList || []) : []
-            // the text and letter in the scopes whose finds do not take them
-            const lower = words.toLowerCase()
-            if (words && (scope === 'recent' || scope === 'ungrouped')) {
-                rows = rows.filter((row) => [row.name, row.organizationName, row.emailAddress].some((value) => value && String(value).toLowerCase().includes(lower))
-                        || (isPhone && row.phone && String(row.phone).replace(/\D/g, '').includes(digits)))
-            }
+            let rows = rowsOf(ids)
+            if (words && (scope === 'recent' || scope === 'ungrouped')) rows = rows.filter(matches)
             if (first) rows = rows.filter((row) => String(row.name || '').toUpperCase().startsWith(first))
             if (scope !== 'recent') rows.sort((a, b) => a.sortName.localeCompare(b.sortName) || a.partyId.localeCompare(b.partyId))
             rowCount = Math.max(rows.length, total != null && !first ? total : 0)
@@ -443,12 +483,16 @@ along with this software (see the LICENSE.md file). If not, see
                 return value ? (value.description || id) : id
             }
 
+            // in a household's request: no ids, roles or employee's card, and of somebody else of the household nothing that is written about them
+            const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
+            const atHome = home.isHome()
+            const isPerson = access.homeKind === 'person'
             mergedToPartyId = party.mergedToPartyId || null
-            record = {partyId: party.partyId, pseudoId: party.pseudoId || party.partyId, partyTypeEnumId: party.partyTypeEnumId, isOrganization: isOrg,
+            record = {homeKind: access.homeKind || null, placeText: atHome ? home.placeTexts([partyId]).get(partyId) || null : null, partyId: party.partyId, pseudoId: atHome ? null : party.pseudoId || party.partyId, partyTypeEnumId: party.partyTypeEnumId, isOrganization: isOrg,
                 name: nameOf(party), firstName: party.firstName ?? null, middleName: party.middleName ?? null, lastName: party.lastName ?? null,
                 nickname: party.nickname ?? null, personalTitle: party.personalTitle ?? null, suffix: party.suffix ?? null,
                 birthDate: isOrg ? null : dayOf(privacy.birthDates([partyId]).get(partyId)), privateLeftOut: privacy.limits(partyId),
-                organizationName: party.organizationName ?? null, comments: party.comments ?? null,
+                organizationName: party.organizationName ?? null, comments: isPerson ? null : party.comments ?? null,
                 kindLabel: L(isOrg ? 'Organization' : 'Person'), hasFaceImage: ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId)
                         .condition('partyContentTypeEnumId', 'PcntFaceImage').count() > 0}
             const accessOut = {visible: true, isPersonal: !!access.isPersonal, isMine: !!access.isMine, isContactAdmin: !!access.isContactAdmin,
@@ -456,7 +500,7 @@ along with this software (see the LICENSE.md file). If not, see
                 canDelete: !!access.canDelete}
             context.put('access', accessOut)
 
-            roleList = Array.from(ec.entity.find('mantle.party.PartyRole').condition('partyId', partyId).list()).map((role) => {
+            roleList = atHome ? [] : Array.from(ec.entity.find('mantle.party.PartyRole').condition('partyId', partyId).list()).map((role) => {
                 const roleType = ec.entity.find('mantle.party.RoleType').condition('roleTypeId', role.roleTypeId).useCache(true).one()
                 return {roleTypeId: role.roleTypeId, description: roleType ? (roleType.description || role.roleTypeId) : role.roleTypeId}
             })
@@ -609,6 +653,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const outgoing = rel.fromPartyId === partyId
                 const other = visibleParty(outgoing ? rel.toPartyId : rel.fromPartyId)
                 if (other == null) continue
+                // in a household's request what people are to each other, and not who is in the household
+                if (atHome && !home.labels(rel.relationshipTypeEnumId)) continue
                 const type = enumText(rel.relationshipTypeEnumId)
                 // a staff relationship is Admin's to change (SEC-BOS-89), and one of a kind another app keeps its editors': shown,
                 // with no action here
@@ -631,7 +677,7 @@ along with this software (see the LICENSE.md file). If not, see
             bookList = []
             otherBookList = []
             const userBooks = Array.from(ec.service.sync().name('mantle.party.ContactBookServices.get#UserContactBooks').call()?.contactBookList || [])
-            for (const book of userBooks) {
+            for (const book of atHome ? home.books(userBooks) : userBooks) {
                 const member = ec.entity.find('mantle.party.contact.ContactBookParty').condition('contactBookId', book.contactBookId)
                         .condition('partyId', partyId).condition(current).list()
                 const canEditBook = ['CbpEdit', 'CbpManage'].includes(book.permissionEnumId)
@@ -689,7 +735,7 @@ along with this software (see the LICENSE.md file). If not, see
             const workEmail = (mech) => privacy.limits(partyId) && mech.purposeList.some((purpose) => purpose.contactMechPurposeId === 'EmailWork' && !purpose.expired)
             record.primaryEmail = (emailList.find((mech) => mech.isPrimary) || emailList.find(workEmail) || emailList[0] || {}).value || null
             const org0 = organizationList[0]
-            record.subtitle = isOrg ? L('Organization') : [org0 ? org0.jobTitle : null, org0 ? org0.organizationName : null].filter((part) => part).join(' · ')
+            record.subtitle = isOrg ? L('Organization') : [record.placeText, org0 ? org0.jobTitle : null, org0 ? org0.organizationName : null].filter((part) => part).join(' · ')
         ]]></script></actions>
     </service>
 
@@ -769,6 +815,7 @@ along with this software (see the LICENSE.md file). If not, see
                         roleText: role(row.roleTypeId), url: appPaths.path('task', {workEffortId: row.workEffortId})})
                 }
             } else if (tab === 'requests') {
+                if (access.homeKind) return // a household has none
                 // the party's newest requests first; the limit of 100 applies to what the user may see, after the request rule, which
                 // stops at the first 100 shown as the Tasks tab does (at most 500 rows read)
                 const rows = Array.from(ec.entity.find('mantle.request.RequestParty').condition('partyId', partyId)
@@ -912,6 +959,13 @@ along with this software (see the LICENSE.md file). If not, see
             const other = ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: otherPartyId}).call()
             if (!other?.visible) { ec.message.addError(ec.resource.expand('Contact ${partyId} not found', '', {partyId: otherPartyId})); return }
             if (otherPartyId === partyId) { ec.message.addError(ec.l10n.localize('Choose another contact')); return }
+            if (access.homeKind) {
+                // what somebody is to somebody else, a label that gives nobody anything
+                if (!ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js').labels(relationshipTypeEnumId)) {
+                    ec.message.addError(ec.l10n.localize('Choose what they are to each other')); return }
+                if (access.homeKind === 'household' && other.isPersonal) {
+                    ec.message.addError(ec.l10n.localize('A contact of the household is not related to one that only you see')); return }
+            }
             if (!access.isPersonal && other.isPersonal) { ec.message.addError(ec.l10n.localize('A directory contact cannot be related to one of your personal contacts')); return }
             const type = ec.entity.find('moqui.basic.Enumeration').condition('enumId', relationshipTypeEnumId).condition('enumTypeId', 'PartyRelationshipType').useCache(true).one()
             if (type == null) { ec.message.addError(ec.resource.expand('Unknown relationship type ${id}', '', {id: relationshipTypeEnumId})); return }
@@ -1337,8 +1391,9 @@ along with this software (see the LICENSE.md file). If not, see
                     .name('mantle.party.DuplicateServices.check#PartyMerge').parameters({toPartyId: keep.partyId, fromPartyId: gone.partyId}).call() || {})
             const canKeep = (keep, gone) => !gone.internal && !(keep.access.isPersonal && !gone.access.isPersonal) && guarded(keep, gone).allowed
                     && ((keep.access.canEdit && gone.access.canEdit) || ['sales', 'people'].includes(guarded(keep, gone).admittedBy))
-            if (canKeep(left, right)) keepOptions.push({key: left.partyId, text: ec.resource.expand('Keep ${name} (${id})', '', {name: left.name, id: left.pseudoId})})
-            if (canKeep(right, left)) keepOptions.push({key: right.partyId, text: ec.resource.expand('Keep ${name} (${id})', '', {name: right.name, id: right.pseudoId})})
+            const keepText = ({name, pseudoId}) => ec.resource.expand(pseudoId ? 'Keep ${name} (${id})' : 'Keep ${name}', '', {name, id: pseudoId})
+            if (canKeep(left, right)) keepOptions.push({key: left.partyId, text: keepText(left)})
+            if (canKeep(right, left)) keepOptions.push({key: right.partyId, text: keepText(right)})
             canMerge = keepOptions.length > 0
             recentAuth = canMerge && Object.values(guards).some((found) => found.recentAuth)
             // HR or payroll merges two and changes no contact: the kept one keeps its own fields
@@ -1346,7 +1401,7 @@ along with this software (see the LICENSE.md file). If not, see
             const refused = [guarded(left, right), guarded(right, left)].find((found) => found.reasonCode && found.reasonCode !== 'PERMISSION_DENIED')
             if (!canMerge && refused) reason = refused.message
             else if (!canMerge) reason = !left.access.canEdit || !right.access.canEdit ? L('You may not change both contacts')
-                : L('A directory contact is not merged into a personal contact: link the personal contact to the directory instead')
+                : left.homeKind ? L('These contacts are not merged with each other') : L('A directory contact is not merged into a personal contact: link the personal contact to the directory instead')
         ]]></script></actions>
     </service>
 
@@ -1500,7 +1555,7 @@ along with this software (see the LICENSE.md file). If not, see
             runs (get#DuplicateScan), on a lease of ten minutes that it renews as it goes, so that a long scan keeps it and
             one whose server stopped soon loses it.</description>
         <actions><script><![CDATA[
-            if (!ec.user.hasPermission('CONTACT_ADMIN')) {
+            if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN')) {
                 ec.message.addError(ec.l10n.localize('Only contact admins review duplicates')); return }
             let failed = false
             const semaphoreOf = 'ironstone.commons.ContactServices.scan#Duplicates'
@@ -1730,15 +1785,21 @@ along with this software (see the LICENSE.md file). If not, see
             const draft = current.draft
             if (draft.status === 'done') { result = draft.result; return }
             if (draft.status === 'running') { running = true; return }
-            const options = draft.options || {}
-            if (options.asPersonal === false && !ec.user.hasPermission('CONTACT_ADMIN')) {
+            const home = ec.resource.script('component://mr-mantle/service/mantle/party/HouseholdContacts.js')
+            const options = {...draft.options}
+            if (home.isHome()) {
+                // into one's own books, or the one that the household shares; a job goes on in the household of this request
+                const intoShared = !!options.contactBookId && options.contactBookId === home.bookId()
+                if (intoShared && !home.mayEdit()) { ec.message.addError(L("You may not change the household's contacts")); return }
+                Object.assign(options, {asPersonal: !intoShared, householdPartyId: ec.resource.script('component://mr-mantle/service/mantle/Access.js').household() || null})
+            } else if (options.asPersonal === false && !ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('CONTACT_ADMIN')) {
                 ec.message.addError(L('Only contact admins import into the directory')); return }
             const inBackground = background != null ? !!background : Number(draft.rowCount || 0) > 100
             if (!inBackground) {
-                result = ec.service.sync().name('ironstone.commons.ContactServices.run#ImportNow').parameters({importId: importId}).call()?.result || null
+                result = ec.service.sync().name('ironstone.commons.ContactServices.run#ImportNow').parameters({importId: importId, options: options}).call()?.result || null
                 return
             }
-            ec.service.sync().name('ironstone.commons.ContactServices.store#ImportDraft').parameters({importId: importId, fields: {status: 'running',
+            ec.service.sync().name('ironstone.commons.ContactServices.store#ImportDraft').parameters({importId: importId, fields: {options: options, status: 'running',
                 error: null, started: Number(String(ec.user.nowTimestamp))}}).call()
             if (ec.message.hasError()) return
             ec.service.async().name('ironstone.commons.ContactServices.run#ImportNow').parameters({importId: importId}).call()
@@ -1750,7 +1811,10 @@ along with this software (see the LICENSE.md file). If not, see
             mantle.party.ContactImportServices.import#Contacts with the progress going to the user, then the draft done with
             its result. An import that stops (an error before the rows, say) leaves the draft failed with the error, never
             running, so it can be run again.</description>
-        <in-parameters><parameter name="importId" required="true"/></in-parameters>
+        <in-parameters>
+            <parameter name="importId" required="true"/>
+            <parameter name="options" type="Map"><description>As run#Import settled them, for the import in its request; a job has them in the draft</description></parameter>
+        </in-parameters>
         <out-parameters><parameter name="result" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
@@ -1758,7 +1822,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!current?.found || !current.fileLocation) { ec.message.addError(L('This import is not available; start again from the file')); return }
             const draft = current.draft
             if (draft.status === 'done') { result = draft.result; return }
-            const options = draft.options || {}
+            options = options || draft.options || {}
             const asPersonal = options.asPersonal !== false
             const fail = (error) => {
                 ec.logger.warn(`Contact import ${importId} of ${ec.user.userId} stopped: ${error}`)
@@ -1766,13 +1830,16 @@ along with this software (see the LICENSE.md file). If not, see
                     error: error, finished: Number(String(ec.user.nowTimestamp))}}).ignorePreviousError(true).requireNewTransaction(true).call()
             }
             let out = null
+            const access = ec.resource.script('component://mr-mantle/service/mantle/Access.js')
+            const inPlace = (body) => options.householdPartyId ? access.inHousehold(options.householdPartyId, body) : body()
             try {
-                out = ec.service.sync().name('mantle.party.ContactImportServices.import#Contacts').parameters({fileLocation: current.fileLocation,
+                out = inPlace(() => ec.service.sync().name('mantle.party.ContactImportServices.import#Contacts').parameters({fileLocation: current.fileLocation,
                     fileName: draft.fileExt === 'vcf' ? 'source.vcf' : 'source.csv', presetId: draft.fileKind === 'csv' ? draft.presetId : null,
                     columnMapping: draft.columnMapping || null, duplicatePolicy: options.duplicatePolicy || 'skip', asPersonal: asPersonal,
-                    roleTypeId: asPersonal ? null : (options.roleTypeId || 'Contact'), contactBookId: options.contactBookId || null,
+                    roleTypeId: asPersonal || options.householdPartyId ? null : (options.roleTypeId || 'Contact'), contactBookId: options.contactBookId || null,
                     contactBookGroupIdList: options.contactBookGroupIdList || [], groupNames: options.groupNames || null,
-                    useFileGroups: options.useFileGroups !== false, progressUserId: ec.user.userId, progressKey: importId}).call()
+                    useFileGroups: options.useFileGroups !== false, progressUserId: ec.user.userId, progressKey: importId}).call())
+                if (!out && !ec.message.hasError()) throw new Error(L('This household is not available'))
             } catch (err) {
                 fail(String(err && err.message ? err.message : err)); throw err
             }

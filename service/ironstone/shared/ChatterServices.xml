@@ -189,7 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             visible = false
             info = null
-            isClient = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
+            isClient = !!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             if (!recordEntityName || !recordId) {
                 if (requireVisible) ec.message.addError(ec.l10n.localize('No record given'))
                 return
@@ -839,7 +839,7 @@ along with this software (see the LICENSE.md file). If not, see
                         .parameters({recordEntityName: entityName, recordId: recordId}).call()?.canMessage
                     : ec.artifactExecution.isPermitted('mantle.party.communication.CommunicationEvent', 'AT_ENTITY', 'create')
                 // another user's note deleted: RECORD_NOTE_ADMIN, as Mantle's delete of a note asks it
-                const isAdmin = !forClient && !!ec.user.userId && ec.user.hasPermission('RECORD_NOTE_ADMIN')
+                const isAdmin = !forClient && !!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('RECORD_NOTE_ADMIN')
                 const canPrivateNote = entityName === 'mantle.work.effort.WorkEffort' &&
                         ec.resource.script('component://mr-mantle/service/mantle/work/PrivateNotes.js').canWrite(recordId)
                 // the notes of this page that have replies, which are not deleted until their replies are
@@ -1116,7 +1116,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const clientOfRecord = partyId => clients.includes(partyId) || (clients.length > 0 &&
                         current(ec.entity.find('mantle.party.PartyRelationship').condition('fromPartyId', partyId)
                             .condition('relationshipTypeEnumId', 'in', CONTACT).condition('toPartyId', 'in', clients)).count() > 0)
-                const client = ec.user.hasPermission('PROJECT_CLIENT') || (toOut.partyIdList || []).some(clientOfRecord)
+                const client = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient() || (toOut.partyIdList || []).some(clientOfRecord)
                 messageAudience = client ? 'RecExternal' : 'RecInternal'
             ]]></script>
             <service-call name="mantle.party.CommunicationServices.create#Message" out-map="messageOut" in-map="{communicationEventTypeId:'Message',

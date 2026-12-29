@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     in it) and one from a file (PageImport), the search line, the tags as chips with their counts, then the notes, pinned first and then the latest changed,
     each with its title, the start of its text, when it changed, its tags and a pin. The note: its title (the first heading,
     else its name), the save state (Saved, Saving, Not saved; it saves itself a moment after typing stops), Pin, History and
-    the menu (Save a named version, Move to a space, Copy link, Delete), its tags, the markdown text area with its preview,
+    the menu (Save a named version, Move to a space or in HOME Share with the household, Copy link, Delete), its tags, the markdown text area with its preview,
     the tasks, events and requests it is linked to, and its files when it has any (the pictures of a captured page), which open
     here or in the apps that take them. A note moved to a space becomes a page there with its history. Notes have
     no review and no publish (design §10). Keys: n new note, / search, Ctrl+S save now. -->
@@ -100,7 +100,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <q-item v-if="canAskAssist && !dirty" clickable @click="askNote"><q-item-section avatar><q-icon name="sym_o_auto_awesome"></q-icon></q-item-section><q-item-section>{{isBoard ? t('Ask Assist') : t('Ask Assist about the saved note')}}</q-item-section></q-item>
                                     <q-item clickable @click="openNamed"><q-item-section avatar><q-icon name="sym_o_bookmark_add"></q-icon></q-item-section><q-item-section>{{t('Save a named version')}}</q-item-section></q-item>
                                     <q-item v-if="phone" clickable @click="openHistory"><q-item-section avatar><q-icon name="sym_o_history"></q-icon></q-item-section><q-item-section>{{t('History')}}</q-item-section></q-item>
-                                    <q-item clickable @click="openMove"><q-item-section avatar><q-icon name="sym_o_drive_file_move"></q-icon></q-item-section><q-item-section>{{t('Move to a space')}}</q-item-section></q-item>
+                                    <q-item v-if="!shares" clickable @click="openMove"><q-item-section avatar><q-icon name="sym_o_drive_file_move"></q-icon></q-item-section><q-item-section>{{t('Move to a space')}}</q-item-section></q-item>
+                                    <q-item v-else-if="shareSpaceId" clickable @click="openShare"><q-item-section avatar><q-icon name="sym_o_home"></q-icon></q-item-section><q-item-section>{{t('Share with the household')}}</q-item-section></q-item>
                                     <q-item clickable @click="copyLink"><q-item-section avatar><q-icon name="sym_o_link"></q-icon></q-item-section><q-item-section>{{t('Copy link')}}</q-item-section></q-item>
                                     <q-separator></q-separator>
                                     <q-item clickable class="text-negative" @click="confirmDelete"><q-item-section avatar><q-icon name="sym_o_delete" color="negative"></q-icon></q-item-section><q-item-section>{{t('Delete')}}</q-item-section></q-item>
@@ -130,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <img v-if="note.boardPreviewUrl" :src="note.boardPreviewUrl" alt="" class="rounded-borders"
                             style="max-width:100%;max-height:60vh;display:block;border:1px solid rgba(127,127,127,.3)">
                     <div v-else class="text-body2 m-muted">{{t('This whiteboard has no preview yet.')}}</div>
-                    <q-btn unelevated no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(note.boardUrl)"></q-btn>
+                    <q-btn v-if="note.boardUrl" unelevated no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(note.boardUrl)"></q-btn>
                 </div>
                 <!-- the note's co-edited document (each device and tab live; saved as a version when left a while), else the markdown text -->
                 <m-coedit v-else-if="useCoedit" id="boss-notes-editor" :key="'coedit-' + note.wikiPageId" :doc-key="'WikiPage:' + note.wikiPageId" rows="18"
@@ -139,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <!-- the records it is linked to -->
                 <div class="q-mt-md">
-                    <div class="text-caption text-weight-medium m-muted">{{t('Linked tasks and requests')}}</div>
+                    <div class="text-caption text-weight-medium m-muted">{{shares ? t('Linked tasks') : t('Linked tasks and requests')}}</div>
                     <div class="row items-center q-gutter-xs q-mt-xs">
                         <q-chip v-for="record in note.records" :key="record.recordEntityName + record.recordId" dense square removable :icon="record.icon || 'sym_o_description'"
                                 clickable @click="record.url && go(record.url)" @remove="unlinkRecord(record)">{{record.typeLabel}} · {{record.title}}</q-chip>
@@ -147,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </div>
                     <div class="q-mt-xs" style="max-width:420px">
                         <m-drop-down id="boss-notes-record" name="linkRecord" :model-value="linkRecordValue" server-search :server-min-length="2" allow-empty
-                                :options-url="url('searchRecords')" options-method="get" :label="t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
+                                :options-url="url('searchRecords')" options-method="get" :label="shares ? t('Link a task or event') : t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
                     </div>
                 </div>
 
@@ -199,6 +200,19 @@ along with this software (see the LICENSE.md file). If not, see
         </div>
     </m-dialog>
 
+    <!-- in HOME: a copy as a page of the household, as a note itself is never anybody else's -->
+    <m-dialog v-model="share.open" :title="t('Share with the household')" width="560">
+        <div class="q-gutter-y-sm">
+            <div class="text-body2">{{t('A copy goes to the household pages, where everyone of the household reads and changes it. Your note stays yours.')}}</div>
+            <m-drop-down v-if="share.options.length" id="boss-notes-shareparent" name="toParentPath" v-model="share.parentPath" :options="share.options" allow-empty :label="t('Under')"></m-drop-down>
+            <m-text-line id="boss-notes-sharename" name="toPageName" v-model="share.name" :label="t('Page name')" @keyup.enter="submitShare"></m-text-line>
+            <div class="row justify-end q-gutter-sm">
+                <q-btn flat no-caps :label="t('Cancel')" v-close-popup></q-btn>
+                <q-btn unelevated no-caps color="primary" :label="t('Share a copy')" :disable="!String(share.name || '').trim()" :loading="share.busy" @click="submitShare"></q-btn>
+            </div>
+        </div>
+    </m-dialog>
+
     <m-dialog v-model="history.open" :title="t('History') + (note ? ': ' + liveTitle : '')" width="900">
         <div v-if="history.loading" class="q-gutter-y-sm"><q-skeleton v-for="n in 3" :key="n" type="text"></q-skeleton></div>
         <template v-else>
@@ -223,7 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <div v-else class="text-body2 m-muted">{{t('This version has no picture.')}}</div>
                         </div>
                     </div>
-                    <q-btn flat dense no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(note.boardUrl)"></q-btn>
+                    <q-btn v-if="note.boardUrl" flat dense no-caps color="primary" icon="sym_o_draw" class="q-mt-sm" :label="t('Open the board')" @click="go(note.boardUrl)"></q-btn>
                 </div>
                 <div v-else-if="diff.html" class="scroll" style="max-height:45vh" v-html="diff.html"></div>
             </div>
@@ -262,6 +276,7 @@ module.exports = {
             note: null, loadingNote: false, notFound: false, noteSeq: 0, text: '', savedText: '', baseText: null, baseVersion: null, saving: false, savePending: null, saveFailed: false,
             savedAt: '', conflict: null, newTag: '', linkRecordValue: null, coeditOff: false,
             named: { open: false, note: '' },
+            shares: false, shareSpaceId: null, share: { open: false, parentPath: '', options: [], name: '', busy: false },
             move: { open: false, spaceId: null, spaceOptions: [], parentPath: '', options: [], name: '', busy: false },
             history: { open: false, loading: false, versions: [], canRestore: false },
             diff: { open: false, loading: false, html: '', stats: {}, boards: [], fromShort: '', toShort: '' },
@@ -350,6 +365,9 @@ module.exports = {
                 this.notes = json.noteList || [];
                 this.tags = json.tagList || [];
                 this.totalCount = json.totalCount || 0;
+                // in a household's request a note is shared by a copy, and never moved
+                this.shares = !!json.shares;
+                this.shareSpaceId = json.shareSpaceId || null;
                 if (this.tag && !this.tags.some((item) => item.name === this.tag)) this.tag = null;
                 this.loadingList = false;
                 this.ready = true;
@@ -598,6 +616,18 @@ module.exports = {
                 this.$root.setUrl(this.linkPath);
             }, () => { this.move.busy = false; });
         },
+        // ===== Share with the household =====
+        openShare() {
+            const name = this.note.pageName;
+            const show = (json) => { this.share = { open: true, parentPath: '', options: json.optionList || [], name: name, busy: false }; };
+            this.request('pageOptions', { wikiSpaceId: this.shareSpaceId }).then(show, () => {});
+        },
+        submitShare() {
+            if (this.share.busy || !String(this.share.name || '').trim()) return;
+            this.share.busy = true;
+            this.flush().then(() => this.post('shareNote', { wikiPageId: this.note.wikiPageId, toParentPath: this.share.parentPath || '', toPageName: this.share.name }))
+                .then(() => { this.share.open = false; }, () => { this.share.busy = false; });
+        },
         // ===== history =====
         openHistory() {
             this.history = { open: true, loading: true, versions: [], canRestore: false };
@@ -623,7 +653,7 @@ module.exports = {
             }, () => {});
         },
         keyBindings() {
-            const quiet = () => !this.named.open && !this.move.open && !this.history.open && !this.preview.open && !this.confirmOpen;
+            const quiet = () => !this.named.open && !this.move.open && !this.share.open && !this.history.open && !this.preview.open && !this.confirmOpen;
             return [
                 { keys: 'n', label: this.t('Notes: new note'), action: 'notesNew', when: quiet, run: () => this.newNote() },
                 { keys: '/', label: this.t('Notes: search'), action: 'notesSearch', when: quiet, run: () => { const el = document.getElementById('boss-notes-search'); if (el) el.focus(); return true; } },

@@ -5,6 +5,8 @@
  * table shows no work item. A client contact and the Peek pane are narrower rows.
  *
  * Not inert: it asks each app's own check as the current user. CC0 plus patent grant. */
+const households = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js")
+const words = ec.resource.script("component://mr-mantle/service/mantle/work/StatusWords.js")
 const {find, one, denied} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const WORK = "mantle.work.effort.WorkEffort"
 
@@ -18,6 +20,8 @@ const COMMONS = {
     shows: "people,subItems,files,time,records,activity",
     may: "edit,logTime,timer,addSubItem,today,copy,request,delete,watch"
 }
+// a home's tasks (mr-home plan/design-core-apps.md §6.5): no time, no requests and no projects
+const HOME = {app: "commons", shows: "people,subItems,files,records,activity", may: "edit,addSubItem,today,copy,delete,watch"}
 // the work of a request, which is not deleted while it serves one (WorkItemDelete.js)
 const REQUEST_WORK = {...COMMONS, may: "edit,logTime,timer,addSubItem,today,copy,request,watch"}
 // a follow-up task of a work order, whose copy would be none
@@ -70,6 +74,13 @@ const CONTEXTS = {
         ...COMMONS,
         back: {list: true, text: "Tasks"},
         missing: {list: true, link: "Back to Tasks"}
+    },
+    HomeCommons: {
+        ...HOME,
+        back: {list: true, text: "Tasks"},
+        missing: {list: true, link: "Back to Tasks", text: "This task is not available to you"},
+        // there in a request of HOME alone
+        admit: () => ({available: !!households.mode()})
     },
     CustomerService: {
         ...REQUEST_WORK,
@@ -189,7 +200,7 @@ const flags = (name, rows) =>
 function open(workEffortId, appRoot, {peek = false, visibleProjectInfo = null} = {}) {
     const context = Object.hasOwn(CONTEXTS, appRoot) ? CONTEXTS[appRoot] : null
     if (!context) return {available: false, shows: {}, may: {}}
-    const client = appRoot === "Projects" && !!ec.user.userId && ec.user.hasPermission("PROJECT_CLIENT")
+    const client = appRoot === "Projects" && !!ec.user.userId && ec.resource.script("component://mr-mantle/service/mantle/Access.js").projectClient()
     const access =
         ec.service
             .sync()
@@ -226,6 +237,8 @@ function open(workEffortId, appRoot, {peek = false, visibleProjectInfo = null} =
     const may = flags("may", rows)
     for (const action of ["edit", "logTime", "timer", "addSubItem", "link", "repeat", "branch", "move"]) may[action] &&= !!canUpdate
     may.delete &&= !!canDelete
+    // a copy of a household's task is one that a guest would make for its people
+    may.copy &&= !access.householdPartyId || households.inside(households.mode())
     return {...answer, access, back: admitted.back || context.back || null, shows: flags("shows", rows), may}
 }
 // Whether an item is under another, at any depth.
@@ -243,7 +256,8 @@ function required(workEffortId, appRoot, part = null, itemId = null) {
     const context = open(workEffortId, appRoot)
     const has = context.available && (!part || context.may[part] || context.shows[part])
     if (has && (!itemId || isUnder(itemId, workEffortId))) return context
-    throw denied("RECORD_UNAVAILABLE: " + ec.resource.expand("${workEffortId} is not available", "", {workEffortId}))
+    const text = households.mode() ? words.missing(workEffortId) : ec.resource.expand("${workEffortId} is not available", "", {workEffortId})
+    throw denied("RECORD_UNAVAILABLE: " + text)
 }
 
 // The item for a record panel (Chatter, RecordFiles) that an app's root is asked for: the check's answer, with its recordId, or {}

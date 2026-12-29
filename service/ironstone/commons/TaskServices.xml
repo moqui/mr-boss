@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const value = decoded[key]
                     if (typeof value === 'string' || typeof value === 'number') findMap[key] = String(value)
                 }
-                if (findMap.list && !['all', 'today', 'week', 'overdue', 'assigned', 'created', 'watching', 'done'].includes(findMap.list)) delete findMap.list
+                if (findMap.list && !ec.resource.script('component://mr-boss/service/ironstone/commons/TaskLists.js').names().includes(findMap.list)) delete findMap.list
             }
             findJson = Object.keys(findMap).length ? JSON.stringify(findMap) : null
         ]]></script></actions>
@@ -56,12 +56,13 @@ along with this software (see the LICENSE.md file). If not, see
             find). The smart lists: all (open, the default), today (open and due today, less what the user snoozed on Today),
             week (open and due from today through the next seven days), overdue (open and due before today), assigned (open,
             the user an Assignee), created (open, the user's party the owner), watching (open, the user a Watcher or a
-            follower) and done (Complete or Closed, the latest first). Open is not Complete, Closed or Cancelled; due is the
+            follower) and done (Complete or Closed, the latest first). In a household's request the lists are a home's (TaskLists.js):
+            mine, private, household, anyone and done, over the person's own and the household's tasks of no project. Open is not Complete, Closed or Cancelled; due is the
             estimated completion date, else the estimated start. A status in the find takes the place of the list's open or
             done. Each row has the fields the list's board and calendar read: workEffortId (the key), workEffortName,
             statusId, priority, estimatedCompletionDate (the due day) and dueAllDay.</description>
         <in-parameters>
-            <parameter name="list" default-value="all"/>
+            <parameter name="list"><description>all by default, mine in a household's request</description></parameter>
             <parameter name="text"/>
             <parameter name="statusId"/>
             <parameter name="purposeEnumId"/>
@@ -88,8 +89,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="counts" type="Map"/>
         </out-parameters>
         <actions><script><![CDATA[
-            const lists = ['all', 'today', 'week', 'overdue', 'assigned', 'created', 'watching', 'done']
-            if (!lists.includes(list)) list = 'all'
+            const taskLists = ec.resource.script('component://mr-boss/service/ironstone/commons/TaskLists.js')
+            const lists = taskLists.names()
+            if (!lists.includes(list)) list = lists[0]
             rowList = []; rowCount = 0; pageMaxIndex = 0; pageRangeLow = 0; pageRangeHigh = 0
             counts = {}
             for (const key of lists) counts[key] = 0
@@ -151,6 +153,8 @@ along with this software (see the LICENSE.md file). If not, see
                 entry.follower = true
             }
 
+            // in a household's request the household's own too, and nothing else
+            const home = taskLists.homeSlice(entries, entryOf)
             const openOf = (row) => !['WeComplete', 'WeClosed', 'WeCancelled'].includes(row.statusId)
             const doneOf = (row) => ['WeComplete', 'WeClosed'].includes(row.statusId)
             const dueOf = (row) => toMillis(row.estimatedCompletionDate) ?? toMillis(row.estimatedStartDate)
@@ -163,7 +167,8 @@ along with this software (see the LICENSE.md file). If not, see
                 assigned: (row, entry) => entry.roles.has('Assignee'),
                 created: (row) => row.ownerPartyId === partyId,
                 watching: (row, entry) => entry.roles.has('Watcher') || entry.follower,
-                done: () => true
+                done: () => true,
+                ...home?.rest
             }
             const statusPart = (key) => key === 'done' ? doneOf : openOf
             // a protected People task (offboarding, an equipment return) only for an assignee who is not the person it is about
@@ -317,6 +322,9 @@ along with this software (see the LICENSE.md file). If not, see
                     .condition('purposeEnumId', 'WepProductionRun').selectField('workEffortId').disableAuthz().list()).map((run) => run.workEffortId) : [])
             // managed work (a maintenance work order and its steps, impl-maintenance P3) is no task to change here
             const managedIds = new Set(ec.resource.script('component://mr-mantle/service/mantle/work/WorkProcesses.js').managedIds(ids))
+            // a household's task is changed by its people, whoever it is given to, and in a home a person is named or nobody
+            const homeTasks = ec.resource.script('component://mr-mantle/service/mantle/work/HouseholdTasks.js')
+            const inHome = !!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
             // the assignees
             const assignees = {}
             const assigneeParties = new Set()
@@ -330,6 +338,7 @@ along with this software (see the LICENSE.md file). If not, see
             const names = {}
             if (assigneeParties.size) for (const party of ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', Array.from(assigneeParties)).list())
                 names[party.partyId] = party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId ? party.partyId : partyName(party)
+            if (inHome) for (const id of assigneeParties) names[id] = homeTasks.nameHere(id) || L('Someone')
             // the record each task is on: the own joins, then the generic link
             const links = {}
             const addLink = (id, recordEntityName, recordId) => { if (!links[id]) links[id] = {recordEntityName: recordEntityName, recordId: recordId} }
@@ -359,8 +368,6 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const hours = (value) => value == null || value === '' ? '' : ec.l10n.format(value, '#,##0.##')
 
-            // a household's task is changed by its people, whoever it is given to
-            const homeTasks = ec.resource.script('component://mr-mantle/service/mantle/work/HouseholdTasks.js')
             for (const task of tasks) {
                 const id = task.workEffortId
                 const entry = mine[id] || {roles: [], snoozedThru: null, follower: false}
@@ -394,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                     parentWorkEffortId: task.parentWorkEffortId || null,
                     recordEntityName: links[id]?.recordEntityName || null, recordId: links[id]?.recordId || null,
                     recordCaption: link?.caption || '', recordUrl: link?.url || null,
+                    isHousehold: inHome && !!homeTasks.householdOf(task), seenByText: inHome ? homeTasks.seenByText(task) : '',
                     assigneeCount: others.length, assigneeText: others.join(', '), estimatedText: hours(task.estimatedWorkTime), remainingText: hours(task.remainingWorkTime),
                     actualText: hours(task.actualWorkTime), onToday: onToday, snoozed: snoozed,
                     canAddToToday: isOpen && roles.length > 0 && !onToday && (canUpdate || (due != null && due < tomorrowStart)),
@@ -406,12 +414,14 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="quickAdd" noun="Task">
         <description>The quick-add row: a task for the user (owner and assignee), due on dueDate (a date, yyyy-MM-dd, or with a
-            time; none by default, today on the Today list), in the project of the find when there is one.</description>
+            time; none by default, today on the Today list), in the project of the find when there is one. In a household's request
+            with audience household it is the household's, given to nobody.</description>
         <in-parameters>
             <parameter name="workEffortName" required="true"/>
             <parameter name="dueDate"/>
             <parameter name="list"/>
             <parameter name="rootWorkEffortId"/>
+            <parameter name="audience"><description>household or mine</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="workEffortId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions>
@@ -421,7 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <if condition="ec.message.hasError()"><return/></if>
             </if>
             <service-call name="ironstone.commons.QuickCreateServices.create#Task" out-map="context"
-                    in-map="{workEffortName:workEffortName.trim(), estimatedCompletionDate:(dueText || null)}"/>
+                    in-map="{workEffortName:workEffortName.trim(), estimatedCompletionDate:(dueText || null), audience:audience}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="rootWorkEffortId">
                 <service-call name="mantle.work.TaskServices.update#Task" in-map="{workEffortId:workEffortId, rootWorkEffortId:rootWorkEffortId}"/>
@@ -448,7 +458,7 @@ along with this software (see the LICENSE.md file). If not, see
             // Projects' rule (WorkItemServices create#WorkItem): a member, or a Projects manager of a project the user sees
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const may = !!vis.allProjects || Array.from(vis.memberProjectIds || []).includes(rootWorkEffortId)
-                    || (Array.from(vis.visibleProjectIds || []).includes(rootWorkEffortId) && ec.user.hasPermission('PROJECT_MANAGE'))
+                    || (Array.from(vis.visibleProjectIds || []).includes(rootWorkEffortId) && ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('PROJECT_MANAGE'))
             if (!may) {
                 ec.message.addError(ec.resource.expand('You may not add tasks to or take them out of project ${name}', '',
                         {name: project.workEffortName || rootWorkEffortId}))
@@ -489,7 +499,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the find filters by any of them; adding and moving offer only those check#Project lets the user put tasks in (SEC-BOS-110)
             findProjectList = projectList
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            const manager = ec.user.hasPermission('PROJECT_MANAGE')
+            const manager = ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('PROJECT_MANAGE')
             projectList = projectList.filter((option) => !!vis.allProjects || Array.from(vis.memberProjectIds || []).includes(option.key)
                     || (manager && Array.from(vis.visibleProjectIds || []).includes(option.key)))
         ]]></script></actions>
@@ -658,7 +668,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find-one entity-name="mantle.party.PartyDetail" value-field="assignee"><field-map field-name="partyId" from="assignToPartyId"/></entity-find-one>
             <if condition="assignee == null || assignee.disabled === 'Y' || (assignee.privateOwnerUserId &amp;&amp; assignee.privateOwnerUserId !== ec.user.userId)">
-                <return error="true" message="${assignToPartyId} is not someone a task can be assigned to"/></if>
+                <return error="true" message="${access.householdPartyId ? ec.l10n.localize('Choose somebody of the household') : ec.resource.expand('${assignToPartyId} is not someone a task can be assigned to', '', {assignToPartyId})}"/></if>
             <service-call name="mantle.work.WorkEffortServices.replace#WorkEffortParty" in-map="{workEffortId:workEffortId, roleTypeId:'Assignee',
                     newPartyId:assignToPartyId, statusId:'WeptAssigned'}"/>
             <if condition="ec.message.hasError()"><return/></if>
@@ -689,6 +699,8 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             doneCount = 0; failedCount = 0; failures = []
+            // a home is told of a task by its name
+            const inHome = !!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()
             let ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
             const actions = ['complete', 'reassign', 'setDue', 'setPriority', 'moveToProject']
             if (!actions.includes(action)) { ec.message.addError(ec.resource.expand('${action} is not a bulk action', '', {action: action})); return }
@@ -714,8 +726,10 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const id of ids) {
                     ec.message.pushErrors()
                     let reason = null
+                    let task = null
                     try {
                         const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check'}).call() || {}
+                        task = access.workEffort || null
                         if (!access.visible) reason = ec.l10n.localize('not available')
                         else if (!access.canUpdate) reason = ec.l10n.localize('you may not change it')
                         else if (action === 'complete' && ['WeComplete', 'WeClosed'].includes(access.workEffort.statusId)) reason = null
@@ -738,7 +752,7 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     if (reason) {
                         failedCount++
-                        failures.push({workEffortId: id, reason: reason})
+                        failures.push({workEffortId: id, reason: reason, name: inHome ? task?.workEffortName || ec.l10n.localize('This task') : id})
                         ec.logger.warn(`Tasks bulk ${action}: task ${id} skipped: ${reason}`)
                     } else doneCount++
                 }
@@ -746,16 +760,29 @@ along with this software (see the LICENSE.md file). If not, see
             const verbs = {complete: 'completed', reassign: 'reassigned', setDue: 'given the due date', setPriority: 'given the priority', moveToProject: 'moved'}
             message = ec.resource.expand('${count} ${tasks} ${verb}', '', {count: doneCount, tasks: doneCount === 1 ? ec.l10n.localize('task') : ec.l10n.localize('tasks'),
                 verb: ec.l10n.localize(verbs[action])}) + (failedCount ? ec.resource.expand('; ${count} skipped: ${reasons}', '',
-                {count: failedCount, reasons: failures.map((failure) => failure.workEffortId + ' ' + failure.reason).join(', ')}) : '')
+                {count: failedCount, reasons: failures.map((failure) => failure.name + (inHome ? ': ' : ' ') + failure.reason).join(', ')}) : '')
         ]]></script></actions>
     </service>
 
     <service verb="search" noun="Assignees">
         <description>The people a task or request can be assigned to: active users with a party (ironstone.shared.ChatterServices
-            search#Users) as drop-down options, value the party.</description>
-        <in-parameters><parameter name="term"/></in-parameters>
+            search#Users) as drop-down options, value the party. In a household's request its people, with a sign-in or without
+            (Mantle's HouseholdTasks.js choices): for a private task (workEffortId), and for a guest, the user alone.</description>
+        <in-parameters>
+            <parameter name="term"/>
+            <parameter name="workEffortId"><description>The task it is for</description></parameter>
+        </in-parameters>
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions>
+            <if condition="ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()">
+                <entity-find-one entity-name="mantle.work.effort.WorkEffort" value-field="asked"><field-map field-name="workEffortId"/></entity-find-one>
+                <script><![CDATA[
+                    const words = String(term || '').trim().toLowerCase()
+                    optionList = ec.resource.script('component://mr-mantle/service/mantle/work/HouseholdTasks.js').choices(asked)
+                        .filter(({name}) => name.toLowerCase().includes(words)).map(({partyId, name}) => ({value: partyId, label: name}))
+                ]]></script>
+                <return/>
+            </if>
             <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term, limit:20}" out-map="found"/>
             <script>optionList = Array.from(found.userList || []).map((user) => ({value: user.partyId, label: user.label}))</script>
         </actions>
@@ -818,6 +845,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="requestId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions>
+            <if condition="ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()">
+                <return error="true" message="A household has no requests"/></if>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find entity-name="mantle.work.effort.WorkEffortRecord" list="partyLinkList" limit="1">
@@ -856,7 +885,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ? 'Only who made the task, or an organizer, deletes it' : 'Only the task\'s owner may delete it; cancel it instead')}"/></if>
             <script><![CDATA[
                 const refuse = (why) => ec.message.addError(ec.resource.expand('Task ${workEffortId} has ${why}, so it is not deleted: cancel it instead', '',
-                        {workEffortId: workEffortId, why}))
+                        {workEffortId: ec.resource.script('component://mr-mantle/service/mantle/work/StatusWords.js').refOf(access.workEffort), why}))
                 const deletion = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemDelete.js')
                 const why = deletion.hindrances(workEffortId)
                 if (why.length) return refuse(why.join(', '))
@@ -885,6 +914,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="timeEntryId"/><parameter name="message"/></out-parameters>
         <actions>
+            <if condition="ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode()">
+                <return error="true" message="A household's tasks have no timer"/></if>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find entity-name="mantle.work.time.TimeEntry" list="openList" limit="1">

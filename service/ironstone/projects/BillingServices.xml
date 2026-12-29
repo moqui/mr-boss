@@ -147,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             isClient = false; invoiceMap = {}; clientProjectIds = []; shareHoursProjectIds = []
-            if (!ec.user.userId || !ec.user.hasPermission('PROJECT_CLIENT')) return
+            if (!ec.user.userId || !ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) return
             isClient = true
             const shownStatuses = ['InvoiceSent', 'InvoiceAcked', 'InvoicePmtRecvd']
             ec.message.pushErrors()
@@ -210,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const row = status ? ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', invoiceId).disableAuthz().one() : null
                 return row ? Object.assign(row.getMap(), {statusId: status.statusId}) : null
             }
-            if (ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')) {
+            if (ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) {
                 // a client reads its own sent invoices and changes none (impl-projects.md P10b)
                 if (need === 'view' || need === 'none') {
                     const client = ec.service.sync().name('ironstone.projects.BillingServices.get#ClientInvoices').parameters({invoiceIds: [invoiceId]}).call() || {}
@@ -394,7 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             rowList = []; rowListCount = 0; counts = {}; projectOptions = []; clientOptions = []
             // a client (impl-projects.md P10b): its own sent invoices (get#ClientInvoices), read only, with the chips Sent, Overdue, Paid, All
-            clientView = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
+            clientView = !!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             const lists = clientView ? ['sent', 'overdue', 'paid', 'all'] : ['drafts', 'toSend', 'sent', 'overdue', 'paid', 'worker', 'all']
             if (!lists.includes(list)) list = 'all'
             if (!clientView) {

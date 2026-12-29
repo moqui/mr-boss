@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             canView = false; canCreate = false; canUpdate = false; canDelete = false; archived = false; repository = null; projectList = []
             // a client contact (PROJECT_CLIENT; impl-projects.md P10b): views a repository its project shares (check#GitRepositoryAuthz)
             // and nothing more, whatever its groups: no rights to change, no storage, mirror or administration fields, no SSH
-            isClient = ec.user.hasPermission('PROJECT_CLIENT')
+            isClient = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             // the repository's administration (mirror, storage): GIT_REPOSITORY_ADMIN (ADMIN's by seed), as Mantle's has() reads it
             isAdmin = !isClient && ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
             if (!repositoryId) return
@@ -154,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             rowList = []; rowCount = 0; counts = {mine: 0, all: 0, mirrors: 0, archived: 0}
             // a client contact (impl-projects.md P10b): the repositories its projects share (find#GitRepositories, the view right), no SSH
-            const isClient = ec.user.hasPermission('PROJECT_CLIENT')
+            const isClient = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             if (!['mine', 'all', 'mirrors', 'archived'].includes(list)) list = 'mine'
             const L = (text) => ec.l10n.localize(text)
             const found = Array.from(ec.service.sync().name('org.moqui.git.GitServices.find#GitRepositories').parameters({text: text || null,
@@ -683,7 +683,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             updateList = []; updateListCount = 0
             // the push log names the team's accounts and the rules' errors: never a client contact's (impl-projects.md P10b)
-            if (ec.user.hasPermission('PROJECT_CLIENT')) { ec.message.addError(ec.resource.expand('Repository ${repositoryId} is not available', '', {repositoryId})); return }
+            if (ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) { ec.message.addError(ec.resource.expand('Repository ${repositoryId} is not available', '', {repositoryId})); return }
             const out = ec.service.sync().name('org.moqui.git.GitServices.find#GitUpdates').parameters({repositoryId, source: source || null,
                 pageIndex: Number(pageIndex || 0), pageSize: 20}).call() || {}
             if (ec.message.hasError()) return
@@ -716,7 +716,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             canChange = false; ruleList = []; webhookList = []; branchOptions = []
-            if (ec.user.hasPermission('PROJECT_CLIENT')) return
+            if (ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) return
             const access = ec.service.sync().name('org.moqui.git.GitServices.get#GitRepositoryAccess').parameters({repositoryId}).call() || {}
             if (!access.canDelete) return
             canChange = true
@@ -781,7 +781,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             comparison = null; fileList = []; diffList = []; allDiffs = true; commitList = []; defaults = {}; openMergeRequest = null
             // Compare opens a merge request: internal (impl-projects.md P10b), as its screen is
-            if (ec.user.hasPermission('PROJECT_CLIENT')) { ec.message.addError(ec.resource.expand('Repository ${repositoryId} is not available', '', {repositoryId})); return }
+            if (ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) { ec.message.addError(ec.resource.expand('Repository ${repositoryId} is not available', '', {repositoryId})); return }
             const refs = ec.service.sync().name('org.moqui.git.GitServices.get#GitRefs').parameters({repositoryId, refType: 'branch'}).call() || {}
             if (ec.message.hasError()) return
             if (!base) base = refs.defaultBranch || 'main'
@@ -930,7 +930,7 @@ along with this software (see the LICENSE.md file). If not, see
             itemList = itemList.map((item) => Object.assign({}, item, {linkLabel: ec.l10n.localize(labels[item.linkSourceEnumId] || 'Linked'),
                 statusLabel: ec.entity.find('moqui.basic.StatusItem').condition('statusId', item.statusId).useCache(true).one()?.description || item.statusId || ''}))
             // a client contact sees no checks: their descriptions and links are of the team's CI (impl-projects.md P10b)
-            if (ec.user.hasPermission('PROJECT_CLIENT')) return
+            if (ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) return
             ec.message.pushErrors()
             try {
                 const checks = ec.service.sync().name('org.moqui.git.GitServices.get#GitCommitStatuses').parameters({repositoryId, commitId: raw.commitId}).call() || {}
@@ -995,7 +995,7 @@ along with this software (see the LICENSE.md file). If not, see
             code = {repositoryList: [], mergeRequestList: [], commitList: [], tagList: [], failedParts: []}
             // a client contact (impl-projects.md P10b): the repositories the project shares with it (find#GitRepositories, the view
             // right), without SSH (it has no SSH_GIT) or the reviewers
-            const isClient = ec.user.hasPermission('PROJECT_CLIENT')
+            const isClient = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             const part = (name, run) => {
                 ec.message.pushErrors()
                 try { run(); if (ec.message.hasError()) throw new Error(ec.message.getErrorsString()) }
@@ -1299,7 +1299,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rows" type="List"/></out-parameters>
         <actions><script><![CDATA[
             rows = []
-            if (ec.user.hasPermission('PROJECT_CLIENT')) return
+            if (ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) return
             const hosting = ec.service.sync().name('ironstone.projects.CodeServices.get#CodeHosting').call()?.available
             if (!hosting) return
             const found = Array.from(ec.service.sync().name('mantle.work.GitServices.search#Code').parameters({text, limit}).call()?.resultList || [])
@@ -1414,7 +1414,7 @@ along with this software (see the LICENSE.md file). If not, see
             projectOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').call()?.projectList || []
             const ids = repos.map((repo) => repo.repositoryId)
             // a client contact finds by no author or reviewer: the team's people are not listed to it (impl-projects.md P10b)
-            if (!ids.length || ec.user.hasPermission('PROJECT_CLIENT')) return
+            if (!ids.length || ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) return
             const mrs = Array.from(ec.entity.find('moqui.resource.GitMergeRequest').condition('repositoryId', 'in', ids).selectField('mergeRequestId,authorUserId')
                     .orderBy('-lastUpdatedDate').limit(500).disableAuthz().list())
             const userIds = new Set(mrs.map((row) => row.authorUserId).filter((id) => id))
@@ -1441,7 +1441,7 @@ along with this software (see the LICENSE.md file). If not, see
             const ids = rows.map((row) => row.mergeRequestId)
             // a client contact (impl-projects.md P10b) sees no reviewers and no comments (the team's review notes), and only the
             // work items shared with it
-            const isClient = ec.user.hasPermission('PROJECT_CLIENT')
+            const isClient = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             const links = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitMergeRequest').condition('mergeRequestId', 'in', ids).disableAuthz().list())
             const efforts = links.length ? ec.service.sync().name('ironstone.projects.CodeServices.get#VisibleWorkEfforts').parameters({workEffortIdList: links.map((link) => link.workEffortId)})
                     .call()?.effortMap || {} : {}
@@ -1492,7 +1492,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             canView = false; canPush = false; archived = false; mergeRequest = null
             // a client contact (impl-projects.md P10b) views a merge request of a repository its project shares, and changes nothing
-            isClient = ec.user.hasPermission('PROJECT_CLIENT')
+            isClient = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             if (!mergeRequestId) return
             const mr = ec.entity.find('moqui.resource.GitMergeRequest').condition('mergeRequestId', mergeRequestId).disableAuthz().one()
             if (mr == null) return
@@ -1606,7 +1606,7 @@ along with this software (see the LICENSE.md file). If not, see
                     : (detail.isRequestedReviewer || (myReview && !myReview.ofCurrentHead)) ? 'review' : null
             // a client contact (impl-projects.md P10b) reads the merge request and changes nothing: no reviewers, approvals, checks,
             // review threads or who merged it (the team's review), no action
-            const isClient = ec.user.hasPermission('PROJECT_CLIENT')
+            const isClient = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             detail.isClient = isClient
             if (isClient) {
                 Object.assign(detail, {reviewerList: [], myReview: null, approvalCount: 0, requiredApprovals: 0, approvalsText: '', checkList: [], missingList: [],
@@ -1716,7 +1716,7 @@ along with this software (see the LICENSE.md file). If not, see
                     lineList: Array.from(hunk.lines || []).map((line) => ({tag: line.tag, oldNo: line.oldNo ?? null, newNo: line.newNo ?? null, text: line.text == null ? '' : String(line.text)}))}))}))
             // a client contact (impl-projects.md P10b) reads the diff only: the review threads are the team's notes, and it comments
             // and reviews nothing
-            const isClient = ec.user.hasPermission('PROJECT_CLIENT')
+            const isClient = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             let threads = []
             ec.message.pushErrors()
             try { if (!isClient) threads = Array.from(ec.service.sync().name('mantle.work.GitServices.get#ReviewThreads').parameters({mergeRequestId}).call()?.threadList || []) }
@@ -1934,7 +1934,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             held = false
             // a client contact comments on no merge request: line comments are the team's review notes (impl-projects.md P10b)
-            if (ec.user.hasPermission('PROJECT_CLIENT')) { ec.message.addError(ec.resource.expand('Merge request ${mergeRequestId} is not available', '', {mergeRequestId})); return }
+            if (ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) { ec.message.addError(ec.resource.expand('Merge request ${mergeRequestId} is not available', '', {mergeRequestId})); return }
             const mr = ec.entity.find('moqui.resource.GitMergeRequest').condition('mergeRequestId', mergeRequestId).disableAuthz().one()
             if (mr && !['GmrDraft', 'GmrOpen'].includes(mr.statusId)) { ec.message.addError(ec.l10n.localize('A merged or closed merge request takes no comments')); return }
             const made = ec.service.sync().name('mantle.work.GitServices.create#ReviewComment').parameters({mergeRequestId, body,
@@ -2031,7 +2031,7 @@ along with this software (see the LICENSE.md file). If not, see
             })
             // a client contact (impl-projects.md P10b) has the tab only when the project shares a repository with it (one it may view),
             // and pushes nothing
-            if (ec.user.hasPermission('PROJECT_CLIENT')) {
+            if (ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) {
                 for (const repo of development.repositoryList) repo.canPush = false
                 if (!development.repositoryList.length) { development.shown = false; return }
             }

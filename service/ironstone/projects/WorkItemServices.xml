@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
             const me = vis.userPartyId || null
             const members = new Set(Array.from(vis.memberProjectIds || []))
             const managed = new Set(Array.from(vis.managedProjectIds || []))
-            const projectsManager = ec.user.hasPermission('PROJECT_MANAGE')
+            const projectsManager = ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('PROJECT_MANAGE')
             const ids = tasks.map((task) => task.workEffortId)
             const {toMillis} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const fmt = (millis, format) => ec.l10n.format(new Date(Number(millis)), format)
@@ -347,7 +347,7 @@ along with this software (see the LICENSE.md file). If not, see
             let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', 'WetProject')
                     .condition('statusId', 'not-in', ['WeClosed', 'WeCancelled'])
             if (!vis.allProjects) {
-                const ids = Array.from(memberOnly && !ec.user.hasPermission('PROJECT_MANAGE') ? (vis.memberProjectIds || []) : (vis.visibleProjectIds || []))
+                const ids = Array.from(memberOnly && !ec.resource.script('component://mr-mantle/service/mantle/Access.js').holds('PROJECT_MANAGE') ? (vis.memberProjectIds || []) : (vis.visibleProjectIds || []))
                 if (!ids.length) return
                 find = find.condition('workEffortId', 'in', ids)
             }

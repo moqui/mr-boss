@@ -372,12 +372,12 @@ const holds = permission => ec.resource.script("component://mr-mantle/service/ma
 const managesProjects = () =>
     ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectAccess.js").manager("Settings")
 const changesSettings = app =>
-    ec.user.hasPermission("CUSTOM_FIELD_ADMIN") ||
+    ec.resource.script("component://mr-mantle/service/mantle/Access.js").holds("CUSTOM_FIELD_ADMIN") ||
     (app === "Projects" ? managesProjects() : !!APPS[app][1] && holds(APPS[app][1]))
 // What get#ManagedScreens answers for every app of BOSS at once, whichever app asks: the places the user may define fields for,
 // all of them for a general administrator, each one they can open, and the groups that Admin has for those apps.
 function managedScreens() {
-    const all = ec.user.hasPermission("CUSTOM_FIELD_ADMIN")
+    const all = ec.resource.script("component://mr-mantle/service/mantle/Access.js").holds("CUSTOM_FIELD_ADMIN")
     const apps = Object.keys(APPS).filter(
         app => all || (changesSettings(app) && appAccess().mayOpen(app + "/Settings/CustomFields"))
     )

@@ -24,7 +24,7 @@ const urlOf = (page, workEffortId) => page + "?workEffortId=" + encodeURICompone
 const read = parameters =>
     ec.service.sync().name("mantle.work.ProjectServices.get#ProjectActivity").parameters(parameters).call() || {}
 const manages = projectId =>
-    ec.user.hasPermission("PROJECT_MANAGE") &&
+    ec.resource.script("component://mr-mantle/service/mantle/Access.js").holds("PROJECT_MANAGE") &&
     !!ec.service
         .sync()
         .name("mantle.work.ProjectServices.get#ProjectAccess")
@@ -78,7 +78,7 @@ function people(projectId) {
  * that is the first of its day has dayText. find has the filters as the page's links keep them, olderBefore the next page's
  * before. */
 function page({projectId, kinds, partyId, until, before, pageSize = 50}) {
-    const client = ec.user.hasPermission("PROJECT_CLIENT")
+    const client = ec.resource.script("component://mr-mantle/service/mantle/Access.js").projectClient()
     const offered = Object.keys(KINDS).filter(kind => !client || ["change", "update"].includes(kind))
     const chosen = String(kinds || "")
         .split(",")

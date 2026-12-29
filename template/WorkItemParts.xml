@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <!-- stays open, so that several are added one after the other -->
         <section name="WorkItemAddSubItem" condition="may.addSubItem"><widgets>
-            <container-dialog id="WorkItemSubItemDialog" button-text="Sub-item" icon="sym_o_add" button-style="m-btn-flat" width="640" title="Add a sub-item to ${workEffortId}"
+            <container-dialog id="WorkItemSubItemDialog" button-text="Sub-item" icon="sym_o_add" button-style="m-btn-flat" width="640" title="Add a sub-item to ${itemRef}"
                     keep-open="true" keep-values="purposeEnumId,assignToPartyId,dueDate">
                 <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
                 <form-single name="NewSubItem" transition="addSubItem" focus-field="workEffortName">

@@ -3,7 +3,7 @@
 // ALWAYS on Projects does. A restricted credential cannot recover authority through another screen.
 const app = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 function manager(path = "Projects/NewProject") {
-    if (ec.user.isPermissionWithheld("PROJECT_MANAGE") || ec.user.hasPermission("PROJECT_CLIENT")) return false
+    if (ec.user.isPermissionWithheld("PROJECT_MANAGE") || ec.resource.script("component://mr-mantle/service/mantle/Access.js").projectClient()) return false
     const location = "component://mr-boss/screen/Projects.xml"
     const root = app.rootGrants(location)
     if (root.systemAdmin) return true

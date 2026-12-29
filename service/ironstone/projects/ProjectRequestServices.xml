@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
             isRaiser = !!access.isRaiser
             isAssignee = !!access.isAssignee
             isParty = !!access.isParty
-            const projects = !ec.user.hasPermission('PROJECT_CLIENT') && ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js')
+            const projects = !ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient() && ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js')
                     .rootGrants('component://mr-boss/screen/Projects.xml').read
             if (request.rootWorkEffortId) {
                 const projectAccess = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: request.rootWorkEffortId,
@@ -795,7 +795,7 @@ along with this software (see the LICENSE.md file). If not, see
             const project = access.project
             // an outside customer: one with no user here, so a reply goes by email
             const customerOutside = !!request.customerPartyId && !request.customerUserId
-            const notes = ec.user.hasPermission('PROJECT_CLIENT') || ec.user.hasPermission('EXTERNAL_USER') ? [] :
+            const notes = ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient() || ec.user.hasPermission('EXTERNAL_USER') ? [] :
                 ec.resource.script('component://mr-mantle/service/mantle/record/RecordNotes.js')
                     .list('mantle.request.Request', requestId).reverse()
                     .map(note => ({noteText: note.body || '', dateText: note.entryDate ? ec.l10n.format(note.entryDate, 'MMM d, yyyy') : ''}))

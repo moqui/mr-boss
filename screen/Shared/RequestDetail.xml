@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="changeStatus" method="post">
         <actions><script><![CDATA[
             // a client contact cancels a request it raised, and makes no other move (ironstone.client.ClientServices, impl-projects.md P10b)
-            if (!!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')) {
+            if (!!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()) {
                 if (toStatusId !== 'ReqCancelled') { ec.message.addError(ec.l10n.localize('Only the team moves a request on')); return }
                 const out = ec.service.sync().name('ironstone.client.ClientServices.cancel#ClientRequest').parameters({requestId: requestId}).call()
                 if (!ec.message.hasError()) ec.message.addMessage(out.message, 'success')
@@ -361,7 +361,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             projects = appRoot === 'Projects'
             // a client contact (the PROJECT_CLIENT permission; impl-projects.md P10b): its part of the request only
-            clientView = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
+            clientView = !!ec.user.userId && ec.resource.script('component://mr-mantle/service/mantle/Access.js').projectClient()
             // this screen's own path under the app it is mounted in, for its tabs' links
             detailPath = sri.buildUrl('.').path
             // Manufacturing (impl-manufacturing P11): a maintenance request of the user's plants, on the Commons request
