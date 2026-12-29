@@ -16,12 +16,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- The demo users in the IronStone user groups, in a file of their own that loads after data/BossSetupData01GroupsAndLaunchers.xml, which seeds
         the groups (a component's data files load by name). Projects (impl-projects.md P1): john.doe a project manager, Joe
         Developer and Bob Developer on the project team; and the client contacts of P10. Every internal demo user is in BOSS_USERS,
-        which opens Commons, Comms and the Records drive (no app is open to ALL_USERS, impl-drawers-commons R29): john.doe, Joe and Bob
-        Developer here, each BOSS_* user beside its account below. Not the project clients (sheldon.acme, gob.bluth), the PASS
+        which opens Commons, Comms and the Records drive (no app is open to ALL_USERS, impl-drawers-commons R29): john.doe here, Joe and
+        Bob Developer in 18Commons.xml, each BOSS_* user beside its account below. Not the project clients (sheldon.acme, gob.bluth), the PASS
         public accounts (joe@public.com, the Support and Accounting portal demos' contacts) or the system accounts. -->
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0467" userGroupId="BOSS_USERS" userId="EX_JOHN_DOE" fromDate="2026-10-01 00:00:00"/>
-    <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0469" userGroupId="BOSS_USERS" userId="ORG_ZIZI_JD" fromDate="2026-10-01 00:00:00"/>
-    <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0468" userGroupId="BOSS_USERS" userId="ORG_ZIZI_BD" fromDate="2026-10-01 00:00:00"/>
     <!-- BOSS_USERS memberships for the finance users from 10AccountingUsers.xml -->
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0306" userGroupId="BOSS_USERS" userId="BOSS_ACCT_AR" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0304" userGroupId="BOSS_USERS" userId="BOSS_ACCT_AP" fromDate="2026-01-01 00:00:00"/>
