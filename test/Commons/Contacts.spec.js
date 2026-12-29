@@ -610,7 +610,7 @@ feature("the contact record cannot remove a later membership with an old book li
 
 feature("bulk actions: add to a group and a book (a personal contact stays out of a shared book), remove from the book", {
     when() {
-        const toGroup = post("Contacts/List/bulkAddToGroup", { selectedPartyIds: `${TOM},${PIPES}`, contactBookGroupId: "BOSS_DEMO_GRP_FRIENDS" })
+        const toGroup = post("Contacts/List/bulkAddToGroup", { selectedPartyIds: `${TOM},${PIPES}`, toGroupId: "BOSS_DEMO_GRP_FRIENDS" })
         const toBook = post("Contacts/List/bulkAddToBook", { selectedPartyIds: `ORG_ACME_SA,${TOM}`, contactBookId: "BOSS_DEMO_BOOK_TEAM" })
         const sheldonIn = current("mantle.party.contact.ContactBookParty", { partyId: "ORG_ACME_SA", contactBookId: "BOSS_DEMO_BOOK_TEAM" }).length
         const removed = post("Contacts/List/bulkRemoveFromBook", { selectedPartyIds: "ORG_ACME_SA", contactBookId: "BOSS_DEMO_BOOK_TEAM" })

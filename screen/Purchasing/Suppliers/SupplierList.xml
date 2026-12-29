@@ -75,13 +75,14 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <!-- the selected suppliers (selectedIds) and the change, a result per supplier -->
+    <!-- the selected suppliers (selectedIds) and the change, a result per supplier; the buyer and the category are not under the list's
+        own names, which the answer would filter the list by -->
     <!-- hemp: mr-boss:outline/SupplierList#epoby -->
     <transition name="bulkChange" method="post">
         <actions>
             <service-call name="ironstone.purchasing.SupplierServices.bulk#SupplierChanges" out-map="bulkOut"
                     in-map="{organizationPartyId:organizationPartyId, change:change, partyIds:selectedIds,
-                        buyerPartyId:buyerPartyId, fromDate:fromDate, partyClassificationId:partyClassificationId}"/>
+                        buyerPartyId:toBuyerPartyId, fromDate:fromDate, partyClassificationId:toClassificationId}"/>
             <script>if (bulkOut?.summary) ec.message.addMessage(bulkOut.summary,
                 bulkOut.results.some((row) =&gt; row.resultCode === 'REFUSED') ? 'warning' : 'success')</script>
         </actions>
@@ -302,7 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-single name="BulkBuyer" transition="bulkChange">
                                 <field name="change" from="'buyer'"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId" from="organizationPartyId"><default-field><hidden/></default-field></field>
-                                <field name="buyerPartyId">
+                                <field name="toBuyerPartyId">
                                     <default-field title="Buyer" tooltip="Empty ends the current buyer">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
@@ -328,7 +329,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-single name="BulkCategory" transition="bulkChange">
                                 <field name="change" from="'category'"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId" from="organizationPartyId"><default-field><hidden/></default-field></field>
-                                <field name="partyClassificationId">
+                                <field name="toClassificationId">
                                     <default-field title="Category" tooltip="Empty removes the category">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
