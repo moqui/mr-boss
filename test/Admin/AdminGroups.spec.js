@@ -339,7 +339,8 @@ feature("a group for people from outside is given to a customer's account, by an
         shown == 2
         assert.deepEqual(closed, [false, true])
         added == 1
-        staffAdded.includes("John Doe works for an organization here")
+        // the reason alone, with no "Error: " of a script before it
+        staffAdded.startsWith("John Doe works for an organization here")
         refused.includes("RECORD_UNAVAILABLE")
     }
 })
