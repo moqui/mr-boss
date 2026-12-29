@@ -251,8 +251,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="uploadStart" method="post">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('org.moqui.resource.UploadServices.start#Upload').parameters({uploadId, fileName, relativePath, totalSize,
-                contentType, modifiedDate, driveId: driveId || '', path: path || '', conflictPolicy: conflictPolicy || 'replace',
+            const out = ec.service.sync().name('org.moqui.resource.UploadServices.start#Upload').parameters({uploadId, uploadGroupId, fileName, relativePath, totalSize,
+                contentType, modifiedDate, isContinued: isContinued === 'true', driveId: driveId || '', path: path || '', conflictPolicy: conflictPolicy || 'replace',
                 versionNote: versionNote || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : out)
         ]]></script></actions>

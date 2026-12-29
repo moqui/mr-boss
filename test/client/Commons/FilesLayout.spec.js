@@ -209,7 +209,7 @@ feature("files go to the folder they were given to, with their own folders and t
         page.waitFor(() => vm.$refs.files.rail.loaded)
         page.evaluate(() => {
             answers.folder = ({driveId, path}) => ({fileList: [], folder: {path: path || "", canWrite: true, canUpload: true}, drive: {driveId}})
-            answers.uploadCheck = () => ({conflictList: []})
+            answers.uploadCheck = () => ({conflictList: [{name: "b.mp4", path: "Films/b.mp4"}]})
             // there at once, as an empty file is
             answers.uploadStart = ({driveId, path, relativePath, fileName}) => ({status: "finished", receivedSize: 0,
                 result: {driveId, path: path + "/" + relativePath, name: fileName, outcome: "created"}})
@@ -223,12 +223,14 @@ feature("files go to the folder they were given to, with their own folders and t
             files.startUpload([{file: new File([], "a.mp4"), relativePath: "Trip/a.mp4"}, {file: new File([], "b.mp4"), relativePath: "b.mp4"}])
             return true
         })
+        page.waitFor(() => vm.$refs.files.conflicts.open)
+        page.evaluate(() => { vm.$refs.files.resolveConflicts("replace"); return true })
         page.waitFor(() => calls.filter(call => call.name === "uploadStart").length === 2 && calls.some(call => call.name === "folder"))
         const out = page.evaluate(() => calls.filter(call => call.name === "uploadStart").map(({params}) => [params.driveId, params.path, params.relativePath, params.conflictPolicy].join()).sort().join(" "))
         page.close()
         return {out}
     },
     then({out}) {
-        out == "D1,Films,Trip/a.mp4,replace D1,Films,b.mp4,replace"
+        out == "D1,Films,Trip/a.mp4,keepBoth D1,Films,b.mp4,replace"
     }
 })

@@ -1988,11 +1988,15 @@ module.exports = {
             const names = entries.map((entry) => entry.relativePath || entry.file.name);
             this.post('uploadCheck', { driveId, path, nameListJson: JSON.stringify(names) }).then((json) => {
                 const list = json.conflictList || [];
-                if (!list.length) return this.sendUpload(driveId, path, entries, 'replace', '');
+                // what comes to a name between now and the end of the upload is kept beside the file
+                if (!list.length) return this.sendUpload(driveId, path, entries, 'keepBoth', '');
                 // a file drop (upload only) never replaces: the new ones get free names
                 if (!this.canWriteHere) return this.sendUpload(driveId, path, entries, 'keepBoth', '');
                 return new Promise((resolve) => { this.conflicts = { open: true, driveId, list, note: '', resolve }; }).then((policy) => {
-                    if (policy) this.sendUpload(driveId, path, entries, policy, this.conflicts.note || '');
+                    // the answer is for the names that were asked about
+                    const asked = new Set(list.map((item) => item.name));
+                    if (policy) this.sendUpload(driveId, path, entries.map((entry) => (asked.has(entry.relativePath || entry.file.name)
+                        ? Object.assign({}, entry, { params: { conflictPolicy: policy } }) : entry)), 'keepBoth', this.conflicts.note || '');
                 });
             }, () => {});
         },
