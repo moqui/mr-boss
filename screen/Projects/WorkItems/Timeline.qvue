@@ -928,6 +928,8 @@ module.exports = {
             return { left: (row.bar.left + shift + start) + 'px', width: Math.max(this.dayPx, row.bar.width - start + grow) + 'px',
                 top: ((this.rowH - height) / 2) + 'px', height: height + 'px', zIndex: this.preview && this.preview.id === row.id ? 3 : 2 };
         },
+        // the page was drawn again in place after a save (ProjectDetail's header): the filter, the scroll and an open dialog stay
+        shellRefresh() { return this.load(); },
         load() {
             if (this.disposed) return Promise.resolve();
             if (this.resourceMode) return this.rLoad();
