@@ -1166,7 +1166,9 @@ function peopleOptions(partyIds, term, userScope) {
     else if (userScope.mantle.organizationPartyIds != null)
         query = query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.mantle.organizationPartyIds))
     if (term) query = query.condition(lib.nameCondition(["partyId", "pseudoId", "firstName", "lastName"], term))
-    return Array.from(query.list()).map(row => ({
+    // of the scope at large those the user reaches, so nobody who is here by a household alone
+    const {reached} = ec.resource.script("component://mr-mantle/service/mantle/party/PartyReach.js")
+    return (partyIds ? Array.from(query.list()) : reached(query.list())).map(row => ({
         value: row.partyId,
         label: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.pseudoId || row.partyId
     }))

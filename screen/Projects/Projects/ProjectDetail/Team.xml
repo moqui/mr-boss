@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ProjectTeam#evmqd -->
     <transition name="partySearch" method="get" read-only="true">
         <actions>
-            <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
+            <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="60">
                 <econdition field-name="partyTypeEnumId" from="kind === 'person' ? 'PtyPerson' : 'PtyOrganization'"/>
                 <econditions combine="or">
                     <econdition field-name="organizationName" operator="contains" value="${term}" ignore-case="true" ignore="!term"/>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <econdition field-name="privateOwnerUserId" from="ec.user.userId" or-null="true"/>
                 <order-by field-name="^organizationName,^firstName,^lastName"/>
             </entity-find>
-            <script>ec.web.sendJsonResponse(ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').withoutApplicants(partyList)
+            <script>ec.web.sendJsonResponse(ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').reached(partyList).slice(0, 20)
                     .map((party) => ({value: party.partyId,
                 label: party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || party.partyId})))</script>
         </actions>

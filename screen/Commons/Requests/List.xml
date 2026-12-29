@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the customer drop-down: parties the user may see, by name or id; another user's personal contact is never found -->
     <transition name="customerSearch" method="get" read-only="true">
         <actions>
-            <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
+            <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="60">
                 <econditions combine="or">
                     <econdition field-name="organizationName" operator="contains" value="${term}" ignore-case="true"/>
                     <econdition field-name="firstName" operator="contains" value="${term}" ignore-case="true"/>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             </entity-find>
             <script><![CDATA[
                 const {displayName} = ec.resource.script('component://mr-mantle/service/mantle/party/PartyNames.js')
-                ec.web.sendJsonResponse(ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').withoutApplicants(partyList)
+                ec.web.sendJsonResponse(ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').reached(partyList).slice(0, 20)
                     .map((party) => ({value: party.partyId,
                     label: (displayName(party) || party.partyId) +
                         ' (' + (party.pseudoId || party.partyId) + ')'})))

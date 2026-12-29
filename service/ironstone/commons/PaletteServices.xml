@@ -538,7 +538,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="search" noun="People">
         <description>The palette's People group (prefix @): the directory and the user's own personal contacts, through
             mantle.party.PartyServices.find#Party by name (organization, first or last name), or by email address when the
-            text has an @; to Commons/Contacts/ContactDetail. In a household's request its people, by what they share of
+            text has an @; of those the ones the user reaches (Mantle's PartyReach.js), so at work nobody who is here by a household
+            alone; to Commons/Contacts/ContactDetail. In a household's request its people, by what they share of
             themselves, the contacts it shares and the user's own, each with what they are there and to HOME's page of them.</description>
         <in-parameters>
             <parameter name="text" required="true"/>
@@ -552,9 +553,21 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="isHome" from="ec.resource.script('component://mr-boss/service/ironstone/shared/AppPaths.js').inHousehold()"/>
             <set field="homeHits" from="ec.resource.script('component://mr-boss/service/ironstone/commons/HomeHits.js')"/>
             <set field="findIn" from="text.includes('@') ? {emailAddress:text} : {combinedName:text}"/>
-            <script>Object.assign(findIn, {pageSize: limit || 5, orderByField: 'combinedName'})</script>
-            <service-call name="mantle.party.PartyServices.find#Party" in-map="findIn" out-map="found"/>
-            <iterate list="found.partyIdList ?? []" entry="foundPartyId">
+            <script><![CDATA[
+                // at work a page may be of people the user does not reach: the next ones are read until there are enough
+                const {visibleParties} = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js')
+                const [size, pageSize] = [limit || 5, isHome ? limit || 5 : 20]
+                foundIds = []
+                for (let pageIndex = 0; pageIndex < (isHome ? 1 : 5) && foundIds.length < size; pageIndex++) {
+                    const found = ec.service.sync().name('mantle.party.PartyServices.find#Party')
+                        .parameters({...findIn, pageSize, pageIndex, orderByField: 'combinedName'}).call()
+                    const ids = Array.from(found?.partyIdList || [])
+                    foundIds.push(...(isHome ? ids : visibleParties(ids)))
+                    if (ids.length < pageSize) break
+                }
+                foundIds = foundIds.slice(0, size)
+            ]]></script>
+            <iterate list="foundIds" entry="foundPartyId">
                 <entity-find-one entity-name="mantle.party.PartyDetail" value-field="party">
                     <field-map field-name="partyId" from="foundPartyId"/></entity-find-one>
                 <if condition="party == null || (isHome &amp;&amp; party.disabled === 'Y')"><continue/></if>
