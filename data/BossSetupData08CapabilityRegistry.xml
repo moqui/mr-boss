@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
         grants (impl-admin §4). -->
     <!-- Commons -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_USERS" appName="Commons" description="IronStone BOSS users" scopeDependency="organization" sequenceNum="10"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_USERS" userPermissionId="MAPS_OUTSIDE_SEARCH" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMONS" description="Commons launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMONS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMONS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
