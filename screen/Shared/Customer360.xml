@@ -40,7 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Customer"
-        default-menu-include="false">
+        default-menu-include="false" update-in-place="false">
+    <!-- not updated in place: a billing contact's invitation link is shown once (AccountingBillingInvite.xml), and asking for the page again loses it -->
     <parameter name="organizationPartyId"/>
     <parameter name="customerPartyId"/>
     <parameter name="appRoot"/>
