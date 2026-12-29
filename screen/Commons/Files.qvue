@@ -615,6 +615,7 @@ along with this software (see the LICENSE.md file). If not, see
             <div class="col-12 col-sm-7"><m-text-line v-model="share.note" name="shareNote" :label="t('Note (optional)')"></m-text-line></div>
         </div>
         <div class="row q-mt-sm"><q-btn unelevated no-caps color="primary" icon="sym_o_person_add" :label="t('Share')" :disable="!share.withValue" :loading="share.saving" @click="sharePeople"></q-btn></div>
+        <q-btn v-if="rail.inviteOutside && share.level >= 3" flat no-caps icon="sym_o_group_add" class="q-mt-sm" :label="rail.inviteOutside.text" @click="inviteOutside"></q-btn>
         <q-list dense separator class="q-mt-sm">
             <q-item v-for="item in share.shareList" :key="item.shareId" class="q-px-none">
                 <q-item-section avatar style="min-width:36px"><m-avatar :name="item.sharedWithName || item.sharedWithUserGroupId || '?'" :user-id="item.sharedWithUserId" size="28px"></m-avatar></q-item-section>
@@ -766,7 +767,7 @@ module.exports = {
         return {
             height: 600, railOpen: false, detailOpen: false, mode: mode === 'grid' ? 'grid' : 'list', sortBy: 'name', sortDesc: false, typeFilter: 'all',
             searchInput: '', searchInFolder: false, shiftDown: false, fetching: false,
-            rail: { loaded: false, drives: [], personalDriveId: null, recordsDriveId: null, tags: [], pendingShareCount: 0, isAdmin: false, isHome: false },
+            rail: { loaded: false, drives: [], personalDriveId: null, recordsDriveId: null, tags: [], pendingShareCount: 0, isAdmin: false, isHome: false, inviteOutside: null },
             usage: { driveId: null, usedBytes: null, quotaBytes: null, usedPercent: null },
             rows: [], folder: null, drive: null, folderCrumbs: [], record: null, hiddenCount: 0, trashDrive: null, loading: false, loadError: null,
             loadedKey: null, requestSeq: 0, selected: {}, lastIndex: null, focusIndex: -1, dragOver: false, dragDepth: 0, draggedRows: null,
@@ -1026,6 +1027,13 @@ module.exports = {
             this.railOpen = false;
             this.$root.setUrl(this.linkPath + (search ? '?' + search : ''));
         },
+        // the invitation of a guest to the file or folder whose sharing is open (inviteOutside of the app)
+        inviteOutside() {
+            const row = this.share.row;
+            this.share.open = false;
+            const thing = 'drive:' + row.driveId + (row.path ? ':' + encodeURIComponent(row.path) : '');
+            moqui.request(this.rail.inviteOutside.url, { params: { thing } }).then((result) => this.go((result.json || {}).screenUrl), moqui.handleAjaxError);
+        },
         openDrive(driveId, path) { this.openUrl({ drive: driveId, path: path || null }); },
         openView(view, extra) { this.openUrl(Object.assign({ view }, extra || {})); },
         isActiveDrive(driveId) { return this.view === 'drive' && this.driveId === driveId; },
@@ -1038,7 +1046,7 @@ module.exports = {
         loadRail() {
             return this.request('filesData').then((json) => {
                 this.rail = { loaded: true, drives: json.driveList || [], personalDriveId: json.personalDriveId || null, recordsDriveId: json.recordsDriveId || null,
-                    tags: json.tagList || [], pendingShareCount: json.pendingShareCount || 0, isAdmin: !!json.isAdmin, isHome: !!json.isHome };
+                    tags: json.tagList || [], pendingShareCount: json.pendingShareCount || 0, isAdmin: !!json.isAdmin, isHome: !!json.isHome, inviteOutside: json.inviteOutside || null };
                 this.$nextTick(() => this.loadUsage(true));
             }, () => { this.rail.loaded = true; });
         },

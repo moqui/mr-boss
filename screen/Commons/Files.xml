@@ -50,9 +50,12 @@ along with this software (see the LICENSE.md file). If not, see
             for (const drive of out.driveList || []) delete drive.headCommitId
             // the records drive is left out where the app that mounts Files does (ScreenMount.js)
             const {fileRecords} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state().hide
+            const {words} = ec.resource.script('component://framework/service/org/moqui/ui/ScreenMount.js').state()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {driveList: fileRecords ? Array.from(out.driveList).filter((drive) => !drive.isRecords) : out.driveList,
                 personalDriveId: out.personalDriveId, recordsDriveId: fileRecords ? null : out.recordsDriveId, tagList: out.tagList, pendingShareCount: out.pendingShareCount, isAdmin: out.isAdmin,
                 isHome: !!ec.resource.script('component://mr-mantle/service/mantle/party/Households.js').mode(),
+                // to invite somebody who has no account here to a file, in an app that has a word for it
+                inviteOutside: words.inviteOutside ? {text: words.inviteOutside, url: sri.buildUrl('//' + appRoot + '/inviteOutside').getUrl()} : null,
                 userId: ec.user.userId})
         ]]></script></actions>
         <default-response type="none"/>
