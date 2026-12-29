@@ -937,7 +937,8 @@ module.exports = {
             if (!item) return [];
             const drive = this.detail.drive || {};
             const storage = { folder: t('Folder drive: each file keeps its own versions'), 'git-db': t('Version-controlled, in the database'),
-                'git-local': t('Version-controlled, on disk'), 'git-remote': t('Read-only mirror'), other: t('Records') };
+                'git-local': t('Version-controlled, on disk'), 'git-remote': t('Read-only mirror'),
+                disk: t('A folder of the server: no earlier versions'), other: t('Records') };
             const facts = [{ label: t('Type'), value: item.isDirectory ? t('Folder') : (item.contentType || t(item.fileType || 'File')) }];
             if (!item.isDirectory && item.size != null) facts.push({ label: t('Size'), value: this.sizeText(item.size) });
             if (item.modified) facts.push({ label: t('Modified'), value: this.longDate(item.modified) + (item.modifiedByName ? ' · ' + item.modifiedByName : '') });

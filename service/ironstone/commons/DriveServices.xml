@@ -942,7 +942,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('org.moqui.resource.FileServices.get#UserDrives').parameters({includeArchived: true, includeUsage: true}).call()
             if (ec.message.hasError()) return
             const STORAGE = {folder: 'Folder', 'git-db': 'Version-controlled in the database', 'git-local': 'Version-controlled on disk',
-                'git-remote': 'Mirror', other: 'Records'}
+                'git-remote': 'Mirror', disk: 'Folder of the server', other: 'Records'}
             const fmtSize = (bytes) => {
                 if (bytes == null) return ''
                 const n = Number(bytes)
