@@ -4,12 +4,14 @@ function isBoard(pageReference) {
     return /\.excalidraw$/i.test(String(pageReference?.location || ""))
 }
 
-// In a request of HOME it is in HOME's Comms, with the household that the page is of, and null for who has none there
+// In a request of HOME it is in HOME's Comms, with the household that the page is of, and null for who has none there or has it
+// off in that household
 function editorUrl(wikiPageId) {
     const comms = ec.resource.script("component://framework/service/org/moqui/ui/CommsLinks.js")
     const home = ec.resource.script("component://mr-mantle/service/mantle/party/Households.js").mode()
     const root = home ? comms.appRoots().find(({ suite }) => suite === "home")?.path : comms.appRoot()
     if (!root) return null
+    if (home && !ec.resource.script("component://mr-mantle/service/mantle/record/RecordRoutes.js").isAppOn(root.split("/").pop())) return null
     const household = home?.householdPartyId ? "&householdPartyId=" + encodeURIComponent(home.householdPartyId) : ""
     return root + "/Boards/Board?wikiPageId=" + encodeURIComponent(wikiPageId || "") + household
 }
