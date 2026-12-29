@@ -289,7 +289,11 @@ module.exports = {
         phone() { return this.$q.screen.lt.sm; },
         wide() { return this.$q.screen.gt.sm; },
         dark() { return this.$q.dark.isActive; },
-        pathList() { return this.$root.currentPathList || []; },
+        // the shell's path; as it goes on to another page, this one's own until it is gone, so that it asks nothing of another app
+        pathList(page, own) {
+            const path = this.$root.currentPathList || [];
+            return own && !path.includes('Notes') ? own : path;
+        },
         nIndex() { return this.pathList.indexOf('Notes'); },
         screenPath() { return this.$root.basePath + '/' + (this.nIndex >= 0 ? this.pathList.slice(0, this.nIndex + 1) : ['Commons', 'Notes']).join('/'); },
         linkPath() { return this.$root.linkBasePath + '/' + (this.nIndex >= 0 ? this.pathList.slice(0, this.nIndex + 1) : ['Commons', 'Notes']).join('/'); },

@@ -817,7 +817,11 @@ module.exports = {
         wide() { return this.$q.screen.gt.sm; },
         wideDetail() { return this.$q.screen.gt.md; },
         dark() { return this.$q.dark.isActive; },
-        pathList() { return this.$root.currentPathList || []; },
+        // the shell's path; as it goes on to another page, this one's own until it is gone, so that it asks nothing of another app
+        pathList(page, own) {
+            const path = this.$root.currentPathList || [];
+            return own && !path.includes('Files') ? own : path;
+        },
         filesIndex() { return this.pathList.indexOf('Files'); },
         // a subscreen (Drives, DriveSettings, Shares) in the path: it shows in place of the browser
         subActive() { return this.filesIndex >= 0 && this.pathList.length > this.filesIndex + 1; },

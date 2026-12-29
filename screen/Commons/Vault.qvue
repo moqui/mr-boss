@@ -2136,7 +2136,11 @@ module.exports = {
         phone() { return this.$q.screen.lt.sm; },
         wide() { return this.$q.screen.gt.sm; },
         dark() { return this.$q.dark.isActive; },
-        pathList() { return this.$root.currentPathList || []; },
+        // the shell's path; as it goes on to another page, this one's own until it is gone, so that it asks nothing of another app
+        pathList(page, own) {
+            const path = this.$root.currentPathList || [];
+            return own && !path.some((name) => ['Vault', 'VaultKey', 'RecoveryKeys'].includes(name)) ? own : path;
+        },
         keyView() { return this.pathList.includes('VaultKey'); },
         recoveryView() { return this.pathList.includes('RecoveryKeys'); },
         screenIndex() { return this.pathList.lastIndexOf(this.recoveryView ? 'RecoveryKeys' : (this.keyView ? 'VaultKey' : 'Vault')); },

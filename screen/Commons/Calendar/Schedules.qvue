@@ -194,7 +194,11 @@ module.exports = {
         phone() { return this.$q.screen.lt.sm; },
         dark() { return this.$q.dark.isActive; },
         locale() { return String((moqui.config && moqui.config.locale) || 'en-US').replace('_', '-'); },
-        pathList() { return this.$root.currentPathList || []; },
+        // the shell's path; as it goes on to another page, this one's own until it is gone, so that it asks nothing of another app
+        pathList(page, own) {
+            const path = this.$root.currentPathList || [];
+            return own && !(path.includes('Schedules') || path.includes('ResourceCalendar')) ? own : path;
+        },
         // Commons' Schedules, or Maintenance's ResourceCalendar, which mounts this component (impl-maintenance P16)
         schedIndex() { const at = this.pathList.indexOf('Schedules'); return at >= 0 ? at : this.pathList.indexOf('ResourceCalendar'); },
         inCommons() { return this.pathList.indexOf('ResourceCalendar') < 0; },

@@ -596,7 +596,11 @@ module.exports = {
         compactHeader() { return this.calendarWidth < 1200; },
         dark() { return this.$q.dark.isActive; },
         locale() { return String((moqui.config && moqui.config.locale) || 'en-US').replace('_', '-'); },
-        pathList() { return this.$root.currentPathList || []; },
+        // the shell's path; as it goes on to another page, this one's own until it is gone, so that it asks nothing of another app
+        pathList(page, own) {
+            const path = this.$root.currentPathList || [];
+            return own && !path.some((name) => /^([A-Z][A-Za-z]*)?Calendar$/.test(name)) ? own : path;
+        },
         // the screen that serves this component: Calendar (Commons, a project's Plan), Manufacturing's ResourceCalendar, or another
         // app's mount named for its calendar (People's TeamCalendar and InterviewsCalendar, impl-people P16)
         calIndex() {
